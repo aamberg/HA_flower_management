@@ -15,10 +15,12 @@ Follow this skill whenever installing/upgrading dependencies, touching HTTP/WebS
 
 ## 1. Supply-Chain & Cooldown Policy
 
-1. **7-Day Minimum Release Age (Cooldown):**
+1. **Newest Cooldown-Eligible Versions & 7-Day Minimum Release Age:**
+   - **Always prefer the newest stable, CVE-free version** that satisfies the 7-day cooldown (no Moderate+ advisories).
+   - **Never hand-write package versions from memory** in `frontend/package.json` or `pyproject.toml` (especially stale `^0.x` or outdated major caps that block newer releases). Always add packages via `pnpm add <pkg>` / `uv add <pkg>` without pinning stale versions so the resolver picks the newest release passing the 7-day cooldown automatically.
    - **Python (`uv`)**: Enforced natively via `[tool.uv] exclude-newer = "7 days"` in `pyproject.toml` and recorded in `uv.lock` (with SHA-256 hashes for all wheels/sdists).
    - **Frontend (`pnpm`)**: Enforced natively via `minimumReleaseAge: 10080` (7 days in minutes) in `frontend/pnpm-workspace.yaml` with `pnpm-lock.yaml`.
-   - **GitHub Actions**: Every Action MUST be pinned to a full 40-character commit SHA whose release is >= 7 days old, with minimal top-level `permissions: contents: read`.
+   - **GitHub Actions**: Every Action MUST be pinned to the newest stable release >= 7 days old using its full 40-character commit SHA, with minimal top-level `permissions: contents: read`.
    - **Dependabot**: Configured with `cooldown: default-days: 7` in `.github/dependabot.yml`.
 2. **Blocked Lifecycle Scripts (Node):**
    - `pnpm` v10+ blocks `postinstall` / build scripts by default. Never globally enable lifecycle scripts. Only explicitly allowlist minimal, vetted native build tools (e.g., `esbuild`) if strictly required by Vite/Vitest.
@@ -40,9 +42,10 @@ Before proposing or installing any new direct package (Python or Node):
 2. **Check release age >= 7 days** and active maintenance (official source repository URL, recent release history, reputable maintainers).
 3. **Check known advisories** (PyPI/OSV/GHSA) and license compatibility (MIT/Apache-2.0/BSD/ISC).
 4. **Inspect transitive footprint** (avoid tiny utility packages that pull dozens of transitive packages or bloat the HACS JS bundle).
-5. **Install via cooldown-enforcing tooling only**:
-   - Python: `uv add ...` / `uv sync` (never raw `pip install` into the project).
-   - Frontend: `pnpm add ...` / `pnpm install` (never `npm install` with lifecycle scripts enabled).
+5. **Install via cooldown-enforcing tooling only (never hand-write stale versions)**:
+   - Python: `uv add <pkg>` (without pinning an old version; never raw `pip install` into the project).
+   - Frontend: `pnpm add <pkg>` / `pnpm add -D <pkg>` (without pinning an old version; never hand-write `package.json` version ranges from memory and never run `npm install` with lifecycle scripts enabled).
+   - After scaffolding or upgrading, verify no newer cooldown-eligible versions were accidentally capped (`cd frontend && pnpm outdated` / `uv pip list --outdated`).
 
 ---
 
