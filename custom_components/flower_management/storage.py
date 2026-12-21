@@ -1,0 +1,255 @@
+"""Persistent storage layer for Flower Management (schema_version: 1)."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
+
+from .const import (
+    COORD_PRECISION,
+    DEFAULT_DUE_SOON_HOURS,
+    DEFAULT_FLOOR_ID,
+    DEFAULT_FLOOR_NAME,
+    DEFAULT_FLOWER_DIAMETER_M,
+    DEFAULT_WALL_HEIGHT_M,
+    DEFAULT_WALL_THICKNESS_M,
+    SCHEMA_VERSION,
+    STORAGE_KEY,
+    STORAGE_VERSION,
+)
+
+
+def round_m(value: float | int) -> float:
+    """Round a meter measurement to millimeter precision (0.001 m)."""
+    return round(float(value), COORD_PRECISION)
+
+
+def create_default_floor(
+    floor_id: str = DEFAULT_FLOOR_ID,
+    name: str = DEFAULT_FLOOR_NAME,
+    order: int = 0,
+    wall_height_m: float = DEFAULT_WALL_HEIGHT_M,
+    wall_thickness_m: float = DEFAULT_WALL_THICKNESS_M,
+) -> dict[str, Any]:
+    """Create an empty floor structure with canonical meter defaults."""
+    return {
+        "id": floor_id,
+        "name": name,
+        "order": int(order),
+        "wall_height_m": round_m(wall_height_m),
+        "wall_thickness_m": round_m(wall_thickness_m),
+        "vertices": {},
+        "walls": {},
+        "rooms": {},
+    }
+
+
+def create_default_data() -> dict[str, Any]:
+    """Create the initial schema_version: 1 payload with 1 seeded default floor."""
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "floors": [create_default_floor()],
+        "flowers": {},
+        "placeables": {},
+    }
+
+
+def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
+    """Normalize a floor record and round all spatial measurements to 0.001 m."""
+    vertices_out: dict[str, dict[str, Any]] = {}
+    for vid, vertex in (floor.get("vertices") or {}).items():
+        if not isinstance(vertex, dict):
+            continue
+        vertex_id = str(vertex.get("id") or vid)
+        vertices_out[vertex_id] = {
+            "id": vertex_id,
+            "x": round_m(vertex.get("x", 0.0)),
+            "y": round_m(vertex.get("y", 0.0)),
+        }
+
+    walls_out: dict[str, dict[str, Any]] = {}
+    for wid, wall in (floor.get("walls") or {}).items():
+        if not isinstance(wall, dict):
+            continue
+        wall_id = str(wall.get("id") or wid)
+        normalized_wall: dict[str, Any] = {
+            "id": wall_id,
+            "start_vertex_id": str(wall["start_vertex_id"]),
+            "end_vertex_id": str(wall["end_vertex_id"]),
+        }
+        if wall.get("thickness_m") is not None:
+            normalized_wall["thickness_m"] = round_m(wall["thickness_m"])
+        walls_out[wall_id] = normalized_wall
+
+    rooms_out: dict[str, dict[str, Any]] = {}
+    for rid, room in (floor.get("rooms") or {}).items():
+        if not isinstance(room, dict):
+            continue
+        room_id = str(room.get("id") or rid)
+        normalized_room: dict[str, Any] = {
+            "id": room_id,
+            "name": str(room.get("name") or room_id),
+            "vertex_ids": [str(v) for v in (room.get("vertex_ids") or [])],
+            "wall_ids": [str(w) for w in (room.get("wall_ids") or [])],
+        }
+        if room.get("floor_color") is not None:
+            normalized_room["floor_color"] = str(room["floor_color"])
+        rooms_out[room_id] = normalized_room
+
+    return {
+        "id": str(floor.get("id") or f"floor_{index + 1}"),
+        "name": str(floor.get("name") or f"Floor {index + 1}"),
+        "order": int(floor.get("order", index)),
+        "wall_height_m": round_m(floor.get("wall_height_m", DEFAULT_WALL_HEIGHT_M)),
+        "wall_thickness_m": round_m(
+            floor.get("wall_thickness_m", DEFAULT_WALL_THICKNESS_M)
+        ),
+        "vertices": vertices_out,
+        "walls": walls_out,
+        "rooms": rooms_out,
+    }
+
+
+def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
+    """Normalize a flower record and round meter coordinates/diameter."""
+    fid = str(flower.get("id") or flower_id)
+    normalized: dict[str, Any] = {
+        "id": fid,
+        "floor_id": str(flower.get("floor_id") or DEFAULT_FLOOR_ID),
+        "room_id": str(flower["room_id"]) if flower.get("room_id") is not None else None,
+        "name": str(flower.get("name") or "Unnamed Flower"),
+        "x": round_m(flower.get("x", 0.0)),
+        "y": round_m(flower.get("y", 0.0)),
+        "diameter_m": round_m(flower.get("diameter_m", DEFAULT_FLOWER_DIAMETER_M)),
+        "watering_interval_days": (
+            float(flower["watering_interval_days"])
+            if flower.get("watering_interval_days") is not None
+            else None
+        ),
+        "due_soon_hours": float(
+            flower.get("due_soon_hours")
+            if flower.get("due_soon_hours") is not None
+            else DEFAULT_DUE_SOON_HOURS
+        ),
+        "moisture_entity_id": (
+            str(flower["moisture_entity_id"])
+            if flower.get("moisture_entity_id")
+            else None
+        ),
+        "moisture_low_threshold": (
+            float(flower["moisture_low_threshold"])
+            if flower.get("moisture_low_threshold") is not None
+            else None
+        ),
+        "watering_history": deepcopy(flower.get("watering_history") or []),
+        "photos": deepcopy(flower.get("photos") or []),
+        "care_info": deepcopy(flower.get("care_info")),
+        "created_at": str(flower.get("created_at") or ""),
+        "updated_at": str(flower.get("updated_at") or ""),
+    }
+    if flower.get("species") is not None:
+        normalized["species"] = str(flower["species"])
+    return normalized
+
+
+def _normalize_placeable(item_id: str, item: dict[str, Any]) -> dict[str, Any]:
+    """Normalize a future placeable item (decoration or HA entity)."""
+    pid = str(item.get("id") or item_id)
+    return {
+        "id": pid,
+        "kind": str(item.get("kind") or "decoration"),
+        "floor_id": str(item.get("floor_id") or DEFAULT_FLOOR_ID),
+        "room_id": str(item["room_id"]) if item.get("room_id") is not None else None,
+        "x": round_m(item.get("x", 0.0)),
+        "y": round_m(item.get("y", 0.0)),
+        "rotation_rad": round(float(item.get("rotation_rad", 0.0)), 4),
+        "width_m": round_m(item.get("width_m", 0.5)),
+        "depth_m": round_m(item.get("depth_m", 0.5)),
+        "metadata": deepcopy(item.get("metadata") or {}),
+    }
+
+
+def normalize_data(raw: dict[str, Any] | None) -> tuple[dict[str, Any], bool]:
+    """Validate and normalize persisted data to schema_version: 1.
+
+    Returns (normalized_data, changed_or_seeded).
+    """
+    if not raw or not isinstance(raw, dict):
+        return create_default_data(), True
+
+    changed = False
+    raw_floors = raw.get("floors")
+    if not isinstance(raw_floors, list) or len(raw_floors) == 0:
+        floors = [create_default_floor()]
+        changed = True
+    else:
+        floors = [
+            _normalize_floor(floor, idx)
+            for idx, floor in enumerate(raw_floors)
+            if isinstance(floor, dict)
+        ]
+        if not floors:
+            floors = [create_default_floor()]
+            changed = True
+        floors.sort(key=lambda f: f["order"])
+
+    raw_flowers = raw.get("flowers")
+    flowers: dict[str, dict[str, Any]] = {}
+    if isinstance(raw_flowers, dict):
+        for fid, flower in raw_flowers.items():
+            if isinstance(flower, dict):
+                normalized = _normalize_flower(fid, flower)
+                flowers[normalized["id"]] = normalized
+    else:
+        changed = True
+
+    raw_placeables = raw.get("placeables")
+    placeables: dict[str, dict[str, Any]] = {}
+    if isinstance(raw_placeables, dict):
+        for pid, item in raw_placeables.items():
+            if isinstance(item, dict):
+                normalized = _normalize_placeable(pid, item)
+                placeables[normalized["id"]] = normalized
+    elif "placeables" not in raw:
+        changed = True
+
+    if raw.get("schema_version") != SCHEMA_VERSION:
+        changed = True
+
+    return (
+        {
+            "schema_version": SCHEMA_VERSION,
+            "floors": floors,
+            "flowers": flowers,
+            "placeables": placeables,
+        },
+        changed,
+    )
+
+
+class FlowerManagementStorage:
+    """Async wrapper around Home Assistant's Store for Flower Management."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        """Initialize storage wrapper."""
+        self._hass = hass
+        self._store: Store[dict[str, Any]] = Store(
+            hass, STORAGE_VERSION, STORAGE_KEY
+        )
+
+    async def async_load(self) -> dict[str, Any]:
+        """Load data from disk, seeding 1 default floor on first run."""
+        raw = await self._store.async_load()
+        data, needs_save = normalize_data(raw)
+        if needs_save:
+            await self._store.async_save(data)
+        return data
+
+    async def async_save(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Validate, normalize, and persist data to disk."""
+        normalized, _ = normalize_data(data)
+        await self._store.async_save(normalized)
+        return normalized

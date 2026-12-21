@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Flower Management",
+        "description": "Set up Flower Management to design your floorplan in meters, track plant watering schedules and status photos, and use AskAI plant care assistance."
+      }
+    },
+    "abort": {
+      "already_configured": "Flower Management is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Flower Management Options",
+        "description": "Configure AskAI provider settings and default floorplan or watering preferences.",
+        "data": {
+          "ai_provider": "AI provider",
+          "ai_task_entity_id": "Home Assistant AI Task entity (optional)",
+          "ai_api_key": "Direct API key (for Gemini or OpenAI-compatible)",
+          "ai_base_url": "API base URL (for OpenAI-compatible)",
+          "ai_model": "Model name (optional)",
+          "default_due_soon_hours": "Default 'due soon' threshold (hours)",
+          "default_wall_height_m": "Default wall height (meters)",
+          "default_wall_thickness_m": "Default wall thickness (meters)"
+        }
+      }
+    },
+    "error": {
+      "api_key_required": "An API key is required when using a direct Gemini or OpenAI-compatible provider.",
+      "invalid_base_url": "Base URL must start with http:// or https://."
+    }
+  },
+  "selector": {
+    "ai_provider": {
+      "options": {
+        "ha_ai_task": "Home Assistant AI Task (Recommended)",
+        "gemini": "Google Gemini API (Direct)",
+        "openai_compatible": "OpenAI-compatible API (Direct)"
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Blumenverwaltung",
+        "description": "Richte die Blumenverwaltung ein, um deinen Grundriss in Metern zu gestalten, Gießpläne und Statusfotos zu verwalten und AskAI für Pflanzenpflege zu nutzen."
+      }
+    },
+    "abort": {
+      "already_configured": "Blumenverwaltung ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Blumenverwaltung – Optionen",
+        "description": "Konfiguriere den AskAI-Anbieter sowie Standardwerte für Grundriss und Gießerinnerungen.",
+        "data": {
+          "ai_provider": "KI-Anbieter",
+          "ai_task_entity_id": "Home Assistant AI-Task-Entität (optional)",
+          "ai_api_key": "Direkter API-Schlüssel (für Gemini oder OpenAI-kompatibel)",
+          "ai_base_url": "API-Basis-URL (für OpenAI-kompatibel)",
+          "ai_model": "Modellname (optional)",
+          "default_due_soon_hours": "Standard-Schwelle für „Bald fällig“ (Stunden)",
+          "default_wall_height_m": "Standard-Wandhöhe (Meter)",
+          "default_wall_thickness_m": "Standard-Wandstärke (Meter)"
+        }
+      }
+    },
+    "error": {
+      "api_key_required": "Ein API-Schlüssel ist erforderlich, wenn Gemini oder ein OpenAI-kompatibler Anbieter direkt verwendet wird.",
+      "invalid_base_url": "Die Basis-URL muss mit http:// oder https:// beginnen."
+    }
+  },
+  "selector": {
+    "ai_provider": {
+      "options": {
+        "ha_ai_task": "Home Assistant AI Task (Empfohlen)",
+        "gemini": "Google Gemini API (Direkt)",
+        "openai_compatible": "OpenAI-kompatible API (Direkt)"
+      }
+    }
+  }
+}

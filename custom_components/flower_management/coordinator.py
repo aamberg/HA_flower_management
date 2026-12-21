@@ -1,0 +1,494 @@
+"""Central coordinator managing floorplan/flower state, moisture listeners, and events."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+from copy import deepcopy
+from datetime import datetime, timezone
+from typing import Any
+from uuid import uuid4
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_track_state_change_event
+
+from .const import (
+    AI_PROVIDER_GEMINI,
+    AI_PROVIDER_OPENAI,
+    CONF_AI_API_KEY,
+    CONF_AI_PROVIDER,
+    CONF_DEFAULT_DUE_SOON_HOURS,
+    CONF_DEFAULT_WALL_HEIGHT_M,
+    CONF_DEFAULT_WALL_THICKNESS_M,
+    DEFAULT_DUE_SOON_HOURS,
+    DEFAULT_FLOWER_DIAMETER_M,
+    DEFAULT_WALL_HEIGHT_M,
+    DEFAULT_WALL_THICKNESS_M,
+    SIGNAL_STATE_UPDATED,
+)
+from .status import (
+    compute_flower_status,
+    compute_room_status,
+    find_room_for_point,
+    format_iso_utc,
+    parse_iso_datetime,
+)
+from .storage import FlowerManagementStorage, create_default_floor, round_m
+
+
+class FlowerManagementCoordinator:
+    """Manage Flower Management state, persistence, moisture tracking, and broadcasts."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        storage: FlowerManagementStorage | None = None,
+    ) -> None:
+        """Initialize the coordinator."""
+        self.hass = hass
+        self.entry = entry
+        self.storage = storage or FlowerManagementStorage(hass)
+        self.data: dict[str, Any] = {}
+        self._lock = asyncio.Lock()
+        self._listeners: set[Callable[[], None]] = set()
+        self._unsub_moisture: Callable[[], None] | None = None
+
+    async def async_load(self) -> dict[str, Any]:
+        """Load persisted data and attach moisture entity listeners."""
+        async with self._lock:
+            self.data = await self.storage.async_load()
+            self._refresh_moisture_listeners()
+        return self.data
+
+    async def async_unload(self) -> None:
+        """Detach listeners on integration unload."""
+        if self._unsub_moisture is not None:
+            self._unsub_moisture()
+            self._unsub_moisture = None
+        self._listeners.clear()
+
+    @callback
+    def async_add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
+        """Register a callback notified whenever state changes."""
+        self._listeners.add(listener)
+
+        @callback
+        def _remove() -> None:
+            self._listeners.discard(listener)
+
+        return _remove
+
+    @callback
+    def _notify_listeners(self) -> None:
+        """Notify all registered callbacks and HA dispatcher listeners."""
+        for listener in list(self._listeners):
+            listener()
+        async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED)
+
+    @callback
+    def _refresh_moisture_listeners(self) -> None:
+        """Subscribe to state changes for all linked moisture entities."""
+        if self._unsub_moisture is not None:
+            self._unsub_moisture()
+            self._unsub_moisture = None
+
+        entity_ids = sorted(
+            {
+                str(flower["moisture_entity_id"])
+                for flower in self.data.get("flowers", {}).values()
+                if flower.get("moisture_entity_id")
+            }
+        )
+        if entity_ids:
+            self._unsub_moisture = async_track_state_change_event(
+                self.hass,
+                entity_ids,
+                self._handle_moisture_event,
+            )
+
+    @callback
+    def _handle_moisture_event(self, _event: Event) -> None:
+        """Broadcast updated flower/room statuses when a moisture sensor updates."""
+        self._notify_listeners()
+
+    def get_moisture_value(self, entity_id: str | None) -> float | None:
+        """Read numeric soil moisture value from Home Assistant state machine."""
+        if not entity_id:
+            return None
+        state_obj = self.hass.states.get(entity_id)
+        if state_obj is None:
+            return None
+        raw_state = state_obj.state
+        if raw_state in (None, "", "unknown", "unavailable"):
+            return None
+        try:
+            return float(raw_state)
+        except (TypeError, ValueError):
+            return None
+
+    def is_ai_available(self) -> bool:
+        """Return True if either direct AI API fallback or HA ai_task is available."""
+        options = self.entry.options or {}
+        provider = options.get(CONF_AI_PROVIDER)
+        if provider in (AI_PROVIDER_GEMINI, AI_PROVIDER_OPENAI):
+            return bool(str(options.get(CONF_AI_API_KEY) or "").strip())
+        return bool(self.hass.services.has_service("ai_task", "generate_data"))
+
+    def get_floor(self, floor_id: str) -> dict[str, Any] | None:
+        """Look up a floor by ID."""
+        for floor in self.data.get("floors", []):
+            if floor["id"] == floor_id:
+                return floor
+        return None
+
+    def get_flower_statuses(
+        self,
+        now: datetime | None = None,
+    ) -> dict[str, dict[str, Any]]:
+        """Compute runtime status for every flower."""
+        statuses: dict[str, dict[str, Any]] = {}
+        for flower_id, flower in self.data.get("flowers", {}).items():
+            moisture_val = self.get_moisture_value(flower.get("moisture_entity_id"))
+            statuses[flower_id] = compute_flower_status(
+                flower,
+                moisture_value=moisture_val,
+                now=now,
+            )
+        return statuses
+
+    def get_room_statuses(
+        self,
+        flower_statuses: dict[str, dict[str, Any]] | None = None,
+    ) -> dict[str, dict[str, Any]]:
+        """Compute runtime aggregate status for every room across all floors."""
+        statuses_by_flower = (
+            flower_statuses
+            if flower_statuses is not None
+            else self.get_flower_statuses()
+        )
+        flowers = self.data.get("flowers", {})
+        room_statuses: dict[str, dict[str, Any]] = {}
+        for floor in self.data.get("floors", []):
+            for room_id in floor.get("rooms", {}):
+                room_statuses[room_id] = compute_room_status(
+                    room_id, flowers, statuses_by_flower
+                )
+        return room_statuses
+
+    def get_state_payload(self, now: datetime | None = None) -> dict[str, Any]:
+        """Build the full WebSocket state payload (never exposing API keys)."""
+        flower_statuses = self.get_flower_statuses(now=now)
+        room_statuses = self.get_room_statuses(flower_statuses)
+        return {
+            "data": deepcopy(self.data),
+            "flower_statuses": flower_statuses,
+            "room_statuses": room_statuses,
+            "ai_available": self.is_ai_available(),
+        }
+
+    async def _async_persist_and_notify(self) -> None:
+        """Save current state, refresh moisture subscriptions, and notify listeners."""
+        self.data = await self.storage.async_save(self.data)
+        self._refresh_moisture_listeners()
+        self._notify_listeners()
+
+    async def async_save_floorplan(
+        self,
+        floor_id: str,
+        vertices: dict[str, Any],
+        walls: dict[str, Any],
+        rooms: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Save floor geometry and recompute room_id for all flowers on that floor."""
+        async with self._lock:
+            floor = self.get_floor(floor_id)
+            if floor is None:
+                raise KeyError(f"Unknown floor_id: {floor_id}")
+
+            floor["vertices"] = deepcopy(vertices)
+            floor["walls"] = deepcopy(walls)
+            floor["rooms"] = deepcopy(rooms)
+
+            # Recompute room assignments for flowers on this floor
+            for flower in self.data.get("flowers", {}).values():
+                if flower.get("floor_id") == floor_id:
+                    flower["room_id"] = find_room_for_point(
+                        float(flower["x"]),
+                        float(flower["y"]),
+                        floor,
+                    )
+
+            await self._async_persist_and_notify()
+            return self.get_state_payload()
+
+    async def async_upsert_floor(
+        self,
+        *,
+        floor_id: str | None = None,
+        name: str,
+        order: int | None = None,
+        wall_height_m: float | None = None,
+        wall_thickness_m: float | None = None,
+    ) -> dict[str, Any]:
+        """Create or update a floor."""
+        async with self._lock:
+            options = self.entry.options or {}
+            default_height = float(
+                options.get(CONF_DEFAULT_WALL_HEIGHT_M, DEFAULT_WALL_HEIGHT_M)
+            )
+            default_thickness = float(
+                options.get(CONF_DEFAULT_WALL_THICKNESS_M, DEFAULT_WALL_THICKNESS_M)
+            )
+
+            existing = self.get_floor(floor_id) if floor_id else None
+            if existing is not None:
+                existing["name"] = name.strip() or existing["name"]
+                if order is not None:
+                    existing["order"] = int(order)
+                if wall_height_m is not None:
+                    existing["wall_height_m"] = round_m(wall_height_m)
+                if wall_thickness_m is not None:
+                    existing["wall_thickness_m"] = round_m(wall_thickness_m)
+            else:
+                new_id = floor_id or f"floor_{uuid4().hex[:8]}"
+                next_order = (
+                    int(order)
+                    if order is not None
+                    else len(self.data.get("floors", []))
+                )
+                self.data.setdefault("floors", []).append(
+                    create_default_floor(
+                        floor_id=new_id,
+                        name=name.strip() or f"Floor {next_order + 1}",
+                        order=next_order,
+                        wall_height_m=(
+                            wall_height_m if wall_height_m is not None else default_height
+                        ),
+                        wall_thickness_m=(
+                            wall_thickness_m
+                            if wall_thickness_m is not None
+                            else default_thickness
+                        ),
+                    )
+                )
+
+            self.data["floors"].sort(key=lambda f: f["order"])
+            await self._async_persist_and_notify()
+            return self.get_state_payload()
+
+    async def async_delete_floor(self, floor_id: str) -> dict[str, Any]:
+        """Delete a floor (refusing if it is the last remaining floor)."""
+        async with self._lock:
+            floors = self.data.get("floors", [])
+            if len(floors) <= 1:
+                raise ValueError("Cannot delete the last remaining floor.")
+            if not any(f["id"] == floor_id for f in floors):
+                raise KeyError(f"Unknown floor_id: {floor_id}")
+
+            self.data["floors"] = [f for f in floors if f["id"] != floor_id]
+            # Remove flowers & placeables that belonged to the deleted floor
+            self.data["flowers"] = {
+                fid: fl
+                for fid, fl in self.data.get("flowers", {}).items()
+                if fl.get("floor_id") != floor_id
+            }
+            self.data["placeables"] = {
+                pid: item
+                for pid, item in self.data.get("placeables", {}).items()
+                if item.get("floor_id") != floor_id
+            }
+
+            await self._async_persist_and_notify()
+            return self.get_state_payload()
+
+    async def async_upsert_flower(
+        self,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Create or update a flower and auto-assign its enclosing room."""
+        async with self._lock:
+            now_iso = format_iso_utc(datetime.now(timezone.utc))
+            options = self.entry.options or {}
+            default_due_soon = float(
+                options.get(CONF_DEFAULT_DUE_SOON_HOURS, DEFAULT_DUE_SOON_HOURS)
+            )
+
+            flower_id = payload.get("id") or f"flower_{uuid4().hex[:8]}"
+            floor_id = str(payload["floor_id"])
+            floor = self.get_floor(floor_id)
+            if floor is None:
+                raise KeyError(f"Unknown floor_id: {floor_id}")
+
+            x = round_m(payload["x"])
+            y = round_m(payload["y"])
+            room_id = find_room_for_point(x, y, floor)
+
+            existing = self.data.get("flowers", {}).get(flower_id)
+            if existing is not None:
+                flower = deepcopy(existing)
+                flower["floor_id"] = floor_id
+                flower["room_id"] = room_id
+                flower["name"] = str(payload.get("name", flower["name"]))
+                if "species" in payload:
+                    if payload["species"]:
+                        flower["species"] = str(payload["species"])
+                    else:
+                        flower.pop("species", None)
+                flower["x"] = x
+                flower["y"] = y
+                if "diameter_m" in payload and payload["diameter_m"] is not None:
+                    flower["diameter_m"] = round_m(payload["diameter_m"])
+                if "watering_interval_days" in payload:
+                    flower["watering_interval_days"] = payload["watering_interval_days"]
+                if "due_soon_hours" in payload and payload["due_soon_hours"] is not None:
+                    flower["due_soon_hours"] = float(payload["due_soon_hours"])
+                if "moisture_entity_id" in payload:
+                    flower["moisture_entity_id"] = payload["moisture_entity_id"] or None
+                if "moisture_low_threshold" in payload:
+                    flower["moisture_low_threshold"] = payload["moisture_low_threshold"]
+                if "care_info" in payload:
+                    flower["care_info"] = deepcopy(payload["care_info"])
+                flower["updated_at"] = now_iso
+            else:
+                flower = {
+                    "id": flower_id,
+                    "floor_id": floor_id,
+                    "room_id": room_id,
+                    "name": str(payload.get("name") or "New Flower"),
+                    "x": x,
+                    "y": y,
+                    "diameter_m": round_m(
+                        payload.get("diameter_m", DEFAULT_FLOWER_DIAMETER_M)
+                    ),
+                    "watering_interval_days": payload.get("watering_interval_days"),
+                    "due_soon_hours": float(
+                        payload.get("due_soon_hours")
+                        if payload.get("due_soon_hours") is not None
+                        else default_due_soon
+                    ),
+                    "moisture_entity_id": payload.get("moisture_entity_id") or None,
+                    "moisture_low_threshold": payload.get("moisture_low_threshold"),
+                    "watering_history": [],
+                    "photos": [],
+                    "care_info": deepcopy(payload.get("care_info")),
+                    "created_at": now_iso,
+                    "updated_at": now_iso,
+                }
+                if payload.get("species"):
+                    flower["species"] = str(payload["species"])
+
+            self.data.setdefault("flowers", {})[flower_id] = flower
+            await self._async_persist_and_notify()
+            return deepcopy(self.data["flowers"][flower_id])
+
+    async def async_delete_flower(self, flower_id: str) -> dict[str, Any]:
+        """Delete a flower from storage and return the removed flower record."""
+        async with self._lock:
+            flowers = self.data.get("flowers", {})
+            if flower_id not in flowers:
+                raise KeyError(f"Unknown flower_id: {flower_id}")
+            removed = flowers.pop(flower_id)
+            await self._async_persist_and_notify()
+            return removed
+
+    async def async_water_flower(
+        self,
+        flower_id: str,
+        timestamp: str | None = None,
+        note: str | None = None,
+    ) -> dict[str, Any]:
+        """Append a watering event to a flower and persist."""
+        async with self._lock:
+            flower = self.data.get("flowers", {}).get(flower_id)
+            if flower is None:
+                raise KeyError(f"Unknown flower_id: {flower_id}")
+
+            parsed = parse_iso_datetime(timestamp) if timestamp else None
+            ts_iso = format_iso_utc(parsed or datetime.now(timezone.utc))
+            event: dict[str, Any] = {
+                "id": f"water_{uuid4().hex[:8]}",
+                "timestamp": ts_iso,
+            }
+            if note:
+                event["note"] = str(note)
+
+            flower.setdefault("watering_history", []).append(event)
+            flower["updated_at"] = format_iso_utc(datetime.now(timezone.utc))
+            await self._async_persist_and_notify()
+            return event
+
+    async def async_unwater_flower(
+        self,
+        flower_id: str,
+        event_id: str,
+    ) -> None:
+        """Remove a watering event (undo accidental watering)."""
+        async with self._lock:
+            flower = self.data.get("flowers", {}).get(flower_id)
+            if flower is None:
+                raise KeyError(f"Unknown flower_id: {flower_id}")
+
+            history = flower.get("watering_history", [])
+            new_history = [ev for ev in history if ev.get("id") != event_id]
+            if len(new_history) == len(history):
+                raise KeyError(f"Unknown watering event_id: {event_id}")
+
+            flower["watering_history"] = new_history
+            flower["updated_at"] = format_iso_utc(datetime.now(timezone.utc))
+            await self._async_persist_and_notify()
+
+    async def async_add_photo(
+        self,
+        flower_id: str,
+        photo: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Append a timestamped status photo to a flower."""
+        async with self._lock:
+            flower = self.data.get("flowers", {}).get(flower_id)
+            if flower is None:
+                raise KeyError(f"Unknown flower_id: {flower_id}")
+
+            flower.setdefault("photos", []).append(deepcopy(photo))
+            flower["updated_at"] = format_iso_utc(datetime.now(timezone.utc))
+            await self._async_persist_and_notify()
+            return deepcopy(photo)
+
+    async def async_delete_photo(
+        self,
+        photo_id: str,
+    ) -> tuple[str, dict[str, Any]]:
+        """Remove a photo metadata entry by photo_id and return (flower_id, photo)."""
+        async with self._lock:
+            for flower_id, flower in self.data.get("flowers", {}).items():
+                photos = flower.get("photos", [])
+                for idx, photo in enumerate(photos):
+                    if photo.get("id") == photo_id:
+                        removed = photos.pop(idx)
+                        flower["updated_at"] = format_iso_utc(
+                            datetime.now(timezone.utc)
+                        )
+                        await self._async_persist_and_notify()
+                        return flower_id, removed
+            raise KeyError(f"Unknown photo_id: {photo_id}")
+
+    async def async_update_care_info(
+        self,
+        flower_id: str,
+        care_info: dict[str, Any],
+        ai_health_note: str | None = None,
+    ) -> dict[str, Any]:
+        """Update a flower's care_info and optionally annotate its latest photo."""
+        async with self._lock:
+            flower = self.data.get("flowers", {}).get(flower_id)
+            if flower is None:
+                raise KeyError(f"Unknown flower_id: {flower_id}")
+
+            flower["care_info"] = deepcopy(care_info)
+            if ai_health_note and flower.get("photos"):
+                flower["photos"][-1]["ai_health_note"] = str(ai_health_note)
+            flower["updated_at"] = format_iso_utc(datetime.now(timezone.utc))
+            await self._async_persist_and_notify()
+            return deepcopy(flower)

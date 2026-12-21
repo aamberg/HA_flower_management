@@ -1,0 +1,20 @@
+{
+  "domain": "flower_management",
+  "name": "Flower Management",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom"
+  ],
+  "after_dependencies": [
+    "ai_task"
+  ],
+  "documentation": "https://github.com/aamberg/HA_flower_management",
+  "iot_class": "local_push",
+  "requirements": [
+    "Pillow>=10.0.0"
+  ],
+  "version": "0.1.0"
+}

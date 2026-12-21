@@ -6,7 +6,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ## Phase 1 — Project Scaffold, HA Integration Core & Standalone Dev Shell (Active)
 
-- [ ] **P1-01 — Backend Integration Scaffold & Storage Layer** (`backend`)
+- [x] **P1-01 — Backend Integration Scaffold & Storage Layer** (`backend`) — *completed on `feat/p1-01-backend-scaffold`*
   - **Goal:** Create HACS metadata (`hacs.json`), `custom_components/flower_management/` core (`manifest.json`, `const.py`, `storage.py`, `status.py`, `coordinator.py`, `config_flow.py`, `strings.json`, `translations/{en,de}.json`).
   - **Acceptance Criteria:**
     - `storage.py` persists `schema_version: 1` (`floors`, `flowers`, `placeables`) via HA `Store` and seeds 1 default floor on first run.

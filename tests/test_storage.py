@@ -1,0 +1,205 @@
+"""Unit tests for storage.py, coordinator.py, and config_flow.py."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from custom_components.flower_management.config_flow import (
+    FlowerManagementConfigFlow,
+    FlowerManagementOptionsFlow,
+    validate_options_input,
+)
+from custom_components.flower_management.const import (
+    AI_PROVIDER_GEMINI,
+    AI_PROVIDER_HA_TASK,
+    AI_PROVIDER_OPENAI,
+    CONF_AI_API_KEY,
+    CONF_AI_BASE_URL,
+    CONF_AI_PROVIDER,
+    DEFAULT_FLOOR_ID,
+    DEFAULT_OPENAI_BASE_URL,
+    DEFAULT_WALL_HEIGHT_M,
+    DEFAULT_WALL_THICKNESS_M,
+    SCHEMA_VERSION,
+)
+from custom_components.flower_management.coordinator import FlowerManagementCoordinator
+from custom_components.flower_management.storage import FlowerManagementStorage
+
+
+async def test_storage_seeds_default_floor_on_first_run(hass: Any) -> None:
+    storage = FlowerManagementStorage(hass)
+    data = await storage.async_load()
+
+    assert data["schema_version"] == SCHEMA_VERSION
+    assert len(data["floors"]) == 1
+    floor = data["floors"][0]
+    assert floor["id"] == DEFAULT_FLOOR_ID
+    assert floor["wall_height_m"] == DEFAULT_WALL_HEIGHT_M
+    assert floor["wall_thickness_m"] == DEFAULT_WALL_THICKNESS_M
+    assert data["flowers"] == {}
+    assert data["placeables"] == {}
+
+    # Reload from disk to verify persistence
+    reloaded = await storage.async_load()
+    assert reloaded == data
+
+
+async def test_storage_rounds_meter_coordinates_to_millimeters(hass: Any) -> None:
+    storage = FlowerManagementStorage(hass)
+    data = await storage.async_load()
+    data["floors"][0]["vertices"]["v1"] = {
+        "id": "v1",
+        "x": 1.234567,
+        "y": 2.987654,
+    }
+    data["flowers"]["f1"] = {
+        "id": "f1",
+        "floor_id": DEFAULT_FLOOR_ID,
+        "room_id": None,
+        "name": "Monstera",
+        "x": 0.55555,
+        "y": 1.11111,
+        "diameter_m": 0.4449,
+        "watering_interval_days": 7,
+        "due_soon_hours": 24,
+        "moisture_entity_id": None,
+        "moisture_low_threshold": None,
+        "watering_history": [],
+        "photos": [],
+        "care_info": None,
+        "created_at": "2026-12-21T10:00:00Z",
+        "updated_at": "2026-12-21T10:00:00Z",
+    }
+
+    saved = await storage.async_save(data)
+    assert saved["floors"][0]["vertices"]["v1"]["x"] == 1.235
+    assert saved["floors"][0]["vertices"]["v1"]["y"] == 2.988
+    assert saved["flowers"]["f1"]["x"] == 0.556
+    assert saved["flowers"]["f1"]["y"] == 1.111
+    assert saved["flowers"]["f1"]["diameter_m"] == 0.445
+
+
+async def test_coordinator_floorplan_flowers_watering_and_moisture(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    coordinator = FlowerManagementCoordinator(hass, config_entry)
+    await coordinator.async_load()
+
+    notifications: list[int] = []
+    unsub = coordinator.async_add_listener(lambda: notifications.append(1))
+
+    # Save a 4m x 3m rectangular room on floor_1
+    vertices = {
+        "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+        "v2": {"id": "v2", "x": 4.0, "y": 0.0},
+        "v3": {"id": "v3", "x": 4.0, "y": 3.0},
+        "v4": {"id": "v4", "x": 0.0, "y": 3.0},
+    }
+    walls = {
+        "w1": {"id": "w1", "start_vertex_id": "v1", "end_vertex_id": "v2"},
+        "w2": {"id": "w2", "start_vertex_id": "v2", "end_vertex_id": "v3"},
+        "w3": {"id": "w3", "start_vertex_id": "v3", "end_vertex_id": "v4"},
+        "w4": {"id": "w4", "start_vertex_id": "v4", "end_vertex_id": "v1"},
+    }
+    rooms = {
+        "room_1": {
+            "id": "room_1",
+            "name": "Living Room",
+            "vertex_ids": ["v1", "v2", "v3", "v4"],
+            "wall_ids": ["w1", "w2", "w3", "w4"],
+        }
+    }
+    await coordinator.async_save_floorplan(DEFAULT_FLOOR_ID, vertices, walls, rooms)
+
+    # Add a flower inside room_1 linked to a moisture sensor
+    flower = await coordinator.async_upsert_flower(
+        {
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Monstera",
+            "x": 2.0,
+            "y": 1.5,
+            "diameter_m": 0.45,
+            "watering_interval_days": 7,
+            "moisture_entity_id": "sensor.monstera_moisture",
+            "moisture_low_threshold": 25,
+        }
+    )
+    assert flower["room_id"] == "room_1"
+
+    # Water the flower and verify status becomes ok
+    event = await coordinator.async_water_flower(flower["id"], note="Deep soak")
+    assert event["note"] == "Deep soak"
+    payload = coordinator.get_state_payload()
+    assert payload["flower_statuses"][flower["id"]]["state"] == "ok"
+    assert payload["room_statuses"]["room_1"]["state"] == "ok"
+
+    # Drop moisture below threshold -> live state listener fires and status becomes overdue
+    before_count = len(notifications)
+    hass.states.async_set("sensor.monstera_moisture", "18")
+    assert len(notifications) == before_count + 1
+    payload = coordinator.get_state_payload()
+    assert payload["flower_statuses"][flower["id"]]["state"] == "overdue"
+    assert payload["flower_statuses"][flower["id"]]["reason"] == "low_moisture"
+    assert payload["room_statuses"]["room_1"]["state"] == "overdue"
+
+    # Undo watering event
+    await coordinator.async_unwater_flower(flower["id"], event["id"])
+    assert coordinator.data["flowers"][flower["id"]]["watering_history"] == []
+
+    # Cannot delete the last remaining floor
+    with pytest.raises(ValueError):
+        await coordinator.async_delete_floor(DEFAULT_FLOOR_ID)
+
+    # Add a second floor then delete it
+    await coordinator.async_upsert_floor(floor_id="floor_2", name="Upstairs")
+    assert len(coordinator.data["floors"]) == 2
+    await coordinator.async_delete_floor("floor_2")
+    assert len(coordinator.data["floors"]) == 1
+
+    unsub()
+    await coordinator.async_unload()
+
+
+async def test_config_and_options_flow(config_entry: Any) -> None:
+    flow = FlowerManagementConfigFlow()
+    form_result = await flow.async_step_user(None)
+    assert form_result["type"] == "form"
+    assert form_result["step_id"] == "user"
+
+    create_result = await flow.async_step_user({})
+    assert create_result["type"] == "create_entry"
+    assert create_result["title"] == "Flower Management"
+
+    # Options validation: Gemini without API key fails
+    errors = validate_options_input({CONF_AI_PROVIDER: AI_PROVIDER_GEMINI, CONF_AI_API_KEY: ""})
+    assert errors[CONF_AI_API_KEY] == "api_key_required"
+
+    # Options validation: invalid base URL fails
+    errors = validate_options_input(
+        {
+            CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+            CONF_AI_API_KEY: "sk-test",
+            CONF_AI_BASE_URL: "ftp://bad-url",
+        }
+    )
+    assert errors[CONF_AI_BASE_URL] == "invalid_base_url"
+
+    # Options flow: HA AI Task succeeds with no API key
+    options_flow = FlowerManagementOptionsFlow(config_entry)
+    res_ha = await options_flow.async_step_init({CONF_AI_PROVIDER: AI_PROVIDER_HA_TASK})
+    assert res_ha["type"] == "create_entry"
+    assert res_ha["data"][CONF_AI_PROVIDER] == AI_PROVIDER_HA_TASK
+
+    # Options flow: OpenAI-compatible fills default base URL when omitted
+    res_openai = await options_flow.async_step_init(
+        {
+            CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+            CONF_AI_API_KEY: "sk-secret",
+            CONF_AI_BASE_URL: "",
+        }
+    )
+    assert res_openai["type"] == "create_entry"
+    assert res_openai["data"][CONF_AI_BASE_URL] == DEFAULT_OPENAI_BASE_URL
