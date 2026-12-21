@@ -50,7 +50,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ## Phase 3 — Unified Plant Menu, Details Drawer, Status Photos & AskAI (Active)
 
-- [ ] **P3-01 — Photo Store & Authenticated HTTP API** (`photos`)
+- [x] **P3-01 — Photo Store & Authenticated HTTP API** (`photos`) — *completed on `feat/p3-01-photo-store-http-api`*
   - **Goal:** Implement `photo_store.py` (Pillow `MAX_IMAGE_PIXELS` bomb guard, magic-byte validation, EXIF auto-orient + strip, WebP `1280px` full + `320px` thumb, `15 MB` cap, UUID-only paths) and `http_api.py` (`POST`/`GET`/`DELETE` with `requires_auth = True`).
   - **Acceptance Criteria:**
     - Uploading a photo always appends to `flower.photos` and updates `image.<flower>_latest`.

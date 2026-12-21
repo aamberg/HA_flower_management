@@ -21,6 +21,7 @@ from .const import (
     STATIC_FRONTEND_URL,
 )
 from .coordinator import FlowerManagementCoordinator
+from .http_api import async_register_http_views
 from .websocket_api import async_register_websocket_commands
 
 PLATFORMS: list[Platform] = [
@@ -143,6 +144,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.runtime_data = coordinator
 
     async_register_websocket_commands(hass)
+    async_register_http_views(hass)
     await _async_register_frontend(hass)
     _register_services(hass)
 

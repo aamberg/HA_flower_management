@@ -61,3 +61,15 @@ DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 
 # Dispatcher signals
 SIGNAL_STATE_UPDATED = f"{DOMAIN}_state_updated"
+
+# Photo storage & processing limits
+PHOTOS_DIR_NAME = "photos"
+PHOTO_MAX_UPLOAD_BYTES = 15 * 1024 * 1024  # 15 MB
+PHOTO_MULTIPART_OVERHEAD_BYTES = 64 * 1024  # 64 KB for multipart headers
+PHOTO_MAX_IMAGE_PIXELS = 25_000_000  # Decompression bomb guard
+PHOTO_FULL_MAX_SIDE_PX = 1280
+PHOTO_FULL_QUALITY = 84
+PHOTO_THUMB_MAX_SIDE_PX = 320
+PHOTO_THUMB_QUALITY = 78
+PHOTO_ALLOWED_FORMATS = frozenset({"JPEG", "PNG", "WEBP", "MPO", "HEIF", "HEIC"})
+

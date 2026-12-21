@@ -28,6 +28,7 @@ from .const import (
     DEFAULT_WALL_THICKNESS_M,
     SIGNAL_STATE_UPDATED,
 )
+from .photo_store import PhotoStore
 from .status import (
     compute_flower_status,
     compute_room_status,
@@ -46,11 +47,13 @@ class FlowerManagementCoordinator:
         hass: HomeAssistant,
         entry: ConfigEntry,
         storage: FlowerManagementStorage | None = None,
+        photo_store: PhotoStore | None = None,
     ) -> None:
         """Initialize the coordinator."""
         self.hass = hass
         self.entry = entry
         self.storage = storage or FlowerManagementStorage(hass)
+        self.photo_store = photo_store or PhotoStore.from_hass(hass)
         self.data: dict[str, Any] = {}
         self._lock = asyncio.Lock()
         self._listeners: set[Callable[[], None]] = set()
@@ -290,6 +293,11 @@ class FlowerManagementCoordinator:
 
             self.data["floors"] = [f for f in floors if f["id"] != floor_id]
             # Remove flowers & placeables that belonged to the deleted floor
+            removed_flower_ids = [
+                fid
+                for fid, fl in self.data.get("flowers", {}).items()
+                if fl.get("floor_id") == floor_id
+            ]
             self.data["flowers"] = {
                 fid: fl
                 for fid, fl in self.data.get("flowers", {}).items()
@@ -302,6 +310,10 @@ class FlowerManagementCoordinator:
             }
 
             await self._async_persist_and_notify()
+            for removed_fid in removed_flower_ids:
+                await self.photo_store.async_delete_flower_photos(
+                    self.hass, removed_fid
+                )
             return self.get_state_payload()
 
     async def async_upsert_flower(
@@ -385,13 +397,14 @@ class FlowerManagementCoordinator:
             return deepcopy(self.data["flowers"][flower_id])
 
     async def async_delete_flower(self, flower_id: str) -> dict[str, Any]:
-        """Delete a flower from storage and return the removed flower record."""
+        """Delete a flower from storage and remove its photo files from disk."""
         async with self._lock:
             flowers = self.data.get("flowers", {})
             if flower_id not in flowers:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
             removed = flowers.pop(flower_id)
             await self._async_persist_and_notify()
+            await self.photo_store.async_delete_flower_photos(self.hass, flower_id)
             return removed
 
     async def async_water_flower(
@@ -456,11 +469,19 @@ class FlowerManagementCoordinator:
             await self._async_persist_and_notify()
             return deepcopy(photo)
 
+    def find_photo(self, photo_id: str) -> tuple[str, dict[str, Any]] | None:
+        """Look up (flower_id, photo_dict) by photo_id in persisted metadata."""
+        for flower_id, flower in self.data.get("flowers", {}).items():
+            for photo in flower.get("photos", []):
+                if photo.get("id") == photo_id:
+                    return flower_id, deepcopy(photo)
+        return None
+
     async def async_delete_photo(
         self,
         photo_id: str,
     ) -> tuple[str, dict[str, Any]]:
-        """Remove a photo metadata entry by photo_id and return (flower_id, photo)."""
+        """Remove a photo metadata entry and its files on disk."""
         async with self._lock:
             for flower_id, flower in self.data.get("flowers", {}).items():
                 photos = flower.get("photos", [])
@@ -471,6 +492,9 @@ class FlowerManagementCoordinator:
                             datetime.now(UTC)
                         )
                         await self._async_persist_and_notify()
+                        await self.photo_store.async_delete_photo_files(
+                            self.hass, flower_id, removed
+                        )
                         return flower_id, removed
             raise KeyError(f"Unknown photo_id: {photo_id}")
 

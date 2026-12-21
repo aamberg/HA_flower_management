@@ -152,9 +152,13 @@ def _install_ha_stubs() -> None:
     class FakeHttp:
         def __init__(self) -> None:
             self.static_paths: list[Any] = []
+            self.views: list[Any] = []
 
         async def async_register_static_paths(self, configs: list[Any]) -> None:
             self.static_paths.extend(configs)
+
+        def register_view(self, view: Any) -> None:
+            self.views.append(view)
 
     class Config:
         def __init__(self, config_dir: Path) -> None:
@@ -410,7 +414,13 @@ def _install_ha_stubs() -> None:
         path: str
         cache_headers: bool = True
 
+    class HomeAssistantView:
+        url: str = ""
+        name: str = ""
+        requires_auth: bool = True
+
     ha_http.StaticPathConfig = StaticPathConfig
+    ha_http.HomeAssistantView = HomeAssistantView
 
     # Entity base classes (sensor, button, image)
     class Entity:
@@ -648,6 +658,85 @@ def _install_ha_stubs() -> None:
 
 
 _install_ha_stubs()
+
+
+def _install_aiohttp_stubs() -> None:
+    """Install minimal aiohttp.web stubs if aiohttp is not installed."""
+    if "aiohttp" in sys.modules:
+        return
+
+    aiohttp_mod = types.ModuleType("aiohttp")
+    web_mod = types.ModuleType("aiohttp.web")
+
+    class Request:
+        """Minimal aiohttp.web.Request stub for unit tests."""
+
+        def __init__(
+            self,
+            *,
+            app: dict[str, Any],
+            query: dict[str, str] | None = None,
+            content_length: int | None = None,
+            multipart_reader: Any = None,
+        ) -> None:
+            self.app = app
+            self.query = query or {}
+            self.content_length = content_length
+            self._multipart_reader = multipart_reader
+
+        async def multipart(self) -> Any:
+            if self._multipart_reader is None:
+                raise ValueError("Request is not multipart/form-data")
+            return self._multipart_reader
+
+    class Response:
+        """Minimal aiohttp.web.Response stub."""
+
+        def __init__(
+            self,
+            *,
+            body: bytes | None = None,
+            text: str | None = None,
+            status: int = 200,
+            content_type: str | None = None,
+            headers: dict[str, str] | None = None,
+        ) -> None:
+            if body is not None:
+                self.body = body
+            elif text is not None:
+                self.body = text.encode("utf-8")
+            else:
+                self.body = b""
+            self.status = status
+            self.content_type = content_type
+            self.headers = dict(headers or {})
+
+        def json_data(self) -> Any:
+            return json.loads(self.body.decode("utf-8"))
+
+    def json_response(
+        data: Any,
+        *,
+        status: int = 200,
+        headers: dict[str, str] | None = None,
+    ) -> Response:
+        return Response(
+            body=json.dumps(data).encode("utf-8"),
+            status=status,
+            content_type="application/json",
+            headers=headers,
+        )
+
+    web_mod.Request = Request
+    web_mod.Response = Response
+    web_mod.json_response = json_response
+    aiohttp_mod.web = web_mod
+
+    sys.modules["aiohttp"] = aiohttp_mod
+    sys.modules["aiohttp.web"] = web_mod
+
+
+_install_aiohttp_stubs()
 
 
 async def dispatch_ws_command(
