@@ -39,7 +39,7 @@ export const de: Record<TranslationKey, string> = {
     "Three.js-3D-Szene mit 2,5 m hohen Wänden und dynamischem 80% → 30% Raumausschnitt folgt in Phase 4.",
   "shell.pixelTitle": "Pixel-Szene",
   "shell.pixelSubtitle":
-    "Echtzeit-Pixel-Art-Post-Processing über der gemeinsamen 3D-Szene folgt in Phase 5.",
+    "HD-2D-Pixel-Art mit Ziegelwänden, Holzboden und 2,5D-Pflanzen-Sprites über der gemeinsamen 3D-Szene.",
 
   "summary.rooms": "Räume",
   "summary.plants": "Pflanzen",
@@ -154,6 +154,7 @@ export const de: Record<TranslationKey, string> = {
   "scene3d.resetCamera": "Ansicht zurücksetzen",
   "scene3d.wallsAuto": "Wände: Auto",
   "scene3d.wallsAllLow": "Wände: Alle tief",
+  "scene3d.pixelScale": "Pixel: {scale}×",
   "scene3d.hintDesktop": "Raum überfahren zum Hineinschauen · Pflanze anklicken",
   "scene3d.hintTouch": "Raum antippen zum Hineinschauen · Pflanze antippen",
   "scene3d.webglLost": "3D-Ansicht pausiert (WebGL-Kontext verloren). Stelle wieder her…",

@@ -37,7 +37,7 @@ export const en = {
     "Three.js 3D scene with 2.5 m walls and dynamic 80% → 30% room-hover cutaway arrives in Phase 4.",
   "shell.pixelTitle": "Pixel Scene",
   "shell.pixelSubtitle":
-    "Real-time low-res pixel-art post-processing over the shared 3D scene arrives in Phase 5.",
+    "HD-2D pixel-art brick walls, oak floors, and 2.5D plant sprites over the shared 3D scene.",
 
   "summary.rooms": "Rooms",
   "summary.plants": "Plants",
@@ -151,6 +151,7 @@ export const en = {
   "scene3d.resetCamera": "Reset View",
   "scene3d.wallsAuto": "Walls: Auto",
   "scene3d.wallsAllLow": "Walls: All Low",
+  "scene3d.pixelScale": "Pixel: {scale}x",
   "scene3d.hintDesktop": "Hover a room to look inside · Click a plant to manage",
   "scene3d.hintTouch": "Tap a room to look inside · Tap a plant to manage",
   "scene3d.webglLost": "3D view paused (WebGL context lost). Restoring…",

@@ -290,17 +290,14 @@ Execution order:
      - Smoothly update `scale.y`: `scaleY += (targetRatio - scaleY) * (1 - Math.exp(-10 * dt))`.
   3. Corner pillars at vertex `v` set their target height ratio to `min(targetRatio of walls incident to v)`.
 
-### 4.3 View 3 — Pixel Scene Pipeline (`frontend/src/components/three/PixelPass.ts`)
+### 4.3 View 3 — Hybrid HD-2D Pixel Scene Pipeline (`PixelAssetFactory.ts`, `PixelPlantBuilder.ts`, `PixelPass.ts`)
 
-- Shares the exact same `THREE.Scene`, `Camera`, `OrbitControls`, wall cutaway updates, procedural plants, and raycasting.
+- Shares the exact same `THREE.Scene`, `Camera`, `OrbitControls`, wall cutaway updates, flower elevation `z`, and raycasting (`SceneView3D` stays mounted across `3d` and `pixel` tabs).
 - Pipeline:
-  1. Render color + depth into an offscreen `WebGLRenderTarget` scaled down by `pixelSize` (default `4` logical px per virtual pixel) with `THREE.NearestFilter` and `generateMipmaps = false`.
-  2. Render scene normals into a matching low-res normal `WebGLRenderTarget` (`MeshNormalMaterial` override).
-  3. Draw full-screen post-processing `ShaderMaterial`:
-     - **Depth edge detection** (Roberts/Sobel): draws crisp dark outlines around silhouettes of walls and potted plants.
-     - **Normal edge detection**: draws subtle bright crease highlights on convex top edges and subtle darker lines on concave interior corners.
-     - **Cozy Palette Quantization + 4×4 Ordered Bayer Dithering**: maps continuous lighting into warm, crisp pixel-art tonal bands without flat banding artifacts.
-  4. Apply subtle screen-space texel alignment on camera pan to minimize shimmering.
+  1. **Offline Procedural Pixel-Art Textures (`PixelAssetFactory.ts`)**: `NearestFilter` `CanvasTexture`s with zero external URLs — classic running-bond terracotta brick walls (world-space Y UV shader hook prevents vertical squishing during `80% → 30%` cutaway) + warm stone/mortar top caps, honey-oak wooden plank floors tiled in world meters, courtyard ground mat, and an extensible `PixelSpriteRegistry`.
+  2. **2.5D Pixel-Art Plant Sprites (`PixelPlantBuilder.ts`)**: `32×40` procedural pixel-art sprites for all 4 archetypes (`leafy`, `tall`, `succulent`, `trailing`) × 4 pot colors × healthy/overdue variants rendered as upright Y-axis cylindrical billboards with `alphaTest: 0.5`.
+  3. **Single-Pass Lightweight `PixelPass` (`PixelPass.ts`)**: Renders once into a low-res `WebGLRenderTarget` (`NearestFilter` + `DepthTexture`) scaled by `pixelSize` (`2 | 3 | 4`, default `2`, cycled via HUD), then applies ACESFilmic + sRGB tone mapping, linearized 4-neighbor depth-edge silhouette outlines, and subtle 4×4 ordered Bayer dithering/quantization.
+  4. **Theme Lighting**: Daylight in Light mode; cozy dimmed evening indoor lighting in Dark mode so brick and wood keep their natural warmth.
 
 ---
 
@@ -342,7 +339,7 @@ Check off each phase only after all unit tests, builds, and browser visual check
 - [x] **Verify**: `pnpm test` + visual browser test orbiting 360° around multi-room floorplan, hovering each room to confirm smooth 30% front-wall cutaway, clicking 3D flowers & droplet badges to water/inspect, and verifying Light/Dark, EN/DE, and `390×844` mobile portrait layout.
 
 ### Phase 5 — View 3 (Bonus): Pixel Scene Post-Processing & HACS Polish
-- [ ] Implement `three/PixelPass.ts` (low-res `NearestFilter` render target + depth/normal edge outlines + cozy palette quantization & Bayer dithering + texel snapping).
-- [ ] Wire `Pixel` mode toggle into `SceneController.ts` so View 2 and View 3 switch seamlessly with zero scene rebuild and identical camera/cutaway/click behavior.
+- [x] Implement Hybrid HD-2D Pixel Scene (`PixelAssetFactory.ts`, `PixelPlantBuilder.ts`, `PixelPass.ts`) with classic terracotta brick walls (non-squishing cutaway + stone top cap), honey-oak wooden floors, 2.5D pixel-art plant billboard sprites, and lightweight single-pass `PixelPass` (`2x / 3x / 4x` HUD cycle).
+- [x] Wire `Pixel` mode toggle into `SceneController.ts` and `App.tsx` so View 2 and View 3 switch seamlessly with zero scene rebuild and identical camera/cutaway/click behavior.
 - [ ] Polish mobile/touch ergonomics (tap room to toggle cutaway, touch-friendly controls), write `README.md` with HACS install & usage instructions.
 - [ ] **Final Verification**: Full `pytest tests/ -v`, `cd frontend && npm run typecheck && npm test && npm run build`, verify clean HACS bundle in `custom_components/flower_management/frontend/`, and visually inspect all 3 views in Light/Dark + EN/DE.

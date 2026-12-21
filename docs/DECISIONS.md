@@ -105,3 +105,20 @@ Record every non-trivial technical or design choice here using the template in `
 - **Consequences:**
   - *Positive:* Smooth 3D interaction on older mobile/tablet GPUs, zero idle power/heat drain on wall-mounted tablets, accurate vertical plant placement, and effortless touch tapping.
   - *Trade-offs / Constraints:* No dynamic cast wall shadows in 3D view; any future animation in Three.js must call `requestRender()` to wake the loop rather than assuming continuous 60 fps rendering.
+
+---
+
+## ADR-009: Hybrid HD-2D Pixel Scene — Procedural Brick/Wood Textures, 2.5D Plant Sprites & Lightweight PixelPass
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** View 3 (Pixel Scene) reuses the interactive 3D scene (`SceneController`, camera, `80% → 30%` room cutaway, flower elevation `z`, and raycasting), and should render walls as classic terracotta brick, floors as classic honey-oak wood planks, and flowers (plus future placeables) in a cohesive pixel-art style without blowing the mobile-first GPU budget or requiring external asset URLs.
+- **Decision:**
+  - Use a **Hybrid HD-2D** approach combining offline procedural `NearestFilter` `CanvasTexture`s (`PixelAssetFactory.ts`) with a single-pass low-res `PixelPass` (`PixelPass.ts`, default `pixelSize = 2`, HUD cycle `2x / 3x / 4x`):
+    - **Brick walls & stone top caps** (`FloorplanMeshBuilder.ts`): world-meter UVs + a minimal `onBeforeCompile` world-Y UV hook so brick courses never squash vertically during `80% → 30%` wall cutaway animations.
+    - **Honey-oak wooden floors**: world-meter tiled planks with subtle warm highlight on active/hovered rooms, and cozy dimmed evening lighting in Dark mode (preserving warm brick & wood tones).
+    - **2.5D Pixel-Art Plant Sprites** (`PixelPlantBuilder.ts`): `32×40` procedural pixel-art sprites for all 4 archetypes (`leafy`, `tall`, `succulent`, `trailing`) × 4 pot colors × healthy/overdue variants rendered as upright Y-axis cylindrical billboards with `alphaTest: 0.5` (full depth-buffer & silhouette outline participation), backed by an extensible `PixelSpriteRegistry` for future `PlaceableItem`s.
+    - **Single-pass `PixelPass`**: renders once into a low-res `WebGLRenderTarget` with `DepthTexture` (avoiding a second `MeshNormalMaterial` scene pass that doubles draw calls and breaks `alphaTest` plant silhouettes), applying ACESFilmic + sRGB output, linearized depth-edge silhouette outlines, and subtle 4×4 Bayer dithering.
+- **Consequences:**
+  - *Positive:* Zero external assets/URLs, instant zero-rebuild switching between View 2 (`3D`) and View 3 (`Pixel`), non-squishing brick cutaway, easy extensibility for future pixel items, and low mobile/tablet GPU cost.
+  - *Trade-offs / Constraints:* 2.5D billboard sprites face the camera horizontally rather than having full 3D top-down geometry when viewed from directly overhead; `PixelAssetFactory` textures and `PixelPass` render targets must be explicitly disposed on rebuild/unmount.

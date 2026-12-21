@@ -47,20 +47,20 @@ const ARCHETYPES: readonly PlantArchetype[] = [
   "trailing",
 ];
 
-const STATUS_RING_COLORS: Record<FlowerStatusState, number> = {
+export const STATUS_RING_COLORS: Record<FlowerStatusState, number> = {
   ok: 0x2e9d5b,
   due_soon: 0xe09f24,
   overdue: 0xdc4c46,
   unknown: 0x8b95a5,
 };
 
-const POT_COLORS = [0xc76f4a, 0xd8d2c7, 0x8ea18f, 0x5c646e] as const;
+export const POT_COLORS = [0xc76f4a, 0xd8d2c7, 0x8ea18f, 0x5c646e] as const;
 const FOLIAGE_HEALTHY_COLORS = [0x3d8b53, 0x2f7646, 0x529b58] as const;
 const FOLIAGE_OVERDUE_COLOR = 0x8d8e3f;
-const MIN_HIT_RADIUS_M = 0.35;
+export const MIN_HIT_RADIUS_M = 0.35;
 
 /** Deterministic non-cryptographic hash for selecting plant archetype & pot color. */
-function hashString(input: string): number {
+export function hashString(input: string): number {
   let hash = 2166136261;
   for (let i = 0; i < input.length; i++) {
     hash ^= input.charCodeAt(i);
@@ -69,7 +69,7 @@ function hashString(input: string): number {
   return hash >>> 0;
 }
 
-function selectArchetype(flower: Flower): PlantArchetype {
+export function selectArchetype(flower: Flower): PlantArchetype {
   const hint = `${flower.name} ${flower.species ?? ""}`.toLowerCase();
   if (
     hint.includes("fig") ||

@@ -1,4 +1,4 @@
-import { Compass, Droplets, Layers } from "lucide-react";
+import { Compass, Droplets, Grid2x2, Layers } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type {
   ComputedFlowerStatus,
@@ -8,6 +8,7 @@ import type {
 } from "../../api/types";
 import type { WallCutawayMode } from "../../geometry/wallCutaway";
 import type { Translator } from "../../i18n";
+import { nextPixelScale, type PixelScale } from "./PixelPass";
 import {
   SceneController,
   type HoverTooltipState,
@@ -39,6 +40,7 @@ export function SceneView3D({
   onOpenFlowerMenuRef.current = onOpenFlowerMenu;
 
   const [wallMode, setWallMode] = useState<WallCutawayMode>("auto");
+  const [pixelScale, setPixelScale] = useState<PixelScale>(2);
   const [overlays, setOverlays] = useState<SceneOverlaySnapshot>({
     rooms: [],
     badges: [],
@@ -111,6 +113,10 @@ export function SceneView3D({
     controllerRef.current?.setRenderMode(renderMode);
   }, [renderMode]);
 
+  useEffect(() => {
+    controllerRef.current?.setPixelScale(pixelScale);
+  }, [pixelScale]);
+
   const hasGeometry =
     Object.keys(floor.walls).length > 0 || flowers.length > 0;
 
@@ -119,7 +125,9 @@ export function SceneView3D({
       <div
         ref={containerRef}
         className="fm-scene3d-canvas-host"
-        aria-label={t("shell.3dTitle")}
+        aria-label={
+          renderMode === "pixel" ? t("shell.pixelTitle") : t("shell.3dTitle")
+        }
       />
 
       {/* Projected 2D HTML Room Labels (non-interactive) */}
@@ -159,8 +167,18 @@ export function SceneView3D({
         ))}
       </div>
 
-      {/* Compact 3D HUD (top-right) */}
+      {/* Compact 3D / Pixel HUD (top-right) */}
       <div className="fm-3d-hud">
+        {renderMode === "pixel" && (
+          <button
+            type="button"
+            className="fm-3d-hud-btn"
+            onClick={() => setPixelScale((prev) => nextPixelScale(prev))}
+          >
+            <Grid2x2 size={14} aria-hidden="true" />
+            <span>{t("scene3d.pixelScale", { scale: pixelScale })}</span>
+          </button>
+        )}
         <button
           type="button"
           className={`fm-3d-hud-btn ${wallMode === "all_low" ? "fm-3d-hud-btn-active" : ""}`}

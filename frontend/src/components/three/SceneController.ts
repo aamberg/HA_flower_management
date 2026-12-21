@@ -30,6 +30,11 @@ import {
   buildFloorplanMeshes,
   type FloorplanSceneHandles,
 } from "./FloorplanMeshBuilder";
+import { PixelPass, type PixelScale } from "./PixelPass";
+import {
+  buildPixelPlantsMeshes,
+  type PixelPlantsSceneHandles,
+} from "./PixelPlantBuilder";
 import {
   buildPlantsMeshes,
   type PlantsSceneHandles,
@@ -96,14 +101,18 @@ export class SceneController {
   private readonly projVec = new THREE.Vector3();
 
   private floor: Floor | null = null;
+  private flowers: Flower[] = [];
   private flowerById = new Map<string, Flower>();
   private flowerStatuses: Record<string, ComputedFlowerStatus> = {};
   private theme: ThemeMode;
   private wallMode: WallCutawayMode = "auto";
   private renderMode: "3d" | "pixel" = "3d";
+  private pixelScale: PixelScale = 2;
 
   private floorplanHandles: FloorplanSceneHandles | null = null;
   private plantsHandles: PlantsSceneHandles | null = null;
+  private pixelPlantsHandles: PixelPlantsSceneHandles | null = null;
+  private pixelPass: PixelPass | null = null;
 
   private hoveredRoomId: string | null = null;
   private pinnedRoomId: string | null = null;
@@ -198,6 +207,29 @@ export class SceneController {
   }
 
   private applyThemeLighting(theme: ThemeMode): void {
+    if (this.renderMode === "pixel") {
+      if (theme === "dark") {
+        // Cozy dimmed evening indoor lighting — keeps brick terracotta & oak floors warm
+        this.scene.background = new THREE.Color(0x12161d);
+        this.hemiLight.color.setHex(0xa8bce0);
+        this.hemiLight.groundColor.setHex(0x3a2d25);
+        this.hemiLight.intensity = 0.78;
+        this.dirLight.color.setHex(0xffdca8);
+        this.dirLight.intensity = 0.84;
+        this.ambientLight.intensity = 0.28;
+      } else {
+        // Warm sunlit pixel daylight
+        this.scene.background = new THREE.Color(0xd7e0d0);
+        this.hemiLight.color.setHex(0xfffdf5);
+        this.hemiLight.groundColor.setHex(0xbfb29e);
+        this.hemiLight.intensity = 0.96;
+        this.dirLight.color.setHex(0xfff5de);
+        this.dirLight.intensity = 0.92;
+        this.ambientLight.intensity = 0.22;
+      }
+      return;
+    }
+
     if (theme === "dark") {
       this.scene.background = new THREE.Color(0x14181e);
       this.hemiLight.color.setHex(0xd8e2f0);
@@ -217,12 +249,37 @@ export class SceneController {
     }
   }
 
+  private ensurePixelResources(): void {
+    if (!this.pixelPass) {
+      this.pixelPass = new PixelPass(this.width, this.height, this.pixelScale);
+      this.pixelPass.setTheme(this.theme);
+    }
+    if (!this.pixelPlantsHandles) {
+      this.pixelPlantsHandles = buildPixelPlantsMeshes(
+        this.flowers,
+        this.flowerStatuses,
+        this.theme,
+      );
+      this.pixelPlantsHandles.root.visible = this.renderMode === "pixel";
+      this.scene.add(this.pixelPlantsHandles.root);
+    }
+  }
+
+  private getActivePlantsHandles(): PlantsSceneHandles | null {
+    if (this.renderMode === "pixel" && this.pixelPlantsHandles) {
+      return this.pixelPlantsHandles;
+    }
+    return this.plantsHandles;
+  }
+
   setTheme(theme: ThemeMode): void {
     if (this.theme === theme) return;
     this.theme = theme;
     this.applyThemeLighting(theme);
     this.floorplanHandles?.applyTheme(theme);
     this.plantsHandles?.applyTheme(theme);
+    this.pixelPlantsHandles?.applyTheme(theme);
+    this.pixelPass?.setTheme(theme);
     this.requestRender();
   }
 
@@ -232,10 +289,28 @@ export class SceneController {
     this.requestRender();
   }
 
-  /** Hook for Phase 5 PixelPass toggle without rebuilding scene geometry. */
+  /** Toggle between View 2 (3D) and View 3 (Pixel) with zero camera or scene rebuild. */
   setRenderMode(mode: "3d" | "pixel"): void {
     if (this.renderMode === mode) return;
     this.renderMode = mode;
+    if (mode === "pixel") {
+      this.ensurePixelResources();
+    }
+    this.floorplanHandles?.setRenderMode(mode);
+    if (this.plantsHandles) {
+      this.plantsHandles.root.visible = mode === "3d";
+    }
+    if (this.pixelPlantsHandles) {
+      this.pixelPlantsHandles.root.visible = mode === "pixel";
+    }
+    this.applyThemeLighting(this.theme);
+    this.requestRender();
+  }
+
+  setPixelScale(scale: PixelScale): void {
+    if (this.pixelScale === scale) return;
+    this.pixelScale = scale;
+    this.pixelPass?.setPixelSize(scale);
     this.requestRender();
   }
 
@@ -249,7 +324,11 @@ export class SceneController {
       this.floorplanHandles = null;
     }
 
-    this.floorplanHandles = buildFloorplanMeshes(floor, this.theme);
+    this.floorplanHandles = buildFloorplanMeshes(
+      floor,
+      this.theme,
+      this.renderMode,
+    );
     this.scene.add(this.floorplanHandles.root);
 
     if (isNewFloor) {
@@ -271,6 +350,7 @@ export class SceneController {
     flowers: Flower[],
     statuses: Record<string, ComputedFlowerStatus>,
   ): void {
+    this.flowers = flowers;
     this.flowerStatuses = statuses;
     this.flowerById = new Map(flowers.map((f) => [f.id, f]));
 
@@ -281,7 +361,23 @@ export class SceneController {
     }
 
     this.plantsHandles = buildPlantsMeshes(flowers, statuses, this.theme);
+    this.plantsHandles.root.visible = this.renderMode === "3d";
     this.scene.add(this.plantsHandles.root);
+
+    if (this.pixelPlantsHandles || this.renderMode === "pixel") {
+      if (this.pixelPlantsHandles) {
+        this.scene.remove(this.pixelPlantsHandles.root);
+        this.pixelPlantsHandles.dispose();
+        this.pixelPlantsHandles = null;
+      }
+      this.pixelPlantsHandles = buildPixelPlantsMeshes(
+        flowers,
+        statuses,
+        this.theme,
+      );
+      this.pixelPlantsHandles.root.visible = this.renderMode === "pixel";
+      this.scene.add(this.pixelPlantsHandles.root);
+    }
 
     if (this.hoveredFlowerId && !this.flowerById.has(this.hoveredFlowerId)) {
       this.hoveredFlowerId = null;
@@ -323,6 +419,7 @@ export class SceneController {
       Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO),
     );
     this.renderer.setSize(w, h, false);
+    this.pixelPass?.resize(w, h);
     this.requestRender();
   }
 
@@ -350,15 +447,13 @@ export class SceneController {
   }
 
   private raycastFlower(clientX: number, clientY: number): string | null {
-    if (!this.plantsHandles || this.plantsHandles.hitMeshes.length === 0) {
+    const activePlants = this.getActivePlantsHandles();
+    if (!activePlants || activePlants.hitMeshes.length === 0) {
       return null;
     }
     this.updatePointerNdc(clientX, clientY);
     this.raycaster.setFromCamera(this.pointerNdc, this.camera);
-    const hits = this.raycaster.intersectObjects(
-      this.plantsHandles.hitMeshes,
-      false,
-    );
+    const hits = this.raycaster.intersectObjects(activePlants.hitMeshes, false);
     if (hits.length === 0) return null;
     const flowerId = hits[0]?.object.userData.flowerId;
     return typeof flowerId === "string" ? flowerId : null;
@@ -530,8 +625,9 @@ export class SceneController {
       }
     }
 
-    if (this.plantsHandles) {
-      for (const handle of this.plantsHandles.handles.values()) {
+    const activePlants = this.getActivePlantsHandles();
+    if (activePlants) {
+      for (const handle of activePlants.handles.values()) {
         const state = this.flowerStatuses[handle.flowerId]?.state ?? "unknown";
         if (state !== "overdue" && state !== "due_soon") continue;
 
@@ -601,7 +697,13 @@ export class SceneController {
       }
     }
 
-    this.renderer.render(this.scene, this.camera);
+    if (this.renderMode === "pixel") {
+      this.ensurePixelResources();
+      this.pixelPlantsHandles?.updateBillboards(this.camera.position);
+      this.pixelPass!.render(this.renderer, this.scene, this.camera);
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
     this.projectOverlays();
 
     // Sleep cleanly when idle; only continue RAF while orbiting/damping or animating walls.
@@ -640,6 +742,15 @@ export class SceneController {
       this.scene.remove(this.plantsHandles.root);
       this.plantsHandles.dispose();
       this.plantsHandles = null;
+    }
+    if (this.pixelPlantsHandles) {
+      this.scene.remove(this.pixelPlantsHandles.root);
+      this.pixelPlantsHandles.dispose();
+      this.pixelPlantsHandles = null;
+    }
+    if (this.pixelPass) {
+      this.pixelPass.dispose();
+      this.pixelPass = null;
     }
 
     this.renderer.dispose();
