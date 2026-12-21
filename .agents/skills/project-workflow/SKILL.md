@@ -99,7 +99,7 @@ Whenever you start working:
 ### Case 5: No open Issues and no `[ ]` / `[-]` phases left (or no open Milestone exists)
 - Tell the user that all phases and tasks are complete (or no active Milestone exists).
 - Ask if they would like to close the finished Milestone (if open) and start a new iteration.
-- When closing the active Milestone, update `AGENTS.md` and `docs/ARCHITECTURE.md` if any architectural conventions changed during that milestone.
+- When closing the active Milestone, run a final **Docs & `AGENTS.md` Sync Check** (see below) across the milestone's changes before archiving it.
 
 ---
 
@@ -199,3 +199,8 @@ Audit `git diff main...HEAD` and `git status -s` against:
 - **Resource & memory safety**: Three.js geometries/materials/render targets disposed; Pillow strips EXIF and enforces size/MIME limits; no path traversal on photo IDs.
 - **Parity & localization**: `status.py` matches `MockApiClient.ts`; `en.ts` and `de.ts` have identical key sets; HACS bundle is rebuilt and clean.
 - **Acceptance criteria**: Every acceptance criterion in the GitHub Issue is satisfied.
+- **Docs & `AGENTS.md` Sync Check (Pre-Review & Milestone Close):**
+  - Check **before** moving every Issue to `status:in-review` (so doc edits are committed and reviewed on the same branch) and run a final sweep when closing a **Milestone**:
+  - **`AGENTS.md` (High-signal only — prevent prompt bloat):** Update *only* for durable, high-signal changes (new/changed architectural invariants, repo layout, tech stack, feature flags, or operational gotchas). **Never** log routine bugfixes, minor UI tweaks, or per-Issue changelogs in `AGENTS.md`.
+  - **`docs/ARCHITECTURE.md`:** Update whenever persisted data schemas, WS/HTTP/AI/entity contracts, or core algorithms change.
+  - **`docs/DECISIONS.md`:** Append a new `ADR-XXX` for non-trivial technical or design choices.
