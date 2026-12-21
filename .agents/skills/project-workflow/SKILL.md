@@ -93,7 +93,7 @@ Whenever you start working:
 
 ### Case 4: No open Issues in the active Milestone, but the Milestone description has an open `[ ]` phase
 1. Pick the next `[ ]` phase in the Milestone description and update it to `[-]` via `gh api -X PATCH repos/aamberg/HA_flower_management/milestones/<number> -f description=...`.
-2. Break that phase down into small, concrete working chunks and create a GitHub Issue for each chunk assigned to the Milestone (`gh issue create --milestone "<MILESTONE_TITLE>" --title "..." --body "..."`), including clear Acceptance Criteria in each Issue body.
+2. **Interview (`/grill-me` style) & Break Down into Issues:** Explore the relevant codebase first for any technical details answerable from code. Draft the phase's concrete working chunks (Issues) and interview the user **about each single Issue** one question at a time using `ask_question` (providing a recommended answer for each) until there is a shared understanding of each Issue's scope, UX/behavior details, edge cases, and Acceptance Criteria. Once aligned, create a GitHub Issue for each chunk assigned to the Milestone (`gh issue create --milestone "<MILESTONE_TITLE>" --title "..." --body "..."`), including the agreed Acceptance Criteria in each Issue body.
 3. Tell the user which phase was activated, list the created Issues, and ask for review and confirmation before starting the first Issue.
 
 ### Case 5: No open Issues and no `[ ]` / `[-]` phases left (or no open Milestone exists)
