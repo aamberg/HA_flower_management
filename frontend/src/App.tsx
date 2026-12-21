@@ -6,6 +6,7 @@ import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { FlowerDetailsDrawer } from "./components/plant/FlowerDetailsDrawer";
 import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
 import { SceneView3D } from "./components/three/SceneView3D";
+import { PIXEL_VIEW_ENABLED } from "./config/features";
 import { createTranslator } from "./i18n";
 import { useFlowerStore } from "./state/useFlowerStore";
 
@@ -163,7 +164,9 @@ export function App({
           flowers={store.activeFloorFlowers}
           flowerStatuses={store.state.flower_statuses}
           theme={theme}
-          renderMode={store.activeView === "pixel" ? "pixel" : "3d"}
+          renderMode={
+            PIXEL_VIEW_ENABLED && store.activeView === "pixel" ? "pixel" : "3d"
+          }
           onOpenFlowerMenu={(flowerId, anchor) =>
             setQuickMenu({ flowerId, anchor })
           }

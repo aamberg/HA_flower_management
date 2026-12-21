@@ -22,6 +22,7 @@ import type {
   ThemeMode,
   ViewMode,
 } from "../api/types";
+import { PIXEL_VIEW_ENABLED } from "../config/features";
 import type { Translator } from "../i18n";
 
 export interface TopBarProps {
@@ -121,16 +122,18 @@ export function TopBar({
             <Box size={14} aria-hidden="true" />
             <span>{t("views.3d")}</span>
           </button>
-          <button
-            type="button"
-            role="tab"
-            className="fm-tab"
-            aria-selected={activeView === "pixel"}
-            onClick={() => onSelectView("pixel")}
-          >
-            <Grid2x2 size={14} aria-hidden="true" />
-            <span>{t("views.pixel")}</span>
-          </button>
+          {PIXEL_VIEW_ENABLED && (
+            <button
+              type="button"
+              role="tab"
+              className="fm-tab"
+              aria-selected={activeView === "pixel"}
+              onClick={() => onSelectView("pixel")}
+            >
+              <Grid2x2 size={14} aria-hidden="true" />
+              <span>{t("views.pixel")}</span>
+            </button>
+          )}
         </nav>
       </div>
 

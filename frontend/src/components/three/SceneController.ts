@@ -78,8 +78,9 @@ export interface SceneControllerCallbacks {
 }
 
 const MAX_PIXEL_RATIO = 1.5;
-const TAP_MAX_DIST_PX = 8;
-const TAP_MAX_DURATION_MS = 350;
+const TAP_MAX_DIST_MOUSE_PX = 8;
+const TAP_MAX_DIST_TOUCH_PX = 14;
+const TAP_MAX_DURATION_MS = 380;
 const GROUND_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
 export class SceneController {
@@ -394,7 +395,7 @@ export class SceneController {
       radius: 5,
     };
     const aspect = Math.max(0.4, this.width / Math.max(1, this.height));
-    const portraitScale = aspect < 1 ? Math.min(1 / aspect, 1.9) : 1;
+    const portraitScale = aspect < 1 ? Math.min(1.28 / aspect, 2.4) : 1;
     const dist = Math.max(6.5, bounds.radius * 2.25 * portraitScale);
     this.controls.target.set(bounds.centerX, 0.4, bounds.centerZ);
     this.camera.position.set(
@@ -544,7 +545,11 @@ export class SceneController {
 
     const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     const dt = performance.now() - down.time;
-    if (dist > TAP_MAX_DIST_PX || dt > TAP_MAX_DURATION_MS) {
+    const maxDist =
+      down.pointerType === "mouse"
+        ? TAP_MAX_DIST_MOUSE_PX
+        : TAP_MAX_DIST_TOUCH_PX;
+    if (dist > maxDist || dt > TAP_MAX_DURATION_MS) {
       return;
     }
 

@@ -338,8 +338,8 @@ Check off each phase only after all unit tests, builds, and browser visual check
 - [x] Implement `SceneController.ts` & `SceneView3D.tsx` (mobile-first DPR `<= 1.5`, no shadow maps, on-demand idle-sleeping RAF loop, `OrbitControls`, smooth `80%` → `30%` hover/tap-to-pin cutaway, portrait-aware camera framing, projected HTML room labels & clickable overdue/due-soon droplet badges, clean GPU disposal, HA Light/Dark lighting presets).
 - [x] **Verify**: `pnpm test` + visual browser test orbiting 360° around multi-room floorplan, hovering each room to confirm smooth 30% front-wall cutaway, clicking 3D flowers & droplet badges to water/inspect, and verifying Light/Dark, EN/DE, and `390×844` mobile portrait layout.
 
-### Phase 5 — View 3 (Bonus): Pixel Scene Post-Processing & HACS Polish
+### Phase 5 — View 3 (Bonus): Pixel Scene Post-Processing & HACS Polish (Completed)
 - [x] Implement Hybrid HD-2D Pixel Scene (`PixelAssetFactory.ts`, `PixelPlantBuilder.ts`, `PixelPass.ts`) with classic terracotta brick walls (non-squishing cutaway + stone top cap), honey-oak wooden floors, 2.5D pixel-art plant billboard sprites, and lightweight single-pass `PixelPass` (`2x / 3x / 4x` HUD cycle).
-- [x] Wire `Pixel` mode toggle into `SceneController.ts` and `App.tsx` so View 2 and View 3 switch seamlessly with zero scene rebuild and identical camera/cutaway/click behavior.
-- [ ] Polish mobile/touch ergonomics (tap room to toggle cutaway, touch-friendly controls), write `README.md` with HACS install & usage instructions.
-- [ ] **Final Verification**: Full `pytest tests/ -v`, `cd frontend && npm run typecheck && npm test && npm run build`, verify clean HACS bundle in `custom_components/flower_management/frontend/`, and visually inspect all 3 views in Light/Dark + EN/DE.
+- [x] Wire `Pixel` mode toggle into `SceneController.ts` and `App.tsx` (currently gated behind `PIXEL_VIEW_ENABLED = false` in `frontend/src/config/features.ts` so the UI shows `Editor` and `3D View` only).
+- [x] Polish mobile/touch ergonomics (portrait camera framing, touch-forgiving tap thresholds, touch-sized HUD & droplet targets), write `README.md` with HACS install & usage instructions.
+- [x] **Final Verification**: Full `uv run pytest tests/ -v`, `uv run ruff check custom_components tests`, `cd frontend && pnpm run typecheck && pnpm test && pnpm run build`, `python3 scripts/security_check.py`, verify clean HACS bundle in `custom_components/flower_management/frontend/`, and visually inspect in Light/Dark + EN/DE + mobile portrait.

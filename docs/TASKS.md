@@ -91,7 +91,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ---
 
-## Phase 5 — View 3 (Bonus): Pixel Scene Post-Processing & HACS Polish (Active)
+## Phase 5 — View 3 (Bonus): Pixel Scene Post-Processing & HACS Polish (Completed)
 
 - [x] **P5-01 — Hybrid HD-2D Pixel Scene (`PixelAssetFactory`, `PixelPlantBuilder`, `PixelPass`)** (`pixel`) — *completed on `feat/p5-01-pixel-scene`*
   - **Goal:** Implement offline procedural pixel-art brick walls (non-squishing world-Y cutaway + stone top cap), honey-oak wooden plank floors, 2.5D pixel-art plant billboard sprites (with extensible `PixelSpriteRegistry`), and lightweight single-pass `PixelPass` (`2x / 3x / 4x` HUD cycle) wired into `SceneController.ts` and `App.tsx`.
@@ -99,8 +99,9 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
     - Switching between `3D` and `Pixel` views reuses the exact same scene, camera, room cutaway, and flower raycasting without rebuilding geometry.
     - Verified visually in browser across Light/Dark themes, EN/DE locales, room cutaway, `2x/3x/4x` pixel scales, plant click menu, and mobile viewport with zero console errors.
 
-- [ ] **P5-02 — Mobile/Touch Polish, Final HACS Verification & README** (`ui`, `docs`)
-  - **Goal:** Add touch room-tap cutaway ergonomics, write user/developer `README.md` with HACS installation instructions, and run full end-to-end verification across all 3 views.
+- [x] **P5-02 — Mobile/Touch Polish, Final HACS Verification & README** (`ui`, `docs`) — *completed on `feat/p5-02-polish-readme-hacs`*
+  - **Goal:** Gate/hide the Pixel View tab toggle (`PIXEL_VIEW_ENABLED = false`), polish mobile portrait 3D camera framing and touch tap/target ergonomics, write user/developer `README.md` with HACS installation instructions, and run full end-to-end verification.
   - **Acceptance Criteria:**
-    - `pytest tests/ -v`, `cd frontend && npm run typecheck && npm test && npm run build` all pass cleanly.
-    - Fresh HACS bundle verified in `custom_components/flower_management/frontend/flower-management-panel.js`.
+    - Pixel view toggle button is hidden in `TopBar` (`Editor` and `3D View` only).
+    - `uv run pytest tests/ -v`, `uv run ruff check custom_components tests`, `cd frontend && pnpm run typecheck && pnpm test && pnpm run build`, and `python3 scripts/security_check.py` all pass cleanly.
+    - Fresh HACS bundle verified in `custom_components/flower_management/frontend/flower-management-panel.js` and visually inspected in browser.

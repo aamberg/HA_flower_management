@@ -1593,3 +1593,14 @@
     font-size: 11px;
   }
 }
+
+@media (pointer: coarse) {
+  .fm-3d-hud-btn {
+    min-height: 36px;
+    padding: 7px 12px;
+  }
+  .fm-3d-droplet-badge {
+    width: 34px;
+    height: 34px;
+  }
+}
