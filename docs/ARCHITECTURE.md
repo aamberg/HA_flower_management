@@ -1,6 +1,6 @@
-# Home Assistant Flower Management — Technical Specification & Implementation Plan
+# Home Assistant Flower Management — Technical Architecture & Specification
 
-> **Purpose**: Persistent architecture specification and 5-phase implementation blueprint for building the `flower_management` Home Assistant Custom Integration and Sidebar Panel. Read alongside [AGENTS.md](../AGENTS.md).
+> **Purpose**: Living technical specification for the `flower_management` Home Assistant Custom Integration and Sidebar Panel (data schema, API contracts, and core algorithms). Read alongside [AGENTS.md](../AGENTS.md) and [DECISIONS.md](DECISIONS.md). Active phases and tasks are tracked in GitHub Milestones & Issues (see [.agents/skills/project-workflow/SKILL.md](../.agents/skills/project-workflow/SKILL.md)).
 
 ---
 
@@ -298,48 +298,3 @@ Execution order:
   2. **2.5D Pixel-Art Plant Sprites (`PixelPlantBuilder.ts`)**: `32×40` procedural pixel-art sprites for all 4 archetypes (`leafy`, `tall`, `succulent`, `trailing`) × 4 pot colors × healthy/overdue variants rendered as upright Y-axis cylindrical billboards with `alphaTest: 0.5`.
   3. **Single-Pass Lightweight `PixelPass` (`PixelPass.ts`)**: Renders once into a low-res `WebGLRenderTarget` (`NearestFilter` + `DepthTexture`) scaled by `pixelSize` (`2 | 3 | 4`, default `2`, cycled via HUD), then applies ACESFilmic + sRGB tone mapping, linearized 4-neighbor depth-edge silhouette outlines, and subtle 4×4 ordered Bayer dithering/quantization.
   4. **Theme Lighting**: Daylight in Light mode; cozy dimmed evening indoor lighting in Dark mode so brick and wood keep their natural warmth.
-
----
-
-## 5. Five-Phase Execution Checklist
-
-Check off each phase only after all unit tests, builds, and browser visual checks pass.
-
-### Phase 1 — Project Scaffold, HA Integration Core & Standalone Dev Shell (Completed)
-- [x] Create `hacs.json`, `custom_components/flower_management/manifest.json`, `const.py`, `strings.json`, `translations/{en,de}.json`.
-- [x] Implement `storage.py`, `status.py`, `coordinator.py`, `config_flow.py`, `websocket_api.py`, `sensor.py`, `button.py`, `image.py`, `__init__.py`, `services.yaml` (`http_api.py` and `photo_store.py` tracked in Phase 3 / `P3-01`).
-- [x] Register Sidebar Panel (`flower-management`, icon `mdi:flower`, title `"Flower Management"`) and static path serving bundled frontend JS.
-- [x] Create `frontend/` (pnpm + Vite + React 19 + TypeScript + Vitest + Three.js + `lucide-react`) with `<flower-management-panel>` Web Component wrapper, HA Light/Dark theme bridge, EN/DE i18n, and `ApiClient` (`HaApiClient` + seeded `MockApiClient`).
-- [x] Write backend pytest suite (`tests/test_status.py`, `test_storage.py`, `test_websocket_api.py`, `test_entities.py`).
-- [x] **Verify**: `uv run pytest tests/ -v`, `cd frontend && pnpm audit --audit-level=moderate && pnpm run typecheck && pnpm test && pnpm run build`, `python3 scripts/security_check.py`, and `pnpm run dev` renders shell with floor & view tabs in Light/Dark + EN/DE.
-
-### Phase 2 — View 1: 2D Floorplan Editor & Planar Room Engine (Completed)
-- [x] Implement `geometry/planarGraph.ts` and `geometry/pointInPolygon.ts` with comprehensive Vitest tests (vertex snapping, T-junction wall splitting, CCW cycle extraction, room ID preservation, exact length editing).
-- [x] Implement `FloorplanEditor2D.tsx` (`80 px/m` base scale, pan/zoom, adaptive meter grid, rulers/dimension labels in meters).
-- [x] Implement Editor tools: Select/Pan, Place Rectangular Room (drag or exact `W × D` meters), Draw Wall (snap + live meter input), Place Flower (circular footprint scaled to `diameter_m`), Drag/Move/Resize/Delete Flower, Rename Room.
-- [x] Implement multi-floor switcher bar (add/rename/delete floors) and auto-save / debounced persistence to backend.
-- [x] **Verify**: `pnpm test` (geometry suite passes) + visual browser test creating rooms, editing wall lengths to exact meters, placing/moving/resizing/deleting flowers.
-
-### Phase 3 — Unified Plant Menu, Details Drawer, Watering, Status Photos & AskAI (Completed)
-- [x] Implement `FlowerQuickMenu.tsx` (Watered Now, Upload Status Photo, Rename, Show Details, plus Editor-only Size/Moisture/Delete actions).
-- [x] Implement `FlowerDetailsDrawer.tsx` & `PhotoTimeline.tsx`:
-  - Latest status photo hero + Upload Status Photo button + chronological timeline with timestamps & AI health notes.
-  - Plant name + inline edit + `AskAI` button right next to the name.
-  - Floating/prominent Care Info card (with empty-state `"Ask AI"` CTA).
-  - Watering schedule interval input (with 1-click AI suggestion apply), optional HA moisture sensor picker & threshold, and chronological watering log with undo.
-- [x] Implement `ai_service.py` (`ai_task.generate_data` primary + Gemini/OpenAI-compatible fallback) and realistic mock responses in `MockApiClient.ts`.
-- [x] Write backend tests `tests/test_photo_store.py`, `tests/test_http_api.py`, `tests/test_ai_service.py`.
-- [x] **Verify**: `pytest tests/ -v` + browser E2E test of watering, status photo upload/timeline, and `AskAI` flow.
-
-### Phase 4 — View 2: Three.js 3D Architectural View & Dynamic Wall Cutaway (Completed)
-- [x] Implement `geometry/wallCutaway.ts` + unit tests verifying front-facing vs back-facing outward normals from every camera quadrant, shared interior walls, and non-convex L-shaped rooms.
-- [x] Implement `FloorplanMeshBuilder.ts` (`2.5 m` height, `0.15 m` thickness, bottom-anchored geometry, corner pillars, plain warm illuminated walls, subtle room floors & room hover tint).
-- [x] Implement `ProceduralPlantBuilder.ts` (4 deterministic low-poly silhouettes `< 250` tris each, shared geo/mat cache, `z` elevation + vertical guide line + floor contact shadow, status ring, padded `>= 0.35 m` touch hit cylinder).
-- [x] Implement `SceneController.ts` & `SceneView3D.tsx` (mobile-first DPR `<= 1.5`, no shadow maps, on-demand idle-sleeping RAF loop, `OrbitControls`, smooth `80%` → `30%` hover/tap-to-pin cutaway, portrait-aware camera framing, projected HTML room labels & clickable overdue/due-soon droplet badges, clean GPU disposal, HA Light/Dark lighting presets).
-- [x] **Verify**: `pnpm test` + visual browser test orbiting 360° around multi-room floorplan, hovering each room to confirm smooth 30% front-wall cutaway, clicking 3D flowers & droplet badges to water/inspect, and verifying Light/Dark, EN/DE, and `390×844` mobile portrait layout.
-
-### Phase 5 — View 3 (Bonus): Pixel Scene Post-Processing & HACS Polish (Completed)
-- [x] Implement Hybrid HD-2D Pixel Scene (`PixelAssetFactory.ts`, `PixelPlantBuilder.ts`, `PixelPass.ts`) with classic terracotta brick walls (non-squishing cutaway + stone top cap), honey-oak wooden floors, 2.5D pixel-art plant billboard sprites, and lightweight single-pass `PixelPass` (`2x / 3x / 4x` HUD cycle).
-- [x] Wire `Pixel` mode toggle into `SceneController.ts` and `App.tsx` (currently gated behind `PIXEL_VIEW_ENABLED = false` in `frontend/src/config/features.ts` so the UI shows `Editor` and `3D View` only).
-- [x] Polish mobile/touch ergonomics (portrait camera framing, touch-forgiving tap thresholds, touch-sized HUD & droplet targets), write `README.md` with HACS install & usage instructions.
-- [x] **Final Verification**: Full `uv run pytest tests/ -v`, `uv run ruff check custom_components tests`, `cd frontend && pnpm run typecheck && pnpm test && pnpm run build`, `python3 scripts/security_check.py`, verify clean HACS bundle in `custom_components/flower_management/frontend/`, and visually inspect in Light/Dark + EN/DE + mobile portrait.

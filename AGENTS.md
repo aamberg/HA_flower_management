@@ -1,6 +1,6 @@
 # AGENTS.md — Home Assistant Flower Management
 
-This file is the authoritative engineering guide for AI coding agents (primarily **Antigravity + Gemini Neon**) working on **HA Flower Management**. Read this file, [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md), [docs/TASKS.md](docs/TASKS.md), and the workspace skill [.agents/skills/coding-workflow/SKILL.md](.agents/skills/coding-workflow/SKILL.md) before writing code.
+This file is the authoritative engineering guide for AI coding agents (primarily **Antigravity + Gemini Neon**) working on **HA Flower Management**. Read this file, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DECISIONS.md](docs/DECISIONS.md), and the workspace skill [.agents/skills/project-workflow/SKILL.md](.agents/skills/project-workflow/SKILL.md) before writing code. Active phases and tasks are tracked in **GitHub Milestones & Issues** via the `gh` CLI.
 
 ---
 
@@ -40,7 +40,8 @@ HA_flower_management/
 ├── hacs.json                                  # HACS metadata
 ├── README.md                                  # User & developer documentation
 ├── docs/
-│   └── IMPLEMENTATION_PLAN.md                 # Full technical spec & 5-phase roadmap
+│   ├── ARCHITECTURE.md                        # Living technical spec (schemas, APIs, algorithms)
+│   └── DECISIONS.md                           # Architecture Decision Records (ADRs)
 ├── custom_components/
 │   └── flower_management/
 │       ├── __init__.py                        # Integration setup, panel & static path registration, services
@@ -163,8 +164,8 @@ Follow [.agents/skills/security-audit/SKILL.md](.agents/skills/security-audit/SK
 
 ## 5. Workflow & Verification
 
-Follow [.agents/skills/coding-workflow/SKILL.md](.agents/skills/coding-workflow/SKILL.md) and [.agents/skills/security-audit/SKILL.md](.agents/skills/security-audit/SKILL.md) for all branching, task pacing (`docs/TASKS.md`), ADR updates (`docs/DECISIONS.md`), conventional commits, and mandatory Testing/QA + Security Audit + Code Review + browser verification gates before merging to `main`.
+Follow [.agents/skills/project-workflow/SKILL.md](.agents/skills/project-workflow/SKILL.md) and [.agents/skills/security-audit/SKILL.md](.agents/skills/security-audit/SKILL.md) for all GitHub Milestones/Issues planning, branching, ADR updates (`docs/DECISIONS.md`), conventional commits, and mandatory Testing/QA + Security Audit + Code Review + browser verification gates before merging to `main`.
 
-### Git Command Execution Note
-- **Use `BypassSandbox: true` on the first attempt** for any Git command that mutates `.git` or accesses the network (`git add`, `git commit`, `git checkout -b`, `git switch`, `git merge`, `git branch -d`, `git push`, `git pull`, `git fetch`). Do **not** try these sandboxed first—this workspace path is accessed via a symlink (`/home/aamberg/Desktop/repos` -> `/home/aamberg/Documents/repos`), so sandboxed Git writes fail with exit code `128` (`Read-only file system` on `.git/index.lock`), and sandboxed network calls fail DNS resolution.
+### Git & `gh` Command Execution Note
+- **Use `BypassSandbox: true` on the first attempt** for any `gh` CLI command (requires network access) and any Git command that mutates `.git` or accesses the network (`git add`, `git commit`, `git checkout -b`, `git switch`, `git merge`, `git branch -d`, `git push`, `git pull`, `git fetch`). Do **not** try these sandboxed first—this workspace path is accessed via a symlink (`/home/aamberg/Desktop/repos` -> `/home/aamberg/Documents/repos`), so sandboxed Git writes fail with exit code `128` (`Read-only file system` on `.git/index.lock`), and sandboxed network calls fail DNS resolution.
 - Keep **read-only Git commands** (`git status`, `git diff`, `git log`, `git branch -a`) and all **build/test commands** (`uv run pytest`, `uv run ruff`, `pnpm`) inside the standard sandbox (`BypassSandbox: false`).

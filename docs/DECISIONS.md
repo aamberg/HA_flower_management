@@ -1,6 +1,6 @@
 # HA Flower Management — Architecture Decision Records (ADRs)
 
-Record every non-trivial technical or design choice here using the template in `.agents/skills/coding-workflow/references/task-and-adr-templates.md`.
+Record every non-trivial technical or design choice here using the template in `.agents/skills/project-workflow/references/adr-template.md`.
 
 ---
 
