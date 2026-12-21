@@ -317,16 +317,16 @@ Check off each phase only after all unit tests, builds, and browser visual check
 - [x] Implement multi-floor switcher bar (add/rename/delete floors) and auto-save / debounced persistence to backend.
 - [x] **Verify**: `pnpm test` (geometry suite passes) + visual browser test creating rooms, editing wall lengths to exact meters, placing/moving/resizing/deleting flowers.
 
-### Phase 3 — Unified Plant Menu, Details Drawer, Watering, Status Photos & AskAI
-- [ ] Implement `FlowerQuickMenu.tsx` (Watered Now, Upload Status Photo, Rename, Show Details, plus Editor-only Size/Moisture/Delete actions).
-- [ ] Implement `FlowerDetailsDrawer.tsx` & `PhotoTimeline.tsx`:
+### Phase 3 — Unified Plant Menu, Details Drawer, Watering, Status Photos & AskAI (Completed)
+- [x] Implement `FlowerQuickMenu.tsx` (Watered Now, Upload Status Photo, Rename, Show Details, plus Editor-only Size/Moisture/Delete actions).
+- [x] Implement `FlowerDetailsDrawer.tsx` & `PhotoTimeline.tsx`:
   - Latest status photo hero + Upload Status Photo button + chronological timeline with timestamps & AI health notes.
   - Plant name + inline edit + `AskAI` button right next to the name.
   - Floating/prominent Care Info card (with empty-state `"Ask AI"` CTA).
   - Watering schedule interval input (with 1-click AI suggestion apply), optional HA moisture sensor picker & threshold, and chronological watering log with undo.
-- [ ] Implement `ai_service.py` (`ai_task.generate_data` primary + Gemini/OpenAI-compatible fallback) and realistic mock responses in `MockApiClient.ts`.
-- [ ] Write backend tests `tests/test_photo_store.py`, `tests/test_http_api.py`, `tests/test_ai_service.py`.
-- [ ] **Verify**: `pytest tests/ -v` + browser E2E test of watering, status photo upload/timeline, and `AskAI` flow.
+- [x] Implement `ai_service.py` (`ai_task.generate_data` primary + Gemini/OpenAI-compatible fallback) and realistic mock responses in `MockApiClient.ts`.
+- [x] Write backend tests `tests/test_photo_store.py`, `tests/test_http_api.py`, `tests/test_ai_service.py`.
+- [x] **Verify**: `pytest tests/ -v` + browser E2E test of watering, status photo upload/timeline, and `AskAI` flow.
 
 ### Phase 4 — View 2: Three.js 3D Architectural View & Dynamic Wall Cutaway
 - [ ] Implement `geometry/wallCutaway.ts` + unit tests verifying front-facing vs back-facing outward normals from every camera quadrant and shared interior walls.

@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ApiClient } from "../api/ApiClient";
 import type {
+  AiPlantResult,
+  AskAiInput,
   Floor,
   Flower,
   FlowerManagementStatePayload,
+  MoistureSensorOption,
+  PlantPhoto,
   SaveFloorplanInput,
   UpsertFloorInput,
   UpsertFlowerInput,
@@ -28,6 +32,12 @@ export interface FlowerStore {
   upsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   deleteFlower: (flowerId: string) => Promise<void>;
   waterFlower: (input: WaterFlowerInput) => Promise<void>;
+  unwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
+  uploadPhoto: (flowerId: string, file: File) => Promise<PlantPhoto | null>;
+  deletePhoto: (photoId: string) => Promise<void>;
+  getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
+  askAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
+  listMoistureSensors: () => MoistureSensorOption[];
 }
 
 export function useFlowerStore(client: ApiClient): FlowerStore {
@@ -179,6 +189,77 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     [client, applyPayload],
   );
 
+  const unwaterFlower = useCallback(
+    async (flowerId: string, eventId: string) => {
+      setError(null);
+      try {
+        const payload = await client.unwaterFlower(flowerId, eventId);
+        applyPayload(payload);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [client, applyPayload],
+  );
+
+  const uploadPhoto = useCallback(
+    async (flowerId: string, file: File): Promise<PlantPhoto | null> => {
+      setError(null);
+      try {
+        const photo = await client.uploadPhoto(flowerId, file);
+        const latest = await client.getState();
+        applyPayload(latest);
+        return photo;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        return null;
+      }
+    },
+    [client, applyPayload],
+  );
+
+  const deletePhoto = useCallback(
+    async (photoId: string) => {
+      setError(null);
+      try {
+        await client.deletePhoto(photoId);
+        const latest = await client.getState();
+        applyPayload(latest);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [client, applyPayload],
+  );
+
+  const getPhotoUrl = useCallback(
+    async (photoId: string, size: "full" | "thumb" = "full") => {
+      return client.getPhotoUrl(photoId, size);
+    },
+    [client],
+  );
+
+  const askAi = useCallback(
+    async (input: AskAiInput): Promise<AiPlantResult | null> => {
+      setError(null);
+      try {
+        const result = await client.askAi(input);
+        const latest = await client.getState();
+        applyPayload(latest);
+        return result;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        setError(message);
+        throw new Error(message);
+      }
+    },
+    [client, applyPayload],
+  );
+
+  const listMoistureSensors = useCallback(() => {
+    return client.listMoistureSensors();
+  }, [client]);
+
   const activeFloor = useMemo(() => {
     if (!state || !activeFloorId) return null;
     return state.data.floors.find((f) => f.id === activeFloorId) ?? null;
@@ -208,5 +289,11 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     upsertFlower,
     deleteFlower,
     waterFlower,
+    unwaterFlower,
+    uploadPhoto,
+    deletePhoto,
+    getPhotoUrl,
+    askAi,
+    listMoistureSensors,
   };
 }

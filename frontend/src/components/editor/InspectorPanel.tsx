@@ -1,4 +1,4 @@
-import { Droplets, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Droplets, Info, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ComputedFlowerStatus, Floor, Flower } from "../../api/types";
 import { getWallLength } from "../../geometry/planarGraph";
@@ -33,6 +33,7 @@ export interface InspectorPanelProps {
   ) => void;
   onWaterFlower: (flowerId: string) => void;
   onDeleteFlower: (flowerId: string) => void;
+  onOpenFlowerDetails?: (flowerId: string) => void;
   isDevMode: boolean;
   onResetDemo?: () => void;
 }
@@ -51,6 +52,7 @@ export function InspectorPanel({
   onUpdateFlower,
   onWaterFlower,
   onDeleteFlower,
+  onOpenFlowerDetails,
   isDevMode,
   onResetDemo,
 }: InspectorPanelProps) {
@@ -305,6 +307,16 @@ export function InspectorPanel({
           </label>
 
           <div className="fm-inspector-actions">
+            {onOpenFlowerDetails && (
+              <button
+                type="button"
+                className="fm-btn"
+                onClick={() => onOpenFlowerDetails(selectedFlower.id)}
+              >
+                <Info size={14} aria-hidden="true" />
+                <span>{t("plant.showDetails")}</span>
+              </button>
+            )}
             <button
               type="button"
               className="fm-btn fm-btn-primary"

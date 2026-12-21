@@ -48,7 +48,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ---
 
-## Phase 3 — Unified Plant Menu, Details Drawer, Status Photos & AskAI (Active)
+## Phase 3 — Unified Plant Menu, Details Drawer, Status Photos & AskAI (Completed)
 
 - [x] **P3-01 — Photo Store & Authenticated HTTP API** (`photos`) — *completed on `feat/p3-01-photo-store-http-api`*
   - **Goal:** Implement `photo_store.py` (Pillow `MAX_IMAGE_PIXELS` bomb guard, magic-byte validation, EXIF auto-orient + strip, WebP `1280px` full + `320px` thumb, `15 MB` cap, UUID-only paths) and `http_api.py` (`POST`/`GET`/`DELETE` with `requires_auth = True`).
@@ -63,7 +63,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
     - Fallback path supports configured Gemini or OpenAI-compatible API key from Options Flow without leaking keys to frontend or logs.
     - `uv run pytest tests/test_ai_service.py -v` passes.
 
-- [ ] **P3-03 — Unified Flower Quick Menu & Details Drawer** (`ui`)
+- [x] **P3-03 — Unified Flower Quick Menu & Details Drawer** (`ui`) — *completed on `feat/p3-03-plant-menu-drawer`*
   - **Goal:** Implement `FlowerQuickMenu.tsx`, `FlowerDetailsDrawer.tsx`, and `PhotoTimeline.tsx` shared across all 3 views.
   - **Acceptance Criteria:**
     - Clicking any flower opens Quick Menu (Watered Now, Upload Status Photo, Rename, Show Details, plus Editor-only actions).
@@ -72,7 +72,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ---
 
-## Phase 4 — View 2: Three.js 3D Architectural View & Dynamic Wall Cutaway
+## Phase 4 — View 2: Three.js 3D Architectural View & Dynamic Wall Cutaway (Active)
 
 - [ ] **P4-01 — Wall Cutaway Math & Floorplan 3D Mesh Builder** (`geometry`, `3d`)
   - **Goal:** Implement `geometry/wallCutaway.ts` (with `wallCutaway.test.ts`) and `FloorplanMeshBuilder.ts` (`2.5 m` height, `0.15 m` thick, bottom-anchored geometry, corner pillars, subtle room floors).

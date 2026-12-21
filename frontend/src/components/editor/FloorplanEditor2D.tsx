@@ -51,6 +51,11 @@ export interface FloorplanEditor2DProps {
   onUpsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   onDeleteFlower: (flowerId: string) => Promise<void>;
   onWaterFlower: (flowerId: string) => Promise<void>;
+  onOpenFlowerMenu: (
+    flowerId: string,
+    anchor: { x: number; y: number },
+  ) => void;
+  onOpenFlowerDetails: (flowerId: string) => void;
   isDevMode: boolean;
   onResetDemo?: () => void;
 }
@@ -81,6 +86,8 @@ export function FloorplanEditor2D({
   onUpsertFlower,
   onDeleteFlower,
   onWaterFlower,
+  onOpenFlowerMenu,
+  onOpenFlowerDetails,
   isDevMode,
   onResetDemo,
 }: FloorplanEditor2DProps) {
@@ -111,6 +118,8 @@ export function FloorplanEditor2D({
     flower: Flower;
     x: number;
     y: number;
+    startClientX: number;
+    startClientY: number;
   } | null>(null);
   const [draggingVertex, setDraggingVertex] = useState<{
     vertexId: string;
@@ -440,7 +449,7 @@ export function FloorplanEditor2D({
     }
   };
 
-  const handleCanvasPointerUp = () => {
+  const handleCanvasPointerUp = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (panDrag) {
       setPanDrag(null);
     }
@@ -457,9 +466,13 @@ export function FloorplanEditor2D({
     }
 
     if (draggingFlower) {
-      const { flower, x, y } = draggingFlower;
+      const { flower, x, y, startClientX, startClientY } = draggingFlower;
+      const movedPx = Math.hypot(
+        e.clientX - startClientX,
+        e.clientY - startClientY,
+      );
       setDraggingFlower(null);
-      if (x !== flower.x || y !== flower.y) {
+      if (movedPx >= 5 && (x !== flower.x || y !== flower.y)) {
         void onUpsertFlower({
           flower_id: flower.id,
           floor_id: flower.floor_id,
@@ -474,6 +487,8 @@ export function FloorplanEditor2D({
           moisture_low_threshold: flower.moisture_low_threshold,
           care_info: flower.care_info,
         });
+      } else if (movedPx < 5) {
+        onOpenFlowerMenu(flower.id, { x: e.clientX, y: e.clientY });
       }
     }
 
@@ -799,7 +814,13 @@ export function FloorplanEditor2D({
                       if (activeTool !== "select") return;
                       e.stopPropagation();
                       setSelection({ kind: "flower", id: flower.id });
-                      setDraggingFlower({ flower, x: flower.x, y: flower.y });
+                      setDraggingFlower({
+                        flower,
+                        x: flower.x,
+                        y: flower.y,
+                        startClientX: e.clientX,
+                        startClientY: e.clientY,
+                      });
                     }}
                   >
                     <circle
@@ -949,6 +970,7 @@ export function FloorplanEditor2D({
             void onDeleteFlower(flowerId);
             setSelection(null);
           }}
+          onOpenFlowerDetails={onOpenFlowerDetails}
           isDevMode={isDevMode}
           onResetDemo={onResetDemo}
         />

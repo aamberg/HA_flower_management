@@ -1,14 +1,17 @@
 import { Droplets, RotateCcw } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ApiClient } from "./api/ApiClient";
 import type {
   ComputedFlowerStatus,
+  Flower,
   Language,
   ThemeMode,
   ViewMode,
 } from "./api/types";
 import { TopBar } from "./components/TopBar";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
+import { FlowerDetailsDrawer } from "./components/plant/FlowerDetailsDrawer";
+import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
 import { createTranslator, type Translator } from "./i18n";
 import { useFlowerStore } from "./state/useFlowerStore";
 
@@ -68,6 +71,62 @@ export function App({
 }: AppProps) {
   const t = useMemo(() => createTranslator(language), [language]);
   const store = useFlowerStore(client);
+  const [quickMenu, setQuickMenu] = useState<{
+    flowerId: string;
+    anchor: { x: number; y: number };
+  } | null>(null);
+  const [detailsFlowerId, setDetailsFlowerId] = useState<string | null>(null);
+
+  const getRoomNameForFlower = (flower: Flower): string => {
+    const floor = store.state?.data.floors.find((f) => f.id === flower.floor_id);
+    if (flower.room_id && floor?.rooms[flower.room_id]) {
+      return floor.rooms[flower.room_id]!.name;
+    }
+    return t("summary.unassigned");
+  };
+
+  const handleRenameFlower = async (flower: Flower, newName: string) => {
+    await store.upsertFlower({
+      flower_id: flower.id,
+      floor_id: flower.floor_id,
+      name: newName,
+      species: flower.species ?? null,
+      x: flower.x,
+      y: flower.y,
+      diameter_m: flower.diameter_m,
+      watering_interval_days: flower.watering_interval_days,
+      due_soon_hours: flower.due_soon_hours,
+      moisture_entity_id: flower.moisture_entity_id,
+      moisture_low_threshold: flower.moisture_low_threshold,
+      care_info: flower.care_info,
+    });
+  };
+
+  const handleResizeFlower = async (flower: Flower, diameterM: number) => {
+    await store.upsertFlower({
+      flower_id: flower.id,
+      floor_id: flower.floor_id,
+      name: flower.name,
+      species: flower.species ?? null,
+      x: flower.x,
+      y: flower.y,
+      diameter_m: diameterM,
+      watering_interval_days: flower.watering_interval_days,
+      due_soon_hours: flower.due_soon_hours,
+      moisture_entity_id: flower.moisture_entity_id,
+      moisture_low_threshold: flower.moisture_low_threshold,
+      care_info: flower.care_info,
+    });
+  };
+
+  const quickMenuFlower =
+    quickMenu && store.state
+      ? store.state.data.flowers[quickMenu.flowerId] ?? null
+      : null;
+  const detailsFlower =
+    detailsFlowerId && store.state
+      ? store.state.data.flowers[detailsFlowerId] ?? null
+      : null;
 
   const handleAddFloor = () => {
     const floorCount = store.state?.data.floors.length ?? 0;
@@ -132,6 +191,13 @@ export function App({
           onWaterFlower={(flowerId) =>
             store.waterFlower({ flower_id: flowerId })
           }
+          onOpenFlowerMenu={(flowerId, anchor) =>
+            setQuickMenu({ flowerId, anchor })
+          }
+          onOpenFlowerDetails={(flowerId) => {
+            setQuickMenu(null);
+            setDetailsFlowerId(flowerId);
+          }}
           isDevMode={isDevMode}
           onResetDemo={onResetDemo}
         />
@@ -184,7 +250,16 @@ export function App({
                 const scheduleHint = formatScheduleHint(status, t);
 
                 return (
-                  <article key={flower.id} className="fm-card">
+                  <article
+                    key={flower.id}
+                    className="fm-card fm-card-clickable"
+                    onClick={(e) =>
+                      setQuickMenu({
+                        flowerId: flower.id,
+                        anchor: { x: e.clientX, y: e.clientY },
+                      })
+                    }
+                  >
                     <div className="fm-card-header">
                       <div>
                         <h2 className="fm-card-title">{flower.name}</h2>
@@ -220,9 +295,10 @@ export function App({
                       <button
                         type="button"
                         className="fm-btn fm-btn-primary"
-                        onClick={() =>
-                          void store.waterFlower({ flower_id: flower.id })
-                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void store.waterFlower({ flower_id: flower.id });
+                        }}
                       >
                         <Droplets size={14} aria-hidden="true" />
                         <span>{t("summary.waterNow")}</span>
@@ -234,6 +310,60 @@ export function App({
             </section>
           )}
         </main>
+      )}
+
+      {quickMenu && quickMenuFlower && (
+        <FlowerQuickMenu
+          t={t}
+          flower={quickMenuFlower}
+          roomName={getRoomNameForFlower(quickMenuFlower)}
+          status={store.state?.flower_statuses[quickMenuFlower.id]}
+          viewMode={store.activeView}
+          anchor={quickMenu.anchor}
+          onClose={() => setQuickMenu(null)}
+          onWaterNow={async (flowerId) => {
+            await store.waterFlower({ flower_id: flowerId });
+          }}
+          onUploadPhoto={async (flowerId, file) => {
+            await store.uploadPhoto(flowerId, file);
+          }}
+          onRename={handleRenameFlower}
+          onShowDetails={(flowerId) => {
+            setQuickMenu(null);
+            setDetailsFlowerId(flowerId);
+          }}
+          onResizeDiameter={handleResizeFlower}
+          onDeleteFlower={async (flowerId) => {
+            await store.deleteFlower(flowerId);
+            if (detailsFlowerId === flowerId) {
+              setDetailsFlowerId(null);
+            }
+          }}
+        />
+      )}
+
+      {detailsFlower && (
+        <FlowerDetailsDrawer
+          t={t}
+          language={language}
+          flower={detailsFlower}
+          roomName={getRoomNameForFlower(detailsFlower)}
+          status={store.state?.flower_statuses[detailsFlower.id]}
+          aiAvailable={store.state?.ai_available ?? false}
+          moistureSensors={store.listMoistureSensors()}
+          onClose={() => setDetailsFlowerId(null)}
+          onUpsertFlower={store.upsertFlower}
+          onWaterFlower={async (flowerId, note) => {
+            await store.waterFlower({ flower_id: flowerId, note });
+          }}
+          onUnwaterFlower={store.unwaterFlower}
+          onUploadPhoto={async (flowerId, file) => {
+            await store.uploadPhoto(flowerId, file);
+          }}
+          onDeletePhoto={store.deletePhoto}
+          getPhotoUrl={store.getPhotoUrl}
+          onAskAi={store.askAi}
+        />
       )}
     </div>
   );
