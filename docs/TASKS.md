@@ -4,7 +4,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ---
 
-## Phase 1 — Project Scaffold, HA Integration Core & Standalone Dev Shell (Active)
+## Phase 1 — Project Scaffold, HA Integration Core & Standalone Dev Shell (Completed)
 
 - [x] **P1-01 — Backend Integration Scaffold & Storage Layer** (`backend`) — *completed on `feat/p1-01-backend-scaffold`*
   - **Goal:** Create HACS metadata (`hacs.json`), `custom_components/flower_management/` core (`manifest.json`, `const.py`, `storage.py`, `status.py`, `coordinator.py`, `config_flow.py`, `strings.json`, `translations/{en,de}.json`).
@@ -21,7 +21,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
     - Per-flower `sensor`, `button`, `image` and per-room `sensor` entities register and update dynamically.
     - `pytest tests/test_websocket_api.py tests/test_entities.py -v` passes.
 
-- [ ] **P1-03 — Frontend Scaffold, HA Panel Shell, i18n & MockApiClient** (`ui`, `i18n`)
+- [x] **P1-03 — Frontend Scaffold, HA Panel Shell, i18n & MockApiClient** (`ui`, `i18n`) — *completed on `feat/p1-03-frontend-scaffold`*
   - **Goal:** Create `frontend/` managed with `pnpm` (`pnpm-workspace.yaml` with `minimumReleaseAge: 10080` and blocked lifecycle scripts; React 19 + TypeScript + Vite + Vitest + `three` + `lucide-react`), `<flower-management-panel>` Web Component wrapper, HA Light/Dark theme bridge, EN/DE i18n, and `ApiClient` (`HaApiClient` + seeded `MockApiClient`), and enable the `pnpm` ecosystem in `.github/dependabot.yml`.
   - **Acceptance Criteria:**
     - `pnpm audit --audit-level=moderate && pnpm run typecheck && pnpm test && pnpm run build` passes and emits `custom_components/flower_management/frontend/flower-management-panel.js`.
@@ -29,7 +29,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ---
 
-## Phase 2 — View 1: 2D Floorplan Editor & Planar Room Engine
+## Phase 2 — View 1: 2D Floorplan Editor & Planar Room Engine (Active)
 
 - [ ] **P2-01 — Pure Planar Graph & Room Extraction Engine** (`geometry`)
   - **Goal:** Implement `frontend/src/geometry/planarGraph.ts` and `pointInPolygon.ts`.

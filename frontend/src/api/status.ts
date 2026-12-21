@@ -1,0 +1,254 @@
+/**
+ * Pure watering, moisture status, and room containment calculations.
+ *
+ * Strictly mirrors custom_components/flower_management/status.py so live HA
+ * and standalone MockApiClient mode behave identically.
+ */
+
+import type {
+  ComputedFlowerStatus,
+  ComputedRoomStatus,
+  Floor,
+  Flower,
+  FlowerStatusReason,
+  FlowerStatusState,
+  RoomStatusState,
+  WateringEvent,
+} from "./types";
+
+export const DEFAULT_DUE_SOON_HOURS = 24;
+export const DEFAULT_WALL_HEIGHT_M = 2.5;
+export const DEFAULT_WALL_THICKNESS_M = 0.15;
+export const DEFAULT_FLOWER_DIAMETER_M = 0.35;
+
+export function roundMeters(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+export function parseIsoDate(value: string | null | undefined): Date | null {
+  if (!value || typeof value !== "string") {
+    return null;
+  }
+  const parsed = new Date(value.trim());
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+  return parsed;
+}
+
+export function formatIsoUtc(date: Date): string {
+  return date.toISOString();
+}
+
+export function getLastWatered(
+  wateringHistory: WateringEvent[] | null | undefined,
+): { iso: string | null; date: Date | null } {
+  if (!wateringHistory || wateringHistory.length === 0) {
+    return { iso: null, date: null };
+  }
+
+  let latestDate: Date | null = null;
+  for (const event of wateringHistory) {
+    const parsed = parseIsoDate(event?.timestamp);
+    if (!parsed) {
+      continue;
+    }
+    if (latestDate === null || parsed.getTime() > latestDate.getTime()) {
+      latestDate = parsed;
+    }
+  }
+
+  return {
+    iso: latestDate ? formatIsoUtc(latestDate) : null,
+    date: latestDate,
+  };
+}
+
+/**
+ * Compute runtime status for a single flower.
+ *
+ * Priority rules (must match custom_components/flower_management/status.py):
+ * 1. Linked moisture sensor numeric value < moisture_low_threshold -> overdue (low_moisture).
+ * 2. Else if watering_interval_days > 0 and last_watered_at exists:
+ *    - hours_until_water <= 0 -> overdue (schedule)
+ *    - hours_until_water <= due_soon_hours -> due_soon (schedule)
+ *    - else -> ok (schedule)
+ * 3. Else -> unknown (unconfigured).
+ */
+export function computeFlowerStatus(
+  flower: Flower,
+  moistureValue: number | null = null,
+  now: Date = new Date(),
+): ComputedFlowerStatus {
+  const { iso: lastWateredAt, date: lastWateredDate } = getLastWatered(
+    flower.watering_history,
+  );
+
+  const intervalDays =
+    typeof flower.watering_interval_days === "number" &&
+    Number.isFinite(flower.watering_interval_days) &&
+    flower.watering_interval_days > 0
+      ? flower.watering_interval_days
+      : null;
+
+  let nextWaterAt: string | null = null;
+  let hoursUntilWater: number | null = null;
+  if (intervalDays !== null && lastWateredDate !== null) {
+    const nextMs = lastWateredDate.getTime() + intervalDays * 86_400_000;
+    const nextDate = new Date(nextMs);
+    nextWaterAt = formatIsoUtc(nextDate);
+    hoursUntilWater =
+      Math.round(((nextMs - now.getTime()) / 3_600_000) * 100) / 100;
+  }
+
+  const moistureThreshold =
+    typeof flower.moisture_low_threshold === "number" &&
+    Number.isFinite(flower.moisture_low_threshold)
+      ? flower.moisture_low_threshold
+      : null;
+
+  const dueSoonHours =
+    typeof flower.due_soon_hours === "number" &&
+    Number.isFinite(flower.due_soon_hours)
+      ? Math.max(0, flower.due_soon_hours)
+      : DEFAULT_DUE_SOON_HOURS;
+
+  const validMoisture =
+    typeof moistureValue === "number" && Number.isFinite(moistureValue)
+      ? moistureValue
+      : null;
+
+  let state: FlowerStatusState;
+  let reason: FlowerStatusReason;
+
+  if (
+    validMoisture !== null &&
+    moistureThreshold !== null &&
+    validMoisture < moistureThreshold
+  ) {
+    state = "overdue";
+    reason = "low_moisture";
+  } else if (hoursUntilWater !== null) {
+    reason = "schedule";
+    if (hoursUntilWater <= 0) {
+      state = "overdue";
+    } else if (hoursUntilWater <= dueSoonHours) {
+      state = "due_soon";
+    } else {
+      state = "ok";
+    }
+  } else {
+    state = "unknown";
+    reason = "unconfigured";
+  }
+
+  return {
+    state,
+    reason,
+    last_watered_at: lastWateredAt,
+    next_water_at: nextWaterAt,
+    hours_until_water: hoursUntilWater,
+    moisture_value: validMoisture,
+  };
+}
+
+export function computeRoomStatus(
+  roomId: string,
+  flowers: Record<string, Flower>,
+  flowerStatuses: Record<string, ComputedFlowerStatus>,
+): ComputedRoomStatus {
+  const flowerIds: string[] = [];
+  let overdueCount = 0;
+  let dueSoonCount = 0;
+  let okCount = 0;
+  let unknownCount = 0;
+
+  for (const [flowerId, flower] of Object.entries(flowers)) {
+    if (flower.room_id !== roomId) {
+      continue;
+    }
+    flowerIds.push(flowerId);
+    const statusState = flowerStatuses[flowerId]?.state ?? "unknown";
+    if (statusState === "overdue") {
+      overdueCount += 1;
+    } else if (statusState === "due_soon") {
+      dueSoonCount += 1;
+    } else if (statusState === "ok") {
+      okCount += 1;
+    } else {
+      unknownCount += 1;
+    }
+  }
+
+  const totalFlowers = flowerIds.length;
+  let state: RoomStatusState;
+  if (totalFlowers === 0) {
+    state = "empty";
+  } else if (overdueCount > 0) {
+    state = "overdue";
+  } else if (dueSoonCount > 0) {
+    state = "due_soon";
+  } else {
+    state = "ok";
+  }
+
+  return {
+    state,
+    total_flowers: totalFlowers,
+    overdue_count: overdueCount,
+    due_soon_count: dueSoonCount,
+    ok_count: okCount,
+    unknown_count: unknownCount,
+    flower_ids: flowerIds,
+  };
+}
+
+export function pointInPolygon(
+  x: number,
+  y: number,
+  polygon: ReadonlyArray<readonly [number, number]>,
+): boolean {
+  const n = polygon.length;
+  if (n < 3) {
+    return false;
+  }
+
+  let inside = false;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const pi = polygon[i]!;
+    const pj = polygon[j]!;
+    const xi = pi[0];
+    const yi = pi[1];
+    const xj = pj[0];
+    const yj = pj[1];
+    const intersects =
+      yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+    if (intersects) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+export function findRoomForPoint(
+  x: number,
+  y: number,
+  floor: Floor,
+): string | null {
+  for (const [roomId, room] of Object.entries(floor.rooms)) {
+    const polygon: [number, number][] = [];
+    let valid = true;
+    for (const vid of room.vertex_ids) {
+      const vertex = floor.vertices[vid];
+      if (!vertex) {
+        valid = false;
+        break;
+      }
+      polygon.push([vertex.x, vertex.y]);
+    }
+    if (valid && polygon.length >= 3 && pointInPolygon(x, y, polygon)) {
+      return roomId;
+    }
+  }
+  return null;
+}

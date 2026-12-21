@@ -1,0 +1,8 @@
+packages:
+  - "."
+
+# Enforce 7-day release cooldown (7 * 24 * 60 = 10080 minutes) per ADR-007.
+minimumReleaseAge: 10080
+
+# pnpm v10+ blocks all lifecycle scripts by default (no postinstall scripts needed with Vite 8 / Rolldown).
+onlyBuiltDependencies: []

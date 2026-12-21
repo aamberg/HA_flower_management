@@ -1,0 +1,190 @@
+import { describe, expect, it } from "vitest";
+import { MockApiClient, createSeededMockData } from "../api/MockApiClient";
+import {
+  computeFlowerStatus,
+  computeRoomStatus,
+  findRoomForPoint,
+  pointInPolygon,
+  roundMeters,
+} from "../api/status";
+import type { Flower } from "../api/types";
+
+const BASE_NOW = new Date("2026-06-15T12:00:00.000Z");
+
+function makeFlower(overrides: Partial<Flower> = {}): Flower {
+  return {
+    id: "flower_1",
+    floor_id: "floor_1",
+    room_id: "room_1",
+    name: "Test Plant",
+    x: 1.0,
+    y: 1.0,
+    diameter_m: 0.35,
+    watering_interval_days: 7,
+    due_soon_hours: 24,
+    moisture_entity_id: null,
+    moisture_low_threshold: null,
+    watering_history: [
+      {
+        id: "evt_1",
+        timestamp: "2026-06-12T12:00:00.000Z", // 3 days ago -> 4 days left
+      },
+    ],
+    photos: [],
+    care_info: null,
+    created_at: "2026-06-01T00:00:00.000Z",
+    updated_at: "2026-06-12T12:00:00.000Z",
+    ...overrides,
+  };
+}
+
+describe("status parity with custom_components/flower_management/status.py", () => {
+  it("computes ok when well within schedule", () => {
+    const status = computeFlowerStatus(makeFlower(), null, BASE_NOW);
+    expect(status.state).toBe("ok");
+    expect(status.reason).toBe("schedule");
+    expect(status.hours_until_water).toBe(96);
+    expect(status.next_water_at).toBe("2026-06-19T12:00:00.000Z");
+  });
+
+  it("computes due_soon when within due_soon_hours", () => {
+    const flower = makeFlower({
+      watering_history: [
+        { id: "evt_1", timestamp: "2026-06-09T00:00:00.000Z" }, // 12h remaining
+      ],
+    });
+    const status = computeFlowerStatus(flower, null, BASE_NOW);
+    expect(status.state).toBe("due_soon");
+    expect(status.reason).toBe("schedule");
+    expect(status.hours_until_water).toBe(12);
+  });
+
+  it("computes overdue when hours_until_water <= 0", () => {
+    const flower = makeFlower({
+      watering_history: [
+        { id: "evt_1", timestamp: "2026-06-08T12:00:00.000Z" }, // exactly 0h
+      ],
+    });
+    const status = computeFlowerStatus(flower, null, BASE_NOW);
+    expect(status.state).toBe("overdue");
+    expect(status.reason).toBe("schedule");
+    expect(status.hours_until_water).toBe(0);
+  });
+
+  it("prioritizes low_moisture over healthy schedule", () => {
+    const flower = makeFlower({
+      moisture_entity_id: "sensor.soil",
+      moisture_low_threshold: 25,
+    });
+    const status = computeFlowerStatus(flower, 20, BASE_NOW);
+    expect(status.state).toBe("overdue");
+    expect(status.reason).toBe("low_moisture");
+    expect(status.moisture_value).toBe(20);
+  });
+
+  it("falls back to schedule when moisture is at or above threshold", () => {
+    const flower = makeFlower({
+      moisture_entity_id: "sensor.soil",
+      moisture_low_threshold: 25,
+    });
+    const status = computeFlowerStatus(flower, 25, BASE_NOW);
+    expect(status.state).toBe("ok");
+    expect(status.reason).toBe("schedule");
+  });
+
+  it("returns unknown when interval or watering history is missing", () => {
+    const noHistory = makeFlower({ watering_history: [] });
+    expect(computeFlowerStatus(noHistory, null, BASE_NOW)).toMatchObject({
+      state: "unknown",
+      reason: "unconfigured",
+      hours_until_water: null,
+    });
+
+    const noInterval = makeFlower({ watering_interval_days: null });
+    expect(computeFlowerStatus(noInterval, null, BASE_NOW)).toMatchObject({
+      state: "unknown",
+      reason: "unconfigured",
+    });
+  });
+
+  it("aggregates room status using worst severity", () => {
+    const flowers: Record<string, Flower> = {
+      f1: makeFlower({ id: "f1", room_id: "r1" }),
+      f2: makeFlower({ id: "f2", room_id: "r1" }),
+    };
+    const statuses = {
+      f1: computeFlowerStatus(flowers.f1!, null, BASE_NOW),
+      f2: computeFlowerStatus(
+        makeFlower({
+          id: "f2",
+          watering_history: [
+            { id: "e", timestamp: "2026-06-01T00:00:00.000Z" },
+          ],
+        }),
+        null,
+        BASE_NOW,
+      ),
+    };
+
+    expect(computeRoomStatus("r1", flowers, statuses)).toMatchObject({
+      state: "overdue",
+      total_flowers: 2,
+      overdue_count: 1,
+      ok_count: 1,
+    });
+
+    expect(computeRoomStatus("r_empty", flowers, statuses)).toMatchObject({
+      state: "empty",
+      total_flowers: 0,
+    });
+  });
+
+  it("checks point-in-polygon and room containment accurately", () => {
+    const square: [number, number][] = [
+      [0, 0],
+      [4, 0],
+      [4, 3],
+      [0, 3],
+    ];
+    expect(pointInPolygon(2, 1.5, square)).toBe(true);
+    expect(pointInPolygon(5, 1.5, square)).toBe(false);
+
+    const seeded = createSeededMockData(BASE_NOW);
+    const floor = seeded.floors[0]!;
+    expect(findRoomForPoint(2.0, 2.0, floor)).toBe("room_living");
+    expect(findRoomForPoint(6.5, 2.0, floor)).toBe("room_kitchen");
+    expect(findRoomForPoint(2.0, 6.0, floor)).toBe("room_bedroom");
+    expect(findRoomForPoint(7.0, 6.0, floor)).toBeNull();
+    expect(roundMeters(1.23456)).toBe(1.235);
+  });
+});
+
+describe("MockApiClient", () => {
+  it("seeds apartment floorplan and supports watering, unwatering, and floor CRUD", async () => {
+    const client = new MockApiClient({ persist: false });
+    const initial = await client.getState();
+
+    expect(initial.data.schema_version).toBe(1);
+    expect(initial.data.floors.length).toBe(1);
+    expect(Object.keys(initial.data.flowers).length).toBe(4);
+    expect(initial.flower_statuses.flower_monstera?.state).toBe("ok");
+    expect(initial.flower_statuses.flower_fiddle?.state).toBe("due_soon");
+    expect(initial.flower_statuses.flower_basil?.reason).toBe("low_moisture");
+    expect(initial.flower_statuses.flower_fern?.state).toBe("overdue");
+
+    const watered = await client.waterFlower({ flower_id: "flower_fern" });
+    expect(watered.flower_statuses.flower_fern?.state).toBe("ok");
+
+    const undone = await client.unwaterFlower("flower_fern", watered.event.id);
+    expect(undone.flower_statuses.flower_fern?.state).toBe("overdue");
+
+    const withFloor2 = await client.upsertFloor({ name: "Upper Floor" });
+    expect(withFloor2.data.floors.length).toBe(2);
+    const secondFloor = withFloor2.data.floors[1]!;
+
+    const afterDelete = await client.deleteFloor(secondFloor.id);
+    expect(afterDelete.data.floors.length).toBe(1);
+
+    await expect(client.deleteFloor("floor_1")).rejects.toThrow();
+  });
+});

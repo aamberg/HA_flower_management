@@ -1,0 +1,353 @@
+:host,
+.fm-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  font-family: var(
+    --paper-font-body1_-_font-family,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
+  box-sizing: border-box;
+}
+
+.fm-root *,
+.fm-root *::before,
+.fm-root *::after {
+  box-sizing: border-box;
+}
+
+/* Light theme defaults (overridden automatically by Home Assistant CSS variables) */
+.fm-root[data-theme="light"] {
+  --fm-bg: var(--primary-background-color, #f4f6f4);
+  --fm-surface: var(--card-background-color, #ffffff);
+  --fm-surface-elevated: var(--secondary-background-color, #eef2ee);
+  --fm-text: var(--primary-text-color, #1b241d);
+  --fm-text-muted: var(--secondary-text-color, #5c6b5f);
+  --fm-primary: var(--primary-color, #2f7d4e);
+  --fm-primary-contrast: #ffffff;
+  --fm-divider: var(--divider-color, rgba(27, 36, 29, 0.12));
+  --fm-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --fm-status-ok: #2e8b57;
+  --fm-status-ok-bg: rgba(46, 139, 87, 0.12);
+  --fm-status-due: #c97a00;
+  --fm-status-due-bg: rgba(201, 122, 0, 0.14);
+  --fm-status-overdue: #c62828;
+  --fm-status-overdue-bg: rgba(198, 40, 40, 0.12);
+  --fm-status-unknown: #6b7280;
+  --fm-status-unknown-bg: rgba(107, 114, 128, 0.12);
+}
+
+/* Dark theme defaults (overridden automatically by Home Assistant CSS variables) */
+.fm-root[data-theme="dark"] {
+  --fm-bg: var(--primary-background-color, #111614);
+  --fm-surface: var(--card-background-color, #1a211e);
+  --fm-surface-elevated: var(--secondary-background-color, #232d28);
+  --fm-text: var(--primary-text-color, #ebf2ec);
+  --fm-text-muted: var(--secondary-text-color, #9fb0a3);
+  --fm-primary: var(--primary-color, #52b77a);
+  --fm-primary-contrast: #0d1510;
+  --fm-divider: var(--divider-color, rgba(235, 242, 236, 0.14));
+  --fm-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --fm-status-ok: #4ade80;
+  --fm-status-ok-bg: rgba(74, 222, 128, 0.16);
+  --fm-status-due: #fbbf24;
+  --fm-status-due-bg: rgba(251, 191, 36, 0.16);
+  --fm-status-overdue: #f87171;
+  --fm-status-overdue-bg: rgba(248, 113, 113, 0.18);
+  --fm-status-unknown: #9ca3af;
+  --fm-status-unknown-bg: rgba(156, 163, 175, 0.16);
+}
+
+.fm-root {
+  background: var(--fm-bg);
+  color: var(--fm-text);
+}
+
+/* Top Bar */
+.fm-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--fm-surface);
+  border-bottom: 1px solid var(--fm-divider);
+  box-shadow: var(--fm-shadow);
+  z-index: 10;
+}
+
+.fm-topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fm-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.fm-brand-icon {
+  color: var(--fm-primary);
+  display: inline-flex;
+  align-items: center;
+}
+
+.fm-dev-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text-muted);
+  border: 1px solid var(--fm-divider);
+}
+
+/* Segmented View Tabs */
+.fm-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--fm-surface-elevated);
+  border: 1px solid var(--fm-divider);
+  gap: 2px;
+}
+
+.fm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--fm-text-muted);
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fm-tab:hover {
+  color: var(--fm-text);
+}
+
+.fm-tab[aria-selected="true"] {
+  background: var(--fm-primary);
+  color: var(--fm-primary-contrast);
+}
+
+/* Floor Switcher */
+.fm-floor-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fm-select {
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+  border: 1px solid var(--fm-divider);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.fm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.fm-btn:hover {
+  border-color: var(--fm-primary);
+}
+
+.fm-btn-primary {
+  background: var(--fm-primary);
+  color: var(--fm-primary-contrast);
+  border-color: transparent;
+}
+
+.fm-btn-primary:hover {
+  opacity: 0.92;
+}
+
+/* Status Pills */
+.fm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.fm-pill-ok {
+  color: var(--fm-status-ok);
+  background: var(--fm-status-ok-bg);
+}
+
+.fm-pill-due_soon {
+  color: var(--fm-status-due);
+  background: var(--fm-status-due-bg);
+}
+
+.fm-pill-overdue {
+  color: var(--fm-status-overdue);
+  background: var(--fm-status-overdue-bg);
+}
+
+.fm-pill-unknown,
+.fm-pill-empty {
+  color: var(--fm-status-unknown);
+  background: var(--fm-status-unknown-bg);
+}
+
+/* Workspace Content */
+.fm-main {
+  flex: 1;
+  overflow: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fm-banner {
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--fm-shadow);
+}
+
+.fm-banner h1 {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.fm-banner p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fm-text-muted);
+}
+
+.fm-metrics {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fm-metric {
+  background: var(--fm-surface-elevated);
+  border: 1px solid var(--fm-divider);
+  border-radius: 10px;
+  padding: 8px 14px;
+  min-width: 92px;
+}
+
+.fm-metric-value {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.fm-metric-label {
+  font-size: 11px;
+  color: var(--fm-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.fm-card {
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--fm-shadow);
+}
+
+.fm-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fm-card-title {
+  font-size: 15px;
+  font-weight: 650;
+  margin: 0;
+}
+
+.fm-card-sub {
+  font-size: 12px;
+  color: var(--fm-text-muted);
+  margin: 2px 0 0 0;
+}
+
+.fm-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--fm-text-muted);
+}
+
+.fm-error {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--fm-status-overdue-bg);
+  color: var(--fm-status-overdue);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.fm-empty {
+  color: var(--fm-text-muted);
+  font-size: 14px;
+  padding: 24px;
+  text-align: center;
+  background: var(--fm-surface);
+  border: 1px dashed var(--fm-divider);
+  border-radius: 12px;
+}

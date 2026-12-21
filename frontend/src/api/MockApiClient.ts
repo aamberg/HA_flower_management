@@ -1,0 +1,718 @@
+import type { ApiClient } from "./ApiClient";
+import {
+  DEFAULT_DUE_SOON_HOURS,
+  DEFAULT_WALL_HEIGHT_M,
+  DEFAULT_WALL_THICKNESS_M,
+  computeFlowerStatus,
+  computeRoomStatus,
+  findRoomForPoint,
+  formatIsoUtc,
+  roundMeters,
+} from "./status";
+import type {
+  AiPlantResult,
+  AskAiInput,
+  ComputedFlowerStatus,
+  ComputedRoomStatus,
+  Floor,
+  Flower,
+  FlowerManagementData,
+  FlowerManagementStatePayload,
+  MoistureSensorOption,
+  PlantPhoto,
+  SaveFloorplanInput,
+  UpsertFloorInput,
+  UpsertFlowerInput,
+  WaterFlowerInput,
+  WateringEvent,
+} from "./types";
+
+const STORAGE_KEY = "ha_flower_management_mock_v1";
+const PHOTO_STORAGE_KEY = "ha_flower_management_mock_photos_v1";
+
+const MOCK_MOISTURE_SENSORS: Record<
+  string,
+  { friendly_name: string; value: number }
+> = {
+  "sensor.living_room_monstera_moisture": {
+    friendly_name: "Living Room Monstera Moisture",
+    value: 46,
+  },
+  "sensor.kitchen_basil_moisture": {
+    friendly_name: "Kitchen Basil Soil Moisture",
+    value: 19,
+  },
+  "sensor.bedroom_fern_moisture": {
+    friendly_name: "Bedroom Fern Soil Moisture",
+    value: 58,
+  },
+};
+
+function generateId(prefix: string): string {
+  const rand = Math.random().toString(36).slice(2, 10);
+  return `${prefix}_${rand}`;
+}
+
+function hoursAgoIso(hours: number, now: Date = new Date()): string {
+  return formatIsoUtc(new Date(now.getTime() - hours * 3_600_000));
+}
+
+/**
+ * Create a realistic seeded multi-room apartment floorplan in meters.
+ *
+ * Layout (Ground Floor):
+ *   Living Room: (0, 0) -> (5.0, 0) -> (5.0, 4.0) -> (0, 4.0)  [5.0m x 4.0m]
+ *   Kitchen:     (5.0, 0) -> (8.5, 0) -> (8.5, 4.0) -> (5.0, 4.0) [3.5m x 4.0m]
+ *   Bedroom:     (0, 4.0) -> (5.0, 4.0) -> (5.0, 7.5) -> (0, 7.5) [5.0m x 3.5m]
+ *
+ * Note: In 2D screen/plan coordinates where +Y goes down, CCW in math (+Y up)
+ * corresponds to (0,0)->(5,0)->(5,4)->(0,4).
+ */
+export function createSeededMockData(
+  now: Date = new Date(),
+): FlowerManagementData {
+  const nowIso = formatIsoUtc(now);
+
+  const groundFloor: Floor = {
+    id: "floor_1",
+    name: "Ground Floor",
+    order: 0,
+    wall_height_m: DEFAULT_WALL_HEIGHT_M,
+    wall_thickness_m: DEFAULT_WALL_THICKNESS_M,
+    vertices: {
+      v1: { id: "v1", x: 0.0, y: 0.0 },
+      v2: { id: "v2", x: 5.0, y: 0.0 },
+      v3: { id: "v3", x: 8.5, y: 0.0 },
+      v4: { id: "v4", x: 0.0, y: 4.0 },
+      v5: { id: "v5", x: 5.0, y: 4.0 },
+      v6: { id: "v6", x: 8.5, y: 4.0 },
+      v7: { id: "v7", x: 0.0, y: 7.5 },
+      v8: { id: "v8", x: 5.0, y: 7.5 },
+    },
+    walls: {
+      w1: { id: "w1", start_vertex_id: "v1", end_vertex_id: "v2" },
+      w2: { id: "w2", start_vertex_id: "v2", end_vertex_id: "v3" },
+      w3: { id: "w3", start_vertex_id: "v3", end_vertex_id: "v6" },
+      w4: { id: "w4", start_vertex_id: "v5", end_vertex_id: "v6" },
+      w5: { id: "w5", start_vertex_id: "v2", end_vertex_id: "v5" },
+      w6: { id: "w6", start_vertex_id: "v4", end_vertex_id: "v5" },
+      w7: { id: "w7", start_vertex_id: "v1", end_vertex_id: "v4" },
+      w8: { id: "w8", start_vertex_id: "v4", end_vertex_id: "v7" },
+      w9: { id: "w9", start_vertex_id: "v7", end_vertex_id: "v8" },
+      w10: { id: "w10", start_vertex_id: "v5", end_vertex_id: "v8" },
+    },
+    rooms: {
+      room_living: {
+        id: "room_living",
+        name: "Living Room",
+        vertex_ids: ["v1", "v2", "v5", "v4"],
+        wall_ids: ["w1", "w5", "w6", "w7"],
+        floor_color: "#f5efe6",
+      },
+      room_kitchen: {
+        id: "room_kitchen",
+        name: "Kitchen",
+        vertex_ids: ["v2", "v3", "v6", "v5"],
+        wall_ids: ["w2", "w3", "w4", "w5"],
+        floor_color: "#eef3ec",
+      },
+      room_bedroom: {
+        id: "room_bedroom",
+        name: "Bedroom",
+        vertex_ids: ["v4", "v5", "v8", "v7"],
+        wall_ids: ["w6", "w10", "w9", "w8"],
+        floor_color: "#edf1f7",
+      },
+    },
+  };
+
+  const flowers: Record<string, Flower> = {
+    flower_monstera: {
+      id: "flower_monstera",
+      floor_id: "floor_1",
+      room_id: "room_living",
+      name: "Monstera",
+      species: "Monstera deliciosa",
+      x: 1.2,
+      y: 1.3,
+      diameter_m: 0.65,
+      watering_interval_days: 7,
+      due_soon_hours: DEFAULT_DUE_SOON_HOURS,
+      moisture_entity_id: "sensor.living_room_monstera_moisture",
+      moisture_low_threshold: 25,
+      watering_history: [
+        {
+          id: "evt_monstera_1",
+          timestamp: hoursAgoIso(48, now),
+          note: "Thorough watering",
+        },
+      ],
+      photos: [],
+      care_info: {
+        summary:
+          "Bright indirect light; let the top 2–3 cm of soil dry between waterings.",
+        light_needs: "Bright indirect light",
+        watering_notes: "Water every 7 days in spring/summer; less in winter.",
+        soil_needs: "Chunky, well-draining aroid mix",
+        suggested_watering_interval_days: 7,
+        language: "en",
+        updated_at: nowIso,
+        source: "ai",
+      },
+      created_at: hoursAgoIso(240, now),
+      updated_at: nowIso,
+    },
+    flower_fiddle: {
+      id: "flower_fiddle",
+      floor_id: "floor_1",
+      room_id: "room_living",
+      name: "Fiddle Leaf Fig",
+      species: "Ficus lyrata",
+      x: 3.9,
+      y: 2.8,
+      diameter_m: 0.55,
+      watering_interval_days: 7,
+      due_soon_hours: DEFAULT_DUE_SOON_HOURS,
+      moisture_entity_id: null,
+      moisture_low_threshold: null,
+      watering_history: [
+        {
+          id: "evt_fiddle_1",
+          timestamp: hoursAgoIso(156, now), // 12h remaining -> due_soon
+        },
+      ],
+      photos: [],
+      care_info: null,
+      created_at: hoursAgoIso(300, now),
+      updated_at: nowIso,
+    },
+    flower_basil: {
+      id: "flower_basil",
+      floor_id: "floor_1",
+      room_id: "room_kitchen",
+      name: "Kitchen Basil",
+      species: "Ocimum basilicum",
+      x: 6.8,
+      y: 1.4,
+      diameter_m: 0.28,
+      watering_interval_days: 3,
+      due_soon_hours: 18,
+      moisture_entity_id: "sensor.kitchen_basil_moisture",
+      moisture_low_threshold: 25, // sensor is 19% -> overdue (low_moisture)
+      watering_history: [
+        {
+          id: "evt_basil_1",
+          timestamp: hoursAgoIso(30, now),
+        },
+      ],
+      photos: [],
+      care_info: {
+        summary:
+          "Loves sunny windowsills and consistently moist (never soggy) soil.",
+        light_needs: "Full sun (6+ hours)",
+        watering_notes: "Check soil every 2–3 days and pinch flower buds.",
+        soil_needs: "Rich, moist potting soil",
+        suggested_watering_interval_days: 3,
+        language: "en",
+        updated_at: nowIso,
+        source: "ai",
+      },
+      created_at: hoursAgoIso(180, now),
+      updated_at: nowIso,
+    },
+    flower_fern: {
+      id: "flower_fern",
+      floor_id: "floor_1",
+      room_id: "room_bedroom",
+      name: "Boston Fern",
+      species: "Nephrolepis exaltata",
+      x: 2.4,
+      y: 5.8,
+      diameter_m: 0.42,
+      watering_interval_days: 5,
+      due_soon_hours: DEFAULT_DUE_SOON_HOURS,
+      moisture_entity_id: "sensor.bedroom_fern_moisture",
+      moisture_low_threshold: 30,
+      watering_history: [
+        {
+          id: "evt_fern_1",
+          timestamp: hoursAgoIso(144, now), // 24h overdue -> overdue (schedule)
+        },
+      ],
+      photos: [],
+      care_info: null,
+      created_at: hoursAgoIso(200, now),
+      updated_at: nowIso,
+    },
+  };
+
+  return {
+    schema_version: 1,
+    floors: [groundFloor],
+    flowers,
+    placeables: {},
+  };
+}
+
+function hasLocalStorage(): boolean {
+  try {
+    return typeof globalThis !== "undefined" && "localStorage" in globalThis;
+  } catch {
+    return false;
+  }
+}
+
+export class MockApiClient implements ApiClient {
+  private data: FlowerManagementData;
+  private photoDataUrls: Record<string, string> = {};
+  private listeners = new Set<(state: FlowerManagementStatePayload) => void>();
+  private persistToStorage: boolean;
+
+  constructor(options?: {
+    initialData?: FlowerManagementData;
+    persist?: boolean;
+  }) {
+    this.persistToStorage = options?.persist ?? hasLocalStorage();
+    if (options?.initialData) {
+      this.data = structuredClone(options.initialData);
+    } else {
+      this.data = this.loadFromStorage() ?? createSeededMockData();
+    }
+    this.photoDataUrls = this.loadPhotosFromStorage();
+  }
+
+  private loadFromStorage(): FlowerManagementData | null {
+    if (!this.persistToStorage || !hasLocalStorage()) {
+      return null;
+    }
+    try {
+      const raw = globalThis.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as FlowerManagementData;
+      if (parsed?.schema_version === 1 && Array.isArray(parsed.floors)) {
+        return parsed;
+      }
+    } catch {
+      // Ignore corrupt dev storage and re-seed.
+    }
+    return null;
+  }
+
+  private loadPhotosFromStorage(): Record<string, string> {
+    if (!this.persistToStorage || !hasLocalStorage()) {
+      return {};
+    }
+    try {
+      const raw = globalThis.localStorage.getItem(PHOTO_STORAGE_KEY);
+      if (raw) {
+        return JSON.parse(raw) as Record<string, string>;
+      }
+    } catch {
+      // Ignore corrupt dev storage.
+    }
+    return {};
+  }
+
+  private saveToStorage(): void {
+    if (!this.persistToStorage || !hasLocalStorage()) {
+      return;
+    }
+    try {
+      globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      globalThis.localStorage.setItem(
+        PHOTO_STORAGE_KEY,
+        JSON.stringify(this.photoDataUrls),
+      );
+    } catch {
+      // Ignore quota errors in dev mode.
+    }
+  }
+
+  public resetDemo(): FlowerManagementStatePayload {
+    this.data = createSeededMockData();
+    this.photoDataUrls = {};
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return payload;
+  }
+
+  private buildPayload(): FlowerManagementStatePayload {
+    const now = new Date();
+    const flowerStatuses: Record<string, ComputedFlowerStatus> = {};
+    for (const [flowerId, flower] of Object.entries(this.data.flowers)) {
+      const sensor = flower.moisture_entity_id
+        ? MOCK_MOISTURE_SENSORS[flower.moisture_entity_id]
+        : undefined;
+      flowerStatuses[flowerId] = computeFlowerStatus(
+        flower,
+        sensor ? sensor.value : null,
+        now,
+      );
+    }
+
+    const roomStatuses: Record<string, ComputedRoomStatus> = {};
+    for (const floor of this.data.floors) {
+      for (const roomId of Object.keys(floor.rooms)) {
+        roomStatuses[roomId] = computeRoomStatus(
+          roomId,
+          this.data.flowers,
+          flowerStatuses,
+        );
+      }
+    }
+
+    return {
+      data: structuredClone(this.data),
+      flower_statuses: flowerStatuses,
+      room_statuses: roomStatuses,
+      ai_available: true,
+    };
+  }
+
+  private notify(payload: FlowerManagementStatePayload): void {
+    for (const listener of this.listeners) {
+      listener(structuredClone(payload));
+    }
+  }
+
+  private getFloorOrThrow(floorId: string): Floor {
+    const floor = this.data.floors.find((f) => f.id === floorId);
+    if (!floor) {
+      throw new Error(`Unknown floor_id: ${floorId}`);
+    }
+    return floor;
+  }
+
+  private recomputeFlowerRooms(floor: Floor): void {
+    for (const flower of Object.values(this.data.flowers)) {
+      if (flower.floor_id === floor.id) {
+        flower.room_id = findRoomForPoint(flower.x, flower.y, floor);
+      }
+    }
+  }
+
+  async getState(): Promise<FlowerManagementStatePayload> {
+    return this.buildPayload();
+  }
+
+  async subscribe(
+    onUpdate: (state: FlowerManagementStatePayload) => void,
+  ): Promise<() => void> {
+    this.listeners.add(onUpdate);
+    return () => {
+      this.listeners.delete(onUpdate);
+    };
+  }
+
+  async saveFloorplan(
+    input: SaveFloorplanInput,
+  ): Promise<FlowerManagementStatePayload> {
+    const floor = this.getFloorOrThrow(input.floor_id);
+    floor.vertices = Object.fromEntries(
+      Object.entries(input.vertices).map(([id, v]) => [
+        id,
+        { id, x: roundMeters(v.x), y: roundMeters(v.y) },
+      ]),
+    );
+    floor.walls = structuredClone(input.walls);
+    floor.rooms = structuredClone(input.rooms);
+    this.recomputeFlowerRooms(floor);
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return payload;
+  }
+
+  async upsertFloor(
+    input: UpsertFloorInput,
+  ): Promise<FlowerManagementStatePayload> {
+    const existing = input.floor_id
+      ? this.data.floors.find((f) => f.id === input.floor_id)
+      : undefined;
+
+    if (existing) {
+      existing.name = input.name.trim();
+      if (input.order !== undefined) existing.order = input.order;
+      if (input.wall_height_m !== undefined) {
+        existing.wall_height_m = roundMeters(input.wall_height_m);
+      }
+      if (input.wall_thickness_m !== undefined) {
+        existing.wall_thickness_m = roundMeters(input.wall_thickness_m);
+      }
+    } else {
+      const floorId = input.floor_id ?? generateId("floor");
+      const nextOrder =
+        input.order ??
+        (this.data.floors.length > 0
+          ? Math.max(...this.data.floors.map((f) => f.order)) + 1
+          : 0);
+      this.data.floors.push({
+        id: floorId,
+        name: input.name.trim(),
+        order: nextOrder,
+        wall_height_m: roundMeters(
+          input.wall_height_m ?? DEFAULT_WALL_HEIGHT_M,
+        ),
+        wall_thickness_m: roundMeters(
+          input.wall_thickness_m ?? DEFAULT_WALL_THICKNESS_M,
+        ),
+        vertices: {},
+        walls: {},
+        rooms: {},
+      });
+    }
+
+    this.data.floors.sort((a, b) => a.order - b.order);
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return payload;
+  }
+
+  async deleteFloor(floorId: string): Promise<FlowerManagementStatePayload> {
+    if (this.data.floors.length <= 1) {
+      throw new Error("Cannot delete the last remaining floor");
+    }
+    const idx = this.data.floors.findIndex((f) => f.id === floorId);
+    if (idx === -1) {
+      throw new Error(`Unknown floor_id: ${floorId}`);
+    }
+    this.data.floors.splice(idx, 1);
+    for (const [fid, flower] of Object.entries(this.data.flowers)) {
+      if (flower.floor_id === floorId) {
+        delete this.data.flowers[fid];
+      }
+    }
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return payload;
+  }
+
+  async upsertFlower(
+    input: UpsertFlowerInput,
+  ): Promise<{ flower: Flower } & FlowerManagementStatePayload> {
+    const floor = this.getFloorOrThrow(input.floor_id);
+    const nowIso = formatIsoUtc(new Date());
+    const flowerId = input.flower_id ?? generateId("flower");
+    const existing = this.data.flowers[flowerId];
+    const x = roundMeters(input.x);
+    const y = roundMeters(input.y);
+    const roomId = findRoomForPoint(x, y, floor);
+
+    const flower: Flower = {
+      id: flowerId,
+      floor_id: input.floor_id,
+      room_id: roomId,
+      name: input.name.trim(),
+      species:
+        input.species !== undefined
+          ? (input.species ?? undefined)
+          : existing?.species,
+      x,
+      y,
+      diameter_m: roundMeters(input.diameter_m),
+      watering_interval_days:
+        input.watering_interval_days !== undefined
+          ? input.watering_interval_days
+          : (existing?.watering_interval_days ?? null),
+      due_soon_hours:
+        input.due_soon_hours !== undefined && input.due_soon_hours !== null
+          ? input.due_soon_hours
+          : (existing?.due_soon_hours ?? DEFAULT_DUE_SOON_HOURS),
+      moisture_entity_id:
+        input.moisture_entity_id !== undefined
+          ? input.moisture_entity_id
+          : (existing?.moisture_entity_id ?? null),
+      moisture_low_threshold:
+        input.moisture_low_threshold !== undefined
+          ? input.moisture_low_threshold
+          : (existing?.moisture_low_threshold ?? null),
+      watering_history: existing ? [...existing.watering_history] : [],
+      photos: existing ? [...existing.photos] : [],
+      care_info:
+        input.care_info !== undefined
+          ? input.care_info
+          : (existing?.care_info ?? null),
+      created_at: existing?.created_at ?? nowIso,
+      updated_at: nowIso,
+    };
+
+    this.data.flowers[flowerId] = flower;
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return { flower: structuredClone(flower), ...payload };
+  }
+
+  async deleteFlower(flowerId: string): Promise<FlowerManagementStatePayload> {
+    if (!this.data.flowers[flowerId]) {
+      throw new Error(`Unknown flower_id: ${flowerId}`);
+    }
+    delete this.data.flowers[flowerId];
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return payload;
+  }
+
+  async waterFlower(
+    input: WaterFlowerInput,
+  ): Promise<{ event: WateringEvent } & FlowerManagementStatePayload> {
+    const flower = this.data.flowers[input.flower_id];
+    if (!flower) {
+      throw new Error(`Unknown flower_id: ${input.flower_id}`);
+    }
+    const nowIso = input.timestamp ?? formatIsoUtc(new Date());
+    const event: WateringEvent = {
+      id: generateId("evt"),
+      timestamp: nowIso,
+      ...(input.note ? { note: input.note } : {}),
+    };
+    flower.watering_history.push(event);
+    flower.updated_at = nowIso;
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return { event, ...payload };
+  }
+
+  async unwaterFlower(
+    flowerId: string,
+    eventId: string,
+  ): Promise<FlowerManagementStatePayload> {
+    const flower = this.data.flowers[flowerId];
+    if (!flower) {
+      throw new Error(`Unknown flower_id: ${flowerId}`);
+    }
+    const idx = flower.watering_history.findIndex((e) => e.id === eventId);
+    if (idx === -1) {
+      throw new Error(`Unknown event_id: ${eventId}`);
+    }
+    flower.watering_history.splice(idx, 1);
+    flower.updated_at = formatIsoUtc(new Date());
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return payload;
+  }
+
+  async uploadPhoto(flowerId: string, file: File): Promise<PlantPhoto> {
+    const flower = this.data.flowers[flowerId];
+    if (!flower) {
+      throw new Error(`Unknown flower_id: ${flowerId}`);
+    }
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error("Failed to read photo file"));
+      reader.readAsDataURL(file);
+    });
+    const photoId = generateId("photo");
+    const nowIso = formatIsoUtc(new Date());
+    const photo: PlantPhoto = {
+      id: photoId,
+      timestamp: nowIso,
+      filename: `${photoId}.webp`,
+      thumb_filename: `${photoId}_thumb.webp`,
+    };
+    this.photoDataUrls[photoId] = dataUrl;
+    flower.photos.push(photo);
+    flower.updated_at = nowIso;
+    this.saveToStorage();
+    this.notify(this.buildPayload());
+    return photo;
+  }
+
+  async deletePhoto(photoId: string): Promise<void> {
+    delete this.photoDataUrls[photoId];
+    for (const flower of Object.values(this.data.flowers)) {
+      const idx = flower.photos.findIndex((p) => p.id === photoId);
+      if (idx !== -1) {
+        flower.photos.splice(idx, 1);
+        flower.updated_at = formatIsoUtc(new Date());
+        break;
+      }
+    }
+    this.saveToStorage();
+    this.notify(this.buildPayload());
+  }
+
+  async getPhotoUrl(photoId: string): Promise<string> {
+    return this.photoDataUrls[photoId] ?? "";
+  }
+
+  async askAi(input: AskAiInput): Promise<AiPlantResult> {
+    const flower = this.data.flowers[input.flower_id];
+    if (!flower) {
+      throw new Error(`Unknown flower_id: ${input.flower_id}`);
+    }
+    const lang = input.language ?? "en";
+    const isDe = lang === "de";
+    const result: AiPlantResult = isDe
+      ? {
+          identified_species: flower.species ?? "Zimmerpflanze (Demo)",
+          suggested_name: flower.name,
+          care_summary:
+            "Heller Standort ohne pralle Mittagssonne. Obere Erdschicht vor dem nächsten Gießen leicht antrocknen lassen.",
+          light_needs: "Helles, indirektes Licht",
+          watering_notes:
+            "Alle 7 Tage durchdringend gießen; Staunässe unbedingt vermeiden.",
+          soil_needs: "Lockere, gut durchlässige Pflanzenerde",
+          suggested_watering_interval_days: flower.watering_interval_days ?? 7,
+          photo_health_assessment:
+            flower.photos.length > 0
+              ? "Blätter wirken kräftig und gesund, keine sichtbaren Schädlinge."
+              : undefined,
+        }
+      : {
+          identified_species: flower.species ?? "Houseplant (Demo)",
+          suggested_name: flower.name,
+          care_summary:
+            "Keep in bright, indirect light and allow the top 2–3 cm of soil to dry before watering again.",
+          light_needs: "Bright indirect light",
+          watering_notes:
+            "Water thoroughly about once a week and drain excess water.",
+          soil_needs: "Well-draining indoor potting mix",
+          suggested_watering_interval_days: flower.watering_interval_days ?? 7,
+          photo_health_assessment:
+            flower.photos.length > 0
+              ? "Foliage looks vibrant with no visible yellowing or pests."
+              : undefined,
+        };
+
+    if (input.apply_care_info !== false) {
+      const nowIso = formatIsoUtc(new Date());
+      flower.care_info = {
+        summary: result.care_summary,
+        light_needs: result.light_needs,
+        watering_notes: result.watering_notes,
+        soil_needs: result.soil_needs,
+        suggested_watering_interval_days:
+          result.suggested_watering_interval_days,
+        language: lang,
+        updated_at: nowIso,
+        source: "ai",
+      };
+      const latestPhoto = flower.photos[flower.photos.length - 1];
+      if (latestPhoto && result.photo_health_assessment) {
+        latestPhoto.ai_health_note = result.photo_health_assessment;
+      }
+      flower.updated_at = nowIso;
+      this.saveToStorage();
+      this.notify(this.buildPayload());
+    }
+
+    return result;
+  }
+
+  listMoistureSensors(): MoistureSensorOption[] {
+    return Object.entries(MOCK_MOISTURE_SENSORS).map(([entityId, info]) => ({
+      entity_id: entityId,
+      friendly_name: info.friendly_name,
+      state: String(info.value),
+      unit_of_measurement: "%",
+    }));
+  }
+}

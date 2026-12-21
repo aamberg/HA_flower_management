@@ -302,13 +302,13 @@ Execution order:
 
 Check off each phase only after all unit tests, builds, and browser visual checks pass.
 
-### Phase 1 — Project Scaffold, HA Integration Core & Standalone Dev Shell
-- [ ] Create `hacs.json`, `custom_components/flower_management/manifest.json`, `const.py`, `strings.json`, `translations/{en,de}.json`.
-- [ ] Implement `storage.py`, `status.py`, `coordinator.py`, `config_flow.py`, `websocket_api.py`, `http_api.py`, `photo_store.py`, `sensor.py`, `button.py`, `image.py`, `__init__.py`, `services.yaml`.
-- [ ] Register Sidebar Panel (`flower-management`, icon `mdi:flower`, title `"Flower Management"`) and static path serving bundled frontend JS.
-- [ ] Create `frontend/` (Vite + React 19 + TypeScript + Vitest + Three.js + `lucide-react`) with `<flower-management-panel>` Web Component wrapper, HA Light/Dark theme bridge, EN/DE i18n, and `ApiClient` (`HaApiClient` + seeded `MockApiClient`).
-- [ ] Write backend pytest suite (`tests/test_status.py`, `test_storage.py`, `test_websocket_api.py`, `test_entities.py`).
-- [ ] **Verify**: `pytest tests/ -v`, `npm run typecheck && npm test && npm run build`, and `npm run dev` renders shell with floor & view tabs in Light/Dark + EN/DE.
+### Phase 1 — Project Scaffold, HA Integration Core & Standalone Dev Shell (Completed)
+- [x] Create `hacs.json`, `custom_components/flower_management/manifest.json`, `const.py`, `strings.json`, `translations/{en,de}.json`.
+- [x] Implement `storage.py`, `status.py`, `coordinator.py`, `config_flow.py`, `websocket_api.py`, `sensor.py`, `button.py`, `image.py`, `__init__.py`, `services.yaml` (`http_api.py` and `photo_store.py` tracked in Phase 3 / `P3-01`).
+- [x] Register Sidebar Panel (`flower-management`, icon `mdi:flower`, title `"Flower Management"`) and static path serving bundled frontend JS.
+- [x] Create `frontend/` (pnpm + Vite + React 19 + TypeScript + Vitest + Three.js + `lucide-react`) with `<flower-management-panel>` Web Component wrapper, HA Light/Dark theme bridge, EN/DE i18n, and `ApiClient` (`HaApiClient` + seeded `MockApiClient`).
+- [x] Write backend pytest suite (`tests/test_status.py`, `test_storage.py`, `test_websocket_api.py`, `test_entities.py`).
+- [x] **Verify**: `uv run pytest tests/ -v`, `cd frontend && pnpm audit --audit-level=moderate && pnpm run typecheck && pnpm test && pnpm run build`, `python3 scripts/security_check.py`, and `pnpm run dev` renders shell with floor & view tabs in Light/Dark + EN/DE.
 
 ### Phase 2 — View 1: 2D Floorplan Editor & Planar Room Engine
 - [ ] Implement `geometry/planarGraph.ts` and `geometry/pointInPolygon.ts` with comprehensive Vitest tests (vertex snapping, T-junction wall splitting, CCW cycle extraction, room ID preservation, exact length editing).

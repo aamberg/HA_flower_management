@@ -44,10 +44,11 @@ SKIP_PREFIXES = (
     "frontend/pnpm-lock.yaml",
 )
 
-# Expected external URL prefixes allowed in a built frontend bundle (XML namespaces, etc.)
+# Expected external URL prefixes allowed in a built frontend bundle (XML namespaces, React error docs)
 ALLOWED_BUNDLE_URL_PREFIXES = (
     "http://www.w3.org/",
     "https://www.w3.org/",
+    "https://react.dev/errors/",
     "http://localhost",
     "http://127.0.0.1",
 )

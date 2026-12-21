@@ -1,0 +1,269 @@
+import type { ApiClient } from "./ApiClient";
+import type {
+  AiPlantResult,
+  AskAiInput,
+  Flower,
+  FlowerManagementStatePayload,
+  HomeAssistant,
+  MoistureSensorOption,
+  PlantPhoto,
+  SaveFloorplanInput,
+  UpsertFloorInput,
+  UpsertFlowerInput,
+  WaterFlowerInput,
+  WateringEvent,
+} from "./types";
+
+const DOMAIN = "flower_management";
+
+export class HaApiClient implements ApiClient {
+  private hass: HomeAssistant;
+  private photoObjectUrls = new Map<string, string>();
+
+  constructor(hass: HomeAssistant) {
+    this.hass = hass;
+  }
+
+  public setHass(hass: HomeAssistant): void {
+    this.hass = hass;
+  }
+
+  public dispose(): void {
+    for (const url of this.photoObjectUrls.values()) {
+      URL.revokeObjectURL(url);
+    }
+    this.photoObjectUrls.clear();
+  }
+
+  async getState(): Promise<FlowerManagementStatePayload> {
+    return this.hass.callWS<FlowerManagementStatePayload>({
+      type: `${DOMAIN}/get_state`,
+    });
+  }
+
+  async subscribe(
+    onUpdate: (state: FlowerManagementStatePayload) => void,
+  ): Promise<() => void> {
+    if (!this.hass.connection?.subscribeMessage) {
+      return () => undefined;
+    }
+    return this.hass.connection.subscribeMessage<FlowerManagementStatePayload>(
+      (msg) => onUpdate(msg),
+      { type: `${DOMAIN}/subscribe` },
+    );
+  }
+
+  async saveFloorplan(
+    input: SaveFloorplanInput,
+  ): Promise<FlowerManagementStatePayload> {
+    return this.hass.callWS<FlowerManagementStatePayload>({
+      type: `${DOMAIN}/save_floorplan`,
+      floor_id: input.floor_id,
+      vertices: input.vertices,
+      walls: input.walls,
+      rooms: input.rooms,
+    });
+  }
+
+  async upsertFloor(
+    input: UpsertFloorInput,
+  ): Promise<FlowerManagementStatePayload> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/floor/upsert`,
+      name: input.name,
+    };
+    if (input.floor_id !== undefined) payload.floor_id = input.floor_id;
+    if (input.order !== undefined) payload.order = input.order;
+    if (input.wall_height_m !== undefined) {
+      payload.wall_height_m = input.wall_height_m;
+    }
+    if (input.wall_thickness_m !== undefined) {
+      payload.wall_thickness_m = input.wall_thickness_m;
+    }
+    return this.hass.callWS<FlowerManagementStatePayload>(payload);
+  }
+
+  async deleteFloor(floorId: string): Promise<FlowerManagementStatePayload> {
+    return this.hass.callWS<FlowerManagementStatePayload>({
+      type: `${DOMAIN}/floor/delete`,
+      floor_id: floorId,
+    });
+  }
+
+  async upsertFlower(
+    input: UpsertFlowerInput,
+  ): Promise<{ flower: Flower } & FlowerManagementStatePayload> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/flower/upsert`,
+      floor_id: input.floor_id,
+      name: input.name,
+      x: input.x,
+      y: input.y,
+      diameter_m: input.diameter_m,
+    };
+    if (input.flower_id !== undefined) payload.flower_id = input.flower_id;
+    if (input.species !== undefined) payload.species = input.species;
+    if (input.watering_interval_days !== undefined) {
+      payload.watering_interval_days = input.watering_interval_days;
+    }
+    if (input.due_soon_hours !== undefined) {
+      payload.due_soon_hours = input.due_soon_hours;
+    }
+    if (input.moisture_entity_id !== undefined) {
+      payload.moisture_entity_id = input.moisture_entity_id;
+    }
+    if (input.moisture_low_threshold !== undefined) {
+      payload.moisture_low_threshold = input.moisture_low_threshold;
+    }
+    if (input.care_info !== undefined) {
+      payload.care_info = input.care_info;
+    }
+    return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(
+      payload,
+    );
+  }
+
+  async deleteFlower(flowerId: string): Promise<FlowerManagementStatePayload> {
+    return this.hass.callWS<FlowerManagementStatePayload>({
+      type: `${DOMAIN}/flower/delete`,
+      flower_id: flowerId,
+    });
+  }
+
+  async waterFlower(
+    input: WaterFlowerInput,
+  ): Promise<{ event: WateringEvent } & FlowerManagementStatePayload> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/flower/water`,
+      flower_id: input.flower_id,
+    };
+    if (input.timestamp !== undefined) payload.timestamp = input.timestamp;
+    if (input.note !== undefined) payload.note = input.note;
+    return this.hass.callWS<
+      { event: WateringEvent } & FlowerManagementStatePayload
+    >(payload);
+  }
+
+  async unwaterFlower(
+    flowerId: string,
+    eventId: string,
+  ): Promise<FlowerManagementStatePayload> {
+    return this.hass.callWS<FlowerManagementStatePayload>({
+      type: `${DOMAIN}/flower/unwater`,
+      flower_id: flowerId,
+      event_id: eventId,
+    });
+  }
+
+  private async authenticatedFetch(
+    url: string,
+    init?: RequestInit,
+  ): Promise<Response> {
+    if (this.hass.fetchWithAuth) {
+      return this.hass.fetchWithAuth(url, init);
+    }
+    const headers = new Headers(init?.headers);
+    const token = this.hass.auth?.data?.access_token;
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+    return fetch(url, { ...init, headers });
+  }
+
+  async uploadPhoto(flowerId: string, file: File): Promise<PlantPhoto> {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await this.authenticatedFetch(
+      `/api/${DOMAIN}/flowers/${encodeURIComponent(flowerId)}/photos`,
+      {
+        method: "POST",
+        body: formData,
+      },
+    );
+    if (!response.ok) {
+      throw new Error(`Photo upload failed (${response.status})`);
+    }
+    return (await response.json()) as PlantPhoto;
+  }
+
+  async deletePhoto(photoId: string): Promise<void> {
+    const response = await this.authenticatedFetch(
+      `/api/${DOMAIN}/photos/${encodeURIComponent(photoId)}`,
+      { method: "DELETE" },
+    );
+    if (!response.ok) {
+      throw new Error(`Photo delete failed (${response.status})`);
+    }
+    for (const size of ["full", "thumb"] as const) {
+      const key = `${photoId}:${size}`;
+      const existing = this.photoObjectUrls.get(key);
+      if (existing) {
+        URL.revokeObjectURL(existing);
+        this.photoObjectUrls.delete(key);
+      }
+    }
+  }
+
+  async getPhotoUrl(
+    photoId: string,
+    size: "full" | "thumb" = "full",
+  ): Promise<string> {
+    const cacheKey = `${photoId}:${size}`;
+    const cached = this.photoObjectUrls.get(cacheKey);
+    if (cached) {
+      return cached;
+    }
+    const response = await this.authenticatedFetch(
+      `/api/${DOMAIN}/photos/${encodeURIComponent(photoId)}?size=${size}`,
+    );
+    if (!response.ok) {
+      throw new Error(`Failed to fetch photo (${response.status})`);
+    }
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    this.photoObjectUrls.set(cacheKey, objectUrl);
+    return objectUrl;
+  }
+
+  async askAi(input: AskAiInput): Promise<AiPlantResult> {
+    return this.hass.callWS<AiPlantResult>({
+      type: `${DOMAIN}/flower/ask_ai`,
+      flower_id: input.flower_id,
+      language: input.language,
+      apply_care_info: input.apply_care_info ?? true,
+    });
+  }
+
+  listMoistureSensors(): MoistureSensorOption[] {
+    const states = this.hass.states ?? {};
+    const options: MoistureSensorOption[] = [];
+    for (const entity of Object.values(states)) {
+      if (!entity.entity_id.startsWith("sensor.")) {
+        continue;
+      }
+      const deviceClass = entity.attributes["device_class"];
+      const unit = entity.attributes["unit_of_measurement"];
+      const isMoistureLike =
+        deviceClass === "moisture" ||
+        deviceClass === "humidity" ||
+        unit === "%" ||
+        entity.entity_id.includes("moisture");
+      if (!isMoistureLike) {
+        continue;
+      }
+      const friendlyName =
+        typeof entity.attributes["friendly_name"] === "string"
+          ? entity.attributes["friendly_name"]
+          : entity.entity_id;
+      options.push({
+        entity_id: entity.entity_id,
+        friendly_name: friendlyName,
+        state: entity.state,
+        unit_of_measurement: typeof unit === "string" ? unit : undefined,
+      });
+    }
+    return options.sort((a, b) =>
+      a.friendly_name.localeCompare(b.friendly_name),
+    );
+  }
+}

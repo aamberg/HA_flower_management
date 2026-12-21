@@ -1,0 +1,234 @@
+/**
+ * Canonical TypeScript data schema for HA Flower Management (schema_version: 1).
+ *
+ * Strictly mirrors custom_components/flower_management/storage.py, status.py,
+ * and websocket_api.py. All spatial coordinates and dimensions are in meters
+ * (rounded to 0.001 m).
+ */
+
+export type ViewMode = "editor" | "3d" | "pixel";
+export type Language = "en" | "de";
+export type ThemeMode = "light" | "dark";
+
+export interface FlowerManagementData {
+  schema_version: 1;
+  floors: Floor[];
+  flowers: Record<string, Flower>;
+  /** Reserved for future iterations (decorations, furniture, HA light/climate entities). */
+  placeables: Record<string, PlaceableItem>;
+}
+
+export interface Floor {
+  id: string;
+  name: string;
+  order: number;
+  wall_height_m: number;
+  wall_thickness_m: number;
+  vertices: Record<string, Vertex2D>;
+  walls: Record<string, WallSegment>;
+  rooms: Record<string, Room>;
+}
+
+export interface Vertex2D {
+  id: string;
+  x: number;
+  y: number;
+}
+
+export interface WallSegment {
+  id: string;
+  start_vertex_id: string;
+  end_vertex_id: string;
+  thickness_m?: number;
+}
+
+export interface Room {
+  id: string;
+  name: string;
+  /** CCW ordered polygon vertex IDs. */
+  vertex_ids: string[];
+  /** Boundary WallSegment IDs. */
+  wall_ids: string[];
+  floor_color?: string;
+}
+
+export interface Flower {
+  id: string;
+  floor_id: string;
+  room_id: string | null;
+  name: string;
+  species?: string;
+  x: number;
+  y: number;
+  diameter_m: number;
+  watering_interval_days: number | null;
+  due_soon_hours: number;
+  moisture_entity_id: string | null;
+  moisture_low_threshold: number | null;
+  watering_history: WateringEvent[];
+  photos: PlantPhoto[];
+  care_info: PlantCareInfo | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WateringEvent {
+  id: string;
+  timestamp: string;
+  note?: string;
+}
+
+export interface PlantPhoto {
+  id: string;
+  timestamp: string;
+  filename: string;
+  thumb_filename: string;
+  ai_health_note?: string;
+}
+
+export interface PlantCareInfo {
+  summary: string;
+  light_needs?: string;
+  watering_notes?: string;
+  soil_needs?: string;
+  suggested_watering_interval_days?: number;
+  language: Language;
+  updated_at: string;
+  source: "ai" | "manual";
+}
+
+export interface PlaceableItem {
+  id: string;
+  kind: "decoration" | "ha_entity";
+  floor_id: string;
+  room_id: string | null;
+  x: number;
+  y: number;
+  rotation_rad: number;
+  width_m: number;
+  depth_m: number;
+  metadata: Record<string, unknown>;
+}
+
+export type FlowerStatusState = "ok" | "due_soon" | "overdue" | "unknown";
+export type FlowerStatusReason = "schedule" | "low_moisture" | "unconfigured";
+
+export interface ComputedFlowerStatus {
+  state: FlowerStatusState;
+  reason: FlowerStatusReason;
+  last_watered_at: string | null;
+  next_water_at: string | null;
+  hours_until_water: number | null;
+  moisture_value: number | null;
+}
+
+export type RoomStatusState = "ok" | "due_soon" | "overdue" | "empty";
+
+export interface ComputedRoomStatus {
+  state: RoomStatusState;
+  total_flowers: number;
+  overdue_count: number;
+  due_soon_count: number;
+  ok_count: number;
+  unknown_count: number;
+  flower_ids: string[];
+}
+
+export interface FlowerManagementStatePayload {
+  data: FlowerManagementData;
+  flower_statuses: Record<string, ComputedFlowerStatus>;
+  room_statuses: Record<string, ComputedRoomStatus>;
+  ai_available: boolean;
+}
+
+export interface SaveFloorplanInput {
+  floor_id: string;
+  vertices: Record<string, Vertex2D>;
+  walls: Record<string, WallSegment>;
+  rooms: Record<string, Room>;
+}
+
+export interface UpsertFloorInput {
+  floor_id?: string;
+  name: string;
+  order?: number;
+  wall_height_m?: number;
+  wall_thickness_m?: number;
+}
+
+export interface UpsertFlowerInput {
+  flower_id?: string;
+  floor_id: string;
+  name: string;
+  species?: string | null;
+  x: number;
+  y: number;
+  diameter_m: number;
+  watering_interval_days?: number | null;
+  due_soon_hours?: number | null;
+  moisture_entity_id?: string | null;
+  moisture_low_threshold?: number | null;
+  care_info?: PlantCareInfo | null;
+}
+
+export interface WaterFlowerInput {
+  flower_id: string;
+  timestamp?: string;
+  note?: string;
+}
+
+export interface AiPlantResult {
+  identified_species?: string;
+  suggested_name?: string;
+  care_summary: string;
+  light_needs?: string;
+  watering_notes?: string;
+  soil_needs?: string;
+  suggested_watering_interval_days?: number;
+  photo_health_assessment?: string;
+}
+
+export interface AskAiInput {
+  flower_id: string;
+  language?: Language;
+  apply_care_info?: boolean;
+}
+
+export interface MoistureSensorOption {
+  entity_id: string;
+  friendly_name: string;
+  state: string;
+  unit_of_measurement?: string;
+}
+
+/** Minimal typed slice of the Home Assistant frontend `hass` object. */
+export interface HomeAssistant {
+  language?: string;
+  locale?: {
+    language?: string;
+  };
+  themes?: {
+    darkMode?: boolean;
+  };
+  auth?: {
+    data?: {
+      access_token?: string;
+    };
+  };
+  states?: Record<
+    string,
+    {
+      entity_id: string;
+      state: string;
+      attributes: Record<string, unknown>;
+    }
+  >;
+  callWS<T = unknown>(msg: Record<string, unknown>): Promise<T>;
+  fetchWithAuth?(input: string, init?: RequestInit): Promise<Response>;
+  connection?: {
+    subscribeMessage<T = unknown>(
+      callback: (msg: T) => void,
+      subscribeMessage: Record<string, unknown>,
+    ): Promise<() => void>;
+  };
+}
