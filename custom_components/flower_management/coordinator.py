@@ -25,6 +25,7 @@ from .const import (
     CONF_DEFAULT_WALL_THICKNESS_M,
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_FLOWER_DIAMETER_M,
+    DEFAULT_FLOWER_Z_M,
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
     SIGNAL_STATE_UPDATED,
@@ -352,6 +353,10 @@ class FlowerManagementCoordinator:
                         flower.pop("species", None)
                 flower["x"] = x
                 flower["y"] = y
+                if "z" in payload and payload["z"] is not None:
+                    flower["z"] = round_m(max(0.0, min(20.0, float(payload["z"]))))
+                elif "z" not in flower:
+                    flower["z"] = DEFAULT_FLOWER_Z_M
                 if "diameter_m" in payload and payload["diameter_m"] is not None:
                     flower["diameter_m"] = round_m(payload["diameter_m"])
                 if "watering_interval_days" in payload:
@@ -373,6 +378,19 @@ class FlowerManagementCoordinator:
                     "name": str(payload.get("name") or "New Flower"),
                     "x": x,
                     "y": y,
+                    "z": round_m(
+                        max(
+                            0.0,
+                            min(
+                                20.0,
+                                float(
+                                    payload.get("z")
+                                    if payload.get("z") is not None
+                                    else DEFAULT_FLOWER_Z_M
+                                ),
+                            ),
+                        )
+                    ),
                     "diameter_m": round_m(
                         payload.get("diameter_m", DEFAULT_FLOWER_DIAMETER_M)
                     ),

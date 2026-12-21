@@ -19,6 +19,7 @@ function makeFlower(overrides: Partial<Flower> = {}): Flower {
     name: "Test Plant",
     x: 1.0,
     y: 1.0,
+    z: 0.0,
     diameter_m: 0.35,
     watering_interval_days: 7,
     due_soon_hours: 24,

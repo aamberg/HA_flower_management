@@ -310,6 +310,7 @@ async def ws_floor_delete(
         vol.Optional("species"): vol.Any(None, _bounded_str(120, allow_empty=True)),
         vol.Required("x"): _finite_float(-1000.0, 1000.0),
         vol.Required("y"): _finite_float(-1000.0, 1000.0),
+        vol.Optional("z"): vol.Any(None, _finite_float(0.0, 20.0)),
         vol.Required("diameter_m"): _finite_float(0.05, 10.0),
         vol.Optional("watering_interval_days"): vol.Any(
             None, _finite_float(0.1, 365.0)

@@ -480,6 +480,7 @@ export function FloorplanEditor2D({
           species: flower.species,
           x: roundMeters(x),
           y: roundMeters(y),
+          z: flower.z,
           diameter_m: flower.diameter_m,
           watering_interval_days: flower.watering_interval_days,
           due_soon_hours: flower.due_soon_hours,
@@ -539,7 +540,7 @@ export function FloorplanEditor2D({
 
   const handleUpdateFlower = (
     flower: Flower,
-    patch: { name?: string; diameter_m?: number },
+    patch: { name?: string; diameter_m?: number; z?: number },
   ) => {
     void onUpsertFlower({
       flower_id: flower.id,
@@ -548,6 +549,7 @@ export function FloorplanEditor2D({
       species: flower.species,
       x: flower.x,
       y: flower.y,
+      z: patch.z ?? flower.z,
       diameter_m: patch.diameter_m ?? flower.diameter_m,
       watering_interval_days: flower.watering_interval_days,
       due_soon_hours: flower.due_soon_hours,
@@ -847,6 +849,26 @@ export function FloorplanEditor2D({
                     >
                       {flower.name}
                     </text>
+                    {flower.z > 0 && (
+                      <g pointerEvents="none">
+                        <rect
+                          x={center.x + radiusPx * 0.35}
+                          y={center.y - radiusPx - 8}
+                          width={38}
+                          height={15}
+                          rx={7}
+                          className="fm-flower-elev-pill"
+                        />
+                        <text
+                          x={center.x + radiusPx * 0.35 + 19}
+                          y={center.y - radiusPx + 3}
+                          textAnchor="middle"
+                          className="fm-flower-elev-text"
+                        >
+                          ↑{flower.z.toFixed(1)}m
+                        </text>
+                      </g>
+                    )}
                   </g>
                 );
               })}

@@ -89,3 +89,19 @@ Record every non-trivial technical or design choice here using the template in `
 - **Consequences:**
   - *Positive:* Strong defense-in-depth against supply-chain compromises, malicious install scripts, secret leaks, and HA runtime attacks across local dev and CI.
   - *Trade-offs / Constraints:* Contributors and agents use `uv` and `pnpm` instead of raw `pip`/`npm`, and newly released packages wait 7 days unless explicitly waived for a published CVE fix.
+
+---
+
+## ADR-008: Mobile-First 3D Rendering Budget & Flower Z-Elevation
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** Home Assistant dashboards frequently run on ~5-year-old tablets (wall panels, Fire tablets, older iPads) and ~3-year-old smartphones inside Companion App WebViews. Real-time shadow maps, uncapped DPR, and continuous 60 fps idle WebGL loops cause thermal throttling, battery drain, and dropped frames. Additionally, indoor plants often sit on tables, windowsills, or shelves rather than directly on the floor (`z = 0`).
+- **Decision:**
+  - Adopt a **mobile-first 3D rendering budget**: `HemisphereLight` + 1 `DirectionalLight`, `renderer.shadowMap.enabled = false` (using shared fake radial contact-shadow discs on `y = 0`), `MeshLambertMaterial` with shared geometries/materials, DPR capped at `1.5`, and an **on-demand `requestAnimationFrame` loop** that sleeps completely once `OrbitControls` damping and wall cutaway animations settle.
+  - Keep overdue/due-soon status badges and room labels as lightweight projected 2D HTML/CSS overlays (clickable on touch screens, keeping subtle CSS animations off the WebGL loop), paired with padded invisible hit cylinders (`min 0.35 m` radius) that take raycast priority over walls.
+  - Support desktop hover + touch tap-to-pin room cutaway, plus a compact 3D HUD (**Reset Camera**, **Walls: Auto / All Low**).
+  - Add backward-compatible `z: number` (meters above floor, default `0.0`, rounded to `0.001 m`) to `Flower` within `schema_version: 1`. In 3D, elevated plants (`z > 0`) render their pot and status ring at `y = z` with a subtle vertical guide line down to their floor contact shadow at `y = 0`.
+- **Consequences:**
+  - *Positive:* Smooth 3D interaction on older mobile/tablet GPUs, zero idle power/heat drain on wall-mounted tablets, accurate vertical plant placement, and effortless touch tapping.
+  - *Trade-offs / Constraints:* No dynamic cast wall shadows in 3D view; any future animation in Three.js must call `requestRender()` to wake the loop rather than assuming continuous 60 fps rendering.

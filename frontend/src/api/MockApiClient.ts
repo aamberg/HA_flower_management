@@ -135,6 +135,7 @@ export function createSeededMockData(
       species: "Monstera deliciosa",
       x: 1.2,
       y: 1.3,
+      z: 0.0,
       diameter_m: 0.65,
       watering_interval_days: 7,
       due_soon_hours: DEFAULT_DUE_SOON_HOURS,
@@ -170,6 +171,7 @@ export function createSeededMockData(
       species: "Ficus lyrata",
       x: 3.9,
       y: 2.8,
+      z: 0.0,
       diameter_m: 0.55,
       watering_interval_days: 7,
       due_soon_hours: DEFAULT_DUE_SOON_HOURS,
@@ -194,6 +196,7 @@ export function createSeededMockData(
       species: "Ocimum basilicum",
       x: 6.8,
       y: 1.4,
+      z: 0.9,
       diameter_m: 0.28,
       watering_interval_days: 3,
       due_soon_hours: 18,
@@ -228,6 +231,7 @@ export function createSeededMockData(
       species: "Nephrolepis exaltata",
       x: 2.4,
       y: 5.8,
+      z: 0.75,
       diameter_m: 0.42,
       watering_interval_days: 5,
       due_soon_hours: DEFAULT_DUE_SOON_HOURS,
@@ -290,6 +294,11 @@ export class MockApiClient implements ApiClient {
       if (!raw) return null;
       const parsed = JSON.parse(raw) as FlowerManagementData;
       if (parsed?.schema_version === 1 && Array.isArray(parsed.floors)) {
+        for (const flower of Object.values(parsed.flowers ?? {})) {
+          if (typeof flower.z !== "number" || !Number.isFinite(flower.z)) {
+            flower.z = 0.0;
+          }
+        }
         return parsed;
       }
     } catch {
@@ -512,6 +521,15 @@ export class MockApiClient implements ApiClient {
           : existing?.species,
       x,
       y,
+      z: roundMeters(
+        Math.max(
+          0,
+          Math.min(
+            20,
+            input.z !== undefined ? input.z : (existing?.z ?? 0.0),
+          ),
+        ),
+      ),
       diameter_m: roundMeters(input.diameter_m),
       watering_interval_days:
         input.watering_interval_days !== undefined

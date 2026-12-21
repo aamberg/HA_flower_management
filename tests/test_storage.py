@@ -78,7 +78,17 @@ async def test_storage_rounds_meter_coordinates_to_millimeters(hass: Any) -> Non
     assert saved["floors"][0]["vertices"]["v1"]["y"] == 2.988
     assert saved["flowers"]["f1"]["x"] == 0.556
     assert saved["flowers"]["f1"]["y"] == 1.111
+    assert saved["flowers"]["f1"]["z"] == 0.0
     assert saved["flowers"]["f1"]["diameter_m"] == 0.445
+
+    # Explicit z elevation rounds to millimeter precision and clamps negatives to 0.0
+    saved["flowers"]["f1"]["z"] = 0.87654
+    saved2 = await storage.async_save(saved)
+    assert saved2["flowers"]["f1"]["z"] == 0.877
+
+    saved2["flowers"]["f1"]["z"] = -0.5
+    saved3 = await storage.async_save(saved2)
+    assert saved3["flowers"]["f1"]["z"] == 0.0
 
 
 async def test_coordinator_floorplan_flowers_watering_and_moisture(

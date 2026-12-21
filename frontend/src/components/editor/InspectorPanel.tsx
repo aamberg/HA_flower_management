@@ -29,7 +29,7 @@ export interface InspectorPanelProps {
   onAddExactRoom: (widthM: number, depthM: number, name: string) => void;
   onUpdateFlower: (
     flower: Flower,
-    patch: { name?: string; diameter_m?: number },
+    patch: { name?: string; diameter_m?: number; z?: number },
   ) => void;
   onWaterFlower: (flowerId: string) => void;
   onDeleteFlower: (flowerId: string) => void;
@@ -74,6 +74,7 @@ export function InspectorPanel({
   const [roomNameDraft, setRoomNameDraft] = useState("");
   const [flowerNameDraft, setFlowerNameDraft] = useState("");
   const [flowerDiamDraft, setFlowerDiamDraft] = useState("0.35");
+  const [flowerZDraft, setFlowerZDraft] = useState("0.00");
 
   const [exactWidth, setExactWidth] = useState("4.0");
   const [exactDepth, setExactDepth] = useState("3.5");
@@ -95,8 +96,14 @@ export function InspectorPanel({
     if (selectedFlower) {
       setFlowerNameDraft(selectedFlower.name);
       setFlowerDiamDraft(selectedFlower.diameter_m.toFixed(2));
+      setFlowerZDraft((selectedFlower.z ?? 0).toFixed(2));
     }
-  }, [selectedFlower?.id, selectedFlower?.name, selectedFlower?.diameter_m]);
+  }, [
+    selectedFlower?.id,
+    selectedFlower?.name,
+    selectedFlower?.diameter_m,
+    selectedFlower?.z,
+  ]);
 
   const roomCount = Object.keys(floor.rooms).length;
   const wallCount = Object.keys(floor.walls).length;
@@ -303,6 +310,70 @@ export function InspectorPanel({
                   }
                 }}
               />
+            </div>
+          </label>
+
+          <label className="fm-field">
+            <span>{t("plant.elevationLabel")}</span>
+            <div className="fm-range-row">
+              <input
+                type="range"
+                min="0"
+                max={floor.wall_height_m}
+                step="0.05"
+                value={selectedFlower.z ?? 0}
+                onChange={(e) => {
+                  const val = Number.parseFloat(e.target.value);
+                  if (Number.isFinite(val)) {
+                    setFlowerZDraft(val.toFixed(2));
+                    onUpdateFlower(selectedFlower, { z: val });
+                  }
+                }}
+              />
+              <input
+                type="number"
+                className="fm-input fm-input-num"
+                min="0"
+                max={floor.wall_height_m}
+                step="0.05"
+                value={flowerZDraft}
+                onChange={(e) => {
+                  setFlowerZDraft(e.target.value);
+                  const val = Number.parseFloat(e.target.value);
+                  if (
+                    Number.isFinite(val) &&
+                    val >= 0 &&
+                    val <= floor.wall_height_m
+                  ) {
+                    onUpdateFlower(selectedFlower, { z: val });
+                  }
+                }}
+              />
+            </div>
+            <div className="fm-preset-row">
+              {(
+                [
+                  [0, "plant.elevationPresetFloor"],
+                  [0.75, "plant.elevationPresetTable"],
+                  [0.9, "plant.elevationPresetSill"],
+                  [1.5, "plant.elevationPresetShelf"],
+                ] as const
+              ).map(([presetM, labelKey]) => {
+                const isActive = Math.abs((selectedFlower.z ?? 0) - presetM) < 0.01;
+                return (
+                  <button
+                    key={presetM}
+                    type="button"
+                    className={`fm-preset-chip ${isActive ? "fm-preset-chip-active" : ""}`}
+                    onClick={() => {
+                      setFlowerZDraft(presetM.toFixed(2));
+                      onUpdateFlower(selectedFlower, { z: presetM });
+                    }}
+                  >
+                    {t(labelKey)}
+                  </button>
+                );
+              })}
             </div>
           </label>
 

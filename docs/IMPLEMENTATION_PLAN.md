@@ -98,6 +98,7 @@ export interface Flower {
   species?: string;
   x: number;              // center X in meters
   y: number;              // center Y in meters
+  z: number;              // elevation above floor in meters (default: 0.0)
   diameter_m: number;     // circular footprint diameter in meters (default: 0.35)
   watering_interval_days: number | null;
   due_soon_hours: number; // default: 24
@@ -187,7 +188,7 @@ export interface ComputedRoomStatus {
 | `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms }` | Saves floor geometry, recomputes `flower.room_id`, syncs room HA entities, returns updated state |
 | `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m? }` | Creates/updates floor |
 | `flower_management/floor/delete` | `{ floor_id }` | Deletes floor (refuses if last remaining floor) |
-| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, diameter_m, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info? }` | Creates/updates flower, computes `room_id`, dynamically registers/updates HA entities |
+| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info? }` | Creates/updates flower, computes `room_id`, dynamically registers/updates HA entities |
 | `flower_management/flower/delete` | `{ flower_id }` | Deletes flower, its photos, and removes HA entities |
 | `flower_management/flower/water` | `{ flower_id, timestamp?, note? }` | Appends `WateringEvent`, updates status & HA entities |
 | `flower_management/flower/unwater` | `{ flower_id, event_id }` | Removes a watering event (undo accidental click) |
@@ -272,6 +273,11 @@ Execution order:
   - `DEFAULT_HEIGHT_RATIO = 0.80` (`2.00 m`)
   - `CUTAWAY_HEIGHT_RATIO = 0.30` (`0.75 m`)
   - `FRONT_DOT_THRESHOLD = 0.15`
+- Mobile-first rendering budget (~5-year-old tablets & ~3-year-old smartphones):
+  - `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))`, `renderer.shadowMap.enabled = false` (fake radial contact-shadow discs on `y = 0` under pots instead of shadow maps), `MeshLambertMaterial` + shared geometries/materials, and an **on-demand RAF loop** that sleeps completely when idle (only running while `OrbitControls` damps or walls animate).
+  - Elevated flowers (`z > 0`) render pot + status ring at `y = z`, connected to the floor contact shadow at `y = 0` via a subtle vertical guide line.
+  - Overdue/due-soon plants display clickable 2D HTML/CSS water-droplet badges projected to screen space (keeping any subtle pulse off the WebGL render loop), alongside subtle projected HTML room-name labels and padded invisible plant hit cylinders (`min 0.35 m` radius) with raycast priority over walls.
+  - Desktop hovers a room to cut away front-facing walls; touch taps a room floor to pin/unpin cutaway; a compact 3D HUD provides **Reset Camera** and **Walls: Auto / All Low**.
 - Each wall mesh uses `BoxGeometry(length, WALL_HEIGHT_M, thickness)` translated by `(0, WALL_HEIGHT_M / 2, 0)` so scaling `mesh.scale.y` keeps the wall planted on `y = 0`.
 - Each frame:
   1. Raycast pointer to `y = 0` plane → `activeRoomId = findContainingRoom(hit.x, hit.z, rooms)` (on touch screens, tapping a room sets `activeRoomId`).

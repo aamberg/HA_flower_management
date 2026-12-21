@@ -14,6 +14,7 @@ from .const import (
     DEFAULT_FLOOR_ID,
     DEFAULT_FLOOR_NAME,
     DEFAULT_FLOWER_DIAMETER_M,
+    DEFAULT_FLOWER_Z_M,
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
     SCHEMA_VERSION,
@@ -123,6 +124,16 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
         "name": str(flower.get("name") or "Unnamed Flower"),
         "x": round_m(flower.get("x", 0.0)),
         "y": round_m(flower.get("y", 0.0)),
+        "z": round_m(
+            max(
+                0.0,
+                float(
+                    flower.get("z")
+                    if flower.get("z") is not None
+                    else DEFAULT_FLOWER_Z_M
+                ),
+            )
+        ),
         "diameter_m": round_m(flower.get("diameter_m", DEFAULT_FLOWER_DIAMETER_M)),
         "watering_interval_days": (
             float(flower["watering_interval_days"])

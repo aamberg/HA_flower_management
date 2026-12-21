@@ -60,6 +60,7 @@ export interface Flower {
   species?: string;
   x: number;
   y: number;
+  z: number;
   diameter_m: number;
   watering_interval_days: number | null;
   due_soon_hours: number;
@@ -163,6 +164,7 @@ export interface UpsertFlowerInput {
   species?: string | null;
   x: number;
   y: number;
+  z?: number;
   diameter_m: number;
   watering_interval_days?: number | null;
   due_soon_hours?: number | null;

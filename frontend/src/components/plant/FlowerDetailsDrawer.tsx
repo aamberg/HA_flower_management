@@ -84,6 +84,7 @@ export function FlowerDetailsDrawer({
       ? String(flower.moisture_low_threshold)
       : "",
   );
+  const [zDraft, setZDraft] = useState((flower.z ?? 0).toFixed(2));
   const [waterNote, setWaterNote] = useState("");
 
   const [askingAi, setAskingAi] = useState(false);
@@ -105,6 +106,7 @@ export function FlowerDetailsDrawer({
         ? String(flower.moisture_low_threshold)
         : "",
     );
+    setZDraft((flower.z ?? 0).toFixed(2));
   }, [
     flower.id,
     flower.name,
@@ -113,6 +115,7 @@ export function FlowerDetailsDrawer({
     flower.due_soon_hours,
     flower.moisture_entity_id,
     flower.moisture_low_threshold,
+    flower.z,
   ]);
 
   useEffect(() => {
@@ -140,6 +143,7 @@ export function FlowerDetailsDrawer({
     species: flower.species ?? null,
     x: flower.x,
     y: flower.y,
+    z: flower.z,
     diameter_m: flower.diameter_m,
     watering_interval_days: flower.watering_interval_days,
     due_soon_hours: flower.due_soon_hours,
@@ -169,9 +173,14 @@ export function FlowerDetailsDrawer({
     const parsedThreshold = moistureThresholdDraft.trim()
       ? Number.parseFloat(moistureThresholdDraft)
       : null;
+    const parsedZ = Number.parseFloat(zDraft);
 
     await onUpsertFlower(
       buildUpsertPayload({
+        z:
+          Number.isFinite(parsedZ) && parsedZ >= 0
+            ? Math.min(20, parsedZ)
+            : flower.z,
         watering_interval_days:
           parsedInterval !== null && Number.isFinite(parsedInterval) && parsedInterval > 0
             ? parsedInterval
@@ -558,6 +567,48 @@ export function FlowerDetailsDrawer({
                   />
                 </label>
               )}
+
+              <div className="fm-form-field fm-form-field-full">
+                <label className="fm-form-field">
+                  <span>{t("plant.elevationLabel")}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={2.5}
+                    step={0.05}
+                    className="fm-input"
+                    value={zDraft}
+                    onChange={(e) => setZDraft(e.target.value)}
+                  />
+                </label>
+                <div className="fm-preset-row">
+                  {(
+                    [
+                      [0, "plant.elevationPresetFloor"],
+                      [0.75, "plant.elevationPresetTable"],
+                      [0.9, "plant.elevationPresetSill"],
+                      [1.5, "plant.elevationPresetShelf"],
+                    ] as const
+                  ).map(([presetM, labelKey]) => {
+                    const isActive = Math.abs((flower.z ?? 0) - presetM) < 0.01;
+                    return (
+                      <button
+                        key={presetM}
+                        type="button"
+                        className={`fm-preset-chip ${isActive ? "fm-preset-chip-active" : ""}`}
+                        onClick={() => {
+                          setZDraft(presetM.toFixed(2));
+                          void onUpsertFlower(
+                            buildUpsertPayload({ z: presetM }),
+                          );
+                        }}
+                      >
+                        {t(labelKey)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             <div>

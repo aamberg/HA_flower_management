@@ -74,18 +74,20 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ## Phase 4 — View 2: Three.js 3D Architectural View & Dynamic Wall Cutaway (Active)
 
-- [ ] **P4-01 — Wall Cutaway Math & Floorplan 3D Mesh Builder** (`geometry`, `3d`)
-  - **Goal:** Implement `geometry/wallCutaway.ts` (with `wallCutaway.test.ts`) and `FloorplanMeshBuilder.ts` (`2.5 m` height, `0.15 m` thick, bottom-anchored geometry, corner pillars, subtle room floors).
+- [x] **P4-01 — Wall Cutaway Math, Floorplan 3D Mesh Builder & Flower `z` Elevation** (`geometry`, `3d`, `backend`, `editor`) — *completed on `feat/p4-01-cutaway-meshes-and-z-elevation`*
+  - **Goal:** Add backward-compatible `z` elevation (meters, default `0.0`) across backend storage/WS, `MockApiClient`, 2D Editor Inspector, and Details Drawer (with 1-click presets & 2D elevation badge); implement `geometry/wallCutaway.ts` (with `wallCutaway.test.ts`) and `FloorplanMeshBuilder.ts` (`2.5 m` height, `0.15 m` thick, bottom-anchored geometry, corner pillars, subtle room floors, mobile-first `MeshLambertMaterial`).
   - **Acceptance Criteria:**
-    - Pure math tests verify front-facing outward normals (`dot > 0.15`) from all camera quadrants and on shared interior walls.
+    - Legacy flowers without `z` normalize to `0.0`; `z` edits round to `0.001 m` and persist across backend WS + `MockApiClient`, editable in 2D Inspector & Details Drawer with presets (`0 m`, `0.75 m`, `0.90 m`, `1.50 m`).
+    - Pure math tests verify front-facing outward normals (`dot > 0.15`) from all camera quadrants, shared interior walls, non-convex L-shaped rooms, `all_low` override, and corner pillar min-ratio scaling.
     - Walls default to `80%` (`2.0 m`) and corner pillars scale to min height of incident walls.
 
-- [ ] **P4-02 — Procedural 3D Potted Plants & SceneController** (`3d`)
-  - **Goal:** Implement `ProceduralPlantBuilder.ts`, `SceneController.ts`, and `SceneView3D.tsx` with `OrbitControls`, smooth `80% -> 30%` room-hover wall cutaway, raycasted flower hover/click, and full GPU resource disposal.
+- [ ] **P4-02 — Procedural 3D Potted Plants & Mobile-First SceneController** (`3d`)
+  - **Goal:** Implement `ProceduralPlantBuilder.ts` (4 low-poly silhouettes `< 250` tris each, shared geo/mat cache, `z` elevation + vertical guide line + floor contact shadow, status ring, padded `>= 0.35 m` hit cylinder), `SceneController.ts` (DPR `<= 1.5`, no shadow maps, on-demand idle-sleeping RAF loop, `OrbitControls`, smooth `80% -> 30%` hover/tap-to-pin cutaway, raycast priority plants > rooms, `webglcontextlost` recovery, full GPU disposal), and `SceneView3D.tsx` (compact HUD with Reset Camera & Walls Auto/All Low, projected HTML room labels & clickable overdue/due-soon droplet badges).
   - **Acceptance Criteria:**
-    - Orbit/pan/zoom smoothly; hovering any room lowers only its front-facing walls to `30%` (`0.75 m`) with exponential damping.
-    - Clicking a 3D potted plant opens `FlowerQuickMenu`.
-    - Verified visually in browser across Light & Dark themes with zero console errors.
+    - Orbit/pan/zoom smoothly with zero idle WebGL loop; hovering (desktop) or tapping (touch) any room lowers only its front-facing walls to `30%` (`0.75 m`) with exponential damping; `Walls: All Low` lowers all walls.
+    - Elevated plants (`z > 0`) render pot + status ring at height `z` with subtle vertical guide line to floor shadow.
+    - Clicking a 3D potted plant or its floating droplet badge opens `FlowerQuickMenu`.
+    - Verified visually in browser across Light & Dark themes, EN & DE, and mobile viewport with zero console errors.
 
 ---
 

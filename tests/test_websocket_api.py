@@ -137,12 +137,14 @@ async def test_ws_full_crud_and_live_subscription(
             "species": "Monstera deliciosa",
             "x": 2.5,
             "y": 2.0,
+            "z": 0.9,
             "diameter_m": 0.45,
             "watering_interval_days": 7,
         },
     )
     assert fl_up["success"] is True
     assert fl_up["result"]["flower"]["room_id"] == "room_living"
+    assert fl_up["result"]["flower"]["z"] == 0.9
 
     w_res = await dispatch_ws_command(
         hass,
@@ -225,6 +227,24 @@ async def test_ws_schema_rejects_nan_inf_traversal_and_oversized_inputs(
                     "name": "Bad Plant",
                     "x": bad_num,
                     "y": 1.0,
+                    "diameter_m": 0.3,
+                },
+            )
+
+    # Reject negative / NaN / oversized z elevation
+    for bad_z in (-0.1, math.nan, math.inf, 25.0):
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 1001,
+                    "type": f"{DOMAIN}/flower/upsert",
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "name": "Bad Z Plant",
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": bad_z,
                     "diameter_m": 0.3,
                 },
             )

@@ -143,6 +143,18 @@ export const en = {
   "plant.decreaseDiameter": "Decrease diameter",
   "plant.increaseDiameter": "Increase diameter",
   "plant.speciesPlaceholder": "Species (optional)",
+  "plant.elevationLabel": "Elevation / Height (m)",
+  "plant.elevationPresetFloor": "Floor (0m)",
+  "plant.elevationPresetTable": "Table (0.75m)",
+  "plant.elevationPresetSill": "Sill (0.9m)",
+  "plant.elevationPresetShelf": "Shelf (1.5m)",
+  "scene3d.resetCamera": "Reset View",
+  "scene3d.wallsAuto": "Walls: Auto",
+  "scene3d.wallsAllLow": "Walls: All Low",
+  "scene3d.hintDesktop": "Hover a room to look inside · Click a plant to manage",
+  "scene3d.hintTouch": "Tap a room to look inside · Tap a plant to manage",
+  "scene3d.webglLost": "3D view paused (WebGL context lost). Restoring…",
+  "scene3d.noFloorplan": "Draw rooms in the 2D Editor to explore your home in 3D.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

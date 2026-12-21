@@ -101,6 +101,7 @@ export class HaApiClient implements ApiClient {
       y: input.y,
       diameter_m: input.diameter_m,
     };
+    if (input.z !== undefined) payload.z = input.z;
     if (input.flower_id !== undefined) payload.flower_id = input.flower_id;
     if (input.species !== undefined) payload.species = input.species;
     if (input.watering_interval_days !== undefined) {
