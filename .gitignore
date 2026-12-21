@@ -2,20 +2,57 @@
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
 .venv/
+venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
 
-# Frontend dependencies & caches (built HACS bundle in custom_components/.../frontend/ IS committed)
+# Frontend dependencies, caches & test output
+# (Built HACS bundle in custom_components/flower_management/frontend/ IS committed)
 frontend/node_modules/
 frontend/.vite/
 frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
 
-# OS & Editor
-.DS_Store
-Thumbs.db
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Local Home Assistant runtime artifacts
+.storage/
+home-assistant.log*
+home-assistant_v2.db*
+deps/
+tts/
+
+# Editor & IDE
+.vscode/
+.idea/
+*.sublime-*
 *.swp
 *.swo
+*~
+
+# OS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Desktop.ini

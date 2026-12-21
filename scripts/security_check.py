@@ -8,10 +8,12 @@ external dependencies.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +27,9 @@ BUNDLE_PATH = (
 MANIFEST_PATH = (
     REPO_ROOT / "custom_components" / "flower_management" / "manifest.json"
 )
+PYPROJECT_PATH = REPO_ROOT / "pyproject.toml"
+PACKAGE_JSON_PATH = REPO_ROOT / "frontend" / "package.json"
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 
 # High-confidence secret patterns that must never be committed
 SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
@@ -125,10 +130,51 @@ def check_hacs_bundle() -> list[str]:
     return findings
 
 
+def check_version_sync() -> list[str]:
+    """Verify manifest.json, pyproject.toml, and frontend/package.json share one SemVer version."""
+    findings: list[str] = []
+    versions: dict[str, str] = {}
+
+    if MANIFEST_PATH.exists():
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        versions["custom_components/flower_management/manifest.json"] = str(
+            manifest.get("version", "")
+        )
+    if PYPROJECT_PATH.exists():
+        pyproject = tomllib.loads(PYPROJECT_PATH.read_text(encoding="utf-8"))
+        versions["pyproject.toml"] = str(pyproject.get("project", {}).get("version", ""))
+    if PACKAGE_JSON_PATH.exists():
+        pkg = json.loads(PACKAGE_JSON_PATH.read_text(encoding="utf-8"))
+        versions["frontend/package.json"] = str(pkg.get("version", ""))
+
+    for path_label, ver in versions.items():
+        if not SEMVER_RE.match(ver):
+            findings.append(f"[VERSION] Invalid or missing SemVer in {path_label}: {ver!r}")
+
+    unique_versions = set(versions.values())
+    if len(unique_versions) > 1:
+        summary = ", ".join(f"{k}={v}" for k, v in versions.items())
+        findings.append(f"[VERSION] Version mismatch across project files: {summary}")
+
+    if (
+        len(unique_versions) == 1
+        and os.environ.get("GITHUB_REF_TYPE") == "tag"
+        and (tag := os.environ.get("GITHUB_REF_NAME", "")).startswith("v")
+    ):
+        expected = next(iter(unique_versions))
+        if tag[1:] != expected:
+            findings.append(
+                f"[VERSION] Git tag {tag!r} does not match project version {expected!r}"
+            )
+
+    return findings
+
+
 def main() -> int:
     findings: list[str] = []
     findings.extend(check_secrets())
     findings.extend(check_manifest())
+    findings.extend(check_version_sync())
     findings.extend(check_hacs_bundle())
 
     if findings:
@@ -137,7 +183,7 @@ def main() -> int:
             print(f"  - {item}", file=sys.stderr)
         return 1
 
-    print("Security hygiene check passed (0 secret leaks, clean manifest & bundle).")
+    print("Security hygiene check passed (0 secret leaks, synced versions, clean manifest & bundle).")
     return 0
 
 

@@ -204,3 +204,24 @@ Audit `git diff main...HEAD` and `git status -s` against:
   - **`AGENTS.md` (High-signal only — prevent prompt bloat):** Update *only* for durable, high-signal changes (new/changed architectural invariants, repo layout, tech stack, feature flags, or operational gotchas). **Never** log routine bugfixes, minor UI tweaks, or per-Issue changelogs in `AGENTS.md`.
   - **`docs/ARCHITECTURE.md`:** Update whenever persisted data schemas, WS/HTTP/AI/entity contracts, or core algorithms change.
   - **`docs/DECISIONS.md`:** Append a new `ADR-XXX` for non-trivial technical or design choices.
+
+---
+
+## Cutting a HACS Release (SemVer)
+
+HACS detects Home Assistant updates from **GitHub Releases** tagged with SemVer (`vX.Y.Z`, or `vX.Y.Z-beta.1` for pre-releases). When ready to publish a new version:
+
+1. **Bump version in all 3 files** (kept in sync by `scripts/security_check.py`):
+   - `custom_components/flower_management/manifest.json` (`"version"`)
+   - `pyproject.toml` (`[project].version`)
+   - `frontend/package.json` (`"version"`)
+2. **Verify & merge to `main`**:
+   - Run `python3 scripts/security_check.py` (verifies SemVer format & version parity), plus the full backend/frontend verification gate.
+   - Commit on a branch (e.g. `chore(release): bump version to X.Y.Z`), merge to `main`, and push `origin main`.
+3. **Tag & publish GitHub Release** (uses GitHub's auto-generated release notes):
+   ```bash
+   git tag -a vX.Y.Z -m "Release vX.Y.Z"
+   git push origin vX.Y.Z
+   gh release create vX.Y.Z --title "vX.Y.Z" --generate-notes
+   ```
+   *(Add `--prerelease` for beta/RC tags like `v0.2.0-beta.1`.)*

@@ -3,6 +3,7 @@ name: CI & Security Audit
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
 
@@ -93,3 +94,29 @@ jobs:
       - name: Run bundle hygiene check
         if: steps.check_frontend.outputs.exists == 'true'
         run: python3 scripts/security_check.py
+
+  hassfest:
+    name: Home Assistant Hassfest Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run Hassfest
+        uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235
+
+  hacs:
+    name: HACS Integration Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run HACS validation
+        uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
+        with:
+          category: integration
+          comment: "false"
+          # Remove `description` and `topics` once configured in GitHub repository settings;
+          # remove `brands` once submitted to home-assistant/brands.
+          ignore: brands description topics
