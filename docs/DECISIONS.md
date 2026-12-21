@@ -1,0 +1,75 @@
+# HA Flower Management — Architecture Decision Records (ADRs)
+
+Record every non-trivial technical or design choice here using the template in `.agents/skills/coding-workflow/references/task-and-adr-templates.md`.
+
+---
+
+## ADR-001: HACS Custom Integration with Built-In Sidebar Panel
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** Users need a full-screen 2D floorplan editor and interactive 3D Three.js canvas inside Home Assistant alongside native HA entities and automations, with zero-config HACS installation.
+- **Decision:** Package as a HACS Custom Integration (`custom_components/flower_management`) that registers a built-in Sidebar Panel (`panel_custom`) and serves its pre-built frontend JS bundle from `custom_components/flower_management/frontend/` via `hass.http.async_register_static_paths`.
+- **Consequences:**
+  - *Positive:* One-click HACS installation; full-screen canvas real estate; native HA `sensor`, `button`, and `image` entities plus HA services.
+  - *Trade-offs / Constraints:* Built frontend bundle must be regenerated (`npm run build`) and committed whenever `frontend/` changes.
+
+---
+
+## ADR-002: Meters as Canonical Spatial Coordinate System & Hybrid Planar Graph
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** Users enter exact wall lengths and flower footprints in meters in View 1, while View 2/3 render true-scale 3D walls (`2.5 m` tall, `0.15 m` thick) and detect which room the mouse cursor is hovering over.
+- **Decision:** Persist all geometry and flower footprints strictly in meters (rounded to `0.001 m`), mapping 2D `(x, y)` directly to Three.js `(x, 0, y)`. Model each floor as a hybrid planar graph (`vertices`, `walls`, `rooms`) supporting both rectangular room placement and connected wall drawing, with automatic CCW closed-loop room extraction and overlap-based room ID preservation. Include multi-floor (`floors: Floor[]`) and future `placeables` collections in `schema_version: 1`.
+- **Consequences:**
+  - *Positive:* Exact meter measurements, stable HA room entity IDs across edits, zero pixel-to-meter drift between 2D and 3D, clean extensibility for decorations and other HA entities.
+  - *Trade-offs / Constraints:* Geometry mutations must run through `frontend/src/geometry/planarGraph.ts` (vertex snapping, T-junction splitting, face extraction).
+
+---
+
+## ADR-003: Vanilla Three.js Imperative Controller (No R3F) & Shared Pixel Scene Pipeline
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** View 2 requires smooth per-frame exponential damping of room front-facing walls (`80%` → `30%`), deterministic floor/plant raycasting, and View 3 (Pixel Scene) requires a custom low-res nearest-neighbor + depth/normal outline + palette dithering post-processing pass.
+- **Decision:** Use React 19 + TypeScript + Vite for UI chrome, but keep all Three.js rendering in a dedicated vanilla `three` imperative controller (`SceneController.ts`) shared identically by View 2 (`3d`) and View 3 (`pixel`, toggling `PixelPass.ts`).
+- **Consequences:**
+  - *Positive:* Deterministic per-frame updates, zero React reconciliation overhead in the 3D render loop, 100% interaction parity between 3D and Pixel views, fewer dependency version issues.
+  - *Trade-offs / Constraints:* Must explicitly dispose all Three.js geometries, materials, textures, render targets, and listeners on rebuild and unmount.
+
+---
+
+## ADR-004: AskAI via Home Assistant Native `ai_task.generate_data` with Direct API Fallback
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** Users want `AskAI` to identify plants from status photos, assess plant health, generate care instructions, and suggest watering intervals in their active UI language (`en` or `de`) without mandatory duplicate API key setup.
+- **Decision:** Use Home Assistant's native `ai_task.generate_data` service (structured output + multimodal image input) as primary backend, with an optional direct Gemini or OpenAI-compatible API fallback configured in the integration's Options Flow.
+- **Consequences:**
+  - *Positive:* Works seamlessly with any HA-configured AI provider (Google Gemini, OpenAI, Anthropic, Ollama); API keys never reach the frontend.
+  - *Trade-offs / Constraints:* Must handle cases where no HA `ai_task` entity is configured with a clear localized error guiding the user to Options Flow or HA AI setup.
+
+---
+
+## ADR-005: Chronological Status-Update Photo Timeline via Authenticated HTTP & Pillow WebP
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** Every uploaded plant photo is a status update photo; users want to track plant progress over time without exposing private home photos publicly under `/local/`.
+- **Decision:** Store photos under `<ha_config>/flower_management/photos/<flower_id>/`, processed server-side with `Pillow` (auto-orient from EXIF, strip EXIF, save `1280 px` full + `320 px` thumb WebP), and serve exclusively via authenticated HA HTTP views (`requires_auth = True`) plus each flower's HA `image` entity.
+- **Consequences:**
+  - *Positive:* Private by default, compact WebP storage, fast thumbnail timelines, native HA `image` entity support.
+  - *Trade-offs / Constraints:* Frontend image loading must pass HA auth headers/signed URLs (and `MockApiClient` simulates this using Data URLs in dev mode).
+
+---
+
+## ADR-006: Standalone Dev/Mock Mode (`ApiClient` Abstraction) for Browser Verification
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** AI coding agents (Antigravity + Gemini Neon) need to visually inspect and verify the 2D Editor, Three.js 3D cutaway, Pixel Scene, theming, and i18n in a live browser without spinning up a full Home Assistant server on every edit.
+- **Decision:** Abstract all backend calls behind `ApiClient` with `HaApiClient` (production HA WebSocket + authenticated HTTP) and `MockApiClient` (seeded multi-room apartment + sample flowers in `localStorage` + simulated photo upload & AskAI) used by `npm run dev`.
+- **Consequences:**
+  - *Positive:* Instant visual and interactive verification of every phase in a real browser.
+  - *Trade-offs / Constraints:* Status computation in `MockApiClient.ts` must stay strictly in parity with `custom_components/flower_management/status.py` (enforced by unit tests).

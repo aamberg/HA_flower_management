@@ -1,0 +1,190 @@
+# AGENTS.md — Home Assistant Flower Management
+
+This file is the authoritative engineering guide for AI coding agents (primarily **Antigravity + Gemini Neon**) working on **HA Flower Management**. Read this file, [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md), [docs/TASKS.md](docs/TASKS.md), and the workspace skill [.agents/skills/coding-workflow/SKILL.md](.agents/skills/coding-workflow/SKILL.md) before writing code.
+
+---
+
+## 1. Project Mission & Product Summary
+
+**HA Flower Management** is a **HACS-compatible Home Assistant Custom Integration** (`custom_components/flower_management`) with a dedicated **Home Assistant Sidebar Panel** (`<flower-management-panel>`). It lets users design their home floorplan in real-world meters, place flowers in rooms, monitor plant watering status & optional soil moisture sensors, keep a chronological status-photo timeline, ask AI (`AskAI`) for plant care & health analysis, and explore their plants across three synchronized views:
+
+1. **View 1 — 2D Editor Mode**: Top-down floorplan builder. Draw connected walls or drop rectangular rooms with exact meter lengths, auto-detect closed rooms, and place/move/resize/delete circular flowers sized in meters. Extensible for future decorations and other HA entities.
+2. **View 2 — 3D Architectural View (Three.js)**: Interactive Three.js 3D view with `2.5 m` walls (`0.15 m` thick), plain softly illuminated aesthetic, full camera orbit/pan/zoom, default rendered wall height at **80%** (`2.0 m`), and smooth dynamic cutaway to **30%** (`0.75 m`) on the **front-facing walls of the room currently under the mouse cursor** so the user can look inside.
+3. **View 3 — Pixel Scene (Bonus / Phase 5)**: The exact same Three.js 3D scene rendered through a real-time pixel-art post-processing pipeline (low-res `NearestFilter` render target + depth/normal edge outlines + cozy palette quantization/Bayer dithering + texel snapping), preserving full camera control, wall cutaway, and plant interaction.
+
+In **all three views**, clicking any flower opens a unified quick-action menu (Watered Now, Upload Status Photo, Rename, Show Details; plus Editor-only actions in View 1).
+
+---
+
+## 2. Locked-In Architecture & Tech Stack
+
+Do **not** deviate from these decisions without explicit user confirmation:
+
+| Layer | Technology / Choice | Rationale & Constraints |
+| --- | --- | --- |
+| **HA Packaging** | HACS Custom Integration + Built-in Sidebar Panel (`frontend.async_register_built_in_panel`, `panel_custom`) | Pre-built frontend JS/CSS assets are bundled inside `custom_components/flower_management/frontend/` and served via `hass.http.async_register_static_paths` so HACS installs work zero-config. |
+| **Backend** | Python 3.12+ (Home Assistant Core async patterns, strict type hints, `Pillow` for WebP photo processing) | Persistence via `homeassistant.helpers.storage.Store` (`.storage/flower_management`). Photos stored under `<ha_config>/flower_management/photos/`. |
+| **HA Entities** | Native per-flower `sensor`, `button`, `image` + per-room summary `sensor` | Auto-created & synced dynamically when floors/rooms/flowers change. Also exposes HA services `flower_management.water_flower` and `flower_management.ask_ai`. |
+| **AI (`AskAI`)** | Primary: HA native `ai_task.generate_data` (structured output + multimodal image input). Fallback/Override: optional direct Gemini or OpenAI-compatible API key in Options Flow. | Zero API-key setup if user already has an HA AI integration; resilient fallback if not. Responses MUST match the active UI language (`en` or `de`). |
+| **Frontend** | TypeScript (strict) + React 19 + Vite + **vanilla `three`** + `lucide-react` | Mounted inside a thin Custom Element (`customElements.define("flower-management-panel", ...)`). **Do NOT use React Three Fiber (R3F)** — keep Three.js in a dedicated imperative controller (`three/SceneController.ts`) for deterministic raycasting, wall cutaway animation, and custom pixel post-processing. |
+| **Dev & Verification** | Standalone Dev/Mock Mode (`npm run dev`) via `ApiClient` abstraction (`HaApiClient` vs `MockApiClient`) | Allows full visual browser testing of all 3 views, photo uploads, watering, and AskAI without running a live Home Assistant server. |
+| **Theming & i18n** | Automatic HA Light/Dark theme via HA CSS variables & `hass.themes.darkMode`; English (`en`) + German (`de`) translations | All user-facing strings MUST live in `frontend/src/i18n/en.ts` and `frontend/src/i18n/de.ts` (never hardcode UI strings). |
+
+---
+
+## 3. Target Repository Layout
+
+```text
+HA_flower_management/
+├── AGENTS.md                                  # This file
+├── hacs.json                                  # HACS metadata
+├── README.md                                  # User & developer documentation
+├── docs/
+│   └── IMPLEMENTATION_PLAN.md                 # Full technical spec & 5-phase roadmap
+├── custom_components/
+│   └── flower_management/
+│       ├── __init__.py                        # Integration setup, panel & static path registration, services
+│       ├── manifest.json                      # Domain, version, dependencies, Pillow requirement
+│       ├── const.py                           # Domain constants, defaults (2.5m, 0.15m, etc.)
+│       ├── config_flow.py                     # Config Flow + Options Flow (AI fallback settings, defaults)
+│       ├── coordinator.py                     # Central data manager, event dispatcher, moisture listener
+│       ├── storage.py                         # Async HA Store wrapper + schema validation/migrations
+│       ├── status.py                          # Pure watering & moisture status computation
+│       ├── photo_store.py                     # Pillow WebP resize/orient/thumbnail + filesystem storage
+│       ├── ai_service.py                      # ai_task.generate_data adapter + Gemini/OpenAI HTTP fallback
+│       ├── websocket_api.py                   # flower_management/* WebSocket commands & subscriptions
+│       ├── http_api.py                        # Authenticated /api/flower_management/photos/* views
+│       ├── sensor.py                          # Flower status sensors + Room summary sensors
+│       ├── button.py                          # Per-flower "Water" button entities
+│       ├── image.py                           # Per-flower latest status photo image entities
+│       ├── services.yaml                      # HA service schemas
+│       ├── strings.json                       # HA Config/Options Flow strings
+│       ├── translations/
+│       │   ├── en.json
+│       │   └── de.json
+│       └── frontend/                          # Vite build output (committed/bundled for HACS)
+│           └── flower-management-panel.js
+├── tests/                                     # Backend pytest suite
+│   ├── conftest.py
+│   ├── test_status.py
+│   ├── test_storage.py
+│   ├── test_photo_store.py
+│   ├── test_ai_service.py
+│   ├── test_websocket_api.py
+│   ├── test_http_api.py
+│   └── test_entities.py
+└── frontend/                                  # TypeScript + React + Vite + Three.js source
+    ├── package.json
+    ├── tsconfig.json
+    ├── vite.config.ts                         # Builds library bundle -> ../custom_components/flower_management/frontend/
+    ├── index.html                             # Standalone dev/mock entry point
+    └── src/
+        ├── main.tsx                           # Dev-mode bootstrap (MockApiClient)
+        ├── panel.tsx                          # HA Web Component wrapper (<flower-management-panel>)
+        ├── App.tsx                            # Root app shell, view switcher, floor switcher, theme bridge
+        ├── api/
+        │   ├── types.ts                       # Shared TypeScript interfaces matching backend schema
+        │   ├── ApiClient.ts                   # Transport interface
+        │   ├── HaApiClient.ts                 # hass.callWS + authenticated photo fetch
+        │   └── MockApiClient.ts               # Seeded apartment floorplan + localStorage persistence
+        ├── state/
+        │   └── useFlowerStore.ts              # Client state & real-time sync hook
+        ├── geometry/
+        │   ├── planarGraph.ts                 # Vertex snap, T-junction split, wall length edit, CCW room extraction
+        │   ├── pointInPolygon.ts              # Point-in-polygon + room overlap identity preservation
+        │   └── wallCutaway.ts                 # Pure math for outward room normals & front-wall cutaway detection
+        ├── i18n/
+        │   ├── index.ts                       # Typed t() hook
+        │   ├── en.ts
+        │   └── de.ts
+        ├── components/
+        │   ├── TopBar.tsx                     # View tabs (Editor | 3D | Pixel), Floor switcher, Dev controls
+        │   ├── editor/
+        │   │   ├── FloorplanEditor2D.tsx      # 2D pan/zoom canvas/SVG editor (80 px/m base)
+        │   │   ├── EditorToolbar.tsx          # Select, Room, Wall, Flower tools + grid snap toggle
+        │   │   └── InspectorPanel.tsx         # Exact meter length editor, room name, flower diameter
+        │   ├── three/
+        │   │   ├── SceneView3D.tsx            # React mount wrapper + hover tooltip + touch handling
+        │   │   ├── SceneController.ts         # Three.js Scene, Camera, OrbitControls, raycasting, cutaway loop
+        │   │   ├── FloorplanMeshBuilder.ts    # Walls (2.5m/0.15m), corner pillars, room floors
+        │   │   ├── ProceduralPlantBuilder.ts  # Deterministic 3D potted plants scaled to diameter_m + status ring
+        │   │   └── PixelPass.ts               # View 3 pixel-art post-processing (low-res + outlines + palette)
+        │   └── plant/
+        │       ├── FlowerQuickMenu.tsx        # Unified click popover across all 3 views
+        │       ├── FlowerDetailsDrawer.tsx    # Photo hero/timeline, Name + AskAI, Care info, Watering history
+        │       └── PhotoTimeline.tsx          # Chronological status photo viewer + AI health notes
+        └── __tests__/                         # Vitest unit tests
+            ├── planarGraph.test.ts
+            ├── wallCutaway.test.ts
+            └── statusParity.test.ts
+```
+
+---
+
+## 4. Non-Negotiable Engineering Invariants
+
+Follow these strictly across every phase:
+
+### A. Spatial & Coordinate System Invariants
+1. **Meters as Single Source of Truth**: Every vertex `(x, y)`, wall thickness/height, flower center `(x, y)`, and flower `diameter_m` is persisted in **meters** (rounded to `0.001 m`). **Never persist pixel coordinates.**
+2. **2D → 3D Mapping**: 2D `(x, y)` maps directly to Three.js `(x, 0, y)`. Three.js `+Y` is vertical height (`0` = floor, `2.5` = ceiling).
+3. **2D Editor Projection**: `BASE_PX_PER_METER = 80` at `zoom = 1.0`, zoom clamped to `[0.25, 4.0]`. Grid snap defaults to `0.1 m` (`0.01 m` with Shift held); vertex/endpoint snap radius is `12 px` in screen space.
+4. **Planar Room Stability**: Whenever walls change, extract minimal bounded cycles (excluding the unbounded outer face) with CCW vertex winding, and match new polygons to existing `Room` records by maximum polygon overlap / centroid containment so `room.id`, `room.name`, and HA `sensor.<room>_flower_status` entity IDs stay stable across edits.
+5. **Multi-Floor & Future Placeables**: Always preserve `floors: Floor[]` (defaulting to 1 floor) and `placeables: Record<string, PlaceableItem>` in both backend storage and frontend types so decorations and other HA entities plug in cleanly in later iterations.
+
+### B. 3D Wall Cutaway & Rendering Invariants
+1. **Wall Dimensions**: Default height `2.5 m`, thickness `0.15 m`.
+2. **Height Ratios**: Default rendered wall height is **`0.80`** (`2.0 m`). Front-facing walls of the hovered/active room smoothly animate to **`0.30`** (`0.75 m`).
+3. **Anchor & Damping**: Translate wall `BoxGeometry` by `+height / 2` along Y so `mesh.scale.y` anchors cleanly at `y = 0`. Smoothly interpolate each frame using frame-rate-independent exponential damping: `scaleY += (target - scaleY) * (1 - Math.exp(-10 * dt))`.
+4. **Outward Normal Test**: A wall `w` belonging to `activeRoom` cuts away to `0.30` iff $\vec{n}_{\text{out}} \cdot \vec{v}_{\text{cam}} > 0.15$, where $\vec{n}_{\text{out}}$ is `w`'s unit outward normal relative to `activeRoom` in XZ and $\vec{v}_{\text{cam}} = \text{normalize}(\text{cam}_{xz} - \text{wallMid}_{xz})$. Corner pillars at vertices scale to the **minimum** height ratio of their incident walls.
+5. **Memory Safety**: Dispose all Three.js geometries, materials, textures, `WebGLRenderTarget`s, `OrbitControls`, `ResizeObserver`s, and `requestAnimationFrame` loops on floorplan rebuild and component unmount.
+6. **Pixel Scene Parity**: View 3 (`pixel`) MUST reuse the exact same `SceneController`, wall cutaway logic, procedural plants, and raycasting as View 2 (`3d`). Only the rendering pipeline switches to `PixelPass`.
+
+### C. Flower Status, Photos & AI Invariants
+1. **Status Logic Parity**: Status (`ok` | `due_soon` | `overdue` | `unknown`) must follow identical rules in `custom_components/flower_management/status.py` and `frontend/src/api/MockApiClient.ts`:
+   - Linked HA moisture sensor numeric value `< moisture_low_threshold` → `overdue` (reason: `low_moisture`).
+   - Else if `watering_interval_days` & `last_watered_at` exist: remaining `<= 0` → `overdue`, remaining `<= due_soon_hours` (default `24`) → `due_soon`, else `ok`.
+   - Else → `unknown`.
+2. **Status Update Photos**: Every uploaded photo is **appended** to `flower.photos` as a timestamped status update (never silently overwriting history). Server-side Pillow pipeline MUST validate MIME & size (<= 15 MB), auto-orient from EXIF, strip EXIF metadata, and save WebP full (`max 1280px`) + thumb (`max 320px`). Serve strictly through authenticated HA HTTP views (`requires_auth = True`).
+3. **AskAI Safety & UX**:
+   - Primary backend: `hass.services.async_call("ai_task", "generate_data", ...)` passing structured schema + latest photo attachment (when present).
+   - Fallback: direct Gemini or OpenAI-compatible HTTP call only when configured in Options Flow (never expose API keys to the frontend!).
+   - Never overwrite user's custom plant name or watering interval without consent — update `care_info` & `ai_health_note` directly, and surface `suggested_name` / `suggested_watering_interval_days` as 1-click apply suggestions (unless name is blank/default).
+4. **HA Panel Styling**: Never leak global CSS into Home Assistant. Render styles inside the Custom Element's Shadow Root (or strictly scoped root container) and consume HA CSS custom properties (`--primary-background-color`, `--card-background-color`, `--primary-text-color`, `--secondary-text-color`, `--primary-color`, `--divider-color`) with sensible standalone dev-mode fallbacks.
+
+---
+
+## 5. Phased Execution Workflow
+
+Implement the project strictly **one phase at a time** as detailed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md):
+- **Phase 1**: Backend scaffold, HA storage, entities, WS/HTTP APIs, Frontend scaffold + `MockApiClient` + HA theme/i18n.
+- **Phase 2**: View 1 — 2D Floorplan Editor + `planarGraph.ts` + exact meter wall editing + circular flowers + floor switcher.
+- **Phase 3**: Unified Flower Quick Menu + Details Drawer + Watering History + Status Photo Timeline + `ai_service.py` (`AskAI`).
+- **Phase 4**: View 2 — Three.js 3D Architectural View + Dynamic 80% → 30% Room Wall Cutaway + Procedural 3D Potted Plants.
+- **Phase 5**: View 3 (Bonus) — Pixel Scene Post-Processing (`PixelPass`) + Mobile/Touch polish + Final HACS verification & README.
+
+Update the phase checklist in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) as each phase is completed and verified.
+
+---
+
+## 6. Mandatory AI Verification Protocol
+
+Before declaring **any phase** complete, the agent MUST run and pass ALL applicable checks below (do not skip visual verification for UI/3D phases):
+
+1. **Backend Tests & Typing**:
+   ```bash
+   pytest tests/ -v
+   ```
+2. **Frontend Typecheck, Unit Tests & Production HACS Bundle**:
+   ```bash
+   cd frontend && npm run typecheck && npm test && npm run build
+   ```
+   Verify `custom_components/flower_management/frontend/flower-management-panel.js` is freshly generated without errors.
+3. **Visual Browser Verification (Phases 1–5)**:
+   - Start `cd frontend && npm run dev` and open the app in the browser.
+   - Verify **zero console errors / uncaught rejections**.
+   - Test both **Light & Dark themes** and **EN & DE languages**.
+   - Phase 2: Draw rooms & walls with exact meter inputs, verify closed-loop room detection, place/move/resize/delete flowers.
+   - Phase 3: Click a flower, mark watered, upload a status photo (verify timeline), trigger `AskAI`, check Details Drawer.
+   - Phase 4: Orbit/pan/zoom in 3D view, hover different rooms and visually confirm front-facing walls smoothly drop to 30% while back walls remain at 80%, click a 3D potted plant to open the menu.
+   - Phase 5: Switch to Pixel Scene view, verify crisp pixel outlines/palette, confirm room hover cutaway and flower click raycasting still work identically.
