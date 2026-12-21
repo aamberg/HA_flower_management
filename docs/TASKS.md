@@ -56,7 +56,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
     - Uploading a photo always appends to `flower.photos` and updates `image.<flower>_latest`.
     - Path traversal, oversized uploads, and decompression bombs rejected; `uv run pytest tests/test_photo_store.py tests/test_http_api.py -v` passes.
 
-- [ ] **P3-02 — AskAI Service Adapter (`ai_task` + Direct Fallback)** (`ai`)
+- [x] **P3-02 — AskAI Service Adapter (`ai_task` + Direct Fallback)** (`ai`) — *completed on `feat/p3-02-ask-ai-adapter`*
   - **Goal:** Implement `ai_service.py` + `flower_management/flower/ask_ai` WS command + `flower_management.ask_ai` HA service (with strict output schema clamping, key redaction, timeouts/size caps, and redirect auth stripping while allowing local LAN HTTP for Ollama).
   - **Acceptance Criteria:**
     - Primary path invokes `ai_task.generate_data` with structured schema, active language (`en`/`de`), and latest photo when present.

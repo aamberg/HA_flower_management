@@ -12,6 +12,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
 
+from .ai_service import AiServiceError
 from .const import (
     DOMAIN,
     PANEL_ICON,
@@ -113,12 +114,14 @@ def _register_services(hass: HomeAssistant) -> None:
 
         async def _handle_ask_ai(call: ServiceCall) -> None:
             coordinator = _get_active_coordinator(hass)
-            flower_id = call.data["flower_id"]
-            if flower_id not in coordinator.data.get("flowers", {}):
-                raise HomeAssistantError(f"Unknown flower_id: {flower_id}")
-            raise HomeAssistantError(
-                "AskAI service adapter will be wired in P3-02."
-            )
+            try:
+                await coordinator.async_ask_ai(
+                    flower_id=call.data["flower_id"],
+                    language=call.data.get("language", "en"),
+                    apply_care_info=True,
+                )
+            except (KeyError, AiServiceError) as err:
+                raise HomeAssistantError(str(err)) from err
 
         hass.services.async_register(
             DOMAIN,

@@ -10,6 +10,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
+from .ai_service import AiNotConfiguredError, AiServiceError
 from .const import DOMAIN
 from .coordinator import FlowerManagementCoordinator
 
@@ -448,6 +449,45 @@ async def ws_flower_unwater(
     connection.send_result(msg["id"], coordinator.get_state_payload())
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/flower/ask_ai",
+        vol.Required("flower_id"): _valid_id,
+        vol.Optional("language", default="en"): vol.In(["en", "de"]),
+        vol.Optional("apply_care_info", default=True): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_flower_ask_ai(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Invoke AskAI for a flower and return structured plant care & health advice."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    try:
+        result = await coordinator.async_ask_ai(
+            flower_id=msg["flower_id"],
+            language=msg["language"],
+            apply_care_info=msg["apply_care_info"],
+        )
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    except AiNotConfiguredError as err:
+        connection.send_error(msg["id"], "ai_not_configured", str(err))
+        return
+    except AiServiceError as err:
+        connection.send_error(msg["id"], "ai_error", str(err))
+        return
+
+    connection.send_result(msg["id"], result)
+
+
 @callback
 def async_register_websocket_commands(hass: HomeAssistant) -> None:
     """Register all Flower Management WebSocket commands once per HA instance."""
@@ -463,5 +503,6 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_flower_delete)
     websocket_api.async_register_command(hass, ws_flower_water)
     websocket_api.async_register_command(hass, ws_flower_unwater)
+    websocket_api.async_register_command(hass, ws_flower_ask_ai)
 
     hass.data[_WS_REGISTERED_KEY] = True

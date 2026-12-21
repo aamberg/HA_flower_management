@@ -47,6 +47,7 @@ def _install_ha_stubs() -> None:
     ha_device_registry = types.ModuleType("homeassistant.helpers.device_registry")
     ha_entity_platform = types.ModuleType("homeassistant.helpers.entity_platform")
     ha_entity_registry = types.ModuleType("homeassistant.helpers.entity_registry")
+    ha_aiohttp_client = types.ModuleType("homeassistant.helpers.aiohttp_client")
 
     # homeassistant.const
     class Platform(StrEnum):
@@ -134,6 +135,7 @@ def _install_ha_stubs() -> None:
             service_data: dict[str, Any] | None = None,
             *,
             blocking: bool = False,
+            return_response: bool = False,
         ) -> Any:
             if (domain, service) not in self._handlers:
                 raise HomeAssistantError(f"Service {domain}.{service} not found")
@@ -613,6 +615,11 @@ def _install_ha_stubs() -> None:
     ha_selector.TextSelectorConfig = TextSelectorConfig
     ha_selector.TextSelectorType = TextSelectorType
 
+    def async_get_clientsession(hass: HomeAssistant) -> Any:
+        return getattr(hass, "_http_session", None)
+
+    ha_aiohttp_client.async_get_clientsession = async_get_clientsession
+
     ha.const = ha_const
     ha.core = ha_core
     ha.exceptions = ha_exceptions
@@ -633,6 +640,7 @@ def _install_ha_stubs() -> None:
     ha_helpers.device_registry = ha_device_registry
     ha_helpers.entity_platform = ha_entity_platform
     ha_helpers.entity_registry = ha_entity_registry
+    ha_helpers.aiohttp_client = ha_aiohttp_client
 
     sys.modules["homeassistant"] = ha
     sys.modules["homeassistant.const"] = ha_const
@@ -655,6 +663,7 @@ def _install_ha_stubs() -> None:
     sys.modules["homeassistant.helpers.device_registry"] = ha_device_registry
     sys.modules["homeassistant.helpers.entity_platform"] = ha_entity_platform
     sys.modules["homeassistant.helpers.entity_registry"] = ha_entity_registry
+    sys.modules["homeassistant.helpers.aiohttp_client"] = ha_aiohttp_client
 
 
 _install_ha_stubs()
@@ -727,10 +736,19 @@ def _install_aiohttp_stubs() -> None:
             headers=headers,
         )
 
+    class ClientTimeout:
+        def __init__(self, *, total: float | None = None) -> None:
+            self.total = total
+
+    class ClientError(Exception):
+        pass
+
     web_mod.Request = Request
     web_mod.Response = Response
     web_mod.json_response = json_response
     aiohttp_mod.web = web_mod
+    aiohttp_mod.ClientTimeout = ClientTimeout
+    aiohttp_mod.ClientError = ClientError
 
     sys.modules["aiohttp"] = aiohttp_mod
     sys.modules["aiohttp.web"] = web_mod

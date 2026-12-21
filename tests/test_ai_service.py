@@ -1,0 +1,431 @@
+"""Unit tests for AskAI service adapter, WS command, HA service & security controls."""
+
+from __future__ import annotations
+
+import io
+import json
+import math
+from typing import Any
+
+import pytest
+from homeassistant.exceptions import HomeAssistantError
+from PIL import Image
+
+from custom_components.flower_management import SERVICE_ASK_AI, async_setup_entry
+from custom_components.flower_management.ai_service import (
+    AI_MAX_RESPONSE_BYTES,
+    AiNotConfiguredError,
+    AiServiceError,
+    parse_and_clamp_ai_result,
+    redact_secret,
+    validate_ai_base_url,
+)
+from custom_components.flower_management.const import (
+    AI_PROVIDER_GEMINI,
+    AI_PROVIDER_HA_TASK,
+    AI_PROVIDER_OPENAI,
+    CONF_AI_API_KEY,
+    CONF_AI_BASE_URL,
+    CONF_AI_MODEL,
+    CONF_AI_PROVIDER,
+    CONF_AI_TASK_ENTITY_ID,
+    DEFAULT_FLOOR_ID,
+    DOMAIN,
+)
+from tests.conftest import dispatch_ws_command
+
+
+class _FakeContentStream:
+    def __init__(self, raw: bytes) -> None:
+        self._raw = raw
+
+    async def read(self, n: int = -1) -> bytes:
+        return self._raw if n < 0 else self._raw[:n]
+
+
+class _FakeHttpResponse:
+    def __init__(self, status: int, body: bytes | str) -> None:
+        self.status = status
+        raw = body.encode("utf-8") if isinstance(body, str) else body
+        self.content = _FakeContentStream(raw)
+
+    async def __aenter__(self) -> _FakeHttpResponse:
+        return self
+
+    async def __aexit__(self, *_args: object) -> None:
+        return None
+
+
+class _FakeClientSession:
+    def __init__(
+        self,
+        response: _FakeHttpResponse | None = None,
+        error: Exception | None = None,
+    ) -> None:
+        self._response = response
+        self._error = error
+        self.calls: list[dict[str, Any]] = []
+
+    def post(
+        self,
+        url: str,
+        *,
+        json: Any = None,
+        headers: dict[str, str] | None = None,
+        timeout: Any = None,
+        allow_redirects: bool = True,
+    ) -> _FakeHttpResponse:
+        self.calls.append(
+            {
+                "url": url,
+                "json": json,
+                "headers": dict(headers or {}),
+                "timeout": timeout,
+                "allow_redirects": allow_redirects,
+            }
+        )
+        if self._error is not None:
+            raise self._error
+        assert self._response is not None
+        return self._response
+
+
+def _make_jpeg_bytes() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (320, 240), (40, 140, 60)).save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+async def _setup_flower_with_photo(hass: Any, config_entry: Any) -> Any:
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_monstera",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "My Custom Monstera",
+            "species": "Monstera deliciosa",
+            "x": 1.5,
+            "y": 2.0,
+            "diameter_m": 0.45,
+            "watering_interval_days": 10,
+        }
+    )
+    photo = await coordinator.photo_store.async_save_photo(
+        hass, "f_monstera", _make_jpeg_bytes()
+    )
+    await coordinator.async_add_photo("f_monstera", photo)
+    return coordinator
+
+
+async def test_ask_ai_primary_ha_ai_task_with_photo_and_language(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    config_entry.options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_HA_TASK,
+        CONF_AI_TASK_ENTITY_ID: "ai_task.home_llm",
+    }
+    captured: list[dict[str, Any]] = []
+
+    async def _fake_generate_data(call: Any) -> dict[str, Any]:
+        captured.append(dict(call.data))
+        return {
+            "data": {
+                "identified_species": "Monstera deliciosa",
+                "suggested_name": "Fensterblatt",
+                "care_summary": "Heller indirekter Standort; Erde oben antrocknen lassen.",
+                "light_needs": "Hell, indirekt",
+                "watering_notes": "Alle 7 Tage gießen",
+                "soil_needs": "Lockere Aroid-Erde",
+                "suggested_watering_interval_days": 7,
+                "photo_health_assessment": "Kräftige grüne Blätter ohne Schädlinge.",
+            }
+        }
+
+    hass.services.async_register("ai_task", "generate_data", _fake_generate_data)
+    coordinator = await _setup_flower_with_photo(hass, config_entry)
+
+    ws_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 1,
+            "type": f"{DOMAIN}/flower/ask_ai",
+            "flower_id": "f_monstera",
+            "language": "de",
+            "apply_care_info": True,
+        },
+    )
+    assert ws_res["success"] is True
+    result = ws_res["result"]
+    assert result["suggested_name"] == "Fensterblatt"
+    assert result["suggested_watering_interval_days"] == 7
+
+    # Verify ai_task.generate_data received entity_id, German instructions, structure, and photo
+    assert len(captured) == 1
+    assert captured[0]["entity_id"] == "ai_task.home_llm"
+    assert "German (Deutsch)" in captured[0]["instructions"]
+    assert "structure" in captured[0]
+    assert len(captured[0]["attachments"]) == 1
+    assert captured[0]["attachments"][0]["mime_type"] == "image/webp"
+
+    # care_info & ai_health_note updated, but user's custom name & watering_interval_days preserved!
+    flower = coordinator.data["flowers"]["f_monstera"]
+    assert flower["name"] == "My Custom Monstera"
+    assert flower["watering_interval_days"] == 10
+    assert flower["care_info"]["language"] == "de"
+    assert flower["care_info"]["source"] == "ai"
+    assert flower["care_info"]["summary"] == result["care_summary"]
+    assert flower["photos"][-1]["ai_health_note"] == result["photo_health_assessment"]
+
+    # HA service flower_management.ask_ai works end-to-end
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_ASK_AI,
+        {"flower_id": "f_monstera", "language": "en"},
+        blocking=True,
+    )
+    assert len(captured) == 2
+    assert "English" in captured[1]["instructions"]
+
+
+async def test_ask_ai_gemini_direct_fallback_and_multimodal_photo(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    secret_key = "AIzaSyDummySecretKeyForTestingOnly123456"
+    config_entry.options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_GEMINI,
+        CONF_AI_API_KEY: secret_key,
+        CONF_AI_MODEL: "gemini-2.5-flash",
+    }
+    gemini_payload = {
+        "candidates": [
+            {
+                "content": {
+                    "parts": [
+                        {
+                            "text": json.dumps(
+                                {
+                                    "identified_species": "Monstera deliciosa",
+                                    "care_summary": "Bright indirect light.",
+                                    "suggested_watering_interval_days": 8,
+                                    "photo_health_assessment": "Vibrant foliage.",
+                                }
+                            )
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+    session = _FakeClientSession(
+        response=_FakeHttpResponse(200, json.dumps(gemini_payload))
+    )
+    hass._http_session = session
+
+    coordinator = await _setup_flower_with_photo(hass, config_entry)
+    result = await coordinator.async_ask_ai(
+        "f_monstera", language="en", apply_care_info=False
+    )
+
+    assert result["care_summary"] == "Bright indirect light."
+    assert result["suggested_watering_interval_days"] == 8
+    # apply_care_info=False does not mutate stored care_info
+    assert coordinator.data["flowers"]["f_monstera"]["care_info"] is None
+
+    assert len(session.calls) == 1
+    call = session.calls[0]
+    assert call["allow_redirects"] is False
+    assert call["headers"]["x-goog-api-key"] == secret_key
+    assert secret_key not in call["url"]  # never in URL query string
+    parts = call["json"]["contents"][0]["parts"]
+    assert len(parts) == 2
+    assert parts[1]["inline_data"]["mime_type"] == "image/webp"
+
+
+async def test_ask_ai_openai_compatible_local_ollama_http_and_fence_stripping(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    secret_key = "sk-test-local-ollama-key-9876543210abcdef"
+    config_entry.options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+        CONF_AI_API_KEY: secret_key,
+        CONF_AI_BASE_URL: "http://192.168.1.50:11434/v1/",
+        CONF_AI_MODEL: "llava:latest",
+    }
+    fenced_json = (
+        "```json\n"
+        + json.dumps(
+            {
+                "care_summary": "Keep soil lightly moist.",
+                "suggested_watering_interval_days": 5,
+            }
+        )
+        + "\n```"
+    )
+    openai_payload = {"choices": [{"message": {"content": fenced_json}}]}
+    session = _FakeClientSession(
+        response=_FakeHttpResponse(200, json.dumps(openai_payload))
+    )
+    hass._http_session = session
+
+    coordinator = await _setup_flower_with_photo(hass, config_entry)
+    result = await coordinator.async_ask_ai("f_monstera", language="en")
+
+    assert result["care_summary"] == "Keep soil lightly moist."
+    assert result["suggested_watering_interval_days"] == 5
+    call = session.calls[0]
+    assert call["url"] == "http://192.168.1.50:11434/v1/chat/completions"
+    assert call["allow_redirects"] is False
+    assert call["headers"]["Authorization"] == f"Bearer {secret_key}"
+    content = call["json"]["messages"][0]["content"]
+    assert isinstance(content, list)
+    assert content[1]["image_url"]["url"].startswith("data:image/webp;base64,")
+
+
+async def test_ask_ai_security_redacts_keys_blocks_redirects_and_caps_size(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    secret_key = "sk-live-supersecretapikey1234567890"
+    config_entry.options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+        CONF_AI_API_KEY: secret_key,
+    }
+    coordinator = await _setup_flower_with_photo(hass, config_entry)
+
+    # 1. Upstream HTTP error echoing API key -> redacted in WS response
+    hass._http_session = _FakeClientSession(
+        response=_FakeHttpResponse(
+            401, f"Unauthorized for Bearer {secret_key} ({secret_key})"
+        )
+    )
+    ws_err = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {"id": 10, "type": f"{DOMAIN}/flower/ask_ai", "flower_id": "f_monstera"},
+    )
+    assert ws_err["success"] is False
+    assert ws_err["error"]["code"] == "ai_error"
+    assert secret_key not in ws_err["error"]["message"]
+    assert "[REDACTED]" in ws_err["error"]["message"]
+
+    # 2. HTTP 302 redirect blocked for credential safety
+    hass._http_session = _FakeClientSession(
+        response=_FakeHttpResponse(302, "Redirecting")
+    )
+    with pytest.raises(AiServiceError, match="redirect"):
+        await coordinator.async_ask_ai("f_monstera")
+
+    # 3. Oversized response body (> 1 MB) rejected
+    hass._http_session = _FakeClientSession(
+        response=_FakeHttpResponse(200, b"a" * (AI_MAX_RESPONSE_BYTES + 128))
+    )
+    with pytest.raises(AiServiceError, match="maximum allowed size"):
+        await coordinator.async_ask_ai("f_monstera")
+
+    # 4. Network exception echoing key is redacted
+    hass._http_session = _FakeClientSession(
+        error=RuntimeError(f"Connection failed with key {secret_key}")
+    )
+    with pytest.raises(AiServiceError) as exc_info:
+        await coordinator.async_ask_ai("f_monstera")
+    assert secret_key not in str(exc_info.value)
+
+
+async def test_ask_ai_not_configured_localized_and_unknown_flower(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    # No ai_task service registered and no API key configured
+    await _setup_flower_with_photo(hass, config_entry)
+
+    ws_en = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 20,
+            "type": f"{DOMAIN}/flower/ask_ai",
+            "flower_id": "f_monstera",
+            "language": "en",
+        },
+    )
+    assert ws_en["success"] is False
+    assert ws_en["error"]["code"] == "ai_not_configured"
+    assert "Options" in ws_en["error"]["message"]
+
+    ws_de = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 21,
+            "type": f"{DOMAIN}/flower/ask_ai",
+            "flower_id": "f_monstera",
+            "language": "de",
+        },
+    )
+    assert ws_de["success"] is False
+    assert ws_de["error"]["code"] == "ai_not_configured"
+    assert "Optionen" in ws_de["error"]["message"]
+
+    # Unknown flower via WS and HA service
+    ws_missing = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {"id": 22, "type": f"{DOMAIN}/flower/ask_ai", "flower_id": "unknown_id"},
+    )
+    assert ws_missing["success"] is False
+    assert ws_missing["error"]["code"] == "not_found"
+
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_ASK_AI,
+            {"flower_id": "unknown_id"},
+            blocking=True,
+        )
+
+
+def test_parse_clamp_redact_and_url_validation() -> None:
+    # Clamping interval to [1, 365] and truncating oversized strings
+    parsed = parse_and_clamp_ai_result(
+        {
+            "care_summary": "x" * 3000,
+            "suggested_name": "y" * 200,
+            "suggested_watering_interval_days": 999,
+        }
+    )
+    assert len(parsed["care_summary"]) == 2000
+    assert len(parsed["suggested_name"]) == 120
+    assert parsed["suggested_watering_interval_days"] == 365
+
+    # Invalid interval values (bool, NaN, negative) are safely ignored
+    for bad_interval in (True, math.nan, math.inf, -5, 0, "abc"):
+        out = parse_and_clamp_ai_result(
+            {"care_summary": "Valid summary", "suggested_watering_interval_days": bad_interval}
+        )
+        assert "suggested_watering_interval_days" not in out
+
+    # Missing care_summary raises AiServiceError
+    with pytest.raises(AiServiceError):
+        parse_and_clamp_ai_result({"suggested_name": "Fern"})
+
+    # URL scheme validation
+    assert validate_ai_base_url("https://api.openai.com/v1/") == "https://api.openai.com/v1"
+    assert validate_ai_base_url("http://127.0.0.1:11434/v1") == "http://127.0.0.1:11434/v1"
+    with pytest.raises(AiServiceError):
+        validate_ai_base_url("file:///etc/passwd")
+    with pytest.raises(AiServiceError):
+        validate_ai_base_url("ftp://example.com")
+
+    # Redaction covers explicit secret, Bearer token, and Google/OpenAI key patterns
+    assert redact_secret("fail Bearer tok123 my-secret", "my-secret") == (
+        "fail Bearer [REDACTED] [REDACTED]"
+    )
+    assert AiNotConfiguredError is not None

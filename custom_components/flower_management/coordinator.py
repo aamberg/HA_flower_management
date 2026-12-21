@@ -14,6 +14,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event
 
+from .ai_service import async_generate_plant_advice
 from .const import (
     AI_PROVIDER_GEMINI,
     AI_PROVIDER_OPENAI,
@@ -28,7 +29,7 @@ from .const import (
     DEFAULT_WALL_THICKNESS_M,
     SIGNAL_STATE_UPDATED,
 )
-from .photo_store import PhotoStore
+from .photo_store import PhotoNotFoundError, PhotoStore, PhotoValidationError
 from .status import (
     compute_flower_status,
     compute_room_status,
@@ -516,3 +517,83 @@ class FlowerManagementCoordinator:
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
             return deepcopy(flower)
+
+    def _get_room_name(self, floor_id: str, room_id: str | None) -> str | None:
+        """Look up a room's display name for a given floor_id and room_id."""
+        if not room_id:
+            return None
+        floor = self.get_floor(floor_id)
+        if floor is None:
+            return None
+        room = floor.get("rooms", {}).get(room_id)
+        return str(room["name"]) if isinstance(room, dict) and room.get("name") else None
+
+    async def async_ask_ai(
+        self,
+        flower_id: str,
+        *,
+        language: str = "en",
+        apply_care_info: bool = True,
+    ) -> dict[str, Any]:
+        """Run AskAI for a flower, optionally persisting care_info & ai_health_note."""
+        flower_snapshot = self.data.get("flowers", {}).get(flower_id)
+        if flower_snapshot is None:
+            raise KeyError(f"Unknown flower_id: {flower_id}")
+        flower_copy = deepcopy(flower_snapshot)
+        room_name = self._get_room_name(
+            str(flower_copy.get("floor_id") or ""),
+            flower_copy.get("room_id"),
+        )
+
+        # Resolve latest photo path and bytes (when available) without holding state lock
+        photo_path = None
+        photo_bytes: bytes | None = None
+        photos = flower_copy.get("photos") or []
+        if photos:
+            latest_filename = str(photos[-1].get("filename") or "")
+            if latest_filename:
+                try:
+                    photo_path = self.photo_store.resolve_photo_path(
+                        flower_id, latest_filename
+                    )
+                    photo_bytes = await self.photo_store.async_read_photo(
+                        self.hass, flower_id, latest_filename
+                    )
+                except (PhotoNotFoundError, PhotoValidationError):
+                    photo_path = None
+                    photo_bytes = None
+
+        lang = "de" if language == "de" else "en"
+        result = await async_generate_plant_advice(
+            self.hass,
+            options=dict(self.entry.options or {}),
+            flower=flower_copy,
+            room_name=room_name,
+            language=lang,
+            photo_path=photo_path,
+            photo_bytes=photo_bytes,
+        )
+
+        if apply_care_info:
+            care_info: dict[str, Any] = {
+                "summary": result["care_summary"],
+                "language": lang,
+                "updated_at": format_iso_utc(datetime.now(UTC)),
+                "source": "ai",
+            }
+            for key in (
+                "light_needs",
+                "watering_notes",
+                "soil_needs",
+                "suggested_watering_interval_days",
+            ):
+                if key in result:
+                    care_info[key] = result[key]
+
+            await self.async_update_care_info(
+                flower_id,
+                care_info,
+                ai_health_note=result.get("photo_health_assessment"),
+            )
+
+        return result
