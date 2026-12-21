@@ -157,3 +157,7 @@ Follow these strictly across every phase:
 ## 5. Workflow & Verification
 
 Follow [.agents/skills/coding-workflow/SKILL.md](.agents/skills/coding-workflow/SKILL.md) for all branching, task pacing (`docs/TASKS.md`), ADR updates (`docs/DECISIONS.md`), conventional commits, and mandatory Testing/QA + Code Review + browser verification gates before merging to `main`.
+
+### Git Command Execution Note
+- **Use `BypassSandbox: true` on the first attempt** for any Git command that mutates `.git` or accesses the network (`git add`, `git commit`, `git checkout -b`, `git switch`, `git merge`, `git branch -d`, `git push`, `git pull`, `git fetch`). Do **not** try these sandboxed first—this workspace path is accessed via a symlink (`/home/aamberg/Desktop/repos` -> `/home/aamberg/Documents/repos`), so sandboxed Git writes fail with exit code `128` (`Read-only file system` on `.git/index.lock`), and sandboxed network calls fail DNS resolution.
+- Keep **read-only Git commands** (`git status`, `git diff`, `git log`, `git branch -a`) and all **build/test commands** (`pytest`, `npm`) inside the standard sandbox (`BypassSandbox: false`).
