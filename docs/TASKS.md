@@ -31,7 +31,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ## Phase 2 — View 1: 2D Floorplan Editor & Planar Room Engine (Active)
 
-- [ ] **P2-01 — Pure Planar Graph & Room Extraction Engine** (`geometry`)
+- [x] **P2-01 — Pure Planar Graph & Room Extraction Engine** (`geometry`) — *completed on `feat/p2-01-planar-graph`*
   - **Goal:** Implement `frontend/src/geometry/planarGraph.ts` and `pointInPolygon.ts`.
   - **Acceptance Criteria:**
     - Vertex snapping (`0.02 m`), T-junction wall splitting, deduplication, exact meter length editing.

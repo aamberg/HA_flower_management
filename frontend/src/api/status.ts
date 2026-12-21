@@ -5,16 +5,21 @@
  * and standalone MockApiClient mode behave identically.
  */
 
+import {
+  findRoomForPoint,
+  pointInPolygon,
+} from "../geometry/pointInPolygon";
 import type {
   ComputedFlowerStatus,
   ComputedRoomStatus,
-  Floor,
   Flower,
   FlowerStatusReason,
   FlowerStatusState,
   RoomStatusState,
   WateringEvent,
 } from "./types";
+
+export { findRoomForPoint, pointInPolygon };
 
 export const DEFAULT_DUE_SOON_HOURS = 24;
 export const DEFAULT_WALL_HEIGHT_M = 2.5;
@@ -201,54 +206,4 @@ export function computeRoomStatus(
     unknown_count: unknownCount,
     flower_ids: flowerIds,
   };
-}
-
-export function pointInPolygon(
-  x: number,
-  y: number,
-  polygon: ReadonlyArray<readonly [number, number]>,
-): boolean {
-  const n = polygon.length;
-  if (n < 3) {
-    return false;
-  }
-
-  let inside = false;
-  for (let i = 0, j = n - 1; i < n; j = i++) {
-    const pi = polygon[i]!;
-    const pj = polygon[j]!;
-    const xi = pi[0];
-    const yi = pi[1];
-    const xj = pj[0];
-    const yj = pj[1];
-    const intersects =
-      yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
-    if (intersects) {
-      inside = !inside;
-    }
-  }
-  return inside;
-}
-
-export function findRoomForPoint(
-  x: number,
-  y: number,
-  floor: Floor,
-): string | null {
-  for (const [roomId, room] of Object.entries(floor.rooms)) {
-    const polygon: [number, number][] = [];
-    let valid = true;
-    for (const vid of room.vertex_ids) {
-      const vertex = floor.vertices[vid];
-      if (!vertex) {
-        valid = false;
-        break;
-      }
-      polygon.push([vertex.x, vertex.y]);
-    }
-    if (valid && polygon.length >= 3 && pointInPolygon(x, y, polygon)) {
-      return roomId;
-    }
-  }
-  return null;
 }
