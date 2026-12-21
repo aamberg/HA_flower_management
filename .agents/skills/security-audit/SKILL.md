@@ -31,7 +31,7 @@ Follow this skill whenever installing/upgrading dependencies, touching HTTP/WebS
    - Do **not** add any new direct dependency outside the locked-in stack in `AGENTS.md` without:
      1. Running the **Pre-Install Vetting Checklist** below.
      2. Getting **explicit user approval**.
-   - Keep `custom_components/flower_management/manifest.json` `requirements` minimal (`Pillow>=10.0.0` only; reuse Home Assistant's built-in `aiohttp` and `voluptuous`).
+   - Keep `custom_components/flower_management/manifest.json` `requirements` empty (`[]`) — reuse Home Assistant Core's built-in `Pillow`, `aiohttp`, and `voluptuous` (Hassfest forbids listing HA Core dependencies in custom integration manifests).
 
 ---
 
