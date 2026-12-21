@@ -1,0 +1,40 @@
+water_flower:
+  name: Water flower
+  description: Log a watering event for a specific flower immediately.
+  fields:
+    flower_id:
+      name: Flower ID
+      description: The unique ID of the flower to mark as watered.
+      required: true
+      example: "flower_monstera"
+      selector:
+        text:
+    note:
+      name: Note
+      description: Optional note for this watering event.
+      required: false
+      example: "Added liquid fertilizer"
+      selector:
+        text:
+
+ask_ai:
+  name: Ask AI for plant care
+  description: Request AI care guidance and latest photo health assessment for a flower.
+  fields:
+    flower_id:
+      name: Flower ID
+      description: The unique ID of the flower to analyze.
+      required: true
+      example: "flower_monstera"
+      selector:
+        text:
+    language:
+      name: Language
+      description: Response language for AI care guidance.
+      required: false
+      default: "en"
+      selector:
+        select:
+          options:
+            - "en"
+            - "de"

@@ -6,15 +6,19 @@ requiring a full Home Assistant Core installation in the local dev environment.
 
 from __future__ import annotations
 
+import asyncio
+import importlib
 import json
 import sys
 import types
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 import pytest
+import voluptuous as vol
 
 
 def _install_ha_stubs() -> None:
@@ -23,13 +27,40 @@ def _install_ha_stubs() -> None:
         return
 
     ha = types.ModuleType("homeassistant")
+    ha_const = types.ModuleType("homeassistant.const")
     ha_core = types.ModuleType("homeassistant.core")
+    ha_exceptions = types.ModuleType("homeassistant.exceptions")
     ha_config_entries = types.ModuleType("homeassistant.config_entries")
+    ha_components = types.ModuleType("homeassistant.components")
+    ha_ws = types.ModuleType("homeassistant.components.websocket_api")
+    ha_frontend = types.ModuleType("homeassistant.components.frontend")
+    ha_panel_custom = types.ModuleType("homeassistant.components.panel_custom")
+    ha_http = types.ModuleType("homeassistant.components.http")
+    ha_sensor = types.ModuleType("homeassistant.components.sensor")
+    ha_button = types.ModuleType("homeassistant.components.button")
+    ha_image = types.ModuleType("homeassistant.components.image")
     ha_helpers = types.ModuleType("homeassistant.helpers")
     ha_storage = types.ModuleType("homeassistant.helpers.storage")
     ha_dispatcher = types.ModuleType("homeassistant.helpers.dispatcher")
     ha_event = types.ModuleType("homeassistant.helpers.event")
     ha_selector = types.ModuleType("homeassistant.helpers.selector")
+    ha_device_registry = types.ModuleType("homeassistant.helpers.device_registry")
+    ha_entity_platform = types.ModuleType("homeassistant.helpers.entity_platform")
+    ha_entity_registry = types.ModuleType("homeassistant.helpers.entity_registry")
+
+    # homeassistant.const
+    class Platform(StrEnum):
+        SENSOR = "sensor"
+        BUTTON = "button"
+        IMAGE = "image"
+
+    ha_const.Platform = Platform
+
+    # homeassistant.exceptions
+    class HomeAssistantError(Exception):
+        pass
+
+    ha_exceptions.HomeAssistantError = HomeAssistantError
 
     # homeassistant.core
     def callback(func: Callable[..., Any]) -> Callable[..., Any]:
@@ -44,6 +75,12 @@ def _install_ha_stubs() -> None:
     @dataclass
     class Event:
         event_type: str
+        data: dict[str, Any] = field(default_factory=dict)
+
+    @dataclass
+    class ServiceCall:
+        domain: str
+        service: str
         data: dict[str, Any] = field(default_factory=dict)
 
     class StateMachine:
@@ -73,13 +110,51 @@ def _install_ha_stubs() -> None:
 
     class ServiceRegistry:
         def __init__(self) -> None:
-            self._services: set[tuple[str, str]] = set()
+            self._handlers: dict[tuple[str, str], tuple[Callable[..., Any] | None, Any]] = {}
 
-        def async_register(self, domain: str, service: str, _handler: Any = None) -> None:
-            self._services.add((domain, service))
+        def async_register(
+            self,
+            domain: str,
+            service: str,
+            handler: Callable[..., Any] | None = None,
+            schema: Any = None,
+        ) -> None:
+            self._handlers[(domain, service)] = (handler, schema)
+
+        def async_remove(self, domain: str, service: str) -> None:
+            self._handlers.pop((domain, service), None)
 
         def has_service(self, domain: str, service: str) -> bool:
-            return (domain, service) in self._services
+            return (domain, service) in self._handlers
+
+        async def async_call(
+            self,
+            domain: str,
+            service: str,
+            service_data: dict[str, Any] | None = None,
+            *,
+            blocking: bool = False,
+        ) -> Any:
+            if (domain, service) not in self._handlers:
+                raise HomeAssistantError(f"Service {domain}.{service} not found")
+            handler, schema = self._handlers[(domain, service)]
+            data = service_data or {}
+            if schema is not None:
+                data = schema(data)
+            if handler is None:
+                return None
+            call = ServiceCall(domain, service, data)
+            result = handler(call)
+            if asyncio.iscoroutine(result):
+                return await result
+            return result
+
+    class FakeHttp:
+        def __init__(self) -> None:
+            self.static_paths: list[Any] = []
+
+        async def async_register_static_paths(self, configs: list[Any]) -> None:
+            self.static_paths.extend(configs)
 
     class Config:
         def __init__(self, config_dir: Path) -> None:
@@ -88,17 +163,81 @@ def _install_ha_stubs() -> None:
         def path(self, *parts: str) -> str:
             return str(self._config_dir.joinpath(*parts))
 
+    class ConfigEntriesManager:
+        def __init__(self, hass: HomeAssistant) -> None:
+            self._hass = hass
+            self.loaded_platforms: dict[str, list[Platform]] = {}
+            self.entities: dict[str, list[Any]] = {}
+
+        async def async_forward_entry_setups(
+            self, entry: Any, platforms: list[Platform]
+        ) -> None:
+            self.loaded_platforms[entry.entry_id] = list(platforms)
+            for platform in platforms:
+                mod = importlib.import_module(
+                    f"custom_components.{entry.domain}.{platform.value}"
+                )
+                platform_entities = self.entities.setdefault(platform.value, [])
+
+                def _make_adder(bucket: list[Any], domain_name: str) -> Callable[..., None]:
+                    def _add_entities(new_entities: list[Any]) -> None:
+                        for entity in new_entities:
+                            entity.hass = self._hass
+                            if not entity.entity_id:
+                                slug = (entity.unique_id or "entity").lower()
+                                entity.entity_id = f"{domain_name}.{slug}"
+                            bucket.append(entity)
+                            ent_reg = ha_entity_registry.async_get(self._hass)
+                            ent_reg.entities[entity.entity_id] = entity
+                            entity.async_write_ha_state()
+
+                    return _add_entities
+
+                await mod.async_setup_entry(
+                    self._hass,
+                    entry,
+                    _make_adder(platform_entities, platform.value),
+                )
+
+        async def async_unload_platforms(
+            self, entry: Any, platforms: list[Platform]
+        ) -> bool:
+            self.loaded_platforms.pop(entry.entry_id, None)
+            for unsub in list(entry._unload_callbacks):
+                unsub()
+            entry._unload_callbacks.clear()
+            for platform in platforms:
+                self.entities.pop(platform.value, None)
+            return True
+
     class HomeAssistant:
         def __init__(self, config_dir: Path | None = None) -> None:
             self.config = Config(config_dir or Path("/tmp/ha_flower_test"))
             self.states = StateMachine()
             self.services = ServiceRegistry()
+            self.http = FakeHttp()
+            self.config_entries = ConfigEntriesManager(self)
             self.data: dict[str, Any] = {}
             self._dispatcher_signals: dict[str, list[Callable[..., Any]]] = {}
+            self._ws_commands: dict[str, Callable[..., Any]] = {}
+            self._panels: dict[str, dict[str, Any]] = {}
+            self._entity_registry = EntityRegistry()
+            self._tasks: list[asyncio.Task[Any]] = []
+
+        def async_create_task(self, coro: Any) -> asyncio.Task[Any]:
+            task = asyncio.create_task(coro)
+            self._tasks.append(task)
+            return task
+
+        async def async_add_executor_job(
+            self, func: Callable[..., Any], *args: Any
+        ) -> Any:
+            return func(*args)
 
     ha_core.HomeAssistant = HomeAssistant
     ha_core.Event = Event
     ha_core.State = State
+    ha_core.ServiceCall = ServiceCall
     ha_core.callback = callback
 
     # homeassistant.config_entries
@@ -117,6 +256,21 @@ def _install_ha_stubs() -> None:
             self.title = title
             self.data = data or {}
             self.options = options or {}
+            self.runtime_data: Any = None
+            self._unload_callbacks: list[Callable[[], None]] = []
+            self._update_listeners: list[Callable[..., Any]] = []
+
+        def async_on_unload(self, func: Callable[[], None]) -> None:
+            self._unload_callbacks.append(func)
+
+        def add_update_listener(self, listener: Callable[..., Any]) -> Callable[[], None]:
+            self._update_listeners.append(listener)
+
+            def _remove() -> None:
+                if listener in self._update_listeners:
+                    self._update_listeners.remove(listener)
+
+            return _remove
 
     class AbortFlow(Exception):
         def __init__(self, reason: str) -> None:
@@ -183,6 +337,161 @@ def _install_ha_stubs() -> None:
     ha_config_entries.OptionsFlow = OptionsFlow
     ha_config_entries.ConfigFlowResult = dict[str, Any]
     ha_config_entries.AbortFlow = AbortFlow
+
+    # homeassistant.components.websocket_api
+    class ActiveConnection:
+        def __init__(self) -> None:
+            self.sent_messages: list[dict[str, Any]] = []
+            self.subscriptions: dict[int, Callable[[], None]] = {}
+
+        def send_result(self, msg_id: int, result: Any = None) -> None:
+            self.sent_messages.append(
+                {"id": msg_id, "type": "result", "success": True, "result": result}
+            )
+
+        def send_error(self, msg_id: int, code: str, message: str) -> None:
+            self.sent_messages.append(
+                {
+                    "id": msg_id,
+                    "type": "result",
+                    "success": False,
+                    "error": {"code": code, "message": message},
+                }
+            )
+
+        def send_message(self, message: dict[str, Any]) -> None:
+            self.sent_messages.append(message)
+
+    def websocket_command(schema: dict[Any, Any]) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        full_schema = vol.Schema({vol.Required("id"): int, **schema})
+        cmd_type = None
+        for key, val in schema.items():
+            if getattr(key, "schema", key) == "type":
+                cmd_type = val
+                break
+
+        def _decorator(func: Callable[..., Any]) -> Callable[..., Any]:
+            func._ws_command = cmd_type
+            func._ws_schema = full_schema
+            return func
+
+        return _decorator
+
+    def async_response(func: Callable[..., Any]) -> Callable[..., Any]:
+        func._ws_async = True
+        return func
+
+    def async_register_command(hass: HomeAssistant, handler: Callable[..., Any]) -> None:
+        hass._ws_commands[handler._ws_command] = handler
+
+    def event_message(msg_id: int, event: Any) -> dict[str, Any]:
+        return {"id": msg_id, "type": "event", "event": event}
+
+    ha_ws.ActiveConnection = ActiveConnection
+    ha_ws.websocket_command = websocket_command
+    ha_ws.async_response = async_response
+    ha_ws.async_register_command = async_register_command
+    ha_ws.event_message = event_message
+
+    # homeassistant.components.frontend & panel_custom & http
+    def async_remove_panel(hass: HomeAssistant, url_path: str) -> None:
+        hass._panels.pop(url_path, None)
+
+    ha_frontend.async_remove_panel = async_remove_panel
+
+    async def async_register_panel(hass: HomeAssistant, **kwargs: Any) -> None:
+        hass._panels[kwargs["frontend_url_path"]] = kwargs
+
+    ha_panel_custom.async_register_panel = async_register_panel
+
+    @dataclass
+    class StaticPathConfig:
+        url_path: str
+        path: str
+        cache_headers: bool = True
+
+    ha_http.StaticPathConfig = StaticPathConfig
+
+    # Entity base classes (sensor, button, image)
+    class Entity:
+        hass: HomeAssistant | None = None
+        entity_id: str | None = None
+        _attr_unique_id: str | None = None
+        _attr_device_info: Any = None
+        _attr_icon: str | None = None
+        _attr_should_poll: bool = False
+        removed: bool = False
+
+        @property
+        def unique_id(self) -> str | None:
+            return self._attr_unique_id
+
+        @property
+        def device_info(self) -> Any:
+            return self._attr_device_info
+
+        @property
+        def icon(self) -> str | None:
+            return self._attr_icon
+
+        @property
+        def extra_state_attributes(self) -> dict[str, Any]:
+            return {}
+
+        def async_write_ha_state(self) -> None:
+            if self.hass is None or not self.entity_id:
+                return
+            state_val = getattr(self, "native_value", "unknown")
+            if state_val is None:
+                state_val = "unknown"
+            self.hass.states.async_set(
+                self.entity_id,
+                str(state_val),
+                dict(self.extra_state_attributes),
+            )
+
+        async def async_remove(self, *, force_remove: bool = False) -> None:
+            self.removed = True
+
+    class SensorEntity(Entity):
+        pass
+
+    class ButtonEntity(Entity):
+        async def async_press(self) -> None:
+            raise NotImplementedError
+
+    class ImageEntity(Entity):
+        _attr_content_type: str = "image/jpeg"
+
+        def __init__(self, hass: HomeAssistant) -> None:
+            self.hass = hass
+
+        @property
+        def content_type(self) -> str:
+            return self._attr_content_type
+
+    ha_sensor.SensorEntity = SensorEntity
+    ha_button.ButtonEntity = ButtonEntity
+    ha_image.ImageEntity = ImageEntity
+
+    # homeassistant.helpers.device_registry / entity_platform / entity_registry
+    class DeviceInfo(dict[str, Any]):
+        pass
+
+    class EntityRegistry:
+        def __init__(self) -> None:
+            self.entities: dict[str, Any] = {}
+
+        def async_remove(self, entity_id: str) -> None:
+            self.entities.pop(entity_id, None)
+
+    def async_get_entity_registry(hass: HomeAssistant) -> EntityRegistry:
+        return hass._entity_registry
+
+    ha_device_registry.DeviceInfo = DeviceInfo
+    ha_entity_platform.AddEntitiesCallback = Callable[..., None]
+    ha_entity_registry.EntityRegistry = EntityRegistry
+    ha_entity_registry.async_get = async_get_entity_registry
 
     # homeassistant.helpers.storage
     class Store:
@@ -294,25 +603,67 @@ def _install_ha_stubs() -> None:
     ha_selector.TextSelectorConfig = TextSelectorConfig
     ha_selector.TextSelectorType = TextSelectorType
 
+    ha.const = ha_const
     ha.core = ha_core
+    ha.exceptions = ha_exceptions
     ha.config_entries = ha_config_entries
+    ha.components = ha_components
+    ha_components.websocket_api = ha_ws
+    ha_components.frontend = ha_frontend
+    ha_components.panel_custom = ha_panel_custom
+    ha_components.http = ha_http
+    ha_components.sensor = ha_sensor
+    ha_components.button = ha_button
+    ha_components.image = ha_image
     ha.helpers = ha_helpers
     ha_helpers.storage = ha_storage
     ha_helpers.dispatcher = ha_dispatcher
     ha_helpers.event = ha_event
     ha_helpers.selector = ha_selector
+    ha_helpers.device_registry = ha_device_registry
+    ha_helpers.entity_platform = ha_entity_platform
+    ha_helpers.entity_registry = ha_entity_registry
 
     sys.modules["homeassistant"] = ha
+    sys.modules["homeassistant.const"] = ha_const
     sys.modules["homeassistant.core"] = ha_core
+    sys.modules["homeassistant.exceptions"] = ha_exceptions
     sys.modules["homeassistant.config_entries"] = ha_config_entries
+    sys.modules["homeassistant.components"] = ha_components
+    sys.modules["homeassistant.components.websocket_api"] = ha_ws
+    sys.modules["homeassistant.components.frontend"] = ha_frontend
+    sys.modules["homeassistant.components.panel_custom"] = ha_panel_custom
+    sys.modules["homeassistant.components.http"] = ha_http
+    sys.modules["homeassistant.components.sensor"] = ha_sensor
+    sys.modules["homeassistant.components.button"] = ha_button
+    sys.modules["homeassistant.components.image"] = ha_image
     sys.modules["homeassistant.helpers"] = ha_helpers
     sys.modules["homeassistant.helpers.storage"] = ha_storage
     sys.modules["homeassistant.helpers.dispatcher"] = ha_dispatcher
     sys.modules["homeassistant.helpers.event"] = ha_event
     sys.modules["homeassistant.helpers.selector"] = ha_selector
+    sys.modules["homeassistant.helpers.device_registry"] = ha_device_registry
+    sys.modules["homeassistant.helpers.entity_platform"] = ha_entity_platform
+    sys.modules["homeassistant.helpers.entity_registry"] = ha_entity_registry
 
 
 _install_ha_stubs()
+
+
+async def dispatch_ws_command(
+    hass: Any,
+    connection: Any,
+    msg: dict[str, Any],
+) -> dict[str, Any]:
+    """Validate and invoke a registered HA WebSocket command in tests."""
+    handler = hass._ws_commands[msg["type"]]
+    validated = handler._ws_schema(msg)
+    before = len(connection.sent_messages)
+    result = handler(hass, connection, validated)
+    if asyncio.iscoroutine(result):
+        await result
+    assert len(connection.sent_messages) > before
+    return connection.sent_messages[-1]
 
 
 @pytest.fixture
@@ -329,3 +680,11 @@ def config_entry() -> Any:
     from homeassistant.config_entries import ConfigEntry
 
     return ConfigEntry(entry_id="test_entry", data={}, options={})
+
+
+@pytest.fixture
+def ws_connection() -> Any:
+    """Create a fresh fake WebSocket ActiveConnection."""
+    from homeassistant.components.websocket_api import ActiveConnection
+
+    return ActiveConnection()

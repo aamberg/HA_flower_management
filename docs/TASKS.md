@@ -14,7 +14,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
     - `config_flow.py` supports initial setup + Options Flow (optional direct Gemini/OpenAI-compatible AI fallback settings).
     - `pytest tests/test_status.py tests/test_storage.py -v` passes.
 
-- [ ] **P1-02 — Native HA Entities, WebSocket API & Panel Registration** (`entities`, `ws`)
+- [x] **P1-02 — Native HA Entities, WebSocket API & Panel Registration** (`entities`, `ws`) — *completed on `feat/p1-02-entities-ws-panel`*
   - **Goal:** Implement `websocket_api.py`, `sensor.py`, `button.py`, `image.py`, `services.yaml`, and `__init__.py` (built-in Sidebar Panel + static path registration).
   - **Acceptance Criteria:**
     - WebSocket commands (`get_state`, `subscribe`, `save_floorplan`, `floor/upsert|delete`, `flower/upsert|delete|water|unwater`) work and broadcast live updates.

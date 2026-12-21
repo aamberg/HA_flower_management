@@ -1,0 +1,467 @@
+"""WebSocket API commands for Flower Management."""
+
+from __future__ import annotations
+
+import math
+import re
+from typing import Any
+
+import voluptuous as vol
+from homeassistant.components import websocket_api
+from homeassistant.core import HomeAssistant, callback
+
+from .const import DOMAIN
+from .coordinator import FlowerManagementCoordinator
+
+_WS_REGISTERED_KEY = f"{DOMAIN}_ws_registered"
+
+_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_ENTITY_ID_RE = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
+
+MAX_VERTICES = 2000
+MAX_WALLS = 4000
+MAX_ROOMS = 500
+MAX_ROOM_POINTS = 500
+
+
+def _finite_float(min_val: float, max_val: float) -> Any:
+    """Return a Voluptuous validator for bounded finite floats (rejects NaN/Inf)."""
+
+    def _validate(value: Any) -> float:
+        if isinstance(value, bool):
+            raise vol.Invalid("Boolean is not a valid number")
+        try:
+            num = float(value)
+        except (TypeError, ValueError) as err:
+            raise vol.Invalid("Expected a number") from err
+        if not math.isfinite(num):
+            raise vol.Invalid("Number must be finite")
+        if num < min_val or num > max_val:
+            raise vol.Invalid(f"Number must be between {min_val} and {max_val}")
+        return num
+
+    return _validate
+
+
+def _bounded_str(max_len: int, *, allow_empty: bool = False) -> Any:
+    """Return a Voluptuous validator for strings with length bounds."""
+
+    def _validate(value: Any) -> str:
+        if not isinstance(value, str):
+            raise vol.Invalid("Expected a string")
+        if not allow_empty and not value.strip():
+            raise vol.Invalid("String cannot be empty")
+        if len(value) > max_len:
+            raise vol.Invalid(f"String exceeds maximum length of {max_len}")
+        return value
+
+    return _validate
+
+
+def _valid_id(value: Any) -> str:
+    """Validate an identifier (1-64 chars, alphanumeric, underscore, or hyphen)."""
+    if not isinstance(value, str) or not _ID_RE.match(value):
+        raise vol.Invalid("Invalid identifier format")
+    return value
+
+
+def _optional_entity_id(value: Any) -> str | None:
+    """Validate an optional Home Assistant entity_id."""
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str) or len(value) > 255 or not _ENTITY_ID_RE.match(value):
+        raise vol.Invalid("Invalid Home Assistant entity_id")
+    return value
+
+
+def _bounded_dict(key_validator: Any, value_validator: Any, max_items: int) -> Any:
+    """Validate a dict with key/value schemas and maximum entry count."""
+    dict_schema = vol.Schema({key_validator: value_validator})
+
+    def _validate(value: Any) -> dict[str, Any]:
+        if not isinstance(value, dict):
+            raise vol.Invalid("Expected an object")
+        if len(value) > max_items:
+            raise vol.Invalid(f"Too many items (max {max_items})")
+        return dict_schema(value)
+
+    return _validate
+
+
+VERTEX_SCHEMA = vol.Schema(
+    {
+        vol.Required("id"): _valid_id,
+        vol.Required("x"): _finite_float(-1000.0, 1000.0),
+        vol.Required("y"): _finite_float(-1000.0, 1000.0),
+    }
+)
+
+WALL_SCHEMA = vol.Schema(
+    {
+        vol.Required("id"): _valid_id,
+        vol.Required("start_vertex_id"): _valid_id,
+        vol.Required("end_vertex_id"): _valid_id,
+        vol.Optional("thickness_m"): vol.Any(None, _finite_float(0.02, 2.0)),
+    }
+)
+
+ROOM_SCHEMA = vol.Schema(
+    {
+        vol.Required("id"): _valid_id,
+        vol.Required("name"): _bounded_str(120),
+        vol.Required("vertex_ids"): vol.All(
+            [_valid_id], vol.Length(min=3, max=MAX_ROOM_POINTS)
+        ),
+        vol.Required("wall_ids"): vol.All(
+            [_valid_id], vol.Length(max=MAX_ROOM_POINTS)
+        ),
+        vol.Optional("floor_color"): vol.Any(None, _bounded_str(32, allow_empty=True)),
+    }
+)
+
+CARE_INFO_SCHEMA = vol.Schema(
+    {
+        vol.Required("summary"): _bounded_str(2000),
+        vol.Optional("light_needs"): vol.Any(None, _bounded_str(500, allow_empty=True)),
+        vol.Optional("watering_notes"): vol.Any(
+            None, _bounded_str(500, allow_empty=True)
+        ),
+        vol.Optional("soil_needs"): vol.Any(None, _bounded_str(500, allow_empty=True)),
+        vol.Optional("suggested_watering_interval_days"): vol.Any(
+            None, _finite_float(0.1, 365.0)
+        ),
+        vol.Required("language"): vol.In(["en", "de"]),
+        vol.Required("updated_at"): _bounded_str(64),
+        vol.Required("source"): vol.In(["ai", "manual"]),
+    }
+)
+
+
+def _get_coordinator(hass: HomeAssistant) -> FlowerManagementCoordinator | None:
+    """Return the active FlowerManagementCoordinator instance, if loaded."""
+    domain_data = hass.data.get(DOMAIN)
+    if not isinstance(domain_data, dict):
+        return None
+    for value in domain_data.values():
+        if isinstance(value, FlowerManagementCoordinator):
+            return value
+    return None
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/get_state",
+    }
+)
+@callback
+def ws_get_state(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return the full Flower Management state payload."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+    connection.send_result(msg["id"], coordinator.get_state_payload())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/subscribe",
+    }
+)
+@callback
+def ws_subscribe(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Subscribe to live state-change push events."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    @callback
+    def _on_state_updated() -> None:
+        connection.send_message(
+            websocket_api.event_message(msg["id"], coordinator.get_state_payload())
+        )
+
+    unsub = coordinator.async_add_listener(_on_state_updated)
+    connection.subscriptions[msg["id"]] = unsub
+    connection.send_result(msg["id"], coordinator.get_state_payload())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/save_floorplan",
+        vol.Required("floor_id"): _valid_id,
+        vol.Required("vertices"): _bounded_dict(_valid_id, VERTEX_SCHEMA, MAX_VERTICES),
+        vol.Required("walls"): _bounded_dict(_valid_id, WALL_SCHEMA, MAX_WALLS),
+        vol.Required("rooms"): _bounded_dict(_valid_id, ROOM_SCHEMA, MAX_ROOMS),
+    }
+)
+@websocket_api.async_response
+async def ws_save_floorplan(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Save floorplan geometry, recompute room assignments, and return updated state."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    try:
+        state = await coordinator.async_save_floorplan(
+            floor_id=msg["floor_id"],
+            vertices=msg["vertices"],
+            walls=msg["walls"],
+            rooms=msg["rooms"],
+        )
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid_request", str(err))
+        return
+
+    connection.send_result(msg["id"], state)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/floor/upsert",
+        vol.Optional("floor_id"): _valid_id,
+        vol.Required("name"): _bounded_str(120),
+        vol.Optional("order"): vol.All(vol.Coerce(int), vol.Range(min=-100, max=100)),
+        vol.Optional("wall_height_m"): _finite_float(0.5, 20.0),
+        vol.Optional("wall_thickness_m"): _finite_float(0.02, 2.0),
+    }
+)
+@websocket_api.async_response
+async def ws_floor_upsert(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Create or update a floor."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    try:
+        state = await coordinator.async_upsert_floor(
+            floor_id=msg.get("floor_id"),
+            name=msg["name"],
+            order=msg.get("order"),
+            wall_height_m=msg.get("wall_height_m"),
+            wall_thickness_m=msg.get("wall_thickness_m"),
+        )
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid_request", str(err))
+        return
+
+    connection.send_result(msg["id"], state)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/floor/delete",
+        vol.Required("floor_id"): _valid_id,
+    }
+)
+@websocket_api.async_response
+async def ws_floor_delete(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Delete a floor (refuses if last remaining floor)."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    try:
+        state = await coordinator.async_delete_floor(msg["floor_id"])
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid_operation", str(err))
+        return
+
+    connection.send_result(msg["id"], state)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/flower/upsert",
+        vol.Optional("flower_id"): _valid_id,
+        vol.Required("floor_id"): _valid_id,
+        vol.Required("name"): _bounded_str(120),
+        vol.Optional("species"): vol.Any(None, _bounded_str(120, allow_empty=True)),
+        vol.Required("x"): _finite_float(-1000.0, 1000.0),
+        vol.Required("y"): _finite_float(-1000.0, 1000.0),
+        vol.Required("diameter_m"): _finite_float(0.05, 10.0),
+        vol.Optional("watering_interval_days"): vol.Any(
+            None, _finite_float(0.1, 365.0)
+        ),
+        vol.Optional("due_soon_hours"): vol.Any(None, _finite_float(0.0, 720.0)),
+        vol.Optional("moisture_entity_id"): _optional_entity_id,
+        vol.Optional("moisture_low_threshold"): vol.Any(
+            None, _finite_float(0.0, 100.0)
+        ),
+        vol.Optional("care_info"): vol.Any(None, CARE_INFO_SCHEMA),
+    }
+)
+@websocket_api.async_response
+async def ws_flower_upsert(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Create or update a flower and return the flower plus updated state."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    payload: dict[str, Any] = {
+        k: v for k, v in msg.items() if k not in ("id", "type", "flower_id")
+    }
+    if msg.get("flower_id"):
+        payload["id"] = msg["flower_id"]
+
+    try:
+        flower = await coordinator.async_upsert_flower(payload)
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid_request", str(err))
+        return
+
+    connection.send_result(
+        msg["id"],
+        {"flower": flower, **coordinator.get_state_payload()},
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/flower/delete",
+        vol.Required("flower_id"): _valid_id,
+    }
+)
+@websocket_api.async_response
+async def ws_flower_delete(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Delete a flower and return updated state."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    try:
+        await coordinator.async_delete_flower(msg["flower_id"])
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+
+    connection.send_result(msg["id"], coordinator.get_state_payload())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/flower/water",
+        vol.Required("flower_id"): _valid_id,
+        vol.Optional("timestamp"): vol.Any(None, _bounded_str(64)),
+        vol.Optional("note"): vol.Any(None, _bounded_str(500, allow_empty=True)),
+    }
+)
+@websocket_api.async_response
+async def ws_flower_water(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Record a watering event for a flower."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    try:
+        event = await coordinator.async_water_flower(
+            flower_id=msg["flower_id"],
+            timestamp=msg.get("timestamp"),
+            note=msg.get("note"),
+        )
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+
+    connection.send_result(
+        msg["id"],
+        {"event": event, **coordinator.get_state_payload()},
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/flower/unwater",
+        vol.Required("flower_id"): _valid_id,
+        vol.Required("event_id"): _valid_id,
+    }
+)
+@websocket_api.async_response
+async def ws_flower_unwater(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Remove a watering event (undo accidental watering)."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    try:
+        await coordinator.async_unwater_flower(
+            flower_id=msg["flower_id"],
+            event_id=msg["event_id"],
+        )
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+
+    connection.send_result(msg["id"], coordinator.get_state_payload())
+
+
+@callback
+def async_register_websocket_commands(hass: HomeAssistant) -> None:
+    """Register all Flower Management WebSocket commands once per HA instance."""
+    if hass.data.get(_WS_REGISTERED_KEY):
+        return
+
+    websocket_api.async_register_command(hass, ws_get_state)
+    websocket_api.async_register_command(hass, ws_subscribe)
+    websocket_api.async_register_command(hass, ws_save_floorplan)
+    websocket_api.async_register_command(hass, ws_floor_upsert)
+    websocket_api.async_register_command(hass, ws_floor_delete)
+    websocket_api.async_register_command(hass, ws_flower_upsert)
+    websocket_api.async_register_command(hass, ws_flower_delete)
+    websocket_api.async_register_command(hass, ws_flower_water)
+    websocket_api.async_register_command(hass, ws_flower_unwater)
+
+    hass.data[_WS_REGISTERED_KEY] = True

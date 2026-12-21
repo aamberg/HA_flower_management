@@ -1,0 +1,274 @@
+"""Unit tests for Flower Management WebSocket API commands and schema hardening."""
+
+from __future__ import annotations
+
+import math
+from typing import Any
+
+import pytest
+import voluptuous as vol
+
+from custom_components.flower_management import async_setup_entry, async_unload_entry
+from custom_components.flower_management.const import (
+    AI_PROVIDER_GEMINI,
+    CONF_AI_API_KEY,
+    CONF_AI_PROVIDER,
+    DEFAULT_FLOOR_ID,
+    DOMAIN,
+)
+from tests.conftest import dispatch_ws_command
+
+
+async def test_ws_full_crud_and_live_subscription(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    config_entry.options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_GEMINI,
+        CONF_AI_API_KEY: "super-secret-do-not-leak",
+    }
+    assert await async_setup_entry(hass, config_entry) is True
+
+    # 1. get_state returns seeded state and never exposes api key
+    res = await dispatch_ws_command(
+        hass, ws_connection, {"id": 1, "type": f"{DOMAIN}/get_state"}
+    )
+    assert res["success"] is True
+    assert res["result"]["ai_available"] is True
+    assert len(res["result"]["data"]["floors"]) == 1
+    assert "super-secret-do-not-leak" not in str(res)
+
+    # 2. subscribe gets initial snapshot + receives live push events
+    sub_res = await dispatch_ws_command(
+        hass, ws_connection, {"id": 2, "type": f"{DOMAIN}/subscribe"}
+    )
+    assert sub_res["success"] is True
+    assert 2 in ws_connection.subscriptions
+
+    # 3. save_floorplan pushes event to subscriber
+    vertices = {
+        "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+        "v2": {"id": "v2", "x": 5.0, "y": 0.0},
+        "v3": {"id": "v3", "x": 5.0, "y": 4.0},
+        "v4": {"id": "v4", "x": 0.0, "y": 4.0},
+    }
+    walls = {
+        "w1": {"id": "w1", "start_vertex_id": "v1", "end_vertex_id": "v2"},
+        "w2": {"id": "w2", "start_vertex_id": "v2", "end_vertex_id": "v3"},
+        "w3": {"id": "w3", "start_vertex_id": "v3", "end_vertex_id": "v4"},
+        "w4": {"id": "w4", "start_vertex_id": "v4", "end_vertex_id": "v1"},
+    }
+    rooms = {
+        "room_living": {
+            "id": "room_living",
+            "name": "Living Room",
+            "vertex_ids": ["v1", "v2", "v3", "v4"],
+            "wall_ids": ["w1", "w2", "w3", "w4"],
+        }
+    }
+    fp_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 3,
+            "type": f"{DOMAIN}/save_floorplan",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "vertices": vertices,
+            "walls": walls,
+            "rooms": rooms,
+        },
+    )
+    assert fp_res["success"] is True
+    assert "room_living" in fp_res["result"]["room_statuses"]
+    events = [m for m in ws_connection.sent_messages if m.get("type") == "event"]
+    assert len(events) >= 1
+
+    # 4. floor/upsert + floor/delete
+    f_up = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 4,
+            "type": f"{DOMAIN}/floor/upsert",
+            "floor_id": "floor_2",
+            "name": "Upstairs",
+            "wall_height_m": 2.6,
+        },
+    )
+    assert f_up["success"] is True
+    assert len(f_up["result"]["data"]["floors"]) == 2
+
+    f_del = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 5,
+            "type": f"{DOMAIN}/floor/delete",
+            "floor_id": "floor_2",
+        },
+    )
+    assert f_del["success"] is True
+    assert len(f_del["result"]["data"]["floors"]) == 1
+
+    # Deleting the last floor returns invalid_operation error
+    f_del_last = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 6,
+            "type": f"{DOMAIN}/floor/delete",
+            "floor_id": DEFAULT_FLOOR_ID,
+        },
+    )
+    assert f_del_last["success"] is False
+    assert f_del_last["error"]["code"] == "invalid_operation"
+
+    # 5. flower/upsert, water, unwater, delete
+    fl_up = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 7,
+            "type": f"{DOMAIN}/flower/upsert",
+            "flower_id": "monstera_1",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Monstera",
+            "species": "Monstera deliciosa",
+            "x": 2.5,
+            "y": 2.0,
+            "diameter_m": 0.45,
+            "watering_interval_days": 7,
+        },
+    )
+    assert fl_up["success"] is True
+    assert fl_up["result"]["flower"]["room_id"] == "room_living"
+
+    w_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 8,
+            "type": f"{DOMAIN}/flower/water",
+            "flower_id": "monstera_1",
+            "note": "Morning soak",
+        },
+    )
+    assert w_res["success"] is True
+    event_id = w_res["result"]["event"]["id"]
+    assert w_res["result"]["flower_statuses"]["monstera_1"]["state"] == "ok"
+
+    unw_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 9,
+            "type": f"{DOMAIN}/flower/unwater",
+            "flower_id": "monstera_1",
+            "event_id": event_id,
+        },
+    )
+    assert unw_res["success"] is True
+    assert unw_res["result"]["flower_statuses"]["monstera_1"]["state"] == "unknown"
+
+    del_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 10,
+            "type": f"{DOMAIN}/flower/delete",
+            "flower_id": "monstera_1",
+        },
+    )
+    assert del_res["success"] is True
+    assert "monstera_1" not in del_res["result"]["data"]["flowers"]
+
+    # Unsubscribe stops future pushes
+    events_before_unsub = len(
+        [m for m in ws_connection.sent_messages if m.get("type") == "event"]
+    )
+    ws_connection.subscriptions[2]()
+    await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 11,
+            "type": f"{DOMAIN}/floor/upsert",
+            "name": "Basement",
+        },
+    )
+    events_after_unsub = len(
+        [m for m in ws_connection.sent_messages if m.get("type") == "event"]
+    )
+    assert events_after_unsub == events_before_unsub
+
+    assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_schema_rejects_nan_inf_traversal_and_oversized_inputs(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+
+    # Reject NaN / Inf coordinates
+    for bad_num in (math.nan, math.inf, -math.inf, 5000.0):
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 100,
+                    "type": f"{DOMAIN}/flower/upsert",
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "name": "Bad Plant",
+                    "x": bad_num,
+                    "y": 1.0,
+                    "diameter_m": 0.3,
+                },
+            )
+
+    # Reject path-traversal characters in IDs
+    with pytest.raises(vol.Invalid):
+        await dispatch_ws_command(
+            hass,
+            ws_connection,
+            {
+                "id": 101,
+                "type": f"{DOMAIN}/flower/delete",
+                "flower_id": "../etc/passwd",
+            },
+        )
+
+    # Reject invalid moisture_entity_id
+    with pytest.raises(vol.Invalid):
+        await dispatch_ws_command(
+            hass,
+            ws_connection,
+            {
+                "id": 102,
+                "type": f"{DOMAIN}/flower/upsert",
+                "floor_id": DEFAULT_FLOOR_ID,
+                "name": "Plant",
+                "x": 1.0,
+                "y": 1.0,
+                "diameter_m": 0.3,
+                "moisture_entity_id": "not a valid entity id!",
+            },
+        )
+
+    # Reject unknown flower_id cleanly via send_error (not unhandled exception)
+    err_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 103,
+            "type": f"{DOMAIN}/flower/water",
+            "flower_id": "nonexistent_flower",
+        },
+    )
+    assert err_res["success"] is False
+    assert err_res["error"]["code"] == "not_found"
+
+    assert await async_unload_entry(hass, config_entry) is True

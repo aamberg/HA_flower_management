@@ -185,9 +185,9 @@ export interface ComputedRoomStatus {
 | `flower_management/get_state` | `{}` | `{ data: FlowerManagementData, flower_statuses, room_statuses, ai_available: boolean }` |
 | `flower_management/subscribe` | `{}` | Subscribes client to live state-change push events (watering, moisture changes, edits from other tabs) |
 | `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms }` | Saves floor geometry, recomputes `flower.room_id`, syncs room HA entities, returns updated state |
-| `flower_management/floor/upsert` | `{ id?, name, order?, wall_height_m?, wall_thickness_m? }` | Creates/updates floor |
+| `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m? }` | Creates/updates floor |
 | `flower_management/floor/delete` | `{ floor_id }` | Deletes floor (refuses if last remaining floor) |
-| `flower_management/flower/upsert` | `{ id?, floor_id, name, species?, x, y, diameter_m, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info? }` | Creates/updates flower, computes `room_id`, dynamically registers/updates HA entities |
+| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, diameter_m, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info? }` | Creates/updates flower, computes `room_id`, dynamically registers/updates HA entities |
 | `flower_management/flower/delete` | `{ flower_id }` | Deletes flower, its photos, and removes HA entities |
 | `flower_management/flower/water` | `{ flower_id, timestamp?, note? }` | Appends `WateringEvent`, updates status & HA entities |
 | `flower_management/flower/unwater` | `{ flower_id, event_id }` | Removes a watering event (undo accidental click) |

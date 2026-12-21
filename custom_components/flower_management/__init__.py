@@ -2,6 +2,176 @@
 
 from __future__ import annotations
 
-from .const import DOMAIN
+from pathlib import Path
 
-__all__ = ["DOMAIN"]
+import voluptuous as vol
+from homeassistant.components import frontend, panel_custom
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import HomeAssistantError
+
+from .const import (
+    DOMAIN,
+    PANEL_ICON,
+    PANEL_MODULE_NAME,
+    PANEL_TITLE,
+    PANEL_URL_PATH,
+    STATIC_FRONTEND_URL,
+)
+from .coordinator import FlowerManagementCoordinator
+from .websocket_api import async_register_websocket_commands
+
+PLATFORMS: list[Platform] = [
+    Platform.SENSOR,
+    Platform.BUTTON,
+    Platform.IMAGE,
+]
+
+SERVICE_WATER_FLOWER = "water_flower"
+SERVICE_ASK_AI = "ask_ai"
+
+_STATIC_REGISTERED_KEY = f"{DOMAIN}_static_registered"
+_PANEL_REGISTERED_KEY = f"{DOMAIN}_panel_registered"
+
+WATER_FLOWER_SCHEMA = vol.Schema(
+    {
+        vol.Required("flower_id"): vol.All(str, vol.Length(min=1, max=64)),
+        vol.Optional("note"): vol.All(str, vol.Length(max=500)),
+    }
+)
+
+ASK_AI_SCHEMA = vol.Schema(
+    {
+        vol.Required("flower_id"): vol.All(str, vol.Length(min=1, max=64)),
+        vol.Optional("language", default="en"): vol.In(["en", "de"]),
+    }
+)
+
+
+def _get_active_coordinator(hass: HomeAssistant) -> FlowerManagementCoordinator:
+    """Return the first active FlowerManagementCoordinator or raise HomeAssistantError."""
+    domain_data = hass.data.get(DOMAIN, {})
+    for value in domain_data.values():
+        if isinstance(value, FlowerManagementCoordinator):
+            return value
+    raise HomeAssistantError("Flower Management integration is not loaded")
+
+
+async def _async_register_frontend(hass: HomeAssistant) -> None:
+    """Register bundled static frontend assets and the built-in Sidebar Panel."""
+    frontend_dir = Path(__file__).parent / "frontend"
+    if not hass.data.get(_STATIC_REGISTERED_KEY) and frontend_dir.is_dir():
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(
+                    STATIC_FRONTEND_URL,
+                    str(frontend_dir),
+                    cache_headers=False,
+                )
+            ]
+        )
+        hass.data[_STATIC_REGISTERED_KEY] = True
+
+    if not hass.data.get(_PANEL_REGISTERED_KEY):
+        await panel_custom.async_register_panel(
+            hass,
+            webcomponent_name=PANEL_MODULE_NAME,
+            frontend_url_path=PANEL_URL_PATH,
+            sidebar_title=PANEL_TITLE,
+            sidebar_icon=PANEL_ICON,
+            module_url=f"{STATIC_FRONTEND_URL}/flower-management-panel.js",
+            require_admin=False,
+        )
+        hass.data[_PANEL_REGISTERED_KEY] = True
+
+
+def _register_services(hass: HomeAssistant) -> None:
+    """Register Home Assistant domain services for Flower Management."""
+    if not hass.services.has_service(DOMAIN, SERVICE_WATER_FLOWER):
+
+        async def _handle_water_flower(call: ServiceCall) -> None:
+            coordinator = _get_active_coordinator(hass)
+            try:
+                await coordinator.async_water_flower(
+                    flower_id=call.data["flower_id"],
+                    note=call.data.get("note"),
+                )
+            except KeyError as err:
+                raise HomeAssistantError(str(err)) from err
+
+        hass.services.async_register(
+            DOMAIN,
+            SERVICE_WATER_FLOWER,
+            _handle_water_flower,
+            schema=WATER_FLOWER_SCHEMA,
+        )
+
+    if not hass.services.has_service(DOMAIN, SERVICE_ASK_AI):
+
+        async def _handle_ask_ai(call: ServiceCall) -> None:
+            coordinator = _get_active_coordinator(hass)
+            flower_id = call.data["flower_id"]
+            if flower_id not in coordinator.data.get("flowers", {}):
+                raise HomeAssistantError(f"Unknown flower_id: {flower_id}")
+            raise HomeAssistantError(
+                "AskAI service adapter will be wired in P3-02."
+            )
+
+        hass.services.async_register(
+            DOMAIN,
+            SERVICE_ASK_AI,
+            _handle_ask_ai,
+            schema=ASK_AI_SCHEMA,
+        )
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Refresh state broadcasts when integration options change."""
+    coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    if isinstance(coordinator, FlowerManagementCoordinator):
+        coordinator._notify_listeners()
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up Flower Management from a config entry."""
+    coordinator = FlowerManagementCoordinator(hass, entry)
+    await coordinator.async_load()
+
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    entry.runtime_data = coordinator
+
+    async_register_websocket_commands(hass)
+    await _async_register_frontend(hass)
+    _register_services(hass)
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Unload a Flower Management config entry."""
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if not unload_ok:
+        return False
+
+    domain_data = hass.data.get(DOMAIN, {})
+    coordinator = domain_data.pop(entry.entry_id, None)
+    if isinstance(coordinator, FlowerManagementCoordinator):
+        await coordinator.async_unload()
+
+    remaining_coordinators = [
+        v for v in domain_data.values() if isinstance(v, FlowerManagementCoordinator)
+    ]
+    if not remaining_coordinators:
+        if hass.data.get(_PANEL_REGISTERED_KEY):
+            frontend.async_remove_panel(hass, PANEL_URL_PATH)
+            hass.data[_PANEL_REGISTERED_KEY] = False
+        if hass.services.has_service(DOMAIN, SERVICE_WATER_FLOWER):
+            hass.services.async_remove(DOMAIN, SERVICE_WATER_FLOWER)
+        if hass.services.has_service(DOMAIN, SERVICE_ASK_AI):
+            hass.services.async_remove(DOMAIN, SERVICE_ASK_AI)
+
+    return True
