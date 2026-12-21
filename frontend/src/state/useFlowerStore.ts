@@ -4,7 +4,9 @@ import type {
   Floor,
   Flower,
   FlowerManagementStatePayload,
+  SaveFloorplanInput,
   UpsertFloorInput,
+  UpsertFlowerInput,
   ViewMode,
   WaterFlowerInput,
 } from "../api/types";
@@ -20,7 +22,11 @@ export interface FlowerStore {
   activeFloor: Floor | null;
   activeFloorFlowers: Flower[];
   refresh: () => Promise<void>;
+  saveFloorplan: (input: SaveFloorplanInput) => Promise<void>;
   upsertFloor: (input: UpsertFloorInput) => Promise<void>;
+  deleteFloor: (floorId: string) => Promise<void>;
+  upsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
+  deleteFlower: (flowerId: string) => Promise<void>;
   waterFlower: (input: WaterFlowerInput) => Promise<void>;
 }
 
@@ -82,6 +88,19 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     };
   }, [client, applyPayload]);
 
+  const saveFloorplan = useCallback(
+    async (input: SaveFloorplanInput) => {
+      setError(null);
+      try {
+        const payload = await client.saveFloorplan(input);
+        applyPayload(payload);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [client, applyPayload],
+  );
+
   const upsertFloor = useCallback(
     async (input: UpsertFloorInput) => {
       setError(null);
@@ -104,6 +123,47 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
       }
     },
     [client, applyPayload, state],
+  );
+
+  const deleteFloor = useCallback(
+    async (floorId: string) => {
+      setError(null);
+      try {
+        const payload = await client.deleteFloor(floorId);
+        applyPayload(payload);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [client, applyPayload],
+  );
+
+  const upsertFlower = useCallback(
+    async (input: UpsertFlowerInput): Promise<Flower | null> => {
+      setError(null);
+      try {
+        const result = await client.upsertFlower(input);
+        applyPayload(result);
+        return result.flower;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        return null;
+      }
+    },
+    [client, applyPayload],
+  );
+
+  const deleteFlower = useCallback(
+    async (flowerId: string) => {
+      setError(null);
+      try {
+        const payload = await client.deleteFlower(flowerId);
+        applyPayload(payload);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [client, applyPayload],
   );
 
   const waterFlower = useCallback(
@@ -142,7 +202,11 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     activeFloor,
     activeFloorFlowers,
     refresh,
+    saveFloorplan,
     upsertFloor,
+    deleteFloor,
+    upsertFlower,
+    deleteFlower,
     waterFlower,
   };
 }

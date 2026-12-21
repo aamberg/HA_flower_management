@@ -1,0 +1,403 @@
+import { Droplets, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { ComputedFlowerStatus, Floor, Flower } from "../../api/types";
+import { getWallLength } from "../../geometry/planarGraph";
+import { getRoomPolygon, polygonArea } from "../../geometry/pointInPolygon";
+import type { Translator } from "../../i18n";
+import type { EditorTool } from "./EditorToolbar";
+
+export type EditorSelection =
+  | { kind: "wall"; id: string }
+  | { kind: "room"; id: string }
+  | { kind: "flower"; id: string }
+  | null;
+
+export interface InspectorPanelProps {
+  t: Translator;
+  floor: Floor;
+  flowers: Flower[];
+  flowerStatuses: Record<string, ComputedFlowerStatus>;
+  selection: EditorSelection;
+  activeTool: EditorTool;
+  onResizeWall: (
+    wallId: string,
+    lengthM: number,
+    keepRectAligned: boolean,
+  ) => void;
+  onDeleteWall: (wallId: string) => void;
+  onRenameRoom: (roomId: string, name: string) => void;
+  onAddExactRoom: (widthM: number, depthM: number, name: string) => void;
+  onUpdateFlower: (
+    flower: Flower,
+    patch: { name?: string; diameter_m?: number },
+  ) => void;
+  onWaterFlower: (flowerId: string) => void;
+  onDeleteFlower: (flowerId: string) => void;
+  isDevMode: boolean;
+  onResetDemo?: () => void;
+}
+
+export function InspectorPanel({
+  t,
+  floor,
+  flowers,
+  flowerStatuses,
+  selection,
+  activeTool,
+  onResizeWall,
+  onDeleteWall,
+  onRenameRoom,
+  onAddExactRoom,
+  onUpdateFlower,
+  onWaterFlower,
+  onDeleteFlower,
+  isDevMode,
+  onResetDemo,
+}: InspectorPanelProps) {
+  const selectedWall =
+    selection?.kind === "wall" ? floor.walls[selection.id] : undefined;
+  const selectedRoom =
+    selection?.kind === "room" ? floor.rooms[selection.id] : undefined;
+  const selectedFlower =
+    selection?.kind === "flower"
+      ? flowers.find((f) => f.id === selection.id)
+      : undefined;
+
+  const currentWallLength = selectedWall
+    ? getWallLength(floor, selectedWall.id)
+    : null;
+
+  const [wallLenDraft, setWallLenDraft] = useState("");
+  const [keepRectAligned, setKeepRectAligned] = useState(true);
+  const [roomNameDraft, setRoomNameDraft] = useState("");
+  const [flowerNameDraft, setFlowerNameDraft] = useState("");
+  const [flowerDiamDraft, setFlowerDiamDraft] = useState("0.35");
+
+  const [exactWidth, setExactWidth] = useState("4.0");
+  const [exactDepth, setExactDepth] = useState("3.5");
+  const [exactRoomName, setExactRoomName] = useState("");
+
+  useEffect(() => {
+    if (currentWallLength !== null) {
+      setWallLenDraft(currentWallLength.toFixed(2));
+    }
+  }, [selectedWall?.id, currentWallLength]);
+
+  useEffect(() => {
+    if (selectedRoom) {
+      setRoomNameDraft(selectedRoom.name);
+    }
+  }, [selectedRoom?.id, selectedRoom?.name]);
+
+  useEffect(() => {
+    if (selectedFlower) {
+      setFlowerNameDraft(selectedFlower.name);
+      setFlowerDiamDraft(selectedFlower.diameter_m.toFixed(2));
+    }
+  }, [selectedFlower?.id, selectedFlower?.name, selectedFlower?.diameter_m]);
+
+  const roomCount = Object.keys(floor.rooms).length;
+  const wallCount = Object.keys(floor.walls).length;
+
+  return (
+    <aside className="fm-inspector" aria-label={t("inspector.title")}>
+      <div className="fm-inspector-section">
+        <div className="fm-inspector-heading">{t("inspector.floorStats")}</div>
+        <div className="fm-inspector-stats">
+          <div>
+            <strong>{roomCount}</strong>
+            <span>{t("summary.rooms")}</span>
+          </div>
+          <div>
+            <strong>{wallCount}</strong>
+            <span>{t("summary.walls")}</span>
+          </div>
+          <div>
+            <strong>{flowers.length}</strong>
+            <span>{t("summary.plants")}</span>
+          </div>
+        </div>
+      </div>
+
+      {selectedWall && (
+        <div className="fm-inspector-section">
+          <div className="fm-inspector-heading">{t("inspector.wallTitle")}</div>
+          <form
+            className="fm-inspector-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const parsed = Number.parseFloat(wallLenDraft);
+              if (Number.isFinite(parsed) && parsed >= 0.05) {
+                onResizeWall(selectedWall.id, parsed, keepRectAligned);
+              }
+            }}
+          >
+            <label className="fm-field">
+              <span>{t("inspector.wallLength")}</span>
+              <input
+                type="number"
+                className="fm-input"
+                min="0.05"
+                max="100"
+                step="0.05"
+                value={wallLenDraft}
+                onChange={(e) => setWallLenDraft(e.target.value)}
+              />
+            </label>
+            <label className="fm-checkbox-row">
+              <input
+                type="checkbox"
+                checked={keepRectAligned}
+                onChange={(e) => setKeepRectAligned(e.target.checked)}
+              />
+              <span>{t("inspector.keepRectAligned")}</span>
+            </label>
+            <button type="submit" className="fm-btn fm-btn-primary">
+              {t("inspector.applyLength")}
+            </button>
+          </form>
+          <button
+            type="button"
+            className="fm-btn fm-btn-danger"
+            onClick={() => onDeleteWall(selectedWall.id)}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            <span>{t("inspector.deleteWall")}</span>
+          </button>
+        </div>
+      )}
+
+      {selectedRoom && (
+        <div className="fm-inspector-section">
+          <div className="fm-inspector-heading">{t("inspector.roomTitle")}</div>
+          <div className="fm-inspector-kv">
+            <span>{t("inspector.roomArea")}</span>
+            <strong>
+              {polygonArea(getRoomPolygon(selectedRoom, floor.vertices)).toFixed(
+                2,
+              )}{" "}
+              m²
+            </strong>
+          </div>
+          <form
+            className="fm-inspector-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (roomNameDraft.trim()) {
+                onRenameRoom(selectedRoom.id, roomNameDraft.trim());
+              }
+            }}
+          >
+            <label className="fm-field">
+              <span>{t("inspector.roomName")}</span>
+              <input
+                type="text"
+                className="fm-input"
+                value={roomNameDraft}
+                onChange={(e) => setRoomNameDraft(e.target.value)}
+              />
+            </label>
+            <button type="submit" className="fm-btn fm-btn-primary">
+              {t("inspector.saveRoom")}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {selectedFlower && (
+        <div className="fm-inspector-section">
+          <div className="fm-inspector-heading-row">
+            <span className="fm-inspector-heading">
+              {t("inspector.flowerTitle")}
+            </span>
+            <span
+              className={`fm-pill fm-pill-${flowerStatuses[selectedFlower.id]?.state ?? "unknown"}`}
+            >
+              {t(
+                `status.${flowerStatuses[selectedFlower.id]?.state ?? "unknown"}`,
+              )}
+            </span>
+          </div>
+
+          <form
+            className="fm-inspector-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const trimmed = flowerNameDraft.trim();
+              if (trimmed && trimmed !== selectedFlower.name) {
+                onUpdateFlower(selectedFlower, { name: trimmed });
+              }
+            }}
+          >
+            <label className="fm-field">
+              <span>{t("inspector.flowerName")}</span>
+              <input
+                type="text"
+                className="fm-input"
+                value={flowerNameDraft}
+                onChange={(e) => setFlowerNameDraft(e.target.value)}
+                onBlur={() => {
+                  const trimmed = flowerNameDraft.trim();
+                  if (trimmed && trimmed !== selectedFlower.name) {
+                    onUpdateFlower(selectedFlower, { name: trimmed });
+                  }
+                }}
+              />
+            </label>
+          </form>
+
+          {selectedFlower.species && (
+            <div className="fm-inspector-kv">
+              <span>{t("inspector.flowerSpecies")}</span>
+              <strong>{selectedFlower.species}</strong>
+            </div>
+          )}
+
+          <div className="fm-inspector-kv">
+            <span>{t("inspector.flowerRoom")}</span>
+            <strong>
+              {selectedFlower.room_id && floor.rooms[selectedFlower.room_id]
+                ? floor.rooms[selectedFlower.room_id]?.name
+                : t("summary.unassigned")}
+            </strong>
+          </div>
+
+          <div className="fm-inspector-kv">
+            <span>{t("inspector.flowerPosition")}</span>
+            <strong>
+              {selectedFlower.x.toFixed(2)}, {selectedFlower.y.toFixed(2)} m
+            </strong>
+          </div>
+
+          <label className="fm-field">
+            <span>{t("inspector.flowerDiameter")}</span>
+            <div className="fm-range-row">
+              <input
+                type="range"
+                min="0.1"
+                max="2.0"
+                step="0.05"
+                value={selectedFlower.diameter_m}
+                onChange={(e) => {
+                  const val = Number.parseFloat(e.target.value);
+                  if (Number.isFinite(val)) {
+                    setFlowerDiamDraft(val.toFixed(2));
+                    onUpdateFlower(selectedFlower, { diameter_m: val });
+                  }
+                }}
+              />
+              <input
+                type="number"
+                className="fm-input fm-input-num"
+                min="0.05"
+                max="5.0"
+                step="0.05"
+                value={flowerDiamDraft}
+                onChange={(e) => {
+                  setFlowerDiamDraft(e.target.value);
+                  const val = Number.parseFloat(e.target.value);
+                  if (Number.isFinite(val) && val >= 0.05 && val <= 5.0) {
+                    onUpdateFlower(selectedFlower, { diameter_m: val });
+                  }
+                }}
+              />
+            </div>
+          </label>
+
+          <div className="fm-inspector-actions">
+            <button
+              type="button"
+              className="fm-btn fm-btn-primary"
+              onClick={() => onWaterFlower(selectedFlower.id)}
+            >
+              <Droplets size={14} aria-hidden="true" />
+              <span>{t("summary.waterNow")}</span>
+            </button>
+            <button
+              type="button"
+              className="fm-btn fm-btn-danger"
+              onClick={() => onDeleteFlower(selectedFlower.id)}
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              <span>{t("inspector.deleteFlower")}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {(!selection || activeTool === "room") && (
+        <div className="fm-inspector-section">
+          <div className="fm-inspector-heading">
+            {t("inspector.quickRoomTitle")}
+          </div>
+          {!selection && (
+            <p className="fm-inspector-muted">
+              {t("inspector.nothingSelected")}
+            </p>
+          )}
+          <form
+            className="fm-inspector-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const w = Number.parseFloat(exactWidth);
+              const d = Number.parseFloat(exactDepth);
+              if (Number.isFinite(w) && Number.isFinite(d) && w >= 0.2 && d >= 0.2) {
+                onAddExactRoom(w, d, exactRoomName.trim());
+                setExactRoomName("");
+              }
+            }}
+          >
+            <div className="fm-field-row">
+              <label className="fm-field">
+                <span>{t("inspector.widthM")}</span>
+                <input
+                  type="number"
+                  className="fm-input"
+                  min="0.2"
+                  max="50"
+                  step="0.1"
+                  value={exactWidth}
+                  onChange={(e) => setExactWidth(e.target.value)}
+                />
+              </label>
+              <label className="fm-field">
+                <span>{t("inspector.depthM")}</span>
+                <input
+                  type="number"
+                  className="fm-input"
+                  min="0.2"
+                  max="50"
+                  step="0.1"
+                  value={exactDepth}
+                  onChange={(e) => setExactDepth(e.target.value)}
+                />
+              </label>
+            </div>
+            <label className="fm-field">
+              <span>{t("inspector.optionalName")}</span>
+              <input
+                type="text"
+                className="fm-input"
+                value={exactRoomName}
+                onChange={(e) => setExactRoomName(e.target.value)}
+              />
+            </label>
+            <button type="submit" className="fm-btn fm-btn-primary">
+              <Plus size={14} aria-hidden="true" />
+              <span>{t("inspector.placeRoom")}</span>
+            </button>
+          </form>
+        </div>
+      )}
+
+      {isDevMode && onResetDemo && (
+        <div className="fm-inspector-section fm-inspector-footer">
+          <button type="button" className="fm-btn" onClick={onResetDemo}>
+            <RotateCcw size={14} aria-hidden="true" />
+            <span>{t("summary.resetDemo")}</span>
+          </button>
+        </div>
+      )}
+    </aside>
+  );
+}

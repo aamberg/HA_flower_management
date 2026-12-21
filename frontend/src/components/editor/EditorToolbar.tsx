@@ -1,0 +1,145 @@
+import {
+  Flower2,
+  Magnet,
+  Maximize2,
+  MousePointer2,
+  PenTool,
+  Square,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import type { Translator } from "../../i18n";
+
+export type EditorTool = "select" | "room" | "wall" | "flower";
+
+export interface EditorToolbarProps {
+  t: Translator;
+  activeTool: EditorTool;
+  onSelectTool: (tool: EditorTool) => void;
+  gridSnap: boolean;
+  onToggleGridSnap: () => void;
+  zoom: number;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onFitView: () => void;
+  typedLengthBuffer: string;
+}
+
+export function EditorToolbar({
+  t,
+  activeTool,
+  onSelectTool,
+  gridSnap,
+  onToggleGridSnap,
+  zoom,
+  onZoomIn,
+  onZoomOut,
+  onFitView,
+  typedLengthBuffer,
+}: EditorToolbarProps) {
+  const hintKey =
+    activeTool === "room"
+      ? "editor.hintRoom"
+      : activeTool === "wall"
+        ? "editor.hintWall"
+        : activeTool === "flower"
+          ? "editor.hintFlower"
+          : "editor.hintSelect";
+
+  return (
+    <div className="fm-editor-toolbar">
+      <div className="fm-toolbar-group" role="toolbar" aria-label={t("views.editor")}>
+        <button
+          type="button"
+          className={`fm-btn ${activeTool === "select" ? "fm-btn-primary" : ""}`}
+          aria-pressed={activeTool === "select"}
+          onClick={() => onSelectTool("select")}
+        >
+          <MousePointer2 size={14} aria-hidden="true" />
+          <span>{t("editor.toolSelect")}</span>
+        </button>
+        <button
+          type="button"
+          className={`fm-btn ${activeTool === "room" ? "fm-btn-primary" : ""}`}
+          aria-pressed={activeTool === "room"}
+          onClick={() => onSelectTool("room")}
+        >
+          <Square size={14} aria-hidden="true" />
+          <span>{t("editor.toolRoom")}</span>
+        </button>
+        <button
+          type="button"
+          className={`fm-btn ${activeTool === "wall" ? "fm-btn-primary" : ""}`}
+          aria-pressed={activeTool === "wall"}
+          onClick={() => onSelectTool("wall")}
+        >
+          <PenTool size={14} aria-hidden="true" />
+          <span>{t("editor.toolWall")}</span>
+        </button>
+        <button
+          type="button"
+          className={`fm-btn ${activeTool === "flower" ? "fm-btn-primary" : ""}`}
+          aria-pressed={activeTool === "flower"}
+          onClick={() => onSelectTool("flower")}
+        >
+          <Flower2 size={14} aria-hidden="true" />
+          <span>{t("editor.toolFlower")}</span>
+        </button>
+
+        <span className="fm-toolbar-divider" aria-hidden="true" />
+
+        <button
+          type="button"
+          className={`fm-btn ${gridSnap ? "fm-btn-active" : ""}`}
+          aria-pressed={gridSnap}
+          onClick={onToggleGridSnap}
+          title={t("editor.gridSnap")}
+        >
+          <Magnet size={14} aria-hidden="true" />
+          <span>{t("editor.gridSnap")}</span>
+        </button>
+      </div>
+
+      <div className="fm-toolbar-hint">
+        {typedLengthBuffer ? (
+          <span className="fm-live-length-badge">
+            {t("editor.liveLength", { value: typedLengthBuffer })}
+          </span>
+        ) : (
+          <span>{t(hintKey)}</span>
+        )}
+      </div>
+
+      <div className="fm-toolbar-group">
+        <button
+          type="button"
+          className="fm-btn fm-btn-icon"
+          onClick={onZoomOut}
+          title={t("editor.zoomOut")}
+          aria-label={t("editor.zoomOut")}
+        >
+          <ZoomOut size={14} aria-hidden="true" />
+        </button>
+        <span className="fm-zoom-label">{Math.round(zoom * 100)}%</span>
+        <button
+          type="button"
+          className="fm-btn fm-btn-icon"
+          onClick={onZoomIn}
+          title={t("editor.zoomIn")}
+          aria-label={t("editor.zoomIn")}
+        >
+          <ZoomIn size={14} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="fm-btn fm-btn-icon"
+          onClick={onFitView}
+          title={t("editor.resetView")}
+          aria-label={t("editor.resetView")}
+        >
+          <Maximize2 size={14} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}

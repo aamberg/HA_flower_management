@@ -10,6 +10,10 @@ export const en = {
 
   "floors.label": "Floor",
   "floors.add": "Add Floor",
+  "floors.rename": "Rename Floor",
+  "floors.delete": "Delete Floor",
+  "floors.saveName": "Save",
+  "floors.cancel": "Cancel",
   "floors.newNamePrompt": "New floor name",
   "floors.defaultNewName": "Upper Floor",
 
@@ -49,6 +53,52 @@ export const en = {
   "summary.inHours": "in {hours}h",
   "summary.inDays": "in {days}d",
   "summary.resetDemo": "Reset Demo Data",
+
+  "editor.toolSelect": "Select",
+  "editor.toolRoom": "Room",
+  "editor.toolWall": "Wall",
+  "editor.toolFlower": "Flower",
+  "editor.gridSnap": "Grid Snap",
+  "editor.zoomIn": "Zoom In",
+  "editor.zoomOut": "Zoom Out",
+  "editor.resetView": "Fit View",
+  "editor.canvasAria": "2D Floorplan Canvas",
+  "editor.hintSelect":
+    "Click a wall, room, or plant to inspect. Drag plants or vertices to move. Drag background to pan.",
+  "editor.hintRoom":
+    "Drag on the grid to place a rectangular room, or enter exact W × D meters in the Inspector.",
+  "editor.hintWall":
+    "Click to start and chain walls. Type meters (e.g. 3.5) + Enter to lock exact length. Esc to finish.",
+  "editor.hintFlower":
+    "Click anywhere on the floorplan to place a new flower (auto-assigned to its room).",
+  "editor.liveLength": "Exact length: {value} m (Enter to lock)",
+  "editor.defaultFlowerName": "New Flower",
+
+  "inspector.title": "Inspector",
+  "inspector.nothingSelected":
+    "Select a wall, room, or flower on the canvas to edit exact meter dimensions.",
+  "inspector.wallTitle": "Wall Segment",
+  "inspector.wallLength": "Length (m)",
+  "inspector.keepRectAligned": "Keep rectangular room aligned",
+  "inspector.applyLength": "Apply Length",
+  "inspector.deleteWall": "Delete Wall",
+  "inspector.roomTitle": "Room",
+  "inspector.roomName": "Room Name",
+  "inspector.roomArea": "Area",
+  "inspector.saveRoom": "Save Name",
+  "inspector.flowerTitle": "Flower",
+  "inspector.flowerName": "Plant Name",
+  "inspector.flowerSpecies": "Species",
+  "inspector.flowerRoom": "Assigned Room",
+  "inspector.flowerDiameter": "Diameter (m)",
+  "inspector.flowerPosition": "Position (m)",
+  "inspector.deleteFlower": "Remove Flower",
+  "inspector.quickRoomTitle": "Add Exact Room",
+  "inspector.widthM": "Width (m)",
+  "inspector.depthM": "Depth (m)",
+  "inspector.optionalName": "Room Name (optional)",
+  "inspector.placeRoom": "Add Room",
+  "inspector.floorStats": "Floor Summary",
 } as const;
 
 export type TranslationKey = keyof typeof en;

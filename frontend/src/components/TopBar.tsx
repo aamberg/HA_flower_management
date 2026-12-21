@@ -1,14 +1,19 @@
 import {
   Box,
+  Check,
   Flower2,
   Grid2x2,
   Languages,
   Layers,
   Moon,
   PenTool,
+  Pencil,
   Plus,
   Sun,
+  Trash2,
+  X,
 } from "lucide-react";
+import { useState } from "react";
 import type {
   ComputedFlowerStatus,
   Floor,
@@ -27,6 +32,8 @@ export interface TopBarProps {
   activeFloorId: string | null;
   onSelectFloor: (floorId: string) => void;
   onAddFloor: () => void;
+  onRenameFloor: (floorId: string, name: string) => void;
+  onDeleteFloor: (floorId: string) => void;
   activeFloorFlowers: Flower[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   isDevMode: boolean;
@@ -44,6 +51,8 @@ export function TopBar({
   activeFloorId,
   onSelectFloor,
   onAddFloor,
+  onRenameFloor,
+  onDeleteFloor,
   activeFloorFlowers,
   flowerStatuses,
   isDevMode,
@@ -52,6 +61,11 @@ export function TopBar({
   language,
   onToggleLanguage,
 }: TopBarProps) {
+  const [renamingFloor, setRenamingFloor] = useState(false);
+  const [renameDraft, setRenameDraft] = useState("");
+
+  const activeFloor = floors.find((f) => f.id === activeFloorId) ?? null;
+
   let overdue = 0;
   let dueSoon = 0;
   let ok = 0;
@@ -61,6 +75,19 @@ export function TopBar({
     else if (state === "due_soon") dueSoon += 1;
     else if (state === "ok") ok += 1;
   }
+
+  const startRename = () => {
+    if (!activeFloor) return;
+    setRenameDraft(activeFloor.name);
+    setRenamingFloor(true);
+  };
+
+  const commitRename = () => {
+    if (activeFloor && renameDraft.trim()) {
+      onRenameFloor(activeFloor.id, renameDraft.trim());
+    }
+    setRenamingFloor(false);
+  };
 
   return (
     <header className="fm-topbar">
@@ -110,27 +137,89 @@ export function TopBar({
       <div className="fm-topbar-group">
         <div className="fm-floor-picker">
           <Layers size={15} aria-hidden="true" />
-          <select
-            className="fm-select"
-            aria-label={t("floors.label")}
-            value={activeFloorId ?? ""}
-            onChange={(e) => onSelectFloor(e.target.value)}
-          >
-            {floors.map((floor) => (
-              <option key={floor.id} value={floor.id}>
-                {floor.name}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className="fm-btn"
-            onClick={onAddFloor}
-            title={t("floors.add")}
-          >
-            <Plus size={14} aria-hidden="true" />
-            <span>{t("floors.add")}</span>
-          </button>
+          {renamingFloor && activeFloor ? (
+            <form
+              className="fm-inline-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                commitRename();
+              }}
+            >
+              <input
+                type="text"
+                className="fm-input fm-input-compact"
+                value={renameDraft}
+                onChange={(e) => setRenameDraft(e.target.value)}
+                aria-label={t("floors.rename")}
+                autoFocus
+              />
+              <button
+                type="submit"
+                className="fm-btn fm-btn-icon"
+                title={t("floors.saveName")}
+                aria-label={t("floors.saveName")}
+              >
+                <Check size={14} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="fm-btn fm-btn-icon"
+                onClick={() => setRenamingFloor(false)}
+                title={t("floors.cancel")}
+                aria-label={t("floors.cancel")}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </form>
+          ) : (
+            <>
+              <select
+                className="fm-select"
+                aria-label={t("floors.label")}
+                value={activeFloorId ?? ""}
+                onChange={(e) => onSelectFloor(e.target.value)}
+              >
+                {floors.map((floor) => (
+                  <option key={floor.id} value={floor.id}>
+                    {floor.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="fm-btn fm-btn-icon"
+                onClick={startRename}
+                disabled={!activeFloor}
+                title={t("floors.rename")}
+                aria-label={t("floors.rename")}
+              >
+                <Pencil size={13} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="fm-btn fm-btn-icon"
+                onClick={() => {
+                  if (activeFloor && floors.length > 1) {
+                    onDeleteFloor(activeFloor.id);
+                  }
+                }}
+                disabled={!activeFloor || floors.length <= 1}
+                title={t("floors.delete")}
+                aria-label={t("floors.delete")}
+              >
+                <Trash2 size={13} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="fm-btn"
+                onClick={onAddFloor}
+                title={t("floors.add")}
+              >
+                <Plus size={14} aria-hidden="true" />
+                <span>{t("floors.add")}</span>
+              </button>
+            </>
+          )}
         </div>
 
         {overdue > 0 && (

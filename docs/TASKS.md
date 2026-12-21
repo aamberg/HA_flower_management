@@ -29,7 +29,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ---
 
-## Phase 2 — View 1: 2D Floorplan Editor & Planar Room Engine (Active)
+## Phase 2 — View 1: 2D Floorplan Editor & Planar Room Engine (Completed)
 
 - [x] **P2-01 — Pure Planar Graph & Room Extraction Engine** (`geometry`) — *completed on `feat/p2-01-planar-graph`*
   - **Goal:** Implement `frontend/src/geometry/planarGraph.ts` and `pointInPolygon.ts`.
@@ -38,17 +38,17 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
     - CCW minimal bounded cycle extraction (excluding unbounded outer face) with stable room ID/name preservation across edits.
     - Comprehensive `vitest` suite (`planarGraph.test.ts`, `statusParity.test.ts`) passes.
 
-- [ ] **P2-02 — Interactive 2D Floorplan Editor UI** (`editor`)
+- [x] **P2-02 — Interactive 2D Floorplan Editor UI** (`editor`) — *completed on `feat/p2-02-editor-2d`*
   - **Goal:** Build `FloorplanEditor2D.tsx`, `EditorToolbar.tsx`, and `InspectorPanel.tsx` (`80 px/m` base scale, pan/zoom, adaptive meter grid).
   - **Acceptance Criteria:**
     - Place rectangular rooms (drag or exact `W × D` meters), draw connected walls with live meter input, edit selected wall length in meters, rename rooms.
     - Place/drag/resize (`diameter_m`)/remove circular flowers, auto-assigned to enclosing rooms.
     - Multi-floor switcher (add/rename/delete floors) persists via `ApiClient`.
-    - Verified visually in browser (`npm run dev`).
+    - Verified visually in browser (`pnpm run dev`).
 
 ---
 
-## Phase 3 — Unified Plant Menu, Details Drawer, Status Photos & AskAI
+## Phase 3 — Unified Plant Menu, Details Drawer, Status Photos & AskAI (Active)
 
 - [ ] **P3-01 — Photo Store & Authenticated HTTP API** (`photos`)
   - **Goal:** Implement `photo_store.py` (Pillow `MAX_IMAGE_PIXELS` bomb guard, magic-byte validation, EXIF auto-orient + strip, WebP `1280px` full + `320px` thumb, `15 MB` cap, UUID-only paths) and `http_api.py` (`POST`/`GET`/`DELETE` with `requires_auth = True`).

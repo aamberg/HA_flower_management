@@ -12,6 +12,10 @@ export const de: Record<TranslationKey, string> = {
 
   "floors.label": "Etage",
   "floors.add": "Etage hinzufügen",
+  "floors.rename": "Etage umbenennen",
+  "floors.delete": "Etage löschen",
+  "floors.saveName": "Speichern",
+  "floors.cancel": "Abbrechen",
   "floors.newNamePrompt": "Name der neuen Etage",
   "floors.defaultNewName": "Obergeschoss",
 
@@ -51,4 +55,50 @@ export const de: Record<TranslationKey, string> = {
   "summary.inHours": "in {hours} Std.",
   "summary.inDays": "in {days} T.",
   "summary.resetDemo": "Demo-Daten zurücksetzen",
+
+  "editor.toolSelect": "Auswahl",
+  "editor.toolRoom": "Raum",
+  "editor.toolWall": "Wand",
+  "editor.toolFlower": "Pflanze",
+  "editor.gridSnap": "Rasterfang",
+  "editor.zoomIn": "Vergrößern",
+  "editor.zoomOut": "Verkleinern",
+  "editor.resetView": "Ansicht einpassen",
+  "editor.canvasAria": "2D-Grundriss-Zeichenfläche",
+  "editor.hintSelect":
+    "Wand, Raum oder Pflanze anklicken. Pflanzen oder Ecken zum Verschieben ziehen. Hintergrund zum Verschieben ziehen.",
+  "editor.hintRoom":
+    "Auf dem Raster ziehen, um einen rechteckigen Raum zu platzieren, oder exakte B × T Meter rechts eingeben.",
+  "editor.hintWall":
+    "Klicken zum Zeichnen verbundener Wände. Meter eintippen (z. B. 3.5) + Enter für exakte Länge. Esc zum Beenden.",
+  "editor.hintFlower":
+    "Auf den Grundriss klicken, um eine neue Pflanze zu platzieren (automatische Raumzuordnung).",
+  "editor.liveLength": "Exakte Länge: {value} m (Enter zum Übernehmen)",
+  "editor.defaultFlowerName": "Neue Pflanze",
+
+  "inspector.title": "Inspektor",
+  "inspector.nothingSelected":
+    "Wand, Raum oder Pflanze auf dem Grundriss auswählen, um exakte Metermaße zu bearbeiten.",
+  "inspector.wallTitle": "Wandsegment",
+  "inspector.wallLength": "Länge (m)",
+  "inspector.keepRectAligned": "Rechteckigen Raum ausgerichtet halten",
+  "inspector.applyLength": "Länge anwenden",
+  "inspector.deleteWall": "Wand löschen",
+  "inspector.roomTitle": "Raum",
+  "inspector.roomName": "Raumname",
+  "inspector.roomArea": "Fläche",
+  "inspector.saveRoom": "Namen speichern",
+  "inspector.flowerTitle": "Pflanze",
+  "inspector.flowerName": "Pflanzenname",
+  "inspector.flowerSpecies": "Art",
+  "inspector.flowerRoom": "Zugeordneter Raum",
+  "inspector.flowerDiameter": "Durchmesser (m)",
+  "inspector.flowerPosition": "Position (m)",
+  "inspector.deleteFlower": "Pflanze entfernen",
+  "inspector.quickRoomTitle": "Exakten Raum hinzufügen",
+  "inspector.widthM": "Breite (m)",
+  "inspector.depthM": "Tiefe (m)",
+  "inspector.optionalName": "Raumname (optional)",
+  "inspector.placeRoom": "Raum hinzufügen",
+  "inspector.floorStats": "Etagen-Übersicht",
 };

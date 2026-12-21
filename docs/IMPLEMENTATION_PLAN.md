@@ -310,12 +310,12 @@ Check off each phase only after all unit tests, builds, and browser visual check
 - [x] Write backend pytest suite (`tests/test_status.py`, `test_storage.py`, `test_websocket_api.py`, `test_entities.py`).
 - [x] **Verify**: `uv run pytest tests/ -v`, `cd frontend && pnpm audit --audit-level=moderate && pnpm run typecheck && pnpm test && pnpm run build`, `python3 scripts/security_check.py`, and `pnpm run dev` renders shell with floor & view tabs in Light/Dark + EN/DE.
 
-### Phase 2 — View 1: 2D Floorplan Editor & Planar Room Engine
-- [ ] Implement `geometry/planarGraph.ts` and `geometry/pointInPolygon.ts` with comprehensive Vitest tests (vertex snapping, T-junction wall splitting, CCW cycle extraction, room ID preservation, exact length editing).
-- [ ] Implement `FloorplanEditor2D.tsx` (`80 px/m` base scale, pan/zoom, adaptive meter grid, rulers/dimension labels in meters).
-- [ ] Implement Editor tools: Select/Pan, Place Rectangular Room (drag or exact `W × D` meters), Draw Wall (snap + live meter input), Place Flower (circular footprint scaled to `diameter_m`), Drag/Move/Resize/Delete Flower, Rename Room.
-- [ ] Implement multi-floor switcher bar (add/rename/delete floors) and auto-save / debounced persistence to backend.
-- [ ] **Verify**: `npm test` (geometry suite passes) + visual browser test creating rooms, editing wall lengths to exact meters, placing/moving/resizing/deleting flowers.
+### Phase 2 — View 1: 2D Floorplan Editor & Planar Room Engine (Completed)
+- [x] Implement `geometry/planarGraph.ts` and `geometry/pointInPolygon.ts` with comprehensive Vitest tests (vertex snapping, T-junction wall splitting, CCW cycle extraction, room ID preservation, exact length editing).
+- [x] Implement `FloorplanEditor2D.tsx` (`80 px/m` base scale, pan/zoom, adaptive meter grid, rulers/dimension labels in meters).
+- [x] Implement Editor tools: Select/Pan, Place Rectangular Room (drag or exact `W × D` meters), Draw Wall (snap + live meter input), Place Flower (circular footprint scaled to `diameter_m`), Drag/Move/Resize/Delete Flower, Rename Room.
+- [x] Implement multi-floor switcher bar (add/rename/delete floors) and auto-save / debounced persistence to backend.
+- [x] **Verify**: `pnpm test` (geometry suite passes) + visual browser test creating rooms, editing wall lengths to exact meters, placing/moving/resizing/deleting flowers.
 
 ### Phase 3 — Unified Plant Menu, Details Drawer, Watering, Status Photos & AskAI
 - [ ] Implement `FlowerQuickMenu.tsx` (Watered Now, Upload Status Photo, Rename, Show Details, plus Editor-only Size/Moisture/Delete actions).

@@ -8,6 +8,7 @@ import type {
   ViewMode,
 } from "./api/types";
 import { TopBar } from "./components/TopBar";
+import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { createTranslator, type Translator } from "./i18n";
 import { useFlowerStore } from "./state/useFlowerStore";
 
@@ -74,6 +75,14 @@ export function App({
     void store.upsertFloor({ name: defaultName });
   };
 
+  const handleRenameFloor = (floorId: string, name: string) => {
+    void store.upsertFloor({ floor_id: floorId, name });
+  };
+
+  const handleDeleteFloor = (floorId: string) => {
+    void store.deleteFloor(floorId);
+  };
+
   const banner = getViewBanner(store.activeView, t);
   const rooms = store.activeFloor ? Object.values(store.activeFloor.rooms) : [];
   const wallCount = store.activeFloor
@@ -90,6 +99,8 @@ export function App({
         activeFloorId={store.activeFloorId}
         onSelectFloor={store.setActiveFloorId}
         onAddFloor={handleAddFloor}
+        onRenameFloor={handleRenameFloor}
+        onDeleteFloor={handleDeleteFloor}
         activeFloorFlowers={store.activeFloorFlowers}
         flowerStatuses={store.state?.flower_statuses ?? {}}
         isDevMode={isDevMode}
@@ -99,116 +110,131 @@ export function App({
         onToggleLanguage={onToggleLanguage}
       />
 
-      <main className="fm-main">
-        {store.error && (
-          <div className="fm-error" role="alert">
-            {t("app.errorPrefix")} {store.error}
-          </div>
-        )}
+      {store.error && (
+        <div className="fm-error-bar" role="alert">
+          {t("app.errorPrefix")} {store.error}
+        </div>
+      )}
 
-        {store.loading || !store.state ? (
+      {store.loading || !store.state || !store.activeFloor ? (
+        <main className="fm-main">
           <div className="fm-empty">{t("app.loading")}</div>
-        ) : (
-          <>
-            <section className="fm-banner">
-              <div>
-                <h1>{banner.title}</h1>
-                <p>{banner.subtitle}</p>
+        </main>
+      ) : store.activeView === "editor" ? (
+        <FloorplanEditor2D
+          t={t}
+          floor={store.activeFloor}
+          flowers={store.activeFloorFlowers}
+          flowerStatuses={store.state.flower_statuses}
+          onSaveFloorplan={store.saveFloorplan}
+          onUpsertFlower={store.upsertFlower}
+          onDeleteFlower={store.deleteFlower}
+          onWaterFlower={(flowerId) =>
+            store.waterFlower({ flower_id: flowerId })
+          }
+          isDevMode={isDevMode}
+          onResetDemo={onResetDemo}
+        />
+      ) : (
+        <main className="fm-main">
+          <section className="fm-banner">
+            <div>
+              <h1>{banner.title}</h1>
+              <p>{banner.subtitle}</p>
+            </div>
+            <div className="fm-metrics">
+              <div className="fm-metric">
+                <div className="fm-metric-value">{rooms.length}</div>
+                <div className="fm-metric-label">{t("summary.rooms")}</div>
               </div>
-              <div className="fm-metrics">
-                <div className="fm-metric">
-                  <div className="fm-metric-value">{rooms.length}</div>
-                  <div className="fm-metric-label">{t("summary.rooms")}</div>
-                </div>
-                <div className="fm-metric">
-                  <div className="fm-metric-value">{wallCount}</div>
-                  <div className="fm-metric-label">{t("summary.walls")}</div>
-                </div>
-                <div className="fm-metric">
-                  <div className="fm-metric-value">
-                    {store.activeFloorFlowers.length}
-                  </div>
-                  <div className="fm-metric-label">{t("summary.plants")}</div>
-                </div>
-                {isDevMode && onResetDemo && (
-                  <button
-                    type="button"
-                    className="fm-btn"
-                    onClick={onResetDemo}
-                  >
-                    <RotateCcw size={14} aria-hidden="true" />
-                    <span>{t("summary.resetDemo")}</span>
-                  </button>
-                )}
+              <div className="fm-metric">
+                <div className="fm-metric-value">{wallCount}</div>
+                <div className="fm-metric-label">{t("summary.walls")}</div>
               </div>
-            </section>
+              <div className="fm-metric">
+                <div className="fm-metric-value">
+                  {store.activeFloorFlowers.length}
+                </div>
+                <div className="fm-metric-label">{t("summary.plants")}</div>
+              </div>
+              {isDevMode && onResetDemo && (
+                <button
+                  type="button"
+                  className="fm-btn"
+                  onClick={onResetDemo}
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                  <span>{t("summary.resetDemo")}</span>
+                </button>
+              )}
+            </div>
+          </section>
 
-            {store.activeFloorFlowers.length === 0 ? (
-              <div className="fm-empty">{t("summary.noPlants")}</div>
-            ) : (
-              <section className="fm-grid" aria-label={t("summary.plants")}>
-                {store.activeFloorFlowers.map((flower) => {
-                  const status = store.state?.flower_statuses[flower.id];
-                  const stateKey = status?.state ?? "unknown";
-                  const roomName =
-                    flower.room_id && store.activeFloor?.rooms[flower.room_id]
-                      ? store.activeFloor.rooms[flower.room_id]?.name
-                      : t("summary.unassigned");
-                  const scheduleHint = formatScheduleHint(status, t);
+          {store.activeFloorFlowers.length === 0 ? (
+            <div className="fm-empty">{t("summary.noPlants")}</div>
+          ) : (
+            <section className="fm-grid" aria-label={t("summary.plants")}>
+              {store.activeFloorFlowers.map((flower) => {
+                const status = store.state?.flower_statuses[flower.id];
+                const stateKey = status?.state ?? "unknown";
+                const roomName =
+                  flower.room_id && store.activeFloor?.rooms[flower.room_id]
+                    ? store.activeFloor.rooms[flower.room_id]?.name
+                    : t("summary.unassigned");
+                const scheduleHint = formatScheduleHint(status, t);
 
-                  return (
-                    <article key={flower.id} className="fm-card">
-                      <div className="fm-card-header">
-                        <div>
-                          <h2 className="fm-card-title">{flower.name}</h2>
-                          <p className="fm-card-sub">
-                            {flower.species ? `${flower.species} · ` : ""}
-                            {roomName}
-                          </p>
-                        </div>
-                        <span className={`fm-pill fm-pill-${stateKey}`}>
-                          {t(`status.${stateKey}`)}
-                        </span>
+                return (
+                  <article key={flower.id} className="fm-card">
+                    <div className="fm-card-header">
+                      <div>
+                        <h2 className="fm-card-title">{flower.name}</h2>
+                        <p className="fm-card-sub">
+                          {flower.species ? `${flower.species} · ` : ""}
+                          {roomName}
+                        </p>
                       </div>
+                      <span className={`fm-pill fm-pill-${stateKey}`}>
+                        {t(`status.${stateKey}`)}
+                      </span>
+                    </div>
 
-                      <div className="fm-card-meta">
-                        <span>
-                          {t("summary.diameter")}:{" "}
-                          {flower.diameter_m.toFixed(2)} m
-                        </span>
-                        {status?.moisture_value !== null &&
-                          status?.moisture_value !== undefined && (
-                            <span>
-                              {t("summary.moisture")}: {status.moisture_value}%
-                            </span>
-                          )}
-                        {scheduleHint && (
+                    <div className="fm-card-meta">
+                      <span>
+                        {t("summary.diameter")}:{" "}
+                        {flower.diameter_m.toFixed(2)} m
+                      </span>
+                      {status?.moisture_value !== null &&
+                        status?.moisture_value !== undefined && (
                           <span>
-                            {t("summary.nextWater")}: {scheduleHint}
+                            {t("summary.moisture")}: {status.moisture_value}%
                           </span>
                         )}
-                      </div>
+                      {scheduleHint && (
+                        <span>
+                          {t("summary.nextWater")}: {scheduleHint}
+                        </span>
+                      )}
+                    </div>
 
-                      <div>
-                        <button
-                          type="button"
-                          className="fm-btn fm-btn-primary"
-                          onClick={() =>
-                            void store.waterFlower({ flower_id: flower.id })
-                          }
-                        >
-                          <Droplets size={14} aria-hidden="true" />
-                          <span>{t("summary.waterNow")}</span>
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </section>
-            )}
-          </>
-        )}
-      </main>
+                    <div>
+                      <button
+                        type="button"
+                        className="fm-btn fm-btn-primary"
+                        onClick={() =>
+                          void store.waterFlower({ flower_id: flower.id })
+                        }
+                      >
+                        <Droplets size={14} aria-hidden="true" />
+                        <span>{t("summary.waterNow")}</span>
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+          )}
+        </main>
+      )}
     </div>
   );
 }
