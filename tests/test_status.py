@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from custom_components.flower_management.status import (
     compute_flower_status,
@@ -11,8 +11,7 @@ from custom_components.flower_management.status import (
     point_in_polygon,
 )
 
-
-NOW = datetime(2026, 12, 21, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 21, 12, 0, 0, tzinfo=UTC)
 
 
 def test_status_unknown_when_unconfigured() -> None:

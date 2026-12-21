@@ -73,3 +73,19 @@ Record every non-trivial technical or design choice here using the template in `
 - **Consequences:**
   - *Positive:* Instant visual and interactive verification of every phase in a real browser.
   - *Trade-offs / Constraints:* Status computation in `MockApiClient.ts` must stay strictly in parity with `custom_components/flower_management/status.py` (enforced by unit tests).
+
+---
+
+## ADR-007: Supply-Chain Security (`uv` + `pnpm`, 7-Day Cooldown) & HA Runtime Hardening
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** The project spans Python (Home Assistant integration + test/dev tooling), Node/TypeScript (Three.js frontend bundled into the repo for HACS), and GitHub Actions CI. Freshly published compromised packages, npm `postinstall` scripts, mutable GitHub Action tags, leaked AI API keys, and untrusted photo/AI inputs pose material security risks to users' Home Assistant instances.
+- **Decision:**
+  - Enforce a **7-day minimum release age** natively across all ecosystems: `uv` (`[tool.uv] exclude-newer = "7 days"` + hashed `uv.lock`) for Python, `pnpm` (`minimumReleaseAge: 10080` + blocked lifecycle scripts by default) for Frontend, SHA-pinned GitHub Actions (`>= 7 days` old, `permissions: contents: read`), and `.github/dependabot.yml` with `cooldown: default-days: 7`.
+  - Allow explicit zero-day CVE-patch cooldown exceptions only with user approval; require pre-install vetting and user approval before adding any new direct dependency outside the locked stack; keep HA `manifest.json` runtime `requirements` minimal (`Pillow>=10.0.0` only).
+  - Run automated local & CI security gates (`ruff` S-rules SAST, `pip-audit`, `pnpm audit --audit-level=moderate`, `scripts/security_check.py` secret/manifest/bundle scan, and HACS bundle reproducibility check), blocking merges on Moderate+ CVEs, SAST errors, or secret leaks.
+  - Codify HA runtime defenses (Pillow `MAX_IMAGE_PIXELS` decompression-bomb limits, magic-byte validation, EXIF stripping, UUID filenames, bounded WS `voluptuous` schemas, API key redaction, redirect auth-stripping + timeouts/size caps on AI HTTP requests while allowing local LAN HTTP for Ollama, and zero `dangerouslySetInnerHTML` for AI output) in `AGENTS.md` and `.agents/skills/security-audit/SKILL.md`.
+- **Consequences:**
+  - *Positive:* Strong defense-in-depth against supply-chain compromises, malicious install scripts, secret leaks, and HA runtime attacks across local dev and CI.
+  - *Trade-offs / Constraints:* Contributors and agents use `uv` and `pnpm` instead of raw `pip`/`npm`, and newly released packages wait 7 days unless explicitly waived for a published CVE fix.

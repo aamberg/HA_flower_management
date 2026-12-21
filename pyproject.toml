@@ -1,5 +1,50 @@
+[project]
+name = "ha-flower-management"
+version = "0.1.0"
+description = "Home Assistant Flower Management custom integration"
+requires-python = ">=3.12"
+dependencies = [
+    "Pillow>=10.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pip-audit>=2.7.0",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+    "voluptuous>=0.15.0",
+]
+
+[tool.uv]
+# Enforce 7-day minimum release age across all direct & transitive Python packages
+# to mitigate fresh supply-chain compromises. For urgent CVE patches, add an explicit
+# per-package override in [tool.uv.exclude-newer-package] with user approval.
+exclude-newer = "7 days"
+package = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "S",   # flake8-bandit (SAST security checks)
+]
+ignore = [
+    "E501",  # line length handled softly
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S108"]

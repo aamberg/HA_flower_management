@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -310,7 +310,7 @@ class FlowerManagementCoordinator:
     ) -> dict[str, Any]:
         """Create or update a flower and auto-assign its enclosing room."""
         async with self._lock:
-            now_iso = format_iso_utc(datetime.now(timezone.utc))
+            now_iso = format_iso_utc(datetime.now(UTC))
             options = self.entry.options or {}
             default_due_soon = float(
                 options.get(CONF_DEFAULT_DUE_SOON_HOURS, DEFAULT_DUE_SOON_HOURS)
@@ -407,7 +407,7 @@ class FlowerManagementCoordinator:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
 
             parsed = parse_iso_datetime(timestamp) if timestamp else None
-            ts_iso = format_iso_utc(parsed or datetime.now(timezone.utc))
+            ts_iso = format_iso_utc(parsed or datetime.now(UTC))
             event: dict[str, Any] = {
                 "id": f"water_{uuid4().hex[:8]}",
                 "timestamp": ts_iso,
@@ -416,7 +416,7 @@ class FlowerManagementCoordinator:
                 event["note"] = str(note)
 
             flower.setdefault("watering_history", []).append(event)
-            flower["updated_at"] = format_iso_utc(datetime.now(timezone.utc))
+            flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
             return event
 
@@ -437,7 +437,7 @@ class FlowerManagementCoordinator:
                 raise KeyError(f"Unknown watering event_id: {event_id}")
 
             flower["watering_history"] = new_history
-            flower["updated_at"] = format_iso_utc(datetime.now(timezone.utc))
+            flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
 
     async def async_add_photo(
@@ -452,7 +452,7 @@ class FlowerManagementCoordinator:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
 
             flower.setdefault("photos", []).append(deepcopy(photo))
-            flower["updated_at"] = format_iso_utc(datetime.now(timezone.utc))
+            flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
             return deepcopy(photo)
 
@@ -468,7 +468,7 @@ class FlowerManagementCoordinator:
                     if photo.get("id") == photo_id:
                         removed = photos.pop(idx)
                         flower["updated_at"] = format_iso_utc(
-                            datetime.now(timezone.utc)
+                            datetime.now(UTC)
                         )
                         await self._async_persist_and_notify()
                         return flower_id, removed
@@ -489,6 +489,6 @@ class FlowerManagementCoordinator:
             flower["care_info"] = deepcopy(care_info)
             if ai_health_note and flower.get("photos"):
                 flower["photos"][-1]["ai_health_note"] = str(ai_health_note)
-            flower["updated_at"] = format_iso_utc(datetime.now(timezone.utc))
+            flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
             return deepcopy(flower)

@@ -41,7 +41,8 @@ Before making any edits:
 - **Meters everywhere:** Never persist pixel coordinates; store all geometry and flower dimensions in meters (rounded to `0.001 m`).
 - **Keep Three.js imperative & leak-free:** Keep Three.js logic in `frontend/src/components/three/` (vanilla `three`, never R3F), and dispose all geometries, materials, textures, `WebGLRenderTarget`s, `OrbitControls`, and animation frames on rebuild/unmount.
 - **i18n & HA theme hygiene:** Never hardcode user-facing strings (add keys to both `frontend/src/i18n/en.ts` and `de.ts`). Never leak global CSS outside the panel's Shadow Root / scoped container.
-- **HACS bundle hygiene:** Whenever `frontend/` changes, run `cd frontend && npm run build` so `custom_components/flower_management/frontend/flower-management-panel.js` stays up to date on `main`.
+- **HACS bundle hygiene:** Whenever `frontend/` changes, run `cd frontend && pnpm run build` so `custom_components/flower_management/frontend/flower-management-panel.js` stays up to date on `main`.
+- **Dependency & security hygiene:** Follow `.agents/skills/security-audit/SKILL.md` before adding/upgrading any package (`uv` 7-day cooldown, `pnpm` 7-day cooldown + blocked lifecycle scripts, pre-install vetting + user approval for new direct deps).
 - **Atomic Conventional Commits:** Commit logical increments using:
   - `feat(<scope>): <imperative summary>` (e.g., `feat(geometry): add planar CCW room extraction and ID matching`)
   - `fix(<scope>): <imperative summary>`
@@ -55,18 +56,23 @@ Before making any edits:
 ## 4. Pre-Merge Verification & Review Gate
 Before marking any task ready for merge, run both the **Testing & QA** and **Code Review** checks:
 
-### A. Testing & QA Gate
-1. **Backend tests** (whenever `custom_components/` or `tests/` changed):
+### A. Testing, QA & Security Audit Gate
+Follow `.agents/skills/security-audit/SKILL.md` alongside functional verification:
+1. **Backend tests, SAST & CVE audit** (whenever `custom_components/`, `tests/`, `pyproject.toml`, or `uv.lock` changed):
    ```bash
-   pytest tests/ -v
+   uv run pytest tests/ -v
+   uv run ruff check custom_components tests
+   uv run pip-audit --strict --desc
+   python3 scripts/security_check.py
    ```
-2. **Frontend typecheck, unit tests & production HACS bundle** (whenever `frontend/` changed):
+2. **Frontend typecheck, unit tests, CVE audit & production HACS bundle** (whenever `frontend/` changed):
    ```bash
-   cd frontend && npm run typecheck && npm test && npm run build
+   cd frontend && pnpm audit --audit-level=moderate && pnpm run typecheck && pnpm test && pnpm run build
+   cd .. && python3 scripts/security_check.py
    ```
-   Confirm `custom_components/flower_management/frontend/flower-management-panel.js` built cleanly with zero errors.
+   Confirm `custom_components/flower_management/frontend/flower-management-panel.js` built cleanly with zero errors and zero secret/unexpected-URL findings.
 3. **Visual Browser Verification** (mandatory for any UI, 2D editor, 3D, or Pixel Scene task):
-   - Launch `cd frontend && npm run dev` and inspect in the browser.
+   - Launch `cd frontend && pnpm run dev` and inspect in the browser.
    - Confirm **zero console errors / uncaught rejections**.
    - Check both **Light & Dark themes** and **EN & DE locales** for affected UI.
    - Exercise the task's core user flow (e.g., meter wall editing, room detection, watering/photo timeline/AskAI, 3D room hover 80% → 30% cutaway, Pixel Scene parity).

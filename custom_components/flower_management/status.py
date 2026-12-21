@@ -6,7 +6,7 @@ can be tested directly and kept in strict parity with frontend/src/api/MockApiCl
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from .const import (
@@ -34,13 +34,13 @@ def parse_iso_datetime(value: str | None) -> datetime | None:
     except ValueError:
         return None
     if parsed.tzinfo is None:
-        return parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        return parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def format_iso_utc(dt: datetime) -> str:
     """Format a datetime as an ISO 8601 UTC string ending in 'Z'."""
-    utc_dt = dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    utc_dt = dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
     return utc_dt.isoformat().replace("+00:00", "Z")
 
 
@@ -81,9 +81,9 @@ def compute_flower_status(
     3. Else -> unknown (unconfigured).
     """
     now_utc = (
-        datetime.now(timezone.utc)
+        datetime.now(UTC)
         if now is None
-        else (now.replace(tzinfo=timezone.utc) if now.tzinfo is None else now.astimezone(timezone.utc))
+        else (now.replace(tzinfo=UTC) if now.tzinfo is None else now.astimezone(UTC))
     )
 
     last_watered_at, last_watered_dt = get_last_watered(flower.get("watering_history"))

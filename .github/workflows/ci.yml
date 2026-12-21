@@ -1,0 +1,93 @@
+name: CI & Security Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend Tests, SAST & Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install Python dependencies from lockfile
+        run: uv sync --frozen
+
+      - name: Run backend unit tests
+        run: uv run pytest tests/ -v
+
+      - name: Run ruff lint & SAST security checks
+        run: uv run ruff check custom_components tests scripts
+
+      - name: Run Python dependency CVE audit
+        run: uv run pip-audit --strict --desc
+
+      - name: Run secret, manifest & HACS bundle hygiene check
+        run: python3 scripts/security_check.py
+
+  frontend:
+    name: Frontend Build, Tests & Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check if frontend scaffold exists
+        id: check_frontend
+        run: |
+          if [ -f frontend/package.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up pnpm
+        if: steps.check_frontend.outputs.exists == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        if: steps.check_frontend.outputs.exists == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install frontend dependencies (frozen lockfile)
+        if: steps.check_frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Run frontend CVE audit (block Moderate+)
+        if: steps.check_frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: pnpm audit --audit-level=moderate
+
+      - name: Typecheck, test, and build HACS bundle
+        if: steps.check_frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: pnpm run typecheck && pnpm test && pnpm run build
+
+      - name: Verify committed HACS bundle matches fresh build
+        if: steps.check_frontend.outputs.exists == 'true'
+        run: git diff --exit-code custom_components/flower_management/frontend/flower-management-panel.js
+
+      - name: Run bundle hygiene check
+        if: steps.check_frontend.outputs.exists == 'true'
+        run: python3 scripts/security_check.py

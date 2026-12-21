@@ -22,10 +22,10 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
     - `pytest tests/test_websocket_api.py tests/test_entities.py -v` passes.
 
 - [ ] **P1-03 — Frontend Scaffold, HA Panel Shell, i18n & MockApiClient** (`ui`, `i18n`)
-  - **Goal:** Create `frontend/` (React 19 + TypeScript + Vite + Vitest + `three` + `lucide-react`), `<flower-management-panel>` Web Component wrapper, HA Light/Dark theme bridge, EN/DE i18n, and `ApiClient` (`HaApiClient` + seeded `MockApiClient`).
+  - **Goal:** Create `frontend/` managed with `pnpm` (`pnpm-workspace.yaml` with `minimumReleaseAge: 10080` and blocked lifecycle scripts; React 19 + TypeScript + Vite + Vitest + `three` + `lucide-react`), `<flower-management-panel>` Web Component wrapper, HA Light/Dark theme bridge, EN/DE i18n, and `ApiClient` (`HaApiClient` + seeded `MockApiClient`), and enable the `pnpm` ecosystem in `.github/dependabot.yml`.
   - **Acceptance Criteria:**
-    - `npm run typecheck && npm test && npm run build` passes and emits `custom_components/flower_management/frontend/flower-management-panel.js`.
-    - `npm run dev` renders the top bar (Editor | 3D | Pixel tabs, floor switcher, dev theme/language toggles) with zero console errors in Light & Dark and EN & DE.
+    - `pnpm audit --audit-level=moderate && pnpm run typecheck && pnpm test && pnpm run build` passes and emits `custom_components/flower_management/frontend/flower-management-panel.js`.
+    - `pnpm run dev` renders the top bar (Editor | 3D | Pixel tabs, floor switcher, dev theme/language toggles) with zero console errors in Light & Dark and EN & DE.
 
 ---
 
@@ -51,17 +51,17 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 ## Phase 3 — Unified Plant Menu, Details Drawer, Status Photos & AskAI
 
 - [ ] **P3-01 — Photo Store & Authenticated HTTP API** (`photos`)
-  - **Goal:** Implement `photo_store.py` (Pillow EXIF auto-orient + strip, WebP `1280px` full + `320px` thumb, MIME/15 MB validation) and `http_api.py` (`POST`/`GET`/`DELETE` with `requires_auth = True`).
+  - **Goal:** Implement `photo_store.py` (Pillow `MAX_IMAGE_PIXELS` bomb guard, magic-byte validation, EXIF auto-orient + strip, WebP `1280px` full + `320px` thumb, `15 MB` cap, UUID-only paths) and `http_api.py` (`POST`/`GET`/`DELETE` with `requires_auth = True`).
   - **Acceptance Criteria:**
     - Uploading a photo always appends to `flower.photos` and updates `image.<flower>_latest`.
-    - Path traversal rejected; `pytest tests/test_photo_store.py tests/test_http_api.py -v` passes.
+    - Path traversal, oversized uploads, and decompression bombs rejected; `uv run pytest tests/test_photo_store.py tests/test_http_api.py -v` passes.
 
 - [ ] **P3-02 — AskAI Service Adapter (`ai_task` + Direct Fallback)** (`ai`)
-  - **Goal:** Implement `ai_service.py` + `flower_management/flower/ask_ai` WS command + `flower_management.ask_ai` HA service.
+  - **Goal:** Implement `ai_service.py` + `flower_management/flower/ask_ai` WS command + `flower_management.ask_ai` HA service (with strict output schema clamping, key redaction, timeouts/size caps, and redirect auth stripping while allowing local LAN HTTP for Ollama).
   - **Acceptance Criteria:**
     - Primary path invokes `ai_task.generate_data` with structured schema, active language (`en`/`de`), and latest photo when present.
-    - Fallback path supports configured Gemini or OpenAI-compatible API key from Options Flow without leaking keys to frontend.
-    - `pytest tests/test_ai_service.py -v` passes.
+    - Fallback path supports configured Gemini or OpenAI-compatible API key from Options Flow without leaking keys to frontend or logs.
+    - `uv run pytest tests/test_ai_service.py -v` passes.
 
 - [ ] **P3-03 — Unified Flower Quick Menu & Details Drawer** (`ui`)
   - **Goal:** Implement `FlowerQuickMenu.tsx`, `FlowerDetailsDrawer.tsx`, and `PhotoTimeline.tsx` shared across all 3 views.
