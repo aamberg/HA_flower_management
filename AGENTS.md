@@ -154,37 +154,6 @@ Follow these strictly across every phase:
 
 ---
 
-## 5. Phased Execution Workflow
+## 5. Workflow & Verification
 
-Implement the project strictly **one phase at a time** as detailed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md):
-- **Phase 1**: Backend scaffold, HA storage, entities, WS/HTTP APIs, Frontend scaffold + `MockApiClient` + HA theme/i18n.
-- **Phase 2**: View 1 — 2D Floorplan Editor + `planarGraph.ts` + exact meter wall editing + circular flowers + floor switcher.
-- **Phase 3**: Unified Flower Quick Menu + Details Drawer + Watering History + Status Photo Timeline + `ai_service.py` (`AskAI`).
-- **Phase 4**: View 2 — Three.js 3D Architectural View + Dynamic 80% → 30% Room Wall Cutaway + Procedural 3D Potted Plants.
-- **Phase 5**: View 3 (Bonus) — Pixel Scene Post-Processing (`PixelPass`) + Mobile/Touch polish + Final HACS verification & README.
-
-Update the phase checklist in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) as each phase is completed and verified.
-
----
-
-## 6. Mandatory AI Verification Protocol
-
-Before declaring **any phase** complete, the agent MUST run and pass ALL applicable checks below (do not skip visual verification for UI/3D phases):
-
-1. **Backend Tests & Typing**:
-   ```bash
-   pytest tests/ -v
-   ```
-2. **Frontend Typecheck, Unit Tests & Production HACS Bundle**:
-   ```bash
-   cd frontend && npm run typecheck && npm test && npm run build
-   ```
-   Verify `custom_components/flower_management/frontend/flower-management-panel.js` is freshly generated without errors.
-3. **Visual Browser Verification (Phases 1–5)**:
-   - Start `cd frontend && npm run dev` and open the app in the browser.
-   - Verify **zero console errors / uncaught rejections**.
-   - Test both **Light & Dark themes** and **EN & DE languages**.
-   - Phase 2: Draw rooms & walls with exact meter inputs, verify closed-loop room detection, place/move/resize/delete flowers.
-   - Phase 3: Click a flower, mark watered, upload a status photo (verify timeline), trigger `AskAI`, check Details Drawer.
-   - Phase 4: Orbit/pan/zoom in 3D view, hover different rooms and visually confirm front-facing walls smoothly drop to 30% while back walls remain at 80%, click a 3D potted plant to open the menu.
-   - Phase 5: Switch to Pixel Scene view, verify crisp pixel outlines/palette, confirm room hover cutaway and flower click raycasting still work identically.
+Follow [.agents/skills/coding-workflow/SKILL.md](.agents/skills/coding-workflow/SKILL.md) for all branching, task pacing (`docs/TASKS.md`), ADR updates (`docs/DECISIONS.md`), conventional commits, and mandatory Testing/QA + Code Review + browser verification gates before merging to `main`.
