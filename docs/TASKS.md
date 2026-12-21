@@ -72,7 +72,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ---
 
-## Phase 4 — View 2: Three.js 3D Architectural View & Dynamic Wall Cutaway (Active)
+## Phase 4 — View 2: Three.js 3D Architectural View & Dynamic Wall Cutaway (Completed)
 
 - [x] **P4-01 — Wall Cutaway Math, Floorplan 3D Mesh Builder & Flower `z` Elevation** (`geometry`, `3d`, `backend`, `editor`) — *completed on `feat/p4-01-cutaway-meshes-and-z-elevation`*
   - **Goal:** Add backward-compatible `z` elevation (meters, default `0.0`) across backend storage/WS, `MockApiClient`, 2D Editor Inspector, and Details Drawer (with 1-click presets & 2D elevation badge); implement `geometry/wallCutaway.ts` (with `wallCutaway.test.ts`) and `FloorplanMeshBuilder.ts` (`2.5 m` height, `0.15 m` thick, bottom-anchored geometry, corner pillars, subtle room floors, mobile-first `MeshLambertMaterial`).
@@ -81,7 +81,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
     - Pure math tests verify front-facing outward normals (`dot > 0.15`) from all camera quadrants, shared interior walls, non-convex L-shaped rooms, `all_low` override, and corner pillar min-ratio scaling.
     - Walls default to `80%` (`2.0 m`) and corner pillars scale to min height of incident walls.
 
-- [ ] **P4-02 — Procedural 3D Potted Plants & Mobile-First SceneController** (`3d`)
+- [x] **P4-02 — Procedural 3D Potted Plants & Mobile-First SceneController** (`3d`) — *completed on `feat/p4-02-procedural-plants-scene-controller`*
   - **Goal:** Implement `ProceduralPlantBuilder.ts` (4 low-poly silhouettes `< 250` tris each, shared geo/mat cache, `z` elevation + vertical guide line + floor contact shadow, status ring, padded `>= 0.35 m` hit cylinder), `SceneController.ts` (DPR `<= 1.5`, no shadow maps, on-demand idle-sleeping RAF loop, `OrbitControls`, smooth `80% -> 30%` hover/tap-to-pin cutaway, raycast priority plants > rooms, `webglcontextlost` recovery, full GPU disposal), and `SceneView3D.tsx` (compact HUD with Reset Camera & Walls Auto/All Low, projected HTML room labels & clickable overdue/due-soon droplet badges).
   - **Acceptance Criteria:**
     - Orbit/pan/zoom smoothly with zero idle WebGL loop; hovering (desktop) or tapping (touch) any room lowers only its front-facing walls to `30%` (`0.75 m`) with exponential damping; `Walls: All Low` lowers all walls.
@@ -91,7 +91,7 @@ Active roadmap and task queue aligned with [IMPLEMENTATION_PLAN.md](IMPLEMENTATI
 
 ---
 
-## Phase 5 — View 3 (Bonus): Pixel Scene Post-Processing & HACS Polish
+## Phase 5 — View 3 (Bonus): Pixel Scene Post-Processing & HACS Polish (Active)
 
 - [ ] **P5-01 — Real-Time Pixel Scene Post-Processing (`PixelPass`)** (`pixel`)
   - **Goal:** Implement `frontend/src/components/three/PixelPass.ts` (low-res `NearestFilter` render target + depth/normal edge outlines + cozy palette quantization/Bayer dithering + texel snapping) wired into `SceneController.ts`.

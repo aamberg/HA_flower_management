@@ -12,6 +12,7 @@ import { TopBar } from "./components/TopBar";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { FlowerDetailsDrawer } from "./components/plant/FlowerDetailsDrawer";
 import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
+import { SceneView3D } from "./components/three/SceneView3D";
 import { createTranslator, type Translator } from "./i18n";
 import { useFlowerStore } from "./state/useFlowerStore";
 
@@ -202,6 +203,18 @@ export function App({
           }}
           isDevMode={isDevMode}
           onResetDemo={onResetDemo}
+        />
+      ) : store.activeView === "3d" ? (
+        <SceneView3D
+          t={t}
+          floor={store.activeFloor}
+          flowers={store.activeFloorFlowers}
+          flowerStatuses={store.state.flower_statuses}
+          theme={theme}
+          renderMode="3d"
+          onOpenFlowerMenu={(flowerId, anchor) =>
+            setQuickMenu({ flowerId, anchor })
+          }
         />
       ) : (
         <main className="fm-main">

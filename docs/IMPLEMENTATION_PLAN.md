@@ -334,12 +334,12 @@ Check off each phase only after all unit tests, builds, and browser visual check
 - [x] Write backend tests `tests/test_photo_store.py`, `tests/test_http_api.py`, `tests/test_ai_service.py`.
 - [x] **Verify**: `pytest tests/ -v` + browser E2E test of watering, status photo upload/timeline, and `AskAI` flow.
 
-### Phase 4 — View 2: Three.js 3D Architectural View & Dynamic Wall Cutaway
-- [ ] Implement `geometry/wallCutaway.ts` + unit tests verifying front-facing vs back-facing outward normals from every camera quadrant and shared interior walls.
-- [ ] Implement `FloorplanMeshBuilder.ts` (`2.5 m` height, `0.15 m` thickness, bottom-anchored geometry, corner pillars, plain warm illuminated walls, subtle room floors & room hover tint).
-- [ ] Implement `ProceduralPlantBuilder.ts` (deterministic terracotta/ceramic pot + stylized layered foliage scaled to `diameter_m`, ground status ring colored green/amber/red, subtle overdue pulse/tint).
-- [ ] Implement `SceneController.ts` & `SceneView3D.tsx` (`OrbitControls` with damping & polar limits, smooth `80%` → `30%` cutaway animation on hovered room's front walls, raycasted flower hover tooltip & click opening `FlowerQuickMenu`, clean GPU resource disposal, HA Light/Dark lighting presets).
-- [ ] **Verify**: `npm test` + visual browser test orbiting 360° around multi-room floorplan, hovering each room to confirm smooth 30% front-wall cutaway, and clicking 3D flowers to water/inspect.
+### Phase 4 — View 2: Three.js 3D Architectural View & Dynamic Wall Cutaway (Completed)
+- [x] Implement `geometry/wallCutaway.ts` + unit tests verifying front-facing vs back-facing outward normals from every camera quadrant, shared interior walls, and non-convex L-shaped rooms.
+- [x] Implement `FloorplanMeshBuilder.ts` (`2.5 m` height, `0.15 m` thickness, bottom-anchored geometry, corner pillars, plain warm illuminated walls, subtle room floors & room hover tint).
+- [x] Implement `ProceduralPlantBuilder.ts` (4 deterministic low-poly silhouettes `< 250` tris each, shared geo/mat cache, `z` elevation + vertical guide line + floor contact shadow, status ring, padded `>= 0.35 m` touch hit cylinder).
+- [x] Implement `SceneController.ts` & `SceneView3D.tsx` (mobile-first DPR `<= 1.5`, no shadow maps, on-demand idle-sleeping RAF loop, `OrbitControls`, smooth `80%` → `30%` hover/tap-to-pin cutaway, portrait-aware camera framing, projected HTML room labels & clickable overdue/due-soon droplet badges, clean GPU disposal, HA Light/Dark lighting presets).
+- [x] **Verify**: `pnpm test` + visual browser test orbiting 360° around multi-room floorplan, hovering each room to confirm smooth 30% front-wall cutaway, clicking 3D flowers & droplet badges to water/inspect, and verifying Light/Dark, EN/DE, and `390×844` mobile portrait layout.
 
 ### Phase 5 — View 3 (Bonus): Pixel Scene Post-Processing & HACS Polish
 - [ ] Implement `three/PixelPass.ts` (low-res `NearestFilter` render target + depth/normal edge outlines + cozy palette quantization & Bayer dithering + texel snapping).
