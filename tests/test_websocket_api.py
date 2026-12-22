@@ -407,3 +407,140 @@ async def test_ws_wall_openings_validation_and_persistence(
         )
 
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_save_floorplan_validates_hex_colors(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+
+    vertices = {
+        "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+        "v2": {"id": "v2", "x": 4.0, "y": 0.0},
+        "v3": {"id": "v3", "x": 4.0, "y": 3.0},
+        "v4": {"id": "v4", "x": 0.0, "y": 3.0},
+    }
+
+    ok_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 300,
+            "type": f"{DOMAIN}/save_floorplan",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "vertices": vertices,
+            "walls": {
+                "w1": {
+                    "id": "w1",
+                    "start_vertex_id": "v1",
+                    "end_vertex_id": "v2",
+                    "color": "#AbC",
+                },
+                "w2": {
+                    "id": "w2",
+                    "start_vertex_id": "v2",
+                    "end_vertex_id": "v3",
+                    "color": "",
+                },
+            },
+            "rooms": {
+                "r1": {
+                    "id": "r1",
+                    "name": "Living Room",
+                    "vertex_ids": ["v1", "v2", "v3", "v4"],
+                    "wall_ids": ["w1", "w2"],
+                    "floor_color": "#EEF3EC",
+                }
+            },
+            "zones": {
+                "z1": {
+                    "id": "z1",
+                    "name": "Nook",
+                    "points": [
+                        {"x": 0.0, "y": 0.0},
+                        {"x": 2.0, "y": 0.0},
+                        {"x": 2.0, "y": 2.0},
+                    ],
+                    "floor_color": None,
+                }
+            },
+        },
+    )
+    assert ok_res["success"] is True
+    saved_floor = ok_res["result"]["data"]["floors"][0]
+    assert saved_floor["walls"]["w1"]["color"] == "#aabbcc"
+    assert "color" not in saved_floor["walls"]["w2"]
+    assert saved_floor["rooms"]["r1"]["floor_color"] == "#eef3ec"
+    assert "floor_color" not in saved_floor["zones"]["z1"]
+
+    for bad_color in ("red", "#12345", "#gggggg", "javascript:alert(1)"):
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 301,
+                    "type": f"{DOMAIN}/save_floorplan",
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "vertices": vertices,
+                    "walls": {
+                        "w1": {
+                            "id": "w1",
+                            "start_vertex_id": "v1",
+                            "end_vertex_id": "v2",
+                            "color": bad_color,
+                        }
+                    },
+                    "rooms": {},
+                },
+            )
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 302,
+                    "type": f"{DOMAIN}/save_floorplan",
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "vertices": vertices,
+                    "walls": {},
+                    "rooms": {
+                        "r1": {
+                            "id": "r1",
+                            "name": "Room",
+                            "vertex_ids": ["v1", "v2", "v3"],
+                            "wall_ids": [],
+                            "floor_color": bad_color,
+                        }
+                    },
+                },
+            )
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 303,
+                    "type": f"{DOMAIN}/save_floorplan",
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "vertices": vertices,
+                    "walls": {},
+                    "rooms": {},
+                    "zones": {
+                        "z1": {
+                            "id": "z1",
+                            "name": "Zone",
+                            "points": [
+                                {"x": 0.0, "y": 0.0},
+                                {"x": 2.0, "y": 0.0},
+                                {"x": 2.0, "y": 2.0},
+                            ],
+                            "floor_color": bad_color,
+                        }
+                    },
+                },
+            )
+
+    assert await async_unload_entry(hass, config_entry) is True

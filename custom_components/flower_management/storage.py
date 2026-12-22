@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 from typing import Any
 
@@ -25,10 +26,29 @@ from .const import (
     WALL_OPENING_SWING_SIDES,
 )
 
+_HEX_COLOR_RE = re.compile(r"^#(?:([0-9a-fA-F]{3})|([0-9a-fA-F]{6}))$")
+
 
 def round_m(value: float | int) -> float:
     """Round a meter measurement to millimeter precision (0.001 m)."""
     return round(float(value), COORD_PRECISION)
+
+
+def normalize_hex_color(value: Any) -> str | None:
+    """Validate and normalize a CSS hex color (#RGB or #RRGGBB) to lowercase #rrggbb.
+
+    Returns None for missing, empty, or invalid values.
+    """
+    if not isinstance(value, str):
+        return None
+    stripped = value.strip()
+    match = _HEX_COLOR_RE.match(stripped)
+    if not match:
+        return None
+    short_hex, full_hex = match.groups()
+    if short_hex is not None:
+        return "#" + "".join(ch * 2 for ch in short_hex.lower())
+    return f"#{full_hex.lower()}"
 
 
 def create_default_floor(
@@ -118,6 +138,9 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
         }
         if wall.get("thickness_m") is not None:
             normalized_wall["thickness_m"] = round_m(wall["thickness_m"])
+        wall_color = normalize_hex_color(wall.get("color"))
+        if wall_color is not None:
+            normalized_wall["color"] = wall_color
         raw_openings = wall.get("openings")
         if isinstance(raw_openings, list):
             openings_out: list[dict[str, Any]] = []
@@ -142,8 +165,9 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
             "vertex_ids": [str(v) for v in (room.get("vertex_ids") or [])],
             "wall_ids": [str(w) for w in (room.get("wall_ids") or [])],
         }
-        if room.get("floor_color") is not None:
-            normalized_room["floor_color"] = str(room["floor_color"])
+        room_floor_color = normalize_hex_color(room.get("floor_color"))
+        if room_floor_color is not None:
+            normalized_room["floor_color"] = room_floor_color
         rooms_out[room_id] = normalized_room
 
     zones_out: dict[str, dict[str, Any]] = {}
@@ -169,8 +193,9 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
             "name": str(zone.get("name") or zone_id),
             "points": points_out,
         }
-        if zone.get("floor_color") is not None:
-            normalized_zone["floor_color"] = str(zone["floor_color"])
+        zone_floor_color = normalize_hex_color(zone.get("floor_color"))
+        if zone_floor_color is not None:
+            normalized_zone["floor_color"] = zone_floor_color
         zones_out[zone_id] = normalized_zone
 
     return {

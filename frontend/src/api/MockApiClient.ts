@@ -9,6 +9,7 @@ import {
   findRoomForPoint,
   findZoneForPoint,
   formatIsoUtc,
+  normalizeHexColor,
   roundMeters,
 } from "./status";
 import type {
@@ -393,6 +394,30 @@ export class MockApiClient implements ApiClient {
           if (!floor.zones || typeof floor.zones !== "object") {
             floor.zones = {};
           }
+          for (const wall of Object.values(floor.walls ?? {})) {
+            const normColor = normalizeHexColor(wall.color);
+            if (normColor !== null) {
+              wall.color = normColor;
+            } else {
+              delete wall.color;
+            }
+          }
+          for (const room of Object.values(floor.rooms ?? {})) {
+            const normColor = normalizeHexColor(room.floor_color);
+            if (normColor !== null) {
+              room.floor_color = normColor;
+            } else {
+              delete room.floor_color;
+            }
+          }
+          for (const zone of Object.values(floor.zones ?? {})) {
+            const normColor = normalizeHexColor(zone.floor_color);
+            if (normColor !== null) {
+              zone.floor_color = normColor;
+            } else {
+              delete zone.floor_color;
+            }
+          }
         }
         for (const flower of Object.values(parsed.flowers ?? {})) {
           if (typeof flower.z !== "number" || !Number.isFinite(flower.z)) {
@@ -537,21 +562,52 @@ export class MockApiClient implements ApiClient {
         { id, x: roundMeters(v.x), y: roundMeters(v.y) },
       ]),
     );
-    floor.walls = structuredClone(input.walls);
-    floor.rooms = structuredClone(input.rooms);
+    floor.walls = Object.fromEntries(
+      Object.entries(input.walls).map(([id, w]) => {
+        const cloned = structuredClone(w);
+        const normColor = normalizeHexColor(cloned.color);
+        if (normColor !== null) {
+          cloned.color = normColor;
+        } else {
+          delete cloned.color;
+        }
+        return [id, cloned];
+      }),
+    );
+    floor.rooms = Object.fromEntries(
+      Object.entries(input.rooms).map(([id, r]) => {
+        const cloned = structuredClone(r);
+        const normColor = normalizeHexColor(cloned.floor_color);
+        if (normColor !== null) {
+          cloned.floor_color = normColor;
+        } else {
+          delete cloned.floor_color;
+        }
+        return [id, cloned];
+      }),
+    );
     if (input.zones !== undefined) {
       floor.zones = Object.fromEntries(
-        Object.entries(input.zones).map(([id, z]) => [
-          id,
-          {
-            ...structuredClone(z),
-            id: z.id || id,
-            points: z.points.map((pt) => ({
-              x: roundMeters(pt.x),
-              y: roundMeters(pt.y),
-            })),
-          },
-        ]),
+        Object.entries(input.zones).map(([id, z]) => {
+          const cloned = structuredClone(z);
+          const normColor = normalizeHexColor(cloned.floor_color);
+          if (normColor !== null) {
+            cloned.floor_color = normColor;
+          } else {
+            delete cloned.floor_color;
+          }
+          return [
+            id,
+            {
+              ...cloned,
+              id: cloned.id || id,
+              points: cloned.points.map((pt) => ({
+                x: roundMeters(pt.x),
+                y: roundMeters(pt.y),
+              })),
+            },
+          ];
+        }),
       );
     } else if (!floor.zones) {
       floor.zones = {};

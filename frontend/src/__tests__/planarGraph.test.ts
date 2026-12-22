@@ -247,4 +247,35 @@ describe("planarGraph — stable room ID preservation & exact meter wall editing
     expect(pt.x).toBe(3.1);
     expect(pt.y).toBe(4.8);
   });
+
+  it("preserves wall color across T-junction splits and room floor_color across edits", () => {
+    let g = addRectangularRoom(emptyGraph(), 0, 0, 6, 4, "Living");
+    const roomId = Object.keys(g.rooms)[0]!;
+    g.rooms[roomId]!.floor_color = "#eef3ec";
+
+    // Paint the top wall (y = 0) terracotta
+    const topWall = Object.values(g.walls).find((w) => {
+      const a = g.vertices[w.start_vertex_id]!;
+      const b = g.vertices[w.end_vertex_id]!;
+      return a.y === 0 && b.y === 0;
+    })!;
+    topWall.color = "#c96f4b";
+
+    // Split the top wall at (3, 0) with a divider wall down to (3, 4)
+    g = addWall(g, { x: 3, y: 0 }, { x: 3, y: 4 });
+
+    const topSegments = Object.values(g.walls).filter((w) => {
+      const a = g.vertices[w.start_vertex_id]!;
+      const b = g.vertices[w.end_vertex_id]!;
+      return a.y === 0 && b.y === 0;
+    });
+    expect(topSegments).toHaveLength(2);
+    for (const seg of topSegments) {
+      expect(seg.color).toBe("#c96f4b");
+    }
+
+    // Room floor_color is preserved on the matched room after resize
+    const matchedRoom = g.rooms[roomId];
+    expect(matchedRoom?.floor_color).toBe("#eef3ec");
+  });
 });

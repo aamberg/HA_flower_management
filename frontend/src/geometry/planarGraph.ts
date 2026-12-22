@@ -255,6 +255,7 @@ export function normalizePlanarGraph(
         ...(wall.thickness_m !== undefined
           ? { thickness_m: roundMeters(wall.thickness_m) }
           : {}),
+        ...(wall.color !== undefined ? { color: wall.color } : {}),
         ...(childOpenings.length > 0 ? { openings: childOpenings } : {}),
       });
     }
@@ -287,6 +288,7 @@ export function normalizePlanarGraph(
       ...(wall.thickness_m !== undefined
         ? { thickness_m: roundMeters(wall.thickness_m) }
         : {}),
+      ...(wall.color !== undefined ? { color: wall.color } : {}),
       ...(clampedOpenings.length > 0 ? { openings: clampedOpenings } : {}),
     };
   }

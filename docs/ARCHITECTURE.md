@@ -98,6 +98,7 @@ export interface WallSegment {
   start_vertex_id: string;
   end_vertex_id: string;
   thickness_m?: number; // overrides floor default when set
+  color?: string;       // optional hex color (#rrggbb; #RGB auto-expands)
   openings?: WallOpening[];
 }
 
@@ -106,7 +107,7 @@ export interface Room {
   name: string;
   vertex_ids: string[]; // CCW ordered polygon vertices
   wall_ids: string[];   // boundary WallSegment IDs
-  floor_color?: string; // optional subtle tint
+  floor_color?: string; // optional hex tint (#rrggbb; #RGB auto-expands)
 }
 
 export interface ZonePoint {
@@ -118,7 +119,7 @@ export interface Zone {
   id: string;
   name: string;
   points: ZonePoint[];  // ordered polygon vertices in meters (min 3)
-  floor_color?: string; // optional tint (reserved for Phase 3)
+  floor_color?: string; // optional hex tint (#rrggbb; #RGB auto-expands)
 }
 
 export interface Flower {

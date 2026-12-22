@@ -25,7 +25,10 @@ from custom_components.flower_management.const import (
     SCHEMA_VERSION,
 )
 from custom_components.flower_management.coordinator import FlowerManagementCoordinator
-from custom_components.flower_management.storage import FlowerManagementStorage
+from custom_components.flower_management.storage import (
+    FlowerManagementStorage,
+    normalize_hex_color,
+)
 
 
 async def test_storage_seeds_default_floor_on_first_run(hass: Any) -> None:
@@ -167,6 +170,88 @@ async def test_storage_normalizes_wall_openings_and_drops_invalid(hass: Any) -> 
     }
     # Wall without openings keeps backward-compatible shape (no empty openings key)
     assert "openings" not in saved["floors"][0]["walls"]["w2"]
+
+
+async def test_storage_normalizes_hex_colors_and_drops_invalid(hass: Any) -> None:
+    assert normalize_hex_color("#AbC") == "#aabbcc"
+    assert normalize_hex_color(" #1F2E3D ") == "#1f2e3d"
+    assert normalize_hex_color("") is None
+    assert normalize_hex_color(None) is None
+    assert normalize_hex_color("red") is None
+    assert normalize_hex_color("#12345") is None
+    assert normalize_hex_color("#gggggg") is None
+    assert normalize_hex_color("javascript:alert(1)") is None
+
+    storage = FlowerManagementStorage(hass)
+    data = await storage.async_load()
+    floor = data["floors"][0]
+    floor["vertices"] = {
+        "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+        "v2": {"id": "v2", "x": 4.0, "y": 0.0},
+        "v3": {"id": "v3", "x": 4.0, "y": 3.0},
+        "v4": {"id": "v4", "x": 0.0, "y": 3.0},
+    }
+    floor["walls"] = {
+        "w1": {
+            "id": "w1",
+            "start_vertex_id": "v1",
+            "end_vertex_id": "v2",
+            "color": "#F0A",
+        },
+        "w2": {
+            "id": "w2",
+            "start_vertex_id": "v2",
+            "end_vertex_id": "v3",
+            "color": "not-a-color",
+        },
+    }
+    floor["rooms"] = {
+        "r1": {
+            "id": "r1",
+            "name": "Living Room",
+            "vertex_ids": ["v1", "v2", "v3", "v4"],
+            "wall_ids": ["w1", "w2"],
+            "floor_color": " #E8F0E5 ",
+        },
+        "r2": {
+            "id": "r2",
+            "name": "Legacy Room",
+            "vertex_ids": ["v1", "v2", "v3", "v4"],
+            "wall_ids": [],
+            "floor_color": "rgb(1, 2, 3)",
+        },
+    }
+    floor["zones"] = {
+        "z1": {
+            "id": "z1",
+            "name": "Sunny Nook",
+            "points": [
+                {"x": 0.0, "y": 0.0},
+                {"x": 2.0, "y": 0.0},
+                {"x": 2.0, "y": 2.0},
+            ],
+            "floor_color": "#3aB",
+        },
+        "z2": {
+            "id": "z2",
+            "name": "Bad Zone",
+            "points": [
+                {"x": 0.0, "y": 0.0},
+                {"x": 2.0, "y": 0.0},
+                {"x": 2.0, "y": 2.0},
+            ],
+            "floor_color": "#12",
+        },
+    }
+
+    saved = await storage.async_save(data)
+    saved_floor = saved["floors"][0]
+    assert saved_floor["walls"]["w1"]["color"] == "#ff00aa"
+    assert "color" not in saved_floor["walls"]["w2"]
+    assert saved_floor["rooms"]["r1"]["floor_color"] == "#e8f0e5"
+    assert "floor_color" not in saved_floor["rooms"]["r2"]
+    assert saved_floor["zones"]["z1"]["floor_color"] == "#33aabb"
+    assert "floor_color" not in saved_floor["zones"]["z2"]
 
 
 async def test_coordinator_floorplan_flowers_watering_and_moisture(

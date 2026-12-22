@@ -19,6 +19,7 @@ from .const import (
     WALL_OPENING_SWING_SIDES,
 )
 from .coordinator import FlowerManagementCoordinator
+from .storage import normalize_hex_color
 
 _WS_REGISTERED_KEY = f"{DOMAIN}_ws_registered"
 
@@ -83,6 +84,18 @@ def _optional_entity_id(value: Any) -> str | None:
     return value
 
 
+def _optional_hex_color(value: Any) -> str | None:
+    """Validate and normalize an optional hex color (#RGB or #RRGGBB -> #rrggbb)."""
+    if value is None:
+        return None
+    if isinstance(value, str) and value.strip() == "":
+        return None
+    normalized = normalize_hex_color(value)
+    if normalized is None:
+        raise vol.Invalid("Color must be a valid hex string (#RGB or #RRGGBB)")
+    return normalized
+
+
 def _bounded_dict(key_validator: Any, value_validator: Any, max_items: int) -> Any:
     """Validate a dict with key/value schemas and maximum entry count."""
     dict_schema = vol.Schema({key_validator: value_validator})
@@ -124,6 +137,7 @@ WALL_SCHEMA = vol.Schema(
         vol.Required("start_vertex_id"): _valid_id,
         vol.Required("end_vertex_id"): _valid_id,
         vol.Optional("thickness_m"): vol.Any(None, _finite_float(0.02, 2.0)),
+        vol.Optional("color"): _optional_hex_color,
         vol.Optional("openings"): vol.All(
             [WALL_OPENING_SCHEMA], vol.Length(max=MAX_OPENINGS_PER_WALL)
         ),
@@ -140,7 +154,7 @@ ROOM_SCHEMA = vol.Schema(
         vol.Required("wall_ids"): vol.All(
             [_valid_id], vol.Length(max=MAX_ROOM_POINTS)
         ),
-        vol.Optional("floor_color"): vol.Any(None, _bounded_str(32, allow_empty=True)),
+        vol.Optional("floor_color"): _optional_hex_color,
     }
 )
 
@@ -158,7 +172,7 @@ ZONE_SCHEMA = vol.Schema(
         vol.Required("points"): vol.All(
             [ZONE_POINT_SCHEMA], vol.Length(min=3, max=MAX_ZONE_POINTS)
         ),
-        vol.Optional("floor_color"): vol.Any(None, _bounded_str(32, allow_empty=True)),
+        vol.Optional("floor_color"): _optional_hex_color,
     }
 )
 

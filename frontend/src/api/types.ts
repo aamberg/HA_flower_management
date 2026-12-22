@@ -67,6 +67,8 @@ export interface WallSegment {
   start_vertex_id: string;
   end_vertex_id: string;
   thickness_m?: number;
+  /** Optional wall color in normalized hex format (#rrggbb). */
+  color?: string;
   openings?: WallOpening[];
 }
 
@@ -77,6 +79,7 @@ export interface Room {
   vertex_ids: string[];
   /** Boundary WallSegment IDs. */
   wall_ids: string[];
+  /** Optional floor tint color in normalized hex format (#rrggbb). */
   floor_color?: string;
 }
 
@@ -90,7 +93,7 @@ export interface Zone {
   name: string;
   /** Ordered polygon vertices in meters (rounded to 0.001 m). */
   points: ZonePoint[];
-  /** Optional floor tint color (reserved for Phase 3). */
+  /** Optional floor tint color in normalized hex format (#rrggbb). */
   floor_color?: string;
 }
 

@@ -10348,6 +10348,7 @@ function Ct(e, t, n = gt) {
 				start_vertex_id: l[t],
 				end_vertex_id: l[t + 1],
 				...e.thickness_m === void 0 ? {} : { thickness_m: yt(e.thickness_m) },
+				...e.color === void 0 ? {} : { color: e.color },
 				...r.length > 0 ? { openings: r } : {}
 			});
 		}
@@ -10368,6 +10369,7 @@ function Ct(e, t, n = gt) {
 			start_vertex_id: e.start_vertex_id,
 			end_vertex_id: e.end_vertex_id,
 			...e.thickness_m === void 0 ? {} : { thickness_m: yt(e.thickness_m) },
+			...e.color === void 0 ? {} : { color: e.color },
 			...u.length > 0 ? { openings: u } : {}
 		};
 	}

@@ -28,8 +28,36 @@ export const DEFAULT_WALL_HEIGHT_M = 2.5;
 export const DEFAULT_WALL_THICKNESS_M = 0.15;
 export const DEFAULT_FLOWER_DIAMETER_M = 0.35;
 
+const HEX_COLOR_RE = /^#(?:([0-9a-fA-F]{3})|([0-9a-fA-F]{6}))$/;
+
 export function roundMeters(value: number): number {
   return Math.round(value * 1000) / 1000;
+}
+
+/**
+ * Validate and normalize a CSS hex color (#RGB or #RRGGBB) to lowercase #rrggbb.
+ * Mirrors custom_components/flower_management/storage.py:normalize_hex_color.
+ */
+export function normalizeHexColor(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const match = HEX_COLOR_RE.exec(value.trim());
+  if (!match) {
+    return null;
+  }
+  const [, shortHex, fullHex] = match;
+  if (shortHex !== undefined) {
+    return (
+      "#" +
+      shortHex
+        .toLowerCase()
+        .split("")
+        .map((ch) => ch + ch)
+        .join("")
+    );
+  }
+  return `#${fullHex!.toLowerCase()}`;
 }
 
 export function parseIsoDate(value: string | null | undefined): Date | null {
