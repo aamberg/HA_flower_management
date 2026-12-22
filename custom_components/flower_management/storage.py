@@ -45,6 +45,7 @@ def create_default_floor(
         "vertices": {},
         "walls": {},
         "rooms": {},
+        "zones": {},
     }
 
 
@@ -100,6 +101,33 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
             normalized_room["floor_color"] = str(room["floor_color"])
         rooms_out[room_id] = normalized_room
 
+    zones_out: dict[str, dict[str, Any]] = {}
+    for zid, zone in (floor.get("zones") or {}).items():
+        if not isinstance(zone, dict):
+            continue
+        zone_id = str(zone.get("id") or zid)
+        raw_points = zone.get("points") or []
+        points_out: list[dict[str, float]] = []
+        for pt in raw_points:
+            if not isinstance(pt, dict):
+                continue
+            points_out.append(
+                {
+                    "x": round_m(pt.get("x", 0.0)),
+                    "y": round_m(pt.get("y", 0.0)),
+                }
+            )
+        if len(points_out) < 3:
+            continue
+        normalized_zone: dict[str, Any] = {
+            "id": zone_id,
+            "name": str(zone.get("name") or zone_id),
+            "points": points_out,
+        }
+        if zone.get("floor_color") is not None:
+            normalized_zone["floor_color"] = str(zone["floor_color"])
+        zones_out[zone_id] = normalized_zone
+
     return {
         "id": str(floor.get("id") or f"floor_{index + 1}"),
         "name": str(floor.get("name") or f"Floor {index + 1}"),
@@ -111,6 +139,7 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
         "vertices": vertices_out,
         "walls": walls_out,
         "rooms": rooms_out,
+        "zones": zones_out,
     }
 
 
@@ -121,6 +150,7 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
         "id": fid,
         "floor_id": str(flower.get("floor_id") or DEFAULT_FLOOR_ID),
         "room_id": str(flower["room_id"]) if flower.get("room_id") is not None else None,
+        "zone_id": str(flower["zone_id"]) if flower.get("zone_id") is not None else None,
         "name": str(flower.get("name") or "Unnamed Flower"),
         "x": round_m(flower.get("x", 0.0)),
         "y": round_m(flower.get("y", 0.0)),

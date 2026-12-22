@@ -27129,13 +27129,14 @@ var vm = "flower_management", ym = class {
 		return this.hass.connection?.subscribeMessage ? this.hass.connection.subscribeMessage((t) => e(t), { type: `${vm}/subscribe` }) : () => void 0;
 	}
 	async saveFloorplan(e) {
-		return this.hass.callWS({
+		let t = {
 			type: `${vm}/save_floorplan`,
 			floor_id: e.floor_id,
 			vertices: e.vertices,
 			walls: e.walls,
 			rooms: e.rooms
-		});
+		};
+		return e.zones !== void 0 && (t.zones = e.zones), this.hass.callWS(t);
 	}
 	async upsertFloor(e) {
 		let t = {

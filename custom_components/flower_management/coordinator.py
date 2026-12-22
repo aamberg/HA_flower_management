@@ -34,7 +34,9 @@ from .photo_store import PhotoNotFoundError, PhotoStore, PhotoValidationError
 from .status import (
     compute_flower_status,
     compute_room_status,
+    compute_zone_status,
     find_room_for_point,
+    find_zone_for_point,
     format_iso_utc,
     parse_iso_datetime,
 )
@@ -183,14 +185,35 @@ class FlowerManagementCoordinator:
                 )
         return room_statuses
 
+    def get_zone_statuses(
+        self,
+        flower_statuses: dict[str, dict[str, Any]] | None = None,
+    ) -> dict[str, dict[str, Any]]:
+        """Compute runtime aggregate status for every zone across all floors."""
+        statuses_by_flower = (
+            flower_statuses
+            if flower_statuses is not None
+            else self.get_flower_statuses()
+        )
+        flowers = self.data.get("flowers", {})
+        zone_statuses: dict[str, dict[str, Any]] = {}
+        for floor in self.data.get("floors", []):
+            for zone_id in floor.get("zones", {}):
+                zone_statuses[zone_id] = compute_zone_status(
+                    zone_id, flowers, statuses_by_flower
+                )
+        return zone_statuses
+
     def get_state_payload(self, now: datetime | None = None) -> dict[str, Any]:
         """Build the full WebSocket state payload (never exposing API keys)."""
         flower_statuses = self.get_flower_statuses(now=now)
         room_statuses = self.get_room_statuses(flower_statuses)
+        zone_statuses = self.get_zone_statuses(flower_statuses)
         return {
             "data": deepcopy(self.data),
             "flower_statuses": flower_statuses,
             "room_statuses": room_statuses,
+            "zone_statuses": zone_statuses,
             "ai_available": self.is_ai_available(),
         }
 
@@ -206,8 +229,9 @@ class FlowerManagementCoordinator:
         vertices: dict[str, Any],
         walls: dict[str, Any],
         rooms: dict[str, Any],
+        zones: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Save floor geometry and recompute room_id for all flowers on that floor."""
+        """Save floor geometry and recompute room_id/zone_id for flowers on that floor."""
         async with self._lock:
             floor = self.get_floor(floor_id)
             if floor is None:
@@ -216,11 +240,20 @@ class FlowerManagementCoordinator:
             floor["vertices"] = deepcopy(vertices)
             floor["walls"] = deepcopy(walls)
             floor["rooms"] = deepcopy(rooms)
+            if zones is not None:
+                floor["zones"] = deepcopy(zones)
+            else:
+                floor.setdefault("zones", {})
 
-            # Recompute room assignments for flowers on this floor
+            # Recompute room and zone assignments for flowers on this floor
             for flower in self.data.get("flowers", {}).values():
                 if flower.get("floor_id") == floor_id:
                     flower["room_id"] = find_room_for_point(
+                        float(flower["x"]),
+                        float(flower["y"]),
+                        floor,
+                    )
+                    flower["zone_id"] = find_zone_for_point(
                         float(flower["x"]),
                         float(flower["y"]),
                         floor,
@@ -339,12 +372,14 @@ class FlowerManagementCoordinator:
             x = round_m(payload["x"])
             y = round_m(payload["y"])
             room_id = find_room_for_point(x, y, floor)
+            zone_id = find_zone_for_point(x, y, floor)
 
             existing = self.data.get("flowers", {}).get(flower_id)
             if existing is not None:
                 flower = deepcopy(existing)
                 flower["floor_id"] = floor_id
                 flower["room_id"] = room_id
+                flower["zone_id"] = zone_id
                 flower["name"] = str(payload.get("name", flower["name"]))
                 if "species" in payload:
                     if payload["species"]:
@@ -375,6 +410,7 @@ class FlowerManagementCoordinator:
                     "id": flower_id,
                     "floor_id": floor_id,
                     "room_id": room_id,
+                    "zone_id": zone_id,
                     "name": str(payload.get("name") or "New Flower"),
                     "x": x,
                     "y": y,

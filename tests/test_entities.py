@@ -25,6 +25,7 @@ from custom_components.flower_management.const import (
 from custom_components.flower_management.sensor import (
     FlowerStatusSensor,
     RoomFlowerStatusSensor,
+    ZoneFlowerStatusSensor,
 )
 
 
@@ -67,15 +68,34 @@ async def test_setup_registers_panel_services_and_dynamic_entities(
                 "wall_ids": ["w1", "w2", "w3", "w4"],
             }
         },
+        zones={
+            "zone_1": {
+                "id": "zone_1",
+                "name": "Window Nook",
+                "points": [
+                    {"x": 0.5, "y": 0.5},
+                    {"x": 3.0, "y": 0.5},
+                    {"x": 3.0, "y": 2.5},
+                    {"x": 0.5, "y": 2.5},
+                ],
+            }
+        },
     )
 
     sensors = hass.config_entries.entities["sensor"]
     room_sensors = [e for e in sensors if isinstance(e, RoomFlowerStatusSensor)]
+    zone_sensors = [e for e in sensors if isinstance(e, ZoneFlowerStatusSensor)]
     assert len(room_sensors) == 1
+    assert len(zone_sensors) == 1
     room_sensor = room_sensors[0]
+    zone_sensor = zone_sensors[0]
     assert room_sensor.name == "Living Room Flower Status"
     assert room_sensor.native_value == "empty"
     assert room_sensor.extra_state_attributes["total_flowers"] == 0
+    assert zone_sensor.name == "Window Nook Flower Status"
+    assert zone_sensor.native_value == "empty"
+    assert zone_sensor.extra_state_attributes["zone_name"] == "Window Nook"
+    assert zone_sensor.extra_state_attributes["total_flowers"] == 0
 
     # Add a flower -> sensor, button, and image entities dynamically registered
     flower = await coordinator.async_upsert_flower(
@@ -107,6 +127,8 @@ async def test_setup_registers_panel_services_and_dynamic_entities(
     assert f_sensor.name == "Monstera Status"
     assert f_sensor.native_value == "unknown"
     assert f_sensor.extra_state_attributes["room_name"] == "Living Room"
+    assert f_sensor.extra_state_attributes["zone_id"] == "zone_1"
+    assert f_sensor.extra_state_attributes["zone_name"] == "Window Nook"
     assert f_button.name == "Monstera Water"
     assert f_image.name == "Monstera Latest Photo"
     assert f_image.content_type == "image/webp"
@@ -118,6 +140,8 @@ async def test_setup_registers_panel_services_and_dynamic_entities(
     assert f_sensor.icon == "mdi:flower"
     assert room_sensor.native_value == "ok"
     assert room_sensor.extra_state_attributes["ok_count"] == 1
+    assert zone_sensor.native_value == "ok"
+    assert zone_sensor.extra_state_attributes["ok_count"] == 1
 
     # Calling HA service water_flower appends another event with note
     await hass.services.async_call(

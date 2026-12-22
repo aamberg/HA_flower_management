@@ -17,6 +17,7 @@ function makeFlower(overrides: Partial<Flower> = {}): Flower {
     id: "flower_1",
     floor_id: "floor_1",
     room_id: "room_1",
+    zone_id: null,
     name: "Monstera",
     species: "Monstera deliciosa",
     x: 1,

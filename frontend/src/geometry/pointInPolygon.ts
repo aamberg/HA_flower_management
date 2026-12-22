@@ -264,3 +264,167 @@ export function findRoomForPoint(
   }
   return null;
 }
+
+/**
+ * Return the zone_id on the given floor that contains (x, y), or null.
+ * Uses a deterministic smallest-area tie-breaker matching
+ * custom_components/flower_management/status.py::find_zone_for_point.
+ */
+export function findZoneForPoint(
+  x: number,
+  y: number,
+  floor: Partial<Pick<Floor, "zones">>,
+): string | null {
+  const zones = floor.zones;
+  if (!zones) {
+    return null;
+  }
+  const matches: Array<{ area: number; id: string }> = [];
+  for (const [zoneId, zone] of Object.entries(zones)) {
+    if (!zone || !Array.isArray(zone.points) || zone.points.length < 3) {
+      continue;
+    }
+    if (pointInPolygonPoints({ x, y }, zone.points)) {
+      matches.push({ area: polygonArea(zone.points), id: zoneId });
+    }
+  }
+  if (matches.length === 0) {
+    return null;
+  }
+  matches.sort((a, b) => a.area - b.area || a.id.localeCompare(b.id));
+  return matches[0]!.id;
+}
+
+function orientation(a: Point2D, b: Point2D, c: Point2D): number {
+  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+/**
+ * Return true if open segment (a1, a2) properly crosses open segment (b1, b2)
+ * (excluding shared endpoints and purely collinear touching).
+ */
+export function segmentsProperlyIntersect(
+  a1: Point2D,
+  a2: Point2D,
+  b1: Point2D,
+  b2: Point2D,
+  eps = 1e-9,
+): boolean {
+  const o1 = orientation(a1, a2, b1);
+  const o2 = orientation(a1, a2, b2);
+  const o3 = orientation(b1, b2, a1);
+  const o4 = orientation(b1, b2, a2);
+  return (
+    ((o1 > eps && o2 < -eps) || (o1 < -eps && o2 > eps)) &&
+    ((o3 > eps && o4 < -eps) || (o3 < -eps && o4 > eps))
+  );
+}
+
+/**
+ * Return true if a closed simple polygon has any self-intersecting edges.
+ */
+export function hasPolygonSelfIntersection(
+  polygon: ReadonlyArray<Point2D>,
+): boolean {
+  const n = polygon.length;
+  if (n < 4) {
+    return false;
+  }
+  for (let i = 0; i < n; i++) {
+    const a1 = polygon[i]!;
+    const a2 = polygon[(i + 1) % n]!;
+    for (let j = i + 2; j < n; j++) {
+      // Skip adjacent closing edge pair (0, n-1)
+      if (i === 0 && j === n - 1) {
+        continue;
+      }
+      const b1 = polygon[j]!;
+      const b2 = polygon[(j + 1) % n]!;
+      if (segmentsProperlyIntersect(a1, a2, b1, b2)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Return true if two simple polygons have overlapping interior area
+ * (edge-touching / shared boundaries are allowed).
+ */
+export function polygonsOverlap(
+  polyA: ReadonlyArray<Point2D>,
+  polyB: ReadonlyArray<Point2D>,
+): boolean {
+  if (polyA.length < 3 || polyB.length < 3) {
+    return false;
+  }
+  const boxA = polygonBoundingBox(polyA);
+  const boxB = polygonBoundingBox(polyB);
+  const eps = 1e-6;
+  if (
+    boxA.maxX <= boxB.minX + eps ||
+    boxB.maxX <= boxA.minX + eps ||
+    boxA.maxY <= boxB.minY + eps ||
+    boxB.maxY <= boxA.minY + eps
+  ) {
+    return false;
+  }
+
+  // 1. Any properly crossing edges mean overlapping interiors
+  for (let i = 0; i < polyA.length; i++) {
+    const a1 = polyA[i]!;
+    const a2 = polyA[(i + 1) % polyA.length]!;
+    for (let j = 0; j < polyB.length; j++) {
+      const b1 = polyB[j]!;
+      const b2 = polyB[(j + 1) % polyB.length]!;
+      if (segmentsProperlyIntersect(a1, a2, b1, b2)) {
+        return true;
+      }
+    }
+  }
+
+  // 2. Check vertices strictly inside the other polygon (containment / overlap)
+  const isPointStrictlyInside = (
+    p: Point2D,
+    poly: ReadonlyArray<Point2D>,
+  ): boolean => {
+    for (let i = 0; i < poly.length; i++) {
+      const { distance } = projectPointToSegment(
+        p,
+        poly[i]!,
+        poly[(i + 1) % poly.length]!,
+      );
+      if (distance < 1e-5) {
+        return false;
+      }
+    }
+    return pointInPolygonPoints(p, poly);
+  };
+
+  for (const p of polyA) {
+    if (isPointStrictlyInside(p, polyB)) return true;
+  }
+  for (const p of polyB) {
+    if (isPointStrictlyInside(p, polyA)) return true;
+  }
+
+  // 3. Check edge midpoints and centroids (handles identical / collinear-inscribed polygons)
+  for (let i = 0; i < polyA.length; i++) {
+    const a1 = polyA[i]!;
+    const a2 = polyA[(i + 1) % polyA.length]!;
+    const mid = { x: (a1.x + a2.x) / 2, y: (a1.y + a2.y) / 2 };
+    if (isPointStrictlyInside(mid, polyB)) return true;
+  }
+  for (let j = 0; j < polyB.length; j++) {
+    const b1 = polyB[j]!;
+    const b2 = polyB[(j + 1) % polyB.length]!;
+    const mid = { x: (b1.x + b2.x) / 2, y: (b1.y + b2.y) / 2 };
+    if (isPointStrictlyInside(mid, polyA)) return true;
+  }
+
+  if (isPointStrictlyInside(polygonCentroid(polyA), polyB)) return true;
+  if (isPointStrictlyInside(polygonCentroid(polyB), polyA)) return true;
+
+  return false;
+}

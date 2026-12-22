@@ -38,6 +38,7 @@ async def test_storage_seeds_default_floor_on_first_run(hass: Any) -> None:
     assert floor["id"] == DEFAULT_FLOOR_ID
     assert floor["wall_height_m"] == DEFAULT_WALL_HEIGHT_M
     assert floor["wall_thickness_m"] == DEFAULT_WALL_THICKNESS_M
+    assert floor["zones"] == {}
     assert data["flowers"] == {}
     assert data["placeables"] == {}
 
@@ -53,6 +54,15 @@ async def test_storage_rounds_meter_coordinates_to_millimeters(hass: Any) -> Non
         "id": "v1",
         "x": 1.234567,
         "y": 2.987654,
+    }
+    data["floors"][0]["zones"]["z1"] = {
+        "id": "z1",
+        "name": "Window Nook",
+        "points": [
+            {"x": 0.1234, "y": 0.5678},
+            {"x": 2.3456, "y": 0.5678},
+            {"x": 2.3456, "y": 2.1119},
+        ],
     }
     data["flowers"]["f1"] = {
         "id": "f1",
@@ -76,6 +86,9 @@ async def test_storage_rounds_meter_coordinates_to_millimeters(hass: Any) -> Non
     saved = await storage.async_save(data)
     assert saved["floors"][0]["vertices"]["v1"]["x"] == 1.235
     assert saved["floors"][0]["vertices"]["v1"]["y"] == 2.988
+    assert saved["floors"][0]["zones"]["z1"]["points"][0] == {"x": 0.123, "y": 0.568}
+    assert saved["floors"][0]["zones"]["z1"]["points"][2] == {"x": 2.346, "y": 2.112}
+    assert saved["flowers"]["f1"]["zone_id"] is None
     assert saved["flowers"]["f1"]["x"] == 0.556
     assert saved["flowers"]["f1"]["y"] == 1.111
     assert saved["flowers"]["f1"]["z"] == 0.0
@@ -122,9 +135,27 @@ async def test_coordinator_floorplan_flowers_watering_and_moisture(
             "wall_ids": ["w1", "w2", "w3", "w4"],
         }
     }
-    await coordinator.async_save_floorplan(DEFAULT_FLOOR_ID, vertices, walls, rooms)
+    zones = {
+        "zone_1": {
+            "id": "zone_1",
+            "name": "Window Nook",
+            "points": [
+                {"x": 0.5, "y": 0.5},
+                {"x": 3.0, "y": 0.5},
+                {"x": 3.0, "y": 2.5},
+                {"x": 0.5, "y": 2.5},
+            ],
+        }
+    }
+    await coordinator.async_save_floorplan(
+        DEFAULT_FLOOR_ID, vertices, walls, rooms, zones=zones
+    )
 
-    # Add a flower inside room_1 linked to a moisture sensor
+    # Saving floorplan without zones preserves existing zones
+    await coordinator.async_save_floorplan(DEFAULT_FLOOR_ID, vertices, walls, rooms)
+    assert "zone_1" in coordinator.data["floors"][0]["zones"]
+
+    # Add a flower inside room_1 and zone_1 linked to a moisture sensor
     flower = await coordinator.async_upsert_flower(
         {
             "floor_id": DEFAULT_FLOOR_ID,
@@ -138,6 +169,7 @@ async def test_coordinator_floorplan_flowers_watering_and_moisture(
         }
     )
     assert flower["room_id"] == "room_1"
+    assert flower["zone_id"] == "zone_1"
 
     # Water the flower and verify status becomes ok
     event = await coordinator.async_water_flower(flower["id"], note="Deep soak")
@@ -145,6 +177,7 @@ async def test_coordinator_floorplan_flowers_watering_and_moisture(
     payload = coordinator.get_state_payload()
     assert payload["flower_statuses"][flower["id"]]["state"] == "ok"
     assert payload["room_statuses"]["room_1"]["state"] == "ok"
+    assert payload["zone_statuses"]["zone_1"]["state"] == "ok"
 
     # Drop moisture below threshold -> live state listener fires and status becomes overdue
     before_count = len(notifications)

@@ -5,7 +5,9 @@ import {
   DEFAULT_WALL_THICKNESS_M,
   computeFlowerStatus,
   computeRoomStatus,
+  computeZoneStatus,
   findRoomForPoint,
+  findZoneForPoint,
   formatIsoUtc,
   roundMeters,
 } from "./status";
@@ -14,6 +16,7 @@ import type {
   AskAiInput,
   ComputedFlowerStatus,
   ComputedRoomStatus,
+  ComputedZoneStatus,
   Floor,
   Flower,
   FlowerManagementData,
@@ -124,6 +127,28 @@ export function createSeededMockData(
         floor_color: "#edf1f7",
       },
     },
+    zones: {
+      zone_window_nook: {
+        id: "zone_window_nook",
+        name: "Window Nook",
+        points: [
+          { x: 0.25, y: 0.25 },
+          { x: 2.35, y: 0.25 },
+          { x: 2.35, y: 2.35 },
+          { x: 0.25, y: 2.35 },
+        ],
+      },
+      zone_balcony: {
+        id: "zone_balcony",
+        name: "Balcony",
+        points: [
+          { x: 5.2, y: 4.3 },
+          { x: 8.3, y: 4.3 },
+          { x: 8.3, y: 6.8 },
+          { x: 5.2, y: 6.8 },
+        ],
+      },
+    },
   };
 
   const flowers: Record<string, Flower> = {
@@ -131,6 +156,7 @@ export function createSeededMockData(
       id: "flower_monstera",
       floor_id: "floor_1",
       room_id: "room_living",
+      zone_id: "zone_window_nook",
       name: "Monstera",
       species: "Monstera deliciosa",
       x: 1.2,
@@ -167,6 +193,7 @@ export function createSeededMockData(
       id: "flower_fiddle",
       floor_id: "floor_1",
       room_id: "room_living",
+      zone_id: null,
       name: "Fiddle Leaf Fig",
       species: "Ficus lyrata",
       x: 3.9,
@@ -192,6 +219,7 @@ export function createSeededMockData(
       id: "flower_basil",
       floor_id: "floor_1",
       room_id: "room_kitchen",
+      zone_id: null,
       name: "Kitchen Basil",
       species: "Ocimum basilicum",
       x: 6.8,
@@ -227,6 +255,7 @@ export function createSeededMockData(
       id: "flower_fern",
       floor_id: "floor_1",
       room_id: "room_bedroom",
+      zone_id: null,
       name: "Boston Fern",
       species: "Nephrolepis exaltata",
       x: 2.4,
@@ -294,9 +323,17 @@ export class MockApiClient implements ApiClient {
       if (!raw) return null;
       const parsed = JSON.parse(raw) as FlowerManagementData;
       if (parsed?.schema_version === 1 && Array.isArray(parsed.floors)) {
+        for (const floor of parsed.floors) {
+          if (!floor.zones || typeof floor.zones !== "object") {
+            floor.zones = {};
+          }
+        }
         for (const flower of Object.values(parsed.flowers ?? {})) {
           if (typeof flower.z !== "number" || !Number.isFinite(flower.z)) {
             flower.z = 0.0;
+          }
+          if (flower.zone_id === undefined) {
+            flower.zone_id = null;
           }
         }
         return parsed;
@@ -361,10 +398,18 @@ export class MockApiClient implements ApiClient {
     }
 
     const roomStatuses: Record<string, ComputedRoomStatus> = {};
+    const zoneStatuses: Record<string, ComputedZoneStatus> = {};
     for (const floor of this.data.floors) {
       for (const roomId of Object.keys(floor.rooms)) {
         roomStatuses[roomId] = computeRoomStatus(
           roomId,
+          this.data.flowers,
+          flowerStatuses,
+        );
+      }
+      for (const zoneId of Object.keys(floor.zones ?? {})) {
+        zoneStatuses[zoneId] = computeZoneStatus(
+          zoneId,
           this.data.flowers,
           flowerStatuses,
         );
@@ -375,6 +420,7 @@ export class MockApiClient implements ApiClient {
       data: structuredClone(this.data),
       flower_statuses: flowerStatuses,
       room_statuses: roomStatuses,
+      zone_statuses: zoneStatuses,
       ai_available: true,
     };
   }
@@ -397,6 +443,7 @@ export class MockApiClient implements ApiClient {
     for (const flower of Object.values(this.data.flowers)) {
       if (flower.floor_id === floor.id) {
         flower.room_id = findRoomForPoint(flower.x, flower.y, floor);
+        flower.zone_id = findZoneForPoint(flower.x, flower.y, floor);
       }
     }
   }
@@ -426,6 +473,23 @@ export class MockApiClient implements ApiClient {
     );
     floor.walls = structuredClone(input.walls);
     floor.rooms = structuredClone(input.rooms);
+    if (input.zones !== undefined) {
+      floor.zones = Object.fromEntries(
+        Object.entries(input.zones).map(([id, z]) => [
+          id,
+          {
+            ...structuredClone(z),
+            id: z.id || id,
+            points: z.points.map((pt) => ({
+              x: roundMeters(pt.x),
+              y: roundMeters(pt.y),
+            })),
+          },
+        ]),
+      );
+    } else if (!floor.zones) {
+      floor.zones = {};
+    }
     this.recomputeFlowerRooms(floor);
     this.saveToStorage();
     const payload = this.buildPayload();
@@ -469,6 +533,7 @@ export class MockApiClient implements ApiClient {
         vertices: {},
         walls: {},
         rooms: {},
+        zones: {},
       });
     }
 
@@ -509,11 +574,13 @@ export class MockApiClient implements ApiClient {
     const x = roundMeters(input.x);
     const y = roundMeters(input.y);
     const roomId = findRoomForPoint(x, y, floor);
+    const zoneId = findZoneForPoint(x, y, floor);
 
     const flower: Flower = {
       id: flowerId,
       floor_id: input.floor_id,
       room_id: roomId,
+      zone_id: zoneId,
       name: input.name.trim(),
       species:
         input.species !== undefined

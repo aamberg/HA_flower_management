@@ -56,13 +56,17 @@ export class HaApiClient implements ApiClient {
   async saveFloorplan(
     input: SaveFloorplanInput,
   ): Promise<FlowerManagementStatePayload> {
-    return this.hass.callWS<FlowerManagementStatePayload>({
+    const payload: Record<string, unknown> = {
       type: `${DOMAIN}/save_floorplan`,
       floor_id: input.floor_id,
       vertices: input.vertices,
       walls: input.walls,
       rooms: input.rooms,
-    });
+    };
+    if (input.zones !== undefined) {
+      payload.zones = input.zones;
+    }
+    return this.hass.callWS<FlowerManagementStatePayload>(payload);
   }
 
   async upsertFloor(

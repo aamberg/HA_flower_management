@@ -23,6 +23,8 @@ MAX_VERTICES = 2000
 MAX_WALLS = 4000
 MAX_ROOMS = 500
 MAX_ROOM_POINTS = 500
+MAX_ZONES = 500
+MAX_ZONE_POINTS = 500
 
 
 def _finite_float(min_val: float, max_val: float) -> Any:
@@ -120,6 +122,24 @@ ROOM_SCHEMA = vol.Schema(
     }
 )
 
+ZONE_POINT_SCHEMA = vol.Schema(
+    {
+        vol.Required("x"): _finite_float(-1000.0, 1000.0),
+        vol.Required("y"): _finite_float(-1000.0, 1000.0),
+    }
+)
+
+ZONE_SCHEMA = vol.Schema(
+    {
+        vol.Required("id"): _valid_id,
+        vol.Required("name"): _bounded_str(120),
+        vol.Required("points"): vol.All(
+            [ZONE_POINT_SCHEMA], vol.Length(min=3, max=MAX_ZONE_POINTS)
+        ),
+        vol.Optional("floor_color"): vol.Any(None, _bounded_str(32, allow_empty=True)),
+    }
+)
+
 CARE_INFO_SCHEMA = vol.Schema(
     {
         vol.Required("summary"): _bounded_str(2000),
@@ -203,6 +223,7 @@ def ws_subscribe(
         vol.Required("vertices"): _bounded_dict(_valid_id, VERTEX_SCHEMA, MAX_VERTICES),
         vol.Required("walls"): _bounded_dict(_valid_id, WALL_SCHEMA, MAX_WALLS),
         vol.Required("rooms"): _bounded_dict(_valid_id, ROOM_SCHEMA, MAX_ROOMS),
+        vol.Optional("zones"): _bounded_dict(_valid_id, ZONE_SCHEMA, MAX_ZONES),
     }
 )
 @websocket_api.async_response
@@ -211,7 +232,7 @@ async def ws_save_floorplan(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Save floorplan geometry, recompute room assignments, and return updated state."""
+    """Save floorplan geometry, recompute room/zone assignments, and return updated state."""
     coordinator = _get_coordinator(hass)
     if coordinator is None:
         connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
@@ -223,6 +244,7 @@ async def ws_save_floorplan(
             vertices=msg["vertices"],
             walls=msg["walls"],
             rooms=msg["rooms"],
+            zones=msg.get("zones"),
         )
     except KeyError as err:
         connection.send_error(msg["id"], "not_found", str(err))

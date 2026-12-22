@@ -7,7 +7,9 @@ from datetime import UTC, datetime
 from custom_components.flower_management.status import (
     compute_flower_status,
     compute_room_status,
+    compute_zone_status,
     find_room_for_point,
+    find_zone_for_point,
     point_in_polygon,
 )
 
@@ -179,3 +181,51 @@ def test_point_in_polygon_and_find_room() -> None:
     }
     assert find_room_for_point(1.25, 2.0, floor) == "room_living"
     assert find_room_for_point(-0.5, 1.0, floor) is None
+
+
+def test_find_zone_and_compute_zone_status() -> None:
+    floor = {
+        "zones": {
+            "zone_big": {
+                "id": "zone_big",
+                "name": "Big Zone",
+                "points": [
+                    {"x": 0.0, "y": 0.0},
+                    {"x": 5.0, "y": 0.0},
+                    {"x": 5.0, "y": 5.0},
+                    {"x": 0.0, "y": 5.0},
+                ],
+            },
+            "zone_small": {
+                "id": "zone_small",
+                "name": "Window Nook",
+                "points": [
+                    {"x": 0.5, "y": 0.5},
+                    {"x": 2.0, "y": 0.5},
+                    {"x": 2.0, "y": 2.0},
+                    {"x": 0.5, "y": 2.0},
+                ],
+            },
+        }
+    }
+    # Inside both -> deterministic smallest-area tie-breaker picks zone_small
+    assert find_zone_for_point(1.0, 1.0, floor) == "zone_small"
+    # Inside only big zone
+    assert find_zone_for_point(4.0, 4.0, floor) == "zone_big"
+    # Outside all zones
+    assert find_zone_for_point(8.0, 8.0, floor) is None
+
+    flowers = {
+        "f1": {"id": "f1", "zone_id": "zone_small"},
+        "f2": {"id": "f2", "zone_id": "zone_small"},
+    }
+    statuses = {
+        "f1": {"state": "ok"},
+        "f2": {"state": "overdue"},
+    }
+    z_status = compute_zone_status("zone_small", flowers, statuses)
+    assert z_status["state"] == "overdue"
+    assert z_status["total_flowers"] == 2
+    assert z_status["overdue_count"] == 1
+    assert z_status["ok_count"] == 1
+    assert compute_zone_status("zone_empty", flowers, statuses)["state"] == "empty"

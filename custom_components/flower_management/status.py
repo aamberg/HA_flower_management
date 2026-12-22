@@ -150,12 +150,13 @@ def compute_flower_status(
     }
 
 
-def compute_room_status(
-    room_id: str,
+def _compute_container_status(
+    assignment_key: str,
+    target_id: str,
     flowers: dict[str, dict[str, Any]],
     flower_statuses: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
-    """Compute aggregate status for a room from its assigned flowers."""
+    """Compute aggregate status for a room or zone from its assigned flowers."""
     flower_ids: list[str] = []
     overdue_count = 0
     due_soon_count = 0
@@ -163,7 +164,7 @@ def compute_room_status(
     unknown_count = 0
 
     for flower_id, flower in flowers.items():
-        if flower.get("room_id") != room_id:
+        if flower.get(assignment_key) != target_id:
             continue
         flower_ids.append(flower_id)
         status_state = flower_statuses.get(flower_id, {}).get("state", STATUS_UNKNOWN)
@@ -195,6 +196,37 @@ def compute_room_status(
         "unknown_count": unknown_count,
         "flower_ids": flower_ids,
     }
+
+
+def compute_room_status(
+    room_id: str,
+    flowers: dict[str, dict[str, Any]],
+    flower_statuses: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Compute aggregate status for a room from its assigned flowers."""
+    return _compute_container_status("room_id", room_id, flowers, flower_statuses)
+
+
+def compute_zone_status(
+    zone_id: str,
+    flowers: dict[str, dict[str, Any]],
+    flower_statuses: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Compute aggregate status for a zone from its assigned flowers."""
+    return _compute_container_status("zone_id", zone_id, flowers, flower_statuses)
+
+
+def polygon_area(polygon: list[tuple[float, float]]) -> float:
+    """Compute absolute area of a simple polygon using the Shoelace formula."""
+    n = len(polygon)
+    if n < 3:
+        return 0.0
+    total = 0.0
+    for i in range(n):
+        xi, yi = polygon[i]
+        xj, yj = polygon[(i + 1) % n]
+        total += xi * yj - xj * yi
+    return abs(total) / 2.0
 
 
 def point_in_polygon(
@@ -242,3 +274,34 @@ def find_room_for_point(
         if valid and len(polygon) >= 3 and point_in_polygon(x, y, polygon):
             return room_id
     return None
+
+
+def find_zone_for_point(
+    x: float,
+    y: float,
+    floor: dict[str, Any],
+) -> str | None:
+    """Return the zone_id on the given floor that contains (x, y), or None.
+
+    Uses a deterministic smallest-area tie-breaker as a backend safety net
+    in case overlapping zones are ever submitted directly.
+    """
+    zones = floor.get("zones", {})
+    matches: list[tuple[float, str]] = []
+    for zone_id, zone in zones.items():
+        if not isinstance(zone, dict):
+            continue
+        raw_points = zone.get("points") or []
+        polygon: list[tuple[float, float]] = []
+        valid = True
+        for pt in raw_points:
+            if not isinstance(pt, dict) or "x" not in pt or "y" not in pt:
+                valid = False
+                break
+            polygon.append((float(pt["x"]), float(pt["y"])))
+        if valid and len(polygon) >= 3 and point_in_polygon(x, y, polygon):
+            matches.append((polygon_area(polygon), str(zone_id)))
+    if not matches:
+        return None
+    matches.sort(key=lambda item: (item[0], item[1]))
+    return matches[0][1]

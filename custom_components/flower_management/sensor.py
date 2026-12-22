@@ -48,6 +48,20 @@ def _find_room_info(
     return None, None
 
 
+def _find_zone_info(
+    coordinator: FlowerManagementCoordinator,
+    zone_id: str | None,
+) -> tuple[str | None, dict[str, Any] | None]:
+    """Return (floor_id, zone_dict) for zone_id across all floors."""
+    if not zone_id:
+        return None, None
+    for floor in coordinator.data.get("floors", []):
+        zone = floor.get("zones", {}).get(zone_id)
+        if zone is not None:
+            return floor["id"], zone
+    return None, None
+
+
 class FlowerStatusSensor(SensorEntity):
     """Per-flower watering and moisture status sensor."""
 
@@ -102,6 +116,8 @@ class FlowerStatusSensor(SensorEntity):
         status = self._coordinator.get_flower_statuses().get(self._flower_id, {})
         room_id = flower.get("room_id")
         _, room = _find_room_info(self._coordinator, room_id)
+        zone_id = flower.get("zone_id")
+        _, zone = _find_zone_info(self._coordinator, zone_id)
         photos = flower.get("photos") or []
         latest_ai_note = photos[-1].get("ai_health_note") if photos else None
 
@@ -109,6 +125,8 @@ class FlowerStatusSensor(SensorEntity):
             "flower_id": self._flower_id,
             "room_id": room_id,
             "room_name": room["name"] if room else None,
+            "zone_id": zone_id,
+            "zone_name": zone["name"] if zone else None,
             "floor_id": flower.get("floor_id"),
             "species": flower.get("species"),
             "last_watered_at": status.get("last_watered_at"),
@@ -174,15 +192,69 @@ class RoomFlowerStatusSensor(SensorEntity):
         }
 
 
+class ZoneFlowerStatusSensor(SensorEntity):
+    """Per-zone summary sensor aggregating worst watering severity."""
+
+    _attr_should_poll = False
+    _attr_icon = "mdi:vector-polygon"
+
+    def __init__(
+        self,
+        coordinator: FlowerManagementCoordinator,
+        entry_id: str,
+        zone_id: str,
+    ) -> None:
+        """Initialize the zone summary sensor."""
+        self._coordinator = coordinator
+        self._zone_id = zone_id
+        self._attr_unique_id = f"{DOMAIN}_zone_{zone_id}_flower_status"
+        self._attr_device_info = _hub_device_info(entry_id)
+
+    @property
+    def available(self) -> bool:
+        _, zone = _find_zone_info(self._coordinator, self._zone_id)
+        return zone is not None
+
+    @property
+    def name(self) -> str:
+        _, zone = _find_zone_info(self._coordinator, self._zone_id)
+        base = zone["name"] if zone else self._zone_id
+        return f"{base} Flower Status"
+
+    @property
+    def native_value(self) -> str:
+        zone_statuses = self._coordinator.get_zone_statuses()
+        return str(
+            zone_statuses.get(self._zone_id, {}).get("state", ROOM_STATUS_EMPTY)
+        )
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        floor_id, zone = _find_zone_info(self._coordinator, self._zone_id)
+        status = self._coordinator.get_zone_statuses().get(self._zone_id, {})
+        return {
+            "zone_id": self._zone_id,
+            "zone_name": zone["name"] if zone else None,
+            "floor_id": floor_id,
+            "total_flowers": status.get("total_flowers", 0),
+            "overdue_count": status.get("overdue_count", 0),
+            "due_soon_count": status.get("due_soon_count", 0),
+            "ok_count": status.get("ok_count", 0),
+            "unknown_count": status.get("unknown_count", 0),
+            "flower_ids": status.get("flower_ids", []),
+        }
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up dynamic Flower and Room status sensors."""
+    """Set up dynamic Flower, Room, and Zone status sensors."""
     coordinator: FlowerManagementCoordinator = hass.data[DOMAIN][entry.entry_id]
     tracked_flowers: dict[str, FlowerStatusSensor] = {}
     tracked_rooms: dict[str, RoomFlowerStatusSensor] = {}
+    tracked_zones: dict[str, ZoneFlowerStatusSensor] = {}
 
     @callback
     def _sync_entities() -> None:
@@ -225,6 +297,27 @@ async def async_setup_entry(
                     hass.async_create_task(entity.async_remove(force_remove=True))
             else:
                 entity = tracked_rooms[room_id]
+                if entity.hass is not None:
+                    entity.async_write_ha_state()
+
+        current_zone_ids: set[str] = set()
+        for floor in coordinator.data.get("floors", []):
+            current_zone_ids.update(floor.get("zones", {}).keys())
+
+        for zone_id in sorted(current_zone_ids - set(tracked_zones.keys())):
+            entity = ZoneFlowerStatusSensor(coordinator, entry.entry_id, zone_id)
+            tracked_zones[zone_id] = entity
+            new_entities.append(entity)
+
+        for zone_id in list(tracked_zones.keys()):
+            if zone_id not in current_zone_ids:
+                entity = tracked_zones.pop(zone_id)
+                if entity.entity_id:
+                    ent_reg.async_remove(entity.entity_id)
+                if entity.hass is not None:
+                    hass.async_create_task(entity.async_remove(force_remove=True))
+            else:
+                entity = tracked_zones[zone_id]
                 if entity.hass is not None:
                     entity.async_write_ha_state()
 

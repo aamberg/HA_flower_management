@@ -53,6 +53,7 @@ function makeTwoRoomFloor(): Floor {
         wall_ids: ["w_b_north", "w_b_east", "w_b_south", "w_shared"],
       },
     },
+    zones: {},
   };
 }
 
@@ -90,6 +91,7 @@ function makeLShapedFloor(): Floor {
         wall_ids: ["w1", "w2", "w3", "w4", "w5", "w6"],
       },
     },
+    zones: {},
   };
 }
 
@@ -159,6 +161,7 @@ describe("wallCutaway", () => {
         w_div: { id: "w_div", start_vertex_id: "v1", end_vertex_id: "v2" },
       },
       rooms: {},
+      zones: {},
     };
 
     // Broadside view from South -> cuts to 30%

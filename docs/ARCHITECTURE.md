@@ -67,6 +67,7 @@ export interface Floor {
   vertices: Record<string, Vertex2D>;
   walls: Record<string, WallSegment>;
   rooms: Record<string, Room>;
+  zones: Record<string, Zone>;
 }
 
 export interface Vertex2D {
@@ -90,10 +91,23 @@ export interface Room {
   floor_color?: string; // optional subtle tint
 }
 
+export interface ZonePoint {
+  x: number; // meters
+  y: number; // meters
+}
+
+export interface Zone {
+  id: string;
+  name: string;
+  points: ZonePoint[];  // ordered polygon vertices in meters (min 3)
+  floor_color?: string; // optional tint (reserved for Phase 3)
+}
+
 export interface Flower {
   id: string;
   floor_id: string;
   room_id: string | null; // auto-assigned via point-in-polygon
+  zone_id: string | null; // auto-assigned via point-in-polygon (smallest-area tie-break)
   name: string;
   species?: string;
   x: number;              // center X in meters
@@ -173,6 +187,8 @@ export interface ComputedRoomStatus {
   unknown_count: number;
   flower_ids: string[];
 }
+
+export type ComputedZoneStatus = ComputedRoomStatus;
 ```
 
 ---
@@ -183,9 +199,9 @@ export interface ComputedRoomStatus {
 
 | Command Type | Payload | Response |
 | --- | --- | --- |
-| `flower_management/get_state` | `{}` | `{ data: FlowerManagementData, flower_statuses, room_statuses, ai_available: boolean }` |
+| `flower_management/get_state` | `{}` | `{ data: FlowerManagementData, flower_statuses, room_statuses, zone_statuses, ai_available: boolean }` |
 | `flower_management/subscribe` | `{}` | Subscribes client to live state-change push events (watering, moisture changes, edits from other tabs) |
-| `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms }` | Saves floor geometry, recomputes `flower.room_id`, syncs room HA entities, returns updated state |
+| `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms, zones? }` | Saves floor geometry (preserving existing `zones` when omitted), recomputes `flower.room_id` & `flower.zone_id`, syncs room/zone HA entities, returns updated state |
 | `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m? }` | Creates/updates floor |
 | `flower_management/floor/delete` | `{ floor_id }` | Deletes floor (refuses if last remaining floor) |
 | `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info? }` | Creates/updates flower, computes `room_id`, dynamically registers/updates HA entities |
@@ -234,11 +250,13 @@ Execution order:
 ### 3.4 Native Home Assistant Entities & Services
 
 - Per Flower (grouped under a HA Device or integration hub):
-  - `sensor.<flower_slug>_status`: state `ok | due_soon | overdue | unknown`, attributes: `flower_id`, `room_id`, `room_name`, `floor_id`, `species`, `last_watered_at`, `next_water_at`, `hours_until_water`, `watering_interval_days`, `moisture_entity_id`, `moisture_value`, `ai_health_note`.
+  - `sensor.<flower_slug>_status`: state `ok | due_soon | overdue | unknown`, attributes: `flower_id`, `room_id`, `room_name`, `zone_id`, `zone_name`, `floor_id`, `species`, `last_watered_at`, `next_water_at`, `hours_until_water`, `watering_interval_days`, `moisture_entity_id`, `moisture_value`, `ai_health_note`.
   - `button.<flower_slug>_water`: pressing logs a watering event immediately.
   - `image.<flower_slug>_latest`: serves the latest uploaded status photo (`content_type = "image/webp"`).
 - Per Room:
-  - `sensor.<room_slug>_flower_status`: state `overdue | due_soon | ok | empty` (worst severity among flowers in that room), attributes: `room_id`, `room_name`, `floor_id`, `total_flowers`, `overdue_count`, `due_soon_count`, `ok_count`, `flower_ids`.
+  - `sensor.<room_slug>_flower_status`: state `overdue | due_soon | ok | empty` (worst severity among flowers in that room), attributes: `room_id`, `room_name`, `floor_id`, `total_flowers`, `overdue_count`, `due_soon_count`, `ok_count`, `unknown_count`, `flower_ids`.
+- Per Zone:
+  - `sensor.<zone_slug>_flower_status`: state `overdue | due_soon | ok | empty` (worst severity among flowers in that zone), attributes: `zone_id`, `zone_name`, `floor_id`, `total_flowers`, `overdue_count`, `due_soon_count`, `ok_count`, `unknown_count`, `flower_ids`.
 - Services:
   - `flower_management.water_flower` (`flower_id`, optional `note`)
   - `flower_management.ask_ai` (`flower_id`, optional `language`)

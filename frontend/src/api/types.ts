@@ -27,6 +27,7 @@ export interface Floor {
   vertices: Record<string, Vertex2D>;
   walls: Record<string, WallSegment>;
   rooms: Record<string, Room>;
+  zones: Record<string, Zone>;
 }
 
 export interface Vertex2D {
@@ -52,10 +53,25 @@ export interface Room {
   floor_color?: string;
 }
 
+export interface ZonePoint {
+  x: number;
+  y: number;
+}
+
+export interface Zone {
+  id: string;
+  name: string;
+  /** Ordered polygon vertices in meters (rounded to 0.001 m). */
+  points: ZonePoint[];
+  /** Optional floor tint color (reserved for Phase 3). */
+  floor_color?: string;
+}
+
 export interface Flower {
   id: string;
   floor_id: string;
   room_id: string | null;
+  zone_id: string | null;
   name: string;
   species?: string;
   x: number;
@@ -135,10 +151,13 @@ export interface ComputedRoomStatus {
   flower_ids: string[];
 }
 
+export type ComputedZoneStatus = ComputedRoomStatus;
+
 export interface FlowerManagementStatePayload {
   data: FlowerManagementData;
   flower_statuses: Record<string, ComputedFlowerStatus>;
   room_statuses: Record<string, ComputedRoomStatus>;
+  zone_statuses: Record<string, ComputedZoneStatus>;
   ai_available: boolean;
 }
 
@@ -147,6 +166,7 @@ export interface SaveFloorplanInput {
   vertices: Record<string, Vertex2D>;
   walls: Record<string, WallSegment>;
   rooms: Record<string, Room>;
+  zones?: Record<string, Zone>;
 }
 
 export interface UpsertFloorInput {

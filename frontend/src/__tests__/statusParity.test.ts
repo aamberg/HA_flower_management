@@ -3,10 +3,16 @@ import { MockApiClient, createSeededMockData } from "../api/MockApiClient";
 import {
   computeFlowerStatus,
   computeRoomStatus,
+  computeZoneStatus,
   findRoomForPoint,
+  findZoneForPoint,
   pointInPolygon,
   roundMeters,
 } from "../api/status";
+import {
+  hasPolygonSelfIntersection,
+  polygonsOverlap,
+} from "../geometry/pointInPolygon";
 import type { Flower } from "../api/types";
 
 const BASE_NOW = new Date("2026-06-15T12:00:00.000Z");
@@ -16,6 +22,7 @@ function makeFlower(overrides: Partial<Flower> = {}): Flower {
     id: "flower_1",
     floor_id: "floor_1",
     room_id: "room_1",
+    zone_id: null,
     name: "Test Plant",
     x: 1.0,
     y: 1.0,
@@ -156,7 +163,78 @@ describe("status parity with custom_components/flower_management/status.py", () 
     expect(findRoomForPoint(6.5, 2.0, floor)).toBe("room_kitchen");
     expect(findRoomForPoint(2.0, 6.0, floor)).toBe("room_bedroom");
     expect(findRoomForPoint(7.0, 6.0, floor)).toBeNull();
+    expect(findZoneForPoint(1.2, 1.3, floor)).toBe("zone_window_nook");
+    expect(findZoneForPoint(6.5, 5.5, floor)).toBe("zone_balcony");
+    expect(findZoneForPoint(3.9, 2.8, floor)).toBeNull();
     expect(roundMeters(1.23456)).toBe(1.235);
+  });
+
+  it("aggregates zone status and detects self-intersection and overlap", () => {
+    const flowers: Record<string, Flower> = {
+      f1: makeFlower({ id: "f1", zone_id: "z1" }),
+      f2: makeFlower({ id: "f2", zone_id: "z1" }),
+    };
+    const statuses = {
+      f1: computeFlowerStatus(flowers.f1!, null, BASE_NOW),
+      f2: computeFlowerStatus(
+        makeFlower({
+          id: "f2",
+          watering_history: [
+            { id: "e", timestamp: "2026-06-01T00:00:00.000Z" },
+          ],
+        }),
+        null,
+        BASE_NOW,
+      ),
+    };
+    expect(computeZoneStatus("z1", flowers, statuses)).toMatchObject({
+      state: "overdue",
+      total_flowers: 2,
+      overdue_count: 1,
+      ok_count: 1,
+    });
+    expect(computeZoneStatus("z_empty", flowers, statuses)).toMatchObject({
+      state: "empty",
+      total_flowers: 0,
+    });
+
+    const rectA = [
+      { x: 0, y: 0 },
+      { x: 2, y: 0 },
+      { x: 2, y: 2 },
+      { x: 0, y: 2 },
+    ];
+    const rectAdjacent = [
+      { x: 2, y: 0 },
+      { x: 4, y: 0 },
+      { x: 4, y: 2 },
+      { x: 2, y: 2 },
+    ];
+    const rectOverlap = [
+      { x: 1, y: 1 },
+      { x: 3, y: 1 },
+      { x: 3, y: 3 },
+      { x: 1, y: 3 },
+    ];
+    const rectInside = [
+      { x: 0.5, y: 0.5 },
+      { x: 1.5, y: 0.5 },
+      { x: 1.5, y: 1.5 },
+      { x: 0.5, y: 1.5 },
+    ];
+    const bowtie = [
+      { x: 0, y: 0 },
+      { x: 2, y: 2 },
+      { x: 2, y: 0 },
+      { x: 0, y: 2 },
+    ];
+
+    expect(hasPolygonSelfIntersection(rectA)).toBe(false);
+    expect(hasPolygonSelfIntersection(bowtie)).toBe(true);
+    expect(polygonsOverlap(rectA, rectAdjacent)).toBe(false);
+    expect(polygonsOverlap(rectA, rectOverlap)).toBe(true);
+    expect(polygonsOverlap(rectA, rectInside)).toBe(true);
+    expect(polygonsOverlap(rectA, rectA)).toBe(true);
   });
 });
 
@@ -167,6 +245,10 @@ describe("MockApiClient", () => {
 
     expect(initial.data.schema_version).toBe(1);
     expect(initial.data.floors.length).toBe(1);
+    expect(Object.keys(initial.data.floors[0]!.zones).length).toBe(2);
+    expect(initial.data.flowers.flower_monstera?.zone_id).toBe("zone_window_nook");
+    expect(initial.zone_statuses.zone_window_nook?.state).toBe("ok");
+    expect(initial.zone_statuses.zone_balcony?.state).toBe("empty");
     expect(Object.keys(initial.data.flowers).length).toBe(4);
     expect(initial.flower_statuses.flower_monstera?.state).toBe("ok");
     expect(initial.flower_statuses.flower_fiddle?.state).toBe("due_soon");

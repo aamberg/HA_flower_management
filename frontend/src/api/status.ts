@@ -7,11 +7,13 @@
 
 import {
   findRoomForPoint,
+  findZoneForPoint,
   pointInPolygon,
 } from "../geometry/pointInPolygon";
 import type {
   ComputedFlowerStatus,
   ComputedRoomStatus,
+  ComputedZoneStatus,
   Flower,
   FlowerStatusReason,
   FlowerStatusState,
@@ -19,7 +21,7 @@ import type {
   WateringEvent,
 } from "./types";
 
-export { findRoomForPoint, pointInPolygon };
+export { findRoomForPoint, findZoneForPoint, pointInPolygon };
 
 export const DEFAULT_DUE_SOON_HOURS = 24;
 export const DEFAULT_WALL_HEIGHT_M = 2.5;
@@ -157,8 +159,9 @@ export function computeFlowerStatus(
   };
 }
 
-export function computeRoomStatus(
-  roomId: string,
+function computeContainerStatus(
+  assignmentKey: "room_id" | "zone_id",
+  targetId: string,
   flowers: Record<string, Flower>,
   flowerStatuses: Record<string, ComputedFlowerStatus>,
 ): ComputedRoomStatus {
@@ -169,7 +172,7 @@ export function computeRoomStatus(
   let unknownCount = 0;
 
   for (const [flowerId, flower] of Object.entries(flowers)) {
-    if (flower.room_id !== roomId) {
+    if (flower[assignmentKey] !== targetId) {
       continue;
     }
     flowerIds.push(flowerId);
@@ -206,4 +209,20 @@ export function computeRoomStatus(
     unknown_count: unknownCount,
     flower_ids: flowerIds,
   };
+}
+
+export function computeRoomStatus(
+  roomId: string,
+  flowers: Record<string, Flower>,
+  flowerStatuses: Record<string, ComputedFlowerStatus>,
+): ComputedRoomStatus {
+  return computeContainerStatus("room_id", roomId, flowers, flowerStatuses);
+}
+
+export function computeZoneStatus(
+  zoneId: string,
+  flowers: Record<string, Flower>,
+  flowerStatuses: Record<string, ComputedFlowerStatus>,
+): ComputedZoneStatus {
+  return computeContainerStatus("zone_id", zoneId, flowers, flowerStatuses);
 }
