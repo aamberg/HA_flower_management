@@ -314,6 +314,42 @@ export function FloorplanEditor2D({
     [floor.walls, floor.vertices, commitWalls],
   );
 
+  const handleSetWallColor = useCallback(
+    (wallId: string, color: string | undefined) => {
+      const wall = floor.walls[wallId];
+      if (!wall) return;
+      const nextWall: WallSegment = { ...wall };
+      if (color) {
+        nextWall.color = color;
+      } else {
+        delete nextWall.color;
+      }
+      commitWalls({ ...floor.walls, [wallId]: nextWall });
+    },
+    [floor.walls, commitWalls],
+  );
+
+  const handleSetRoomColor = useCallback(
+    (roomId: string, color: string | undefined) => {
+      const room = floor.rooms[roomId];
+      if (!room) return;
+      const nextRoom = { ...room };
+      if (color) {
+        nextRoom.floor_color = color;
+      } else {
+        delete nextRoom.floor_color;
+      }
+      void onSaveFloorplan({
+        floor_id: floor.id,
+        vertices: floor.vertices,
+        walls: floor.walls,
+        rooms: { ...floor.rooms, [roomId]: nextRoom },
+        zones: floor.zones ?? {},
+      });
+    },
+    [floor.id, floor.vertices, floor.walls, floor.rooms, floor.zones, onSaveFloorplan],
+  );
+
   const handleDeleteOpening = useCallback(
     (wallId: string, openingId: string) => {
       const wall = floor.walls[wallId];
@@ -1210,7 +1246,7 @@ export function FloorplanEditor2D({
                   >
                     <polygon
                       points={pointsAttr}
-                      className={`fm-room-poly ${isSelected ? "fm-room-selected" : ""}`}
+                      className={`fm-room-poly ${room.floor_color ? "fm-room-custom" : ""} ${isSelected ? "fm-room-selected" : ""}`}
                       style={
                         room.floor_color
                           ? { fill: room.floor_color }
@@ -1289,7 +1325,12 @@ export function FloorplanEditor2D({
                   >
                     <polygon
                       points={pointsAttr}
-                      className={`fm-zone-poly ${isSelected ? "fm-zone-selected" : ""} ${isInvalid ? "fm-zone-invalid" : ""}`}
+                      className={`fm-zone-poly ${zone.floor_color ? "fm-zone-custom" : ""} ${isSelected ? "fm-zone-selected" : ""} ${isInvalid ? "fm-zone-invalid" : ""}`}
+                      style={
+                        zone.floor_color && !isInvalid
+                          ? { fill: zone.floor_color, stroke: zone.floor_color }
+                          : undefined
+                      }
                     />
                     <text
                       x={centerScreen.x}
@@ -1398,6 +1439,21 @@ export function FloorplanEditor2D({
                       setSelection({ kind: "wall", id: wall.id });
                     }}
                   >
+                    {wall.color && (
+                      <line
+                        x1={sa.x}
+                        y1={sa.y}
+                        x2={sb.x}
+                        y2={sb.y}
+                        strokeWidth={thicknessPx + 3.5}
+                        strokeLinecap="round"
+                        className={
+                          isSelected
+                            ? "fm-wall-casing-selected"
+                            : "fm-wall-casing"
+                        }
+                      />
+                    )}
                     <line
                       x1={sa.x}
                       y1={sa.y}
@@ -1405,7 +1461,8 @@ export function FloorplanEditor2D({
                       y2={sb.y}
                       strokeWidth={thicknessPx}
                       strokeLinecap="round"
-                      className={`fm-wall-line ${isSelected ? "fm-wall-selected" : ""}`}
+                      className={`fm-wall-line ${wall.color ? "fm-wall-line-custom" : ""} ${isSelected ? "fm-wall-selected" : ""}`}
+                      style={wall.color ? { stroke: wall.color } : undefined}
                     />
                     {lenM >= 0.4 && (
                       <g pointerEvents="none">
@@ -1823,6 +1880,7 @@ export function FloorplanEditor2D({
             commitGraph(deleteWall(floor, wallId));
             setSelection(null);
           }}
+          onSetWallColor={handleSetWallColor}
           onSelectOpening={(wallId, openingId) => {
             setSelection({ kind: "opening", wallId, id: openingId });
           }}
@@ -1831,6 +1889,7 @@ export function FloorplanEditor2D({
           onRenameRoom={(roomId, name) => {
             commitGraph(renameRoom(floor, roomId, name));
           }}
+          onSetRoomColor={handleSetRoomColor}
           onUpdateZone={handleUpdateZone}
           onDeleteZone={handleDeleteZone}
           zoneError={zoneError}

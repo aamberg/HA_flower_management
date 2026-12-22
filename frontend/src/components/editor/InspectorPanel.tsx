@@ -24,6 +24,11 @@ import {
   MIN_OPENING_WIDTH_M,
 } from "../../geometry/wallOpenings";
 import type { Translator } from "../../i18n";
+import {
+  ColorPickerField,
+  FLOOR_COLOR_PRESETS,
+  WALL_COLOR_PRESETS,
+} from "./ColorPickerField";
 import type { EditorTool } from "./EditorToolbar";
 
 export type EditorSelection =
@@ -47,10 +52,12 @@ export interface InspectorPanelProps {
     keepRectAligned: boolean,
   ) => void;
   onDeleteWall: (wallId: string) => void;
+  onSetWallColor: (wallId: string, color: string | undefined) => void;
   onSelectOpening?: (wallId: string, openingId: string) => void;
   onUpdateOpening?: (wallId: string, opening: WallOpening) => void;
   onDeleteOpening?: (wallId: string, openingId: string) => void;
   onRenameRoom: (roomId: string, name: string) => void;
+  onSetRoomColor: (roomId: string, color: string | undefined) => void;
   onUpdateZone: (zone: Zone) => boolean;
   onDeleteZone: (zoneId: string) => void;
   zoneError?: string | null;
@@ -75,10 +82,12 @@ export function InspectorPanel({
   activeTool,
   onResizeWall,
   onDeleteWall,
+  onSetWallColor,
   onSelectOpening,
   onUpdateOpening,
   onDeleteOpening,
   onRenameRoom,
+  onSetRoomColor,
   onUpdateZone,
   onDeleteZone,
   zoneError,
@@ -279,6 +288,17 @@ export function InspectorPanel({
               </div>
             </div>
           )}
+
+          <ColorPickerField
+            label={t("inspector.wallColor")}
+            value={selectedWall.color}
+            defaultPreviewHex="#f1ede5"
+            presets={WALL_COLOR_PRESETS}
+            resetLabel={t("inspector.colorReset")}
+            invalidHint={t("inspector.colorInvalid")}
+            customAriaLabel={t("inspector.colorCustomAria")}
+            onChange={(hex) => onSetWallColor(selectedWall.id, hex)}
+          />
 
           <button
             type="button"
@@ -549,6 +569,17 @@ export function InspectorPanel({
               {t("inspector.saveRoom")}
             </button>
           </form>
+
+          <ColorPickerField
+            label={t("inspector.roomColor")}
+            value={selectedRoom.floor_color}
+            defaultPreviewHex="#f5efe6"
+            presets={FLOOR_COLOR_PRESETS}
+            resetLabel={t("inspector.colorReset")}
+            invalidHint={t("inspector.colorInvalid")}
+            customAriaLabel={t("inspector.colorCustomAria")}
+            onChange={(hex) => onSetRoomColor(selectedRoom.id, hex)}
+          />
         </div>
       )}
 
@@ -590,6 +621,25 @@ export function InspectorPanel({
           </form>
 
           {zoneError && <div className="fm-error">{zoneError}</div>}
+
+          <ColorPickerField
+            label={t("inspector.zoneColor")}
+            value={selectedZone.floor_color}
+            defaultPreviewHex="#0d9488"
+            presets={FLOOR_COLOR_PRESETS}
+            resetLabel={t("inspector.colorReset")}
+            invalidHint={t("inspector.colorInvalid")}
+            customAriaLabel={t("inspector.colorCustomAria")}
+            onChange={(hex) => {
+              const next: Zone = { ...selectedZone };
+              if (hex) {
+                next.floor_color = hex;
+              } else {
+                delete next.floor_color;
+              }
+              onUpdateZone(next);
+            }}
+          />
 
           <div className="fm-field">
             <span>{t("inspector.zoneVertices")}</span>

@@ -571,6 +571,22 @@
   fill-opacity: 0.25;
 }
 
+.fm-room-custom {
+  fill-opacity: 0.78;
+}
+
+.fm-root[data-theme="dark"] .fm-room-custom {
+  fill-opacity: 0.36;
+}
+
+.fm-room-custom:hover {
+  fill-opacity: 0.9;
+}
+
+.fm-root[data-theme="dark"] .fm-room-custom:hover {
+  fill-opacity: 0.46;
+}
+
 .fm-room-selected {
   stroke: var(--fm-primary);
   stroke-width: 2;
@@ -707,6 +723,18 @@
   cursor: move;
 }
 
+.fm-zone-custom {
+  fill-opacity: 0.4;
+}
+
+.fm-zone-custom:hover {
+  fill-opacity: 0.5;
+}
+
+.fm-zone-custom.fm-zone-selected {
+  fill-opacity: 0.52;
+}
+
 .fm-zone-invalid {
   fill: var(--fm-status-overdue) !important;
   fill-opacity: 0.18 !important;
@@ -819,10 +847,28 @@
   min-width: 0;
 }
 
+.fm-wall-casing {
+  stroke: rgba(25, 28, 34, 0.45);
+  pointer-events: none;
+}
+
+.fm-root[data-theme="dark"] .fm-wall-casing {
+  stroke: rgba(240, 244, 248, 0.45);
+}
+
+.fm-wall-casing-selected {
+  stroke: var(--fm-primary);
+  pointer-events: none;
+}
+
 .fm-wall-line {
   stroke: var(--fm-text);
   opacity: 0.85;
   cursor: pointer;
+}
+
+.fm-wall-line-custom {
+  opacity: 1;
 }
 
 .fm-wall-line:hover {
@@ -832,6 +878,82 @@
 .fm-wall-selected {
   stroke: var(--fm-primary);
   opacity: 1;
+}
+
+/* Color Picker Field */
+.fm-color-picker {
+  gap: 7px;
+}
+
+.fm-color-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fm-color-reset {
+  padding: 2px 7px;
+  font-size: 11px;
+  gap: 4px;
+}
+
+.fm-color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fm-color-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--fm-divider);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.12s ease;
+}
+
+.fm-color-swatch:hover {
+  transform: scale(1.1);
+}
+
+.fm-color-swatch-active {
+  border-color: var(--fm-surface);
+  box-shadow: 0 0 0 2px var(--fm-primary);
+}
+
+.fm-color-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fm-color-native {
+  width: 34px;
+  height: 30px;
+  padding: 1px;
+  border: 1px solid var(--fm-divider);
+  border-radius: 6px;
+  background: var(--fm-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.fm-color-hex-input {
+  flex: 1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.fm-input-invalid {
+  border-color: var(--fm-status-overdue);
+}
+
+.fm-color-error {
+  font-size: 11px;
+  margin-top: -2px;
 }
 
 .fm-dim-pill {
