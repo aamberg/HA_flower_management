@@ -23,8 +23,7 @@ flowchart LR
         API["ApiClient Interface\n(HaApiClient | MockApiClient)"]
         STATE["Floorplan & Plant Store\n(Meters as Canonical Coords)"]
         V1["View 1: 2D Editor\n(Canvas/SVG, Planar Graph)"]
-        V2["View 2: Three.js 3D\n(Procedural Plants + Wall Cutaway)"]
-        V3["View 3: Pixel Scene\n(Low-Res + Outlines + Palette Shader)"]
+        V2["View 2: Three.js 3D\n(Procedural Plants + Furniture + Wall Cutaway)"]
         UI["Shared Plant Menu & Details Drawer\n(Water, Photo Timeline, AskAI)"]
     end
 
@@ -39,8 +38,7 @@ flowchart LR
     API --> STATE
     STATE --> V1
     STATE --> V2
-    STATE --> V3
-    V1 & V2 & V3 --> UI
+    V1 & V2 --> UI
 ```
 
 ---
@@ -327,21 +325,12 @@ Execution order:
   - `FRONT_DOT_THRESHOLD = 0.15`
   - `CUTAWAY_DAMPING_RATE = 14`, `CUTAWAY_SNAP_EPSILON = 0.002`
 - Mobile-first rendering budget (~5-year-old tablets & ~3-year-old smartphones):
-  - Coarse-pointer touch devices: `antialias: false`, `renderer.setPixelRatio(Math.min(dpr, 1.0))`; desktop: `antialias: true`, `renderer.setPixelRatio(Math.min(dpr, 1.5))`; `powerPreference: "high-performance"`, `renderer.shadowMap.enabled = false` (fake radial contact-shadow discs on `y = 0` under pots), `MeshLambertMaterial` + shared geometries/materials, lazy Pixel-mode texture creation, and an **on-demand RAF loop** that sleeps completely when idle.
-  - Elevated flowers (`z > 0`) render pot + status ring at `y = z`, connected to the floor contact shadow at `y = 0` via a subtle vertical guide line.
-  - Room labels and overdue/due-soon water-droplet badges are rendered once by React and positioned via imperative DOM `transform` updates in `SceneController` only when the camera moves (zero per-frame React re-renders, no `backdrop-filter` over the WebGL canvas), alongside padded invisible plant hit cylinders (`min 0.35 m` radius).
+  - Coarse-pointer touch devices: `antialias: false`, `renderer.setPixelRatio(Math.min(dpr, 1.0))`; desktop: `antialias: true`, `renderer.setPixelRatio(Math.min(dpr, 1.5))`; `powerPreference: "high-performance"`, `renderer.shadowMap.enabled = false` (fake radial contact-shadow discs under pots), `MeshLambertMaterial` + shared geometries/materials, and an **on-demand RAF loop** that sleeps completely when idle.
+  - Elevated flowers (`z > 0`) render pot + status ring at `y = z`. When resting flush on a `can_place_flowers` furniture item (`z == furniture.z + furniture.height_m`), the contact shadow sits directly on the furniture surface and the floor guide line is hidden; free-floating/hanging flowers retain the guide line down to `y = 0`.
+  - Room/zone labels and overdue/due-soon water-droplet badges are rendered once by React and positioned via imperative DOM `transform` updates in `SceneController` only when the camera moves (zero per-frame React re-renders, no `backdrop-filter` over the WebGL canvas), alongside padded invisible plant hit cylinders (`min 0.35 m` radius).
   - Compact 3D HUD provides **Reset Camera** and **Walls: Auto / All Low**.
 - Each wall mesh uses `BoxGeometry(length, WALL_HEIGHT_M, thickness)` translated by `(0, WALL_HEIGHT_M / 2, 0)` so scaling `mesh.scale.y` keeps the wall planted on `y = 0`.
 - Static wall midpoints, outward normals, and vertex topology are precomputed once per floorplan in `buildFloorCutawayCache(floor)`:
   - Exterior walls (1 adjacent room) cut to `0.30` iff $\vec{n}_{\text{out}} \cdot \vec{v}_{\text{cam}} > 0.15$ (back exterior walls stay `0.80`).
   - Shared interior walls (2+ rooms) and freestanding walls (0 rooms) cut to `0.30` iff either face satisfies $\vec{n} \cdot \vec{v}_{\text{cam}} > 0.15$ (staying `0.80` when edge-on).
   - Targets recompute with zero heap allocations only when `wallMode` or camera XZ changes; wall & corner-pillar `scale.y` smoothly damp at rate `14` (or snap immediately when `prefers-reduced-motion: reduce` is enabled).
-
-### 4.3 View 3 — Hybrid HD-2D Pixel Scene Pipeline (`PixelAssetFactory.ts`, `PixelPlantBuilder.ts`, `PixelPass.ts`)
-
-- Shares the exact same `THREE.Scene`, `Camera`, `OrbitControls`, wall cutaway updates, flower elevation `z`, and raycasting (`SceneView3D` stays mounted across `3d` and `pixel` tabs).
-- Pipeline:
-  1. **Offline Procedural Pixel-Art Textures (`PixelAssetFactory.ts`)**: `NearestFilter` `CanvasTexture`s with zero external URLs — classic running-bond terracotta brick walls (world-space Y UV shader hook prevents vertical squishing during `80% → 30%` cutaway) + warm stone/mortar top caps, honey-oak wooden plank floors tiled in world meters, courtyard ground mat, and an extensible `PixelSpriteRegistry`.
-  2. **2.5D Pixel-Art Plant Sprites (`PixelPlantBuilder.ts`)**: `32×40` procedural pixel-art sprites for all 4 archetypes (`leafy`, `tall`, `succulent`, `trailing`) × 4 pot colors × healthy/overdue variants rendered as upright Y-axis cylindrical billboards with `alphaTest: 0.5`.
-  3. **Single-Pass Lightweight `PixelPass` (`PixelPass.ts`)**: Renders once into a low-res `WebGLRenderTarget` (`NearestFilter` + `DepthTexture`) scaled by `pixelSize` (`2 | 3 | 4`, default `2`, cycled via HUD), then applies ACESFilmic + sRGB tone mapping, linearized 4-neighbor depth-edge silhouette outlines, and subtle 4×4 ordered Bayer dithering/quantization.
-  4. **Theme Lighting**: Daylight in Light mode; cozy dimmed evening indoor lighting in Dark mode so brick and wood keep their natural warmth.

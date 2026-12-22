@@ -1,5 +1,5 @@
 /**
- * Mobile-first imperative Three.js scene controller for View 2 (3D) and View 3 (Pixel).
+ * Mobile-first imperative Three.js scene controller for View 2 (3D).
  *
  * Key performance invariants (ADR-008):
  * - Touch/mobile devices (`pointer: coarse`): antialias disabled, DPR capped at 1.0.
@@ -44,11 +44,6 @@ import {
   buildFurnitureMeshes,
   type FurnitureSceneHandles,
 } from "./FurnitureSceneBuilder";
-import { PixelPass, type PixelScale } from "./PixelPass";
-import {
-  buildPixelPlantsMeshes,
-  type PixelPlantsSceneHandles,
-} from "./PixelPlantBuilder";
 import {
   buildPlantsMeshes,
   type PlantsSceneHandles,
@@ -124,14 +119,10 @@ export class SceneController {
   private flowerStatuses: Record<string, ComputedFlowerStatus> = {};
   private theme: ThemeMode;
   private wallMode: WallCutawayMode = "auto";
-  private renderMode: "3d" | "pixel" = "3d";
-  private pixelScale: PixelScale = 2;
 
   private floorplanHandles: FloorplanSceneHandles | null = null;
   private furnitureHandles: FurnitureSceneHandles | null = null;
   private plantsHandles: PlantsSceneHandles | null = null;
-  private pixelPlantsHandles: PixelPlantsSceneHandles | null = null;
-  private pixelPass: PixelPass | null = null;
 
   private readonly roomLabelEls = new Map<string, HTMLElement>();
   private readonly zoneLabelEls = new Map<string, HTMLElement>();
@@ -281,29 +272,6 @@ export class SceneController {
   }
 
   private applyThemeLighting(theme: ThemeMode): void {
-    if (this.renderMode === "pixel") {
-      if (theme === "dark") {
-        // Cozy dimmed evening indoor lighting — keeps brick terracotta & oak floors warm
-        this.scene.background = new THREE.Color(0x12161d);
-        this.hemiLight.color.setHex(0xa8bce0);
-        this.hemiLight.groundColor.setHex(0x3a2d25);
-        this.hemiLight.intensity = 0.78;
-        this.dirLight.color.setHex(0xffdca8);
-        this.dirLight.intensity = 0.84;
-        this.ambientLight.intensity = 0.28;
-      } else {
-        // Warm sunlit pixel daylight
-        this.scene.background = new THREE.Color(0xd7e0d0);
-        this.hemiLight.color.setHex(0xfffdf5);
-        this.hemiLight.groundColor.setHex(0xbfb29e);
-        this.hemiLight.intensity = 0.96;
-        this.dirLight.color.setHex(0xfff5de);
-        this.dirLight.intensity = 0.92;
-        this.ambientLight.intensity = 0.22;
-      }
-      return;
-    }
-
     if (theme === "dark") {
       this.scene.background = new THREE.Color(0x14181e);
       this.hemiLight.color.setHex(0xd8e2f0);
@@ -323,27 +291,7 @@ export class SceneController {
     }
   }
 
-  private ensurePixelResources(): void {
-    if (!this.pixelPass) {
-      this.pixelPass = new PixelPass(this.width, this.height, this.pixelScale);
-      this.pixelPass.setTheme(this.theme);
-    }
-    if (!this.pixelPlantsHandles) {
-      this.pixelPlantsHandles = buildPixelPlantsMeshes(
-        this.flowers,
-        this.flowerStatuses,
-        this.theme,
-        this.placeables,
-      );
-      this.pixelPlantsHandles.root.visible = this.renderMode === "pixel";
-      this.scene.add(this.pixelPlantsHandles.root);
-    }
-  }
-
   private getActivePlantsHandles(): PlantsSceneHandles | null {
-    if (this.renderMode === "pixel" && this.pixelPlantsHandles) {
-      return this.pixelPlantsHandles;
-    }
     return this.plantsHandles;
   }
 
@@ -354,8 +302,6 @@ export class SceneController {
     this.floorplanHandles?.applyTheme(theme);
     this.furnitureHandles?.applyTheme(theme);
     this.plantsHandles?.applyTheme(theme);
-    this.pixelPlantsHandles?.applyTheme(theme);
-    this.pixelPass?.setTheme(theme);
     this.requestRender();
   }
 
@@ -363,32 +309,6 @@ export class SceneController {
     if (this.wallMode === mode) return;
     this.wallMode = mode;
     this.cutawayDirty = true;
-    this.requestRender();
-  }
-
-  /** Toggle between View 2 (3D) and View 3 (Pixel) with zero camera or scene rebuild. */
-  setRenderMode(mode: "3d" | "pixel"): void {
-    if (this.renderMode === mode) return;
-    this.renderMode = mode;
-    if (mode === "pixel") {
-      this.ensurePixelResources();
-    }
-    this.floorplanHandles?.setRenderMode(mode);
-    if (this.plantsHandles) {
-      this.plantsHandles.root.visible = mode === "3d";
-    }
-    if (this.pixelPlantsHandles) {
-      this.pixelPlantsHandles.root.visible = mode === "pixel";
-    }
-    this.applyThemeLighting(this.theme);
-    this.overlaysDirty = true;
-    this.requestRender();
-  }
-
-  setPixelScale(scale: PixelScale): void {
-    if (this.pixelScale === scale) return;
-    this.pixelScale = scale;
-    this.pixelPass?.setPixelSize(scale);
     this.requestRender();
   }
 
@@ -417,11 +337,7 @@ export class SceneController {
       this.furnitureHandles = null;
     }
 
-    this.floorplanHandles = buildFloorplanMeshes(
-      floor,
-      this.theme,
-      this.renderMode,
-    );
+    this.floorplanHandles = buildFloorplanMeshes(floor, this.theme);
     this.scene.add(this.floorplanHandles.root);
 
     if (isNewFloor) {
@@ -459,24 +375,7 @@ export class SceneController {
       this.theme,
       this.placeables,
     );
-    this.plantsHandles.root.visible = this.renderMode === "3d";
     this.scene.add(this.plantsHandles.root);
-
-    if (this.pixelPlantsHandles || this.renderMode === "pixel") {
-      if (this.pixelPlantsHandles) {
-        this.scene.remove(this.pixelPlantsHandles.root);
-        this.pixelPlantsHandles.dispose();
-        this.pixelPlantsHandles = null;
-      }
-      this.pixelPlantsHandles = buildPixelPlantsMeshes(
-        this.flowers,
-        this.flowerStatuses,
-        this.theme,
-        this.placeables,
-      );
-      this.pixelPlantsHandles.root.visible = this.renderMode === "pixel";
-      this.scene.add(this.pixelPlantsHandles.root);
-    }
   }
 
   setFlowers(
@@ -532,7 +431,6 @@ export class SceneController {
       Math.min(window.devicePixelRatio || 1, this.maxPixelRatio),
     );
     this.renderer.setSize(w, h, false);
-    this.pixelPass?.resize(w, h);
     this.overlaysDirty = true;
     this.requestRender();
   }
@@ -829,13 +727,7 @@ export class SceneController {
         }
       }
 
-      if (this.renderMode === "pixel") {
-        this.ensurePixelResources();
-        this.pixelPlantsHandles?.updateBillboards(this.camera.position);
-        this.pixelPass!.render(this.renderer, this.scene, this.camera);
-      } else {
-        this.renderer.render(this.scene, this.camera);
-      }
+      this.renderer.render(this.scene, this.camera);
       this.syncOverlayPositions();
     } finally {
       this.inTick = false;
@@ -892,15 +784,6 @@ export class SceneController {
       this.scene.remove(this.plantsHandles.root);
       this.plantsHandles.dispose();
       this.plantsHandles = null;
-    }
-    if (this.pixelPlantsHandles) {
-      this.scene.remove(this.pixelPlantsHandles.root);
-      this.pixelPlantsHandles.dispose();
-      this.pixelPlantsHandles = null;
-    }
-    if (this.pixelPass) {
-      this.pixelPass.dispose();
-      this.pixelPass = null;
     }
 
     this.renderer.dispose();

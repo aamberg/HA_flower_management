@@ -122,3 +122,15 @@ Record every non-trivial technical or design choice here using the template in `
 - **Consequences:**
   - *Positive:* Zero external assets/URLs, instant zero-rebuild switching between View 2 (`3D`) and View 3 (`Pixel`), non-squishing brick cutaway, easy extensibility for future pixel items, and low mobile/tablet GPU cost.
   - *Trade-offs / Constraints:* 2.5D billboard sprites face the camera horizontally rather than having full 3D top-down geometry when viewed from directly overhead; `PixelAssetFactory` textures and `PixelPass` render targets must be explicitly disposed on rebuild/unmount.
+
+---
+
+## ADR-010: Remove View 3 (Pixel Scene)
+
+- **Date:** 2026-12-22
+- **Status:** Accepted (supersedes ADR-009)
+- **Context:** View 3 (Pixel Scene) was previously hidden behind `PIXEL_VIEW_ENABLED = false`. Maintaining separate pixel textures, billboard sprites, shaders, post-processing targets, and tests added ongoing complexity for every new architectural and furniture feature.
+- **Decision:** Remove the Pixel Scene feature completely (`PixelPass.ts`, `PixelPlantBuilder.ts`, `PixelAssetFactory.ts`, `pixelScene.test.ts`, `config/features.ts`, mode switches, i18n keys, and pixel-specific CSS), streamlining the product around the two synchronized core views: **View 1 (2D Editor)** and **View 2 (3D Architectural View)**.
+- **Consequences:**
+  - *Positive:* Smaller HACS frontend bundle, simpler `SceneController` and `FloorplanMeshBuilder` maintenance, and faster feature iteration for furniture and floorplan capabilities.
+  - *Trade-offs:* Removes the stylized pixel-art rendering mode (recoverable from git history if ever wanted again).

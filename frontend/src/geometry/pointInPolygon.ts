@@ -431,7 +431,7 @@ export function polygonsOverlap(
 
 /**
  * Return the set of room IDs on a floor that contain (or overlap) at least one zone.
- * Used to hide an enclosing room's 3D/Pixel label when zones subdivide it.
+ * Used to hide an enclosing room's 3D label when zones subdivide it.
  */
 export function getRoomsContainingZones(
   floor: Pick<Floor, "vertices" | "rooms" | "zones">,

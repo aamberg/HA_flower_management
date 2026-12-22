@@ -1,4 +1,4 @@
-import { Compass, Droplets, Grid2x2, Layers, Thermometer } from "lucide-react";
+import { Compass, Droplets, Layers, Thermometer } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ClimateReading,
@@ -12,7 +12,6 @@ import type {
 } from "../../api/types";
 import type { WallCutawayMode } from "../../geometry/wallCutaway";
 import type { Translator } from "../../i18n";
-import { nextPixelScale, type PixelScale } from "./PixelPass";
 import { SceneController, type HoverTooltipState } from "./SceneController";
 
 export interface SceneView3DProps {
@@ -24,7 +23,6 @@ export interface SceneView3DProps {
   roomClimate?: Record<string, RoomClimateReadings>;
   zoneClimate?: Record<string, ZoneClimateReadings>;
   theme: ThemeMode;
-  renderMode?: "3d" | "pixel";
   onOpenFlowerMenu: (flowerId: string, anchor: { x: number; y: number }) => void;
 }
 
@@ -83,7 +81,6 @@ export function SceneView3D({
   roomClimate = {},
   zoneClimate = {},
   theme,
-  renderMode = "3d",
   onOpenFlowerMenu,
 }: SceneView3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -95,7 +92,6 @@ export function SceneView3D({
   onOpenFlowerMenuRef.current = onOpenFlowerMenu;
 
   const [wallMode, setWallMode] = useState<WallCutawayMode>("auto");
-  const [pixelScale, setPixelScale] = useState<PixelScale>(2);
   const [hover, setHover] = useState<HoverTooltipState | null>(null);
   const [contextLost, setContextLost] = useState(false);
 
@@ -160,7 +156,7 @@ export function SceneView3D({
       controller.dispose();
       controllerRef.current = null;
     };
-    // Theme, floor, flowers, wallMode, and renderMode sync via dedicated effects below
+    // Theme, floor, flowers, and wallMode sync via dedicated effects below
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -184,14 +180,6 @@ export function SceneView3D({
     controllerRef.current?.setWallMode(wallMode);
   }, [wallMode]);
 
-  useEffect(() => {
-    controllerRef.current?.setRenderMode(renderMode);
-  }, [renderMode]);
-
-  useEffect(() => {
-    controllerRef.current?.setPixelScale(pixelScale);
-  }, [pixelScale]);
-
   const hasGeometry =
     Object.keys(floor.walls).length > 0 || flowers.length > 0;
 
@@ -200,9 +188,7 @@ export function SceneView3D({
       <div
         ref={containerRef}
         className="fm-scene3d-canvas-host"
-        aria-label={
-          renderMode === "pixel" ? t("shell.pixelTitle") : t("shell.3dTitle")
-        }
+        aria-label={t("shell.3dTitle")}
       />
 
       {/* Projected 2D HTML Room Labels (positions updated imperatively by SceneController) */}
@@ -276,18 +262,8 @@ export function SceneView3D({
         })}
       </div>
 
-      {/* Compact 3D / Pixel HUD (top-right) */}
+      {/* Compact 3D HUD (top-right) */}
       <div className="fm-3d-hud">
-        {renderMode === "pixel" && (
-          <button
-            type="button"
-            className="fm-3d-hud-btn"
-            onClick={() => setPixelScale((prev) => nextPixelScale(prev))}
-          >
-            <Grid2x2 size={14} aria-hidden="true" />
-            <span>{t("scene3d.pixelScale", { scale: pixelScale })}</span>
-          </button>
-        )}
         <button
           type="button"
           className={`fm-3d-hud-btn ${wallMode === "all_low" ? "fm-3d-hud-btn-active" : ""}`}

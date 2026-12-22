@@ -6,7 +6,7 @@
  * (rounded to 0.001 m).
  */
 
-export type ViewMode = "editor" | "3d" | "pixel";
+export type ViewMode = "editor" | "3d";
 export type Language = "en" | "de";
 export type ThemeMode = "light" | "dark";
 

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PIXEL_VIEW_ENABLED } from "../config/features";
 import type { ApiClient } from "../api/ApiClient";
 import type {
   AiPlantResult,
@@ -55,10 +54,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
   const [state, setState] = useState<FlowerManagementStatePayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeView, setActiveViewRaw] = useState<ViewMode>("editor");
-  const setActiveView = useCallback((view: ViewMode) => {
-    setActiveViewRaw(view === "pixel" && !PIXEL_VIEW_ENABLED ? "3d" : view);
-  }, []);
+  const [activeView, setActiveView] = useState<ViewMode>("editor");
   const [activeFloorId, setActiveFloorId] = useState<string | null>(null);
 
   const applyPayload = useCallback((payload: FlowerManagementStatePayload) => {

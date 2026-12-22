@@ -121,7 +121,7 @@ export function computeSnappedFlowerZ(params: {
 
 /**
  * Return true when a flower at `(x, y, z)` is resting flush on top of a
- * flower-safe furniture item (used by 3D/Pixel views to ground its shadow
+ * flower-safe furniture item (used by 3D view to ground its shadow
  * and hide the vertical floor guide line).
  */
 export function isFlowerRestingOnFurniture(

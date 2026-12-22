@@ -12,14 +12,6 @@ import type { Floor, Room, ThemeMode } from "../../api/types";
 import { getRoomPolygon, polygonCentroid } from "../../geometry/pointInPolygon";
 import { DEFAULT_WALL_HEIGHT_RATIO } from "../../geometry/wallCutaway";
 import { resolveOpeningDimensions } from "../../geometry/wallOpenings";
-import {
-  BRICK_TILE_METERS,
-  GROUND_TILE_METERS,
-  createBrickWallTexture,
-  createPixelGroundTexture,
-  createWallTopCapTexture,
-  createWoodFloorTexture,
-} from "./PixelAssetFactory";
 
 export interface FloorBounds3D {
   minX: number;
@@ -38,7 +30,6 @@ export interface RoomRenderInfo {
   centroidZ: number;
   mesh: THREE.Mesh;
   plainMat: THREE.MeshLambertMaterial;
-  pixelMat: THREE.MeshLambertMaterial | null;
   baseColorLight: THREE.Color;
   baseColorDark: THREE.Color;
 }
@@ -67,7 +58,6 @@ export interface FloorplanSceneHandles {
   bounds: FloorBounds3D;
   setWallHeightRatio: (wallId: string, ratio: number) => void;
   setActiveRoomHighlight: (roomId: string | null) => void;
-  setRenderMode: (mode: "3d" | "pixel") => void;
   applyTheme: (theme: ThemeMode) => void;
   dispose: () => void;
 }
@@ -104,10 +94,6 @@ const DARK_PALETTE: FloorplanThemePalette = {
   thresholdColor: 0x454e5b,
   glassColor: 0x5c8ab5,
 };
-
-const PIXEL_FRAME_COLOR = 0x6f513b;
-const PIXEL_THRESHOLD_COLOR = 0x92877a;
-const PIXEL_GLASS_COLOR = 0x8ec9e8;
 
 /**
  * Compute light and gently dampened dark-mode Three.js colors for a custom hex value.
@@ -180,39 +166,6 @@ export function computeFloorBounds(floor: Floor): FloorBounds3D {
   return { minX, maxX, minZ, maxZ, centerX, centerZ, radius };
 }
 
-/**
- * Scale BoxGeometry UVs into real-world meters so brick courses and top caps
- * maintain consistent physical dimensions across walls of any length.
- */
-function scaleWallBoxUvs(
-  geom: THREE.BoxGeometry,
-  length: number,
-  height: number,
-  thickness: number,
-  uOffsetM: number = 0,
-): void {
-  const uv = geom.attributes.uv;
-  if (!uv) return;
-  const tile = BRICK_TILE_METERS;
-  const uShift = uOffsetM / tile;
-  for (let i = 0; i < uv.count; i++) {
-    const faceIdx = Math.floor(i / 4);
-    const u = uv.getX(i);
-    const v = uv.getY(i);
-    if (faceIdx === 0 || faceIdx === 1) {
-      // +X / -X wall end caps
-      uv.setXY(i, (u * thickness) / tile, (v * height) / tile);
-    } else if (faceIdx === 2 || faceIdx === 3) {
-      // +Y / -Y wall top/bottom cap
-      uv.setXY(i, u * length * 2, v * thickness * 2);
-    } else {
-      // +Z / -Z main wall faces
-      uv.setXY(i, uShift + (u * length) / tile, (v * height) / tile);
-    }
-  }
-  uv.needsUpdate = true;
-}
-
 function applyRatioToWallHandle(
   handle: WallRenderHandle,
   ratio: number,
@@ -241,50 +194,6 @@ function applyRatioToWallHandle(
 }
 
 /**
- * Create a shared MeshLambertMaterial for brick walls whose vertical UV samples
- * world-space Y so 80% -> 30% cutaway never squashes brick proportions.
- */
-function createWorldSpaceBrickMaterial(
-  brickTexture: THREE.CanvasTexture | null,
-): THREE.MeshLambertMaterial {
-  const mat = new THREE.MeshLambertMaterial({
-    color: 0xffffff,
-    map: brickTexture ?? undefined,
-  });
-
-  if (brickTexture) {
-    mat.onBeforeCompile = (shader) => {
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          "void main() {",
-          "varying float vBrickWorldY;\nvoid main() {",
-        )
-        .replace(
-          "#include <begin_vertex>",
-          "#include <begin_vertex>\nvBrickWorldY = (modelMatrix * vec4(transformed, 1.0)).y;",
-        );
-
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          "void main() {",
-          "varying float vBrickWorldY;\nvoid main() {",
-        )
-        .replace(
-          "#include <map_fragment>",
-          `#ifdef USE_MAP
-            vec2 fmBrickUv = vec2(vMapUv.x, vBrickWorldY / ${BRICK_TILE_METERS.toFixed(2)});
-            vec4 sampledDiffuseColor = texture2D( map, fmBrickUv );
-            diffuseColor *= sampledDiffuseColor;
-          #endif`,
-        );
-    };
-    mat.customProgramCacheKey = () => "fm_world_brick_v1";
-  }
-
-  return mat;
-}
-
-/**
  * Build Three.js meshes for all walls, corner pillars, room floors, and ground plane.
  *
  * Every wall and pillar geometry is translated by +wallHeight/2 along Y so scaling
@@ -293,7 +202,6 @@ function createWorldSpaceBrickMaterial(
 export function buildFloorplanMeshes(
   floor: Floor,
   initialTheme: ThemeMode,
-  initialRenderMode: "3d" | "pixel" = "3d",
 ): FloorplanSceneHandles {
   const root = new THREE.Group();
   root.name = `floorplan_${floor.id}`;
@@ -332,72 +240,6 @@ export function buildFloorplanMeshes(
     thresholdMaterial,
     glassMaterial,
   );
-
-  // Pixel-mode shared textures & materials are initialized lazily only when Pixel View is entered.
-  let pixelInitialized = false;
-  let pixelGroundLightTex: THREE.CanvasTexture | null = null;
-  let pixelGroundDarkTex: THREE.CanvasTexture | null = null;
-  let pixelGroundMat: THREE.MeshLambertMaterial | null = null;
-  let pixelWallMaterials: THREE.Material[] | null = null;
-  let pixelPillarMaterials: THREE.Material[] | null = null;
-
-  const ensurePixelResources = () => {
-    if (pixelInitialized) return;
-    pixelInitialized = true;
-
-    const brickTex = createBrickWallTexture();
-    const topCapTex = createWallTopCapTexture();
-    const woodTex = createWoodFloorTexture();
-    pixelGroundLightTex = createPixelGroundTexture("light");
-    pixelGroundDarkTex = createPixelGroundTexture("dark");
-    for (const t of [
-      brickTex,
-      topCapTex,
-      woodTex,
-      pixelGroundLightTex,
-      pixelGroundDarkTex,
-    ]) {
-      if (t) textures.push(t);
-    }
-
-    const pixelBrickSideMat = createWorldSpaceBrickMaterial(brickTex);
-    const pixelTopCapMat = new THREE.MeshLambertMaterial({
-      color: 0xffffff,
-      map: topCapTex ?? undefined,
-    });
-    pixelGroundMat = new THREE.MeshLambertMaterial({
-      color: 0xffffff,
-      map:
-        (currentTheme === "dark" ? pixelGroundDarkTex : pixelGroundLightTex) ??
-        undefined,
-    });
-    materials.push(pixelBrickSideMat, pixelTopCapMat, pixelGroundMat);
-
-    pixelWallMaterials = [
-      pixelBrickSideMat,
-      pixelBrickSideMat,
-      pixelTopCapMat,
-      pixelTopCapMat,
-      pixelBrickSideMat,
-      pixelBrickSideMat,
-    ];
-    pixelPillarMaterials = [
-      pixelBrickSideMat,
-      pixelTopCapMat,
-      pixelTopCapMat,
-    ];
-
-    for (const info of roomInfos.values()) {
-      if (!info.pixelMat) {
-        const pMat = new THREE.MeshLambertMaterial({
-          color: 0xeae4da,
-          map: woodTex ?? undefined,
-        });
-        materials.push(pMat);
-        info.pixelMat = pMat;
-      }
-    }
-  };
 
   const wallHeight = floor.wall_height_m > 0 ? floor.wall_height_m : 2.5;
   const defaultThickness =
@@ -479,7 +321,6 @@ export function buildFloorplanMeshes(
 
     if (validOpenings.length === 0) {
       const geom = new THREE.BoxGeometry(length, wallHeight, thickness);
-      scaleWallBoxUvs(geom, length, wallHeight, thickness);
       geom.translate(0, wallHeight / 2, 0);
       geometries.push(geom);
 
@@ -524,9 +365,6 @@ export function buildFloorplanMeshes(
       const segH = yTop - yBottom;
       if (segW < 0.005 || segH < 0.005) return;
       const geom = new THREE.BoxGeometry(segW, segH, depth);
-      if (isMasonry) {
-        scaleWallBoxUvs(geom, segW, segH, depth, startM);
-      }
       geom.translate(0, segH / 2, 0);
       geometries.push(geom);
 
@@ -717,7 +555,6 @@ export function buildFloorplanMeshes(
       centroidZ: centroid.y,
       mesh,
       plainMat,
-      pixelMat: null,
       baseColorLight,
       baseColorDark,
     });
@@ -761,7 +598,6 @@ export function buildFloorplanMeshes(
     mesh.name = `zone_${zone.id}`;
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.y = 0.005;
-    mesh.visible = initialRenderMode === "3d";
     mesh.userData.zoneId = zone.id;
     root.add(mesh);
     zoneFloorInfos.push({ mesh, mat, light, dark });
@@ -773,17 +609,6 @@ export function buildFloorplanMeshes(
   const groundW = Math.max(8, bounds.maxX - bounds.minX + pad * 2);
   const groundD = Math.max(8, bounds.maxZ - bounds.minZ + pad * 2);
   const groundGeom = new THREE.PlaneGeometry(groundW, groundD);
-  const groundUv = groundGeom.attributes.uv;
-  if (groundUv) {
-    for (let i = 0; i < groundUv.count; i++) {
-      groundUv.setXY(
-        i,
-        (groundUv.getX(i) * groundW) / GROUND_TILE_METERS,
-        (groundUv.getY(i) * groundD) / GROUND_TILE_METERS,
-      );
-    }
-    groundUv.needsUpdate = true;
-  }
   geometries.push(groundGeom);
 
   const groundMesh = new THREE.Mesh(groundGeom, groundMaterial);
@@ -793,7 +618,6 @@ export function buildFloorplanMeshes(
   root.add(groundMesh);
 
   let currentTheme: ThemeMode = initialTheme;
-  let currentRenderMode: "3d" | "pixel" = "3d";
   let activeRoomId: string | null = null;
   const scratchActiveColor = new THREE.Color();
 
@@ -812,33 +636,14 @@ export function buildFloorplanMeshes(
       } else {
         info.plainMat.color.copy(base);
       }
-
-      // Pixel wooden floor subtle warm highlight when active
-      if (info.pixelMat) {
-        if (info.id === activeRoomId) {
-          info.pixelMat.color.setHex(
-            currentTheme === "dark" ? 0xffe4b8 : 0xffffff,
-          );
-        } else {
-          info.pixelMat.color.setHex(
-            currentTheme === "dark" ? 0xd8cdb8 : 0xe8e1d5,
-          );
-        }
-      }
     }
   };
 
   const refreshOpeningMaterials = () => {
     const p = currentTheme === "dark" ? DARK_PALETTE : LIGHT_PALETTE;
-    if (currentRenderMode === "pixel") {
-      frameMaterial.color.setHex(PIXEL_FRAME_COLOR);
-      thresholdMaterial.color.setHex(PIXEL_THRESHOLD_COLOR);
-      glassMaterial.color.setHex(PIXEL_GLASS_COLOR);
-    } else {
-      frameMaterial.color.setHex(p.frameColor);
-      thresholdMaterial.color.setHex(p.thresholdColor);
-      glassMaterial.color.setHex(p.glassColor);
-    }
+    frameMaterial.color.setHex(p.frameColor);
+    thresholdMaterial.color.setHex(p.thresholdColor);
+    glassMaterial.color.setHex(p.glassColor);
   };
 
   const refreshCustomColors = () => {
@@ -851,43 +656,7 @@ export function buildFloorplanMeshes(
     }
   };
 
-  const applyRenderModeMaterials = (mode: "3d" | "pixel") => {
-    currentRenderMode = mode;
-    const isPixel = mode === "pixel";
-    if (isPixel) {
-      ensurePixelResources();
-    }
-    for (const handle of wallHandles.values()) {
-      const plainMat = wallPlainMaterials.get(handle.id) ?? wallMaterial;
-      for (const mesh of handle.masonryMeshes) {
-        mesh.material =
-          isPixel && pixelWallMaterials ? pixelWallMaterials : plainMat;
-      }
-    }
-    for (const [vertexId, mesh] of pillarMeshes.entries()) {
-      const plainMat = pillarPlainMaterials.get(vertexId) ?? pillarMaterial;
-      mesh.material =
-        isPixel && pixelPillarMaterials ? pixelPillarMaterials : plainMat;
-    }
-    for (const info of roomInfos.values()) {
-      info.mesh.material =
-        isPixel && info.pixelMat ? info.pixelMat : info.plainMat;
-    }
-    for (const info of zoneFloorInfos) {
-      info.mesh.visible = !isPixel;
-    }
-    groundMesh.material =
-      isPixel && pixelGroundMat ? pixelGroundMat : groundMaterial;
-    refreshOpeningMaterials();
-    refreshCustomColors();
-    refreshRoomColors();
-  };
-
-  if (initialRenderMode === "pixel") {
-    applyRenderModeMaterials("pixel");
-  } else {
-    refreshRoomColors();
-  }
+  refreshRoomColors();
 
   return {
     root,
@@ -908,21 +677,12 @@ export function buildFloorplanMeshes(
       activeRoomId = roomId;
       refreshRoomColors();
     },
-    setRenderMode(mode: "3d" | "pixel") {
-      if (currentRenderMode === mode) return;
-      applyRenderModeMaterials(mode);
-    },
     applyTheme(theme: ThemeMode) {
       currentTheme = theme;
       const p = theme === "dark" ? DARK_PALETTE : LIGHT_PALETTE;
       wallMaterial.color.setHex(p.wallColor);
       pillarMaterial.color.setHex(p.pillarColor);
       groundMaterial.color.setHex(p.groundColor);
-      if (pixelGroundMat) {
-        pixelGroundMat.map =
-          (theme === "dark" ? pixelGroundDarkTex : pixelGroundLightTex) ?? null;
-        pixelGroundMat.needsUpdate = true;
-      }
       refreshOpeningMaterials();
       refreshCustomColors();
       refreshRoomColors();

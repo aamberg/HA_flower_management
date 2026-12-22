@@ -1,6 +1,5 @@
 /**
- * Imperative Three.js builder for placed furniture items (shared by View 2 3D
- * and View 3 Pixel Scene via `PixelPass`).
+ * Imperative Three.js builder for placed furniture items in View 2 (3D).
  *
  * Coordinate mapping (2D plan -> Three.js):
  * - 2D `(x, y)` -> 3D `(x, z)`
