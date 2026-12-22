@@ -143,6 +143,7 @@ export function App({
           t={t}
           floor={store.activeFloor}
           flowers={store.activeFloorFlowers}
+          placeables={store.activeFloorPlaceables}
           flowerStatuses={store.state.flower_statuses}
           roomClimate={store.state.room_climate ?? {}}
           zoneClimate={store.state.zone_climate ?? {}}
@@ -151,6 +152,8 @@ export function App({
           onSaveFloorplan={store.saveFloorplan}
           onUpsertFlower={store.upsertFlower}
           onDeleteFlower={store.deleteFlower}
+          onUpsertPlaceable={store.upsertPlaceable}
+          onDeletePlaceable={store.deletePlaceable}
           onWaterFlower={(flowerId) =>
             store.waterFlower({ flower_id: flowerId })
           }

@@ -2106,3 +2106,114 @@
   font-size: 12px;
   padding: 5px 8px;
 }
+
+/* Furniture catalog bar & 2D editor controls */
+.fm-furniture-catalog-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--fm-surface);
+  border-bottom: 1px solid var(--fm-divider);
+}
+
+.fm-furniture-catalog-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.fm-furniture-catalog-items {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.fm-catalog-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 82px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.fm-catalog-chip:hover {
+  border-color: var(--fm-primary);
+}
+
+.fm-catalog-chip.is-selected {
+  border-color: var(--fm-primary);
+  box-shadow: 0 0 0 1px var(--fm-primary);
+  background: color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated));
+}
+
+.fm-catalog-chip-icon {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+
+.fm-catalog-chip-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fm-catalog-chip-dim {
+  font-size: 10px;
+  color: var(--fm-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.fm-furniture-node {
+  cursor: grab;
+}
+
+.fm-furniture-node:active {
+  cursor: grabbing;
+}
+
+.fm-furniture-rotate-handle {
+  fill: var(--fm-surface);
+  stroke: var(--fm-primary);
+  cursor: grab;
+}
+
+.fm-dim-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fm-rotation-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fm-rotation-input {
+  width: 64px;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.fm-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--fm-text);
+  cursor: pointer;
+}

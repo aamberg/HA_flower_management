@@ -14,9 +14,11 @@ import type {
   ComputedFlowerStatus,
   Floor,
   Flower,
+  PlaceableItem,
   RoomClimateReadings,
   SaveFloorplanInput,
   UpsertFlowerInput,
+  UpsertPlaceableInput,
   WallOpening,
   WallOpeningKind,
   WallSegment,
@@ -50,12 +52,20 @@ import {
   createDefaultOpening,
   findValidOpeningOffset,
 } from "../../geometry/wallOpenings";
+import {
+  computePlacedFlowerZ,
+  computeSnappedFlowerZ,
+  snapAngleRad,
+} from "../../geometry/furnitureSnap";
+import { getFurnitureItem } from "../../furniture/catalog";
 import type { Translator } from "../../i18n";
 import {
   EditorToolbar,
   type EditorTool,
   type ZoneDrawMode,
 } from "./EditorToolbar";
+import { FurnitureCatalogBar } from "./FurnitureCatalogBar";
+import { FurnitureSymbol2D } from "./FurnitureSymbol2D";
 import { InspectorPanel, type EditorSelection } from "./InspectorPanel";
 import { WallOpeningSymbol2D } from "./WallOpeningSymbol2D";
 
@@ -68,6 +78,7 @@ export interface FloorplanEditor2DProps {
   t: Translator;
   floor: Floor;
   flowers: Flower[];
+  placeables?: PlaceableItem[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   roomClimate: Record<string, RoomClimateReadings>;
   zoneClimate: Record<string, ZoneClimateReadings>;
@@ -76,6 +87,10 @@ export interface FloorplanEditor2DProps {
   onSaveFloorplan: (input: SaveFloorplanInput) => Promise<void>;
   onUpsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   onDeleteFlower: (flowerId: string) => Promise<void>;
+  onUpsertPlaceable?: (
+    input: UpsertPlaceableInput,
+  ) => Promise<PlaceableItem | null>;
+  onDeletePlaceable?: (placeableId: string) => Promise<void>;
   onWaterFlower: (flowerId: string) => Promise<void>;
   onOpenFlowerMenu: (
     flowerId: string,
@@ -107,6 +122,7 @@ export function FloorplanEditor2D({
   t,
   floor,
   flowers,
+  placeables = [],
   flowerStatuses,
   roomClimate,
   zoneClimate,
@@ -115,6 +131,8 @@ export function FloorplanEditor2D({
   onSaveFloorplan,
   onUpsertFlower,
   onDeleteFlower,
+  onUpsertPlaceable,
+  onDeletePlaceable,
   onWaterFlower,
   onOpenFlowerMenu,
   onOpenFlowerDetails,
@@ -127,6 +145,7 @@ export function FloorplanEditor2D({
   const [pan, setPan] = useState({ x: 80, y: 60 });
 
   const [activeTool, setActiveTool] = useState<EditorTool>("select");
+  const [selectedCatalogId, setSelectedCatalogId] = useState("dining_table");
   const [openingKind, setOpeningKind] = useState<WallOpeningKind>("window");
   const [zoneDrawMode, setZoneDrawMode] = useState<ZoneDrawMode>("rect");
   const [zoneError, setZoneError] = useState<string | null>(null);
@@ -169,6 +188,19 @@ export function FloorplanEditor2D({
     y: number;
     startClientX: number;
     startClientY: number;
+  } | null>(null);
+  const [draggingFurniture, setDraggingFurniture] = useState<{
+    item: PlaceableItem;
+    x: number;
+    y: number;
+    offsetX: number;
+    offsetY: number;
+    startClientX: number;
+    startClientY: number;
+  } | null>(null);
+  const [rotatingFurniture, setRotatingFurniture] = useState<{
+    item: PlaceableItem;
+    rotationRad: number;
   } | null>(null);
   const [draggingVertex, setDraggingVertex] = useState<{
     vertexId: string;
@@ -673,6 +705,11 @@ export function FloorplanEditor2D({
           handleDeleteOpening(selection.wallId, selection.id);
         } else if (selection.kind === "zone") {
           handleDeleteZone(selection.id);
+        } else if (selection.kind === "furniture") {
+          if (onDeletePlaceable) {
+            void onDeletePlaceable(selection.id);
+          }
+          setSelection(null);
         } else if (selection.kind === "flower") {
           void onDeleteFlower(selection.id);
           setSelection(null);
@@ -696,6 +733,7 @@ export function FloorplanEditor2D({
     commitGraph,
     selection,
     onDeleteFlower,
+    onDeletePlaceable,
   ]);
 
   const handleWheel = (e: ReactWheelEvent<SVGSVGElement>) => {
@@ -807,13 +845,41 @@ export function FloorplanEditor2D({
       return;
     }
 
+    if (activeTool === "furniture") {
+      const catalog = getFurnitureItem(selectedCatalogId);
+      if (catalog && onUpsertPlaceable) {
+        void onUpsertPlaceable({
+          kind: "furniture",
+          floor_id: floor.id,
+          catalog_id: catalog.id,
+          x: pt.x,
+          y: pt.y,
+          rotation_rad: 0,
+          width_m: catalog.defaultWidthM,
+          depth_m: catalog.defaultDepthM,
+          height_m: catalog.defaultHeightM,
+          color: catalog.defaultColor,
+          can_place_flowers: catalog.defaultCanPlaceFlowers,
+          can_wall_mount: catalog.defaultCanWallMount,
+        }).then((created) => {
+          if (created) {
+            setSelection({ kind: "furniture", id: created.id });
+            setActiveTool("select");
+          }
+        });
+      }
+      return;
+    }
+
     if (activeTool === "flower") {
       const nextNum = flowers.length + 1;
+      const snappedZ = computePlacedFlowerZ(pt.x, pt.y, placeables);
       void onUpsertFlower({
         floor_id: floor.id,
         name: `${t("editor.defaultFlowerName")} ${nextNum}`,
         x: pt.x,
         y: pt.y,
+        z: snappedZ,
         diameter_m: DEFAULT_FLOWER_DIAMETER_M,
       }).then((created) => {
         if (created) {
@@ -851,6 +917,34 @@ export function FloorplanEditor2D({
     if (draggingFlower) {
       const pt = resolveSnappedPoint(e.clientX, e.clientY, e.shiftKey);
       setDraggingFlower({ ...draggingFlower, x: pt.x, y: pt.y });
+      return;
+    }
+
+    if (draggingFurniture) {
+      const raw = screenToWorld(sx, sy);
+      const nextX = snapCoord(
+        raw.x + draggingFurniture.offsetX,
+        gridSnap,
+        e.shiftKey,
+      );
+      const nextY = snapCoord(
+        raw.y + draggingFurniture.offsetY,
+        gridSnap,
+        e.shiftKey,
+      );
+      setDraggingFurniture({ ...draggingFurniture, x: nextX, y: nextY });
+      return;
+    }
+
+    if (rotatingFurniture) {
+      const raw = screenToWorld(sx, sy);
+      const angle = Math.atan2(
+        raw.y - rotatingFurniture.item.y,
+        raw.x - rotatingFurniture.item.x,
+      );
+      // Handle sits at local -Y (angle = -PI/2), so add PI/2
+      const rot = snapAngleRad(angle + Math.PI / 2, e.shiftKey ? 1 : 15);
+      setRotatingFurniture({ ...rotatingFurniture, rotationRad: rot });
       return;
     }
 
@@ -1034,14 +1128,24 @@ export function FloorplanEditor2D({
       );
       setDraggingFlower(null);
       if (movedPx >= 5 && (x !== flower.x || y !== flower.y)) {
+        const nextX = roundMeters(x);
+        const nextY = roundMeters(y);
+        const nextZ = computeSnappedFlowerZ({
+          prevX: flower.x,
+          prevY: flower.y,
+          prevZ: flower.z,
+          nextX,
+          nextY,
+          placeables,
+        });
         void onUpsertFlower({
           flower_id: flower.id,
           floor_id: flower.floor_id,
           name: flower.name,
           species: flower.species,
-          x: roundMeters(x),
-          y: roundMeters(y),
-          z: flower.z,
+          x: nextX,
+          y: nextY,
+          z: nextZ,
           diameter_m: flower.diameter_m,
           watering_interval_days: flower.watering_interval_days,
           due_soon_hours: flower.due_soon_hours,
@@ -1051,6 +1155,62 @@ export function FloorplanEditor2D({
         });
       } else if (movedPx < 5) {
         onOpenFlowerMenu(flower.id, { x: e.clientX, y: e.clientY });
+      }
+    }
+
+    if (draggingFurniture) {
+      const { item, x, y, startClientX, startClientY } = draggingFurniture;
+      const movedPx = Math.hypot(
+        e.clientX - startClientX,
+        e.clientY - startClientY,
+      );
+      setDraggingFurniture(null);
+      if (
+        movedPx >= 3 &&
+        (x !== item.x || y !== item.y) &&
+        onUpsertPlaceable
+      ) {
+        void onUpsertPlaceable({
+          placeable_id: item.id,
+          kind: item.kind,
+          floor_id: item.floor_id,
+          catalog_id: item.catalog_id ?? null,
+          x: roundMeters(x),
+          y: roundMeters(y),
+          rotation_rad: item.rotation_rad,
+          width_m: item.width_m,
+          depth_m: item.depth_m,
+          height_m: item.height_m,
+          color: item.color ?? null,
+          can_place_flowers: item.can_place_flowers,
+          can_wall_mount: item.can_wall_mount,
+          label: item.label ?? null,
+          metadata: item.metadata,
+        });
+      }
+    }
+
+    if (rotatingFurniture) {
+      const { item, rotationRad } = rotatingFurniture;
+      setRotatingFurniture(null);
+      if (rotationRad !== item.rotation_rad && onUpsertPlaceable) {
+        void onUpsertPlaceable({
+          placeable_id: item.id,
+          kind: item.kind,
+          floor_id: item.floor_id,
+          catalog_id: item.catalog_id ?? null,
+          x: item.x,
+          y: item.y,
+          rotation_rad: rotationRad,
+          width_m: item.width_m,
+          depth_m: item.depth_m,
+          height_m: item.height_m,
+          color: item.color ?? null,
+          can_place_flowers: item.can_place_flowers,
+          can_wall_mount: item.can_wall_mount,
+          label: item.label ?? null,
+          metadata: item.metadata,
+        });
       }
     }
 
@@ -1181,6 +1341,14 @@ export function FloorplanEditor2D({
         onFitView={fitView}
         typedLengthBuffer={typedLength}
       />
+
+      {activeTool === "furniture" && (
+        <FurnitureCatalogBar
+          t={t}
+          selectedCatalogId={selectedCatalogId}
+          onSelectCatalogId={setSelectedCatalogId}
+        />
+      )}
 
       <div className="fm-editor-workspace">
         <div className="fm-canvas-wrap">
@@ -1631,6 +1799,107 @@ export function FloorplanEditor2D({
               })}
             </g>
 
+            {/* Furniture layer (above rooms/zones, below flowers) */}
+            <g className="fm-furniture-layer">
+              {placeables
+                .filter((item) => item.kind === "furniture")
+                .map((item) => {
+                  const catalog = getFurnitureItem(item.catalog_id);
+                  if (!catalog) return null;
+                  const fx =
+                    draggingFurniture?.item.id === item.id
+                      ? draggingFurniture.x
+                      : item.x;
+                  const fy =
+                    draggingFurniture?.item.id === item.id
+                      ? draggingFurniture.y
+                      : item.y;
+                  const rotRad =
+                    rotatingFurniture?.item.id === item.id
+                      ? rotatingFurniture.rotationRad
+                      : item.rotation_rad;
+                  const rotDeg = (rotRad * 180) / Math.PI;
+                  const center = worldToScreen(fx, fy);
+                  const isSelected =
+                    selection?.kind === "furniture" && selection.id === item.id;
+                  const handleOffsetY = -item.depth_m / 2 - 0.28;
+
+                  return (
+                    <g
+                      key={item.id}
+                      className={`fm-furniture-node ${isSelected ? "is-selected" : ""}`}
+                      transform={`translate(${center.x}, ${center.y}) rotate(${rotDeg}) scale(${scale})`}
+                      onPointerDown={(e) => {
+                        if (activeTool !== "select") return;
+                        e.stopPropagation();
+                        const rect = svgRef.current?.getBoundingClientRect();
+                        if (!rect) return;
+                        const raw = screenToWorld(
+                          e.clientX - rect.left,
+                          e.clientY - rect.top,
+                        );
+                        setSelection({ kind: "furniture", id: item.id });
+                        setDraggingFurniture({
+                          item,
+                          x: item.x,
+                          y: item.y,
+                          offsetX: item.x - raw.x,
+                          offsetY: item.y - raw.y,
+                          startClientX: e.clientX,
+                          startClientY: e.clientY,
+                        });
+                      }}
+                    >
+                      <FurnitureSymbol2D
+                        item={catalog}
+                        width_m={item.width_m}
+                        depth_m={item.depth_m}
+                        color={item.color}
+                      />
+                      {isSelected && (
+                        <>
+                          <rect
+                            x={-item.width_m / 2 - 0.04}
+                            y={-item.depth_m / 2 - 0.04}
+                            width={item.width_m + 0.08}
+                            height={item.depth_m + 0.08}
+                            rx={0.04}
+                            fill="none"
+                            stroke="var(--fm-primary)"
+                            strokeWidth={2 / scale}
+                            strokeDasharray={`${5 / scale} ${3 / scale}`}
+                            pointerEvents="none"
+                          />
+                          <line
+                            x1={0}
+                            y1={-item.depth_m / 2 - 0.04}
+                            x2={0}
+                            y2={handleOffsetY}
+                            stroke="var(--fm-primary)"
+                            strokeWidth={1.5 / scale}
+                            pointerEvents="none"
+                          />
+                          <circle
+                            cx={0}
+                            cy={handleOffsetY}
+                            r={7 / scale}
+                            className="fm-furniture-rotate-handle"
+                            strokeWidth={2 / scale}
+                            onPointerDown={(e) => {
+                              e.stopPropagation();
+                              setRotatingFurniture({
+                                item,
+                                rotationRad: item.rotation_rad,
+                              });
+                            }}
+                          />
+                        </>
+                      )}
+                    </g>
+                  );
+                })}
+            </g>
+
             {/* Flowers layer */}
             <g className="fm-flowers-layer">
               {flowers.map((flower) => {
@@ -1874,6 +2143,26 @@ export function FloorplanEditor2D({
                 </g>
               )}
 
+            {activeTool === "furniture" && cursorWorld && (() => {
+              const catalog = getFurnitureItem(selectedCatalogId);
+              if (!catalog) return null;
+              const sc = worldToScreen(cursorWorld.x, cursorWorld.y);
+              return (
+                <g
+                  pointerEvents="none"
+                  opacity={0.55}
+                  transform={`translate(${sc.x}, ${sc.y}) scale(${scale})`}
+                >
+                  <FurnitureSymbol2D
+                    item={catalog}
+                    width_m={catalog.defaultWidthM}
+                    depth_m={catalog.defaultDepthM}
+                    color={catalog.defaultColor}
+                  />
+                </g>
+              );
+            })()}
+
             {activeTool === "flower" && cursorWorld && (
               <g pointerEvents="none">
                 {(() => {
@@ -1901,6 +2190,7 @@ export function FloorplanEditor2D({
           t={t}
           floor={floor}
           flowers={flowers}
+          placeables={placeables}
           flowerStatuses={flowerStatuses}
           selection={selection}
           activeTool={activeTool}
@@ -1941,6 +2231,17 @@ export function FloorplanEditor2D({
             setSelection(null);
           }}
           onOpenFlowerDetails={onOpenFlowerDetails}
+          onUpsertPlaceable={(input) => {
+            if (onUpsertPlaceable) {
+              void onUpsertPlaceable(input);
+            }
+          }}
+          onDeletePlaceable={(placeableId) => {
+            if (onDeletePlaceable) {
+              void onDeletePlaceable(placeableId);
+            }
+            setSelection(null);
+          }}
           isDevMode={isDevMode}
           onResetDemo={onResetDemo}
         />

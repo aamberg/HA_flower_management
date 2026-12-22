@@ -1,4 +1,5 @@
 import {
+  Armchair,
   DoorOpen,
   Flower2,
   Magnet,
@@ -19,6 +20,7 @@ export type EditorTool =
   | "wall"
   | "opening"
   | "zone"
+  | "furniture"
   | "flower";
 export type ZoneDrawMode = "rect" | "polygon";
 
@@ -66,9 +68,11 @@ export function EditorToolbar({
             ? zoneDrawMode === "polygon"
               ? "editor.hintZonePolygon"
               : "editor.hintZoneRect"
-            : activeTool === "flower"
-              ? "editor.hintFlower"
-              : "editor.hintSelect";
+            : activeTool === "furniture"
+              ? "editor.hintFurniture"
+              : activeTool === "flower"
+                ? "editor.hintFlower"
+                : "editor.hintSelect";
 
   return (
     <div className="fm-editor-toolbar">
@@ -117,6 +121,15 @@ export function EditorToolbar({
         >
           <Pentagon size={14} aria-hidden="true" />
           <span>{t("editor.toolZone")}</span>
+        </button>
+        <button
+          type="button"
+          className={`fm-btn ${activeTool === "furniture" ? "fm-btn-primary" : ""}`}
+          aria-pressed={activeTool === "furniture"}
+          onClick={() => onSelectTool("furniture")}
+        >
+          <Armchair size={14} aria-hidden="true" />
+          <span>{t("editor.toolFurniture")}</span>
         </button>
         <button
           type="button"

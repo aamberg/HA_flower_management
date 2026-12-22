@@ -16,7 +16,9 @@ import type {
   ComputedFlowerStatus,
   Floor,
   Flower,
+  PlaceableItem,
   RoomClimateReadings,
+  UpsertPlaceableInput,
   WallOpening,
   WallOpeningKind,
   Zone,
@@ -36,12 +38,14 @@ import {
   WALL_COLOR_PRESETS,
 } from "./ColorPickerField";
 import type { EditorTool } from "./EditorToolbar";
+import { FurnitureInspectorSection } from "./FurnitureInspectorSection";
 
 export type EditorSelection =
   | { kind: "wall"; id: string }
   | { kind: "opening"; wallId: string; id: string }
   | { kind: "room"; id: string }
   | { kind: "zone"; id: string }
+  | { kind: "furniture"; id: string }
   | { kind: "flower"; id: string }
   | null;
 
@@ -49,6 +53,7 @@ export interface InspectorPanelProps {
   t: Translator;
   floor: Floor;
   flowers: Flower[];
+  placeables?: PlaceableItem[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   selection: EditorSelection;
   activeTool: EditorTool;
@@ -84,6 +89,8 @@ export interface InspectorPanelProps {
   onWaterFlower: (flowerId: string) => void;
   onDeleteFlower: (flowerId: string) => void;
   onOpenFlowerDetails?: (flowerId: string) => void;
+  onUpsertPlaceable?: (input: UpsertPlaceableInput) => void;
+  onDeletePlaceable?: (placeableId: string) => void;
   isDevMode: boolean;
   onResetDemo?: () => void;
 }
@@ -92,6 +99,7 @@ export function InspectorPanel({
   t,
   floor,
   flowers,
+  placeables = [],
   flowerStatuses,
   selection,
   activeTool,
@@ -116,6 +124,8 @@ export function InspectorPanel({
   onWaterFlower,
   onDeleteFlower,
   onOpenFlowerDetails,
+  onUpsertPlaceable,
+  onDeletePlaceable,
   isDevMode,
   onResetDemo,
 }: InspectorPanelProps) {
@@ -134,6 +144,10 @@ export function InspectorPanel({
   const selectedFlower =
     selection?.kind === "flower"
       ? flowers.find((f) => f.id === selection.id)
+      : undefined;
+  const selectedFurniture =
+    selection?.kind === "furniture"
+      ? placeables.find((p) => p.id === selection.id)
       : undefined;
 
   const currentWallLength = selectedWall
@@ -1034,6 +1048,15 @@ export function InspectorPanel({
             </button>
           </form>
         </div>
+      )}
+
+      {selectedFurniture && onUpsertPlaceable && onDeletePlaceable && (
+        <FurnitureInspectorSection
+          t={t}
+          item={selectedFurniture}
+          onUpdate={onUpsertPlaceable}
+          onDelete={onDeletePlaceable}
+        />
       )}
 
       {isDevMode && onResetDemo && (
