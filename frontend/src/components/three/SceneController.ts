@@ -764,11 +764,13 @@ export class SceneController {
 
         const instant = detectReducedMotion();
 
-        for (const [wallId, mesh] of this.floorplanHandles.wallMeshes.entries()) {
+        for (const [wallId, handle] of this.floorplanHandles.wallHandles.entries()) {
           const target =
             this.wallTargetMap.get(wallId) ?? DEFAULT_WALL_HEIGHT_RATIO;
-          const next = instant ? target : dampHeightRatio(mesh.scale.y, target, dt);
-          mesh.scale.y = next;
+          const next = instant
+            ? target
+            : dampHeightRatio(handle.currentRatio, target, dt);
+          this.floorplanHandles.setWallHeightRatio(wallId, next);
           if (Math.abs(target - next) >= CUTAWAY_SNAP_EPSILON) {
             anyWallAnimating = true;
           }

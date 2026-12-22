@@ -10,6 +10,7 @@ import * as THREE from "three";
 import type { Floor, Room, ThemeMode } from "../../api/types";
 import { getRoomPolygon, polygonCentroid } from "../../geometry/pointInPolygon";
 import { DEFAULT_WALL_HEIGHT_RATIO } from "../../geometry/wallCutaway";
+import { resolveOpeningDimensions } from "../../geometry/wallOpenings";
 import {
   BRICK_TILE_METERS,
   GROUND_TILE_METERS,
@@ -41,12 +42,29 @@ export interface RoomRenderInfo {
   baseColorDark: THREE.Color;
 }
 
+export interface WallSliceMesh {
+  mesh: THREE.Mesh;
+  yBottom: number;
+  yTop: number;
+}
+
+export interface WallRenderHandle {
+  id: string;
+  currentRatio: number;
+  singleMesh?: THREE.Mesh;
+  slices?: WallSliceMesh[];
+  masonryMeshes: THREE.Mesh[];
+}
+
 export interface FloorplanSceneHandles {
   root: THREE.Group;
+  wallHeight: number;
   wallMeshes: Map<string, THREE.Mesh>;
+  wallHandles: Map<string, WallRenderHandle>;
   pillarMeshes: Map<string, THREE.Mesh>;
   roomInfos: Map<string, RoomRenderInfo>;
   bounds: FloorBounds3D;
+  setWallHeightRatio: (wallId: string, ratio: number) => void;
   setActiveRoomHighlight: (roomId: string | null) => void;
   setRenderMode: (mode: "3d" | "pixel") => void;
   applyTheme: (theme: ThemeMode) => void;
@@ -59,6 +77,9 @@ interface FloorplanThemePalette {
   groundColor: number;
   defaultRoomFloor: number;
   activeRoomTint: number;
+  frameColor: number;
+  thresholdColor: number;
+  glassColor: number;
 }
 
 const LIGHT_PALETTE: FloorplanThemePalette = {
@@ -67,6 +88,9 @@ const LIGHT_PALETTE: FloorplanThemePalette = {
   groundColor: 0xe6e2da,
   defaultRoomFloor: 0xf6f2ea,
   activeRoomTint: 0xdff0e3,
+  frameColor: 0x857563,
+  thresholdColor: 0xc2bab0,
+  glassColor: 0x9fd0f0,
 };
 
 const DARK_PALETTE: FloorplanThemePalette = {
@@ -75,7 +99,14 @@ const DARK_PALETTE: FloorplanThemePalette = {
   groundColor: 0x1a1e24,
   defaultRoomFloor: 0x262c35,
   activeRoomTint: 0x294034,
+  frameColor: 0x626b7a,
+  thresholdColor: 0x454e5b,
+  glassColor: 0x5c8ab5,
 };
+
+const PIXEL_FRAME_COLOR = 0x6f513b;
+const PIXEL_THRESHOLD_COLOR = 0x92877a;
+const PIXEL_GLASS_COLOR = 0x8ec9e8;
 
 function parseRoomColors(room: Room): {
   light: THREE.Color;
@@ -138,10 +169,12 @@ function scaleWallBoxUvs(
   length: number,
   height: number,
   thickness: number,
+  uOffsetM: number = 0,
 ): void {
   const uv = geom.attributes.uv;
   if (!uv) return;
   const tile = BRICK_TILE_METERS;
+  const uShift = uOffsetM / tile;
   for (let i = 0; i < uv.count; i++) {
     const faceIdx = Math.floor(i / 4);
     const u = uv.getX(i);
@@ -154,10 +187,37 @@ function scaleWallBoxUvs(
       uv.setXY(i, u * length * 2, v * thickness * 2);
     } else {
       // +Z / -Z main wall faces
-      uv.setXY(i, (u * length) / tile, (v * height) / tile);
+      uv.setXY(i, uShift + (u * length) / tile, (v * height) / tile);
     }
   }
   uv.needsUpdate = true;
+}
+
+function applyRatioToWallHandle(
+  handle: WallRenderHandle,
+  ratio: number,
+  wallHeight: number,
+): void {
+  handle.currentRatio = ratio;
+  if (handle.singleMesh) {
+    handle.singleMesh.scale.y = ratio;
+    return;
+  }
+  const slices = handle.slices;
+  if (!slices) return;
+  const cutY = ratio * wallHeight;
+  for (let i = 0; i < slices.length; i++) {
+    const s = slices[i]!;
+    if (s.yBottom >= cutY - 1e-4) {
+      s.mesh.visible = false;
+    } else if (s.yTop <= cutY) {
+      s.mesh.visible = true;
+      s.mesh.scale.y = 1;
+    } else {
+      s.mesh.visible = true;
+      s.mesh.scale.y = Math.max(0.001, (cutY - s.yBottom) / (s.yTop - s.yBottom));
+    }
+  }
 }
 
 /**
@@ -232,7 +292,26 @@ export function buildFloorplanMeshes(
   const groundMaterial = new THREE.MeshLambertMaterial({
     color: palette.groundColor,
   });
-  materials.push(wallMaterial, pillarMaterial, groundMaterial);
+  const frameMaterial = new THREE.MeshLambertMaterial({
+    color: palette.frameColor,
+  });
+  const thresholdMaterial = new THREE.MeshLambertMaterial({
+    color: palette.thresholdColor,
+  });
+  const glassMaterial = new THREE.MeshLambertMaterial({
+    color: palette.glassColor,
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false,
+  });
+  materials.push(
+    wallMaterial,
+    pillarMaterial,
+    groundMaterial,
+    frameMaterial,
+    thresholdMaterial,
+    glassMaterial,
+  );
 
   // Pixel-mode shared textures & materials are initialized lazily only when Pixel View is entered.
   let pixelInitialized = false;
@@ -305,13 +384,14 @@ export function buildFloorplanMeshes(
     floor.wall_thickness_m > 0 ? floor.wall_thickness_m : 0.15;
 
   const wallMeshes = new Map<string, THREE.Mesh>();
+  const wallHandles = new Map<string, WallRenderHandle>();
   const pillarMeshes = new Map<string, THREE.Mesh>();
   const roomInfos = new Map<string, RoomRenderInfo>();
 
   // Track maximum incident wall thickness per vertex for seamless corner pillars.
   const vertexMaxThickness = new Map<string, number>();
 
-  // 1. Walls
+  // 1. Walls (single BoxGeometry fast path, or segmented wall group with openings)
   for (const wall of Object.values(floor.walls)) {
     const a = floor.vertices[wall.start_vertex_id];
     const b = floor.vertices[wall.end_vertex_id];
@@ -328,21 +408,179 @@ export function buildFloorplanMeshes(
       if (thickness > prev) vertexMaxThickness.set(vid, thickness);
     }
 
-    const geom = new THREE.BoxGeometry(length, wallHeight, thickness);
-    scaleWallBoxUvs(geom, length, wallHeight, thickness);
-    geom.translate(0, wallHeight / 2, 0);
-    geometries.push(geom);
+    const validOpenings = (wall.openings ?? [])
+      .map((op) => {
+        const dims = resolveOpeningDimensions(op, wallHeight);
+        const startM = Math.max(0, op.offset_m - dims.width_m / 2);
+        const endM = Math.min(length, op.offset_m + dims.width_m / 2);
+        return { op, dims, startM, endM };
+      })
+      .filter((entry) => entry.endM - entry.startM > 0.05)
+      .sort((x, y) => x.startM - y.startM);
 
-    const mesh = new THREE.Mesh(geom, wallMaterial);
-    mesh.name = `wall_${wall.id}`;
-    mesh.position.set((a.x + b.x) / 2, 0, (a.y + b.y) / 2);
-    // Align local +X axis with world (dx, 0, dy)
-    mesh.rotation.y = -Math.atan2(dy, dx);
-    mesh.scale.y = DEFAULT_WALL_HEIGHT_RATIO;
-    mesh.userData.wallId = wall.id;
+    if (validOpenings.length === 0) {
+      const geom = new THREE.BoxGeometry(length, wallHeight, thickness);
+      scaleWallBoxUvs(geom, length, wallHeight, thickness);
+      geom.translate(0, wallHeight / 2, 0);
+      geometries.push(geom);
 
-    root.add(mesh);
-    wallMeshes.set(wall.id, mesh);
+      const mesh = new THREE.Mesh(geom, wallMaterial);
+      mesh.name = `wall_${wall.id}`;
+      mesh.position.set((a.x + b.x) / 2, 0, (a.y + b.y) / 2);
+      mesh.rotation.y = -Math.atan2(dy, dx);
+      mesh.scale.y = DEFAULT_WALL_HEIGHT_RATIO;
+      mesh.userData.wallId = wall.id;
+
+      root.add(mesh);
+      wallMeshes.set(wall.id, mesh);
+      wallHandles.set(wall.id, {
+        id: wall.id,
+        currentRatio: DEFAULT_WALL_HEIGHT_RATIO,
+        singleMesh: mesh,
+        masonryMeshes: [mesh],
+      });
+      continue;
+    }
+
+    // Segmented wall with true hollow cutouts + architectural frames/glass
+    const group = new THREE.Group();
+    group.name = `wall_group_${wall.id}`;
+    group.position.set((a.x + b.x) / 2, 0, (a.y + b.y) / 2);
+    group.rotation.y = -Math.atan2(dy, dx);
+    root.add(group);
+
+    const slices: WallSliceMesh[] = [];
+    const masonryMeshes: THREE.Mesh[] = [];
+
+    const addBoxSlice = (
+      startM: number,
+      endM: number,
+      yBottom: number,
+      yTop: number,
+      depth: number,
+      material: THREE.Material,
+      isMasonry: boolean,
+    ) => {
+      const segW = endM - startM;
+      const segH = yTop - yBottom;
+      if (segW < 0.005 || segH < 0.005) return;
+      const geom = new THREE.BoxGeometry(segW, segH, depth);
+      if (isMasonry) {
+        scaleWallBoxUvs(geom, segW, segH, depth, startM);
+      }
+      geom.translate(0, segH / 2, 0);
+      geometries.push(geom);
+
+      const mesh = new THREE.Mesh(geom, material);
+      mesh.position.set((startM + endM) / 2 - length / 2, yBottom, 0);
+      mesh.userData.wallId = wall.id;
+      group.add(mesh);
+      slices.push({ mesh, yBottom, yTop });
+      if (isMasonry) {
+        masonryMeshes.push(mesh);
+      }
+    };
+
+    const frameT = 0.055;
+    const frameDepth = thickness + 0.028;
+    const sillLedgeDepth = thickness + 0.065;
+    let cursor = 0;
+
+    for (const { op, dims, startM, endM } of validOpenings) {
+      const clampedStart = Math.max(cursor, startM);
+      if (endM <= clampedStart + 0.05) continue;
+
+      // Left solid pier (full wall height)
+      if (clampedStart > cursor + 0.005) {
+        addBoxSlice(cursor, clampedStart, 0, wallHeight, thickness, wallMaterial, true);
+      }
+
+      const sillY = dims.sill_height_m;
+      const headY = Math.min(wallHeight, sillY + dims.height_m);
+
+      // Solid sill wall below opening (e.g. windows)
+      if (sillY > 0.01) {
+        addBoxSlice(clampedStart, endM, 0, sillY, thickness, wallMaterial, true);
+      }
+      // Solid header/lintel above opening
+      if (headY < wallHeight - 0.01) {
+        addBoxSlice(clampedStart, endM, headY, wallHeight, thickness, wallMaterial, true);
+      }
+
+      // Opening architectural inserts
+      const innerStart = clampedStart + frameT;
+      const innerEnd = endM - frameT;
+
+      if (op.kind === "window") {
+        const sillBarTop = Math.min(headY, sillY + 0.05);
+        const headBarBottom = Math.max(sillBarTop, headY - 0.05);
+        // Sill ledge & head
+        addBoxSlice(
+          clampedStart - 0.025,
+          endM + 0.025,
+          sillY,
+          sillBarTop,
+          sillLedgeDepth,
+          frameMaterial,
+          false,
+        );
+        addBoxSlice(clampedStart, endM, headBarBottom, headY, frameDepth, frameMaterial, false);
+        // Jambs
+        addBoxSlice(clampedStart, innerStart, sillBarTop, headBarBottom, frameDepth, frameMaterial, false);
+        addBoxSlice(innerEnd, endM, sillBarTop, headBarBottom, frameDepth, frameMaterial, false);
+        // Semi-transparent glass pane
+        if (innerEnd > innerStart + 0.02 && headBarBottom > sillBarTop + 0.02) {
+          addBoxSlice(innerStart, innerEnd, sillBarTop, headBarBottom, 0.018, glassMaterial, false);
+        }
+      } else {
+        const threshTop = op.kind === "door" ? 0.024 : 0.032;
+        const headBarBottom = Math.max(threshTop, headY - 0.055);
+        // Floor threshold
+        addBoxSlice(clampedStart, endM, 0, threshTop, thickness + 0.02, thresholdMaterial, false);
+        // Doorway frame (jambs + head)
+        addBoxSlice(clampedStart, innerStart, threshTop, headBarBottom, frameDepth, frameMaterial, false);
+        addBoxSlice(innerEnd, endM, threshTop, headBarBottom, frameDepth, frameMaterial, false);
+        addBoxSlice(clampedStart, endM, headBarBottom, headY, frameDepth, frameMaterial, false);
+
+        if (op.kind === "terrace_single" || op.kind === "terrace_double") {
+          // Tall framed glass patio door
+          if (innerEnd > innerStart + 0.02 && headBarBottom > threshTop + 0.02) {
+            addBoxSlice(innerStart, innerEnd, threshTop, headBarBottom, 0.018, glassMaterial, false);
+          }
+          if (op.kind === "terrace_double" && innerEnd - innerStart > 0.4) {
+            const mid = (innerStart + innerEnd) / 2;
+            addBoxSlice(
+              mid - frameT / 2,
+              mid + frameT / 2,
+              threshTop,
+              headBarBottom,
+              frameDepth * 0.85,
+              frameMaterial,
+              false,
+            );
+          }
+        }
+      }
+
+      cursor = endM;
+    }
+
+    // Final right solid pier
+    if (cursor < length - 0.005) {
+      addBoxSlice(cursor, length, 0, wallHeight, thickness, wallMaterial, true);
+    }
+
+    const handle: WallRenderHandle = {
+      id: wall.id,
+      currentRatio: DEFAULT_WALL_HEIGHT_RATIO,
+      slices,
+      masonryMeshes,
+    };
+    applyRatioToWallHandle(handle, DEFAULT_WALL_HEIGHT_RATIO, wallHeight);
+    wallHandles.set(wall.id, handle);
+    if (masonryMeshes[0]) {
+      wallMeshes.set(wall.id, masonryMeshes[0]);
+    }
   }
 
   // 2. Corner pillars (low-poly 10-segment cylinders hide seams at any angle)
@@ -478,15 +716,30 @@ export function buildFloorplanMeshes(
     }
   };
 
+  const refreshOpeningMaterials = () => {
+    const p = currentTheme === "dark" ? DARK_PALETTE : LIGHT_PALETTE;
+    if (currentRenderMode === "pixel") {
+      frameMaterial.color.setHex(PIXEL_FRAME_COLOR);
+      thresholdMaterial.color.setHex(PIXEL_THRESHOLD_COLOR);
+      glassMaterial.color.setHex(PIXEL_GLASS_COLOR);
+    } else {
+      frameMaterial.color.setHex(p.frameColor);
+      thresholdMaterial.color.setHex(p.thresholdColor);
+      glassMaterial.color.setHex(p.glassColor);
+    }
+  };
+
   const applyRenderModeMaterials = (mode: "3d" | "pixel") => {
     currentRenderMode = mode;
     const isPixel = mode === "pixel";
     if (isPixel) {
       ensurePixelResources();
     }
-    for (const mesh of wallMeshes.values()) {
-      mesh.material =
-        isPixel && pixelWallMaterials ? pixelWallMaterials : wallMaterial;
+    for (const handle of wallHandles.values()) {
+      for (const mesh of handle.masonryMeshes) {
+        mesh.material =
+          isPixel && pixelWallMaterials ? pixelWallMaterials : wallMaterial;
+      }
     }
     for (const mesh of pillarMeshes.values()) {
       mesh.material =
@@ -498,6 +751,7 @@ export function buildFloorplanMeshes(
     }
     groundMesh.material =
       isPixel && pixelGroundMat ? pixelGroundMat : groundMaterial;
+    refreshOpeningMaterials();
     refreshRoomColors();
   };
 
@@ -509,10 +763,18 @@ export function buildFloorplanMeshes(
 
   return {
     root,
+    wallHeight,
     wallMeshes,
+    wallHandles,
     pillarMeshes,
     roomInfos,
     bounds,
+    setWallHeightRatio(wallId: string, ratio: number) {
+      const handle = wallHandles.get(wallId);
+      if (handle) {
+        applyRatioToWallHandle(handle, ratio, wallHeight);
+      }
+    },
     setActiveRoomHighlight(roomId: string | null) {
       if (activeRoomId === roomId) return;
       activeRoomId = roomId;
@@ -533,6 +795,7 @@ export function buildFloorplanMeshes(
           (theme === "dark" ? pixelGroundDarkTex : pixelGroundLightTex) ?? null;
         pixelGroundMat.needsUpdate = true;
       }
+      refreshOpeningMaterials();
       refreshRoomColors();
     },
     dispose() {
