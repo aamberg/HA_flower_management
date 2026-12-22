@@ -33,6 +33,7 @@ export function SceneView3D({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<SceneController | null>(null);
   const roomLabelNodesRef = useRef<Map<string, HTMLElement>>(new Map());
+  const zoneLabelNodesRef = useRef<Map<string, HTMLElement>>(new Map());
   const badgeNodesRef = useRef<Map<string, HTMLElement>>(new Map());
   const onOpenFlowerMenuRef = useRef(onOpenFlowerMenu);
   onOpenFlowerMenuRef.current = onOpenFlowerMenu;
@@ -48,6 +49,10 @@ export function SceneView3D({
     window.matchMedia("(pointer: coarse)").matches;
 
   const rooms = useMemo(() => Object.values(floor.rooms), [floor.rooms]);
+  const zones = useMemo(
+    () => Object.values(floor.zones ?? {}),
+    [floor.zones],
+  );
   const alertFlowers = useMemo(
     () =>
       flowers.filter((flower) => {
@@ -76,6 +81,9 @@ export function SceneView3D({
     controllerRef.current = controller;
     for (const [roomId, el] of roomLabelNodesRef.current.entries()) {
       controller.registerRoomLabelElement(roomId, el);
+    }
+    for (const [zoneId, el] of zoneLabelNodesRef.current.entries()) {
+      controller.registerZoneLabelElement(zoneId, el);
     }
     for (const [flowerId, el] of badgeNodesRef.current.entries()) {
       controller.registerBadgeElement(flowerId, el);
@@ -154,6 +162,23 @@ export function SceneView3D({
             style={{ visibility: "hidden" }}
           >
             {room.name}
+          </div>
+        ))}
+        {zones.map((zone) => (
+          <div
+            key={zone.id}
+            ref={(el) => {
+              if (el) {
+                zoneLabelNodesRef.current.set(zone.id, el);
+              } else {
+                zoneLabelNodesRef.current.delete(zone.id);
+              }
+              controllerRef.current?.registerZoneLabelElement(zone.id, el);
+            }}
+            className="fm-3d-zone-label"
+            style={{ visibility: "hidden" }}
+          >
+            {zone.name}
           </div>
         ))}
       </div>

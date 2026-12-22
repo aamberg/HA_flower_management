@@ -39,6 +39,9 @@ export function App({
 
   const getRoomNameForFlower = (flower: Flower): string => {
     const floor = store.state?.data.floors.find((f) => f.id === flower.floor_id);
+    if (flower.zone_id && floor?.zones?.[flower.zone_id]) {
+      return floor.zones[flower.zone_id]!.name;
+    }
     if (flower.room_id && floor?.rooms[flower.room_id]) {
       return floor.rooms[flower.room_id]!.name;
     }

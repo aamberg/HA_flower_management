@@ -428,3 +428,33 @@ export function polygonsOverlap(
 
   return false;
 }
+
+/**
+ * Return the set of room IDs on a floor that contain (or overlap) at least one zone.
+ * Used to hide an enclosing room's 3D/Pixel label when zones subdivide it.
+ */
+export function getRoomsContainingZones(
+  floor: Pick<Floor, "vertices" | "rooms" | "zones">,
+): Set<string> {
+  const result = new Set<string>();
+  const zones = Object.values(floor.zones ?? {});
+  if (zones.length === 0) {
+    return result;
+  }
+  for (const [roomId, room] of Object.entries(floor.rooms)) {
+    const roomPoly = getRoomPolygon(room, floor.vertices);
+    if (roomPoly.length < 3) continue;
+    for (const zone of zones) {
+      if (!zone.points || zone.points.length < 3) continue;
+      const zoneCenter = polygonCentroid(zone.points);
+      if (
+        pointInPolygonPoints(zoneCenter, roomPoly) ||
+        polygonsOverlap(zone.points, roomPoly)
+      ) {
+        result.add(roomId);
+        break;
+      }
+    }
+  }
+  return result;
+}

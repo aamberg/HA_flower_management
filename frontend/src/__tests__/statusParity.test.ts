@@ -10,6 +10,7 @@ import {
   roundMeters,
 } from "../api/status";
 import {
+  getRoomsContainingZones,
   hasPolygonSelfIntersection,
   polygonsOverlap,
 } from "../geometry/pointInPolygon";
@@ -235,6 +236,12 @@ describe("status parity with custom_components/flower_management/status.py", () 
     expect(polygonsOverlap(rectA, rectOverlap)).toBe(true);
     expect(polygonsOverlap(rectA, rectInside)).toBe(true);
     expect(polygonsOverlap(rectA, rectA)).toBe(true);
+
+    const seeded = createSeededMockData(BASE_NOW);
+    const hiddenRooms = getRoomsContainingZones(seeded.floors[0]!);
+    expect(hiddenRooms.has("room_living")).toBe(true);
+    expect(hiddenRooms.has("room_kitchen")).toBe(false);
+    expect(hiddenRooms.has("room_bedroom")).toBe(false);
   });
 });
 

@@ -23,6 +23,10 @@ import type {
   ThemeMode,
 } from "../../api/types";
 import {
+  getRoomsContainingZones,
+  polygonCentroid,
+} from "../../geometry/pointInPolygon";
+import {
   CUTAWAY_SNAP_EPSILON,
   DEFAULT_WALL_HEIGHT_RATIO,
   buildFloorCutawayCache,
@@ -123,6 +127,13 @@ export class SceneController {
   private pixelPass: PixelPass | null = null;
 
   private readonly roomLabelEls = new Map<string, HTMLElement>();
+  private readonly zoneLabelEls = new Map<string, HTMLElement>();
+  private zoneLabelInfos: Array<{
+    id: string;
+    centroidX: number;
+    centroidZ: number;
+  }> = [];
+  private hiddenRoomLabelIds = new Set<string>();
   private readonly badgeEls = new Map<string, HTMLElement>();
   private overlaysDirty = true;
   private lastOverlayCamPos = new THREE.Vector3(
@@ -239,6 +250,16 @@ export class SceneController {
       this.requestRender();
     } else {
       this.roomLabelEls.delete(roomId);
+    }
+  }
+
+  registerZoneLabelElement(zoneId: string, el: HTMLElement | null): void {
+    if (el) {
+      this.zoneLabelEls.set(zoneId, el);
+      this.overlaysDirty = true;
+      this.requestRender();
+    } else {
+      this.zoneLabelEls.delete(zoneId);
     }
   }
 
@@ -366,6 +387,13 @@ export class SceneController {
     const isNewFloor = !this.floor || this.floor.id !== floor.id;
     this.floor = floor;
     this.cutawayCache = buildFloorCutawayCache(floor);
+    this.hiddenRoomLabelIds = getRoomsContainingZones(floor);
+    this.zoneLabelInfos = Object.values(floor.zones ?? {})
+      .filter((z) => z.points && z.points.length >= 3)
+      .map((z) => {
+        const c = polygonCentroid(z.points);
+        return { id: z.id, centroidX: c.x, centroidZ: c.y };
+      });
     this.cutawayDirty = true;
     this.overlaysDirty = true;
 
@@ -616,11 +644,39 @@ export class SceneController {
       for (const info of this.floorplanHandles.roomInfos.values()) {
         const el = this.roomLabelEls.get(info.id);
         if (!el) continue;
-        if (!showRoomLabels) {
+        if (!showRoomLabels || this.hiddenRoomLabelIds.has(info.id)) {
           el.style.visibility = "hidden";
           continue;
         }
         this.projVec.set(info.centroidX, 0.06, info.centroidZ);
+        this.projVec.project(this.camera);
+        if (this.projVec.z < -1 || this.projVec.z > 1) {
+          el.style.visibility = "hidden";
+          continue;
+        }
+        const sx = (this.projVec.x * 0.5 + 0.5) * this.width;
+        const sy = (-this.projVec.y * 0.5 + 0.5) * this.height;
+        if (
+          sx < 24 ||
+          sx > this.width - 24 ||
+          sy < 24 ||
+          sy > this.height - 24
+        ) {
+          el.style.visibility = "hidden";
+          continue;
+        }
+        el.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -50%)`;
+        el.style.visibility = "visible";
+      }
+
+      for (const info of this.zoneLabelInfos) {
+        const el = this.zoneLabelEls.get(info.id);
+        if (!el) continue;
+        if (!showRoomLabels) {
+          el.style.visibility = "hidden";
+          continue;
+        }
+        this.projVec.set(info.centroidX, 0.08, info.centroidZ);
         this.projVec.project(this.camera);
         if (this.projVec.z < -1 || this.projVec.z > 1) {
           el.style.visibility = "hidden";
@@ -764,6 +820,7 @@ export class SceneController {
     }
 
     this.roomLabelEls.clear();
+    this.zoneLabelEls.clear();
     this.badgeEls.clear();
 
     const canvas = this.renderer.domElement;

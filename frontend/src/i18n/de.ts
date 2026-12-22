@@ -111,6 +111,7 @@ export const de: Record<TranslationKey, string> = {
   "inspector.flowerName": "Pflanzenname",
   "inspector.flowerSpecies": "Art",
   "inspector.flowerRoom": "Zugeordneter Raum",
+  "inspector.flowerZone": "Zugeordnete Zone",
   "inspector.flowerDiameter": "Durchmesser (m)",
   "inspector.flowerPosition": "Position (m)",
   "inspector.deleteFlower": "Pflanze entfernen",

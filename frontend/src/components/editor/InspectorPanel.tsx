@@ -392,11 +392,17 @@ export function InspectorPanel({
           )}
 
           <div className="fm-inspector-kv">
-            <span>{t("inspector.flowerRoom")}</span>
+            <span>
+              {selectedFlower.zone_id && floor.zones?.[selectedFlower.zone_id]
+                ? t("inspector.flowerZone")
+                : t("inspector.flowerRoom")}
+            </span>
             <strong>
-              {selectedFlower.room_id && floor.rooms[selectedFlower.room_id]
-                ? floor.rooms[selectedFlower.room_id]?.name
-                : t("summary.unassigned")}
+              {selectedFlower.zone_id && floor.zones?.[selectedFlower.zone_id]
+                ? floor.zones[selectedFlower.zone_id]?.name
+                : selectedFlower.room_id && floor.rooms[selectedFlower.room_id]
+                  ? floor.rooms[selectedFlower.room_id]?.name
+                  : t("summary.unassigned")}
             </strong>
           </div>
 

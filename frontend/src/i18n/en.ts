@@ -109,6 +109,7 @@ export const en = {
   "inspector.flowerName": "Plant Name",
   "inspector.flowerSpecies": "Species",
   "inspector.flowerRoom": "Assigned Room",
+  "inspector.flowerZone": "Assigned Zone",
   "inspector.flowerDiameter": "Diameter (m)",
   "inspector.flowerPosition": "Position (m)",
   "inspector.deleteFlower": "Remove Flower",

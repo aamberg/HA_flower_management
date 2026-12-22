@@ -1633,6 +1633,27 @@
   color: var(--fm-primary);
 }
 
+.fm-3d-zone-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(240, 253, 250, 0.92);
+  color: #0f766e;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  border: 1px dashed #0d9488;
+}
+
+.fm-root[data-theme="dark"] .fm-3d-zone-label {
+  background: rgba(15, 36, 34, 0.88);
+  color: #5eead4;
+  border-color: #2dd4bf;
+}
+
 .fm-3d-droplet-badge {
   position: absolute;
   top: 0;
