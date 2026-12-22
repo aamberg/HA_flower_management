@@ -37,7 +37,10 @@ jobs:
         run: uv run ruff check custom_components tests scripts
 
       - name: Run Python dependency CVE audit
-        run: uv run pip-audit --strict --desc
+        # Temporary waiver: CVE-2026-137940 (Pillow 13.0.0, no fix yet).
+        # Unaffected: ImageMath is unused and TIFF is rejected by PHOTO_ALLOWED_FORMATS.
+        # Re-check on/after 2026-12-29 and remove once a patched Pillow release exists.
+        run: uv run pip-audit --strict --desc --ignore-vuln CVE-2026-137940
 
       - name: Run secret, manifest & HACS bundle hygiene check
         run: python3 scripts/security_check.py
