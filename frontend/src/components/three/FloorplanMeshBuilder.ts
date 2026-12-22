@@ -7,6 +7,7 @@
  */
 
 import * as THREE from "three";
+import { normalizeHexColor } from "../../api/status";
 import type { Floor, Room, ThemeMode } from "../../api/types";
 import { getRoomPolygon, polygonCentroid } from "../../geometry/pointInPolygon";
 import { DEFAULT_WALL_HEIGHT_RATIO } from "../../geometry/wallCutaway";
@@ -108,21 +109,40 @@ const PIXEL_FRAME_COLOR = 0x6f513b;
 const PIXEL_THRESHOLD_COLOR = 0x92877a;
 const PIXEL_GLASS_COLOR = 0x8ec9e8;
 
+/**
+ * Compute light and gently dampened dark-mode Three.js colors for a custom hex value.
+ * Preserves hue recognizability in Dark Mode while avoiding harsh glare.
+ */
+function computeAdaptiveColors(
+  hex: string,
+  darkBaseHex: number,
+  darkHueRetention: number = 0.52,
+): { light: THREE.Color; dark: THREE.Color } {
+  const light = new THREE.Color(hex);
+  const hsl = { h: 0, s: 0, l: 0 };
+  light.getHSL(hsl);
+
+  const softened = new THREE.Color().setHSL(
+    hsl.h,
+    Math.min(0.75, hsl.s * 0.92),
+    Math.min(0.56, hsl.l * 0.52 + 0.1),
+  );
+  const dark = new THREE.Color(darkBaseHex).lerp(softened, darkHueRetention);
+  return { light, dark };
+}
+
 function parseRoomColors(room: Room): {
   light: THREE.Color;
   dark: THREE.Color;
 } {
-  const light = new THREE.Color(LIGHT_PALETTE.defaultRoomFloor);
-  if (room.floor_color) {
-    try {
-      light.set(room.floor_color);
-    } catch {
-      // Keep default light floor color if invalid CSS color string.
-    }
+  const normalized = normalizeHexColor(room.floor_color);
+  if (normalized) {
+    return computeAdaptiveColors(normalized, DARK_PALETTE.defaultRoomFloor, 0.58);
   }
-  // Derive a calm dark-mode floor color by blending the room tint into dark slate.
-  const dark = new THREE.Color(DARK_PALETTE.defaultRoomFloor).lerp(light, 0.14);
-  return { light, dark };
+  return {
+    light: new THREE.Color(LIGHT_PALETTE.defaultRoomFloor),
+    dark: new THREE.Color(DARK_PALETTE.defaultRoomFloor),
+  };
 }
 
 export function computeFloorBounds(floor: Floor): FloorBounds3D {
@@ -388,6 +408,33 @@ export function buildFloorplanMeshes(
   const pillarMeshes = new Map<string, THREE.Mesh>();
   const roomInfos = new Map<string, RoomRenderInfo>();
 
+  // Pooled custom wall materials keyed by normalized #rrggbb hex.
+  const customWallMaterials = new Map<
+    string,
+    { mat: THREE.MeshLambertMaterial; light: THREE.Color; dark: THREE.Color }
+  >();
+  const wallPlainMaterials = new Map<string, THREE.Material>();
+  const pillarPlainMaterials = new Map<string, THREE.Material>();
+  const vertexWallColors = new Map<string, Set<string | null>>();
+
+  const getOrCreateCustomWallMaterial = (hex: string) => {
+    let entry = customWallMaterials.get(hex);
+    if (!entry) {
+      const { light, dark } = computeAdaptiveColors(
+        hex,
+        DARK_PALETTE.wallColor,
+        0.68,
+      );
+      const mat = new THREE.MeshLambertMaterial({
+        color: initialTheme === "dark" ? dark : light,
+      });
+      materials.push(mat);
+      entry = { mat, light, dark };
+      customWallMaterials.set(hex, entry);
+    }
+    return entry.mat;
+  };
+
   // Track maximum incident wall thickness per vertex for seamless corner pillars.
   const vertexMaxThickness = new Map<string, number>();
 
@@ -403,9 +450,21 @@ export function buildFloorplanMeshes(
     if (length < 1e-4) continue;
 
     const thickness = wall.thickness_m ?? defaultThickness;
+    const normalizedWallColor = normalizeHexColor(wall.color);
+    const plainWallMat = normalizedWallColor
+      ? getOrCreateCustomWallMaterial(normalizedWallColor)
+      : wallMaterial;
+    wallPlainMaterials.set(wall.id, plainWallMat);
+
     for (const vid of [wall.start_vertex_id, wall.end_vertex_id]) {
       const prev = vertexMaxThickness.get(vid) ?? 0;
       if (thickness > prev) vertexMaxThickness.set(vid, thickness);
+      let colorSet = vertexWallColors.get(vid);
+      if (!colorSet) {
+        colorSet = new Set<string | null>();
+        vertexWallColors.set(vid, colorSet);
+      }
+      colorSet.add(normalizedWallColor);
     }
 
     const validOpenings = (wall.openings ?? [])
@@ -424,7 +483,7 @@ export function buildFloorplanMeshes(
       geom.translate(0, wallHeight / 2, 0);
       geometries.push(geom);
 
-      const mesh = new THREE.Mesh(geom, wallMaterial);
+      const mesh = new THREE.Mesh(geom, plainWallMat);
       mesh.name = `wall_${wall.id}`;
       mesh.position.set((a.x + b.x) / 2, 0, (a.y + b.y) / 2);
       mesh.rotation.y = -Math.atan2(dy, dx);
@@ -492,7 +551,7 @@ export function buildFloorplanMeshes(
 
       // Left solid pier (full wall height)
       if (clampedStart > cursor + 0.005) {
-        addBoxSlice(cursor, clampedStart, 0, wallHeight, thickness, wallMaterial, true);
+        addBoxSlice(cursor, clampedStart, 0, wallHeight, thickness, plainWallMat, true);
       }
 
       const sillY = dims.sill_height_m;
@@ -500,11 +559,11 @@ export function buildFloorplanMeshes(
 
       // Solid sill wall below opening (e.g. windows)
       if (sillY > 0.01) {
-        addBoxSlice(clampedStart, endM, 0, sillY, thickness, wallMaterial, true);
+        addBoxSlice(clampedStart, endM, 0, sillY, thickness, plainWallMat, true);
       }
       // Solid header/lintel above opening
       if (headY < wallHeight - 0.01) {
-        addBoxSlice(clampedStart, endM, headY, wallHeight, thickness, wallMaterial, true);
+        addBoxSlice(clampedStart, endM, headY, wallHeight, thickness, plainWallMat, true);
       }
 
       // Opening architectural inserts
@@ -567,7 +626,7 @@ export function buildFloorplanMeshes(
 
     // Final right solid pier
     if (cursor < length - 0.005) {
-      addBoxSlice(cursor, length, 0, wallHeight, thickness, wallMaterial, true);
+      addBoxSlice(cursor, length, 0, wallHeight, thickness, plainWallMat, true);
     }
 
     const handle: WallRenderHandle = {
@@ -600,7 +659,16 @@ export function buildFloorplanMeshes(
     const v = floor.vertices[vertexId];
     if (!v) continue;
 
-    const mesh = new THREE.Mesh(unitPillarGeom, pillarMaterial);
+    // Match corner pillar color only when all incident walls share the same custom color.
+    const colorSet = vertexWallColors.get(vertexId);
+    const sharedColor =
+      colorSet && colorSet.size === 1 ? colorSet.values().next().value : null;
+    const plainPillarMat = sharedColor
+      ? getOrCreateCustomWallMaterial(sharedColor)
+      : pillarMaterial;
+    pillarPlainMaterials.set(vertexId, plainPillarMat);
+
+    const mesh = new THREE.Mesh(unitPillarGeom, plainPillarMat);
     mesh.name = `pillar_${vertexId}`;
     mesh.position.set(v.x, 0, v.y);
     const radiusScale = thickness + 0.002;
@@ -653,6 +721,50 @@ export function buildFloorplanMeshes(
       baseColorLight,
       baseColorDark,
     });
+  }
+
+  // 3b. Custom-colored Zone floor overlays (View 2 only; skipped when no floor_color is set)
+  const zoneFloorInfos: Array<{
+    mesh: THREE.Mesh;
+    mat: THREE.MeshLambertMaterial;
+    light: THREE.Color;
+    dark: THREE.Color;
+  }> = [];
+  for (const zone of Object.values(floor.zones ?? {})) {
+    const normalizedZoneColor = normalizeHexColor(zone.floor_color);
+    if (!normalizedZoneColor || zone.points.length < 3) continue;
+
+    const shape = new THREE.Shape();
+    shape.moveTo(zone.points[0]!.x, -zone.points[0]!.y);
+    for (let i = 1; i < zone.points.length; i++) {
+      shape.lineTo(zone.points[i]!.x, -zone.points[i]!.y);
+    }
+    shape.closePath();
+
+    const geom = new THREE.ShapeGeometry(shape);
+    geometries.push(geom);
+
+    const { light, dark } = computeAdaptiveColors(
+      normalizedZoneColor,
+      DARK_PALETTE.defaultRoomFloor,
+      0.62,
+    );
+    const mat = new THREE.MeshLambertMaterial({
+      color: initialTheme === "dark" ? dark : light,
+      transparent: true,
+      opacity: initialTheme === "dark" ? 0.58 : 0.65,
+      depthWrite: false,
+    });
+    materials.push(mat);
+
+    const mesh = new THREE.Mesh(geom, mat);
+    mesh.name = `zone_${zone.id}`;
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = 0.005;
+    mesh.visible = initialRenderMode === "3d";
+    mesh.userData.zoneId = zone.id;
+    root.add(mesh);
+    zoneFloorInfos.push({ mesh, mat, light, dark });
   }
 
   // 4. Ground reference mat under the entire floorplan
@@ -729,6 +841,16 @@ export function buildFloorplanMeshes(
     }
   };
 
+  const refreshCustomColors = () => {
+    for (const entry of customWallMaterials.values()) {
+      entry.mat.color.copy(currentTheme === "dark" ? entry.dark : entry.light);
+    }
+    for (const info of zoneFloorInfos) {
+      info.mat.color.copy(currentTheme === "dark" ? info.dark : info.light);
+      info.mat.opacity = currentTheme === "dark" ? 0.58 : 0.65;
+    }
+  };
+
   const applyRenderModeMaterials = (mode: "3d" | "pixel") => {
     currentRenderMode = mode;
     const isPixel = mode === "pixel";
@@ -736,22 +858,28 @@ export function buildFloorplanMeshes(
       ensurePixelResources();
     }
     for (const handle of wallHandles.values()) {
+      const plainMat = wallPlainMaterials.get(handle.id) ?? wallMaterial;
       for (const mesh of handle.masonryMeshes) {
         mesh.material =
-          isPixel && pixelWallMaterials ? pixelWallMaterials : wallMaterial;
+          isPixel && pixelWallMaterials ? pixelWallMaterials : plainMat;
       }
     }
-    for (const mesh of pillarMeshes.values()) {
+    for (const [vertexId, mesh] of pillarMeshes.entries()) {
+      const plainMat = pillarPlainMaterials.get(vertexId) ?? pillarMaterial;
       mesh.material =
-        isPixel && pixelPillarMaterials ? pixelPillarMaterials : pillarMaterial;
+        isPixel && pixelPillarMaterials ? pixelPillarMaterials : plainMat;
     }
     for (const info of roomInfos.values()) {
       info.mesh.material =
         isPixel && info.pixelMat ? info.pixelMat : info.plainMat;
     }
+    for (const info of zoneFloorInfos) {
+      info.mesh.visible = !isPixel;
+    }
     groundMesh.material =
       isPixel && pixelGroundMat ? pixelGroundMat : groundMaterial;
     refreshOpeningMaterials();
+    refreshCustomColors();
     refreshRoomColors();
   };
 
@@ -796,6 +924,7 @@ export function buildFloorplanMeshes(
         pixelGroundMat.needsUpdate = true;
       }
       refreshOpeningMaterials();
+      refreshCustomColors();
       refreshRoomColors();
     },
     dispose() {
