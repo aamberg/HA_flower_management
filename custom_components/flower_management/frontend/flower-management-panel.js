@@ -26160,6 +26160,8 @@ var um = class {
 	hoveredFlowerId = null;
 	pointerDownInfo = null;
 	rafId = null;
+	inTick = !1;
+	renderRequestedInTick = !1;
 	lastFrameMs = 0;
 	disposed = !1;
 	contextLost = !1;
@@ -26221,7 +26223,7 @@ var um = class {
 		(n !== this.width || r !== this.height) && (this.width = n, this.height = r, this.camera.aspect = n / r, this.camera.updateProjectionMatrix(), this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio)), this.renderer.setSize(n, r, !1), this.pixelPass?.resize(n, r), this.overlaysDirty = !0, this.requestRender());
 	}
 	requestRender() {
-		this.disposed || this.contextLost || this.rafId !== null || (this.lastFrameMs = performance.now(), this.rafId = requestAnimationFrame(this.tick));
+		this.disposed || this.contextLost || (this.inTick ? this.renderRequestedInTick = !0 : this.rafId === null && (this.lastFrameMs = performance.now(), this.rafId = requestAnimationFrame(this.tick)));
 	}
 	handleControlsChange = () => {
 		this.requestRender();
@@ -26312,26 +26314,31 @@ var um = class {
 	}
 	tick = (e) => {
 		if (this.rafId = null, this.disposed || this.contextLost) return;
-		let t = Math.min(Math.max((e - this.lastFrameMs) / 1e3, 0), .1);
-		this.lastFrameMs = e;
-		let n = this.controls.update(), r = !1;
-		if (this.cutawayCache && this.floorplanHandles) {
-			let e = this.camera.position.x, n = this.camera.position.z;
-			(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(n - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = n, gp(this.cutawayCache, {
-				x: e,
-				y: n
-			}, this.wallMode, this.wallTargetMap, this.pillarTargetMap));
-			let i = lm();
-			for (let [e, n] of this.floorplanHandles.wallMeshes.entries()) {
-				let a = this.wallTargetMap.get(e) ?? .8, o = i ? a : _p(n.scale.y, a, t);
-				n.scale.y = o, Math.abs(a - o) >= .002 && (r = !0);
+		this.inTick = !0, this.renderRequestedInTick = !1;
+		let t = !1, n = !1;
+		try {
+			let r = Math.min(Math.max((e - this.lastFrameMs) / 1e3, 0), .1);
+			if (this.lastFrameMs = e, t = this.controls.update(), this.cutawayCache && this.floorplanHandles) {
+				let e = this.camera.position.x, t = this.camera.position.z;
+				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, gp(this.cutawayCache, {
+					x: e,
+					y: t
+				}, this.wallMode, this.wallTargetMap, this.pillarTargetMap));
+				let i = lm();
+				for (let [e, t] of this.floorplanHandles.wallMeshes.entries()) {
+					let a = this.wallTargetMap.get(e) ?? .8, o = i ? a : _p(t.scale.y, a, r);
+					t.scale.y = o, Math.abs(a - o) >= .002 && (n = !0);
+				}
+				for (let [e, t] of this.floorplanHandles.pillarMeshes.entries()) {
+					let a = this.pillarTargetMap.get(e) ?? .8, o = i ? a : _p(t.scale.y, a, r);
+					t.scale.y = o, Math.abs(a - o) >= .002 && (n = !0);
+				}
 			}
-			for (let [e, n] of this.floorplanHandles.pillarMeshes.entries()) {
-				let a = this.pillarTargetMap.get(e) ?? .8, o = i ? a : _p(n.scale.y, a, t);
-				n.scale.y = o, Math.abs(a - o) >= .002 && (r = !0);
-			}
+			this.renderMode === "pixel" ? (this.ensurePixelResources(), this.pixelPlantsHandles?.updateBillboards(this.camera.position), this.pixelPass.render(this.renderer, this.scene, this.camera)) : this.renderer.render(this.scene, this.camera), this.syncOverlayPositions();
+		} finally {
+			this.inTick = !1;
 		}
-		this.renderMode === "pixel" ? (this.ensurePixelResources(), this.pixelPlantsHandles?.updateBillboards(this.camera.position), this.pixelPass.render(this.renderer, this.scene, this.camera)) : this.renderer.render(this.scene, this.camera), this.syncOverlayPositions(), (n || r) && (this.rafId = requestAnimationFrame(this.tick));
+		(t || n || this.renderRequestedInTick) && this.rafId === null && !this.disposed && !this.contextLost && (this.renderRequestedInTick = !1, this.rafId = requestAnimationFrame(this.tick));
 	};
 	dispose() {
 		this.disposed = !0, this.rafId !== null && (cancelAnimationFrame(this.rafId), this.rafId = null), this.roomLabelEls.clear(), this.badgeEls.clear();

@@ -146,6 +146,8 @@ export class SceneController {
   } | null = null;
 
   private rafId: number | null = null;
+  private inTick = false;
+  private renderRequestedInTick = false;
   private lastFrameMs = 0;
   private disposed = false;
   private contextLost = false;
@@ -470,7 +472,12 @@ export class SceneController {
 
   /** Schedule an on-demand frame render if one is not already queued. */
   requestRender(): void {
-    if (this.disposed || this.contextLost || this.rafId !== null) return;
+    if (this.disposed || this.contextLost) return;
+    if (this.inTick) {
+      this.renderRequestedInTick = true;
+      return;
+    }
+    if (this.rafId !== null) return;
     this.lastFrameMs = performance.now();
     this.rafId = requestAnimationFrame(this.tick);
   }
@@ -668,68 +675,83 @@ export class SceneController {
     this.rafId = null;
     if (this.disposed || this.contextLost) return;
 
-    const dt = Math.min(Math.max((nowMs - this.lastFrameMs) / 1000, 0), 0.1);
-    this.lastFrameMs = nowMs;
+    this.inTick = true;
+    this.renderRequestedInTick = false;
 
-    const controlsMoved = this.controls.update();
-
+    let controlsMoved = false;
     let anyWallAnimating = false;
-    if (this.cutawayCache && this.floorplanHandles) {
-      const camX = this.camera.position.x;
-      const camZ = this.camera.position.z;
-      if (
-        this.cutawayDirty ||
-        Math.abs(camX - this.lastCamCutawayX) > 1e-3 ||
-        Math.abs(camZ - this.lastCamCutawayZ) > 1e-3
-      ) {
-        this.cutawayDirty = false;
-        this.lastCamCutawayX = camX;
-        this.lastCamCutawayZ = camZ;
-        computeWallTargetsFromCache(
-          this.cutawayCache,
-          { x: camX, y: camZ },
-          this.wallMode,
-          this.wallTargetMap,
-          this.pillarTargetMap,
-        );
-      }
+    try {
+      const dt = Math.min(Math.max((nowMs - this.lastFrameMs) / 1000, 0), 0.1);
+      this.lastFrameMs = nowMs;
 
-      const instant = detectReducedMotion();
+      controlsMoved = this.controls.update();
 
-      for (const [wallId, mesh] of this.floorplanHandles.wallMeshes.entries()) {
-        const target = this.wallTargetMap.get(wallId) ?? DEFAULT_WALL_HEIGHT_RATIO;
-        const next = instant ? target : dampHeightRatio(mesh.scale.y, target, dt);
-        mesh.scale.y = next;
-        if (Math.abs(target - next) >= CUTAWAY_SNAP_EPSILON) {
-          anyWallAnimating = true;
+      if (this.cutawayCache && this.floorplanHandles) {
+        const camX = this.camera.position.x;
+        const camZ = this.camera.position.z;
+        if (
+          this.cutawayDirty ||
+          Math.abs(camX - this.lastCamCutawayX) > 1e-3 ||
+          Math.abs(camZ - this.lastCamCutawayZ) > 1e-3
+        ) {
+          this.cutawayDirty = false;
+          this.lastCamCutawayX = camX;
+          this.lastCamCutawayZ = camZ;
+          computeWallTargetsFromCache(
+            this.cutawayCache,
+            { x: camX, y: camZ },
+            this.wallMode,
+            this.wallTargetMap,
+            this.pillarTargetMap,
+          );
+        }
+
+        const instant = detectReducedMotion();
+
+        for (const [wallId, mesh] of this.floorplanHandles.wallMeshes.entries()) {
+          const target =
+            this.wallTargetMap.get(wallId) ?? DEFAULT_WALL_HEIGHT_RATIO;
+          const next = instant ? target : dampHeightRatio(mesh.scale.y, target, dt);
+          mesh.scale.y = next;
+          if (Math.abs(target - next) >= CUTAWAY_SNAP_EPSILON) {
+            anyWallAnimating = true;
+          }
+        }
+
+        for (const [
+          vertexId,
+          mesh,
+        ] of this.floorplanHandles.pillarMeshes.entries()) {
+          const target =
+            this.pillarTargetMap.get(vertexId) ?? DEFAULT_WALL_HEIGHT_RATIO;
+          const next = instant ? target : dampHeightRatio(mesh.scale.y, target, dt);
+          mesh.scale.y = next;
+          if (Math.abs(target - next) >= CUTAWAY_SNAP_EPSILON) {
+            anyWallAnimating = true;
+          }
         }
       }
 
-      for (const [
-        vertexId,
-        mesh,
-      ] of this.floorplanHandles.pillarMeshes.entries()) {
-        const target =
-          this.pillarTargetMap.get(vertexId) ?? DEFAULT_WALL_HEIGHT_RATIO;
-        const next = instant ? target : dampHeightRatio(mesh.scale.y, target, dt);
-        mesh.scale.y = next;
-        if (Math.abs(target - next) >= CUTAWAY_SNAP_EPSILON) {
-          anyWallAnimating = true;
-        }
+      if (this.renderMode === "pixel") {
+        this.ensurePixelResources();
+        this.pixelPlantsHandles?.updateBillboards(this.camera.position);
+        this.pixelPass!.render(this.renderer, this.scene, this.camera);
+      } else {
+        this.renderer.render(this.scene, this.camera);
       }
+      this.syncOverlayPositions();
+    } finally {
+      this.inTick = false;
     }
 
-    if (this.renderMode === "pixel") {
-      this.ensurePixelResources();
-      this.pixelPlantsHandles?.updateBillboards(this.camera.position);
-      this.pixelPass!.render(this.renderer, this.scene, this.camera);
-    } else {
-      this.renderer.render(this.scene, this.camera);
-    }
-    this.syncOverlayPositions();
-
-    // Sleep cleanly when idle; only continue RAF while orbiting/damping or animating walls.
-    if (controlsMoved || anyWallAnimating) {
+    // Sleep cleanly when idle; schedule strictly ONE next RAF while orbiting/damping or animating walls.
+    if (
+      (controlsMoved || anyWallAnimating || this.renderRequestedInTick) &&
+      this.rafId === null &&
+      !this.disposed &&
+      !this.contextLost
+    ) {
+      this.renderRequestedInTick = false;
       this.rafId = requestAnimationFrame(this.tick);
     }
   };
