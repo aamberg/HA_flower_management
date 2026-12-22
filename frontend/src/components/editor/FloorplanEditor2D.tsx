@@ -56,6 +56,7 @@ import {
   computePlacedFlowerZ,
   computeSnappedFlowerZ,
   snapAngleRad,
+  snapFurnitureToWall,
 } from "../../geometry/furnitureSnap";
 import { getFurnitureItem } from "../../furniture/catalog";
 import type { Translator } from "../../i18n";
@@ -193,6 +194,8 @@ export function FloorplanEditor2D({
     item: PlaceableItem;
     x: number;
     y: number;
+    rotationRad: number;
+    snappedWallId?: string;
     offsetX: number;
     offsetY: number;
     startClientX: number;
@@ -848,13 +851,23 @@ export function FloorplanEditor2D({
     if (activeTool === "furniture") {
       const catalog = getFurnitureItem(selectedCatalogId);
       if (catalog && onUpsertPlaceable) {
+        const wallSnap =
+          catalog.defaultCanWallMount && !e.shiftKey
+            ? snapFurnitureToWall({
+                x: pt.x,
+                y: pt.y,
+                depth_m: catalog.defaultDepthM,
+                floor,
+              })
+            : { snapped: false, x: pt.x, y: pt.y };
         void onUpsertPlaceable({
           kind: "furniture",
           floor_id: floor.id,
           catalog_id: catalog.id,
-          x: pt.x,
-          y: pt.y,
-          rotation_rad: 0,
+          x: wallSnap.x,
+          y: wallSnap.y,
+          z: 0,
+          rotation_rad: wallSnap.snapped ? (wallSnap.rotation_rad ?? 0) : 0,
           width_m: catalog.defaultWidthM,
           depth_m: catalog.defaultDepthM,
           height_m: catalog.defaultHeightM,
@@ -922,17 +935,36 @@ export function FloorplanEditor2D({
 
     if (draggingFurniture) {
       const raw = screenToWorld(sx, sy);
-      const nextX = snapCoord(
-        raw.x + draggingFurniture.offsetX,
-        gridSnap,
-        e.shiftKey,
-      );
-      const nextY = snapCoord(
-        raw.y + draggingFurniture.offsetY,
-        gridSnap,
-        e.shiftKey,
-      );
-      setDraggingFurniture({ ...draggingFurniture, x: nextX, y: nextY });
+      const rawX = raw.x + draggingFurniture.offsetX;
+      const rawY = raw.y + draggingFurniture.offsetY;
+      if (draggingFurniture.item.can_wall_mount && !e.shiftKey) {
+        const wallSnap = snapFurnitureToWall({
+          x: rawX,
+          y: rawY,
+          depth_m: draggingFurniture.item.depth_m,
+          floor,
+        });
+        if (wallSnap.snapped) {
+          setDraggingFurniture({
+            ...draggingFurniture,
+            x: wallSnap.x,
+            y: wallSnap.y,
+            rotationRad:
+              wallSnap.rotation_rad ?? draggingFurniture.item.rotation_rad,
+            snappedWallId: wallSnap.wallId,
+          });
+          return;
+        }
+      }
+      const nextX = snapCoord(rawX, gridSnap, e.shiftKey);
+      const nextY = snapCoord(rawY, gridSnap, e.shiftKey);
+      setDraggingFurniture({
+        ...draggingFurniture,
+        x: nextX,
+        y: nextY,
+        rotationRad: draggingFurniture.item.rotation_rad,
+        snappedWallId: undefined,
+      });
       return;
     }
 
@@ -1159,7 +1191,8 @@ export function FloorplanEditor2D({
     }
 
     if (draggingFurniture) {
-      const { item, x, y, startClientX, startClientY } = draggingFurniture;
+      const { item, x, y, rotationRad, startClientX, startClientY } =
+        draggingFurniture;
       const movedPx = Math.hypot(
         e.clientX - startClientX,
         e.clientY - startClientY,
@@ -1167,7 +1200,7 @@ export function FloorplanEditor2D({
       setDraggingFurniture(null);
       if (
         movedPx >= 3 &&
-        (x !== item.x || y !== item.y) &&
+        (x !== item.x || y !== item.y || rotationRad !== item.rotation_rad) &&
         onUpsertPlaceable
       ) {
         void onUpsertPlaceable({
@@ -1177,7 +1210,8 @@ export function FloorplanEditor2D({
           catalog_id: item.catalog_id ?? null,
           x: roundMeters(x),
           y: roundMeters(y),
-          rotation_rad: item.rotation_rad,
+          z: item.z ?? 0,
+          rotation_rad: rotationRad,
           width_m: item.width_m,
           depth_m: item.depth_m,
           height_m: item.height_m,
@@ -1201,6 +1235,7 @@ export function FloorplanEditor2D({
           catalog_id: item.catalog_id ?? null,
           x: item.x,
           y: item.y,
+          z: item.z ?? 0,
           rotation_rad: rotationRad,
           width_m: item.width_m,
           depth_m: item.depth_m,
@@ -1817,12 +1852,15 @@ export function FloorplanEditor2D({
                   const rotRad =
                     rotatingFurniture?.item.id === item.id
                       ? rotatingFurniture.rotationRad
-                      : item.rotation_rad;
+                      : draggingFurniture?.item.id === item.id
+                        ? draggingFurniture.rotationRad
+                        : item.rotation_rad;
                   const rotDeg = (rotRad * 180) / Math.PI;
                   const center = worldToScreen(fx, fy);
                   const isSelected =
                     selection?.kind === "furniture" && selection.id === item.id;
                   const handleOffsetY = -item.depth_m / 2 - 0.28;
+                  const elevZ = item.z ?? 0;
 
                   return (
                     <g
@@ -1843,6 +1881,7 @@ export function FloorplanEditor2D({
                           item,
                           x: item.x,
                           y: item.y,
+                          rotationRad: item.rotation_rad,
                           offsetX: item.x - raw.x,
                           offsetY: item.y - raw.y,
                           startClientX: e.clientX,
@@ -1856,6 +1895,29 @@ export function FloorplanEditor2D({
                         depth_m={item.depth_m}
                         color={item.color}
                       />
+                      {elevZ > 0 && (
+                        <g
+                          pointerEvents="none"
+                          transform={`rotate(${-rotDeg}) scale(${1 / scale})`}
+                        >
+                          <rect
+                            x={-19}
+                            y={-8}
+                            width={38}
+                            height={15}
+                            rx={7}
+                            className="fm-flower-elev-pill"
+                          />
+                          <text
+                            x={0}
+                            y={3}
+                            textAnchor="middle"
+                            className="fm-flower-elev-text"
+                          >
+                            ↑{elevZ.toFixed(1)}m
+                          </text>
+                        </g>
+                      )}
                       {isSelected && (
                         <>
                           <rect
@@ -2146,12 +2208,23 @@ export function FloorplanEditor2D({
             {activeTool === "furniture" && cursorWorld && (() => {
               const catalog = getFurnitureItem(selectedCatalogId);
               if (!catalog) return null;
-              const sc = worldToScreen(cursorWorld.x, cursorWorld.y);
+              const wallSnap = catalog.defaultCanWallMount
+                ? snapFurnitureToWall({
+                    x: cursorWorld.x,
+                    y: cursorWorld.y,
+                    depth_m: catalog.defaultDepthM,
+                    floor,
+                  })
+                : { snapped: false, x: cursorWorld.x, y: cursorWorld.y };
+              const sc = worldToScreen(wallSnap.x, wallSnap.y);
+              const rotDeg = wallSnap.snapped
+                ? ((wallSnap.rotation_rad ?? 0) * 180) / Math.PI
+                : 0;
               return (
                 <g
                   pointerEvents="none"
                   opacity={0.55}
-                  transform={`translate(${sc.x}, ${sc.y}) scale(${scale})`}
+                  transform={`translate(${sc.x}, ${sc.y}) rotate(${rotDeg}) scale(${scale})`}
                 >
                   <FurnitureSymbol2D
                     item={catalog}

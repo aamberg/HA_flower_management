@@ -35,6 +35,7 @@ export function FurnitureInspectorSection({
   const [widthDraft, setWidthDraft] = useState(item.width_m.toFixed(2));
   const [depthDraft, setDepthDraft] = useState(item.depth_m.toFixed(2));
   const [heightDraft, setHeightDraft] = useState(item.height_m.toFixed(2));
+  const [zDraft, setZDraft] = useState((item.z ?? 0).toFixed(2));
   const [angleDraft, setAngleDraft] = useState(
     String(Math.round((item.rotation_rad * 180) / Math.PI)),
   );
@@ -44,6 +45,7 @@ export function FurnitureInspectorSection({
     setWidthDraft(item.width_m.toFixed(2));
     setDepthDraft(item.depth_m.toFixed(2));
     setHeightDraft(item.height_m.toFixed(2));
+    setZDraft((item.z ?? 0).toFixed(2));
     setAngleDraft(String(Math.round((item.rotation_rad * 180) / Math.PI)));
   }, [
     item.id,
@@ -51,6 +53,7 @@ export function FurnitureInspectorSection({
     item.width_m,
     item.depth_m,
     item.height_m,
+    item.z,
     item.rotation_rad,
   ]);
 
@@ -62,6 +65,7 @@ export function FurnitureInspectorSection({
       catalog_id: item.catalog_id ?? null,
       x: item.x,
       y: item.y,
+      z: item.z ?? 0,
       rotation_rad: item.rotation_rad,
       width_m: item.width_m,
       depth_m: item.depth_m,
@@ -244,6 +248,58 @@ export function FurnitureInspectorSection({
         />
         <span>{t("inspector.furnitureCanWallMount")}</span>
       </label>
+
+      {item.can_wall_mount && (
+        <div className="fm-field">
+          <span>{t("inspector.furnitureElevation")}</span>
+          <input
+            type="number"
+            step="0.05"
+            min="0"
+            max="20"
+            className="fm-input"
+            value={zDraft}
+            onChange={(e) => setZDraft(e.target.value)}
+            onBlur={() => {
+              const val = Number.parseFloat(zDraft);
+              if (Number.isFinite(val)) {
+                emitPatch({ z: Math.max(0, Math.min(20, val)) });
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                const val = Number.parseFloat(zDraft);
+                if (Number.isFinite(val)) {
+                  emitPatch({ z: Math.max(0, Math.min(20, val)) });
+                }
+              }
+            }}
+          />
+          <div className="fm-preset-row">
+            <button
+              type="button"
+              className="fm-btn fm-btn-compact"
+              onClick={() => emitPatch({ z: 0 })}
+            >
+              {t("inspector.furnitureElevationFloor")}
+            </button>
+            <button
+              type="button"
+              className="fm-btn fm-btn-compact"
+              onClick={() => emitPatch({ z: 1.2 })}
+            >
+              {t("inspector.furnitureElevationEye")}
+            </button>
+            <button
+              type="button"
+              className="fm-btn fm-btn-compact"
+              onClick={() => emitPatch({ z: 1.6 })}
+            >
+              {t("inspector.furnitureElevationHigh")}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="fm-inspector-actions">
         <button

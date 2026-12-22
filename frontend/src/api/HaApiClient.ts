@@ -153,6 +153,7 @@ export class HaApiClient implements ApiClient {
     }
     if (input.kind !== undefined) payload.kind = input.kind;
     if (input.catalog_id !== undefined) payload.catalog_id = input.catalog_id;
+    if (input.z !== undefined) payload.z = input.z;
     if (input.rotation_rad !== undefined) {
       payload.rotation_rad = input.rotation_rad;
     }

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { PlaceableItem } from "../api/types";
+import type { Floor, PlaceableItem } from "../api/types";
 import {
   computePlacedFlowerZ,
   computeSnappedFlowerZ,
   findSupportingFurniture,
+  getFurnitureSurfaceZ,
   isFlowerRestingOnFurniture,
   isPointInFurniture,
   snapAngleRad,
+  snapFurnitureToWall,
 } from "../geometry/furnitureSnap";
 
 function makeItem(overrides: Partial<PlaceableItem>): PlaceableItem {
@@ -141,5 +143,89 @@ describe("furnitureSnap geometry", () => {
 
     const snapped = snapAngleRad((22 * Math.PI) / 180, 15);
     expect(snapped).toBeCloseTo((15 * Math.PI) / 180, 4);
+  });
+
+  it("uses z + height_m as resting surface height for wall-mounted items", () => {
+    const shelf = makeItem({
+      id: "wall_shelf",
+      x: 2.0,
+      y: 0.25,
+      z: 1.2,
+      height_m: 0.3,
+      depth_m: 0.34,
+      can_place_flowers: true,
+      can_wall_mount: true,
+    });
+    expect(getFurnitureSurfaceZ(shelf)).toBe(1.5);
+    expect(computePlacedFlowerZ(2.0, 0.25, [shelf])).toBe(1.5);
+    expect(isFlowerRestingOnFurniture(2.0, 0.25, 1.5, [shelf])?.id).toBe(
+      "wall_shelf",
+    );
+    expect(
+      computeSnappedFlowerZ({
+        prevX: 2.0,
+        prevY: 0.25,
+        prevZ: 1.5,
+        nextX: 5.0,
+        nextY: 5.0,
+        placeables: [shelf],
+      }),
+    ).toBe(0.0);
+  });
+
+  it("snaps wall-mountable items flush to the nearest wall face", () => {
+    const floor: Floor = {
+      id: "f1",
+      name: "Ground",
+      order: 0,
+      wall_height_m: 2.5,
+      wall_thickness_m: 0.16,
+      vertices: {
+        v1: { id: "v1", x: 0, y: 0 },
+        v2: { id: "v2", x: 4, y: 0 },
+        v3: { id: "v3", x: 0, y: 4 },
+      },
+      walls: {
+        w_top: { id: "w_top", start_vertex_id: "v1", end_vertex_id: "v2" },
+        w_left: { id: "w_left", start_vertex_id: "v1", end_vertex_id: "v3" },
+      },
+      rooms: {},
+      zones: {},
+    };
+
+    // Near top horizontal wall, from below (+Y side): center at y = 0.08 + 0.17 = 0.25, rotation = 0
+    const snapTop = snapFurnitureToWall({
+      x: 2.0,
+      y: 0.28,
+      depth_m: 0.34,
+      floor,
+    });
+    expect(snapTop.snapped).toBe(true);
+    expect(snapTop.wallId).toBe("w_top");
+    expect(snapTop.x).toBeCloseTo(2.0, 3);
+    expect(snapTop.y).toBeCloseTo(0.25, 3);
+    expect(snapTop.rotation_rad).toBeCloseTo(0, 3);
+
+    // Near left vertical wall, from right (+X side): center at x = 0.25, rotated -90° so +Y points +X
+    const snapLeft = snapFurnitureToWall({
+      x: 0.3,
+      y: 2.0,
+      depth_m: 0.34,
+      floor,
+    });
+    expect(snapLeft.snapped).toBe(true);
+    expect(snapLeft.wallId).toBe("w_left");
+    expect(snapLeft.x).toBeCloseTo(0.25, 3);
+    expect(snapLeft.y).toBeCloseTo(2.0, 3);
+    expect(snapLeft.rotation_rad).toBeCloseTo(-Math.PI / 2, 3);
+
+    // Far from all walls -> no snap
+    const noSnap = snapFurnitureToWall({
+      x: 2.5,
+      y: 2.5,
+      depth_m: 0.34,
+      floor,
+    });
+    expect(noSnap.snapped).toBe(false);
   });
 });

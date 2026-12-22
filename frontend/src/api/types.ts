@@ -162,6 +162,8 @@ export interface PlaceableItem {
   catalog_id?: string;
   x: number;
   y: number;
+  /** Elevation above floor in meters (default: 0.0; used for wall-mounted items). */
+  z?: number;
   rotation_rad: number;
   width_m: number;
   depth_m: number;
@@ -264,6 +266,7 @@ export interface UpsertPlaceableInput {
   catalog_id?: string | null;
   x: number;
   y: number;
+  z?: number;
   rotation_rad?: number;
   width_m?: number;
   depth_m?: number;

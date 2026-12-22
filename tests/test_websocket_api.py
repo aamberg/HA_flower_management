@@ -745,6 +745,7 @@ async def test_ws_placeable_crud_room_recompute_and_floor_cascade(
             "catalog_id": "dining_table",
             "x": 2.0,
             "y": 2.0,
+            "z": 1.2,
             "rotation_rad": 0.785398,
             "width_m": 1.6,
             "depth_m": 0.9,
@@ -758,6 +759,7 @@ async def test_ws_placeable_crud_room_recompute_and_floor_cascade(
     assert up_res["success"] is True
     created = up_res["result"]["placeable"]
     assert created["room_id"] == "r_main"
+    assert created["z"] == 1.2
     assert created["color"] == "#a47a51"
     assert created["rotation_rad"] == 0.7854
     assert created["can_place_flowers"] is True
@@ -831,6 +833,8 @@ async def test_ws_placeable_crud_room_recompute_and_floor_cascade(
     for bad_payload in (
         {"kind": "spaceship"},
         {"x": math.nan},
+        {"z": -0.1},
+        {"z": 25.0},
         {"width_m": 0.01},
         {"height_m": 25.0},
         {"color": "purple"},

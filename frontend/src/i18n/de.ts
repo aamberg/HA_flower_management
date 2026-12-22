@@ -88,7 +88,7 @@ export const de: Record<TranslationKey, string> = {
   "editor.hintZonePolygon":
     "Klicken für Zonen-Ecken. Ersten Punkt anklicken, Doppelklick oder Enter zum Schließen. Esc zum Abbrechen.",
   "editor.hintFurniture":
-    "Möbelstück unten auswählen und auf dem Grundriss platzieren.",
+    "Möbelstück unten auswählen und platzieren. Wandmontage-Möbel rasten an Wänden ein (Umschalt deaktiviert Einrasten).",
   "editor.hintFlower":
     "Auf den Grundriss klicken, um eine neue Pflanze zu platzieren (automatische Raumzuordnung).",
   "editor.liveLength": "Exakte Länge: {value} m (Enter zum Übernehmen)",
@@ -234,6 +234,10 @@ export const de: Record<TranslationKey, string> = {
   "inspector.furnitureColor": "Farbe",
   "inspector.furnitureCanPlaceFlowers": "Pflanzen darauf erlauben",
   "inspector.furnitureCanWallMount": "Wandmontage möglich",
+  "inspector.furnitureElevation": "Höhe über Boden (m)",
+  "inspector.furnitureElevationFloor": "Boden (0m)",
+  "inspector.furnitureElevationEye": "Mitte (1,2m)",
+  "inspector.furnitureElevationHigh": "Hoch (1,6m)",
   "inspector.furnitureDelete": "Möbel löschen",
   "furniture.item.dining_table": "Esstisch",
   "furniture.item.coffee_table": "Couchtisch",

@@ -328,6 +328,15 @@ def _normalize_placeable(item_id: str, item: dict[str, Any]) -> dict[str, Any]:
         "room_id": str(item["room_id"]) if item.get("room_id") is not None else None,
         "x": round_m(item.get("x", 0.0)),
         "y": round_m(item.get("y", 0.0)),
+        "z": round_m(
+            max(
+                0.0,
+                min(
+                    20.0,
+                    float(item["z"] if item.get("z") is not None else 0.0),
+                ),
+            )
+        ),
         "rotation_rad": round(float(item.get("rotation_rad", 0.0)), 4),
         "width_m": width_m,
         "depth_m": depth_m,

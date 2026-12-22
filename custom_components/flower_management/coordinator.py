@@ -604,6 +604,10 @@ class FlowerManagementCoordinator:
                 item["room_id"] = room_id
                 item["x"] = x
                 item["y"] = y
+                if "z" in payload and payload["z"] is not None:
+                    item["z"] = round_m(max(0.0, min(20.0, float(payload["z"]))))
+                elif "z" not in item:
+                    item["z"] = 0.0
                 if "rotation_rad" in payload and payload["rotation_rad"] is not None:
                     item["rotation_rad"] = round(float(payload["rotation_rad"]), 4)
                 if "width_m" in payload and payload["width_m"] is not None:
@@ -644,6 +648,19 @@ class FlowerManagementCoordinator:
                     "room_id": room_id,
                     "x": x,
                     "y": y,
+                    "z": round_m(
+                        max(
+                            0.0,
+                            min(
+                                20.0,
+                                float(
+                                    payload["z"]
+                                    if payload.get("z") is not None
+                                    else 0.0
+                                ),
+                            ),
+                        )
+                    ),
                     "rotation_rad": round(float(payload.get("rotation_rad", 0.0)), 4),
                     "width_m": round_m(
                         max(

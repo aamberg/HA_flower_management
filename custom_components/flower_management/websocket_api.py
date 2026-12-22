@@ -522,6 +522,7 @@ async def ws_flower_unwater(
         vol.Optional("catalog_id"): vol.Any(None, _valid_id),
         vol.Required("x"): _finite_float(-1000.0, 1000.0),
         vol.Required("y"): _finite_float(-1000.0, 1000.0),
+        vol.Optional("z"): vol.Any(None, _finite_float(0.0, 20.0)),
         vol.Optional("rotation_rad"): vol.Any(
             None, _finite_float(-math.tau * 2, math.tau * 2)
         ),

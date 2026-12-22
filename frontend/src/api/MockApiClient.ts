@@ -480,6 +480,7 @@ export function createSeededMockData(
       catalog_id: "dining_table",
       x: 3.1,
       y: 1.5,
+      z: 0,
       rotation_rad: 0,
       width_m: 1.6,
       depth_m: 0.9,
@@ -497,6 +498,7 @@ export function createSeededMockData(
       catalog_id: "sideboard",
       x: 6.8,
       y: 1.4,
+      z: 0,
       rotation_rad: 0,
       width_m: 1.6,
       depth_m: 0.45,
@@ -514,6 +516,7 @@ export function createSeededMockData(
       catalog_id: "plant_stand",
       x: 2.4,
       y: 5.8,
+      z: 0,
       rotation_rad: 0,
       width_m: 0.45,
       depth_m: 0.45,
@@ -638,6 +641,9 @@ export class MockApiClient implements ApiClient {
           parsed.placeables = {};
         } else {
           for (const item of Object.values(parsed.placeables)) {
+            if (typeof item.z !== "number" || !Number.isFinite(item.z)) {
+              item.z = 0;
+            }
             if (
               typeof item.height_m !== "number" ||
               !Number.isFinite(item.height_m) ||
@@ -1082,6 +1088,12 @@ export class MockApiClient implements ApiClient {
       room_id: roomId,
       x,
       y,
+      z: roundMeters(
+        Math.max(
+          0,
+          Math.min(20, input.z !== undefined ? input.z : (existing?.z ?? 0)),
+        ),
+      ),
       rotation_rad: rotationRad,
       width_m: widthM,
       depth_m: depthM,

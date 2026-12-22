@@ -599,6 +599,7 @@ async def test_storage_normalizes_placeables_and_legacy_records(hass: Any) -> No
             "catalog_id": " dining_table ",
             "x": 1.23456,
             "y": 2.98765,
+            "z": 1.23456,
             "rotation_rad": 1.5707963,
             "width_m": 1.6004,
             "depth_m": 0.9006,
@@ -631,6 +632,7 @@ async def test_storage_normalizes_placeables_and_legacy_records(hass: Any) -> No
         "catalog_id": "dining_table",
         "x": 1.235,
         "y": 2.988,
+        "z": 1.235,
         "rotation_rad": 1.5708,
         "width_m": 1.6,
         "depth_m": 0.901,
@@ -644,6 +646,7 @@ async def test_storage_normalizes_placeables_and_legacy_records(hass: Any) -> No
 
     legacy = saved["placeables"]["p_legacy"]
     assert legacy["kind"] == "decoration"
+    assert legacy["z"] == 0.0
     assert legacy["width_m"] == 0.05
     assert legacy["depth_m"] == 0.05
     assert legacy["height_m"] == 0.75

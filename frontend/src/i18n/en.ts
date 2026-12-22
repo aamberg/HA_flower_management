@@ -86,7 +86,7 @@ export const en = {
   "editor.hintZonePolygon":
     "Click to add zone corners. Click first point, double-click, or press Enter to close. Esc to cancel.",
   "editor.hintFurniture":
-    "Pick an item from the catalog below and click on the floorplan to place it.",
+    "Pick an item below and click to place. Wall-mountable items snap to walls (hold Shift to bypass).",
   "editor.hintFlower":
     "Click anywhere on the floorplan to place a new flower (auto-assigned to its room).",
   "editor.liveLength": "Exact length: {value} m (Enter to lock)",
@@ -231,6 +231,10 @@ export const en = {
   "inspector.furnitureColor": "Color",
   "inspector.furnitureCanPlaceFlowers": "Allow flowers on top",
   "inspector.furnitureCanWallMount": "Wall-mountable",
+  "inspector.furnitureElevation": "Elevation / Height (m)",
+  "inspector.furnitureElevationFloor": "Floor (0m)",
+  "inspector.furnitureElevationEye": "Mid (1.2m)",
+  "inspector.furnitureElevationHigh": "High (1.6m)",
   "inspector.furnitureDelete": "Delete Furniture",
   "furniture.item.dining_table": "Dining Table",
   "furniture.item.coffee_table": "Coffee Table",

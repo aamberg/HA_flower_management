@@ -5,10 +5,19 @@
  * Zero DOM or Three.js imports so unit tests stay fast and deterministic.
  */
 
-import type { PlaceableItem } from "../api/types";
+import type { Floor, PlaceableItem } from "../api/types";
+import { projectPointToSegment } from "./pointInPolygon";
 
 export const HEIGHT_MATCH_EPS_M = 0.005;
 const CONTAINMENT_EPS_M = 0.001;
+export const DEFAULT_WALL_SNAP_RADIUS_M = 0.35;
+
+/** Top resting surface elevation of a placeable item (`z + height_m`). */
+export function getFurnitureSurfaceZ(
+  item: Pick<PlaceableItem, "z" | "height_m">,
+): number {
+  return Number(((item.z ?? 0) + item.height_m).toFixed(3));
+}
 
 /** Transform a world-space 2D point `(px, py)` into a furniture item's local frame. */
 export function worldToFurnitureLocal(
@@ -57,7 +66,10 @@ export function findSupportingFurniture(
     if (!isPointInFurniture(px, py, item)) {
       continue;
     }
-    if (best === null || item.height_m > best.height_m) {
+    if (
+      best === null ||
+      getFurnitureSurfaceZ(item) > getFurnitureSurfaceZ(best)
+    ) {
       best = item;
     }
   }
@@ -71,7 +83,7 @@ export function computePlacedFlowerZ(
   placeables: readonly PlaceableItem[],
 ): number {
   const support = findSupportingFurniture(x, y, placeables);
-  return support ? support.height_m : 0.0;
+  return support ? getFurnitureSurfaceZ(support) : 0.0;
 }
 
 /**
@@ -95,12 +107,12 @@ export function computeSnappedFlowerZ(params: {
   const { prevX, prevY, prevZ, nextX, nextY, placeables } = params;
   const nextSupport = findSupportingFurniture(nextX, nextY, placeables);
   if (nextSupport) {
-    return nextSupport.height_m;
+    return getFurnitureSurfaceZ(nextSupport);
   }
   const prevSupport = findSupportingFurniture(prevX, prevY, placeables);
   if (
     prevSupport &&
-    Math.abs(prevZ - prevSupport.height_m) <= HEIGHT_MATCH_EPS_M
+    Math.abs(prevZ - getFurnitureSurfaceZ(prevSupport)) <= HEIGHT_MATCH_EPS_M
   ) {
     return 0.0;
   }
@@ -122,7 +134,93 @@ export function isFlowerRestingOnFurniture(
   if (!support) {
     return null;
   }
-  return Math.abs(z - support.height_m) <= HEIGHT_MATCH_EPS_M ? support : null;
+  return Math.abs(z - getFurnitureSurfaceZ(support)) <= HEIGHT_MATCH_EPS_M
+    ? support
+    : null;
+}
+
+export interface WallSnapResult {
+  snapped: boolean;
+  wallId?: string;
+  x: number;
+  y: number;
+  rotation_rad?: number;
+}
+
+/**
+ * Magnetically snap a wall-mountable item flush against the nearest wall face.
+ *
+ * - Picks the wall face side matching `(x, y)` relative to the wall centerline.
+ * - Positions the item's center at `wallThickness/2 + depth_m/2` off the wall centerline.
+ * - Rotates so the item's local back (`-Y`) rests flush against the wall and its
+ *   front (`+Y`) faces outward into the room.
+ */
+export function snapFurnitureToWall(params: {
+  x: number;
+  y: number;
+  depth_m: number;
+  floor: Floor;
+  snapRadiusM?: number;
+}): WallSnapResult {
+  const {
+    x,
+    y,
+    depth_m,
+    floor,
+    snapRadiusM = DEFAULT_WALL_SNAP_RADIUS_M,
+  } = params;
+
+  let best: WallSnapResult | null = null;
+  let bestDist = Infinity;
+
+  for (const wall of Object.values(floor.walls)) {
+    const a = floor.vertices[wall.start_vertex_id];
+    const b = floor.vertices[wall.end_vertex_id];
+    if (!a || !b) continue;
+
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.05) continue;
+
+    const proj = projectPointToSegment({ x, y }, a, b);
+    const thickness = wall.thickness_m ?? floor.wall_thickness_m ?? 0.15;
+    const maxDist = snapRadiusM + thickness / 2;
+    if (proj.distance > maxDist || proj.distance >= bestDist) {
+      continue;
+    }
+
+    // Unit tangent along wall & candidate outward normal
+    const tx = dx / len;
+    const ty = dy / len;
+    let nx = -ty;
+    let ny = tx;
+
+    // Orient normal toward the side the cursor/item is on
+    const relX = x - proj.closest.x;
+    const relY = y - proj.closest.y;
+    if (relX * nx + relY * ny < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+
+    const offset = thickness / 2 + depth_m / 2;
+    const snapX = Number((proj.closest.x + nx * offset).toFixed(3));
+    const snapY = Number((proj.closest.y + ny * offset).toFixed(3));
+    // Local +Y (front) should align with (nx, ny); local -Y (back) sits on the wall
+    const rotationRad = normalizeAngleRad(Math.atan2(ny, nx) - Math.PI / 2);
+
+    bestDist = proj.distance;
+    best = {
+      snapped: true,
+      wallId: wall.id,
+      x: snapX,
+      y: snapY,
+      rotation_rad: rotationRad,
+    };
+  }
+
+  return best ?? { snapped: false, x, y };
 }
 
 /** Normalize an angle in radians into `(-PI, PI]`. */
