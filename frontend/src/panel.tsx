@@ -36,8 +36,12 @@ class FlowerManagementPanelElement extends HTMLElement {
       shadow.appendChild(styleEl);
 
       const mount = document.createElement("div");
+      mount.style.display = "flex";
+      mount.style.flexDirection = "column";
+      mount.style.flex = "1 1 auto";
       mount.style.width = "100%";
       mount.style.height = "100%";
+      mount.style.minHeight = "0";
       shadow.appendChild(mount);
       this._mountPoint = mount;
     }
