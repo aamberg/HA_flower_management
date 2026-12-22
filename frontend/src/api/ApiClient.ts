@@ -1,6 +1,8 @@
 import type {
   AiPlantResult,
   AskAiInput,
+  ClimateSensorKind,
+  ClimateSensorOption,
   Flower,
   FlowerManagementStatePayload,
   MoistureSensorOption,
@@ -38,4 +40,5 @@ export interface ApiClient {
   getPhotoUrl(photoId: string, size?: "full" | "thumb"): Promise<string>;
   askAi(input: AskAiInput): Promise<AiPlantResult>;
   listMoistureSensors(): MoistureSensorOption[];
+  listClimateSensors(kind: ClimateSensorKind): ClimateSensorOption[];
 }

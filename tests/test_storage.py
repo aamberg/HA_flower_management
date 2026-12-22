@@ -396,3 +396,192 @@ async def test_config_and_options_flow(config_entry: Any) -> None:
     )
     assert res_openai["type"] == "create_entry"
     assert res_openai["data"][CONF_AI_BASE_URL] == DEFAULT_OPENAI_BASE_URL
+
+
+async def test_storage_normalizes_room_and_zone_climate_entity_ids(hass: Any) -> None:
+    storage = FlowerManagementStorage(hass)
+    data = await storage.async_load()
+    floor = data["floors"][0]
+    floor["vertices"] = {
+        "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+        "v2": {"id": "v2", "x": 4.0, "y": 0.0},
+        "v3": {"id": "v3", "x": 4.0, "y": 3.0},
+    }
+    floor["rooms"] = {
+        "r1": {
+            "id": "r1",
+            "name": "Living Room",
+            "vertex_ids": ["v1", "v2", "v3"],
+            "wall_ids": [],
+            "temperature_entity_id": "  sensor.living_temp  ",
+            "humidity_entity_id": "   ",
+        },
+        "r2": {
+            "id": "r2",
+            "name": "Hallway",
+            "vertex_ids": ["v1", "v2", "v3"],
+            "wall_ids": [],
+            "temperature_entity_id": None,
+        },
+    }
+    floor["zones"] = {
+        "z1": {
+            "id": "z1",
+            "name": "Window Nook",
+            "points": [
+                {"x": 0.0, "y": 0.0},
+                {"x": 1.0, "y": 0.0},
+                {"x": 1.0, "y": 1.0},
+            ],
+            "temperature_entity_id": "sensor.nook_temp",
+            "humidity_entity_id": "sensor.nook_hum",
+        },
+        "z2": {
+            "id": "z2",
+            "name": "Open Corner",
+            "points": [
+                {"x": 2.0, "y": 0.0},
+                {"x": 3.0, "y": 0.0},
+                {"x": 3.0, "y": 1.0},
+            ],
+            "temperature_entity_id": "",
+        },
+    }
+
+    saved = await storage.async_save(data)
+    rooms = saved["floors"][0]["rooms"]
+    zones = saved["floors"][0]["zones"]
+
+    assert rooms["r1"]["temperature_entity_id"] == "sensor.living_temp"
+    assert "humidity_entity_id" not in rooms["r1"]
+    assert "temperature_entity_id" not in rooms["r2"]
+    assert "humidity_entity_id" not in rooms["r2"]
+
+    assert zones["z1"]["temperature_entity_id"] == "sensor.nook_temp"
+    assert zones["z1"]["humidity_entity_id"] == "sensor.nook_hum"
+    assert "temperature_entity_id" not in zones["z2"]
+    assert "humidity_entity_id" not in zones["z2"]
+
+
+async def test_coordinator_tracks_climate_sensors_and_handles_unavailable(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    coordinator = FlowerManagementCoordinator(hass, config_entry)
+    await coordinator.async_load()
+
+    hass.states.async_set(
+        "sensor.living_temp",
+        "21.4",
+        {"unit_of_measurement": "°C", "device_class": "temperature"},
+    )
+    hass.states.async_set(
+        "sensor.living_hum",
+        "48",
+        {"unit_of_measurement": "%", "device_class": "humidity"},
+    )
+    hass.states.async_set(
+        "sensor.nook_temp",
+        "unavailable",
+        {"unit_of_measurement": "°C", "device_class": "temperature"},
+    )
+    hass.states.async_set(
+        "sensor.nook_hum",
+        "not_a_number",
+        {"unit_of_measurement": "%", "device_class": "humidity"},
+    )
+
+    events_seen = 0
+
+    def _on_update() -> None:
+        nonlocal events_seen
+        events_seen += 1
+
+    unsub = coordinator.async_add_listener(_on_update)
+
+    payload = await coordinator.async_save_floorplan(
+        floor_id=DEFAULT_FLOOR_ID,
+        vertices={
+            "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+            "v2": {"id": "v2", "x": 4.0, "y": 0.0},
+            "v3": {"id": "v3", "x": 4.0, "y": 3.0},
+        },
+        walls={},
+        rooms={
+            "r1": {
+                "id": "r1",
+                "name": "Living Room",
+                "vertex_ids": ["v1", "v2", "v3"],
+                "wall_ids": [],
+                "temperature_entity_id": "sensor.living_temp",
+                "humidity_entity_id": "sensor.living_hum",
+            },
+            "r2": {
+                "id": "r2",
+                "name": "Empty Room",
+                "vertex_ids": ["v1", "v2", "v3"],
+                "wall_ids": [],
+            },
+        },
+        zones={
+            "z1": {
+                "id": "z1",
+                "name": "Window Nook",
+                "points": [
+                    {"x": 0.0, "y": 0.0},
+                    {"x": 1.0, "y": 0.0},
+                    {"x": 1.0, "y": 1.0},
+                ],
+                "temperature_entity_id": "sensor.nook_temp",
+                "humidity_entity_id": "sensor.nook_hum",
+            },
+        },
+    )
+
+    assert payload["room_climate"]["r1"]["temperature"] == {
+        "entity_id": "sensor.living_temp",
+        "value": 21.4,
+        "unit": "°C",
+        "available": True,
+    }
+    assert payload["room_climate"]["r1"]["humidity"] == {
+        "entity_id": "sensor.living_hum",
+        "value": 48.0,
+        "unit": "%",
+        "available": True,
+    }
+    assert payload["room_climate"]["r2"] == {"temperature": None, "humidity": None}
+
+    assert payload["zone_climate"]["z1"]["temperature"] == {
+        "entity_id": "sensor.nook_temp",
+        "value": None,
+        "unit": "°C",
+        "available": False,
+    }
+    assert payload["zone_climate"]["z1"]["humidity"] == {
+        "entity_id": "sensor.nook_hum",
+        "value": None,
+        "unit": "%",
+        "available": False,
+    }
+
+    before = events_seen
+    hass.states.async_set(
+        "sensor.living_temp",
+        "22.0",
+        {"unit_of_measurement": "°C", "device_class": "temperature"},
+    )
+    assert events_seen > before
+    updated_payload = coordinator.get_state_payload()
+    assert updated_payload["room_climate"]["r1"]["temperature"]["value"] == 22.0
+
+    # Unlinked missing entity reports available=False cleanly
+    assert coordinator.get_climate_reading("sensor.does_not_exist") == {
+        "entity_id": "sensor.does_not_exist",
+        "value": None,
+        "unit": None,
+        "available": False,
+    }
+
+    unsub()
+    await coordinator.async_unload()

@@ -544,3 +544,137 @@ async def test_ws_save_floorplan_validates_hex_colors(
             )
 
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_climate_entity_validation_and_persistence(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+
+    hass.states.async_set(
+        "sensor.living_temp",
+        "21.5",
+        {"unit_of_measurement": "°C", "device_class": "temperature"},
+    )
+    hass.states.async_set(
+        "sensor.nook_hum",
+        "45",
+        {"unit_of_measurement": "%", "device_class": "humidity"},
+    )
+
+    vertices = {
+        "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+        "v2": {"id": "v2", "x": 4.0, "y": 0.0},
+        "v3": {"id": "v3", "x": 4.0, "y": 3.0},
+    }
+
+    res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 400,
+            "type": f"{DOMAIN}/save_floorplan",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "vertices": vertices,
+            "walls": {},
+            "rooms": {
+                "r1": {
+                    "id": "r1",
+                    "name": "Living Room",
+                    "vertex_ids": ["v1", "v2", "v3"],
+                    "wall_ids": [],
+                    "temperature_entity_id": "sensor.living_temp",
+                    "humidity_entity_id": "",
+                }
+            },
+            "zones": {
+                "z1": {
+                    "id": "z1",
+                    "name": "Window Nook",
+                    "points": [
+                        {"x": 0.0, "y": 0.0},
+                        {"x": 2.0, "y": 0.0},
+                        {"x": 2.0, "y": 2.0},
+                    ],
+                    "temperature_entity_id": None,
+                    "humidity_entity_id": "sensor.nook_hum",
+                }
+            },
+        },
+    )
+    assert res["success"] is True
+    payload = res["result"]
+    saved_room = payload["data"]["floors"][0]["rooms"]["r1"]
+    saved_zone = payload["data"]["floors"][0]["zones"]["z1"]
+    assert saved_room["temperature_entity_id"] == "sensor.living_temp"
+    assert "humidity_entity_id" not in saved_room
+    assert "temperature_entity_id" not in saved_zone
+    assert saved_zone["humidity_entity_id"] == "sensor.nook_hum"
+
+    assert payload["room_climate"]["r1"]["temperature"] == {
+        "entity_id": "sensor.living_temp",
+        "value": 21.5,
+        "unit": "°C",
+        "available": True,
+    }
+    assert payload["room_climate"]["r1"]["humidity"] is None
+    assert payload["zone_climate"]["z1"]["temperature"] is None
+    assert payload["zone_climate"]["z1"]["humidity"] == {
+        "entity_id": "sensor.nook_hum",
+        "value": 45.0,
+        "unit": "%",
+        "available": True,
+    }
+
+    # Reject malformed entity IDs
+    for bad_entity in ("not valid!", "SENSOR.UPPER", "no_dot"):
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 401,
+                    "type": f"{DOMAIN}/save_floorplan",
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "vertices": vertices,
+                    "walls": {},
+                    "rooms": {
+                        "r1": {
+                            "id": "r1",
+                            "name": "Living Room",
+                            "vertex_ids": ["v1", "v2", "v3"],
+                            "wall_ids": [],
+                            "temperature_entity_id": bad_entity,
+                        }
+                    },
+                },
+            )
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 402,
+                    "type": f"{DOMAIN}/save_floorplan",
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "vertices": vertices,
+                    "walls": {},
+                    "rooms": {},
+                    "zones": {
+                        "z1": {
+                            "id": "z1",
+                            "name": "Zone",
+                            "points": [
+                                {"x": 0.0, "y": 0.0},
+                                {"x": 2.0, "y": 0.0},
+                                {"x": 2.0, "y": 2.0},
+                            ],
+                            "humidity_entity_id": bad_entity,
+                        }
+                    },
+                },
+            )
+
+    assert await async_unload_entry(hass, config_entry) is True

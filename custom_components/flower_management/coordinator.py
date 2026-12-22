@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import math
 from collections.abc import Callable
 from copy import deepcopy
 from datetime import UTC, datetime
@@ -97,18 +98,29 @@ class FlowerManagementCoordinator:
 
     @callback
     def _refresh_moisture_listeners(self) -> None:
-        """Subscribe to state changes for all linked moisture entities."""
+        """Subscribe to state changes for all linked moisture and climate entities."""
         if self._unsub_moisture is not None:
             self._unsub_moisture()
             self._unsub_moisture = None
 
-        entity_ids = sorted(
-            {
-                str(flower["moisture_entity_id"])
-                for flower in self.data.get("flowers", {}).values()
-                if flower.get("moisture_entity_id")
-            }
-        )
+        tracked: set[str] = {
+            str(flower["moisture_entity_id"])
+            for flower in self.data.get("flowers", {}).values()
+            if flower.get("moisture_entity_id")
+        }
+        for floor in self.data.get("floors", []):
+            for room in floor.get("rooms", {}).values():
+                if room.get("temperature_entity_id"):
+                    tracked.add(str(room["temperature_entity_id"]))
+                if room.get("humidity_entity_id"):
+                    tracked.add(str(room["humidity_entity_id"]))
+            for zone in floor.get("zones", {}).values():
+                if zone.get("temperature_entity_id"):
+                    tracked.add(str(zone["temperature_entity_id"]))
+                if zone.get("humidity_entity_id"):
+                    tracked.add(str(zone["humidity_entity_id"]))
+
+        entity_ids = sorted(tracked)
         if entity_ids:
             self._unsub_moisture = async_track_state_change_event(
                 self.hass,
@@ -118,7 +130,7 @@ class FlowerManagementCoordinator:
 
     @callback
     def _handle_moisture_event(self, _event: Event) -> None:
-        """Broadcast updated flower/room statuses when a moisture sensor updates."""
+        """Broadcast updated statuses and climate readings when linked sensors update."""
         self._notify_listeners()
 
     def get_moisture_value(self, entity_id: str | None) -> float | None:
@@ -135,6 +147,51 @@ class FlowerManagementCoordinator:
             return float(raw_state)
         except (TypeError, ValueError):
             return None
+
+    def get_climate_reading(self, entity_id: str | None) -> dict[str, Any] | None:
+        """Read a live climate sensor reading (temperature/humidity) from HA state."""
+        if not entity_id:
+            return None
+        state_obj = self.hass.states.get(entity_id)
+        if state_obj is None:
+            return {
+                "entity_id": entity_id,
+                "value": None,
+                "unit": None,
+                "available": False,
+            }
+        unit_raw = state_obj.attributes.get("unit_of_measurement")
+        unit = str(unit_raw) if isinstance(unit_raw, str) and unit_raw else None
+        raw_state = state_obj.state
+        if raw_state in (None, "", "unknown", "unavailable"):
+            return {
+                "entity_id": entity_id,
+                "value": None,
+                "unit": unit,
+                "available": False,
+            }
+        try:
+            value = float(raw_state)
+        except (TypeError, ValueError):
+            return {
+                "entity_id": entity_id,
+                "value": None,
+                "unit": unit,
+                "available": False,
+            }
+        if not math.isfinite(value):
+            return {
+                "entity_id": entity_id,
+                "value": None,
+                "unit": unit,
+                "available": False,
+            }
+        return {
+            "entity_id": entity_id,
+            "value": value,
+            "unit": unit,
+            "available": True,
+        }
 
     def is_ai_available(self) -> bool:
         """Return True if either direct AI API fallback or HA ai_task is available."""
@@ -204,6 +261,36 @@ class FlowerManagementCoordinator:
                 )
         return zone_statuses
 
+    def get_room_climate(self) -> dict[str, dict[str, Any]]:
+        """Compute live temperature and humidity readings for every room."""
+        room_climate: dict[str, dict[str, Any]] = {}
+        for floor in self.data.get("floors", []):
+            for room_id, room in floor.get("rooms", {}).items():
+                room_climate[room_id] = {
+                    "temperature": self.get_climate_reading(
+                        room.get("temperature_entity_id")
+                    ),
+                    "humidity": self.get_climate_reading(
+                        room.get("humidity_entity_id")
+                    ),
+                }
+        return room_climate
+
+    def get_zone_climate(self) -> dict[str, dict[str, Any]]:
+        """Compute live temperature and humidity readings for every zone."""
+        zone_climate: dict[str, dict[str, Any]] = {}
+        for floor in self.data.get("floors", []):
+            for zone_id, zone in floor.get("zones", {}).items():
+                zone_climate[zone_id] = {
+                    "temperature": self.get_climate_reading(
+                        zone.get("temperature_entity_id")
+                    ),
+                    "humidity": self.get_climate_reading(
+                        zone.get("humidity_entity_id")
+                    ),
+                }
+        return zone_climate
+
     def get_state_payload(self, now: datetime | None = None) -> dict[str, Any]:
         """Build the full WebSocket state payload (never exposing API keys)."""
         flower_statuses = self.get_flower_statuses(now=now)
@@ -214,6 +301,8 @@ class FlowerManagementCoordinator:
             "flower_statuses": flower_statuses,
             "room_statuses": room_statuses,
             "zone_statuses": zone_statuses,
+            "room_climate": self.get_room_climate(),
+            "zone_climate": self.get_zone_climate(),
             "ai_available": self.is_ai_available(),
         }
 

@@ -51,6 +51,14 @@ def normalize_hex_color(value: Any) -> str | None:
     return f"#{full_hex.lower()}"
 
 
+def _normalize_optional_entity_id(value: Any) -> str | None:
+    """Return a stripped entity_id string, or None when absent/empty."""
+    if not isinstance(value, str):
+        return None
+    stripped = value.strip()
+    return stripped if stripped else None
+
+
 def create_default_floor(
     floor_id: str = DEFAULT_FLOOR_ID,
     name: str = DEFAULT_FLOOR_NAME,
@@ -168,6 +176,14 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
         room_floor_color = normalize_hex_color(room.get("floor_color"))
         if room_floor_color is not None:
             normalized_room["floor_color"] = room_floor_color
+        room_temp_entity = _normalize_optional_entity_id(
+            room.get("temperature_entity_id")
+        )
+        if room_temp_entity is not None:
+            normalized_room["temperature_entity_id"] = room_temp_entity
+        room_hum_entity = _normalize_optional_entity_id(room.get("humidity_entity_id"))
+        if room_hum_entity is not None:
+            normalized_room["humidity_entity_id"] = room_hum_entity
         rooms_out[room_id] = normalized_room
 
     zones_out: dict[str, dict[str, Any]] = {}
@@ -196,6 +212,14 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
         zone_floor_color = normalize_hex_color(zone.get("floor_color"))
         if zone_floor_color is not None:
             normalized_zone["floor_color"] = zone_floor_color
+        zone_temp_entity = _normalize_optional_entity_id(
+            zone.get("temperature_entity_id")
+        )
+        if zone_temp_entity is not None:
+            normalized_zone["temperature_entity_id"] = zone_temp_entity
+        zone_hum_entity = _normalize_optional_entity_id(zone.get("humidity_entity_id"))
+        if zone_hum_entity is not None:
+            normalized_zone["humidity_entity_id"] = zone_hum_entity
         zones_out[zone_id] = normalized_zone
 
     return {

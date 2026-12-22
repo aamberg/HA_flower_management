@@ -105,9 +105,11 @@ export interface WallSegment {
 export interface Room {
   id: string;
   name: string;
-  vertex_ids: string[]; // CCW ordered polygon vertices
-  wall_ids: string[];   // boundary WallSegment IDs
-  floor_color?: string; // optional hex tint (#rrggbb; #RGB auto-expands)
+  vertex_ids: string[];          // CCW ordered polygon vertices
+  wall_ids: string[];            // boundary WallSegment IDs
+  floor_color?: string;          // optional hex tint (#rrggbb; #RGB auto-expands)
+  temperature_entity_id?: string | null; // optional HA temperature sensor entity_id
+  humidity_entity_id?: string | null;    // optional HA humidity sensor entity_id
 }
 
 export interface ZonePoint {
@@ -118,8 +120,10 @@ export interface ZonePoint {
 export interface Zone {
   id: string;
   name: string;
-  points: ZonePoint[];  // ordered polygon vertices in meters (min 3)
-  floor_color?: string; // optional hex tint (#rrggbb; #RGB auto-expands)
+  points: ZonePoint[];           // ordered polygon vertices in meters (min 3)
+  floor_color?: string;          // optional hex tint (#rrggbb; #RGB auto-expands)
+  temperature_entity_id?: string | null; // optional HA temperature sensor entity_id
+  humidity_entity_id?: string | null;    // optional HA humidity sensor entity_id
 }
 
 export interface Flower {
@@ -218,8 +222,8 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 
 | Command Type | Payload | Response |
 | --- | --- | --- |
-| `flower_management/get_state` | `{}` | `{ data: FlowerManagementData, flower_statuses, room_statuses, zone_statuses, ai_available: boolean }` |
-| `flower_management/subscribe` | `{}` | Subscribes client to live state-change push events (watering, moisture changes, edits from other tabs) |
+| `flower_management/get_state` | `{}` | `{ data: FlowerManagementData, flower_statuses, room_statuses, zone_statuses, room_climate, zone_climate, ai_available: boolean }` |
+| `flower_management/subscribe` | `{}` | Subscribes client to live state-change push events (watering, moisture/climate changes, edits from other tabs) |
 | `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms, zones? }` | Saves floor geometry (preserving existing `zones` when omitted), recomputes `flower.room_id` & `flower.zone_id`, syncs room/zone HA entities, returns updated state |
 | `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m? }` | Creates/updates floor |
 | `flower_management/floor/delete` | `{ floor_id }` | Deletes floor (refuses if last remaining floor) |

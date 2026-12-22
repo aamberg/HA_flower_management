@@ -155,6 +155,8 @@ ROOM_SCHEMA = vol.Schema(
             [_valid_id], vol.Length(max=MAX_ROOM_POINTS)
         ),
         vol.Optional("floor_color"): _optional_hex_color,
+        vol.Optional("temperature_entity_id"): _optional_entity_id,
+        vol.Optional("humidity_entity_id"): _optional_entity_id,
     }
 )
 
@@ -173,6 +175,8 @@ ZONE_SCHEMA = vol.Schema(
             [ZONE_POINT_SCHEMA], vol.Length(min=3, max=MAX_ZONE_POINTS)
         ),
         vol.Optional("floor_color"): _optional_hex_color,
+        vol.Optional("temperature_entity_id"): _optional_entity_id,
+        vol.Optional("humidity_entity_id"): _optional_entity_id,
     }
 )
 

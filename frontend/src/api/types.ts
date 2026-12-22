@@ -81,6 +81,10 @@ export interface Room {
   wall_ids: string[];
   /** Optional floor tint color in normalized hex format (#rrggbb). */
   floor_color?: string;
+  /** Optional linked Home Assistant temperature sensor entity_id. */
+  temperature_entity_id?: string | null;
+  /** Optional linked Home Assistant humidity sensor entity_id. */
+  humidity_entity_id?: string | null;
 }
 
 export interface ZonePoint {
@@ -95,6 +99,10 @@ export interface Zone {
   points: ZonePoint[];
   /** Optional floor tint color in normalized hex format (#rrggbb). */
   floor_color?: string;
+  /** Optional linked Home Assistant temperature sensor entity_id. */
+  temperature_entity_id?: string | null;
+  /** Optional linked Home Assistant humidity sensor entity_id. */
+  humidity_entity_id?: string | null;
 }
 
 export interface Flower {
@@ -183,11 +191,27 @@ export interface ComputedRoomStatus {
 
 export type ComputedZoneStatus = ComputedRoomStatus;
 
+export interface ClimateReading {
+  entity_id: string;
+  value: number | null;
+  unit: string | null;
+  available: boolean;
+}
+
+export interface RoomClimateReadings {
+  temperature: ClimateReading | null;
+  humidity: ClimateReading | null;
+}
+
+export type ZoneClimateReadings = RoomClimateReadings;
+
 export interface FlowerManagementStatePayload {
   data: FlowerManagementData;
   flower_statuses: Record<string, ComputedFlowerStatus>;
   room_statuses: Record<string, ComputedRoomStatus>;
   zone_statuses: Record<string, ComputedZoneStatus>;
+  room_climate: Record<string, RoomClimateReadings>;
+  zone_climate: Record<string, ZoneClimateReadings>;
   ai_available: boolean;
 }
 
@@ -247,6 +271,15 @@ export interface AskAiInput {
 }
 
 export interface MoistureSensorOption {
+  entity_id: string;
+  friendly_name: string;
+  state: string;
+  unit_of_measurement?: string;
+}
+
+export type ClimateSensorKind = "temperature" | "humidity";
+
+export interface ClimateSensorOption {
   entity_id: string;
   friendly_name: string;
   state: string;

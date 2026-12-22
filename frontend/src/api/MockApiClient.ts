@@ -15,6 +15,9 @@ import {
 import type {
   AiPlantResult,
   AskAiInput,
+  ClimateReading,
+  ClimateSensorKind,
+  ClimateSensorOption,
   ComputedFlowerStatus,
   ComputedRoomStatus,
   ComputedZoneStatus,
@@ -24,11 +27,13 @@ import type {
   FlowerManagementStatePayload,
   MoistureSensorOption,
   PlantPhoto,
+  RoomClimateReadings,
   SaveFloorplanInput,
   UpsertFloorInput,
   UpsertFlowerInput,
   WaterFlowerInput,
   WateringEvent,
+  ZoneClimateReadings,
 } from "./types";
 
 const STORAGE_KEY = "ha_flower_management_mock_v1";
@@ -51,6 +56,114 @@ const MOCK_MOISTURE_SENSORS: Record<
     value: 58,
   },
 };
+
+const MOCK_TEMPERATURE_SENSORS: Record<
+  string,
+  { friendly_name: string; state: string; unit: string }
+> = {
+  "sensor.living_room_temperature": {
+    friendly_name: "Living Room Temperature",
+    state: "21.4",
+    unit: "°C",
+  },
+  "sensor.kitchen_temperature": {
+    friendly_name: "Kitchen Temperature",
+    state: "22.1",
+    unit: "°C",
+  },
+  "sensor.bedroom_temperature": {
+    friendly_name: "Bedroom Temperature",
+    state: "18.8",
+    unit: "°C",
+  },
+  "sensor.window_nook_temperature": {
+    friendly_name: "Window Nook Temperature",
+    state: "23.2",
+    unit: "°C",
+  },
+  "sensor.balcony_temperature": {
+    friendly_name: "Balcony Temperature",
+    state: "14.6",
+    unit: "°C",
+  },
+  "sensor.hallway_temperature": {
+    friendly_name: "Hallway Temperature (Unavailable)",
+    state: "unavailable",
+    unit: "°C",
+  },
+};
+
+const MOCK_HUMIDITY_SENSORS: Record<
+  string,
+  { friendly_name: string; state: string; unit: string }
+> = {
+  "sensor.living_room_humidity": {
+    friendly_name: "Living Room Humidity",
+    state: "48",
+    unit: "%",
+  },
+  "sensor.kitchen_humidity": {
+    friendly_name: "Kitchen Humidity",
+    state: "54",
+    unit: "%",
+  },
+  "sensor.bedroom_humidity": {
+    friendly_name: "Bedroom Humidity",
+    state: "51",
+    unit: "%",
+  },
+  "sensor.window_nook_humidity": {
+    friendly_name: "Window Nook Humidity",
+    state: "44",
+    unit: "%",
+  },
+  "sensor.balcony_humidity": {
+    friendly_name: "Balcony Humidity",
+    state: "67",
+    unit: "%",
+  },
+};
+
+function normalizeOptionalEntityId(value: unknown): string | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function readMockClimateSensor(
+  entityId: string | null | undefined,
+): ClimateReading | null {
+  if (!entityId) {
+    return null;
+  }
+  const entry =
+    MOCK_TEMPERATURE_SENSORS[entityId] ?? MOCK_HUMIDITY_SENSORS[entityId];
+  if (!entry) {
+    return {
+      entity_id: entityId,
+      value: null,
+      unit: null,
+      available: false,
+    };
+  }
+  const num = Number.parseFloat(entry.state);
+  if (!Number.isFinite(num)) {
+    return {
+      entity_id: entityId,
+      value: null,
+      unit: entry.unit,
+      available: false,
+    };
+  }
+  return {
+    entity_id: entityId,
+    value: num,
+    unit: entry.unit,
+    available: true,
+  };
+}
 
 function generateId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 10);
@@ -178,6 +291,8 @@ export function createSeededMockData(
         vertex_ids: ["v1", "v2", "v5", "v4"],
         wall_ids: ["w1", "w5", "w6", "w7"],
         floor_color: "#f5efe6",
+        temperature_entity_id: "sensor.living_room_temperature",
+        humidity_entity_id: "sensor.living_room_humidity",
       },
       room_kitchen: {
         id: "room_kitchen",
@@ -185,6 +300,8 @@ export function createSeededMockData(
         vertex_ids: ["v2", "v3", "v6", "v5"],
         wall_ids: ["w2", "w3", "w4", "w5"],
         floor_color: "#eef3ec",
+        temperature_entity_id: "sensor.kitchen_temperature",
+        humidity_entity_id: "sensor.kitchen_humidity",
       },
       room_bedroom: {
         id: "room_bedroom",
@@ -192,6 +309,8 @@ export function createSeededMockData(
         vertex_ids: ["v4", "v5", "v8", "v7"],
         wall_ids: ["w6", "w10", "w9", "w8"],
         floor_color: "#edf1f7",
+        temperature_entity_id: "sensor.bedroom_temperature",
+        humidity_entity_id: "sensor.bedroom_humidity",
       },
     },
     zones: {
@@ -204,6 +323,8 @@ export function createSeededMockData(
           { x: 2.35, y: 2.35 },
           { x: 0.25, y: 2.35 },
         ],
+        temperature_entity_id: "sensor.window_nook_temperature",
+        humidity_entity_id: "sensor.window_nook_humidity",
       },
       zone_balcony: {
         id: "zone_balcony",
@@ -214,6 +335,8 @@ export function createSeededMockData(
           { x: 8.3, y: 6.8 },
           { x: 5.2, y: 6.8 },
         ],
+        temperature_entity_id: "sensor.balcony_temperature",
+        humidity_entity_id: "sensor.balcony_humidity",
       },
     },
   };
@@ -409,6 +532,20 @@ export class MockApiClient implements ApiClient {
             } else {
               delete room.floor_color;
             }
+            const normTemp = normalizeOptionalEntityId(
+              room.temperature_entity_id,
+            );
+            if (normTemp !== undefined) {
+              room.temperature_entity_id = normTemp;
+            } else {
+              delete room.temperature_entity_id;
+            }
+            const normHum = normalizeOptionalEntityId(room.humidity_entity_id);
+            if (normHum !== undefined) {
+              room.humidity_entity_id = normHum;
+            } else {
+              delete room.humidity_entity_id;
+            }
           }
           for (const zone of Object.values(floor.zones ?? {})) {
             const normColor = normalizeHexColor(zone.floor_color);
@@ -416,6 +553,20 @@ export class MockApiClient implements ApiClient {
               zone.floor_color = normColor;
             } else {
               delete zone.floor_color;
+            }
+            const normTemp = normalizeOptionalEntityId(
+              zone.temperature_entity_id,
+            );
+            if (normTemp !== undefined) {
+              zone.temperature_entity_id = normTemp;
+            } else {
+              delete zone.temperature_entity_id;
+            }
+            const normHum = normalizeOptionalEntityId(zone.humidity_entity_id);
+            if (normHum !== undefined) {
+              zone.humidity_entity_id = normHum;
+            } else {
+              delete zone.humidity_entity_id;
             }
           }
         }
@@ -490,20 +641,30 @@ export class MockApiClient implements ApiClient {
 
     const roomStatuses: Record<string, ComputedRoomStatus> = {};
     const zoneStatuses: Record<string, ComputedZoneStatus> = {};
+    const roomClimate: Record<string, RoomClimateReadings> = {};
+    const zoneClimate: Record<string, ZoneClimateReadings> = {};
     for (const floor of this.data.floors) {
-      for (const roomId of Object.keys(floor.rooms)) {
+      for (const [roomId, room] of Object.entries(floor.rooms)) {
         roomStatuses[roomId] = computeRoomStatus(
           roomId,
           this.data.flowers,
           flowerStatuses,
         );
+        roomClimate[roomId] = {
+          temperature: readMockClimateSensor(room.temperature_entity_id),
+          humidity: readMockClimateSensor(room.humidity_entity_id),
+        };
       }
-      for (const zoneId of Object.keys(floor.zones ?? {})) {
+      for (const [zoneId, zone] of Object.entries(floor.zones ?? {})) {
         zoneStatuses[zoneId] = computeZoneStatus(
           zoneId,
           this.data.flowers,
           flowerStatuses,
         );
+        zoneClimate[zoneId] = {
+          temperature: readMockClimateSensor(zone.temperature_entity_id),
+          humidity: readMockClimateSensor(zone.humidity_entity_id),
+        };
       }
     }
 
@@ -512,6 +673,8 @@ export class MockApiClient implements ApiClient {
       flower_statuses: flowerStatuses,
       room_statuses: roomStatuses,
       zone_statuses: zoneStatuses,
+      room_climate: roomClimate,
+      zone_climate: zoneClimate,
       ai_available: true,
     };
   }
@@ -583,6 +746,20 @@ export class MockApiClient implements ApiClient {
         } else {
           delete cloned.floor_color;
         }
+        const normTemp = normalizeOptionalEntityId(
+          cloned.temperature_entity_id,
+        );
+        if (normTemp !== undefined) {
+          cloned.temperature_entity_id = normTemp;
+        } else {
+          delete cloned.temperature_entity_id;
+        }
+        const normHum = normalizeOptionalEntityId(cloned.humidity_entity_id);
+        if (normHum !== undefined) {
+          cloned.humidity_entity_id = normHum;
+        } else {
+          delete cloned.humidity_entity_id;
+        }
         return [id, cloned];
       }),
     );
@@ -595,6 +772,20 @@ export class MockApiClient implements ApiClient {
             cloned.floor_color = normColor;
           } else {
             delete cloned.floor_color;
+          }
+          const normTemp = normalizeOptionalEntityId(
+            cloned.temperature_entity_id,
+          );
+          if (normTemp !== undefined) {
+            cloned.temperature_entity_id = normTemp;
+          } else {
+            delete cloned.temperature_entity_id;
+          }
+          const normHum = normalizeOptionalEntityId(cloned.humidity_entity_id);
+          if (normHum !== undefined) {
+            cloned.humidity_entity_id = normHum;
+          } else {
+            delete cloned.humidity_entity_id;
           }
           return [
             id,
@@ -920,6 +1111,17 @@ export class MockApiClient implements ApiClient {
       friendly_name: info.friendly_name,
       state: String(info.value),
       unit_of_measurement: "%",
+    }));
+  }
+
+  listClimateSensors(kind: ClimateSensorKind): ClimateSensorOption[] {
+    const source =
+      kind === "temperature" ? MOCK_TEMPERATURE_SENSORS : MOCK_HUMIDITY_SENSORS;
+    return Object.entries(source).map(([entityId, info]) => ({
+      entity_id: entityId,
+      friendly_name: info.friendly_name,
+      state: info.state,
+      unit_of_measurement: info.unit,
     }));
   }
 }

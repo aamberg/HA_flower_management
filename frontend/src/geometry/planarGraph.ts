@@ -539,6 +539,12 @@ export function matchRooms(
         ...(matched.floor_color !== undefined
           ? { floor_color: matched.floor_color }
           : {}),
+        ...(matched.temperature_entity_id !== undefined
+          ? { temperature_entity_id: matched.temperature_entity_id }
+          : {}),
+        ...(matched.humidity_entity_id !== undefined
+          ? { humidity_entity_id: matched.humidity_entity_id }
+          : {}),
       };
     }
   }

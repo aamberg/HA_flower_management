@@ -2,6 +2,8 @@ import type { ApiClient } from "./ApiClient";
 import type {
   AiPlantResult,
   AskAiInput,
+  ClimateSensorKind,
+  ClimateSensorOption,
   Flower,
   FlowerManagementStatePayload,
   HomeAssistant,
@@ -254,6 +256,46 @@ export class HaApiClient implements ApiClient {
         unit === "%" ||
         entity.entity_id.includes("moisture");
       if (!isMoistureLike) {
+        continue;
+      }
+      const friendlyName =
+        typeof entity.attributes["friendly_name"] === "string"
+          ? entity.attributes["friendly_name"]
+          : entity.entity_id;
+      options.push({
+        entity_id: entity.entity_id,
+        friendly_name: friendlyName,
+        state: entity.state,
+        unit_of_measurement: typeof unit === "string" ? unit : undefined,
+      });
+    }
+    return options.sort((a, b) =>
+      a.friendly_name.localeCompare(b.friendly_name),
+    );
+  }
+
+  listClimateSensors(kind: ClimateSensorKind): ClimateSensorOption[] {
+    const states = this.hass.states ?? {};
+    const options: ClimateSensorOption[] = [];
+    for (const entity of Object.values(states)) {
+      if (!entity.entity_id.startsWith("sensor.")) {
+        continue;
+      }
+      const deviceClass = entity.attributes["device_class"];
+      const unit = entity.attributes["unit_of_measurement"];
+      const entityLower = entity.entity_id.toLowerCase();
+      const matches =
+        kind === "temperature"
+          ? deviceClass === "temperature" ||
+            unit === "°C" ||
+            unit === "°F" ||
+            unit === "K" ||
+            entityLower.includes("temperature") ||
+            entityLower.includes("temp")
+          : deviceClass === "humidity" ||
+            (unit === "%" && deviceClass !== "moisture") ||
+            entityLower.includes("humidity");
+      if (!matches) {
         continue;
       }
       const friendlyName =

@@ -277,4 +277,58 @@ describe("MockApiClient", () => {
 
     await expect(client.deleteFloor("floor_1")).rejects.toThrow();
   });
+
+  it("seeds climate sensors, reports room/zone climate, and handles unavailable states", async () => {
+    const client = new MockApiClient({ persist: false });
+    const initial = await client.getState();
+
+    expect(initial.room_climate.room_living?.temperature).toEqual({
+      entity_id: "sensor.living_room_temperature",
+      value: 21.4,
+      unit: "°C",
+      available: true,
+    });
+    expect(initial.room_climate.room_living?.humidity).toEqual({
+      entity_id: "sensor.living_room_humidity",
+      value: 48,
+      unit: "%",
+      available: true,
+    });
+    expect(initial.zone_climate.zone_window_nook?.temperature).toEqual({
+      entity_id: "sensor.window_nook_temperature",
+      value: 23.2,
+      unit: "°C",
+      available: true,
+    });
+
+    const tempSensors = client.listClimateSensors("temperature");
+    const humSensors = client.listClimateSensors("humidity");
+    expect(tempSensors.length).toBeGreaterThanOrEqual(5);
+    expect(humSensors.length).toBeGreaterThanOrEqual(5);
+    expect(
+      tempSensors.some((s) => s.entity_id === "sensor.hallway_temperature"),
+    ).toBe(true);
+
+    const floor = initial.data.floors[0]!;
+    floor.rooms.room_living!.temperature_entity_id =
+      "sensor.hallway_temperature";
+    floor.rooms.room_living!.humidity_entity_id = "   ";
+    const saved = await client.saveFloorplan({
+      floor_id: floor.id,
+      vertices: floor.vertices,
+      walls: floor.walls,
+      rooms: floor.rooms,
+      zones: floor.zones,
+    });
+    expect(saved.data.floors[0]!.rooms.room_living!.humidity_entity_id).toBe(
+      undefined,
+    );
+    expect(saved.room_climate.room_living?.temperature).toEqual({
+      entity_id: "sensor.hallway_temperature",
+      value: null,
+      unit: "°C",
+      available: false,
+    });
+    expect(saved.room_climate.room_living?.humidity).toBeNull();
+  });
 });
