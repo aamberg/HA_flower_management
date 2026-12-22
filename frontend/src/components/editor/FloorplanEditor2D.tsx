@@ -14,6 +14,9 @@ import type {
   Flower,
   SaveFloorplanInput,
   UpsertFlowerInput,
+  WallOpening,
+  WallOpeningKind,
+  WallSegment,
   Zone,
 } from "../../api/types";
 import {
@@ -35,7 +38,14 @@ import {
   polygonArea,
   polygonCentroid,
   polygonsOverlap,
+  projectPointToSegment,
 } from "../../geometry/pointInPolygon";
+import {
+  DEFAULT_OPENING_DIMENSIONS,
+  clampOpeningOffset,
+  createDefaultOpening,
+  findValidOpeningOffset,
+} from "../../geometry/wallOpenings";
 import type { Translator } from "../../i18n";
 import {
   EditorToolbar,
@@ -43,6 +53,7 @@ import {
   type ZoneDrawMode,
 } from "./EditorToolbar";
 import { InspectorPanel, type EditorSelection } from "./InspectorPanel";
+import { WallOpeningSymbol2D } from "./WallOpeningSymbol2D";
 
 const BASE_PX_PER_METER = 80;
 const MIN_ZOOM = 0.25;
@@ -104,6 +115,7 @@ export function FloorplanEditor2D({
   const [pan, setPan] = useState({ x: 80, y: 60 });
 
   const [activeTool, setActiveTool] = useState<EditorTool>("select");
+  const [openingKind, setOpeningKind] = useState<WallOpeningKind>("window");
   const [zoneDrawMode, setZoneDrawMode] = useState<ZoneDrawMode>("rect");
   const [zoneError, setZoneError] = useState<string | null>(null);
   const [gridSnap, setGridSnap] = useState(true);
@@ -150,6 +162,17 @@ export function FloorplanEditor2D({
     vertexId: string;
     x: number;
     y: number;
+  } | null>(null);
+  const [draggingOpening, setDraggingOpening] = useState<{
+    wallId: string;
+    openingId: string;
+    origOffset: number;
+    currentOffset: number;
+  } | null>(null);
+  const [hoverOpeningPreview, setHoverOpeningPreview] = useState<{
+    wallId: string;
+    opening: WallOpening;
+    valid: boolean;
   } | null>(null);
 
   const scale = BASE_PX_PER_METER * zoom;
@@ -231,6 +254,8 @@ export function FloorplanEditor2D({
       setZoneRectDrag(null);
       setZonePolyDraft([]);
       setZoneError(null);
+      setDraggingOpening(null);
+      setHoverOpeningPreview(null);
       fitView();
     }
   }, [floor.id, fitView]);
@@ -246,6 +271,115 @@ export function FloorplanEditor2D({
       });
     },
     [floor.id, floor.zones, onSaveFloorplan],
+  );
+
+  const commitWalls = useCallback(
+    (nextWalls: Record<string, WallSegment>) => {
+      void onSaveFloorplan({
+        floor_id: floor.id,
+        vertices: floor.vertices,
+        walls: nextWalls,
+        rooms: floor.rooms,
+        zones: floor.zones ?? {},
+      });
+    },
+    [floor.id, floor.vertices, floor.rooms, floor.zones, onSaveFloorplan],
+  );
+
+  const handleUpdateOpening = useCallback(
+    (wallId: string, updated: WallOpening) => {
+      const wall = floor.walls[wallId];
+      if (!wall) return;
+      const a = floor.vertices[wall.start_vertex_id];
+      const b = floor.vertices[wall.end_vertex_id];
+      if (!a || !b) return;
+      const wallLen = distance2D(a, b);
+      const siblings = wall.openings ?? [];
+      const validOffset = findValidOpeningOffset(
+        updated.offset_m,
+        updated.width_m,
+        wallLen,
+        siblings,
+        updated.id,
+      );
+      if (validOffset === null) return;
+      const nextOpenings = siblings.map((op) =>
+        op.id === updated.id ? { ...updated, offset_m: validOffset } : op,
+      );
+      commitWalls({
+        ...floor.walls,
+        [wallId]: { ...wall, openings: nextOpenings },
+      });
+    },
+    [floor.walls, floor.vertices, commitWalls],
+  );
+
+  const handleDeleteOpening = useCallback(
+    (wallId: string, openingId: string) => {
+      const wall = floor.walls[wallId];
+      if (!wall) return;
+      const nextOpenings = (wall.openings ?? []).filter(
+        (op) => op.id !== openingId,
+      );
+      const nextWall: WallSegment = { ...wall };
+      if (nextOpenings.length > 0) {
+        nextWall.openings = nextOpenings;
+      } else {
+        delete nextWall.openings;
+      }
+      commitWalls({ ...floor.walls, [wallId]: nextWall });
+      setSelection((prev) =>
+        prev?.kind === "opening" &&
+        prev.wallId === wallId &&
+        prev.id === openingId
+          ? null
+          : prev,
+      );
+    },
+    [floor.walls, commitWalls],
+  );
+
+  // Find the nearest wall to a screen coordinate for placing/dragging openings
+  const findNearestWallForOpening = useCallback(
+    (sx: number, sy: number, fine: boolean) => {
+      const rawWorld = screenToWorld(sx, sy);
+      let best: {
+        wall: WallSegment;
+        start: Point2D;
+        end: Point2D;
+        wallLen: number;
+        offsetM: number;
+        pxDist: number;
+      } | null = null;
+
+      for (const wall of Object.values(floor.walls)) {
+        const a = floor.vertices[wall.start_vertex_id];
+        const b = floor.vertices[wall.end_vertex_id];
+        if (!a || !b) continue;
+        const wallLen = distance2D(a, b);
+        if (wallLen < 0.2) continue;
+        const proj = projectPointToSegment(rawWorld, a, b);
+        const pxDist = proj.distance * scale;
+        const thicknessPx = Math.max(
+          4,
+          (wall.thickness_m ?? floor.wall_thickness_m) * scale,
+        );
+        const maxDist = Math.max(thicknessPx / 2 + 14, 22);
+        if (pxDist <= maxDist && (!best || pxDist < best.pxDist)) {
+          const rawOffset = proj.t * wallLen;
+          best = {
+            wall,
+            start: a,
+            end: b,
+            wallLen,
+            offsetM: snapCoord(rawOffset, gridSnap, fine),
+            pxDist,
+          };
+        }
+      }
+      return best;
+    },
+    [floor.walls, floor.vertices, floor.wall_thickness_m, scale, screenToWorld, gridSnap],
   );
 
   const commitZones = useCallback(
@@ -411,6 +545,8 @@ export function FloorplanEditor2D({
         setZoneRectDrag(null);
         setZonePolyDraft([]);
         setZoneError(null);
+        setDraggingOpening(null);
+        setHoverOpeningPreview(null);
         setSelection(null);
         return;
       }
@@ -462,6 +598,8 @@ export function FloorplanEditor2D({
         if (selection.kind === "wall") {
           commitGraph(deleteWall(floor, selection.id));
           setSelection(null);
+        } else if (selection.kind === "opening") {
+          handleDeleteOpening(selection.wallId, selection.id);
         } else if (selection.kind === "zone") {
           handleDeleteZone(selection.id);
         } else if (selection.kind === "flower") {
@@ -479,6 +617,7 @@ export function FloorplanEditor2D({
     zonePolyDraft,
     commitNewZone,
     handleDeleteZone,
+    handleDeleteOpening,
     wallAnchor,
     typedLength,
     cursorWorld,
@@ -538,6 +677,31 @@ export function FloorplanEditor2D({
         setWallAnchor(pt);
         setTypedLength("");
       }
+      return;
+    }
+
+    if (activeTool === "opening") {
+      const hit = findNearestWallForOpening(sx, sy, e.shiftKey);
+      if (!hit) return;
+      const widthM = DEFAULT_OPENING_DIMENSIONS[openingKind].width_m;
+      const validOffset = findValidOpeningOffset(
+        hit.offsetM,
+        widthM,
+        hit.wallLen,
+        hit.wall.openings ?? [],
+      );
+      if (validOffset === null) return;
+      const id = `op_${Math.random().toString(36).slice(2, 10)}`;
+      const created = createDefaultOpening(id, openingKind, validOffset);
+      commitWalls({
+        ...floor.walls,
+        [hit.wall.id]: {
+          ...hit.wall,
+          openings: [...(hit.wall.openings ?? []), created],
+        },
+      });
+      setSelection({ kind: "opening", wallId: hit.wall.id, id: created.id });
+      setHoverOpeningPreview(null);
       return;
     }
 
@@ -619,6 +783,18 @@ export function FloorplanEditor2D({
       return;
     }
 
+    if (draggingOpening) {
+      const { wallId, openingId, origOffset, currentOffset } = draggingOpening;
+      setDraggingOpening(null);
+      if (currentOffset !== origOffset) {
+        const wall = floor.walls[wallId];
+        const opening = wall?.openings?.find((op) => op.id === openingId);
+        if (opening) {
+          handleUpdateOpening(wallId, { ...opening, offset_m: currentOffset });
+        }
+      }
+    }
+
     if (draggingVertex) {
       const pt = resolveSnappedPoint(
         e.clientX,
@@ -653,8 +829,70 @@ export function FloorplanEditor2D({
       return;
     }
 
+    if (draggingOpening) {
+      const wall = floor.walls[draggingOpening.wallId];
+      const a = wall ? floor.vertices[wall.start_vertex_id] : undefined;
+      const b = wall ? floor.vertices[wall.end_vertex_id] : undefined;
+      const opening = wall?.openings?.find(
+        (op) => op.id === draggingOpening.openingId,
+      );
+      if (wall && a && b && opening) {
+        const wallLen = distance2D(a, b);
+        const rawWorld = screenToWorld(sx, sy);
+        const proj = projectPointToSegment(rawWorld, a, b);
+        const desired = snapCoord(proj.t * wallLen, gridSnap, e.shiftKey);
+        const validOffset = findValidOpeningOffset(
+          desired,
+          opening.width_m,
+          wallLen,
+          wall.openings ?? [],
+          opening.id,
+        );
+        if (validOffset !== null && validOffset !== draggingOpening.currentOffset) {
+          setDraggingOpening({ ...draggingOpening, currentOffset: validOffset });
+        }
+      }
+      return;
+    }
+
     const pt = resolveSnappedPoint(e.clientX, e.clientY, e.shiftKey);
     setCursorWorld(pt);
+
+    if (activeTool === "opening") {
+      const hit = findNearestWallForOpening(sx, sy, e.shiftKey);
+      if (!hit) {
+        setHoverOpeningPreview(null);
+      } else {
+        const widthM = DEFAULT_OPENING_DIMENSIONS[openingKind].width_m;
+        const validOffset = findValidOpeningOffset(
+          hit.offsetM,
+          widthM,
+          hit.wallLen,
+          hit.wall.openings ?? [],
+        );
+        const previewOffset =
+          validOffset ?? clampOpeningOffset(hit.offsetM, widthM, hit.wallLen);
+        if (previewOffset !== null) {
+          setHoverOpeningPreview({
+            wallId: hit.wall.id,
+            opening: createDefaultOpening("preview", openingKind, previewOffset),
+            valid: validOffset !== null,
+          });
+        } else {
+          setHoverOpeningPreview({
+            wallId: hit.wall.id,
+            opening: createDefaultOpening(
+              "preview",
+              openingKind,
+              roundMeters(hit.wallLen / 2),
+              { width_m: Math.min(widthM, Math.max(0.2, hit.wallLen - 0.1)) },
+            ),
+            valid: false,
+          });
+        }
+      }
+      return;
+    }
 
     if (roomDrag) {
       setRoomDrag({ ...roomDrag, current: pt });
@@ -742,6 +980,18 @@ export function FloorplanEditor2D({
         });
       } else if (movedPx < 5) {
         onOpenFlowerMenu(flower.id, { x: e.clientX, y: e.clientY });
+      }
+    }
+
+    if (draggingOpening) {
+      const { wallId, openingId, origOffset, currentOffset } = draggingOpening;
+      setDraggingOpening(null);
+      if (currentOffset !== origOffset) {
+        const wall = floor.walls[wallId];
+        const opening = wall?.openings?.find((op) => op.id === openingId);
+        if (opening) {
+          handleUpdateOpening(wallId, { ...opening, offset_m: currentOffset });
+        }
       }
     }
 
@@ -837,6 +1087,13 @@ export function FloorplanEditor2D({
           setZoneRectDrag(null);
           setZonePolyDraft([]);
           setZoneError(null);
+          setDraggingOpening(null);
+          setHoverOpeningPreview(null);
+        }}
+        openingKind={openingKind}
+        onSelectOpeningKind={(kind) => {
+          setOpeningKind(kind);
+          setHoverOpeningPreview(null);
         }}
         zoneDrawMode={zoneDrawMode}
         onSelectZoneDrawMode={(mode) => {
@@ -878,6 +1135,7 @@ export function FloorplanEditor2D({
             onPointerLeave={() => {
               setPanDrag(null);
               setCursorWorld(null);
+              setHoverOpeningPreview(null);
             }}
           >
             {/* Adaptive meter grid */}
@@ -1172,6 +1430,92 @@ export function FloorplanEditor2D({
                   </g>
                 );
               })}
+            </g>
+
+            {/* Wall openings layer (architectural symbols carving into walls) */}
+            <g className="fm-openings-layer">
+              {Object.values(floor.walls).map((wall) => {
+                if (!wall.openings || wall.openings.length === 0) return null;
+                const a = effectiveVertices[wall.start_vertex_id];
+                const b = effectiveVertices[wall.end_vertex_id];
+                if (!a || !b) return null;
+                const sa = worldToScreen(a.x, a.y);
+                const sb = worldToScreen(b.x, b.y);
+                const wallLenM = distance2D(a, b);
+                const thicknessPx = Math.max(
+                  4,
+                  (wall.thickness_m ?? floor.wall_thickness_m) * scale,
+                );
+                return wall.openings.map((op) => {
+                  const isDragging =
+                    draggingOpening?.wallId === wall.id &&
+                    draggingOpening.openingId === op.id;
+                  const effectiveOp = isDragging
+                    ? { ...op, offset_m: draggingOpening.currentOffset }
+                    : op;
+                  const isSelected =
+                    selection?.kind === "opening" &&
+                    selection.wallId === wall.id &&
+                    selection.id === op.id;
+                  return (
+                    <WallOpeningSymbol2D
+                      key={`${wall.id}-${op.id}`}
+                      ax={sa.x}
+                      ay={sa.y}
+                      bx={sb.x}
+                      by={sb.y}
+                      wallLenM={wallLenM}
+                      scale={scale}
+                      thicknessPx={thicknessPx}
+                      opening={effectiveOp}
+                      selected={isSelected}
+                      onPointerDown={(e) => {
+                        if (activeTool !== "select") return;
+                        e.stopPropagation();
+                        setSelection({
+                          kind: "opening",
+                          wallId: wall.id,
+                          id: op.id,
+                        });
+                        setDraggingOpening({
+                          wallId: wall.id,
+                          openingId: op.id,
+                          origOffset: op.offset_m,
+                          currentOffset: op.offset_m,
+                        });
+                      }}
+                    />
+                  );
+                });
+              })}
+
+              {activeTool === "opening" && hoverOpeningPreview && (() => {
+                const wall = floor.walls[hoverOpeningPreview.wallId];
+                const a = wall ? effectiveVertices[wall.start_vertex_id] : undefined;
+                const b = wall ? effectiveVertices[wall.end_vertex_id] : undefined;
+                if (!wall || !a || !b) return null;
+                const sa = worldToScreen(a.x, a.y);
+                const sb = worldToScreen(b.x, b.y);
+                const wallLenM = distance2D(a, b);
+                const thicknessPx = Math.max(
+                  4,
+                  (wall.thickness_m ?? floor.wall_thickness_m) * scale,
+                );
+                return (
+                  <WallOpeningSymbol2D
+                    ax={sa.x}
+                    ay={sa.y}
+                    bx={sb.x}
+                    by={sb.y}
+                    wallLenM={wallLenM}
+                    scale={scale}
+                    thicknessPx={thicknessPx}
+                    opening={hoverOpeningPreview.opening}
+                    preview
+                    invalid={!hoverOpeningPreview.valid}
+                  />
+                );
+              })()}
             </g>
 
             {/* Vertices layer (draggable in Select mode) */}
@@ -1479,6 +1823,11 @@ export function FloorplanEditor2D({
             commitGraph(deleteWall(floor, wallId));
             setSelection(null);
           }}
+          onSelectOpening={(wallId, openingId) => {
+            setSelection({ kind: "opening", wallId, id: openingId });
+          }}
+          onUpdateOpening={handleUpdateOpening}
+          onDeleteOpening={handleDeleteOpening}
           onRenameRoom={(roomId, name) => {
             commitGraph(renameRoom(floor, roomId, name));
           }}

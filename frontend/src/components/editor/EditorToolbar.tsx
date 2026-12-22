@@ -1,4 +1,5 @@
 import {
+  DoorOpen,
   Flower2,
   Magnet,
   Maximize2,
@@ -9,15 +10,24 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import type { WallOpeningKind } from "../../api/types";
 import type { Translator } from "../../i18n";
 
-export type EditorTool = "select" | "room" | "wall" | "zone" | "flower";
+export type EditorTool =
+  | "select"
+  | "room"
+  | "wall"
+  | "opening"
+  | "zone"
+  | "flower";
 export type ZoneDrawMode = "rect" | "polygon";
 
 export interface EditorToolbarProps {
   t: Translator;
   activeTool: EditorTool;
   onSelectTool: (tool: EditorTool) => void;
+  openingKind?: WallOpeningKind;
+  onSelectOpeningKind?: (kind: WallOpeningKind) => void;
   zoneDrawMode?: ZoneDrawMode;
   onSelectZoneDrawMode?: (mode: ZoneDrawMode) => void;
   gridSnap: boolean;
@@ -33,6 +43,8 @@ export function EditorToolbar({
   t,
   activeTool,
   onSelectTool,
+  openingKind = "window",
+  onSelectOpeningKind,
   zoneDrawMode = "rect",
   onSelectZoneDrawMode,
   gridSnap,
@@ -48,13 +60,15 @@ export function EditorToolbar({
       ? "editor.hintRoom"
       : activeTool === "wall"
         ? "editor.hintWall"
-        : activeTool === "zone"
-          ? zoneDrawMode === "polygon"
-            ? "editor.hintZonePolygon"
-            : "editor.hintZoneRect"
-          : activeTool === "flower"
-            ? "editor.hintFlower"
-            : "editor.hintSelect";
+        : activeTool === "opening"
+          ? "editor.hintOpening"
+          : activeTool === "zone"
+            ? zoneDrawMode === "polygon"
+              ? "editor.hintZonePolygon"
+              : "editor.hintZoneRect"
+            : activeTool === "flower"
+              ? "editor.hintFlower"
+              : "editor.hintSelect";
 
   return (
     <div className="fm-editor-toolbar">
@@ -88,6 +102,15 @@ export function EditorToolbar({
         </button>
         <button
           type="button"
+          className={`fm-btn ${activeTool === "opening" ? "fm-btn-primary" : ""}`}
+          aria-pressed={activeTool === "opening"}
+          onClick={() => onSelectTool("opening")}
+        >
+          <DoorOpen size={14} aria-hidden="true" />
+          <span>{t("editor.toolOpening")}</span>
+        </button>
+        <button
+          type="button"
           className={`fm-btn ${activeTool === "zone" ? "fm-btn-primary" : ""}`}
           aria-pressed={activeTool === "zone"}
           onClick={() => onSelectTool("zone")}
@@ -104,6 +127,36 @@ export function EditorToolbar({
           <Flower2 size={14} aria-hidden="true" />
           <span>{t("editor.toolFlower")}</span>
         </button>
+
+        {activeTool === "opening" && onSelectOpeningKind && (
+          <>
+            <span className="fm-toolbar-divider" aria-hidden="true" />
+            <div
+              className="fm-segmented"
+              role="group"
+              aria-label={t("editor.toolOpening")}
+            >
+              {(
+                [
+                  ["window", "editor.openingWindow"],
+                  ["door", "editor.openingDoor"],
+                  ["terrace_single", "editor.openingTerraceSingle"],
+                  ["terrace_double", "editor.openingTerraceDouble"],
+                ] as const
+              ).map(([kind, labelKey]) => (
+                <button
+                  key={kind}
+                  type="button"
+                  className={`fm-btn fm-btn-compact ${openingKind === kind ? "fm-btn-active" : ""}`}
+                  aria-pressed={openingKind === kind}
+                  onClick={() => onSelectOpeningKind(kind)}
+                >
+                  {t(labelKey)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
 
         {activeTool === "zone" && onSelectZoneDrawMode && (
           <>

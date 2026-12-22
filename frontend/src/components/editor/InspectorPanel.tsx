@@ -1,13 +1,34 @@
-import { Droplets, Info, Plus, RotateCcw, Trash2 } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Droplets,
+  FlipHorizontal2,
+  Info,
+  Plus,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
-import type { ComputedFlowerStatus, Floor, Flower, Zone } from "../../api/types";
+import type {
+  ComputedFlowerStatus,
+  Floor,
+  Flower,
+  WallOpening,
+  WallOpeningKind,
+  Zone,
+} from "../../api/types";
 import { getWallLength } from "../../geometry/planarGraph";
 import { getRoomPolygon, polygonArea } from "../../geometry/pointInPolygon";
+import {
+  DEFAULT_OPENING_DIMENSIONS,
+  MAX_OPENING_WIDTH_M,
+  MIN_OPENING_WIDTH_M,
+} from "../../geometry/wallOpenings";
 import type { Translator } from "../../i18n";
 import type { EditorTool } from "./EditorToolbar";
 
 export type EditorSelection =
   | { kind: "wall"; id: string }
+  | { kind: "opening"; wallId: string; id: string }
   | { kind: "room"; id: string }
   | { kind: "zone"; id: string }
   | { kind: "flower"; id: string }
@@ -26,6 +47,9 @@ export interface InspectorPanelProps {
     keepRectAligned: boolean,
   ) => void;
   onDeleteWall: (wallId: string) => void;
+  onSelectOpening?: (wallId: string, openingId: string) => void;
+  onUpdateOpening?: (wallId: string, opening: WallOpening) => void;
+  onDeleteOpening?: (wallId: string, openingId: string) => void;
   onRenameRoom: (roomId: string, name: string) => void;
   onUpdateZone: (zone: Zone) => boolean;
   onDeleteZone: (zoneId: string) => void;
@@ -51,6 +75,9 @@ export function InspectorPanel({
   activeTool,
   onResizeWall,
   onDeleteWall,
+  onSelectOpening,
+  onUpdateOpening,
+  onDeleteOpening,
   onRenameRoom,
   onUpdateZone,
   onDeleteZone,
@@ -65,6 +92,12 @@ export function InspectorPanel({
 }: InspectorPanelProps) {
   const selectedWall =
     selection?.kind === "wall" ? floor.walls[selection.id] : undefined;
+  const selectedOpeningWall =
+    selection?.kind === "opening" ? floor.walls[selection.wallId] : undefined;
+  const selectedOpening =
+    selection?.kind === "opening"
+      ? selectedOpeningWall?.openings?.find((op) => op.id === selection.id)
+      : undefined;
   const selectedRoom =
     selection?.kind === "room" ? floor.rooms[selection.id] : undefined;
   const selectedZone =
@@ -77,9 +110,16 @@ export function InspectorPanel({
   const currentWallLength = selectedWall
     ? getWallLength(floor, selectedWall.id)
     : null;
+  const openingWallLength = selectedOpeningWall
+    ? getWallLength(floor, selectedOpeningWall.id)
+    : null;
 
   const [wallLenDraft, setWallLenDraft] = useState("");
   const [keepRectAligned, setKeepRectAligned] = useState(true);
+  const [openingWidthDraft, setOpeningWidthDraft] = useState("");
+  const [openingOffsetDraft, setOpeningOffsetDraft] = useState("");
+  const [openingHeightDraft, setOpeningHeightDraft] = useState("");
+  const [openingSillDraft, setOpeningSillDraft] = useState("");
   const [roomNameDraft, setRoomNameDraft] = useState("");
   const [zoneNameDraft, setZoneNameDraft] = useState("");
   const [flowerNameDraft, setFlowerNameDraft] = useState("");
@@ -95,6 +135,29 @@ export function InspectorPanel({
       setWallLenDraft(currentWallLength.toFixed(2));
     }
   }, [selectedWall?.id, currentWallLength]);
+
+  useEffect(() => {
+    if (selectedOpening) {
+      setOpeningWidthDraft(selectedOpening.width_m.toFixed(2));
+      setOpeningOffsetDraft(selectedOpening.offset_m.toFixed(2));
+      setOpeningHeightDraft(
+        selectedOpening.height_m !== undefined
+          ? selectedOpening.height_m.toFixed(2)
+          : "",
+      );
+      setOpeningSillDraft(
+        selectedOpening.sill_height_m !== undefined
+          ? selectedOpening.sill_height_m.toFixed(2)
+          : "",
+      );
+    }
+  }, [
+    selectedOpening?.id,
+    selectedOpening?.width_m,
+    selectedOpening?.offset_m,
+    selectedOpening?.height_m,
+    selectedOpening?.sill_height_m,
+  ]);
 
   useEffect(() => {
     if (selectedRoom) {
@@ -186,6 +249,37 @@ export function InspectorPanel({
               {t("inspector.applyLength")}
             </button>
           </form>
+          {selectedWall.openings && selectedWall.openings.length > 0 && (
+            <div className="fm-field">
+              <span>{t("inspector.wallOpenings")}</span>
+              <div className="fm-opening-list">
+                {selectedWall.openings.map((op) => {
+                  const kindLabel =
+                    op.kind === "window"
+                      ? t("editor.openingWindow")
+                      : op.kind === "door"
+                        ? t("editor.openingDoor")
+                        : op.kind === "terrace_single"
+                          ? t("editor.openingTerraceSingle")
+                          : t("editor.openingTerraceDouble");
+                  return (
+                    <button
+                      key={op.id}
+                      type="button"
+                      className="fm-btn fm-btn-compact"
+                      onClick={() => onSelectOpening?.(selectedWall.id, op.id)}
+                    >
+                      <span>{kindLabel}</span>
+                      <span className="fm-inspector-muted">
+                        {op.width_m.toFixed(2)}m @ {op.offset_m.toFixed(2)}m
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <button
             type="button"
             className="fm-btn fm-btn-danger"
@@ -193,6 +287,230 @@ export function InspectorPanel({
           >
             <Trash2 size={14} aria-hidden="true" />
             <span>{t("inspector.deleteWall")}</span>
+          </button>
+        </div>
+      )}
+
+      {selectedOpening && selectedOpeningWall && onUpdateOpening && onDeleteOpening && (
+        <div className="fm-inspector-section">
+          <div className="fm-inspector-heading">
+            {t("inspector.openingTitle")}
+          </div>
+
+          <label className="fm-field">
+            <span>{t("inspector.openingKind")}</span>
+            <select
+              className="fm-input"
+              value={selectedOpening.kind}
+              onChange={(e) => {
+                const nextKind = e.target.value as WallOpeningKind;
+                const nextOp: WallOpening = {
+                  ...selectedOpening,
+                  kind: nextKind,
+                };
+                if (nextKind !== "window") {
+                  nextOp.swing_side = nextOp.swing_side ?? "left";
+                  nextOp.hinge = nextOp.hinge ?? "start";
+                }
+                onUpdateOpening(selectedOpeningWall.id, nextOp);
+              }}
+            >
+              <option value="window">{t("editor.openingWindow")}</option>
+              <option value="door">{t("editor.openingDoor")}</option>
+              <option value="terrace_single">
+                {t("editor.openingTerraceSingle")}
+              </option>
+              <option value="terrace_double">
+                {t("editor.openingTerraceDouble")}
+              </option>
+            </select>
+          </label>
+
+          <div className="fm-field-row">
+            <label className="fm-field">
+              <span>{t("inspector.openingWidth")}</span>
+              <input
+                type="number"
+                className="fm-input"
+                min={MIN_OPENING_WIDTH_M}
+                max={Math.min(
+                  MAX_OPENING_WIDTH_M,
+                  openingWallLength ?? MAX_OPENING_WIDTH_M,
+                )}
+                step="0.05"
+                value={openingWidthDraft}
+                onChange={(e) => setOpeningWidthDraft(e.target.value)}
+                onBlur={() => {
+                  const val = Number.parseFloat(openingWidthDraft);
+                  if (Number.isFinite(val) && val >= MIN_OPENING_WIDTH_M) {
+                    onUpdateOpening(selectedOpeningWall.id, {
+                      ...selectedOpening,
+                      width_m: val,
+                    });
+                  }
+                }}
+              />
+            </label>
+            <label className="fm-field">
+              <span>{t("inspector.openingOffset")}</span>
+              <input
+                type="number"
+                className="fm-input"
+                min="0"
+                max={openingWallLength ?? 100}
+                step="0.05"
+                value={openingOffsetDraft}
+                onChange={(e) => setOpeningOffsetDraft(e.target.value)}
+                onBlur={() => {
+                  const val = Number.parseFloat(openingOffsetDraft);
+                  if (Number.isFinite(val) && val >= 0) {
+                    onUpdateOpening(selectedOpeningWall.id, {
+                      ...selectedOpening,
+                      offset_m: val,
+                    });
+                  }
+                }}
+              />
+            </label>
+          </div>
+
+          <div className="fm-field-row">
+            <label className="fm-field">
+              <span>{t("inspector.openingHeight")}</span>
+              <input
+                type="number"
+                className="fm-input"
+                min="0.1"
+                max={floor.wall_height_m}
+                step="0.05"
+                placeholder={t("inspector.openingDefaultPlaceholder", {
+                  value: DEFAULT_OPENING_DIMENSIONS[
+                    selectedOpening.kind
+                  ].height_m.toFixed(2),
+                })}
+                value={openingHeightDraft}
+                onChange={(e) => setOpeningHeightDraft(e.target.value)}
+                onBlur={() => {
+                  const raw = openingHeightDraft.trim();
+                  if (!raw) {
+                    const next = { ...selectedOpening };
+                    delete next.height_m;
+                    onUpdateOpening(selectedOpeningWall.id, next);
+                    return;
+                  }
+                  const val = Number.parseFloat(raw);
+                  if (
+                    Number.isFinite(val) &&
+                    val >= 0.1 &&
+                    val <= floor.wall_height_m
+                  ) {
+                    onUpdateOpening(selectedOpeningWall.id, {
+                      ...selectedOpening,
+                      height_m: val,
+                    });
+                  }
+                }}
+              />
+            </label>
+            <label className="fm-field">
+              <span>{t("inspector.openingSill")}</span>
+              <input
+                type="number"
+                className="fm-input"
+                min="0"
+                max={Math.max(0, floor.wall_height_m - 0.1)}
+                step="0.05"
+                placeholder={t("inspector.openingDefaultPlaceholder", {
+                  value: DEFAULT_OPENING_DIMENSIONS[
+                    selectedOpening.kind
+                  ].sill_height_m.toFixed(2),
+                })}
+                value={openingSillDraft}
+                onChange={(e) => setOpeningSillDraft(e.target.value)}
+                onBlur={() => {
+                  const raw = openingSillDraft.trim();
+                  if (!raw) {
+                    const next = { ...selectedOpening };
+                    delete next.sill_height_m;
+                    onUpdateOpening(selectedOpeningWall.id, next);
+                    return;
+                  }
+                  const val = Number.parseFloat(raw);
+                  if (
+                    Number.isFinite(val) &&
+                    val >= 0 &&
+                    val < floor.wall_height_m
+                  ) {
+                    onUpdateOpening(selectedOpeningWall.id, {
+                      ...selectedOpening,
+                      sill_height_m: val,
+                    });
+                  }
+                }}
+              />
+            </label>
+          </div>
+
+          {(selectedOpening.height_m !== undefined ||
+            selectedOpening.sill_height_m !== undefined) && (
+            <button
+              type="button"
+              className="fm-btn fm-btn-compact"
+              onClick={() => {
+                const next = { ...selectedOpening };
+                delete next.height_m;
+                delete next.sill_height_m;
+                onUpdateOpening(selectedOpeningWall.id, next);
+              }}
+            >
+              <RotateCcw size={12} aria-hidden="true" />
+              <span>{t("inspector.openingResetDefaults")}</span>
+            </button>
+          )}
+
+          {selectedOpening.kind !== "window" && (
+            <div className="fm-field-row">
+              <button
+                type="button"
+                className="fm-btn"
+                onClick={() =>
+                  onUpdateOpening(selectedOpeningWall.id, {
+                    ...selectedOpening,
+                    swing_side:
+                      selectedOpening.swing_side === "right" ? "left" : "right",
+                  })
+                }
+              >
+                <FlipHorizontal2 size={14} aria-hidden="true" />
+                <span>{t("inspector.openingFlipSwing")}</span>
+              </button>
+              {selectedOpening.kind !== "terrace_double" && (
+                <button
+                  type="button"
+                  className="fm-btn"
+                  onClick={() =>
+                    onUpdateOpening(selectedOpeningWall.id, {
+                      ...selectedOpening,
+                      hinge: selectedOpening.hinge === "end" ? "start" : "end",
+                    })
+                  }
+                >
+                  <ArrowLeftRight size={14} aria-hidden="true" />
+                  <span>{t("inspector.openingFlipHinge")}</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="fm-btn fm-btn-danger"
+            onClick={() =>
+              onDeleteOpening(selectedOpeningWall.id, selectedOpening.id)
+            }
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            <span>{t("inspector.deleteOpening")}</span>
           </button>
         </div>
       )}

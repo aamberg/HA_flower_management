@@ -527,6 +527,7 @@
 
 .fm-cursor-room,
 .fm-cursor-wall,
+.fm-cursor-opening,
 .fm-cursor-zone,
 .fm-cursor-flower {
   cursor: crosshair;
@@ -585,6 +586,97 @@
 .fm-room-area-label {
   fill: var(--fm-text-muted);
   font-size: 11px;
+}
+
+/* Wall Openings Layer */
+.fm-opening {
+  cursor: pointer;
+}
+
+.fm-opening-mask {
+  fill: var(--fm-bg);
+}
+
+.fm-opening-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+  transition: stroke 0.12s ease;
+}
+
+.fm-opening:hover .fm-opening-hit {
+  stroke: var(--fm-primary);
+  stroke-opacity: 0.45;
+}
+
+.fm-opening-selected .fm-opening-hit {
+  stroke: var(--fm-primary);
+  stroke-width: 2.2;
+}
+
+.fm-opening-jamb {
+  stroke: var(--fm-text);
+  stroke-width: 2;
+}
+
+.fm-opening-frame {
+  stroke: var(--fm-text-muted);
+  stroke-width: 1.4;
+}
+
+.fm-opening-glass {
+  stroke: #3b82f6;
+  stroke-width: 1.4;
+}
+
+.fm-root[data-theme="dark"] .fm-opening-glass {
+  stroke: #60a5fa;
+}
+
+.fm-opening-leaf {
+  stroke: var(--fm-text);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.fm-opening-leaf-glass {
+  stroke: #2563eb;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.fm-root[data-theme="dark"] .fm-opening-leaf-glass {
+  stroke: #60a5fa;
+}
+
+.fm-opening-arc {
+  fill: none;
+  stroke: var(--fm-text-muted);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3;
+}
+
+.fm-opening-preview {
+  opacity: 0.72;
+}
+
+.fm-opening-invalid .fm-opening-jamb,
+.fm-opening-invalid .fm-opening-frame,
+.fm-opening-invalid .fm-opening-glass,
+.fm-opening-invalid .fm-opening-leaf,
+.fm-opening-invalid .fm-opening-leaf-glass,
+.fm-opening-invalid .fm-opening-arc {
+  stroke: var(--fm-status-overdue);
+}
+
+.fm-opening-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fm-opening-list .fm-btn {
+  justify-content: space-between;
 }
 
 /* Zones Layer */
