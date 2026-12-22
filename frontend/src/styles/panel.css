@@ -1444,22 +1444,19 @@
   left: 0;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.88);
   color: #363d46;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  backdrop-filter: blur(4px);
-  will-change: transform;
-  transition: opacity 0.16s ease, border-color 0.16s ease;
+  border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .fm-root[data-theme="dark"] .fm-3d-room-label {
-  background: rgba(24, 28, 34, 0.74);
+  background: rgba(24, 28, 34, 0.86);
   color: #dbe3ed;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .fm-3d-room-label-active {
@@ -1483,7 +1480,6 @@
   color: #ffffff;
   cursor: pointer;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
-  will-change: transform;
   transition: filter 0.12s ease;
 }
 

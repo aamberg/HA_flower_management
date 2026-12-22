@@ -2,10 +2,14 @@
  * Mobile-first imperative Three.js scene controller for View 2 (3D) and View 3 (Pixel).
  *
  * Key performance invariants (ADR-008):
- * - DPR capped at 1.5, real-time shadow maps disabled.
- * - On-demand requestAnimationFrame loop: runs at 60 fps while orbiting or animating
- *   wall cutaway, and sleeps completely when idle (zero battery/thermal drain on tablets).
- * - Plants always take raycast priority over room floors/walls.
+ * - Touch/mobile devices (`pointer: coarse`): antialias disabled, DPR capped at 1.0.
+ *   Desktop: antialias enabled, DPR capped at 1.5. Real-time shadow maps disabled.
+ * - On-demand requestAnimationFrame loop: runs while orbiting or animating wall cutaway,
+ *   and sleeps completely when idle (zero battery/thermal drain on tablets).
+ * - Global camera-facing wall cutaway backed by a precomputed `FloorCutawayCache`
+ *   with zero per-frame heap allocations.
+ * - Imperative DOM transform updates for projected room labels and plant badges
+ *   (zero per-frame React re-renders; skipped completely when camera is stationary).
  * - Shared geometry/material disposal on floorplan rebuild and unmount.
  */
 
@@ -18,12 +22,13 @@ import type {
   FlowerStatusState,
   ThemeMode,
 } from "../../api/types";
-import { findRoomForPoint } from "../../geometry/pointInPolygon";
 import {
+  CUTAWAY_SNAP_EPSILON,
   DEFAULT_WALL_HEIGHT_RATIO,
-  computePillarTargetRatios,
-  computeWallTargetRatios,
+  buildFloorCutawayCache,
+  computeWallTargetsFromCache,
   dampHeightRatio,
+  type FloorCutawayCache,
   type WallCutawayMode,
 } from "../../geometry/wallCutaway";
 import {
@@ -40,24 +45,8 @@ import {
   type PlantsSceneHandles,
 } from "./ProceduralPlantBuilder";
 
-export interface ProjectedRoomLabel {
-  id: string;
-  name: string;
-  x: number;
-  y: number;
-  active: boolean;
-}
-
-export interface ProjectedPlantBadge {
-  flowerId: string;
-  name: string;
-  state: FlowerStatusState;
-  x: number;
-  y: number;
-}
-
 export interface HoverTooltipState {
-  kind: "flower" | "room";
+  kind: "flower";
   id: string;
   label: string;
   statusState?: FlowerStatusState;
@@ -65,27 +54,39 @@ export interface HoverTooltipState {
   y: number;
 }
 
-export interface SceneOverlaySnapshot {
-  rooms: ProjectedRoomLabel[];
-  badges: ProjectedPlantBadge[];
-}
-
 export interface SceneControllerCallbacks {
   onSelectFlower: (flowerId: string, anchor: { x: number; y: number }) => void;
-  onOverlayUpdate: (snapshot: SceneOverlaySnapshot) => void;
   onHoverChange: (hover: HoverTooltipState | null) => void;
   onContextLostChange?: (lost: boolean) => void;
 }
 
-const MAX_PIXEL_RATIO = 1.5;
+const MAX_PIXEL_RATIO_DESKTOP = 1.5;
+const MAX_PIXEL_RATIO_MOBILE = 1.0;
 const TAP_MAX_DIST_MOUSE_PX = 8;
 const TAP_MAX_DIST_TOUCH_PX = 14;
 const TAP_MAX_DURATION_MS = 380;
-const GROUND_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+function detectCoarsePointer(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer: coarse)").matches
+  );
+}
+
+function detectReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 export class SceneController {
   private readonly container: HTMLElement;
   private readonly callbacks: SceneControllerCallbacks;
+  private readonly isTouchDevice: boolean;
+  private readonly maxPixelRatio: number;
 
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
@@ -98,10 +99,16 @@ export class SceneController {
 
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointerNdc = new THREE.Vector2();
-  private readonly groundHit = new THREE.Vector3();
   private readonly projVec = new THREE.Vector3();
 
   private floor: Floor | null = null;
+  private cutawayCache: FloorCutawayCache | null = null;
+  private readonly wallTargetMap = new Map<string, number>();
+  private readonly pillarTargetMap = new Map<string, number>();
+  private cutawayDirty = true;
+  private lastCamCutawayX = Number.NaN;
+  private lastCamCutawayZ = Number.NaN;
+
   private flowers: Flower[] = [];
   private flowerById = new Map<string, Flower>();
   private flowerStatuses: Record<string, ComputedFlowerStatus> = {};
@@ -115,8 +122,20 @@ export class SceneController {
   private pixelPlantsHandles: PixelPlantsSceneHandles | null = null;
   private pixelPass: PixelPass | null = null;
 
-  private hoveredRoomId: string | null = null;
-  private pinnedRoomId: string | null = null;
+  private readonly roomLabelEls = new Map<string, HTMLElement>();
+  private readonly badgeEls = new Map<string, HTMLElement>();
+  private overlaysDirty = true;
+  private lastOverlayCamPos = new THREE.Vector3(
+    Number.NaN,
+    Number.NaN,
+    Number.NaN,
+  );
+  private lastOverlayTarget = new THREE.Vector3(
+    Number.NaN,
+    Number.NaN,
+    Number.NaN,
+  );
+
   private hoveredFlowerId: string | null = null;
 
   private pointerDownInfo: {
@@ -141,17 +160,21 @@ export class SceneController {
     this.container = container;
     this.theme = initialTheme;
     this.callbacks = callbacks;
+    this.isTouchDevice = detectCoarsePointer();
+    this.maxPixelRatio = this.isTouchDevice
+      ? MAX_PIXEL_RATIO_MOBILE
+      : MAX_PIXEL_RATIO_DESKTOP;
 
     this.width = Math.max(1, container.clientWidth);
     this.height = Math.max(1, container.clientHeight);
 
     this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !this.isTouchDevice,
       alpha: false,
-      powerPreference: "default",
+      powerPreference: "high-performance",
     });
     this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+      Math.min(window.devicePixelRatio || 1, this.maxPixelRatio),
     );
     this.renderer.setSize(this.width, this.height, false);
     this.renderer.shadowMap.enabled = false;
@@ -205,6 +228,26 @@ export class SceneController {
     canvas.addEventListener("pointerleave", this.handlePointerLeave);
     canvas.addEventListener("webglcontextlost", this.handleContextLost);
     canvas.addEventListener("webglcontextrestored", this.handleContextRestored);
+  }
+
+  registerRoomLabelElement(roomId: string, el: HTMLElement | null): void {
+    if (el) {
+      this.roomLabelEls.set(roomId, el);
+      this.overlaysDirty = true;
+      this.requestRender();
+    } else {
+      this.roomLabelEls.delete(roomId);
+    }
+  }
+
+  registerBadgeElement(flowerId: string, el: HTMLElement | null): void {
+    if (el) {
+      this.badgeEls.set(flowerId, el);
+      this.overlaysDirty = true;
+      this.requestRender();
+    } else {
+      this.badgeEls.delete(flowerId);
+    }
   }
 
   private applyThemeLighting(theme: ThemeMode): void {
@@ -287,6 +330,7 @@ export class SceneController {
   setWallMode(mode: WallCutawayMode): void {
     if (this.wallMode === mode) return;
     this.wallMode = mode;
+    this.cutawayDirty = true;
     this.requestRender();
   }
 
@@ -305,6 +349,7 @@ export class SceneController {
       this.pixelPlantsHandles.root.visible = mode === "pixel";
     }
     this.applyThemeLighting(this.theme);
+    this.overlaysDirty = true;
     this.requestRender();
   }
 
@@ -318,6 +363,9 @@ export class SceneController {
   setFloorplan(floor: Floor): void {
     const isNewFloor = !this.floor || this.floor.id !== floor.id;
     this.floor = floor;
+    this.cutawayCache = buildFloorCutawayCache(floor);
+    this.cutawayDirty = true;
+    this.overlaysDirty = true;
 
     if (this.floorplanHandles) {
       this.scene.remove(this.floorplanHandles.root);
@@ -333,16 +381,8 @@ export class SceneController {
     this.scene.add(this.floorplanHandles.root);
 
     if (isNewFloor) {
-      this.hoveredRoomId = null;
-      this.pinnedRoomId = null;
       this.resetCamera();
     } else {
-      if (this.pinnedRoomId && !floor.rooms[this.pinnedRoomId]) {
-        this.pinnedRoomId = null;
-      }
-      if (this.hoveredRoomId && !floor.rooms[this.hoveredRoomId]) {
-        this.hoveredRoomId = null;
-      }
       this.requestRender();
     }
   }
@@ -354,6 +394,7 @@ export class SceneController {
     this.flowers = flowers;
     this.flowerStatuses = statuses;
     this.flowerById = new Map(flowers.map((f) => [f.id, f]));
+    this.overlaysDirty = true;
 
     if (this.plantsHandles) {
       this.scene.remove(this.plantsHandles.root);
@@ -404,6 +445,8 @@ export class SceneController {
       bounds.centerZ + dist * 0.78,
     );
     this.controls.update();
+    this.cutawayDirty = true;
+    this.overlaysDirty = true;
     this.requestRender();
   }
 
@@ -417,10 +460,11 @@ export class SceneController {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+      Math.min(window.devicePixelRatio || 1, this.maxPixelRatio),
     );
     this.renderer.setSize(w, h, false);
     this.pixelPass?.resize(w, h);
+    this.overlaysDirty = true;
     this.requestRender();
   }
 
@@ -434,10 +478,6 @@ export class SceneController {
   private readonly handleControlsChange = (): void => {
     this.requestRender();
   };
-
-  private getEffectiveActiveRoomId(): string | null {
-    return this.hoveredRoomId ?? this.pinnedRoomId;
-  }
 
   private updatePointerNdc(clientX: number, clientY: number): void {
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -460,18 +500,6 @@ export class SceneController {
     return typeof flowerId === "string" ? flowerId : null;
   }
 
-  private raycastRoom(clientX: number, clientY: number): string | null {
-    if (!this.floor) return null;
-    this.updatePointerNdc(clientX, clientY);
-    this.raycaster.setFromCamera(this.pointerNdc, this.camera);
-    const intersected = this.raycaster.ray.intersectPlane(
-      GROUND_PLANE,
-      this.groundHit,
-    );
-    if (!intersected) return null;
-    return findRoomForPoint(this.groundHit.x, this.groundHit.z, this.floor);
-  }
-
   private readonly handlePointerDown = (e: PointerEvent): void => {
     this.pointerDownInfo = {
       x: e.clientX,
@@ -486,54 +514,27 @@ export class SceneController {
     if (e.pointerType === "touch" || e.buttons !== 0) return;
 
     const flowerId = this.raycastFlower(e.clientX, e.clientY);
-    const rect = this.container.getBoundingClientRect();
-    const relX = e.clientX - rect.left;
-    const relY = e.clientY - rect.top;
-
     if (flowerId) {
       const flower = this.flowerById.get(flowerId);
-      const nextRoomId =
-        flower?.room_id ?? this.raycastRoom(e.clientX, e.clientY);
+      const rect = this.container.getBoundingClientRect();
       this.hoveredFlowerId = flowerId;
       this.renderer.domElement.style.cursor = "pointer";
-
-      if (nextRoomId !== this.hoveredRoomId) {
-        this.hoveredRoomId = nextRoomId;
-        this.requestRender();
-      }
       if (flower) {
         this.callbacks.onHoverChange({
           kind: "flower",
           id: flower.id,
           label: flower.name,
           statusState: this.flowerStatuses[flower.id]?.state ?? "unknown",
-          x: relX,
-          y: relY,
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
         });
       }
       return;
     }
 
-    this.renderer.domElement.style.cursor = "grab";
     if (this.hoveredFlowerId !== null) {
       this.hoveredFlowerId = null;
-    }
-
-    const roomId = this.raycastRoom(e.clientX, e.clientY);
-    if (roomId !== this.hoveredRoomId) {
-      this.hoveredRoomId = roomId;
-      this.requestRender();
-    }
-
-    if (roomId && this.floor?.rooms[roomId]) {
-      this.callbacks.onHoverChange({
-        kind: "room",
-        id: roomId,
-        label: this.floor.rooms[roomId]!.name,
-        x: relX,
-        y: relY,
-      });
-    } else {
+      this.renderer.domElement.style.cursor = "grab";
       this.callbacks.onHoverChange(null);
     }
   };
@@ -553,22 +554,9 @@ export class SceneController {
       return;
     }
 
-    // 1. Plants always take raycast priority over walls & rooms
     const flowerId = this.raycastFlower(e.clientX, e.clientY);
     if (flowerId) {
       this.callbacks.onSelectFlower(flowerId, { x: e.clientX, y: e.clientY });
-      return;
-    }
-
-    // 2. Touch/pen tap on a room pins/unpins its front-wall cutaway
-    if (down.pointerType !== "mouse") {
-      const roomId = this.raycastRoom(e.clientX, e.clientY);
-      const nextPinned =
-        roomId && roomId !== this.pinnedRoomId ? roomId : null;
-      if (nextPinned !== this.pinnedRoomId) {
-        this.pinnedRoomId = nextPinned;
-        this.requestRender();
-      }
     }
   };
 
@@ -576,11 +564,7 @@ export class SceneController {
     this.pointerDownInfo = null;
     if (this.hoveredFlowerId !== null) {
       this.hoveredFlowerId = null;
-    }
-    this.callbacks.onHoverChange(null);
-    if (this.hoveredRoomId !== null) {
-      this.hoveredRoomId = null;
-      this.requestRender();
+      this.callbacks.onHoverChange(null);
     }
   };
 
@@ -597,65 +581,87 @@ export class SceneController {
   private readonly handleContextRestored = (): void => {
     this.contextLost = false;
     this.callbacks.onContextLostChange?.(false);
+    this.overlaysDirty = true;
     this.requestRender();
   };
 
-  private projectOverlays(): void {
-    const rooms: ProjectedRoomLabel[] = [];
-    const badges: ProjectedPlantBadge[] = [];
-    const activeRoomId = this.getEffectiveActiveRoomId();
+  /**
+   * Imperatively project room labels and plant badges onto their DOM nodes.
+   * Skipped completely when the camera is stationary and no overlays changed,
+   * eliminating per-frame React reconciliation during wall cutaway animations.
+   */
+  private syncOverlayPositions(): void {
+    const camMoved =
+      this.lastOverlayCamPos.distanceToSquared(this.camera.position) > 1e-6 ||
+      this.lastOverlayTarget.distanceToSquared(this.controls.target) > 1e-6;
+
+    if (!this.overlaysDirty && !camMoved) {
+      return;
+    }
+
+    this.overlaysDirty = false;
+    this.lastOverlayCamPos.copy(this.camera.position);
+    this.lastOverlayTarget.copy(this.controls.target);
 
     if (this.floorplanHandles) {
       const camDist = this.camera.position.distanceTo(this.controls.target);
-      // Hide room labels if camera is zoomed out very far so they don't pile up
       const showRoomLabels = camDist < 28;
-      if (showRoomLabels) {
-        for (const info of this.floorplanHandles.roomInfos.values()) {
-          this.projVec.set(info.centroidX, 0.06, info.centroidZ);
-          this.projVec.project(this.camera);
-          if (this.projVec.z < -1 || this.projVec.z > 1) continue;
-          const sx = (this.projVec.x * 0.5 + 0.5) * this.width;
-          const sy = (-this.projVec.y * 0.5 + 0.5) * this.height;
-          if (sx < 24 || sx > this.width - 24 || sy < 24 || sy > this.height - 24) {
-            continue;
-          }
-          rooms.push({
-            id: info.id,
-            name: info.name,
-            x: Math.round(sx),
-            y: Math.round(sy),
-            active: info.id === activeRoomId,
-          });
+      for (const info of this.floorplanHandles.roomInfos.values()) {
+        const el = this.roomLabelEls.get(info.id);
+        if (!el) continue;
+        if (!showRoomLabels) {
+          el.style.visibility = "hidden";
+          continue;
         }
+        this.projVec.set(info.centroidX, 0.06, info.centroidZ);
+        this.projVec.project(this.camera);
+        if (this.projVec.z < -1 || this.projVec.z > 1) {
+          el.style.visibility = "hidden";
+          continue;
+        }
+        const sx = (this.projVec.x * 0.5 + 0.5) * this.width;
+        const sy = (-this.projVec.y * 0.5 + 0.5) * this.height;
+        if (
+          sx < 24 ||
+          sx > this.width - 24 ||
+          sy < 24 ||
+          sy > this.height - 24
+        ) {
+          el.style.visibility = "hidden";
+          continue;
+        }
+        el.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -50%)`;
+        el.style.visibility = "visible";
       }
     }
 
     const activePlants = this.getActivePlantsHandles();
     if (activePlants) {
       for (const handle of activePlants.handles.values()) {
-        const state = this.flowerStatuses[handle.flowerId]?.state ?? "unknown";
-        if (state !== "overdue" && state !== "due_soon") continue;
+        const el = this.badgeEls.get(handle.flowerId);
+        if (!el) continue;
 
         this.projVec.set(handle.worldX, handle.badgeWorldY, handle.worldZ);
         this.projVec.project(this.camera);
-        if (this.projVec.z < -1 || this.projVec.z > 1) continue;
-        const sx = (this.projVec.x * 0.5 + 0.5) * this.width;
-        const sy = (-this.projVec.y * 0.5 + 0.5) * this.height;
-        if (sx < 12 || sx > this.width - 12 || sy < 12 || sy > this.height - 12) {
+        if (this.projVec.z < -1 || this.projVec.z > 1) {
+          el.style.visibility = "hidden";
           continue;
         }
-        const flower = this.flowerById.get(handle.flowerId);
-        badges.push({
-          flowerId: handle.flowerId,
-          name: flower?.name ?? handle.flowerId,
-          state,
-          x: Math.round(sx),
-          y: Math.round(sy),
-        });
+        const sx = (this.projVec.x * 0.5 + 0.5) * this.width;
+        const sy = (-this.projVec.y * 0.5 + 0.5) * this.height;
+        if (
+          sx < 12 ||
+          sx > this.width - 12 ||
+          sy < 12 ||
+          sy > this.height - 12
+        ) {
+          el.style.visibility = "hidden";
+          continue;
+        }
+        el.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -100%)`;
+        el.style.visibility = "visible";
       }
     }
-
-    this.callbacks.onOverlayUpdate({ rooms, badges });
   }
 
   private readonly tick = (nowMs: number): void => {
@@ -668,23 +674,33 @@ export class SceneController {
     const controlsMoved = this.controls.update();
 
     let anyWallAnimating = false;
-    if (this.floor && this.floorplanHandles) {
-      const activeRoomId = this.getEffectiveActiveRoomId();
-      this.floorplanHandles.setActiveRoomHighlight(activeRoomId);
+    if (this.cutawayCache && this.floorplanHandles) {
+      const camX = this.camera.position.x;
+      const camZ = this.camera.position.z;
+      if (
+        this.cutawayDirty ||
+        Math.abs(camX - this.lastCamCutawayX) > 1e-3 ||
+        Math.abs(camZ - this.lastCamCutawayZ) > 1e-3
+      ) {
+        this.cutawayDirty = false;
+        this.lastCamCutawayX = camX;
+        this.lastCamCutawayZ = camZ;
+        computeWallTargetsFromCache(
+          this.cutawayCache,
+          { x: camX, y: camZ },
+          this.wallMode,
+          this.wallTargetMap,
+          this.pillarTargetMap,
+        );
+      }
 
-      const wallTargets = computeWallTargetRatios(
-        this.floor,
-        activeRoomId,
-        { x: this.camera.position.x, y: this.camera.position.z },
-        this.wallMode,
-      );
-      const pillarTargets = computePillarTargetRatios(this.floor, wallTargets);
+      const instant = detectReducedMotion();
 
       for (const [wallId, mesh] of this.floorplanHandles.wallMeshes.entries()) {
-        const target = wallTargets[wallId] ?? DEFAULT_WALL_HEIGHT_RATIO;
-        const next = dampHeightRatio(mesh.scale.y, target, dt);
+        const target = this.wallTargetMap.get(wallId) ?? DEFAULT_WALL_HEIGHT_RATIO;
+        const next = instant ? target : dampHeightRatio(mesh.scale.y, target, dt);
         mesh.scale.y = next;
-        if (Math.abs(target - next) > 1e-4) {
+        if (Math.abs(target - next) >= CUTAWAY_SNAP_EPSILON) {
           anyWallAnimating = true;
         }
       }
@@ -693,10 +709,11 @@ export class SceneController {
         vertexId,
         mesh,
       ] of this.floorplanHandles.pillarMeshes.entries()) {
-        const target = pillarTargets[vertexId] ?? DEFAULT_WALL_HEIGHT_RATIO;
-        const next = dampHeightRatio(mesh.scale.y, target, dt);
+        const target =
+          this.pillarTargetMap.get(vertexId) ?? DEFAULT_WALL_HEIGHT_RATIO;
+        const next = instant ? target : dampHeightRatio(mesh.scale.y, target, dt);
         mesh.scale.y = next;
-        if (Math.abs(target - next) > 1e-4) {
+        if (Math.abs(target - next) >= CUTAWAY_SNAP_EPSILON) {
           anyWallAnimating = true;
         }
       }
@@ -709,7 +726,7 @@ export class SceneController {
     } else {
       this.renderer.render(this.scene, this.camera);
     }
-    this.projectOverlays();
+    this.syncOverlayPositions();
 
     // Sleep cleanly when idle; only continue RAF while orbiting/damping or animating walls.
     if (controlsMoved || anyWallAnimating) {
@@ -723,6 +740,9 @@ export class SceneController {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+
+    this.roomLabelEls.clear();
+    this.badgeEls.clear();
 
     const canvas = this.renderer.domElement;
     canvas.removeEventListener("pointerdown", this.handlePointerDown);

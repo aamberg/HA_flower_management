@@ -13,6 +13,9 @@ class FlowerManagementPanelElement extends HTMLElement {
   private _root: Root | null = null;
   private _mountPoint: HTMLDivElement | null = null;
   private _client: HaApiClient | null = null;
+  private _lastTheme: ThemeMode | null = null;
+  private _lastLanguage: Language | null = null;
+  private _hasRendered = false;
 
   public set hass(value: HomeAssistant) {
     this._hass = value;
@@ -21,7 +24,17 @@ class FlowerManagementPanelElement extends HTMLElement {
     } else {
       this._client = new HaApiClient(value);
     }
-    this.render();
+    const nextTheme: ThemeMode = value.themes?.darkMode ? "dark" : "light";
+    const nextLanguage: Language = normalizeLanguage(
+      value.locale?.language ?? value.language,
+    );
+    if (
+      !this._hasRendered ||
+      nextTheme !== this._lastTheme ||
+      nextLanguage !== this._lastLanguage
+    ) {
+      this.render();
+    }
   }
 
   public get hass(): HomeAssistant | undefined {
@@ -57,6 +70,9 @@ class FlowerManagementPanelElement extends HTMLElement {
     this._root = null;
     this._client?.dispose();
     this._client = null;
+    this._hasRendered = false;
+    this._lastTheme = null;
+    this._lastLanguage = null;
   }
 
   private render(): void {
@@ -67,6 +83,9 @@ class FlowerManagementPanelElement extends HTMLElement {
     const language: Language = normalizeLanguage(
       this._hass.locale?.language ?? this._hass.language,
     );
+    this._lastTheme = theme;
+    this._lastLanguage = language;
+    this._hasRendered = true;
 
     this._root.render(
       <StrictMode>

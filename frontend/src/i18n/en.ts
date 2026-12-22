@@ -152,8 +152,8 @@ export const en = {
   "scene3d.wallsAuto": "Walls: Auto",
   "scene3d.wallsAllLow": "Walls: All Low",
   "scene3d.pixelScale": "Pixel: {scale}x",
-  "scene3d.hintDesktop": "Hover a room to look inside · Click a plant to manage",
-  "scene3d.hintTouch": "Tap a room to look inside · Tap a plant to manage",
+  "scene3d.hintDesktop": "Drag to orbit · Click a plant to manage",
+  "scene3d.hintTouch": "Drag to orbit · Tap a plant to manage",
   "scene3d.webglLost": "3D view paused (WebGL context lost). Restoring…",
   "scene3d.noFloorplan": "Draw rooms in the 2D Editor to explore your home in 3D.",
 } as const;

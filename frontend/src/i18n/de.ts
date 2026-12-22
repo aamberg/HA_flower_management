@@ -155,8 +155,8 @@ export const de: Record<TranslationKey, string> = {
   "scene3d.wallsAuto": "Wände: Auto",
   "scene3d.wallsAllLow": "Wände: Alle tief",
   "scene3d.pixelScale": "Pixel: {scale}×",
-  "scene3d.hintDesktop": "Raum überfahren zum Hineinschauen · Pflanze anklicken",
-  "scene3d.hintTouch": "Raum antippen zum Hineinschauen · Pflanze antippen",
+  "scene3d.hintDesktop": "Ziehen zum Drehen · Pflanze anklicken",
+  "scene3d.hintTouch": "Ziehen zum Drehen · Pflanze antippen",
   "scene3d.webglLost": "3D-Ansicht pausiert (WebGL-Kontext verloren). Stelle wieder her…",
   "scene3d.noFloorplan": "Zeichne Räume im 2D-Editor, um dein Zuhause in 3D zu erkunden.",
 };

@@ -1,5 +1,5 @@
 import { Compass, Droplets, Grid2x2, Layers } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ComputedFlowerStatus,
   Floor,
@@ -9,11 +9,7 @@ import type {
 import type { WallCutawayMode } from "../../geometry/wallCutaway";
 import type { Translator } from "../../i18n";
 import { nextPixelScale, type PixelScale } from "./PixelPass";
-import {
-  SceneController,
-  type HoverTooltipState,
-  type SceneOverlaySnapshot,
-} from "./SceneController";
+import { SceneController, type HoverTooltipState } from "./SceneController";
 
 export interface SceneView3DProps {
   t: Translator;
@@ -36,15 +32,13 @@ export function SceneView3D({
 }: SceneView3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<SceneController | null>(null);
+  const roomLabelNodesRef = useRef<Map<string, HTMLElement>>(new Map());
+  const badgeNodesRef = useRef<Map<string, HTMLElement>>(new Map());
   const onOpenFlowerMenuRef = useRef(onOpenFlowerMenu);
   onOpenFlowerMenuRef.current = onOpenFlowerMenu;
 
   const [wallMode, setWallMode] = useState<WallCutawayMode>("auto");
   const [pixelScale, setPixelScale] = useState<PixelScale>(2);
-  const [overlays, setOverlays] = useState<SceneOverlaySnapshot>({
-    rooms: [],
-    badges: [],
-  });
   const [hover, setHover] = useState<HoverTooltipState | null>(null);
   const [contextLost, setContextLost] = useState(false);
 
@@ -52,6 +46,16 @@ export function SceneView3D({
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
     window.matchMedia("(pointer: coarse)").matches;
+
+  const rooms = useMemo(() => Object.values(floor.rooms), [floor.rooms]);
+  const alertFlowers = useMemo(
+    () =>
+      flowers.filter((flower) => {
+        const state = flowerStatuses[flower.id]?.state ?? "unknown";
+        return state === "overdue" || state === "due_soon";
+      }),
+    [flowers, flowerStatuses],
+  );
 
   // Mount SceneController once and wire ResizeObserver
   useEffect(() => {
@@ -62,9 +66,6 @@ export function SceneView3D({
       onSelectFlower: (flowerId, anchor) => {
         onOpenFlowerMenuRef.current(flowerId, anchor);
       },
-      onOverlayUpdate: (snapshot) => {
-        setOverlays(snapshot);
-      },
       onHoverChange: (nextHover) => {
         setHover(nextHover);
       },
@@ -73,6 +74,12 @@ export function SceneView3D({
       },
     });
     controllerRef.current = controller;
+    for (const [roomId, el] of roomLabelNodesRef.current.entries()) {
+      controller.registerRoomLabelElement(roomId, el);
+    }
+    for (const [flowerId, el] of badgeNodesRef.current.entries()) {
+      controller.registerBadgeElement(flowerId, el);
+    }
 
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -130,41 +137,56 @@ export function SceneView3D({
         }
       />
 
-      {/* Projected 2D HTML Room Labels (non-interactive) */}
+      {/* Projected 2D HTML Room Labels (positions updated imperatively by SceneController) */}
       <div className="fm-scene3d-overlay-layer" aria-hidden="true">
-        {overlays.rooms.map((room) => (
+        {rooms.map((room) => (
           <div
             key={room.id}
-            className={`fm-3d-room-label ${room.active ? "fm-3d-room-label-active" : ""}`}
-            style={{
-              transform: `translate3d(${room.x}px, ${room.y}px, 0) translate(-50%, -50%)`,
+            ref={(el) => {
+              if (el) {
+                roomLabelNodesRef.current.set(room.id, el);
+              } else {
+                roomLabelNodesRef.current.delete(room.id);
+              }
+              controllerRef.current?.registerRoomLabelElement(room.id, el);
             }}
+            className="fm-3d-room-label"
+            style={{ visibility: "hidden" }}
           >
             {room.name}
           </div>
         ))}
       </div>
 
-      {/* Projected 2D HTML Clickable Water-Droplet Badges for Overdue / Due-Soon Plants */}
+      {/* Projected 2D HTML Clickable Water-Droplet Badges (positions updated imperatively) */}
       <div className="fm-scene3d-badges-layer">
-        {overlays.badges.map((badge) => (
-          <button
-            key={badge.flowerId}
-            type="button"
-            className={`fm-3d-droplet-badge fm-3d-droplet-${badge.state}`}
-            style={{
-              transform: `translate3d(${badge.x}px, ${badge.y}px, 0) translate(-50%, -100%)`,
-            }}
-            title={`${badge.name} — ${t(`status.${badge.state}`)}`}
-            aria-label={`${badge.name}: ${t(`status.${badge.state}`)}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenFlowerMenu(badge.flowerId, { x: e.clientX, y: e.clientY });
-            }}
-          >
-            <Droplets size={14} aria-hidden="true" />
-          </button>
-        ))}
+        {alertFlowers.map((flower) => {
+          const state = flowerStatuses[flower.id]?.state ?? "overdue";
+          return (
+            <button
+              key={flower.id}
+              ref={(el) => {
+                if (el) {
+                  badgeNodesRef.current.set(flower.id, el);
+                } else {
+                  badgeNodesRef.current.delete(flower.id);
+                }
+                controllerRef.current?.registerBadgeElement(flower.id, el);
+              }}
+              type="button"
+              className={`fm-3d-droplet-badge fm-3d-droplet-${state}`}
+              style={{ visibility: "hidden" }}
+              title={`${flower.name} — ${t(`status.${state}`)}`}
+              aria-label={`${flower.name}: ${t(`status.${state}`)}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenFlowerMenu(flower.id, { x: e.clientX, y: e.clientY });
+              }}
+            >
+              <Droplets size={14} aria-hidden="true" />
+            </button>
+          );
+        })}
       </div>
 
       {/* Compact 3D / Pixel HUD (top-right) */}

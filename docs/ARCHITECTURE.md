@@ -265,7 +265,7 @@ Execution order:
    - **While drawing**: User can type digits + `.` (e.g. `3.5`) + `Enter` to lock the wall along the current cursor angle at exact length `3.500 m`.
    - **After selection**: Selecting a wall displays its exact length in meters; editing the value moves the selected/free endpoint along the wall's unit vector (with an optional "Keep rectangle aligned" behavior when editing one edge of a 4-vertex orthogonal room).
 
-### 4.2 Dynamic 3D Room-Hover Wall Cutaway (`frontend/src/geometry/wallCutaway.ts` & `SceneController.ts`)
+### 4.2 Dynamic 3D Camera-Facing Wall Cutaway (`frontend/src/geometry/wallCutaway.ts` & `SceneController.ts`)
 
 - World constants:
   - `WALL_HEIGHT_M = 2.5`
@@ -273,22 +273,17 @@ Execution order:
   - `DEFAULT_HEIGHT_RATIO = 0.80` (`2.00 m`)
   - `CUTAWAY_HEIGHT_RATIO = 0.30` (`0.75 m`)
   - `FRONT_DOT_THRESHOLD = 0.15`
+  - `CUTAWAY_DAMPING_RATE = 14`, `CUTAWAY_SNAP_EPSILON = 0.002`
 - Mobile-first rendering budget (~5-year-old tablets & ~3-year-old smartphones):
-  - `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))`, `renderer.shadowMap.enabled = false` (fake radial contact-shadow discs on `y = 0` under pots instead of shadow maps), `MeshLambertMaterial` + shared geometries/materials, and an **on-demand RAF loop** that sleeps completely when idle (only running while `OrbitControls` damps or walls animate).
+  - Coarse-pointer touch devices: `antialias: false`, `renderer.setPixelRatio(Math.min(dpr, 1.0))`; desktop: `antialias: true`, `renderer.setPixelRatio(Math.min(dpr, 1.5))`; `powerPreference: "high-performance"`, `renderer.shadowMap.enabled = false` (fake radial contact-shadow discs on `y = 0` under pots), `MeshLambertMaterial` + shared geometries/materials, lazy Pixel-mode texture creation, and an **on-demand RAF loop** that sleeps completely when idle.
   - Elevated flowers (`z > 0`) render pot + status ring at `y = z`, connected to the floor contact shadow at `y = 0` via a subtle vertical guide line.
-  - Overdue/due-soon plants display clickable 2D HTML/CSS water-droplet badges projected to screen space (keeping any subtle pulse off the WebGL render loop), alongside subtle projected HTML room-name labels and padded invisible plant hit cylinders (`min 0.35 m` radius) with raycast priority over walls.
-  - Desktop hovers a room to cut away front-facing walls; touch taps a room floor to pin/unpin cutaway; a compact 3D HUD provides **Reset Camera** and **Walls: Auto / All Low**.
+  - Room labels and overdue/due-soon water-droplet badges are rendered once by React and positioned via imperative DOM `transform` updates in `SceneController` only when the camera moves (zero per-frame React re-renders, no `backdrop-filter` over the WebGL canvas), alongside padded invisible plant hit cylinders (`min 0.35 m` radius).
+  - Compact 3D HUD provides **Reset Camera** and **Walls: Auto / All Low**.
 - Each wall mesh uses `BoxGeometry(length, WALL_HEIGHT_M, thickness)` translated by `(0, WALL_HEIGHT_M / 2, 0)` so scaling `mesh.scale.y` keeps the wall planted on `y = 0`.
-- Each frame:
-  1. Raycast pointer to `y = 0` plane → `activeRoomId = findContainingRoom(hit.x, hit.z, rooms)` (on touch screens, tapping a room sets `activeRoomId`).
-  2. For each wall `w`:
-     - Start with `targetRatio = 0.80`.
-     - If `activeRoomId` is active and `w.id` is in `activeRoom.wall_ids`:
-       - Compute `w`'s unit outward normal $\vec{n}_{\text{out}}$ facing **away** from `activeRoom`'s interior in the XZ plane.
-       - Compute camera horizontal direction $\vec{v}_{\text{cam}} = \text{normalize}(cam_x - mid_x,\; cam_z - mid_z)$.
-       - If $\vec{n}_{\text{out}} \cdot \vec{v}_{\text{cam}} > 0.15$, set `targetRatio = 0.30`.
-     - Smoothly update `scale.y`: `scaleY += (targetRatio - scaleY) * (1 - Math.exp(-10 * dt))`.
-  3. Corner pillars at vertex `v` set their target height ratio to `min(targetRatio of walls incident to v)`.
+- Static wall midpoints, outward normals, and vertex topology are precomputed once per floorplan in `buildFloorCutawayCache(floor)`:
+  - Exterior walls (1 adjacent room) cut to `0.30` iff $\vec{n}_{\text{out}} \cdot \vec{v}_{\text{cam}} > 0.15$ (back exterior walls stay `0.80`).
+  - Shared interior walls (2+ rooms) and freestanding walls (0 rooms) cut to `0.30` iff either face satisfies $\vec{n} \cdot \vec{v}_{\text{cam}} > 0.15$ (staying `0.80` when edge-on).
+  - Targets recompute with zero heap allocations only when `wallMode` or camera XZ changes; wall & corner-pillar `scale.y` smoothly damp at rate `14` (or snap immediately when `prefers-reduced-motion: reduce` is enabled).
 
 ### 4.3 View 3 — Hybrid HD-2D Pixel Scene Pipeline (`PixelAssetFactory.ts`, `PixelPlantBuilder.ts`, `PixelPass.ts`)
 

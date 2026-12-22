@@ -4,6 +4,13 @@
  * Coordinate convention:
  * - 2D floorplan (x, y) maps directly to Three.js XZ plane (x, 0, y).
  * - Camera horizontal position in 2D space is { x: cam.x, y: cam.z }.
+ *
+ * Cutaway rule (global camera-facing):
+ * - Exterior walls (1 adjacent room) cut to 30% when their outward normal faces the camera
+ *   (`dot(n_out, toCam) > FRONT_DOT_THRESHOLD`); back exterior walls remain at 80%.
+ * - Shared interior walls (2+ rooms) and freestanding walls (0 rooms) cut to 30% whenever
+ *   either face points toward the camera (`|dot(n, toCam)| > FRONT_DOT_THRESHOLD`), staying
+ *   at 80% only when nearly edge-on to the camera view.
  */
 
 import type { Floor, Room } from "../api/types";
@@ -17,9 +24,29 @@ import {
 export const DEFAULT_WALL_HEIGHT_RATIO = 0.8;
 export const CUTAWAY_WALL_HEIGHT_RATIO = 0.3;
 export const FRONT_DOT_THRESHOLD = 0.15;
-export const CUTAWAY_DAMPING_RATE = 10;
+export const CUTAWAY_DAMPING_RATE = 14;
+export const CUTAWAY_SNAP_EPSILON = 0.002;
 
 export type WallCutawayMode = "auto" | "all_low";
+
+export interface CachedWallCutaway {
+  id: string;
+  startVertexId: string;
+  endVertexId: string;
+  midX: number;
+  midY: number;
+  /** Outward normals facing away from adjacent rooms (1 for exterior, 2 opposite for shared/freestanding). */
+  outwardNormals: readonly Point2D[];
+}
+
+export interface FloorCutawayCache {
+  walls: readonly CachedWallCutaway[];
+  vertexIds: readonly string[];
+}
+
+function cleanZero(n: number): number {
+  return n === 0 ? 0 : n;
+}
 
 /**
  * Compute the unit outward normal of a boundary wall relative to `room` in 2D (x, y) space.
@@ -47,7 +74,6 @@ export function computeRoomWallOutwardNormal(
   if (polygon.length < 3) return null;
 
   // Candidate unit normals perpendicular to the wall segment (avoid -0)
-  const cleanZero = (n: number): number => (n === 0 ? 0 : n);
   const n1: Point2D = { x: cleanZero(dy / len), y: cleanZero(-dx / len) };
   const n2: Point2D = { x: cleanZero(-dy / len), y: cleanZero(dx / len) };
 
@@ -93,35 +119,134 @@ export function computeRoomWallOutwardNormal(
 }
 
 /**
- * Determine whether a specific wall of `room` is front-facing toward `cameraXZ`.
+ * Precompute static wall midpoints, outward normals, and vertex topology once per floorplan.
  *
- * A wall is front-facing iff dot(n_out, normalize(camXZ - wallMidXZ)) > FRONT_DOT_THRESHOLD.
+ * Eliminates per-frame polygon allocations and point-in-polygon probes during 3D orbiting.
  */
-export function isWallFrontFacing(
-  floor: Floor,
-  room: Room,
-  wallId: string,
+export function buildFloorCutawayCache(floor: Floor): FloorCutawayCache {
+  const roomsByWall = new Map<string, Room[]>();
+  for (const room of Object.values(floor.rooms)) {
+    for (const wallId of room.wall_ids) {
+      let list = roomsByWall.get(wallId);
+      if (!list) {
+        list = [];
+        roomsByWall.set(wallId, list);
+      }
+      list.push(room);
+    }
+  }
+
+  const walls: CachedWallCutaway[] = [];
+  const vertexSet = new Set<string>();
+
+  for (const wall of Object.values(floor.walls)) {
+    const a = floor.vertices[wall.start_vertex_id];
+    const b = floor.vertices[wall.end_vertex_id];
+    if (!a || !b) continue;
+
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-6) continue;
+
+    const n1: Point2D = { x: cleanZero(dy / len), y: cleanZero(-dx / len) };
+    const n2: Point2D = { x: cleanZero(-dy / len), y: cleanZero(dx / len) };
+
+    const adjacentRooms = roomsByWall.get(wall.id);
+    let outwardNormals: readonly Point2D[];
+    if (adjacentRooms && adjacentRooms.length === 1) {
+      const outward = computeRoomWallOutwardNormal(
+        floor,
+        adjacentRooms[0]!,
+        wall.id,
+      );
+      outwardNormals = outward ? [outward] : [n1, n2];
+    } else {
+      // Shared interior wall (2+ rooms) or freestanding divider wall (0 rooms):
+      // cut away whenever either side faces the camera (staying tall only when edge-on).
+      outwardNormals = [n1, n2];
+    }
+
+    walls.push({
+      id: wall.id,
+      startVertexId: wall.start_vertex_id,
+      endVertexId: wall.end_vertex_id,
+      midX: (a.x + b.x) / 2,
+      midY: (a.y + b.y) / 2,
+      outwardNormals,
+    });
+    vertexSet.add(wall.start_vertex_id);
+    vertexSet.add(wall.end_vertex_id);
+  }
+
+  return {
+    walls,
+    vertexIds: Array.from(vertexSet),
+  };
+}
+
+/**
+ * Zero-allocation cutaway target solver using a precomputed `FloorCutawayCache`.
+ *
+ * Writes wall height targets into `outWallTargets` and pillar minimum targets into `outPillarTargets`.
+ */
+export function computeWallTargetsFromCache(
+  cache: FloorCutawayCache,
   cameraXZ: Point2D,
+  mode: WallCutawayMode,
+  outWallTargets: Map<string, number>,
+  outPillarTargets: Map<string, number>,
   dotThreshold: number = FRONT_DOT_THRESHOLD,
-): boolean {
-  const wall = floor.walls[wallId];
-  if (!wall) return false;
-  const a = floor.vertices[wall.start_vertex_id];
-  const b = floor.vertices[wall.end_vertex_id];
-  if (!a || !b) return false;
+): void {
+  outWallTargets.clear();
+  outPillarTargets.clear();
 
-  const outward = computeRoomWallOutwardNormal(floor, room, wallId);
-  if (!outward) return false;
+  if (mode === "all_low") {
+    for (let i = 0; i < cache.walls.length; i++) {
+      outWallTargets.set(cache.walls[i]!.id, CUTAWAY_WALL_HEIGHT_RATIO);
+    }
+    for (let i = 0; i < cache.vertexIds.length; i++) {
+      outPillarTargets.set(cache.vertexIds[i]!, CUTAWAY_WALL_HEIGHT_RATIO);
+    }
+    return;
+  }
 
-  const midX = (a.x + b.x) / 2;
-  const midY = (a.y + b.y) / 2;
-  const toCamX = cameraXZ.x - midX;
-  const toCamY = cameraXZ.y - midY;
-  const toCamLen = Math.hypot(toCamX, toCamY);
-  if (toCamLen < 1e-6) return false;
+  for (let i = 0; i < cache.vertexIds.length; i++) {
+    outPillarTargets.set(cache.vertexIds[i]!, DEFAULT_WALL_HEIGHT_RATIO);
+  }
 
-  const dot = (outward.x * toCamX + outward.y * toCamY) / toCamLen;
-  return dot > dotThreshold;
+  for (let i = 0; i < cache.walls.length; i++) {
+    const w = cache.walls[i]!;
+    const toCamX = cameraXZ.x - w.midX;
+    const toCamY = cameraXZ.y - w.midY;
+    const toCamLen = Math.hypot(toCamX, toCamY);
+
+    let isFront = false;
+    if (toCamLen >= 1e-6) {
+      const invLen = 1 / toCamLen;
+      const normals = w.outwardNormals;
+      for (let j = 0; j < normals.length; j++) {
+        const n = normals[j]!;
+        const dot = (n.x * toCamX + n.y * toCamY) * invLen;
+        if (dot > dotThreshold) {
+          isFront = true;
+          break;
+        }
+      }
+    }
+
+    const ratio = isFront
+      ? CUTAWAY_WALL_HEIGHT_RATIO
+      : DEFAULT_WALL_HEIGHT_RATIO;
+    outWallTargets.set(w.id, ratio);
+
+    if (ratio < (outPillarTargets.get(w.startVertexId) ?? DEFAULT_WALL_HEIGHT_RATIO)) {
+      outPillarTargets.set(w.startVertexId, ratio);
+    }
+    if (ratio < (outPillarTargets.get(w.endVertexId) ?? DEFAULT_WALL_HEIGHT_RATIO)) {
+      outPillarTargets.set(w.endVertexId, ratio);
+    }
+  }
 }
 
 /**
@@ -129,38 +254,18 @@ export function isWallFrontFacing(
  */
 export function computeWallTargetRatios(
   floor: Floor,
-  activeRoomId: string | null,
   cameraXZ: Point2D,
   mode: WallCutawayMode = "auto",
 ): Record<string, number> {
+  const cache = buildFloorCutawayCache(floor);
+  const wallMap = new Map<string, number>();
+  const pillarMap = new Map<string, number>();
+  computeWallTargetsFromCache(cache, cameraXZ, mode, wallMap, pillarMap);
+
   const ratios: Record<string, number> = {};
-
-  if (mode === "all_low") {
-    for (const wallId of Object.keys(floor.walls)) {
-      ratios[wallId] = CUTAWAY_WALL_HEIGHT_RATIO;
-    }
-    return ratios;
+  for (const [wallId, ratio] of wallMap.entries()) {
+    ratios[wallId] = ratio;
   }
-
-  for (const wallId of Object.keys(floor.walls)) {
-    ratios[wallId] = DEFAULT_WALL_HEIGHT_RATIO;
-  }
-
-  if (!activeRoomId) {
-    return ratios;
-  }
-
-  const activeRoom = floor.rooms[activeRoomId];
-  if (!activeRoom) {
-    return ratios;
-  }
-
-  for (const wallId of activeRoom.wall_ids) {
-    if (isWallFrontFacing(floor, activeRoom, wallId, cameraXZ)) {
-      ratios[wallId] = CUTAWAY_WALL_HEIGHT_RATIO;
-    }
-  }
-
   return ratios;
 }
 
@@ -198,5 +303,5 @@ export function dampHeightRatio(
 ): number {
   const clampedDt = Math.max(0, Math.min(dtSeconds, 0.1));
   const next = current + (target - current) * (1 - Math.exp(-rate * clampedDt));
-  return Math.abs(target - next) < 1e-4 ? target : next;
+  return Math.abs(target - next) < CUTAWAY_SNAP_EPSILON ? target : next;
 }

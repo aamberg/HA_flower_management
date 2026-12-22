@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Floor } from "../api/types";
 import {
+  CUTAWAY_SNAP_EPSILON,
   CUTAWAY_WALL_HEIGHT_RATIO,
   DEFAULT_WALL_HEIGHT_RATIO,
+  buildFloorCutawayCache,
   computePillarTargetRatios,
   computeRoomWallOutwardNormal,
   computeWallTargetRatios,
+  computeWallTargetsFromCache,
   dampHeightRatio,
 } from "../geometry/wallCutaway";
 
@@ -91,51 +94,39 @@ function makeLShapedFloor(): Floor {
 }
 
 describe("wallCutaway", () => {
-  it("keeps all walls at default 80% when no room is active", () => {
-    const floor = makeTwoRoomFloor();
-    const ratios = computeWallTargetRatios(floor, null, { x: 4, y: 10 });
-    for (const ratio of Object.values(ratios)) {
-      expect(ratio).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-    }
-  });
-
-  it("lowers only front-facing walls from all four camera quadrants", () => {
+  it("cuts front-facing exterior walls and keeps back exterior walls at 80% from all quadrants", () => {
     const floor = makeTwoRoomFloor();
 
-    // Camera in South-East relative to Room A (center 2, 1.5): south & shared-east walls lower
-    const se = computeWallTargetRatios(floor, "room_a", { x: 8, y: 8 });
+    // Camera in South-East: south & east exterior walls + non-parallel shared wall lower; north & west stay 80%
+    const se = computeWallTargetRatios(floor, { x: 10, y: 10 });
     expect(se.w_a_south).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
+    expect(se.w_b_south).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
+    expect(se.w_b_east).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
     expect(se.w_shared).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
     expect(se.w_a_north).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-    expect(se.w_a_west).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-    // Room B's non-shared walls remain at 80%
     expect(se.w_b_north).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-    expect(se.w_b_east).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-    expect(se.w_b_south).toBe(DEFAULT_WALL_HEIGHT_RATIO);
+    expect(se.w_a_west).toBe(DEFAULT_WALL_HEIGHT_RATIO);
 
-    // Camera in North-West relative to Room A: north & west walls lower
-    const nw = computeWallTargetRatios(floor, "room_a", { x: -4, y: -5 });
+    // Camera in North-West: north & west exterior walls + shared wall lower; south & east stay 80%
+    const nw = computeWallTargetRatios(floor, { x: -4, y: -5 });
     expect(nw.w_a_north).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
+    expect(nw.w_b_north).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
     expect(nw.w_a_west).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
+    expect(nw.w_shared).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
     expect(nw.w_a_south).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-    expect(nw.w_shared).toBe(DEFAULT_WALL_HEIGHT_RATIO);
+    expect(nw.w_b_south).toBe(DEFAULT_WALL_HEIGHT_RATIO);
+    expect(nw.w_b_east).toBe(DEFAULT_WALL_HEIGHT_RATIO);
 
-    // Camera in North-East relative to Room A: north & shared-east walls lower
-    const ne = computeWallTargetRatios(floor, "room_a", { x: 8, y: -5 });
-    expect(ne.w_a_north).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
-    expect(ne.w_shared).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
-    expect(ne.w_a_south).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-    expect(ne.w_a_west).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-
-    // Camera in South-West relative to Room A: south & west walls lower
-    const sw = computeWallTargetRatios(floor, "room_a", { x: -4, y: 8 });
-    expect(sw.w_a_south).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
-    expect(sw.w_a_west).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
-    expect(sw.w_a_north).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-    expect(sw.w_shared).toBe(DEFAULT_WALL_HEIGHT_RATIO);
+    // Camera directly South of shared wall (x = 4, y = 12): shared wall is edge-on so stays 80%!
+    const dueSouth = computeWallTargetRatios(floor, { x: 4, y: 12 });
+    expect(dueSouth.w_a_south).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
+    expect(dueSouth.w_b_south).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
+    expect(dueSouth.w_shared).toBe(DEFAULT_WALL_HEIGHT_RATIO);
+    expect(dueSouth.w_a_north).toBe(DEFAULT_WALL_HEIGHT_RATIO);
+    expect(dueSouth.w_b_north).toBe(DEFAULT_WALL_HEIGHT_RATIO);
   });
 
-  it("flips outward normal on a shared interior wall depending on which adjacent room is active", () => {
+  it("flips outward normal on a shared interior wall depending on which adjacent room is queried", () => {
     const floor = makeTwoRoomFloor();
 
     const normalForA = computeRoomWallOutwardNormal(
@@ -151,14 +142,33 @@ describe("wallCutaway", () => {
 
     expect(normalForA).toEqual({ x: 1, y: 0 });
     expect(normalForB).toEqual({ x: -1, y: 0 });
+  });
 
-    // Camera on the West side (x = -4, y = 1.5):
-    // For Room A, w_shared is back-facing (stays 80%); for Room B, w_shared is front-facing (cuts to 30%).
-    const camWest = { x: -4, y: 1.5 };
-    const ratiosA = computeWallTargetRatios(floor, "room_a", camWest);
-    const ratiosB = computeWallTargetRatios(floor, "room_b", camWest);
-    expect(ratiosA.w_shared).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-    expect(ratiosB.w_shared).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
+  it("cuts freestanding walls (0 rooms) when facing camera and keeps them 80% when edge-on", () => {
+    const floor: Floor = {
+      id: "floor_open",
+      name: "Open Loft",
+      order: 0,
+      wall_height_m: 2.5,
+      wall_thickness_m: 0.15,
+      vertices: {
+        v1: { id: "v1", x: 0, y: 0 },
+        v2: { id: "v2", x: 4, y: 0 },
+      },
+      walls: {
+        w_div: { id: "w_div", start_vertex_id: "v1", end_vertex_id: "v2" },
+      },
+      rooms: {},
+    };
+
+    // Broadside view from South -> cuts to 30%
+    expect(computeWallTargetRatios(floor, { x: 2, y: 6 }).w_div).toBe(
+      CUTAWAY_WALL_HEIGHT_RATIO,
+    );
+    // Edge-on view from East -> stays 80%
+    expect(computeWallTargetRatios(floor, { x: 10, y: 0 }).w_div).toBe(
+      DEFAULT_WALL_HEIGHT_RATIO,
+    );
   });
 
   it("computes accurate outward normals on non-convex (L-shaped) rooms", () => {
@@ -170,7 +180,7 @@ describe("wallCutaway", () => {
     expect(computeRoomWallOutwardNormal(floor, room, "w4")).toEqual({ x: 1, y: 0 });
 
     // Camera looking from the South-East notch (x = 8, y = 8) lowers w2, w3, w4, w5
-    const ratios = computeWallTargetRatios(floor, "room_l", { x: 8, y: 8 });
+    const ratios = computeWallTargetRatios(floor, { x: 8, y: 8 });
     expect(ratios.w2).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
     expect(ratios.w3).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
     expect(ratios.w4).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
@@ -179,33 +189,54 @@ describe("wallCutaway", () => {
     expect(ratios.w6).toBe(DEFAULT_WALL_HEIGHT_RATIO);
   });
 
-  it("lowers all walls in all_low mode regardless of active room", () => {
+  it("lowers all walls in all_low mode regardless of camera position", () => {
     const floor = makeTwoRoomFloor();
-    const ratios = computeWallTargetRatios(floor, null, { x: 4, y: 10 }, "all_low");
+    const ratios = computeWallTargetRatios(floor, { x: 4, y: 10 }, "all_low");
     for (const ratio of Object.values(ratios)) {
       expect(ratio).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
     }
   });
 
-  it("scales corner pillars to the minimum ratio of their incident walls", () => {
+  it("scales corner pillars to the minimum ratio of their incident walls and matches cached solver", () => {
     const floor = makeTwoRoomFloor();
-    // Camera in South-East of Room A: w_a_south (v4-v5) and w_shared (v2-v5) are 0.30; others 0.80
-    const wallRatios = computeWallTargetRatios(floor, "room_a", { x: 8, y: 8 });
+    const cam = { x: 4, y: 12 }; // Due south: south exterior walls low; shared, east, west, north stay 80%
+    const wallRatios = computeWallTargetRatios(floor, cam);
     const pillars = computePillarTargetRatios(floor, wallRatios);
 
-    expect(pillars.v5).toBe(CUTAWAY_WALL_HEIGHT_RATIO); // incident to w_a_south & w_shared
-    expect(pillars.v4).toBe(CUTAWAY_WALL_HEIGHT_RATIO); // incident to w_a_south
-    expect(pillars.v2).toBe(CUTAWAY_WALL_HEIGHT_RATIO); // incident to w_shared
-    expect(pillars.v1).toBe(DEFAULT_WALL_HEIGHT_RATIO); // only w_a_north & w_a_west
+    expect(pillars.v4).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
+    expect(pillars.v5).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
+    expect(pillars.v6).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
+    expect(pillars.v1).toBe(DEFAULT_WALL_HEIGHT_RATIO);
+    expect(pillars.v2).toBe(DEFAULT_WALL_HEIGHT_RATIO);
     expect(pillars.v3).toBe(DEFAULT_WALL_HEIGHT_RATIO);
-    expect(pillars.v6).toBe(DEFAULT_WALL_HEIGHT_RATIO);
+
+    const cache = buildFloorCutawayCache(floor);
+    const wallMap = new Map<string, number>();
+    const pillarMap = new Map<string, number>();
+    computeWallTargetsFromCache(cache, cam, "auto", wallMap, pillarMap);
+
+    for (const [wid, expected] of Object.entries(wallRatios)) {
+      expect(wallMap.get(wid)).toBe(expected);
+    }
+    for (const [vid, expected] of Object.entries(pillars)) {
+      expect(pillarMap.get(vid)).toBe(expected);
+    }
   });
 
-  it("smoothly damps wall height ratios toward target", () => {
+  it("smoothly damps wall height ratios toward target and snaps within epsilon", () => {
     let ratio = DEFAULT_WALL_HEIGHT_RATIO;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 35; i++) {
       ratio = dampHeightRatio(ratio, CUTAWAY_WALL_HEIGHT_RATIO, 1 / 60);
     }
-    expect(ratio).toBeCloseTo(CUTAWAY_WALL_HEIGHT_RATIO, 3);
+    expect(Math.abs(ratio - CUTAWAY_WALL_HEIGHT_RATIO)).toBeLessThanOrEqual(
+      CUTAWAY_SNAP_EPSILON,
+    );
+    expect(
+      dampHeightRatio(
+        CUTAWAY_WALL_HEIGHT_RATIO + CUTAWAY_SNAP_EPSILON * 0.5,
+        CUTAWAY_WALL_HEIGHT_RATIO,
+        1 / 60,
+      ),
+    ).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
   });
 });

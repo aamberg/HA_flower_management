@@ -36,7 +36,7 @@ export interface RoomRenderInfo {
   centroidZ: number;
   mesh: THREE.Mesh;
   plainMat: THREE.MeshLambertMaterial;
-  pixelMat: THREE.MeshLambertMaterial;
+  pixelMat: THREE.MeshLambertMaterial | null;
   baseColorLight: THREE.Color;
   baseColorDark: THREE.Color;
 }
@@ -234,48 +234,71 @@ export function buildFloorplanMeshes(
   });
   materials.push(wallMaterial, pillarMaterial, groundMaterial);
 
-  // Pixel-mode shared textures & materials (brick walls, stone top cap, oak floor, courtyard)
-  const brickTex = createBrickWallTexture();
-  const topCapTex = createWallTopCapTexture();
-  const woodTex = createWoodFloorTexture();
-  const pixelGroundLightTex = createPixelGroundTexture("light");
-  const pixelGroundDarkTex = createPixelGroundTexture("dark");
-  for (const t of [
-    brickTex,
-    topCapTex,
-    woodTex,
-    pixelGroundLightTex,
-    pixelGroundDarkTex,
-  ]) {
-    if (t) textures.push(t);
-  }
+  // Pixel-mode shared textures & materials are initialized lazily only when Pixel View is entered.
+  let pixelInitialized = false;
+  let pixelGroundLightTex: THREE.CanvasTexture | null = null;
+  let pixelGroundDarkTex: THREE.CanvasTexture | null = null;
+  let pixelGroundMat: THREE.MeshLambertMaterial | null = null;
+  let pixelWallMaterials: THREE.Material[] | null = null;
+  let pixelPillarMaterials: THREE.Material[] | null = null;
 
-  const pixelBrickSideMat = createWorldSpaceBrickMaterial(brickTex);
-  const pixelTopCapMat = new THREE.MeshLambertMaterial({
-    color: 0xffffff,
-    map: topCapTex ?? undefined,
-  });
-  const pixelGroundMat = new THREE.MeshLambertMaterial({
-    color: 0xffffff,
-    map:
-      (initialTheme === "dark" ? pixelGroundDarkTex : pixelGroundLightTex) ??
-      undefined,
-  });
-  materials.push(pixelBrickSideMat, pixelTopCapMat, pixelGroundMat);
+  const ensurePixelResources = () => {
+    if (pixelInitialized) return;
+    pixelInitialized = true;
 
-  const pixelWallMaterials: THREE.Material[] = [
-    pixelBrickSideMat,
-    pixelBrickSideMat,
-    pixelTopCapMat,
-    pixelTopCapMat,
-    pixelBrickSideMat,
-    pixelBrickSideMat,
-  ];
-  const pixelPillarMaterials: THREE.Material[] = [
-    pixelBrickSideMat,
-    pixelTopCapMat,
-    pixelTopCapMat,
-  ];
+    const brickTex = createBrickWallTexture();
+    const topCapTex = createWallTopCapTexture();
+    const woodTex = createWoodFloorTexture();
+    pixelGroundLightTex = createPixelGroundTexture("light");
+    pixelGroundDarkTex = createPixelGroundTexture("dark");
+    for (const t of [
+      brickTex,
+      topCapTex,
+      woodTex,
+      pixelGroundLightTex,
+      pixelGroundDarkTex,
+    ]) {
+      if (t) textures.push(t);
+    }
+
+    const pixelBrickSideMat = createWorldSpaceBrickMaterial(brickTex);
+    const pixelTopCapMat = new THREE.MeshLambertMaterial({
+      color: 0xffffff,
+      map: topCapTex ?? undefined,
+    });
+    pixelGroundMat = new THREE.MeshLambertMaterial({
+      color: 0xffffff,
+      map:
+        (currentTheme === "dark" ? pixelGroundDarkTex : pixelGroundLightTex) ??
+        undefined,
+    });
+    materials.push(pixelBrickSideMat, pixelTopCapMat, pixelGroundMat);
+
+    pixelWallMaterials = [
+      pixelBrickSideMat,
+      pixelBrickSideMat,
+      pixelTopCapMat,
+      pixelTopCapMat,
+      pixelBrickSideMat,
+      pixelBrickSideMat,
+    ];
+    pixelPillarMaterials = [
+      pixelBrickSideMat,
+      pixelTopCapMat,
+      pixelTopCapMat,
+    ];
+
+    for (const info of roomInfos.values()) {
+      if (!info.pixelMat) {
+        const pMat = new THREE.MeshLambertMaterial({
+          color: 0xeae4da,
+          map: woodTex ?? undefined,
+        });
+        materials.push(pMat);
+        info.pixelMat = pMat;
+      }
+    }
+  };
 
   const wallHeight = floor.wall_height_m > 0 ? floor.wall_height_m : 2.5;
   const defaultThickness =
@@ -310,10 +333,7 @@ export function buildFloorplanMeshes(
     geom.translate(0, wallHeight / 2, 0);
     geometries.push(geom);
 
-    const mesh = new THREE.Mesh(
-      geom,
-      initialRenderMode === "pixel" ? pixelWallMaterials : wallMaterial,
-    );
+    const mesh = new THREE.Mesh(geom, wallMaterial);
     mesh.name = `wall_${wall.id}`;
     mesh.position.set((a.x + b.x) / 2, 0, (a.y + b.y) / 2);
     // Align local +X axis with world (dx, 0, dy)
@@ -342,10 +362,7 @@ export function buildFloorplanMeshes(
     const v = floor.vertices[vertexId];
     if (!v) continue;
 
-    const mesh = new THREE.Mesh(
-      unitPillarGeom,
-      initialRenderMode === "pixel" ? pixelPillarMaterials : pillarMaterial,
-    );
+    const mesh = new THREE.Mesh(unitPillarGeom, pillarMaterial);
     mesh.name = `pillar_${vertexId}`;
     mesh.position.set(v.x, 0, v.y);
     const radiusScale = thickness + 0.002;
@@ -376,16 +393,9 @@ export function buildFloorplanMeshes(
     const plainMat = new THREE.MeshLambertMaterial({
       color: initialTheme === "dark" ? baseColorDark : baseColorLight,
     });
-    const pixelMat = new THREE.MeshLambertMaterial({
-      color: 0xeae4da,
-      map: woodTex ?? undefined,
-    });
-    materials.push(plainMat, pixelMat);
+    materials.push(plainMat);
 
-    const mesh = new THREE.Mesh(
-      geom,
-      initialRenderMode === "pixel" ? pixelMat : plainMat,
-    );
+    const mesh = new THREE.Mesh(geom, plainMat);
     mesh.name = `room_${room.id}`;
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.y = 0.002;
@@ -401,7 +411,7 @@ export function buildFloorplanMeshes(
       centroidZ: centroid.y,
       mesh,
       plainMat,
-      pixelMat,
+      pixelMat: null,
       baseColorLight,
       baseColorDark,
     });
@@ -426,21 +436,19 @@ export function buildFloorplanMeshes(
   }
   geometries.push(groundGeom);
 
-  const groundMesh = new THREE.Mesh(
-    groundGeom,
-    initialRenderMode === "pixel" ? pixelGroundMat : groundMaterial,
-  );
+  const groundMesh = new THREE.Mesh(groundGeom, groundMaterial);
   groundMesh.name = "floorplan_ground";
   groundMesh.rotation.x = -Math.PI / 2;
   groundMesh.position.set(bounds.centerX, 0, bounds.centerZ);
   root.add(groundMesh);
 
   let currentTheme: ThemeMode = initialTheme;
-  let currentRenderMode: "3d" | "pixel" = initialRenderMode;
+  let currentRenderMode: "3d" | "pixel" = "3d";
   let activeRoomId: string | null = null;
+  const scratchActiveColor = new THREE.Color();
 
   const refreshRoomColors = () => {
-    const activeColor = new THREE.Color(
+    scratchActiveColor.setHex(
       currentTheme === "dark"
         ? DARK_PALETTE.activeRoomTint
         : LIGHT_PALETTE.activeRoomTint,
@@ -450,25 +458,54 @@ export function buildFloorplanMeshes(
       const base =
         currentTheme === "dark" ? info.baseColorDark : info.baseColorLight;
       if (info.id === activeRoomId) {
-        info.plainMat.color.copy(base).lerp(activeColor, 0.55);
+        info.plainMat.color.copy(base).lerp(scratchActiveColor, 0.55);
       } else {
         info.plainMat.color.copy(base);
       }
 
       // Pixel wooden floor subtle warm highlight when active
-      if (info.id === activeRoomId) {
-        info.pixelMat.color.setHex(
-          currentTheme === "dark" ? 0xffe4b8 : 0xffffff,
-        );
-      } else {
-        info.pixelMat.color.setHex(
-          currentTheme === "dark" ? 0xd8cdb8 : 0xe8e1d5,
-        );
+      if (info.pixelMat) {
+        if (info.id === activeRoomId) {
+          info.pixelMat.color.setHex(
+            currentTheme === "dark" ? 0xffe4b8 : 0xffffff,
+          );
+        } else {
+          info.pixelMat.color.setHex(
+            currentTheme === "dark" ? 0xd8cdb8 : 0xe8e1d5,
+          );
+        }
       }
     }
   };
 
-  refreshRoomColors();
+  const applyRenderModeMaterials = (mode: "3d" | "pixel") => {
+    currentRenderMode = mode;
+    const isPixel = mode === "pixel";
+    if (isPixel) {
+      ensurePixelResources();
+    }
+    for (const mesh of wallMeshes.values()) {
+      mesh.material =
+        isPixel && pixelWallMaterials ? pixelWallMaterials : wallMaterial;
+    }
+    for (const mesh of pillarMeshes.values()) {
+      mesh.material =
+        isPixel && pixelPillarMaterials ? pixelPillarMaterials : pillarMaterial;
+    }
+    for (const info of roomInfos.values()) {
+      info.mesh.material =
+        isPixel && info.pixelMat ? info.pixelMat : info.plainMat;
+    }
+    groundMesh.material =
+      isPixel && pixelGroundMat ? pixelGroundMat : groundMaterial;
+    refreshRoomColors();
+  };
+
+  if (initialRenderMode === "pixel") {
+    applyRenderModeMaterials("pixel");
+  } else {
+    refreshRoomColors();
+  }
 
   return {
     root,
@@ -483,19 +520,7 @@ export function buildFloorplanMeshes(
     },
     setRenderMode(mode: "3d" | "pixel") {
       if (currentRenderMode === mode) return;
-      currentRenderMode = mode;
-      const isPixel = mode === "pixel";
-      for (const mesh of wallMeshes.values()) {
-        mesh.material = isPixel ? pixelWallMaterials : wallMaterial;
-      }
-      for (const mesh of pillarMeshes.values()) {
-        mesh.material = isPixel ? pixelPillarMaterials : pillarMaterial;
-      }
-      for (const info of roomInfos.values()) {
-        info.mesh.material = isPixel ? info.pixelMat : info.plainMat;
-      }
-      groundMesh.material = isPixel ? pixelGroundMat : groundMaterial;
-      refreshRoomColors();
+      applyRenderModeMaterials(mode);
     },
     applyTheme(theme: ThemeMode) {
       currentTheme = theme;
@@ -503,9 +528,11 @@ export function buildFloorplanMeshes(
       wallMaterial.color.setHex(p.wallColor);
       pillarMaterial.color.setHex(p.pillarColor);
       groundMaterial.color.setHex(p.groundColor);
-      pixelGroundMat.map =
-        (theme === "dark" ? pixelGroundDarkTex : pixelGroundLightTex) ?? null;
-      pixelGroundMat.needsUpdate = true;
+      if (pixelGroundMat) {
+        pixelGroundMat.map =
+          (theme === "dark" ? pixelGroundDarkTex : pixelGroundLightTex) ?? null;
+        pixelGroundMat.needsUpdate = true;
+      }
       refreshRoomColors();
     },
     dispose() {
