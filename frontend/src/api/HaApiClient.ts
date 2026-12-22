@@ -8,10 +8,12 @@ import type {
   FlowerManagementStatePayload,
   HomeAssistant,
   MoistureSensorOption,
+  PlaceableItem,
   PlantPhoto,
   SaveFloorplanInput,
   UpsertFloorInput,
   UpsertFlowerInput,
+  UpsertPlaceableInput,
   WaterFlowerInput,
   WateringEvent,
 } from "./types";
@@ -134,6 +136,49 @@ export class HaApiClient implements ApiClient {
     return this.hass.callWS<FlowerManagementStatePayload>({
       type: `${DOMAIN}/flower/delete`,
       flower_id: flowerId,
+    });
+  }
+
+  async upsertPlaceable(
+    input: UpsertPlaceableInput,
+  ): Promise<{ placeable: PlaceableItem } & FlowerManagementStatePayload> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/placeable/upsert`,
+      floor_id: input.floor_id,
+      x: input.x,
+      y: input.y,
+    };
+    if (input.placeable_id !== undefined) {
+      payload.placeable_id = input.placeable_id;
+    }
+    if (input.kind !== undefined) payload.kind = input.kind;
+    if (input.catalog_id !== undefined) payload.catalog_id = input.catalog_id;
+    if (input.rotation_rad !== undefined) {
+      payload.rotation_rad = input.rotation_rad;
+    }
+    if (input.width_m !== undefined) payload.width_m = input.width_m;
+    if (input.depth_m !== undefined) payload.depth_m = input.depth_m;
+    if (input.height_m !== undefined) payload.height_m = input.height_m;
+    if (input.color !== undefined) payload.color = input.color;
+    if (input.can_place_flowers !== undefined) {
+      payload.can_place_flowers = input.can_place_flowers;
+    }
+    if (input.can_wall_mount !== undefined) {
+      payload.can_wall_mount = input.can_wall_mount;
+    }
+    if (input.label !== undefined) payload.label = input.label;
+    if (input.metadata !== undefined) payload.metadata = input.metadata;
+    return this.hass.callWS<
+      { placeable: PlaceableItem } & FlowerManagementStatePayload
+    >(payload);
+  }
+
+  async deletePlaceable(
+    placeableId: string,
+  ): Promise<FlowerManagementStatePayload> {
+    return this.hass.callWS<FlowerManagementStatePayload>({
+      type: `${DOMAIN}/placeable/delete`,
+      placeable_id: placeableId,
     });
   }
 

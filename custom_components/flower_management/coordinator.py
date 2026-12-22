@@ -27,8 +27,13 @@ from .const import (
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_FLOWER_DIAMETER_M,
     DEFAULT_FLOWER_Z_M,
+    DEFAULT_PLACEABLE_DEPTH_M,
+    DEFAULT_PLACEABLE_HEIGHT_M,
+    DEFAULT_PLACEABLE_WIDTH_M,
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
+    MAX_PLACEABLES,
+    PLACEABLE_KINDS,
     SIGNAL_STATE_UPDATED,
 )
 from .photo_store import PhotoNotFoundError, PhotoStore, PhotoValidationError
@@ -41,7 +46,12 @@ from .status import (
     format_iso_utc,
     parse_iso_datetime,
 )
-from .storage import FlowerManagementStorage, create_default_floor, round_m
+from .storage import (
+    FlowerManagementStorage,
+    create_default_floor,
+    normalize_hex_color,
+    round_m,
+)
 
 
 class FlowerManagementCoordinator:
@@ -348,6 +358,15 @@ class FlowerManagementCoordinator:
                         floor,
                     )
 
+            # Recompute room assignment for placeables on this floor
+            for item in self.data.get("placeables", {}).values():
+                if item.get("floor_id") == floor_id:
+                    item["room_id"] = find_room_for_point(
+                        float(item["x"]),
+                        float(item["y"]),
+                        floor,
+                    )
+
             await self._async_persist_and_notify()
             return self.get_state_payload()
 
@@ -549,6 +568,143 @@ class FlowerManagementCoordinator:
             removed = flowers.pop(flower_id)
             await self._async_persist_and_notify()
             await self.photo_store.async_delete_flower_photos(self.hass, flower_id)
+            return removed
+
+    async def async_upsert_placeable(
+        self,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Create or update a placeable item (furniture/decoration/HA entity)."""
+        async with self._lock:
+            placeables = self.data.setdefault("placeables", {})
+            placeable_id = payload.get("id") or f"place_{uuid4().hex[:8]}"
+            existing = placeables.get(placeable_id)
+            if existing is None and len(placeables) >= MAX_PLACEABLES:
+                raise ValueError(f"Maximum number of placeables reached ({MAX_PLACEABLES}).")
+
+            floor_id = str(payload["floor_id"])
+            floor = self.get_floor(floor_id)
+            if floor is None:
+                raise KeyError(f"Unknown floor_id: {floor_id}")
+
+            x = round_m(payload["x"])
+            y = round_m(payload["y"])
+            room_id = find_room_for_point(x, y, floor)
+
+            raw_kind = str(
+                payload.get("kind")
+                or (existing.get("kind") if existing else "furniture")
+            )
+            kind = raw_kind if raw_kind in PLACEABLE_KINDS else "furniture"
+
+            if existing is not None:
+                item = deepcopy(existing)
+                item["kind"] = kind
+                item["floor_id"] = floor_id
+                item["room_id"] = room_id
+                item["x"] = x
+                item["y"] = y
+                if "rotation_rad" in payload and payload["rotation_rad"] is not None:
+                    item["rotation_rad"] = round(float(payload["rotation_rad"]), 4)
+                if "width_m" in payload and payload["width_m"] is not None:
+                    item["width_m"] = round_m(max(0.05, float(payload["width_m"])))
+                if "depth_m" in payload and payload["depth_m"] is not None:
+                    item["depth_m"] = round_m(max(0.05, float(payload["depth_m"])))
+                if "height_m" in payload and payload["height_m"] is not None:
+                    item["height_m"] = round_m(max(0.01, float(payload["height_m"])))
+                if "catalog_id" in payload:
+                    raw_catalog_id = payload["catalog_id"]
+                    if isinstance(raw_catalog_id, str) and raw_catalog_id.strip():
+                        item["catalog_id"] = raw_catalog_id.strip()
+                    else:
+                        item.pop("catalog_id", None)
+                if "color" in payload:
+                    norm_color = normalize_hex_color(payload["color"])
+                    if norm_color is not None:
+                        item["color"] = norm_color
+                    else:
+                        item.pop("color", None)
+                if "can_place_flowers" in payload and payload["can_place_flowers"] is not None:
+                    item["can_place_flowers"] = bool(payload["can_place_flowers"])
+                if "can_wall_mount" in payload and payload["can_wall_mount"] is not None:
+                    item["can_wall_mount"] = bool(payload["can_wall_mount"])
+                if "label" in payload:
+                    raw_label = payload["label"]
+                    if isinstance(raw_label, str) and raw_label.strip():
+                        item["label"] = raw_label.strip()
+                    else:
+                        item.pop("label", None)
+                if "metadata" in payload and isinstance(payload["metadata"], dict):
+                    item["metadata"] = deepcopy(payload["metadata"])
+            else:
+                item = {
+                    "id": placeable_id,
+                    "kind": kind,
+                    "floor_id": floor_id,
+                    "room_id": room_id,
+                    "x": x,
+                    "y": y,
+                    "rotation_rad": round(float(payload.get("rotation_rad", 0.0)), 4),
+                    "width_m": round_m(
+                        max(
+                            0.05,
+                            float(
+                                payload.get("width_m")
+                                if payload.get("width_m") is not None
+                                else DEFAULT_PLACEABLE_WIDTH_M
+                            ),
+                        )
+                    ),
+                    "depth_m": round_m(
+                        max(
+                            0.05,
+                            float(
+                                payload.get("depth_m")
+                                if payload.get("depth_m") is not None
+                                else DEFAULT_PLACEABLE_DEPTH_M
+                            ),
+                        )
+                    ),
+                    "height_m": round_m(
+                        max(
+                            0.01,
+                            float(
+                                payload.get("height_m")
+                                if payload.get("height_m") is not None
+                                else DEFAULT_PLACEABLE_HEIGHT_M
+                            ),
+                        )
+                    ),
+                    "can_place_flowers": bool(payload.get("can_place_flowers", False)),
+                    "can_wall_mount": bool(payload.get("can_wall_mount", False)),
+                    "metadata": (
+                        deepcopy(payload["metadata"])
+                        if isinstance(payload.get("metadata"), dict)
+                        else {}
+                    ),
+                }
+                raw_catalog_id = payload.get("catalog_id")
+                if isinstance(raw_catalog_id, str) and raw_catalog_id.strip():
+                    item["catalog_id"] = raw_catalog_id.strip()
+                norm_color = normalize_hex_color(payload.get("color"))
+                if norm_color is not None:
+                    item["color"] = norm_color
+                raw_label = payload.get("label")
+                if isinstance(raw_label, str) and raw_label.strip():
+                    item["label"] = raw_label.strip()
+
+            placeables[placeable_id] = item
+            await self._async_persist_and_notify()
+            return deepcopy(self.data["placeables"][placeable_id])
+
+    async def async_delete_placeable(self, placeable_id: str) -> dict[str, Any]:
+        """Delete a placeable item from storage."""
+        async with self._lock:
+            placeables = self.data.get("placeables", {})
+            if placeable_id not in placeables:
+                raise KeyError(f"Unknown placeable_id: {placeable_id}")
+            removed = placeables.pop(placeable_id)
+            await self._async_persist_and_notify()
             return removed
 
     async def async_water_flower(

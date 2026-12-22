@@ -28897,12 +28897,28 @@ function th(e) {
 	}, [e, f]), b = (0, y.useCallback)(async (t) => {
 		o(null);
 		try {
+			let n = await e.upsertPlaceable(t);
+			return f(n), n.placeable;
+		} catch (e) {
+			return o(e instanceof Error ? e.message : String(e)), null;
+		}
+	}, [e, f]), x = (0, y.useCallback)(async (t) => {
+		o(null);
+		try {
+			let n = await e.deletePlaceable(t);
+			f(n);
+		} catch (e) {
+			o(e instanceof Error ? e.message : String(e));
+		}
+	}, [e, f]), S = (0, y.useCallback)(async (t) => {
+		o(null);
+		try {
 			let n = await e.waterFlower(t);
 			f(n);
 		} catch (e) {
 			o(e instanceof Error ? e.message : String(e));
 		}
-	}, [e, f]), x = (0, y.useCallback)(async (t, n) => {
+	}, [e, f]), C = (0, y.useCallback)(async (t, n) => {
 		o(null);
 		try {
 			let r = await e.unwaterFlower(t, n);
@@ -28910,7 +28926,7 @@ function th(e) {
 		} catch (e) {
 			o(e instanceof Error ? e.message : String(e));
 		}
-	}, [e, f]), S = (0, y.useCallback)(async (t, n) => {
+	}, [e, f]), w = (0, y.useCallback)(async (t, n) => {
 		o(null);
 		try {
 			let r = await e.uploadPhoto(t, n), i = await e.getState();
@@ -28918,7 +28934,7 @@ function th(e) {
 		} catch (e) {
 			return o(e instanceof Error ? e.message : String(e)), null;
 		}
-	}, [e, f]), C = (0, y.useCallback)(async (t) => {
+	}, [e, f]), T = (0, y.useCallback)(async (t) => {
 		o(null);
 		try {
 			await e.deletePhoto(t);
@@ -28927,7 +28943,7 @@ function th(e) {
 		} catch (e) {
 			o(e instanceof Error ? e.message : String(e));
 		}
-	}, [e, f]), w = (0, y.useCallback)(async (t, n = "full") => e.getPhotoUrl(t, n), [e]), T = (0, y.useCallback)(async (t) => {
+	}, [e, f]), E = (0, y.useCallback)(async (t, n = "full") => e.getPhotoUrl(t, n), [e]), D = (0, y.useCallback)(async (t) => {
 		o(null);
 		try {
 			let n = await e.askAi(t), r = await e.getState();
@@ -28936,7 +28952,7 @@ function th(e) {
 			let t = e instanceof Error ? e.message : String(e);
 			throw o(t), Error(t);
 		}
-	}, [e, f]), E = (0, y.useCallback)(() => e.listMoistureSensors(), [e]), D = (0, y.useCallback)((t) => e.listClimateSensors(t), [e]);
+	}, [e, f]), O = (0, y.useCallback)(() => e.listMoistureSensors(), [e]), k = (0, y.useCallback)((t) => e.listClimateSensors(t), [e]);
 	return {
 		state: t,
 		loading: r,
@@ -28947,20 +28963,23 @@ function th(e) {
 		setActiveFloorId: d,
 		activeFloor: (0, y.useMemo)(() => !t || !u ? null : t.data.floors.find((e) => e.id === u) ?? null, [t, u]),
 		activeFloorFlowers: (0, y.useMemo)(() => !t || !u ? [] : Object.values(t.data.flowers).filter((e) => e.floor_id === u).sort((e, t) => e.name.localeCompare(t.name)), [t, u]),
+		activeFloorPlaceables: (0, y.useMemo)(() => !t || !u ? [] : Object.values(t.data.placeables ?? {}).filter((e) => e.floor_id === u), [t, u]),
 		refresh: p,
 		saveFloorplan: m,
 		upsertFloor: h,
 		deleteFloor: g,
 		upsertFlower: _,
 		deleteFlower: v,
-		waterFlower: b,
-		unwaterFlower: x,
-		uploadPhoto: S,
-		deletePhoto: C,
-		getPhotoUrl: w,
-		askAi: T,
-		listMoistureSensors: E,
-		listClimateSensors: D
+		upsertPlaceable: b,
+		deletePlaceable: x,
+		waterFlower: S,
+		unwaterFlower: C,
+		uploadPhoto: w,
+		deletePhoto: T,
+		getPhotoUrl: E,
+		askAi: D,
+		listMoistureSensors: O,
+		listClimateSensors: k
 	};
 }
 // src/App.tsx
@@ -29193,6 +29212,21 @@ var rh = "flower_management", ih = class {
 		return this.hass.callWS({
 			type: `${rh}/flower/delete`,
 			flower_id: e
+		});
+	}
+	async upsertPlaceable(e) {
+		let t = {
+			type: `${rh}/placeable/upsert`,
+			floor_id: e.floor_id,
+			x: e.x,
+			y: e.y
+		};
+		return e.placeable_id !== void 0 && (t.placeable_id = e.placeable_id), e.kind !== void 0 && (t.kind = e.kind), e.catalog_id !== void 0 && (t.catalog_id = e.catalog_id), e.rotation_rad !== void 0 && (t.rotation_rad = e.rotation_rad), e.width_m !== void 0 && (t.width_m = e.width_m), e.depth_m !== void 0 && (t.depth_m = e.depth_m), e.height_m !== void 0 && (t.height_m = e.height_m), e.color !== void 0 && (t.color = e.color), e.can_place_flowers !== void 0 && (t.can_place_flowers = e.can_place_flowers), e.can_wall_mount !== void 0 && (t.can_wall_mount = e.can_wall_mount), e.label !== void 0 && (t.label = e.label), e.metadata !== void 0 && (t.metadata = e.metadata), this.hass.callWS(t);
+	}
+	async deletePlaceable(e) {
+		return this.hass.callWS({
+			type: `${rh}/placeable/delete`,
+			placeable_id: e
 		});
 	}
 	async waterFlower(e) {

@@ -678,3 +678,175 @@ async def test_ws_climate_entity_validation_and_persistence(
             )
 
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_placeable_crud_room_recompute_and_floor_cascade(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+
+    # Create a second floor so we can test cascade deletion
+    f2_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 500,
+            "type": f"{DOMAIN}/floor/upsert",
+            "floor_id": "floor_2",
+            "name": "Upstairs",
+        },
+    )
+    assert f2_res["success"] is True
+
+    # Save a room on floor_1 covering (0,0)-(4,4)
+    fp_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 501,
+            "type": f"{DOMAIN}/save_floorplan",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "vertices": {
+                "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+                "v2": {"id": "v2", "x": 4.0, "y": 0.0},
+                "v3": {"id": "v3", "x": 4.0, "y": 4.0},
+                "v4": {"id": "v4", "x": 0.0, "y": 4.0},
+            },
+            "walls": {
+                "w1": {"id": "w1", "start_vertex_id": "v1", "end_vertex_id": "v2"},
+                "w2": {"id": "w2", "start_vertex_id": "v2", "end_vertex_id": "v3"},
+                "w3": {"id": "w3", "start_vertex_id": "v3", "end_vertex_id": "v4"},
+                "w4": {"id": "w4", "start_vertex_id": "v4", "end_vertex_id": "v1"},
+            },
+            "rooms": {
+                "r_main": {
+                    "id": "r_main",
+                    "name": "Main",
+                    "vertex_ids": ["v1", "v2", "v3", "v4"],
+                    "wall_ids": ["w1", "w2", "w3", "w4"],
+                }
+            },
+        },
+    )
+    assert fp_res["success"] is True
+
+    # Upsert furniture inside r_main
+    up_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 502,
+            "type": f"{DOMAIN}/placeable/upsert",
+            "placeable_id": "table_1",
+            "kind": "furniture",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "catalog_id": "dining_table",
+            "x": 2.0,
+            "y": 2.0,
+            "rotation_rad": 0.785398,
+            "width_m": 1.6,
+            "depth_m": 0.9,
+            "height_m": 0.75,
+            "color": "#A47A51",
+            "can_place_flowers": True,
+            "can_wall_mount": False,
+            "label": "Oak Dining Table",
+        },
+    )
+    assert up_res["success"] is True
+    created = up_res["result"]["placeable"]
+    assert created["room_id"] == "r_main"
+    assert created["color"] == "#a47a51"
+    assert created["rotation_rad"] == 0.7854
+    assert created["can_place_flowers"] is True
+    assert created["label"] == "Oak Dining Table"
+
+    # Update item moving it outside the room clears room_id
+    move_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 503,
+            "type": f"{DOMAIN}/placeable/upsert",
+            "placeable_id": "table_1",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "x": 6.0,
+            "y": 2.0,
+            "color": "",
+            "label": "",
+        },
+    )
+    assert move_res["success"] is True
+    moved = move_res["result"]["placeable"]
+    assert moved["room_id"] is None
+    assert "color" not in moved
+    assert "label" not in moved
+
+    # Deleting a floor cascades deletion of placeables on that floor
+    f2_item = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 504,
+            "type": f"{DOMAIN}/placeable/upsert",
+            "placeable_id": "stand_f2",
+            "kind": "furniture",
+            "floor_id": "floor_2",
+            "catalog_id": "plant_stand",
+            "x": 1.0,
+            "y": 1.0,
+        },
+    )
+    assert f2_item["success"] is True
+    del_floor = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {"id": 505, "type": f"{DOMAIN}/floor/delete", "floor_id": "floor_2"},
+    )
+    assert del_floor["success"] is True
+    assert "stand_f2" not in del_floor["result"]["data"]["placeables"]
+    assert "table_1" in del_floor["result"]["data"]["placeables"]
+
+    # Delete table_1 explicitly
+    del_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {"id": 506, "type": f"{DOMAIN}/placeable/delete", "placeable_id": "table_1"},
+    )
+    assert del_res["success"] is True
+    assert "table_1" not in del_res["result"]["data"]["placeables"]
+
+    # Unknown placeable returns not_found
+    missing_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {"id": 507, "type": f"{DOMAIN}/placeable/delete", "placeable_id": "nope"},
+    )
+    assert missing_res["success"] is False
+    assert missing_res["error"]["code"] == "not_found"
+
+    # Schema validation rejects invalid kind, NaN, oversized dims, and bad hex
+    for bad_payload in (
+        {"kind": "spaceship"},
+        {"x": math.nan},
+        {"width_m": 0.01},
+        {"height_m": 25.0},
+        {"color": "purple"},
+    ):
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 508,
+                    "type": f"{DOMAIN}/placeable/upsert",
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "x": 1.0,
+                    "y": 1.0,
+                    **bad_payload,
+                },
+            )
+
+    assert await async_unload_entry(hass, config_entry) is True

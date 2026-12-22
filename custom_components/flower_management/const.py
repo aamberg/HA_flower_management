@@ -24,6 +24,13 @@ WALL_OPENING_SWING_SIDES = ("left", "right")
 WALL_OPENING_HINGES = ("start", "end")
 MAX_OPENINGS_PER_WALL = 32
 
+# Placeable / furniture enums & defaults
+PLACEABLE_KINDS = ("furniture", "decoration", "ha_entity")
+DEFAULT_PLACEABLE_WIDTH_M = 0.5
+DEFAULT_PLACEABLE_DEPTH_M = 0.5
+DEFAULT_PLACEABLE_HEIGHT_M = 0.75
+MAX_PLACEABLES = 500
+
 # Flower status values
 STATUS_OK = "ok"
 STATUS_DUE_SOON = "due_soon"

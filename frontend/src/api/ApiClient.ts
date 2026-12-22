@@ -6,10 +6,12 @@ import type {
   Flower,
   FlowerManagementStatePayload,
   MoistureSensorOption,
+  PlaceableItem,
   PlantPhoto,
   SaveFloorplanInput,
   UpsertFloorInput,
   UpsertFlowerInput,
+  UpsertPlaceableInput,
   WaterFlowerInput,
   WateringEvent,
 } from "./types";
@@ -28,6 +30,10 @@ export interface ApiClient {
     input: UpsertFlowerInput,
   ): Promise<{ flower: Flower } & FlowerManagementStatePayload>;
   deleteFlower(flowerId: string): Promise<FlowerManagementStatePayload>;
+  upsertPlaceable(
+    input: UpsertPlaceableInput,
+  ): Promise<{ placeable: PlaceableItem } & FlowerManagementStatePayload>;
+  deletePlaceable(placeableId: string): Promise<FlowerManagementStatePayload>;
   waterFlower(
     input: WaterFlowerInput,
   ): Promise<{ event: WateringEvent } & FlowerManagementStatePayload>;

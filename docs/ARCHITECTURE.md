@@ -173,16 +173,24 @@ export interface PlantCareInfo {
   source: "ai" | "manual";
 }
 
+export type PlaceableKind = "furniture" | "decoration" | "ha_entity";
+
 export interface PlaceableItem {
   id: string;
-  kind: "decoration" | "ha_entity";
+  kind: PlaceableKind;
   floor_id: string;
   room_id: string | null;
+  catalog_id?: string;
   x: number;
   y: number;
   rotation_rad: number;
   width_m: number;
   depth_m: number;
+  height_m: number;
+  color?: string; // optional hex color (#rrggbb; #RGB auto-expands)
+  can_place_flowers: boolean;
+  can_wall_mount: boolean;
+  label?: string;
   metadata: Record<string, unknown>;
 }
 ```
@@ -229,6 +237,8 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 | `flower_management/floor/delete` | `{ floor_id }` | Deletes floor (refuses if last remaining floor) |
 | `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info? }` | Creates/updates flower, computes `room_id`, dynamically registers/updates HA entities |
 | `flower_management/flower/delete` | `{ flower_id }` | Deletes flower, its photos, and removes HA entities |
+| `flower_management/placeable/upsert` | `{ placeable_id?, kind?, floor_id, catalog_id?, x, y, rotation_rad?, width_m?, depth_m?, height_m?, color?, can_place_flowers?, can_wall_mount?, label?, metadata? }` | Creates/updates a placeable item (furniture/decoration/HA entity), auto-assigns `room_id`, broadcasts updated state |
+| `flower_management/placeable/delete` | `{ placeable_id }` | Deletes a placeable item and broadcasts updated state |
 | `flower_management/flower/water` | `{ flower_id, timestamp?, note? }` | Appends `WateringEvent`, updates status & HA entities |
 | `flower_management/flower/unwater` | `{ flower_id, event_id }` | Removes a watering event (undo accidental click) |
 | `flower_management/flower/ask_ai` | `{ flower_id, language?: "en" \| "de", apply_care_info?: boolean }` | Invokes `ai_service.py` with name, room, watering history, and latest photo; returns structured `AiPlantResult` |

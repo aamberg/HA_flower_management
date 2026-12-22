@@ -26,11 +26,13 @@ import type {
   FlowerManagementData,
   FlowerManagementStatePayload,
   MoistureSensorOption,
+  PlaceableItem,
   PlantPhoto,
   RoomClimateReadings,
   SaveFloorplanInput,
   UpsertFloorInput,
   UpsertFlowerInput,
+  UpsertPlaceableInput,
   WaterFlowerInput,
   WateringEvent,
   ZoneClimateReadings,
@@ -469,11 +471,65 @@ export function createSeededMockData(
     },
   };
 
+  const placeables: Record<string, PlaceableItem> = {
+    furn_dining_table: {
+      id: "furn_dining_table",
+      kind: "furniture",
+      floor_id: "floor_1",
+      room_id: "room_living",
+      catalog_id: "dining_table",
+      x: 3.1,
+      y: 1.5,
+      rotation_rad: 0,
+      width_m: 1.6,
+      depth_m: 0.9,
+      height_m: 0.75,
+      color: "#a47a51",
+      can_place_flowers: true,
+      can_wall_mount: false,
+      metadata: {},
+    },
+    furn_sideboard: {
+      id: "furn_sideboard",
+      kind: "furniture",
+      floor_id: "floor_1",
+      room_id: "room_kitchen",
+      catalog_id: "sideboard",
+      x: 6.8,
+      y: 1.4,
+      rotation_rad: 0,
+      width_m: 1.6,
+      depth_m: 0.45,
+      height_m: 0.9,
+      color: "#8c6d50",
+      can_place_flowers: true,
+      can_wall_mount: false,
+      metadata: {},
+    },
+    furn_plant_stand: {
+      id: "furn_plant_stand",
+      kind: "furniture",
+      floor_id: "floor_1",
+      room_id: "room_bedroom",
+      catalog_id: "plant_stand",
+      x: 2.4,
+      y: 5.8,
+      rotation_rad: 0,
+      width_m: 0.45,
+      depth_m: 0.45,
+      height_m: 0.75,
+      color: "#5c646e",
+      can_place_flowers: true,
+      can_wall_mount: false,
+      metadata: {},
+    },
+  };
+
   return {
     schema_version: 1,
     floors: [groundFloor],
     flowers,
-    placeables: {},
+    placeables,
   };
 }
 
@@ -576,6 +632,31 @@ export class MockApiClient implements ApiClient {
           }
           if (flower.zone_id === undefined) {
             flower.zone_id = null;
+          }
+        }
+        if (!parsed.placeables || typeof parsed.placeables !== "object") {
+          parsed.placeables = {};
+        } else {
+          for (const item of Object.values(parsed.placeables)) {
+            if (
+              typeof item.height_m !== "number" ||
+              !Number.isFinite(item.height_m) ||
+              item.height_m <= 0
+            ) {
+              item.height_m = 0.75;
+            }
+            if (typeof item.can_place_flowers !== "boolean") {
+              item.can_place_flowers = false;
+            }
+            if (typeof item.can_wall_mount !== "boolean") {
+              item.can_wall_mount = false;
+            }
+            const normColor = normalizeHexColor(item.color);
+            if (normColor !== null) {
+              item.color = normColor;
+            } else {
+              delete item.color;
+            }
           }
         }
         return parsed;
@@ -698,6 +779,11 @@ export class MockApiClient implements ApiClient {
       if (flower.floor_id === floor.id) {
         flower.room_id = findRoomForPoint(flower.x, flower.y, floor);
         flower.zone_id = findZoneForPoint(flower.x, flower.y, floor);
+      }
+    }
+    for (const item of Object.values(this.data.placeables ?? {})) {
+      if (item.floor_id === floor.id) {
+        item.room_id = findRoomForPoint(item.x, item.y, floor);
       }
     }
   }
@@ -871,6 +957,11 @@ export class MockApiClient implements ApiClient {
         delete this.data.flowers[fid];
       }
     }
+    for (const [pid, item] of Object.entries(this.data.placeables ?? {})) {
+      if (item.floor_id === floorId) {
+        delete this.data.placeables[pid];
+      }
+    }
     this.saveToStorage();
     const payload = this.buildPayload();
     this.notify(payload);
@@ -949,6 +1040,94 @@ export class MockApiClient implements ApiClient {
       throw new Error(`Unknown flower_id: ${flowerId}`);
     }
     delete this.data.flowers[flowerId];
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return payload;
+  }
+
+  async upsertPlaceable(
+    input: UpsertPlaceableInput,
+  ): Promise<{ placeable: PlaceableItem } & FlowerManagementStatePayload> {
+    const floor = this.getFloorOrThrow(input.floor_id);
+    if (!this.data.placeables) {
+      this.data.placeables = {};
+    }
+    const placeableId = input.placeable_id ?? generateId("place");
+    const existing = this.data.placeables[placeableId];
+    const x = roundMeters(input.x);
+    const y = roundMeters(input.y);
+    const roomId = findRoomForPoint(x, y, floor);
+    const rotationRad = Number(
+      (
+        (input.rotation_rad !== undefined
+          ? input.rotation_rad
+          : (existing?.rotation_rad ?? 0)) as number
+      ).toFixed(4),
+    );
+    const widthM = roundMeters(
+      Math.max(0.05, input.width_m ?? existing?.width_m ?? 0.5),
+    );
+    const depthM = roundMeters(
+      Math.max(0.05, input.depth_m ?? existing?.depth_m ?? 0.5),
+    );
+    const heightM = roundMeters(
+      Math.max(0.01, input.height_m ?? existing?.height_m ?? 0.75),
+    );
+
+    const placeable: PlaceableItem = {
+      id: placeableId,
+      kind: input.kind ?? existing?.kind ?? "furniture",
+      floor_id: input.floor_id,
+      room_id: roomId,
+      x,
+      y,
+      rotation_rad: rotationRad,
+      width_m: widthM,
+      depth_m: depthM,
+      height_m: heightM,
+      can_place_flowers:
+        input.can_place_flowers ?? existing?.can_place_flowers ?? false,
+      can_wall_mount: input.can_wall_mount ?? existing?.can_wall_mount ?? false,
+      metadata:
+        input.metadata !== undefined
+          ? structuredClone(input.metadata)
+          : existing
+            ? structuredClone(existing.metadata)
+            : {},
+    };
+
+    const rawCatalogId =
+      input.catalog_id !== undefined ? input.catalog_id : existing?.catalog_id;
+    if (typeof rawCatalogId === "string" && rawCatalogId.trim().length > 0) {
+      placeable.catalog_id = rawCatalogId.trim();
+    }
+
+    const rawColor = input.color !== undefined ? input.color : existing?.color;
+    const normColor = normalizeHexColor(rawColor);
+    if (normColor !== null) {
+      placeable.color = normColor;
+    }
+
+    const rawLabel = input.label !== undefined ? input.label : existing?.label;
+    if (typeof rawLabel === "string" && rawLabel.trim().length > 0) {
+      placeable.label = rawLabel.trim();
+    }
+
+    this.data.placeables[placeableId] = placeable;
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return { placeable: structuredClone(placeable), ...payload };
+  }
+
+  async deletePlaceable(
+    placeableId: string,
+  ): Promise<FlowerManagementStatePayload> {
+    if (!this.data.placeables?.[placeableId]) {
+      throw new Error(`Unknown placeable_id: ${placeableId}`);
+    }
+    delete this.data.placeables[placeableId];
     this.saveToStorage();
     const payload = this.buildPayload();
     this.notify(payload);

@@ -14,6 +14,7 @@ from .ai_service import AiNotConfiguredError, AiServiceError
 from .const import (
     DOMAIN,
     MAX_OPENINGS_PER_WALL,
+    PLACEABLE_KINDS,
     WALL_OPENING_HINGES,
     WALL_OPENING_KINDS,
     WALL_OPENING_SWING_SIDES,
@@ -514,6 +515,88 @@ async def ws_flower_unwater(
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/placeable/upsert",
+        vol.Optional("placeable_id"): _valid_id,
+        vol.Optional("kind", default="furniture"): vol.In(PLACEABLE_KINDS),
+        vol.Required("floor_id"): _valid_id,
+        vol.Optional("catalog_id"): vol.Any(None, _valid_id),
+        vol.Required("x"): _finite_float(-1000.0, 1000.0),
+        vol.Required("y"): _finite_float(-1000.0, 1000.0),
+        vol.Optional("rotation_rad"): vol.Any(
+            None, _finite_float(-math.tau * 2, math.tau * 2)
+        ),
+        vol.Optional("width_m"): vol.Any(None, _finite_float(0.05, 20.0)),
+        vol.Optional("depth_m"): vol.Any(None, _finite_float(0.05, 20.0)),
+        vol.Optional("height_m"): vol.Any(None, _finite_float(0.01, 10.0)),
+        vol.Optional("color"): _optional_hex_color,
+        vol.Optional("can_place_flowers"): vol.Any(None, bool),
+        vol.Optional("can_wall_mount"): vol.Any(None, bool),
+        vol.Optional("label"): vol.Any(None, _bounded_str(120, allow_empty=True)),
+        vol.Optional("metadata"): vol.Any(None, dict),
+    }
+)
+@websocket_api.async_response
+async def ws_placeable_upsert(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Create or update a placeable item and return it plus updated state."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    payload: dict[str, Any] = {
+        k: v for k, v in msg.items() if k not in ("id", "type", "placeable_id")
+    }
+    if msg.get("placeable_id"):
+        payload["id"] = msg["placeable_id"]
+
+    try:
+        placeable = await coordinator.async_upsert_placeable(payload)
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid_request", str(err))
+        return
+
+    connection.send_result(
+        msg["id"],
+        {"placeable": placeable, **coordinator.get_state_payload()},
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/placeable/delete",
+        vol.Required("placeable_id"): _valid_id,
+    }
+)
+@websocket_api.async_response
+async def ws_placeable_delete(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Delete a placeable item and return updated state."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    try:
+        await coordinator.async_delete_placeable(msg["placeable_id"])
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+
+    connection.send_result(msg["id"], coordinator.get_state_payload())
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/flower/ask_ai",
         vol.Required("flower_id"): _valid_id,
         vol.Optional("language", default="en"): vol.In(["en", "de"]),
@@ -564,6 +647,8 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_floor_delete)
     websocket_api.async_register_command(hass, ws_flower_upsert)
     websocket_api.async_register_command(hass, ws_flower_delete)
+    websocket_api.async_register_command(hass, ws_placeable_upsert)
+    websocket_api.async_register_command(hass, ws_placeable_delete)
     websocket_api.async_register_command(hass, ws_flower_water)
     websocket_api.async_register_command(hass, ws_flower_unwater)
     websocket_api.async_register_command(hass, ws_flower_ask_ai)

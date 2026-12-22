@@ -585,3 +585,71 @@ async def test_coordinator_tracks_climate_sensors_and_handles_unavailable(
 
     unsub()
     await coordinator.async_unload()
+
+
+async def test_storage_normalizes_placeables_and_legacy_records(hass: Any) -> None:
+    storage = FlowerManagementStorage(hass)
+    data = await storage.async_load()
+    data["placeables"] = {
+        "p_table": {
+            "id": "p_table",
+            "kind": "furniture",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "room_id": "room_1",
+            "catalog_id": " dining_table ",
+            "x": 1.23456,
+            "y": 2.98765,
+            "rotation_rad": 1.5707963,
+            "width_m": 1.6004,
+            "depth_m": 0.9006,
+            "height_m": 0.7499,
+            "color": "#A8C",
+            "can_place_flowers": True,
+            "can_wall_mount": False,
+            "label": "  Oak Table  ",
+            "metadata": {"custom": "yes"},
+        },
+        "p_legacy": {
+            "id": "p_legacy",
+            "kind": "unknown_kind",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "x": 0.5,
+            "y": 0.5,
+            "width_m": 0.01,
+            "depth_m": -1.0,
+            "color": "not-a-hex",
+        },
+    }
+
+    saved = await storage.async_save(data)
+    table = saved["placeables"]["p_table"]
+    assert table == {
+        "id": "p_table",
+        "kind": "furniture",
+        "floor_id": DEFAULT_FLOOR_ID,
+        "room_id": "room_1",
+        "catalog_id": "dining_table",
+        "x": 1.235,
+        "y": 2.988,
+        "rotation_rad": 1.5708,
+        "width_m": 1.6,
+        "depth_m": 0.901,
+        "height_m": 0.75,
+        "color": "#aa88cc",
+        "can_place_flowers": True,
+        "can_wall_mount": False,
+        "label": "Oak Table",
+        "metadata": {"custom": "yes"},
+    }
+
+    legacy = saved["placeables"]["p_legacy"]
+    assert legacy["kind"] == "decoration"
+    assert legacy["width_m"] == 0.05
+    assert legacy["depth_m"] == 0.05
+    assert legacy["height_m"] == 0.75
+    assert legacy["can_place_flowers"] is False
+    assert legacy["can_wall_mount"] is False
+    assert "color" not in legacy
+    assert "catalog_id" not in legacy
+    assert "label" not in legacy
+    assert legacy["metadata"] == {}

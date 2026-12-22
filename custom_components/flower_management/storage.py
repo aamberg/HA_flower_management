@@ -16,8 +16,12 @@ from .const import (
     DEFAULT_FLOOR_NAME,
     DEFAULT_FLOWER_DIAMETER_M,
     DEFAULT_FLOWER_Z_M,
+    DEFAULT_PLACEABLE_DEPTH_M,
+    DEFAULT_PLACEABLE_HEIGHT_M,
+    DEFAULT_PLACEABLE_WIDTH_M,
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
+    PLACEABLE_KINDS,
     SCHEMA_VERSION,
     STORAGE_KEY,
     STORAGE_VERSION,
@@ -291,20 +295,57 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
 
 
 def _normalize_placeable(item_id: str, item: dict[str, Any]) -> dict[str, Any]:
-    """Normalize a future placeable item (decoration or HA entity)."""
+    """Normalize a placeable item (furniture, decoration, or HA entity)."""
     pid = str(item.get("id") or item_id)
-    return {
+    raw_kind = str(item.get("kind") or "decoration")
+    kind = raw_kind if raw_kind in PLACEABLE_KINDS else "decoration"
+    width_raw = item.get("width_m")
+    depth_raw = item.get("depth_m")
+    height_raw = item.get("height_m")
+    width_m = round_m(
+        max(
+            0.05,
+            float(width_raw if width_raw is not None else DEFAULT_PLACEABLE_WIDTH_M),
+        )
+    )
+    depth_m = round_m(
+        max(
+            0.05,
+            float(depth_raw if depth_raw is not None else DEFAULT_PLACEABLE_DEPTH_M),
+        )
+    )
+    height_m = round_m(
+        max(
+            0.01,
+            float(height_raw if height_raw is not None else DEFAULT_PLACEABLE_HEIGHT_M),
+        )
+    )
+    raw_metadata = item.get("metadata")
+    normalized: dict[str, Any] = {
         "id": pid,
-        "kind": str(item.get("kind") or "decoration"),
+        "kind": kind,
         "floor_id": str(item.get("floor_id") or DEFAULT_FLOOR_ID),
         "room_id": str(item["room_id"]) if item.get("room_id") is not None else None,
         "x": round_m(item.get("x", 0.0)),
         "y": round_m(item.get("y", 0.0)),
         "rotation_rad": round(float(item.get("rotation_rad", 0.0)), 4),
-        "width_m": round_m(item.get("width_m", 0.5)),
-        "depth_m": round_m(item.get("depth_m", 0.5)),
-        "metadata": deepcopy(item.get("metadata") or {}),
+        "width_m": width_m,
+        "depth_m": depth_m,
+        "height_m": height_m,
+        "can_place_flowers": bool(item.get("can_place_flowers", False)),
+        "can_wall_mount": bool(item.get("can_wall_mount", False)),
+        "metadata": deepcopy(raw_metadata) if isinstance(raw_metadata, dict) else {},
     }
+    catalog_id = item.get("catalog_id")
+    if isinstance(catalog_id, str) and catalog_id.strip():
+        normalized["catalog_id"] = catalog_id.strip()
+    color = normalize_hex_color(item.get("color"))
+    if color is not None:
+        normalized["color"] = color
+    label = item.get("label")
+    if isinstance(label, str) and label.strip():
+        normalized["label"] = label.strip()
+    return normalized
 
 
 def normalize_data(raw: dict[str, Any] | None) -> tuple[dict[str, Any], bool]:

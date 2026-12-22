@@ -10,10 +10,12 @@ import type {
   Flower,
   FlowerManagementStatePayload,
   MoistureSensorOption,
+  PlaceableItem,
   PlantPhoto,
   SaveFloorplanInput,
   UpsertFloorInput,
   UpsertFlowerInput,
+  UpsertPlaceableInput,
   ViewMode,
   WaterFlowerInput,
 } from "../api/types";
@@ -28,12 +30,17 @@ export interface FlowerStore {
   setActiveFloorId: (floorId: string) => void;
   activeFloor: Floor | null;
   activeFloorFlowers: Flower[];
+  activeFloorPlaceables: PlaceableItem[];
   refresh: () => Promise<void>;
   saveFloorplan: (input: SaveFloorplanInput) => Promise<void>;
   upsertFloor: (input: UpsertFloorInput) => Promise<void>;
   deleteFloor: (floorId: string) => Promise<void>;
   upsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   deleteFlower: (flowerId: string) => Promise<void>;
+  upsertPlaceable: (
+    input: UpsertPlaceableInput,
+  ) => Promise<PlaceableItem | null>;
+  deletePlaceable: (placeableId: string) => Promise<void>;
   waterFlower: (input: WaterFlowerInput) => Promise<void>;
   unwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
   uploadPhoto: (flowerId: string, file: File) => Promise<PlantPhoto | null>;
@@ -183,6 +190,34 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     [client, applyPayload],
   );
 
+  const upsertPlaceable = useCallback(
+    async (input: UpsertPlaceableInput): Promise<PlaceableItem | null> => {
+      setError(null);
+      try {
+        const result = await client.upsertPlaceable(input);
+        applyPayload(result);
+        return result.placeable;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        return null;
+      }
+    },
+    [client, applyPayload],
+  );
+
+  const deletePlaceable = useCallback(
+    async (placeableId: string) => {
+      setError(null);
+      try {
+        const payload = await client.deletePlaceable(placeableId);
+        applyPayload(payload);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [client, applyPayload],
+  );
+
   const waterFlower = useCallback(
     async (input: WaterFlowerInput) => {
       setError(null);
@@ -286,6 +321,13 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [state, activeFloorId]);
 
+  const activeFloorPlaceables = useMemo(() => {
+    if (!state || !activeFloorId) return [];
+    return Object.values(state.data.placeables ?? {}).filter(
+      (item) => item.floor_id === activeFloorId,
+    );
+  }, [state, activeFloorId]);
+
   return {
     state,
     loading,
@@ -296,12 +338,15 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     setActiveFloorId,
     activeFloor,
     activeFloorFlowers,
+    activeFloorPlaceables,
     refresh,
     saveFloorplan,
     upsertFloor,
     deleteFloor,
     upsertFlower,
     deleteFlower,
+    upsertPlaceable,
+    deletePlaceable,
     waterFlower,
     unwaterFlower,
     uploadPhoto,

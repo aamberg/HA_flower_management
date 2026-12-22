@@ -152,16 +152,26 @@ export interface PlantCareInfo {
   source: "ai" | "manual";
 }
 
+export type PlaceableKind = "furniture" | "decoration" | "ha_entity";
+
 export interface PlaceableItem {
   id: string;
-  kind: "decoration" | "ha_entity";
+  kind: PlaceableKind;
   floor_id: string;
   room_id: string | null;
+  catalog_id?: string;
   x: number;
   y: number;
   rotation_rad: number;
   width_m: number;
   depth_m: number;
+  height_m: number;
+  /** Optional primary surface color in normalized hex format (#rrggbb). */
+  color?: string;
+  can_place_flowers: boolean;
+  can_wall_mount: boolean;
+  /** Optional user-defined display label. */
+  label?: string;
   metadata: Record<string, unknown>;
 }
 
@@ -245,6 +255,24 @@ export interface UpsertFlowerInput {
   moisture_entity_id?: string | null;
   moisture_low_threshold?: number | null;
   care_info?: PlantCareInfo | null;
+}
+
+export interface UpsertPlaceableInput {
+  placeable_id?: string;
+  kind?: PlaceableKind;
+  floor_id: string;
+  catalog_id?: string | null;
+  x: number;
+  y: number;
+  rotation_rad?: number;
+  width_m?: number;
+  depth_m?: number;
+  height_m?: number;
+  color?: string | null;
+  can_place_flowers?: boolean;
+  can_wall_mount?: boolean;
+  label?: string | null;
+  metadata?: Record<string, unknown>;
 }
 
 export interface WaterFlowerInput {
