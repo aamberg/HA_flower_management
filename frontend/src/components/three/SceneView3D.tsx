@@ -1,10 +1,13 @@
-import { Compass, Droplets, Grid2x2, Layers } from "lucide-react";
+import { Compass, Droplets, Grid2x2, Layers, Thermometer } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
+  ClimateReading,
   ComputedFlowerStatus,
   Floor,
   Flower,
+  RoomClimateReadings,
   ThemeMode,
+  ZoneClimateReadings,
 } from "../../api/types";
 import type { WallCutawayMode } from "../../geometry/wallCutaway";
 import type { Translator } from "../../i18n";
@@ -16,9 +19,57 @@ export interface SceneView3DProps {
   floor: Floor;
   flowers: Flower[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
+  roomClimate?: Record<string, RoomClimateReadings>;
+  zoneClimate?: Record<string, ZoneClimateReadings>;
   theme: ThemeMode;
   renderMode?: "3d" | "pixel";
   onOpenFlowerMenu: (flowerId: string, anchor: { x: number; y: number }) => void;
+}
+
+function formatChipValue(reading: ClimateReading): string {
+  const value =
+    Number.isInteger(reading.value) || reading.value === null
+      ? String(reading.value)
+      : reading.value.toFixed(1);
+  return reading.unit ? `${value} ${reading.unit}` : value;
+}
+
+function LabelClimateLine({
+  climate,
+}: {
+  climate?: RoomClimateReadings;
+}) {
+  const temp =
+    climate?.temperature?.available && climate.temperature.value !== null
+      ? climate.temperature
+      : null;
+  const hum =
+    climate?.humidity?.available && climate.humidity.value !== null
+      ? climate.humidity
+      : null;
+  if (!temp && !hum) return null;
+
+  return (
+    <span className="fm-3d-label-climate">
+      {temp && (
+        <span className="fm-3d-label-chip">
+          <Thermometer size={10} aria-hidden="true" />
+          <span>{formatChipValue(temp)}</span>
+        </span>
+      )}
+      {temp && hum && (
+        <span className="fm-3d-label-sep" aria-hidden="true">
+          ·
+        </span>
+      )}
+      {hum && (
+        <span className="fm-3d-label-chip">
+          <Droplets size={10} aria-hidden="true" />
+          <span>{formatChipValue(hum)}</span>
+        </span>
+      )}
+    </span>
+  );
 }
 
 export function SceneView3D({
@@ -26,6 +77,8 @@ export function SceneView3D({
   floor,
   flowers,
   flowerStatuses,
+  roomClimate = {},
+  zoneClimate = {},
   theme,
   renderMode = "3d",
   onOpenFlowerMenu,
@@ -161,7 +214,8 @@ export function SceneView3D({
             className="fm-3d-room-label"
             style={{ visibility: "hidden" }}
           >
-            {room.name}
+            <span className="fm-3d-label-name">{room.name}</span>
+            <LabelClimateLine climate={roomClimate[room.id]} />
           </div>
         ))}
         {zones.map((zone) => (
@@ -178,7 +232,8 @@ export function SceneView3D({
             className="fm-3d-zone-label"
             style={{ visibility: "hidden" }}
           >
-            {zone.name}
+            <span className="fm-3d-label-name">{zone.name}</span>
+            <LabelClimateLine climate={zoneClimate[zone.id]} />
           </div>
         ))}
       </div>

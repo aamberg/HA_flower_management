@@ -170,6 +170,8 @@ export function App({
           floor={store.activeFloor}
           flowers={store.activeFloorFlowers}
           flowerStatuses={store.state.flower_statuses}
+          roomClimate={store.state.room_climate ?? {}}
+          zoneClimate={store.state.zone_climate ?? {}}
           theme={theme}
           renderMode={
             PIXEL_VIEW_ENABLED && store.activeView === "pixel" ? "pixel" : "3d"

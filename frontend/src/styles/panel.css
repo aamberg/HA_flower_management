@@ -1825,8 +1825,12 @@
   position: absolute;
   top: 0;
   left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.88);
   color: #363d46;
   font-size: 11px;
@@ -1851,8 +1855,12 @@
   position: absolute;
   top: 0;
   left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: rgba(240, 253, 250, 0.92);
   color: #0f766e;
   font-size: 11px;
@@ -1866,6 +1874,31 @@
   background: rgba(15, 36, 34, 0.88);
   color: #5eead4;
   border-color: #2dd4bf;
+}
+
+.fm-3d-label-name {
+  line-height: 1.25;
+}
+
+.fm-3d-label-climate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  opacity: 0.85;
+}
+
+.fm-3d-label-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.fm-3d-label-sep {
+  opacity: 0.55;
 }
 
 .fm-3d-droplet-badge {
