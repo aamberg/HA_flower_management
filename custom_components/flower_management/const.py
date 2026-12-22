@@ -18,6 +18,12 @@ DEFAULT_DUE_SOON_HOURS = 24
 DEFAULT_FLOOR_ID = "floor_1"
 DEFAULT_FLOOR_NAME = "Ground Floor"
 
+# Wall opening enums & limits
+WALL_OPENING_KINDS = ("window", "door", "terrace_single", "terrace_double")
+WALL_OPENING_SWING_SIDES = ("left", "right")
+WALL_OPENING_HINGES = ("start", "end")
+MAX_OPENINGS_PER_WALL = 32
+
 # Flower status values
 STATUS_OK = "ok"
 STATUS_DUE_SOON = "due_soon"

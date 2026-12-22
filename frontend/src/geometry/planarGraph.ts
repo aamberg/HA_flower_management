@@ -16,6 +16,10 @@ import {
   polygonSignedArea,
   projectPointToSegment,
 } from "./pointInPolygon";
+import {
+  clampOpeningsToWallLength,
+  splitOpeningsForWallSegment,
+} from "./wallOpenings";
 
 export const SNAP_EPSILON_M = 0.02;
 export const MIN_ROOM_AREA_M2 = 0.05;
@@ -225,14 +229,25 @@ export function normalizePlanarGraph(
     }
 
     interiorHits.sort((a, b) => a.t - b.t);
+    const wallLen = distance2D(start, end);
     const chain = [
       wall.start_vertex_id,
       ...interiorHits.map((h) => h.vertexId),
       wall.end_vertex_id,
     ];
+    const chainDistances = [
+      0,
+      ...interiorHits.map((h) => h.t * wallLen),
+      wallLen,
+    ];
     for (let i = 0; i < chain.length - 1; i++) {
       const segId = i === 0 ? wall.id : makeNextId("w", usedWallIds);
       usedWallIds[segId] = true;
+      const childOpenings = splitOpeningsForWallSegment(
+        wall.openings,
+        chainDistances[i]!,
+        chainDistances[i + 1]!,
+      );
       splitWalls.push({
         id: segId,
         start_vertex_id: chain[i]!,
@@ -240,6 +255,7 @@ export function normalizePlanarGraph(
         ...(wall.thickness_m !== undefined
           ? { thickness_m: roundMeters(wall.thickness_m) }
           : {}),
+        ...(childOpenings.length > 0 ? { openings: childOpenings } : {}),
       });
     }
   }
@@ -262,6 +278,8 @@ export function normalizePlanarGraph(
     if (!wallId || wallsOut[wallId]) {
       wallId = makeNextId("w", wallsOut);
     }
+    const wallLen = distance2D(start, end);
+    const clampedOpenings = clampOpeningsToWallLength(wall.openings, wallLen);
     wallsOut[wallId] = {
       id: wallId,
       start_vertex_id: wall.start_vertex_id,
@@ -269,6 +287,7 @@ export function normalizePlanarGraph(
       ...(wall.thickness_m !== undefined
         ? { thickness_m: roundMeters(wall.thickness_m) }
         : {}),
+      ...(clampedOpenings.length > 0 ? { openings: clampedOpenings } : {}),
     };
   }
 

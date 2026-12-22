@@ -11,7 +11,13 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
 from .ai_service import AiNotConfiguredError, AiServiceError
-from .const import DOMAIN
+from .const import (
+    DOMAIN,
+    MAX_OPENINGS_PER_WALL,
+    WALL_OPENING_HINGES,
+    WALL_OPENING_KINDS,
+    WALL_OPENING_SWING_SIDES,
+)
 from .coordinator import FlowerManagementCoordinator
 
 _WS_REGISTERED_KEY = f"{DOMAIN}_ws_registered"
@@ -99,12 +105,28 @@ VERTEX_SCHEMA = vol.Schema(
     }
 )
 
+WALL_OPENING_SCHEMA = vol.Schema(
+    {
+        vol.Required("id"): _valid_id,
+        vol.Required("kind"): vol.In(WALL_OPENING_KINDS),
+        vol.Required("offset_m"): _finite_float(0.0, 1000.0),
+        vol.Required("width_m"): _finite_float(0.1, 20.0),
+        vol.Optional("height_m"): vol.Any(None, _finite_float(0.1, 10.0)),
+        vol.Optional("sill_height_m"): vol.Any(None, _finite_float(0.0, 10.0)),
+        vol.Optional("swing_side"): vol.Any(None, vol.In(WALL_OPENING_SWING_SIDES)),
+        vol.Optional("hinge"): vol.Any(None, vol.In(WALL_OPENING_HINGES)),
+    }
+)
+
 WALL_SCHEMA = vol.Schema(
     {
         vol.Required("id"): _valid_id,
         vol.Required("start_vertex_id"): _valid_id,
         vol.Required("end_vertex_id"): _valid_id,
         vol.Optional("thickness_m"): vol.Any(None, _finite_float(0.02, 2.0)),
+        vol.Optional("openings"): vol.All(
+            [WALL_OPENING_SCHEMA], vol.Length(max=MAX_OPENINGS_PER_WALL)
+        ),
     }
 )
 

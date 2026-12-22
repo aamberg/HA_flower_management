@@ -104,6 +104,71 @@ async def test_storage_rounds_meter_coordinates_to_millimeters(hass: Any) -> Non
     assert saved3["flowers"]["f1"]["z"] == 0.0
 
 
+async def test_storage_normalizes_wall_openings_and_drops_invalid(hass: Any) -> None:
+    storage = FlowerManagementStorage(hass)
+    data = await storage.async_load()
+    floor = data["floors"][0]
+    floor["vertices"] = {
+        "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+        "v2": {"id": "v2", "x": 5.0, "y": 0.0},
+    }
+    floor["walls"] = {
+        "w1": {
+            "id": "w1",
+            "start_vertex_id": "v1",
+            "end_vertex_id": "v2",
+            "openings": [
+                {
+                    "id": "op_win",
+                    "kind": "window",
+                    "offset_m": 1.23456,
+                    "width_m": 1.4444,
+                    "height_m": 1.2229,
+                    "sill_height_m": 0.8999,
+                },
+                {
+                    "id": "op_door",
+                    "kind": "door",
+                    "offset_m": 3.5,
+                    "width_m": 0.9,
+                    "swing_side": "left",
+                    "hinge": "end",
+                },
+                # Invalid entries that must be dropped silently
+                {"id": "op_bad_kind", "kind": "skylight", "offset_m": 1.0, "width_m": 1.0},
+                {"id": "op_zero_w", "kind": "window", "offset_m": 1.0, "width_m": 0.0},
+            ],
+        },
+        "w2": {
+            "id": "w2",
+            "start_vertex_id": "v1",
+            "end_vertex_id": "v2",
+        },
+    }
+
+    saved = await storage.async_save(data)
+    w1_openings = saved["floors"][0]["walls"]["w1"]["openings"]
+    assert len(w1_openings) == 2
+    assert w1_openings[0] == {
+        "id": "op_win",
+        "kind": "window",
+        "offset_m": 1.235,
+        "width_m": 1.444,
+        "height_m": 1.223,
+        "sill_height_m": 0.9,
+    }
+    assert w1_openings[1] == {
+        "id": "op_door",
+        "kind": "door",
+        "offset_m": 3.5,
+        "width_m": 0.9,
+        "swing_side": "left",
+        "hinge": "end",
+    }
+    # Wall without openings keeps backward-compatible shape (no empty openings key)
+    assert "openings" not in saved["floors"][0]["walls"]["w2"]
+
+
 async def test_coordinator_floorplan_flowers_watering_and_moisture(
     hass: Any,
     config_entry: Any,

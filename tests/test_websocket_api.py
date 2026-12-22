@@ -292,3 +292,118 @@ async def test_ws_schema_rejects_nan_inf_traversal_and_oversized_inputs(
     assert err_res["error"]["code"] == "not_found"
 
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_wall_openings_validation_and_persistence(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+
+    vertices = {
+        "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+        "v2": {"id": "v2", "x": 5.0, "y": 0.0},
+    }
+
+    # Valid openings save and round cleanly
+    ok_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 200,
+            "type": f"{DOMAIN}/save_floorplan",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "vertices": vertices,
+            "walls": {
+                "w1": {
+                    "id": "w1",
+                    "start_vertex_id": "v1",
+                    "end_vertex_id": "v2",
+                    "openings": [
+                        {
+                            "id": "op_1",
+                            "kind": "window",
+                            "offset_m": 1.5,
+                            "width_m": 1.2,
+                            "height_m": 1.2,
+                            "sill_height_m": 0.9,
+                        },
+                        {
+                            "id": "op_2",
+                            "kind": "terrace_double",
+                            "offset_m": 3.5,
+                            "width_m": 1.8,
+                            "swing_side": "right",
+                            "hinge": "start",
+                        },
+                    ],
+                }
+            },
+            "rooms": {},
+        },
+    )
+    assert ok_res["success"] is True
+    saved_openings = ok_res["result"]["data"]["floors"][0]["walls"]["w1"]["openings"]
+    assert len(saved_openings) == 2
+    assert saved_openings[0]["kind"] == "window"
+    assert saved_openings[1]["kind"] == "terrace_double"
+
+    # Reject invalid opening payloads
+    bad_openings = [
+        {"id": "bad_kind", "kind": "garage", "offset_m": 1.0, "width_m": 1.0},
+        {"id": "bad_nan", "kind": "door", "offset_m": math.nan, "width_m": 0.9},
+        {"id": "bad_inf", "kind": "door", "offset_m": 1.0, "width_m": math.inf},
+        {"id": "bad_w", "kind": "window", "offset_m": 1.0, "width_m": 50.0},
+        {"id": "bad_swing", "kind": "door", "offset_m": 1.0, "width_m": 0.9, "swing_side": "up"},
+        {"id": "bad_hinge", "kind": "door", "offset_m": 1.0, "width_m": 0.9, "hinge": "middle"},
+    ]
+    for bad in bad_openings:
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 201,
+                    "type": f"{DOMAIN}/save_floorplan",
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "vertices": vertices,
+                    "walls": {
+                        "w1": {
+                            "id": "w1",
+                            "start_vertex_id": "v1",
+                            "end_vertex_id": "v2",
+                            "openings": [bad],
+                        }
+                    },
+                    "rooms": {},
+                },
+            )
+
+    # Reject more than MAX_OPENINGS_PER_WALL (32)
+    too_many = [
+        {"id": f"op_{i}", "kind": "window", "offset_m": 1.0, "width_m": 0.5}
+        for i in range(33)
+    ]
+    with pytest.raises(vol.Invalid):
+        await dispatch_ws_command(
+            hass,
+            ws_connection,
+            {
+                "id": 202,
+                "type": f"{DOMAIN}/save_floorplan",
+                "floor_id": DEFAULT_FLOOR_ID,
+                "vertices": vertices,
+                "walls": {
+                    "w1": {
+                        "id": "w1",
+                        "start_vertex_id": "v1",
+                        "end_vertex_id": "v2",
+                        "openings": too_many,
+                    }
+                },
+                "rooms": {},
+            },
+        )
+
+    assert await async_unload_entry(hass, config_entry) is True

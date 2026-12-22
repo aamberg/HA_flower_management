@@ -93,15 +93,81 @@ export function createSeededMockData(
       v8: { id: "v8", x: 5.0, y: 7.5 },
     },
     walls: {
-      w1: { id: "w1", start_vertex_id: "v1", end_vertex_id: "v2" },
-      w2: { id: "w2", start_vertex_id: "v2", end_vertex_id: "v3" },
+      w1: {
+        id: "w1",
+        start_vertex_id: "v1",
+        end_vertex_id: "v2",
+        openings: [
+          {
+            id: "op_living_win",
+            kind: "window",
+            offset_m: 1.3,
+            width_m: 1.4,
+          },
+        ],
+      },
+      w2: {
+        id: "w2",
+        start_vertex_id: "v2",
+        end_vertex_id: "v3",
+        openings: [
+          {
+            id: "op_kitchen_win",
+            kind: "window",
+            offset_m: 1.75,
+            width_m: 1.2,
+          },
+        ],
+      },
       w3: { id: "w3", start_vertex_id: "v3", end_vertex_id: "v6" },
       w4: { id: "w4", start_vertex_id: "v5", end_vertex_id: "v6" },
-      w5: { id: "w5", start_vertex_id: "v2", end_vertex_id: "v5" },
-      w6: { id: "w6", start_vertex_id: "v4", end_vertex_id: "v5" },
+      w5: {
+        id: "w5",
+        start_vertex_id: "v2",
+        end_vertex_id: "v5",
+        openings: [
+          {
+            id: "op_living_kitchen_door",
+            kind: "door",
+            offset_m: 2.0,
+            width_m: 0.9,
+            swing_side: "left",
+            hinge: "start",
+          },
+        ],
+      },
+      w6: {
+        id: "w6",
+        start_vertex_id: "v4",
+        end_vertex_id: "v5",
+        openings: [
+          {
+            id: "op_living_bedroom_door",
+            kind: "door",
+            offset_m: 3.4,
+            width_m: 0.9,
+            swing_side: "right",
+            hinge: "end",
+          },
+        ],
+      },
       w7: { id: "w7", start_vertex_id: "v1", end_vertex_id: "v4" },
       w8: { id: "w8", start_vertex_id: "v4", end_vertex_id: "v7" },
-      w9: { id: "w9", start_vertex_id: "v7", end_vertex_id: "v8" },
+      w9: {
+        id: "w9",
+        start_vertex_id: "v7",
+        end_vertex_id: "v8",
+        openings: [
+          {
+            id: "op_bedroom_terrace",
+            kind: "terrace_double",
+            offset_m: 2.5,
+            width_m: 1.8,
+            swing_side: "right",
+            hinge: "start",
+          },
+        ],
+      },
       w10: { id: "w10", start_vertex_id: "v5", end_vertex_id: "v8" },
     },
     rooms: {

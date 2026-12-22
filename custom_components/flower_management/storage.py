@@ -20,6 +20,9 @@ from .const import (
     SCHEMA_VERSION,
     STORAGE_KEY,
     STORAGE_VERSION,
+    WALL_OPENING_HINGES,
+    WALL_OPENING_KINDS,
+    WALL_OPENING_SWING_SIDES,
 )
 
 
@@ -59,6 +62,37 @@ def create_default_data() -> dict[str, Any]:
     }
 
 
+def _normalize_wall_opening(opening: dict[str, Any]) -> dict[str, Any] | None:
+    """Normalize a wall opening record and round meter dimensions to 0.001 m."""
+    opening_id = opening.get("id")
+    kind = opening.get("kind")
+    if not opening_id or kind not in WALL_OPENING_KINDS:
+        return None
+    width_m = round_m(opening.get("width_m", 0.0))
+    if width_m <= 0.0:
+        return None
+    offset_m = round_m(max(0.0, float(opening.get("offset_m", 0.0))))
+    normalized: dict[str, Any] = {
+        "id": str(opening_id),
+        "kind": str(kind),
+        "offset_m": offset_m,
+        "width_m": width_m,
+    }
+    if opening.get("height_m") is not None:
+        normalized["height_m"] = round_m(max(0.0, float(opening["height_m"])))
+    if opening.get("sill_height_m") is not None:
+        normalized["sill_height_m"] = round_m(
+            max(0.0, float(opening["sill_height_m"]))
+        )
+    swing_side = opening.get("swing_side")
+    if swing_side in WALL_OPENING_SWING_SIDES:
+        normalized["swing_side"] = str(swing_side)
+    hinge = opening.get("hinge")
+    if hinge in WALL_OPENING_HINGES:
+        normalized["hinge"] = str(hinge)
+    return normalized
+
+
 def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
     """Normalize a floor record and round all spatial measurements to 0.001 m."""
     vertices_out: dict[str, dict[str, Any]] = {}
@@ -84,6 +118,17 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
         }
         if wall.get("thickness_m") is not None:
             normalized_wall["thickness_m"] = round_m(wall["thickness_m"])
+        raw_openings = wall.get("openings")
+        if isinstance(raw_openings, list):
+            openings_out: list[dict[str, Any]] = []
+            for raw_op in raw_openings:
+                if not isinstance(raw_op, dict):
+                    continue
+                norm_op = _normalize_wall_opening(raw_op)
+                if norm_op is not None:
+                    openings_out.append(norm_op)
+            if openings_out:
+                normalized_wall["openings"] = openings_out
         walls_out[wall_id] = normalized_wall
 
     rooms_out: dict[str, dict[str, Any]] = {}

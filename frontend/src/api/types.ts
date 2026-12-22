@@ -36,11 +36,38 @@ export interface Vertex2D {
   y: number;
 }
 
+export type WallOpeningKind =
+  | "window"
+  | "door"
+  | "terrace_single"
+  | "terrace_double";
+
+export type WallOpeningSwingSide = "left" | "right";
+export type WallOpeningHinge = "start" | "end";
+
+export interface WallOpening {
+  id: string;
+  kind: WallOpeningKind;
+  /** Center distance along wall from start_vertex_id in meters (0.001 m). */
+  offset_m: number;
+  /** Opening width in meters (0.001 m). */
+  width_m: number;
+  /** Optional opening height override in meters. */
+  height_m?: number;
+  /** Optional sill elevation override in meters. */
+  sill_height_m?: number;
+  /** Optional 2D door/terrace swing direction relative to wall tangent. */
+  swing_side?: WallOpeningSwingSide;
+  /** Optional 2D door/terrace hinge end along the wall. */
+  hinge?: WallOpeningHinge;
+}
+
 export interface WallSegment {
   id: string;
   start_vertex_id: string;
   end_vertex_id: string;
   thickness_m?: number;
+  openings?: WallOpening[];
 }
 
 export interface Room {
