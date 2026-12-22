@@ -20,6 +20,7 @@ import type {
   Floor,
   Flower,
   FlowerStatusState,
+  PlaceableItem,
   ThemeMode,
 } from "../../api/types";
 import {
@@ -39,6 +40,10 @@ import {
   buildFloorplanMeshes,
   type FloorplanSceneHandles,
 } from "./FloorplanMeshBuilder";
+import {
+  buildFurnitureMeshes,
+  type FurnitureSceneHandles,
+} from "./FurnitureSceneBuilder";
 import { PixelPass, type PixelScale } from "./PixelPass";
 import {
   buildPixelPlantsMeshes,
@@ -114,6 +119,7 @@ export class SceneController {
   private lastCamCutawayZ = Number.NaN;
 
   private flowers: Flower[] = [];
+  private placeables: PlaceableItem[] = [];
   private flowerById = new Map<string, Flower>();
   private flowerStatuses: Record<string, ComputedFlowerStatus> = {};
   private theme: ThemeMode;
@@ -122,6 +128,7 @@ export class SceneController {
   private pixelScale: PixelScale = 2;
 
   private floorplanHandles: FloorplanSceneHandles | null = null;
+  private furnitureHandles: FurnitureSceneHandles | null = null;
   private plantsHandles: PlantsSceneHandles | null = null;
   private pixelPlantsHandles: PixelPlantsSceneHandles | null = null;
   private pixelPass: PixelPass | null = null;
@@ -326,6 +333,7 @@ export class SceneController {
         this.flowers,
         this.flowerStatuses,
         this.theme,
+        this.placeables,
       );
       this.pixelPlantsHandles.root.visible = this.renderMode === "pixel";
       this.scene.add(this.pixelPlantsHandles.root);
@@ -344,6 +352,7 @@ export class SceneController {
     this.theme = theme;
     this.applyThemeLighting(theme);
     this.floorplanHandles?.applyTheme(theme);
+    this.furnitureHandles?.applyTheme(theme);
     this.plantsHandles?.applyTheme(theme);
     this.pixelPlantsHandles?.applyTheme(theme);
     this.pixelPass?.setTheme(theme);
@@ -402,6 +411,11 @@ export class SceneController {
       this.floorplanHandles.dispose();
       this.floorplanHandles = null;
     }
+    if (this.furnitureHandles) {
+      this.scene.remove(this.furnitureHandles.root);
+      this.furnitureHandles.dispose();
+      this.furnitureHandles = null;
+    }
 
     this.floorplanHandles = buildFloorplanMeshes(
       floor,
@@ -417,22 +431,34 @@ export class SceneController {
     }
   }
 
-  setFlowers(
-    flowers: Flower[],
-    statuses: Record<string, ComputedFlowerStatus>,
-  ): void {
-    this.flowers = flowers;
-    this.flowerStatuses = statuses;
-    this.flowerById = new Map(flowers.map((f) => [f.id, f]));
-    this.overlaysDirty = true;
+  setPlaceables(placeables: PlaceableItem[]): void {
+    this.placeables = placeables;
+    if (this.furnitureHandles) {
+      this.scene.remove(this.furnitureHandles.root);
+      this.furnitureHandles.dispose();
+      this.furnitureHandles = null;
+    }
+    this.furnitureHandles = buildFurnitureMeshes(placeables, this.theme);
+    this.scene.add(this.furnitureHandles.root);
 
+    // Re-sync plant shadows & vertical guide lines against updated furniture surfaces
+    this.rebuildPlants();
+    this.requestRender();
+  }
+
+  private rebuildPlants(): void {
     if (this.plantsHandles) {
       this.scene.remove(this.plantsHandles.root);
       this.plantsHandles.dispose();
       this.plantsHandles = null;
     }
 
-    this.plantsHandles = buildPlantsMeshes(flowers, statuses, this.theme);
+    this.plantsHandles = buildPlantsMeshes(
+      this.flowers,
+      this.flowerStatuses,
+      this.theme,
+      this.placeables,
+    );
     this.plantsHandles.root.visible = this.renderMode === "3d";
     this.scene.add(this.plantsHandles.root);
 
@@ -443,13 +469,26 @@ export class SceneController {
         this.pixelPlantsHandles = null;
       }
       this.pixelPlantsHandles = buildPixelPlantsMeshes(
-        flowers,
-        statuses,
+        this.flowers,
+        this.flowerStatuses,
         this.theme,
+        this.placeables,
       );
       this.pixelPlantsHandles.root.visible = this.renderMode === "pixel";
       this.scene.add(this.pixelPlantsHandles.root);
     }
+  }
+
+  setFlowers(
+    flowers: Flower[],
+    statuses: Record<string, ComputedFlowerStatus>,
+  ): void {
+    this.flowers = flowers;
+    this.flowerStatuses = statuses;
+    this.flowerById = new Map(flowers.map((f) => [f.id, f]));
+    this.overlaysDirty = true;
+
+    this.rebuildPlants();
 
     if (this.hoveredFlowerId && !this.flowerById.has(this.hoveredFlowerId)) {
       this.hoveredFlowerId = null;
@@ -843,6 +882,11 @@ export class SceneController {
       this.scene.remove(this.floorplanHandles.root);
       this.floorplanHandles.dispose();
       this.floorplanHandles = null;
+    }
+    if (this.furnitureHandles) {
+      this.scene.remove(this.furnitureHandles.root);
+      this.furnitureHandles.dispose();
+      this.furnitureHandles = null;
     }
     if (this.plantsHandles) {
       this.scene.remove(this.plantsHandles.root);

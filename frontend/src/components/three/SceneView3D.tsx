@@ -5,6 +5,7 @@ import type {
   ComputedFlowerStatus,
   Floor,
   Flower,
+  PlaceableItem,
   RoomClimateReadings,
   ThemeMode,
   ZoneClimateReadings,
@@ -18,6 +19,7 @@ export interface SceneView3DProps {
   t: Translator;
   floor: Floor;
   flowers: Flower[];
+  placeables?: PlaceableItem[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   roomClimate?: Record<string, RoomClimateReadings>;
   zoneClimate?: Record<string, ZoneClimateReadings>;
@@ -76,6 +78,7 @@ export function SceneView3D({
   t,
   floor,
   flowers,
+  placeables = [],
   flowerStatuses,
   roomClimate = {},
   zoneClimate = {},
@@ -172,6 +175,10 @@ export function SceneView3D({
   useEffect(() => {
     controllerRef.current?.setFlowers(flowers, flowerStatuses);
   }, [flowers, flowerStatuses]);
+
+  useEffect(() => {
+    controllerRef.current?.setPlaceables(placeables);
+  }, [placeables]);
 
   useEffect(() => {
     controllerRef.current?.setWallMode(wallMode);

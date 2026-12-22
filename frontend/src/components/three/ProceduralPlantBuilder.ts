@@ -18,8 +18,10 @@ import type {
   ComputedFlowerStatus,
   Flower,
   FlowerStatusState,
+  PlaceableItem,
   ThemeMode,
 } from "../../api/types";
+import { isFlowerRestingOnFurniture } from "../../geometry/furnitureSnap";
 
 export type PlantArchetype = "leafy" | "tall" | "succulent" | "trailing";
 
@@ -393,6 +395,7 @@ export function buildPlantsMeshes(
   flowers: Flower[],
   statuses: Record<string, ComputedFlowerStatus>,
   initialTheme: ThemeMode,
+  placeables: readonly PlaceableItem[] = [],
 ): PlantsSceneHandles {
   const root = new THREE.Group();
   root.name = "flowers_root";
@@ -416,19 +419,27 @@ export function buildPlantsMeshes(
     plantRoot.name = `flower_${flower.id}`;
     plantRoot.position.set(flower.x, 0, flower.y);
 
-    // 1. Floor contact shadow (always at y = 0.004; expands slightly as z increases)
-    const shadowScale = diameter * (1.28 + Math.min(0.45, elevationZ * 0.18));
+    // 1. Contact shadow (on furniture surface when supported, else on floor y = 0.004)
+    const restingOn = isFlowerRestingOnFurniture(
+      flower.x,
+      flower.y,
+      elevationZ,
+      placeables,
+    );
+    const shadowScale = restingOn
+      ? diameter * 1.16
+      : diameter * (1.28 + Math.min(0.45, elevationZ * 0.18));
     const shadowMesh = new THREE.Mesh(
       cache.shadowGeom,
       initialTheme === "dark" ? cache.shadowMatDark : cache.shadowMatLight,
     );
-    shadowMesh.position.y = 0.004;
+    shadowMesh.position.y = restingOn ? elevationZ + 0.004 : 0.004;
     shadowMesh.scale.set(shadowScale, 1, shadowScale);
     plantRoot.add(shadowMesh);
     shadowMeshes.push(shadowMesh);
 
-    // 2. Subtle vertical elevation guide line when z > 0
-    if (elevationZ > 0.01) {
+    // 2. Subtle vertical elevation guide line only for free-floating/hanging flowers
+    if (elevationZ > 0.01 && !restingOn) {
       const guide = new THREE.Mesh(
         cache.guideGeom,
         initialTheme === "dark" ? cache.guideMatDark : cache.guideMatLight,

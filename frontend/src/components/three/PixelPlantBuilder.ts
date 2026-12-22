@@ -14,8 +14,10 @@ import type {
   ComputedFlowerStatus,
   Flower,
   FlowerStatusState,
+  PlaceableItem,
   ThemeMode,
 } from "../../api/types";
+import { isFlowerRestingOnFurniture } from "../../geometry/furnitureSnap";
 import {
   PLANT_SPRITE_H,
   PLANT_SPRITE_W,
@@ -47,6 +49,7 @@ export function buildPixelPlantsMeshes(
   flowers: Flower[],
   statuses: Record<string, ComputedFlowerStatus>,
   initialTheme: ThemeMode,
+  placeables: readonly PlaceableItem[] = [],
 ): PixelPlantsSceneHandles {
   const root = new THREE.Group();
   root.name = "pixel_flowers_root";
@@ -120,19 +123,27 @@ export function buildPixelPlantsMeshes(
     plantRoot.name = `pixel_flower_${flower.id}`;
     plantRoot.position.set(flower.x, 0, flower.y);
 
-    // 1. Pixel-style floor contact shadow at y = 0.004
-    const shadowScale = diameter * (1.1 + Math.min(0.4, elevationZ * 0.16));
+    // 1. Pixel-style contact shadow (grounded on furniture when supported)
+    const restingOn = isFlowerRestingOnFurniture(
+      flower.x,
+      flower.y,
+      elevationZ,
+      placeables,
+    );
+    const shadowScale = restingOn
+      ? diameter * 1.08
+      : diameter * (1.1 + Math.min(0.4, elevationZ * 0.16));
     const shadowMesh = new THREE.Mesh(
       shadowGeom,
       initialTheme === "dark" ? shadowMatDark : shadowMatLight,
     );
-    shadowMesh.position.y = 0.004;
+    shadowMesh.position.y = restingOn ? elevationZ + 0.004 : 0.004;
     shadowMesh.scale.set(shadowScale, 1, shadowScale);
     plantRoot.add(shadowMesh);
     shadowMeshes.push(shadowMesh);
 
-    // 2. Vertical elevation guide line when z > 0
-    if (elevationZ > 0.01) {
+    // 2. Vertical elevation guide line only for free-floating/hanging flowers
+    if (elevationZ > 0.01 && !restingOn) {
       const guide = new THREE.Mesh(
         guideGeom,
         initialTheme === "dark" ? guideMatDark : guideMatLight,

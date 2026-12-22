@@ -172,6 +172,7 @@ export function App({
           t={t}
           floor={store.activeFloor}
           flowers={store.activeFloorFlowers}
+          placeables={store.activeFloorPlaceables}
           flowerStatuses={store.state.flower_statuses}
           roomClimate={store.state.room_climate ?? {}}
           zoneClimate={store.state.zone_climate ?? {}}
