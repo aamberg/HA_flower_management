@@ -8,12 +8,15 @@ A **HACS-compatible Home Assistant Custom Integration** with a dedicated **Sideb
 
 - **2D Floorplan Editor (Real-World Meters)**
   - Draw connected walls (with vertex snapping, T-junction splitting, and live exact meter entry) or drop rectangular rooms with exact `W × D` dimensions.
+  - Add architectural **wall openings** (windows, doors, single/double terrace entries), draw custom **zones** (rectangle or polygon, inside rooms or open areas), and customize **wall, room, and zone colors**.
+  - Link optional **temperature & humidity sensors** to rooms and zones with live readouts.
+  - Browse and place items from an extensible **Furniture Catalog** (10 starter items) with drag-to-move, rotation, custom colors, dimensions, wall-mountable `z` elevation with magnetic wall snapping, and automatic flower-on-top `z` snapping.
   - Automatic closed-loop room detection with stable room IDs across edits and multi-floor support.
-  - Place, drag, resize (`diameter_m`), and elevate (`z` height for tables, windowsills, and shelves) circular flower footprints, automatically assigned to their enclosing room.
+  - Place, drag, resize (`diameter_m`), and elevate (`z` height for tables, windowsills, shelves, and furniture) circular flower footprints, automatically assigned to their enclosing room and zone.
 - **Interactive 3D Architectural View (Three.js)**
-  - Full orbit/pan/zoom over `2.5 m` walls (`0.15 m` thick) with mobile-first rendering (idle-sleeping render loop, capped DPR, zero cast shadow-map overhead).
-  - Smooth dynamic **wall cutaway (`80% → 30%`)** on front-facing walls of the hovered room (desktop) or tapped room (touch), plus a **Walls: Auto / All Low** toggle and **Reset View** button.
-  - Procedural 3D potted plants scaled to each flower's footprint and `z` elevation, with clickable floating water-droplet badges for overdue and due-soon plants.
+  - Full orbit/pan/zoom over `2.5 m` walls (`0.15 m` thick) with true hollow wall cutouts, frames, glass, custom colors (adapted for Dark Mode), and mobile-first rendering (idle-sleeping render loop, capped DPR, zero cast shadow-map overhead).
+  - Smooth dynamic **wall cutaway (`80% → 30%`)** on all camera-facing walls automatically as you orbit, plus a **Walls: Auto / All Low** toggle and **Reset View** button.
+  - Procedural 3D **furniture** and **potted plants** scaled to each flower's footprint and `z` elevation, grounded surface contact shadows for plants on furniture, room/zone labels with live **temperature & humidity chips**, and clickable floating water-droplet badges for overdue and due-soon plants.
 - **Watering, Soil Moisture & Status Photo Timeline**
   - Unified quick-action menu and rich details drawer shared across views.
   - Schedule-based watering alerts (`ok`, `due_soon`, `overdue`, `unknown`) with full watering history and undo, plus optional Home Assistant soil moisture sensor linking.
@@ -62,6 +65,7 @@ A **HACS-compatible Home Assistant Custom Integration** with a dedicated **Sideb
 | `button.<flower>_water` | Logs a watering event immediately when pressed (great for dashboards, NFC tags, and automations). |
 | `image.<flower>_latest` | Serves the latest uploaded status photo (`image/webp`). |
 | `sensor.<room>_flower_status` | Worst watering severity across all plants in the room (`overdue`, `due_soon`, `ok`, `empty`) with per-status counts. |
+| `sensor.<zone>_flower_status` | Worst watering severity across all plants in the zone (`overdue`, `due_soon`, `ok`, `empty`) with per-status counts. |
 
 ### Services
 
