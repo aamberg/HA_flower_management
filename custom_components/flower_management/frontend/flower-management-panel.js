@@ -28608,7 +28608,22 @@ var Zm = {
 		"scene3d.hintDesktop": "Drag to orbit · Click a plant to manage",
 		"scene3d.hintTouch": "Drag to orbit · Tap a plant to manage",
 		"scene3d.webglLost": "3D view paused (WebGL context lost). Restoring…",
-		"scene3d.noFloorplan": "Draw rooms in the 2D Editor to explore your home in 3D."
+		"scene3d.noFloorplan": "Draw rooms in the 2D Editor to explore your home in 3D.",
+		"furniture.category.tables": "Tables",
+		"furniture.category.storage": "Storage",
+		"furniture.category.seating": "Seating",
+		"furniture.category.bedroom": "Bedroom",
+		"furniture.category.kitchen": "Kitchen",
+		"furniture.item.dining_table": "Dining Table",
+		"furniture.item.coffee_table": "Coffee Table",
+		"furniture.item.sideboard": "Sideboard",
+		"furniture.item.bookshelf": "Bookshelf",
+		"furniture.item.plant_stand": "Plant Stand",
+		"furniture.item.desk": "Desk",
+		"furniture.item.kitchen_counter": "Kitchen Counter",
+		"furniture.item.sofa": "Sofa",
+		"furniture.item.armchair": "Armchair",
+		"furniture.item.bed": "Bed"
 	},
 	de: {
 		"app.title": "Pflanzenverwaltung",
@@ -28799,7 +28814,22 @@ var Zm = {
 		"scene3d.hintDesktop": "Ziehen zum Drehen · Pflanze anklicken",
 		"scene3d.hintTouch": "Ziehen zum Drehen · Pflanze antippen",
 		"scene3d.webglLost": "3D-Ansicht pausiert (WebGL-Kontext verloren). Stelle wieder her…",
-		"scene3d.noFloorplan": "Zeichne Räume im 2D-Editor, um dein Zuhause in 3D zu erkunden."
+		"scene3d.noFloorplan": "Zeichne Räume im 2D-Editor, um dein Zuhause in 3D zu erkunden.",
+		"furniture.category.tables": "Tische",
+		"furniture.category.storage": "Stauraum",
+		"furniture.category.seating": "Sitzmöbel",
+		"furniture.category.bedroom": "Schlafzimmer",
+		"furniture.category.kitchen": "Küche",
+		"furniture.item.dining_table": "Esstisch",
+		"furniture.item.coffee_table": "Couchtisch",
+		"furniture.item.sideboard": "Sideboard",
+		"furniture.item.bookshelf": "Bücherregal",
+		"furniture.item.plant_stand": "Blumenständer",
+		"furniture.item.desk": "Schreibtisch",
+		"furniture.item.kitchen_counter": "Küchenzeile",
+		"furniture.item.sofa": "Sofa",
+		"furniture.item.armchair": "Sessel",
+		"furniture.item.bed": "Bett"
 	}
 };
 function Qm(e) {
