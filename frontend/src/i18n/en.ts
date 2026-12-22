@@ -40,6 +40,7 @@ export const en = {
     "HD-2D pixel-art brick walls, oak floors, and 2.5D plant sprites over the shared 3D scene.",
 
   "summary.rooms": "Rooms",
+  "summary.zones": "Zones",
   "summary.plants": "Plants",
   "summary.walls": "Walls",
   "summary.unassigned": "Outside Rooms",
@@ -57,7 +58,10 @@ export const en = {
   "editor.toolSelect": "Select",
   "editor.toolRoom": "Room",
   "editor.toolWall": "Wall",
+  "editor.toolZone": "Zone",
   "editor.toolFlower": "Flower",
+  "editor.zoneRect": "Rectangle",
+  "editor.zonePolygon": "Polygon",
   "editor.gridSnap": "Grid Snap",
   "editor.zoomIn": "Zoom In",
   "editor.zoomOut": "Zoom Out",
@@ -69,10 +73,18 @@ export const en = {
     "Drag on the grid to place a rectangular room, or enter exact W × D meters in the Inspector.",
   "editor.hintWall":
     "Click to start and chain walls. Type meters (e.g. 3.5) + Enter to lock exact length. Esc to finish.",
+  "editor.hintZoneRect":
+    "Drag to draw a rectangular zone inside a room or open area. Zones cannot overlap.",
+  "editor.hintZonePolygon":
+    "Click to add zone corners. Click first point, double-click, or press Enter to close. Esc to cancel.",
   "editor.hintFlower":
     "Click anywhere on the floorplan to place a new flower (auto-assigned to its room).",
   "editor.liveLength": "Exact length: {value} m (Enter to lock)",
   "editor.defaultFlowerName": "New Flower",
+  "editor.defaultZoneName": "Zone",
+  "editor.zoneOverlapError": "Zones cannot overlap each other.",
+  "editor.zoneSelfIntersectError": "Zone edges cannot cross each other.",
+  "editor.zoneTooSmallError": "Zone needs at least 3 corners and a non-zero area.",
 
   "inspector.title": "Inspector",
   "inspector.nothingSelected":
@@ -86,6 +98,13 @@ export const en = {
   "inspector.roomName": "Room Name",
   "inspector.roomArea": "Area",
   "inspector.saveRoom": "Save Name",
+  "inspector.zoneTitle": "Zone",
+  "inspector.zoneName": "Zone Name",
+  "inspector.zoneArea": "Area",
+  "inspector.saveZone": "Save Name",
+  "inspector.zoneVertices": "Corners (m)",
+  "inspector.zoneDeleteVertex": "Remove corner",
+  "inspector.deleteZone": "Delete Zone",
   "inspector.flowerTitle": "Flower",
   "inspector.flowerName": "Plant Name",
   "inspector.flowerSpecies": "Species",

@@ -1,6 +1,6 @@
 import { Droplets, Info, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { ComputedFlowerStatus, Floor, Flower } from "../../api/types";
+import type { ComputedFlowerStatus, Floor, Flower, Zone } from "../../api/types";
 import { getWallLength } from "../../geometry/planarGraph";
 import { getRoomPolygon, polygonArea } from "../../geometry/pointInPolygon";
 import type { Translator } from "../../i18n";
@@ -9,6 +9,7 @@ import type { EditorTool } from "./EditorToolbar";
 export type EditorSelection =
   | { kind: "wall"; id: string }
   | { kind: "room"; id: string }
+  | { kind: "zone"; id: string }
   | { kind: "flower"; id: string }
   | null;
 
@@ -26,6 +27,9 @@ export interface InspectorPanelProps {
   ) => void;
   onDeleteWall: (wallId: string) => void;
   onRenameRoom: (roomId: string, name: string) => void;
+  onUpdateZone: (zone: Zone) => boolean;
+  onDeleteZone: (zoneId: string) => void;
+  zoneError?: string | null;
   onAddExactRoom: (widthM: number, depthM: number, name: string) => void;
   onUpdateFlower: (
     flower: Flower,
@@ -48,6 +52,9 @@ export function InspectorPanel({
   onResizeWall,
   onDeleteWall,
   onRenameRoom,
+  onUpdateZone,
+  onDeleteZone,
+  zoneError,
   onAddExactRoom,
   onUpdateFlower,
   onWaterFlower,
@@ -60,6 +67,8 @@ export function InspectorPanel({
     selection?.kind === "wall" ? floor.walls[selection.id] : undefined;
   const selectedRoom =
     selection?.kind === "room" ? floor.rooms[selection.id] : undefined;
+  const selectedZone =
+    selection?.kind === "zone" ? floor.zones?.[selection.id] : undefined;
   const selectedFlower =
     selection?.kind === "flower"
       ? flowers.find((f) => f.id === selection.id)
@@ -72,6 +81,7 @@ export function InspectorPanel({
   const [wallLenDraft, setWallLenDraft] = useState("");
   const [keepRectAligned, setKeepRectAligned] = useState(true);
   const [roomNameDraft, setRoomNameDraft] = useState("");
+  const [zoneNameDraft, setZoneNameDraft] = useState("");
   const [flowerNameDraft, setFlowerNameDraft] = useState("");
   const [flowerDiamDraft, setFlowerDiamDraft] = useState("0.35");
   const [flowerZDraft, setFlowerZDraft] = useState("0.00");
@@ -93,6 +103,12 @@ export function InspectorPanel({
   }, [selectedRoom?.id, selectedRoom?.name]);
 
   useEffect(() => {
+    if (selectedZone) {
+      setZoneNameDraft(selectedZone.name);
+    }
+  }, [selectedZone?.id, selectedZone?.name]);
+
+  useEffect(() => {
     if (selectedFlower) {
       setFlowerNameDraft(selectedFlower.name);
       setFlowerDiamDraft(selectedFlower.diameter_m.toFixed(2));
@@ -107,6 +123,7 @@ export function InspectorPanel({
 
   const roomCount = Object.keys(floor.rooms).length;
   const wallCount = Object.keys(floor.walls).length;
+  const zoneCount = Object.keys(floor.zones ?? {}).length;
 
   return (
     <aside className="fm-inspector" aria-label={t("inspector.title")}>
@@ -116,6 +133,10 @@ export function InspectorPanel({
           <div>
             <strong>{roomCount}</strong>
             <span>{t("summary.rooms")}</span>
+          </div>
+          <div>
+            <strong>{zoneCount}</strong>
+            <span>{t("summary.zones")}</span>
           </div>
           <div>
             <strong>{wallCount}</strong>
@@ -210,6 +231,114 @@ export function InspectorPanel({
               {t("inspector.saveRoom")}
             </button>
           </form>
+        </div>
+      )}
+
+      {selectedZone && (
+        <div className="fm-inspector-section">
+          <div className="fm-inspector-heading">{t("inspector.zoneTitle")}</div>
+          <div className="fm-inspector-kv">
+            <span>{t("inspector.zoneArea")}</span>
+            <strong>{polygonArea(selectedZone.points).toFixed(2)} m²</strong>
+          </div>
+          <form
+            className="fm-inspector-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const trimmed = zoneNameDraft.trim();
+              if (trimmed && trimmed !== selectedZone.name) {
+                onUpdateZone({ ...selectedZone, name: trimmed });
+              }
+            }}
+          >
+            <label className="fm-field">
+              <span>{t("inspector.zoneName")}</span>
+              <input
+                type="text"
+                className="fm-input"
+                value={zoneNameDraft}
+                onChange={(e) => setZoneNameDraft(e.target.value)}
+                onBlur={() => {
+                  const trimmed = zoneNameDraft.trim();
+                  if (trimmed && trimmed !== selectedZone.name) {
+                    onUpdateZone({ ...selectedZone, name: trimmed });
+                  }
+                }}
+              />
+            </label>
+            <button type="submit" className="fm-btn fm-btn-primary">
+              {t("inspector.saveZone")}
+            </button>
+          </form>
+
+          {zoneError && <div className="fm-error">{zoneError}</div>}
+
+          <div className="fm-field">
+            <span>{t("inspector.zoneVertices")}</span>
+            <div className="fm-zone-vertex-list">
+              {selectedZone.points.map((pt, idx) => (
+                <div key={idx} className="fm-zone-vertex-row">
+                  <span className="fm-zone-vertex-idx">{idx + 1}</span>
+                  <input
+                    type="number"
+                    className="fm-input"
+                    step="0.05"
+                    aria-label={`X ${idx + 1}`}
+                    defaultValue={pt.x.toFixed(2)}
+                    key={`${selectedZone.id}-${idx}-x-${pt.x}`}
+                    onBlur={(e) => {
+                      const val = Number.parseFloat(e.target.value);
+                      if (!Number.isFinite(val) || val === pt.x) return;
+                      const nextPoints = selectedZone.points.map((p, i) =>
+                        i === idx ? { ...p, x: val } : p,
+                      );
+                      onUpdateZone({ ...selectedZone, points: nextPoints });
+                    }}
+                  />
+                  <input
+                    type="number"
+                    className="fm-input"
+                    step="0.05"
+                    aria-label={`Y ${idx + 1}`}
+                    defaultValue={pt.y.toFixed(2)}
+                    key={`${selectedZone.id}-${idx}-y-${pt.y}`}
+                    onBlur={(e) => {
+                      const val = Number.parseFloat(e.target.value);
+                      if (!Number.isFinite(val) || val === pt.y) return;
+                      const nextPoints = selectedZone.points.map((p, i) =>
+                        i === idx ? { ...p, y: val } : p,
+                      );
+                      onUpdateZone({ ...selectedZone, points: nextPoints });
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="fm-btn fm-btn-icon fm-btn-danger"
+                    disabled={selectedZone.points.length <= 3}
+                    title={t("inspector.zoneDeleteVertex")}
+                    aria-label={t("inspector.zoneDeleteVertex")}
+                    onClick={() => {
+                      const nextPoints = selectedZone.points.filter(
+                        (_, i) => i !== idx,
+                      );
+                      onUpdateZone({ ...selectedZone, points: nextPoints });
+                    }}
+                  >
+                    <Trash2 size={12} aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="fm-btn fm-btn-danger"
+            onClick={() => onDeleteZone(selectedZone.id)}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            <span>{t("inspector.deleteZone")}</span>
+          </button>
         </div>
       )}
 

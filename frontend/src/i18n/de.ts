@@ -42,6 +42,7 @@ export const de: Record<TranslationKey, string> = {
     "HD-2D-Pixel-Art mit Ziegelwänden, Holzboden und 2,5D-Pflanzen-Sprites über der gemeinsamen 3D-Szene.",
 
   "summary.rooms": "Räume",
+  "summary.zones": "Zonen",
   "summary.plants": "Pflanzen",
   "summary.walls": "Wände",
   "summary.unassigned": "Außerhalb von Räumen",
@@ -59,7 +60,10 @@ export const de: Record<TranslationKey, string> = {
   "editor.toolSelect": "Auswahl",
   "editor.toolRoom": "Raum",
   "editor.toolWall": "Wand",
+  "editor.toolZone": "Zone",
   "editor.toolFlower": "Pflanze",
+  "editor.zoneRect": "Rechteck",
+  "editor.zonePolygon": "Polygon",
   "editor.gridSnap": "Rasterfang",
   "editor.zoomIn": "Vergrößern",
   "editor.zoomOut": "Verkleinern",
@@ -71,10 +75,18 @@ export const de: Record<TranslationKey, string> = {
     "Auf dem Raster ziehen, um einen rechteckigen Raum zu platzieren, oder exakte B × T Meter rechts eingeben.",
   "editor.hintWall":
     "Klicken zum Zeichnen verbundener Wände. Meter eintippen (z. B. 3.5) + Enter für exakte Länge. Esc zum Beenden.",
+  "editor.hintZoneRect":
+    "Ziehen, um eine rechteckige Zone in einem Raum oder freien Bereich zu zeichnen. Zonen dürfen sich nicht überlappen.",
+  "editor.hintZonePolygon":
+    "Klicken für Zonen-Ecken. Ersten Punkt anklicken, Doppelklick oder Enter zum Schließen. Esc zum Abbrechen.",
   "editor.hintFlower":
     "Auf den Grundriss klicken, um eine neue Pflanze zu platzieren (automatische Raumzuordnung).",
   "editor.liveLength": "Exakte Länge: {value} m (Enter zum Übernehmen)",
   "editor.defaultFlowerName": "Neue Pflanze",
+  "editor.defaultZoneName": "Zone",
+  "editor.zoneOverlapError": "Zonen dürfen sich nicht überlappen.",
+  "editor.zoneSelfIntersectError": "Zonenkanten dürfen sich nicht kreuzen.",
+  "editor.zoneTooSmallError": "Eine Zone benötigt mindestens 3 Ecken und eine Fläche > 0.",
 
   "inspector.title": "Inspektor",
   "inspector.nothingSelected":
@@ -88,6 +100,13 @@ export const de: Record<TranslationKey, string> = {
   "inspector.roomName": "Raumname",
   "inspector.roomArea": "Fläche",
   "inspector.saveRoom": "Namen speichern",
+  "inspector.zoneTitle": "Zone",
+  "inspector.zoneName": "Zonenname",
+  "inspector.zoneArea": "Fläche",
+  "inspector.saveZone": "Namen speichern",
+  "inspector.zoneVertices": "Ecken (m)",
+  "inspector.zoneDeleteVertex": "Ecke entfernen",
+  "inspector.deleteZone": "Zone löschen",
   "inspector.flowerTitle": "Pflanze",
   "inspector.flowerName": "Pflanzenname",
   "inspector.flowerSpecies": "Art",

@@ -14,6 +14,7 @@ import type {
   Flower,
   SaveFloorplanInput,
   UpsertFlowerInput,
+  Zone,
 } from "../../api/types";
 import {
   type FloorplanGraph,
@@ -30,11 +31,17 @@ import {
   type Point2D,
   distance2D,
   getRoomPolygon,
+  hasPolygonSelfIntersection,
   polygonArea,
   polygonCentroid,
+  polygonsOverlap,
 } from "../../geometry/pointInPolygon";
 import type { Translator } from "../../i18n";
-import { EditorToolbar, type EditorTool } from "./EditorToolbar";
+import {
+  EditorToolbar,
+  type EditorTool,
+  type ZoneDrawMode,
+} from "./EditorToolbar";
 import { InspectorPanel, type EditorSelection } from "./InspectorPanel";
 
 const BASE_PX_PER_METER = 80;
@@ -97,6 +104,8 @@ export function FloorplanEditor2D({
   const [pan, setPan] = useState({ x: 80, y: 60 });
 
   const [activeTool, setActiveTool] = useState<EditorTool>("select");
+  const [zoneDrawMode, setZoneDrawMode] = useState<ZoneDrawMode>("rect");
+  const [zoneError, setZoneError] = useState<string | null>(null);
   const [gridSnap, setGridSnap] = useState(true);
   const [selection, setSelection] = useState<EditorSelection>(null);
 
@@ -107,6 +116,22 @@ export function FloorplanEditor2D({
   const [roomDrag, setRoomDrag] = useState<{
     start: Point2D;
     current: Point2D;
+  } | null>(null);
+  const [zoneRectDrag, setZoneRectDrag] = useState<{
+    start: Point2D;
+    current: Point2D;
+  } | null>(null);
+  const [zonePolyDraft, setZonePolyDraft] = useState<Point2D[]>([]);
+  const [draggingZoneVertex, setDraggingZoneVertex] = useState<{
+    zoneId: string;
+    index: number;
+    points: Point2D[];
+  } | null>(null);
+  const [draggingZoneBody, setDraggingZoneBody] = useState<{
+    zoneId: string;
+    origPoints: Point2D[];
+    startWorld: Point2D;
+    points: Point2D[];
   } | null>(null);
   const [panDrag, setPanDrag] = useState<{
     startScreenX: number;
@@ -203,6 +228,9 @@ export function FloorplanEditor2D({
       setWallAnchor(null);
       setTypedLength("");
       setRoomDrag(null);
+      setZoneRectDrag(null);
+      setZonePolyDraft([]);
+      setZoneError(null);
       fitView();
     }
   }, [floor.id, fitView]);
@@ -214,9 +242,122 @@ export function FloorplanEditor2D({
         vertices: next.vertices,
         walls: next.walls,
         rooms: next.rooms,
+        zones: floor.zones ?? {},
       });
     },
-    [floor.id, onSaveFloorplan],
+    [floor.id, floor.zones, onSaveFloorplan],
+  );
+
+  const commitZones = useCallback(
+    (nextZones: Record<string, Zone>) => {
+      void onSaveFloorplan({
+        floor_id: floor.id,
+        vertices: floor.vertices,
+        walls: floor.walls,
+        rooms: floor.rooms,
+        zones: nextZones,
+      });
+    },
+    [floor.id, floor.vertices, floor.walls, floor.rooms, onSaveFloorplan],
+  );
+
+  const validateZonePoints = useCallback(
+    (
+      points: Point2D[],
+      excludeZoneId?: string,
+    ): "ok" | "too_small" | "self_intersect" | "overlap" => {
+      if (points.length < 3 || polygonArea(points) < 0.04) {
+        return "too_small";
+      }
+      if (hasPolygonSelfIntersection(points)) {
+        return "self_intersect";
+      }
+      for (const [zid, existing] of Object.entries(floor.zones ?? {})) {
+        if (zid === excludeZoneId) continue;
+        if (polygonsOverlap(points, existing.points)) {
+          return "overlap";
+        }
+      }
+      return "ok";
+    },
+    [floor.zones],
+  );
+
+  const zoneValidationMessage = useCallback(
+    (code: "too_small" | "self_intersect" | "overlap"): string => {
+      if (code === "overlap") return t("editor.zoneOverlapError");
+      if (code === "self_intersect") return t("editor.zoneSelfIntersectError");
+      return t("editor.zoneTooSmallError");
+    },
+    [t],
+  );
+
+  const commitNewZone = useCallback(
+    (points: Point2D[]): boolean => {
+      const rounded = points.map((p) => ({
+        x: roundMeters(p.x),
+        y: roundMeters(p.y),
+      }));
+      const status = validateZonePoints(rounded);
+      if (status !== "ok") {
+        setZoneError(zoneValidationMessage(status));
+        return false;
+      }
+      const existingZones = floor.zones ?? {};
+      const id = `zone_${Math.random().toString(36).slice(2, 10)}`;
+      const nextNum = Object.keys(existingZones).length + 1;
+      const newZone: Zone = {
+        id,
+        name: `${t("editor.defaultZoneName")} ${nextNum}`,
+        points: rounded,
+      };
+      commitZones({ ...existingZones, [id]: newZone });
+      setZoneError(null);
+      setSelection({ kind: "zone", id });
+      setActiveTool("select");
+      return true;
+    },
+    [
+      floor.zones,
+      validateZonePoints,
+      zoneValidationMessage,
+      commitZones,
+      t,
+    ],
+  );
+
+  const handleUpdateZone = useCallback(
+    (updated: Zone): boolean => {
+      const rounded = updated.points.map((p) => ({
+        x: roundMeters(p.x),
+        y: roundMeters(p.y),
+      }));
+      const status = validateZonePoints(rounded, updated.id);
+      if (status !== "ok") {
+        setZoneError(zoneValidationMessage(status));
+        return false;
+      }
+      commitZones({
+        ...(floor.zones ?? {}),
+        [updated.id]: { ...updated, points: rounded },
+      });
+      setZoneError(null);
+      return true;
+    },
+    [floor.zones, validateZonePoints, zoneValidationMessage, commitZones],
+  );
+
+  const handleDeleteZone = useCallback(
+    (zoneId: string) => {
+      const next = { ...(floor.zones ?? {}) };
+      delete next[zoneId];
+      commitZones(next);
+      setZoneError(null);
+      setSelection((prev) =>
+        prev?.kind === "zone" && prev.id === zoneId ? null : prev,
+      );
+    },
+    [floor.zones, commitZones],
   );
 
   // Snap a screen-space pointer position to an existing vertex (12px radius) or meter grid
@@ -267,7 +408,23 @@ export function FloorplanEditor2D({
         setWallAnchor(null);
         setTypedLength("");
         setRoomDrag(null);
+        setZoneRectDrag(null);
+        setZonePolyDraft([]);
+        setZoneError(null);
         setSelection(null);
+        return;
+      }
+
+      if (
+        activeTool === "zone" &&
+        zoneDrawMode === "polygon" &&
+        e.key === "Enter" &&
+        zonePolyDraft.length >= 3
+      ) {
+        e.preventDefault();
+        if (commitNewZone(zonePolyDraft)) {
+          setZonePolyDraft([]);
+        }
         return;
       }
 
@@ -305,6 +462,8 @@ export function FloorplanEditor2D({
         if (selection.kind === "wall") {
           commitGraph(deleteWall(floor, selection.id));
           setSelection(null);
+        } else if (selection.kind === "zone") {
+          handleDeleteZone(selection.id);
         } else if (selection.kind === "flower") {
           void onDeleteFlower(selection.id);
           setSelection(null);
@@ -316,6 +475,10 @@ export function FloorplanEditor2D({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
     activeTool,
+    zoneDrawMode,
+    zonePolyDraft,
+    commitNewZone,
+    handleDeleteZone,
     wallAnchor,
     typedLength,
     cursorWorld,
@@ -383,6 +546,32 @@ export function FloorplanEditor2D({
       return;
     }
 
+    if (activeTool === "zone") {
+      setZoneError(null);
+      if (zoneDrawMode === "rect") {
+        setZoneRectDrag({ start: pt, current: pt });
+      } else {
+        // Close polygon if clicking near first vertex (with >= 3 points)
+        if (zonePolyDraft.length >= 3) {
+          const firstScreen = worldToScreen(
+            zonePolyDraft[0]!.x,
+            zonePolyDraft[0]!.y,
+          );
+          if (Math.hypot(firstScreen.x - sx, firstScreen.y - sy) <= 14) {
+            if (commitNewZone(zonePolyDraft)) {
+              setZonePolyDraft([]);
+            }
+            return;
+          }
+        }
+        const last = zonePolyDraft[zonePolyDraft.length - 1];
+        if (!last || distance2D(last, pt) >= 0.05) {
+          setZonePolyDraft((prev) => [...prev, pt]);
+        }
+      }
+      return;
+    }
+
     if (activeTool === "flower") {
       const nextNum = flowers.length + 1;
       void onUpsertFlower({
@@ -441,11 +630,37 @@ export function FloorplanEditor2D({
       return;
     }
 
+    if (draggingZoneVertex) {
+      const pt = resolveSnappedPoint(e.clientX, e.clientY, e.shiftKey);
+      const nextPoints = draggingZoneVertex.points.map((p, i) =>
+        i === draggingZoneVertex.index ? pt : p,
+      );
+      setDraggingZoneVertex({ ...draggingZoneVertex, points: nextPoints });
+      return;
+    }
+
+    if (draggingZoneBody) {
+      const raw = screenToWorld(sx, sy);
+      const rawDx = raw.x - draggingZoneBody.startWorld.x;
+      const rawDy = raw.y - draggingZoneBody.startWorld.y;
+      const dx = gridSnap ? snapCoord(rawDx, true, e.shiftKey) : roundMeters(rawDx);
+      const dy = gridSnap ? snapCoord(rawDy, true, e.shiftKey) : roundMeters(rawDy);
+      const nextPoints = draggingZoneBody.origPoints.map((p) => ({
+        x: roundMeters(p.x + dx),
+        y: roundMeters(p.y + dy),
+      }));
+      setDraggingZoneBody({ ...draggingZoneBody, points: nextPoints });
+      return;
+    }
+
     const pt = resolveSnappedPoint(e.clientX, e.clientY, e.shiftKey);
     setCursorWorld(pt);
 
     if (roomDrag) {
       setRoomDrag({ ...roomDrag, current: pt });
+    }
+    if (zoneRectDrag) {
+      setZoneRectDrag({ ...zoneRectDrag, current: pt });
     }
   };
 
@@ -463,6 +678,43 @@ export function FloorplanEditor2D({
         commitGraph(addRectangularRoom(floor, x0, y0, w, d));
       }
       setRoomDrag(null);
+    }
+
+    if (zoneRectDrag) {
+      const w = Math.abs(zoneRectDrag.current.x - zoneRectDrag.start.x);
+      const d = Math.abs(zoneRectDrag.current.y - zoneRectDrag.start.y);
+      if (w >= 0.2 && d >= 0.2) {
+        const x0 = Math.min(zoneRectDrag.start.x, zoneRectDrag.current.x);
+        const y0 = Math.min(zoneRectDrag.start.y, zoneRectDrag.current.y);
+        commitNewZone([
+          { x: x0, y: y0 },
+          { x: x0 + w, y: y0 },
+          { x: x0 + w, y: y0 + d },
+          { x: x0, y: y0 + d },
+        ]);
+      }
+      setZoneRectDrag(null);
+    }
+
+    if (draggingZoneVertex) {
+      const { zoneId, points } = draggingZoneVertex;
+      setDraggingZoneVertex(null);
+      const orig = floor.zones?.[zoneId];
+      if (orig) {
+        handleUpdateZone({ ...orig, points });
+      }
+    }
+
+    if (draggingZoneBody) {
+      const { zoneId, origPoints, points } = draggingZoneBody;
+      setDraggingZoneBody(null);
+      const orig = floor.zones?.[zoneId];
+      const moved = points.some(
+        (p, i) => p.x !== origPoints[i]?.x || p.y !== origPoints[i]?.y,
+      );
+      if (orig && moved) {
+        handleUpdateZone({ ...orig, points });
+      }
     }
 
     if (draggingFlower) {
@@ -582,6 +834,16 @@ export function FloorplanEditor2D({
           setWallAnchor(null);
           setTypedLength("");
           setRoomDrag(null);
+          setZoneRectDrag(null);
+          setZonePolyDraft([]);
+          setZoneError(null);
+        }}
+        zoneDrawMode={zoneDrawMode}
+        onSelectZoneDrawMode={(mode) => {
+          setZoneDrawMode(mode);
+          setZoneRectDrag(null);
+          setZonePolyDraft([]);
+          setZoneError(null);
         }}
         gridSnap={gridSnap}
         onToggleGridSnap={() => setGridSnap((prev) => !prev)}
@@ -602,6 +864,17 @@ export function FloorplanEditor2D({
             onPointerDown={handleCanvasPointerDown}
             onPointerMove={handleCanvasPointerMove}
             onPointerUp={handleCanvasPointerUp}
+            onDoubleClick={() => {
+              if (
+                activeTool === "zone" &&
+                zoneDrawMode === "polygon" &&
+                zonePolyDraft.length >= 3
+              ) {
+                if (commitNewZone(zonePolyDraft)) {
+                  setZonePolyDraft([]);
+                }
+              }
+            }}
             onPointerLeave={() => {
               setPanDrag(null);
               setCursorWorld(null);
@@ -704,6 +977,137 @@ export function FloorplanEditor2D({
                     >
                       {area.toFixed(1)} m²
                     </text>
+                  </g>
+                );
+              })}
+            </g>
+
+            {/* Zones layer */}
+            <g className="fm-zones-layer">
+              {Object.values(floor.zones ?? {}).map((zone) => {
+                const points =
+                  draggingZoneVertex?.zoneId === zone.id
+                    ? draggingZoneVertex.points
+                    : draggingZoneBody?.zoneId === zone.id
+                      ? draggingZoneBody.points
+                      : zone.points;
+                if (points.length < 3) return null;
+                const isSelected =
+                  selection?.kind === "zone" && selection.id === zone.id;
+                const isDraggingThis =
+                  draggingZoneVertex?.zoneId === zone.id ||
+                  draggingZoneBody?.zoneId === zone.id;
+                const isInvalid =
+                  isDraggingThis && validateZonePoints(points, zone.id) !== "ok";
+                const pointsAttr = points
+                  .map((p) => {
+                    const s = worldToScreen(p.x, p.y);
+                    return `${s.x},${s.y}`;
+                  })
+                  .join(" ");
+                const center = polygonCentroid(points);
+                const centerScreen = worldToScreen(center.x, center.y);
+                const area = polygonArea(points);
+
+                return (
+                  <g
+                    key={zone.id}
+                    onPointerDown={(e) => {
+                      if (activeTool !== "select") return;
+                      e.stopPropagation();
+                      setSelection({ kind: "zone", id: zone.id });
+                      setZoneError(null);
+                      const rect = svgRef.current?.getBoundingClientRect();
+                      const sx = rect ? e.clientX - rect.left : e.clientX;
+                      const sy = rect ? e.clientY - rect.top : e.clientY;
+                      const startWorld = screenToWorld(sx, sy);
+                      setDraggingZoneBody({
+                        zoneId: zone.id,
+                        origPoints: zone.points,
+                        startWorld,
+                        points: zone.points,
+                      });
+                    }}
+                  >
+                    <polygon
+                      points={pointsAttr}
+                      className={`fm-zone-poly ${isSelected ? "fm-zone-selected" : ""} ${isInvalid ? "fm-zone-invalid" : ""}`}
+                    />
+                    <text
+                      x={centerScreen.x}
+                      y={centerScreen.y - 3}
+                      textAnchor="middle"
+                      className="fm-zone-label"
+                      pointerEvents="none"
+                    >
+                      {zone.name}
+                    </text>
+                    <text
+                      x={centerScreen.x}
+                      y={centerScreen.y + 11}
+                      textAnchor="middle"
+                      className="fm-zone-area-label"
+                      pointerEvents="none"
+                    >
+                      {area.toFixed(1)} m²
+                    </text>
+
+                    {isSelected && activeTool === "select" && (
+                      <g>
+                        {/* Edge midpoint handles (click to insert vertex) */}
+                        {points.map((pt, idx) => {
+                          const next = points[(idx + 1) % points.length]!;
+                          const mid = {
+                            x: roundMeters((pt.x + next.x) / 2),
+                            y: roundMeters((pt.y + next.y) / 2),
+                          };
+                          const sm = worldToScreen(mid.x, mid.y);
+                          return (
+                            <circle
+                              key={`mid-${idx}`}
+                              cx={sm.x}
+                              cy={sm.y}
+                              r={4.5}
+                              className="fm-zone-midpoint-handle"
+                              onPointerDown={(e) => {
+                                e.stopPropagation();
+                                const nextPoints = [
+                                  ...points.slice(0, idx + 1),
+                                  mid,
+                                  ...points.slice(idx + 1),
+                                ];
+                                handleUpdateZone({
+                                  ...zone,
+                                  points: nextPoints,
+                                });
+                              }}
+                            />
+                          );
+                        })}
+                        {/* Corner vertex handles (drag to reshape) */}
+                        {points.map((pt, idx) => {
+                          const sv = worldToScreen(pt.x, pt.y);
+                          return (
+                            <circle
+                              key={`zv-${idx}`}
+                              cx={sv.x}
+                              cy={sv.y}
+                              r={5.5}
+                              className="fm-zone-vertex-handle"
+                              onPointerDown={(e) => {
+                                e.stopPropagation();
+                                setZoneError(null);
+                                setDraggingZoneVertex({
+                                  zoneId: zone.id,
+                                  index: idx,
+                                  points: zone.points,
+                                });
+                              }}
+                            />
+                          );
+                        })}
+                      </g>
+                    )}
                   </g>
                 );
               })}
@@ -946,6 +1350,94 @@ export function FloorplanEditor2D({
               </g>
             )}
 
+            {activeTool === "zone" && zoneDrawMode === "rect" && zoneRectDrag && (
+              <g pointerEvents="none">
+                {(() => {
+                  const x0 = Math.min(zoneRectDrag.start.x, zoneRectDrag.current.x);
+                  const y0 = Math.min(zoneRectDrag.start.y, zoneRectDrag.current.y);
+                  const w = Math.abs(zoneRectDrag.current.x - zoneRectDrag.start.x);
+                  const d = Math.abs(zoneRectDrag.current.y - zoneRectDrag.start.y);
+                  const rectPts: Point2D[] = [
+                    { x: x0, y: y0 },
+                    { x: x0 + w, y: y0 },
+                    { x: x0 + w, y: y0 + d },
+                    { x: x0, y: y0 + d },
+                  ];
+                  const invalid =
+                    w >= 0.2 && d >= 0.2 && validateZonePoints(rectPts) !== "ok";
+                  const topLeft = worldToScreen(x0, y0);
+                  return (
+                    <>
+                      <rect
+                        x={topLeft.x}
+                        y={topLeft.y}
+                        width={w * scale}
+                        height={d * scale}
+                        className={`fm-preview-zone ${invalid ? "fm-preview-invalid" : ""}`}
+                      />
+                      <text
+                        x={topLeft.x + (w * scale) / 2}
+                        y={topLeft.y + (d * scale) / 2}
+                        textAnchor="middle"
+                        className="fm-preview-label"
+                      >
+                        {w.toFixed(2)} × {d.toFixed(2)} m
+                      </text>
+                    </>
+                  );
+                })()}
+              </g>
+            )}
+
+            {activeTool === "zone" &&
+              zoneDrawMode === "polygon" &&
+              zonePolyDraft.length > 0 && (
+                <g pointerEvents="none">
+                  {(() => {
+                    const previewPts = cursorWorld
+                      ? [...zonePolyDraft, cursorWorld]
+                      : zonePolyDraft;
+                    const invalid =
+                      previewPts.length >= 3 &&
+                      validateZonePoints(previewPts) !== "ok";
+                    const ptsAttr = previewPts
+                      .map((p) => {
+                        const s = worldToScreen(p.x, p.y);
+                        return `${s.x},${s.y}`;
+                      })
+                      .join(" ");
+                    return (
+                      <>
+                        {previewPts.length >= 3 ? (
+                          <polygon
+                            points={ptsAttr}
+                            className={`fm-preview-zone ${invalid ? "fm-preview-invalid" : ""}`}
+                          />
+                        ) : (
+                          <polyline
+                            points={ptsAttr}
+                            fill="none"
+                            className={`fm-preview-zone-line ${invalid ? "fm-preview-invalid" : ""}`}
+                          />
+                        )}
+                        {zonePolyDraft.map((p, i) => {
+                          const s = worldToScreen(p.x, p.y);
+                          return (
+                            <circle
+                              key={`zpd-${i}`}
+                              cx={s.x}
+                              cy={s.y}
+                              r={i === 0 ? 6 : 4.5}
+                              className="fm-preview-dot"
+                            />
+                          );
+                        })}
+                      </>
+                    );
+                  })()}
+                </g>
+              )}
+
             {activeTool === "flower" && cursorWorld && (
               <g pointerEvents="none">
                 {(() => {
@@ -962,6 +1454,11 @@ export function FloorplanEditor2D({
               </g>
             )}
           </svg>
+          {zoneError && (
+            <div className="fm-zone-error-toast" role="alert">
+              {zoneError}
+            </div>
+          )}
         </div>
 
         <InspectorPanel
@@ -985,6 +1482,9 @@ export function FloorplanEditor2D({
           onRenameRoom={(roomId, name) => {
             commitGraph(renameRoom(floor, roomId, name));
           }}
+          onUpdateZone={handleUpdateZone}
+          onDeleteZone={handleDeleteZone}
+          zoneError={zoneError}
           onAddExactRoom={handleAddExactRoom}
           onUpdateFlower={handleUpdateFlower}
           onWaterFlower={(flowerId) => void onWaterFlower(flowerId)}

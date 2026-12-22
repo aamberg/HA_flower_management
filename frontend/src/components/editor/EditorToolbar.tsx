@@ -4,18 +4,22 @@ import {
   Maximize2,
   MousePointer2,
   PenTool,
+  Pentagon,
   Square,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import type { Translator } from "../../i18n";
 
-export type EditorTool = "select" | "room" | "wall" | "flower";
+export type EditorTool = "select" | "room" | "wall" | "zone" | "flower";
+export type ZoneDrawMode = "rect" | "polygon";
 
 export interface EditorToolbarProps {
   t: Translator;
   activeTool: EditorTool;
   onSelectTool: (tool: EditorTool) => void;
+  zoneDrawMode?: ZoneDrawMode;
+  onSelectZoneDrawMode?: (mode: ZoneDrawMode) => void;
   gridSnap: boolean;
   onToggleGridSnap: () => void;
   zoom: number;
@@ -29,6 +33,8 @@ export function EditorToolbar({
   t,
   activeTool,
   onSelectTool,
+  zoneDrawMode = "rect",
+  onSelectZoneDrawMode,
   gridSnap,
   onToggleGridSnap,
   zoom,
@@ -42,9 +48,13 @@ export function EditorToolbar({
       ? "editor.hintRoom"
       : activeTool === "wall"
         ? "editor.hintWall"
-        : activeTool === "flower"
-          ? "editor.hintFlower"
-          : "editor.hintSelect";
+        : activeTool === "zone"
+          ? zoneDrawMode === "polygon"
+            ? "editor.hintZonePolygon"
+            : "editor.hintZoneRect"
+          : activeTool === "flower"
+            ? "editor.hintFlower"
+            : "editor.hintSelect";
 
   return (
     <div className="fm-editor-toolbar">
@@ -78,6 +88,15 @@ export function EditorToolbar({
         </button>
         <button
           type="button"
+          className={`fm-btn ${activeTool === "zone" ? "fm-btn-primary" : ""}`}
+          aria-pressed={activeTool === "zone"}
+          onClick={() => onSelectTool("zone")}
+        >
+          <Pentagon size={14} aria-hidden="true" />
+          <span>{t("editor.toolZone")}</span>
+        </button>
+        <button
+          type="button"
           className={`fm-btn ${activeTool === "flower" ? "fm-btn-primary" : ""}`}
           aria-pressed={activeTool === "flower"}
           onClick={() => onSelectTool("flower")}
@@ -85,6 +104,30 @@ export function EditorToolbar({
           <Flower2 size={14} aria-hidden="true" />
           <span>{t("editor.toolFlower")}</span>
         </button>
+
+        {activeTool === "zone" && onSelectZoneDrawMode && (
+          <>
+            <span className="fm-toolbar-divider" aria-hidden="true" />
+            <div className="fm-segmented" role="group" aria-label={t("editor.toolZone")}>
+              <button
+                type="button"
+                className={`fm-btn fm-btn-compact ${zoneDrawMode === "rect" ? "fm-btn-active" : ""}`}
+                aria-pressed={zoneDrawMode === "rect"}
+                onClick={() => onSelectZoneDrawMode("rect")}
+              >
+                {t("editor.zoneRect")}
+              </button>
+              <button
+                type="button"
+                className={`fm-btn fm-btn-compact ${zoneDrawMode === "polygon" ? "fm-btn-active" : ""}`}
+                aria-pressed={zoneDrawMode === "polygon"}
+                onClick={() => onSelectZoneDrawMode("polygon")}
+              >
+                {t("editor.zonePolygon")}
+              </button>
+            </div>
+          </>
+        )}
 
         <span className="fm-toolbar-divider" aria-hidden="true" />
 
