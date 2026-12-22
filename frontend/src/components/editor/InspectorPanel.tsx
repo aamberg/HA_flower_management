@@ -5,16 +5,22 @@ import {
   Info,
   Plus,
   RotateCcw,
+  Thermometer,
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type {
+  ClimateReading,
+  ClimateSensorKind,
+  ClimateSensorOption,
   ComputedFlowerStatus,
   Floor,
   Flower,
+  RoomClimateReadings,
   WallOpening,
   WallOpeningKind,
   Zone,
+  ZoneClimateReadings,
 } from "../../api/types";
 import { getWallLength } from "../../geometry/planarGraph";
 import { getRoomPolygon, polygonArea } from "../../geometry/pointInPolygon";
@@ -58,6 +64,15 @@ export interface InspectorPanelProps {
   onDeleteOpening?: (wallId: string, openingId: string) => void;
   onRenameRoom: (roomId: string, name: string) => void;
   onSetRoomColor: (roomId: string, color: string | undefined) => void;
+  onSetRoomClimate: (
+    roomId: string,
+    kind: ClimateSensorKind,
+    entityId: string | null,
+  ) => void;
+  roomClimate: Record<string, RoomClimateReadings>;
+  zoneClimate: Record<string, ZoneClimateReadings>;
+  temperatureSensors: ClimateSensorOption[];
+  humiditySensors: ClimateSensorOption[];
   onUpdateZone: (zone: Zone) => boolean;
   onDeleteZone: (zoneId: string) => void;
   zoneError?: string | null;
@@ -88,6 +103,11 @@ export function InspectorPanel({
   onDeleteOpening,
   onRenameRoom,
   onSetRoomColor,
+  onSetRoomClimate,
+  roomClimate,
+  zoneClimate,
+  temperatureSensors,
+  humiditySensors,
   onUpdateZone,
   onDeleteZone,
   zoneError,
@@ -580,6 +600,21 @@ export function InspectorPanel({
             customAriaLabel={t("inspector.colorCustomAria")}
             onChange={(hex) => onSetRoomColor(selectedRoom.id, hex)}
           />
+
+          <ClimateSensorFields
+            t={t}
+            temperatureEntityId={selectedRoom.temperature_entity_id ?? null}
+            humidityEntityId={selectedRoom.humidity_entity_id ?? null}
+            temperatureReading={
+              roomClimate[selectedRoom.id]?.temperature ?? null
+            }
+            humidityReading={roomClimate[selectedRoom.id]?.humidity ?? null}
+            temperatureSensors={temperatureSensors}
+            humiditySensors={humiditySensors}
+            onChange={(kind, entityId) =>
+              onSetRoomClimate(selectedRoom.id, kind, entityId)
+            }
+          />
         </div>
       )}
 
@@ -636,6 +671,31 @@ export function InspectorPanel({
                 next.floor_color = hex;
               } else {
                 delete next.floor_color;
+              }
+              onUpdateZone(next);
+            }}
+          />
+
+          <ClimateSensorFields
+            t={t}
+            temperatureEntityId={selectedZone.temperature_entity_id ?? null}
+            humidityEntityId={selectedZone.humidity_entity_id ?? null}
+            temperatureReading={
+              zoneClimate[selectedZone.id]?.temperature ?? null
+            }
+            humidityReading={zoneClimate[selectedZone.id]?.humidity ?? null}
+            temperatureSensors={temperatureSensors}
+            humiditySensors={humiditySensors}
+            onChange={(kind, entityId) => {
+              const next: Zone = { ...selectedZone };
+              const field =
+                kind === "temperature"
+                  ? "temperature_entity_id"
+                  : "humidity_entity_id";
+              if (entityId) {
+                next[field] = entityId;
+              } else {
+                delete next[field];
               }
               onUpdateZone(next);
             }}
@@ -985,5 +1045,133 @@ export function InspectorPanel({
         </div>
       )}
     </aside>
+  );
+}
+
+interface ClimateSensorFieldsProps {
+  t: Translator;
+  temperatureEntityId: string | null;
+  humidityEntityId: string | null;
+  temperatureReading: ClimateReading | null;
+  humidityReading: ClimateReading | null;
+  temperatureSensors: ClimateSensorOption[];
+  humiditySensors: ClimateSensorOption[];
+  onChange: (kind: ClimateSensorKind, entityId: string | null) => void;
+}
+
+function formatClimateReadout(
+  reading: ClimateReading | null,
+  entityId: string | null,
+  t: Translator,
+): { text: string; unavailable: boolean } | null {
+  if (!entityId) return null;
+  if (!reading || !reading.available || reading.value === null) {
+    return { text: t("inspector.sensorUnavailable"), unavailable: true };
+  }
+  const unitSuffix = reading.unit ? ` ${reading.unit}` : "";
+  return {
+    text: `${Number.isInteger(reading.value) ? reading.value : reading.value.toFixed(1)}${unitSuffix}`,
+    unavailable: false,
+  };
+}
+
+function ClimateSensorFields({
+  t,
+  temperatureEntityId,
+  humidityEntityId,
+  temperatureReading,
+  humidityReading,
+  temperatureSensors,
+  humiditySensors,
+  onChange,
+}: ClimateSensorFieldsProps) {
+  const tempReadout = formatClimateReadout(
+    temperatureReading,
+    temperatureEntityId,
+    t,
+  );
+  const humReadout = formatClimateReadout(humidityReading, humidityEntityId, t);
+
+  const hasTempFallback =
+    Boolean(temperatureEntityId) &&
+    !temperatureSensors.some((s) => s.entity_id === temperatureEntityId);
+  const hasHumFallback =
+    Boolean(humidityEntityId) &&
+    !humiditySensors.some((s) => s.entity_id === humidityEntityId);
+
+  return (
+    <div className="fm-climate-fields">
+      <div className="fm-inspector-subheading">
+        {t("inspector.climateTitle")}
+      </div>
+
+      <label className="fm-field">
+        <span className="fm-climate-label-row">
+          <span className="fm-climate-label-name">
+            <Thermometer size={12} aria-hidden="true" />
+            <span>{t("inspector.temperatureSensor")}</span>
+          </span>
+          {tempReadout && (
+            <strong
+              className={`fm-climate-readout${tempReadout.unavailable ? " fm-climate-readout-unavailable" : ""}`}
+            >
+              {tempReadout.text}
+            </strong>
+          )}
+        </span>
+        <select
+          className="fm-select fm-climate-select"
+          value={temperatureEntityId ?? ""}
+          onChange={(e) => onChange("temperature", e.target.value || null)}
+        >
+          <option value="">{t("inspector.sensorNone")}</option>
+          {hasTempFallback && temperatureEntityId && (
+            <option value={temperatureEntityId}>{temperatureEntityId}</option>
+          )}
+          {temperatureSensors.map((sensor) => (
+            <option key={sensor.entity_id} value={sensor.entity_id}>
+              {sensor.friendly_name}
+              {sensor.state !== "unavailable" && sensor.state !== "unknown"
+                ? ` (${sensor.state}${sensor.unit_of_measurement ? ` ${sensor.unit_of_measurement}` : ""})`
+                : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="fm-field">
+        <span className="fm-climate-label-row">
+          <span className="fm-climate-label-name">
+            <Droplets size={12} aria-hidden="true" />
+            <span>{t("inspector.humiditySensor")}</span>
+          </span>
+          {humReadout && (
+            <strong
+              className={`fm-climate-readout${humReadout.unavailable ? " fm-climate-readout-unavailable" : ""}`}
+            >
+              {humReadout.text}
+            </strong>
+          )}
+        </span>
+        <select
+          className="fm-select fm-climate-select"
+          value={humidityEntityId ?? ""}
+          onChange={(e) => onChange("humidity", e.target.value || null)}
+        >
+          <option value="">{t("inspector.sensorNone")}</option>
+          {hasHumFallback && humidityEntityId && (
+            <option value={humidityEntityId}>{humidityEntityId}</option>
+          )}
+          {humiditySensors.map((sensor) => (
+            <option key={sensor.entity_id} value={sensor.entity_id}>
+              {sensor.friendly_name}
+              {sensor.state !== "unavailable" && sensor.state !== "unknown"
+                ? ` (${sensor.state}${sensor.unit_of_measurement ? ` ${sensor.unit_of_measurement}` : ""})`
+                : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
   );
 }

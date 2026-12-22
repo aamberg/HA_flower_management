@@ -9,15 +9,19 @@ import {
 } from "react";
 import { DEFAULT_FLOWER_DIAMETER_M } from "../../api/status";
 import type {
+  ClimateSensorKind,
+  ClimateSensorOption,
   ComputedFlowerStatus,
   Floor,
   Flower,
+  RoomClimateReadings,
   SaveFloorplanInput,
   UpsertFlowerInput,
   WallOpening,
   WallOpeningKind,
   WallSegment,
   Zone,
+  ZoneClimateReadings,
 } from "../../api/types";
 import {
   type FloorplanGraph,
@@ -65,6 +69,10 @@ export interface FloorplanEditor2DProps {
   floor: Floor;
   flowers: Flower[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
+  roomClimate: Record<string, RoomClimateReadings>;
+  zoneClimate: Record<string, ZoneClimateReadings>;
+  temperatureSensors: ClimateSensorOption[];
+  humiditySensors: ClimateSensorOption[];
   onSaveFloorplan: (input: SaveFloorplanInput) => Promise<void>;
   onUpsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   onDeleteFlower: (flowerId: string) => Promise<void>;
@@ -100,6 +108,10 @@ export function FloorplanEditor2D({
   floor,
   flowers,
   flowerStatuses,
+  roomClimate,
+  zoneClimate,
+  temperatureSensors,
+  humiditySensors,
   onSaveFloorplan,
   onUpsertFlower,
   onDeleteFlower,
@@ -338,6 +350,29 @@ export function FloorplanEditor2D({
         nextRoom.floor_color = color;
       } else {
         delete nextRoom.floor_color;
+      }
+      void onSaveFloorplan({
+        floor_id: floor.id,
+        vertices: floor.vertices,
+        walls: floor.walls,
+        rooms: { ...floor.rooms, [roomId]: nextRoom },
+        zones: floor.zones ?? {},
+      });
+    },
+    [floor.id, floor.vertices, floor.walls, floor.rooms, floor.zones, onSaveFloorplan],
+  );
+
+  const handleSetRoomClimate = useCallback(
+    (roomId: string, kind: ClimateSensorKind, entityId: string | null) => {
+      const room = floor.rooms[roomId];
+      if (!room) return;
+      const nextRoom = { ...room };
+      const field =
+        kind === "temperature" ? "temperature_entity_id" : "humidity_entity_id";
+      if (entityId) {
+        nextRoom[field] = entityId;
+      } else {
+        delete nextRoom[field];
       }
       void onSaveFloorplan({
         floor_id: floor.id,
@@ -1890,6 +1925,11 @@ export function FloorplanEditor2D({
             commitGraph(renameRoom(floor, roomId, name));
           }}
           onSetRoomColor={handleSetRoomColor}
+          onSetRoomClimate={handleSetRoomClimate}
+          roomClimate={roomClimate}
+          zoneClimate={zoneClimate}
+          temperatureSensors={temperatureSensors}
+          humiditySensors={humiditySensors}
           onUpdateZone={handleUpdateZone}
           onDeleteZone={handleDeleteZone}
           zoneError={zoneError}

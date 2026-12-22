@@ -144,6 +144,10 @@ export function App({
           floor={store.activeFloor}
           flowers={store.activeFloorFlowers}
           flowerStatuses={store.state.flower_statuses}
+          roomClimate={store.state.room_climate ?? {}}
+          zoneClimate={store.state.zone_climate ?? {}}
+          temperatureSensors={store.listClimateSensors("temperature")}
+          humiditySensors={store.listClimateSensors("humidity")}
           onSaveFloorplan={store.saveFloorplan}
           onUpsertFlower={store.upsertFlower}
           onDeleteFlower={store.deleteFlower}

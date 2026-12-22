@@ -2024,3 +2024,52 @@
     height: 34px;
   }
 }
+
+.fm-climate-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--fm-divider);
+}
+
+.fm-inspector-subheading {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fm-text-secondary);
+}
+
+.fm-climate-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fm-climate-label-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fm-climate-readout {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fm-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.fm-climate-readout-unavailable {
+  color: var(--fm-text-secondary);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.fm-climate-select {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  padding: 5px 8px;
+}
