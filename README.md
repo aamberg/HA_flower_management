@@ -1,6 +1,31 @@
-# Flower Management for Home Assistant
+<p align="center">
+  <img src="custom_components/flower_management/brand/icon@2x.png" alt="Flower Management icon" width="128" height="128" />
+</p>
+
+<h1 align="center">Flower Management for Home Assistant</h1>
+
+<p align="center">
+  <a href="https://github.com/aamberg/HA_flower_management/actions/workflows/ci.yml"><img src="https://github.com/aamberg/HA_flower_management/actions/workflows/ci.yml/badge.svg" alt="CI & Security Audit" /></a>
+  <a href="https://github.com/aamberg/HA_flower_management/releases/latest"><img src="https://img.shields.io/github/v/release/aamberg/HA_flower_management" alt="Latest Release" /></a>
+  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/aamberg/HA_flower_management" alt="MIT License" /></a>
+</p>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=aamberg&repository=HA_flower_management&category=integration">
+    <img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open a repository inside the Home Assistant Community Store." />
+  </a>
+</p>
 
 A **HACS-compatible Home Assistant Custom Integration** with a dedicated **Sidebar Panel** to map your home in real-world meters, place houseplants across rooms and floors, track watering schedules and optional soil moisture sensors, keep a private chronological status-photo timeline, and ask AI (`AskAI`) for plant identification and tailored care guides.
+
+---
+
+## Screenshots
+
+| 3D Architectural View | 2D Floorplan Editor |
+| :---: | :---: |
+| ![3D Architectural View](docs/assets/view-3d.png) | ![2D Floorplan Editor](docs/assets/view-2d-editor.png) |
 
 ---
 
