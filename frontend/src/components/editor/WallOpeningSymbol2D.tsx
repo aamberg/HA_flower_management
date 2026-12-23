@@ -166,6 +166,13 @@ export function WallOpeningSymbol2D({
             y2={Math.min(2, halfT * 0.45)}
             className="fm-opening-glass"
           />
+          {(opening.hinge !== undefined || opening.swing_side !== undefined) &&
+            renderDoorLeaf(
+              hingeEnd ? halfW : -halfW,
+              hingeEnd ? -1 : 1,
+              wPx,
+              true,
+            )}
         </g>
       )}
 

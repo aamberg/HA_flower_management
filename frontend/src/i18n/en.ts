@@ -120,6 +120,7 @@ export const en = {
   "inspector.openingSill": "Sill height (m)",
   "inspector.openingDefaultPlaceholder": "Default: {value} m",
   "inspector.openingResetDefaults": "Reset Heights",
+  "inspector.openingWindowHinged": "Hinged window",
   "inspector.openingSwingSide": "Swing Side",
   "inspector.openingFlipSwing": "Flip Swing",
   "inspector.openingHinge": "Hinge End",

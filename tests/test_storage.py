@@ -138,6 +138,14 @@ async def test_storage_normalizes_wall_openings_and_drops_invalid(hass: Any) -> 
                     "swing_side": "left",
                     "hinge": "end",
                 },
+                {
+                    "id": "op_hinged_win",
+                    "kind": "window",
+                    "offset_m": 5.0,
+                    "width_m": 1.1,
+                    "swing_side": "right",
+                    "hinge": "start",
+                },
                 # Invalid entries that must be dropped silently
                 {"id": "op_bad_kind", "kind": "skylight", "offset_m": 1.0, "width_m": 1.0},
                 {"id": "op_zero_w", "kind": "window", "offset_m": 1.0, "width_m": 0.0},
@@ -152,7 +160,7 @@ async def test_storage_normalizes_wall_openings_and_drops_invalid(hass: Any) -> 
 
     saved = await storage.async_save(data)
     w1_openings = saved["floors"][0]["walls"]["w1"]["openings"]
-    assert len(w1_openings) == 2
+    assert len(w1_openings) == 3
     assert w1_openings[0] == {
         "id": "op_win",
         "kind": "window",
@@ -168,6 +176,14 @@ async def test_storage_normalizes_wall_openings_and_drops_invalid(hass: Any) -> 
         "width_m": 0.9,
         "swing_side": "left",
         "hinge": "end",
+    }
+    assert w1_openings[2] == {
+        "id": "op_hinged_win",
+        "kind": "window",
+        "offset_m": 5.0,
+        "width_m": 1.1,
+        "swing_side": "right",
+        "hinge": "start",
     }
     # Wall without openings keeps backward-compatible shape (no empty openings key)
     assert "openings" not in saved["floors"][0]["walls"]["w2"]

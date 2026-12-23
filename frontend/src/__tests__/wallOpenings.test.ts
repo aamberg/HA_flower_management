@@ -21,9 +21,18 @@ import {
 describe("wallOpenings — defaults, ranges, clamping & overlaps", () => {
   it("resolves smart defaults and optional height/sill overrides", () => {
     const win = createDefaultOpening("op1", "window", 2.0);
+    expect(win.hinge).toBeUndefined();
+    expect(win.swing_side).toBeUndefined();
     expect(resolveOpeningDimensions(win)).toEqual(
       DEFAULT_OPENING_DIMENSIONS.window,
     );
+
+    const hingedWin = createDefaultOpening("op1_hinged", "window", 2.0, {
+      hinge: "end",
+      swing_side: "right",
+    });
+    expect(hingedWin.hinge).toBe("end");
+    expect(hingedWin.swing_side).toBe("right");
 
     const custom = resolveOpeningDimensions(
       {

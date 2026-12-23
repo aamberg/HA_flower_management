@@ -26633,7 +26633,25 @@ function Fm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							"aria-hidden": "true"
 						}), /* @__PURE__ */ (0, q.jsx)("span", { children: e("inspector.openingResetDefaults") })]
 					}),
-					L.kind !== "window" && /* @__PURE__ */ (0, q.jsxs)("div", {
+					L.kind === "window" && /* @__PURE__ */ (0, q.jsxs)("label", {
+						className: "fm-checkbox-row",
+						children: [/* @__PURE__ */ (0, q.jsx)("input", {
+							type: "checkbox",
+							checked: L.hinge !== void 0 || L.swing_side !== void 0,
+							onChange: (e) => {
+								if (e.target.checked) d(I.id, {
+									...L,
+									swing_side: L.swing_side ?? "left",
+									hinge: L.hinge ?? "start"
+								});
+								else {
+									let e = { ...L };
+									delete e.swing_side, delete e.hinge, d(I.id, e);
+								}
+							}
+						}), /* @__PURE__ */ (0, q.jsx)("span", { children: e("inspector.openingWindowHinged") })]
+					}),
+					(L.kind !== "window" || L.hinge !== void 0 || L.swing_side !== void 0) && /* @__PURE__ */ (0, q.jsxs)("div", {
 						className: "fm-field-row",
 						children: [/* @__PURE__ */ (0, q.jsxs)("button", {
 							type: "button",
@@ -27335,7 +27353,8 @@ function Rm({ ax: e, ay: t, bx: n, by: r, wallLenM: i, scale: a, thicknessPx: o,
 					x2: _,
 					y2: Math.min(2, v * .45),
 					className: "fm-opening-glass"
-				})
+				}),
+				(s.hinge !== void 0 || s.swing_side !== void 0) && S(b ? _ : -_, b ? -1 : 1, g, !0)
 			] }),
 			s.kind === "door" && S(b ? _ : -_, b ? -1 : 1, g, !1),
 			s.kind === "terrace_single" && /* @__PURE__ */ (0, q.jsxs)("g", { children: [/* @__PURE__ */ (0, q.jsx)("line", {
@@ -31608,6 +31627,7 @@ var ug = {
 		"inspector.openingSill": "Sill height (m)",
 		"inspector.openingDefaultPlaceholder": "Default: {value} m",
 		"inspector.openingResetDefaults": "Reset Heights",
+		"inspector.openingWindowHinged": "Hinged window",
 		"inspector.openingSwingSide": "Swing Side",
 		"inspector.openingFlipSwing": "Flip Swing",
 		"inspector.openingHinge": "Hinge End",
@@ -31881,6 +31901,7 @@ var ug = {
 		"inspector.openingSill": "Brüstungshöhe (m)",
 		"inspector.openingDefaultPlaceholder": "Standard: {value} m",
 		"inspector.openingResetDefaults": "Höhen zurücksetzen",
+		"inspector.openingWindowHinged": "Drehfenster (mit Anschlag)",
 		"inspector.openingSwingSide": "Öffnungsseite",
 		"inspector.openingFlipSwing": "Seite spiegeln",
 		"inspector.openingHinge": "Anschlagseite",

@@ -531,7 +531,36 @@ export function InspectorPanel({
             </button>
           )}
 
-          {selectedOpening.kind !== "window" && (
+          {selectedOpening.kind === "window" && (
+            <label className="fm-checkbox-row">
+              <input
+                type="checkbox"
+                checked={
+                  selectedOpening.hinge !== undefined ||
+                  selectedOpening.swing_side !== undefined
+                }
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    onUpdateOpening(selectedOpeningWall.id, {
+                      ...selectedOpening,
+                      swing_side: selectedOpening.swing_side ?? "left",
+                      hinge: selectedOpening.hinge ?? "start",
+                    });
+                  } else {
+                    const next = { ...selectedOpening };
+                    delete next.swing_side;
+                    delete next.hinge;
+                    onUpdateOpening(selectedOpeningWall.id, next);
+                  }
+                }}
+              />
+              <span>{t("inspector.openingWindowHinged")}</span>
+            </label>
+          )}
+
+          {(selectedOpening.kind !== "window" ||
+            selectedOpening.hinge !== undefined ||
+            selectedOpening.swing_side !== undefined) && (
             <div className="fm-field-row">
               <button
                 type="button"
