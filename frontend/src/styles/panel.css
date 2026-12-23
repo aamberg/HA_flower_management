@@ -2759,3 +2759,14 @@
     width: 110px;
   }
 }
+
+.fm-opening-status-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fm-opening-state-source {
+  font-size: 11px;
+  color: var(--fm-text-secondary);
+}

@@ -3,6 +3,7 @@ import type { ApiClient } from "../api/ApiClient";
 import type {
   AiPlantResult,
   AskAiInput,
+  BinarySensorOption,
   ClimateSensorKind,
   ClimateSensorOption,
   Floor,
@@ -48,6 +49,7 @@ export interface FlowerStore {
   askAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
   listMoistureSensors: () => MoistureSensorOption[];
   listClimateSensors: (kind: ClimateSensorKind) => ClimateSensorOption[];
+  listOpeningSensors: () => BinarySensorOption[];
 }
 
 export function useFlowerStore(client: ApiClient): FlowerStore {
@@ -305,6 +307,10 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     [client],
   );
 
+  const listOpeningSensors = useCallback(() => {
+    return client.listOpeningSensors();
+  }, [client]);
+
   const activeFloor = useMemo(() => {
     if (!state || !activeFloorId) return null;
     return state.data.floors.find((f) => f.id === activeFloorId) ?? null;
@@ -351,5 +357,6 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     askAi,
     listMoistureSensors,
     listClimateSensors,
+    listOpeningSensors,
   };
 }

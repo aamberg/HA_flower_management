@@ -760,3 +760,108 @@ async def test_coordinator_exposes_ha_location(hass: Any, config_entry: Any) -> 
     assert fallback["configured"] is False
     assert -90.0 <= fallback["latitude"] <= 90.0
     assert -180.0 <= fallback["longitude"] <= 180.0
+
+
+async def test_storage_and_coordinator_opening_contact_sensors(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    storage = FlowerManagementStorage(hass)
+    coord = FlowerManagementCoordinator(hass, config_entry, storage=storage)
+    await coord.async_load()
+
+    hass.states.async_set("binary_sensor.win_contact", "on")
+    hass.states.async_set("binary_sensor.door_contact", "off")
+    hass.states.async_set("binary_sensor.terrace_contact", "unavailable")
+
+    await coord.async_save_floorplan(
+        floor_id=DEFAULT_FLOOR_ID,
+        vertices={
+            "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+            "v2": {"id": "v2", "x": 6.0, "y": 0.0},
+        },
+        walls={
+            "w1": {
+                "id": "w1",
+                "start_vertex_id": "v1",
+                "end_vertex_id": "v2",
+                "openings": [
+                    {
+                        "id": "op_win_open",
+                        "kind": "window",
+                        "offset_m": 1.0,
+                        "width_m": 1.0,
+                        "contact_entity_id": " binary_sensor.win_contact ",
+                    },
+                    {
+                        "id": "op_win_default",
+                        "kind": "window",
+                        "offset_m": 2.2,
+                        "width_m": 1.0,
+                        "contact_entity_id": "sensor.not_binary",
+                    },
+                    {
+                        "id": "op_door_closed",
+                        "kind": "door",
+                        "offset_m": 3.5,
+                        "width_m": 0.9,
+                        "contact_entity_id": "binary_sensor.door_contact",
+                    },
+                    {
+                        "id": "op_door_default",
+                        "kind": "door",
+                        "offset_m": 4.6,
+                        "width_m": 0.9,
+                    },
+                    {
+                        "id": "op_terrace_unavail",
+                        "kind": "terrace_single",
+                        "offset_m": 5.5,
+                        "width_m": 0.8,
+                        "contact_entity_id": "binary_sensor.terrace_contact",
+                    },
+                ],
+            }
+        },
+        rooms={},
+    )
+
+    saved_ops = coord.data["floors"][0]["walls"]["w1"]["openings"]
+    assert saved_ops[0]["contact_entity_id"] == "binary_sensor.win_contact"
+    assert "contact_entity_id" not in saved_ops[1]
+
+    states = coord.get_opening_states()
+    assert states["op_win_open"] == {
+        "is_open": True,
+        "source": "sensor",
+        "entity_id": "binary_sensor.win_contact",
+        "available": True,
+    }
+    assert states["op_win_default"] == {
+        "is_open": False,
+        "source": "default",
+        "entity_id": None,
+        "available": False,
+    }
+    assert states["op_door_closed"] == {
+        "is_open": False,
+        "source": "sensor",
+        "entity_id": "binary_sensor.door_contact",
+        "available": True,
+    }
+    assert states["op_door_default"] == {
+        "is_open": True,
+        "source": "default",
+        "entity_id": None,
+        "available": False,
+    }
+    assert states["op_terrace_unavail"] == {
+        "is_open": False,
+        "source": "default",
+        "entity_id": "binary_sensor.terrace_contact",
+        "available": False,
+    }
+
+    # Live state change updates opening_states
+    hass.states.async_set("binary_sensor.door_contact", "on")
+    assert coord.get_opening_states()["op_door_closed"]["is_open"] is True

@@ -17,6 +17,7 @@ import {
 import type {
   AiPlantResult,
   AskAiInput,
+  BinarySensorOption,
   ClimateReading,
   ClimateSensorKind,
   ClimateSensorOption,
@@ -29,6 +30,7 @@ import type {
   FlowerManagementStatePayload,
   HomeLocation,
   MoistureSensorOption,
+  OpeningStateReading,
   PlaceableItem,
   PlantPhoto,
   RoomClimateReadings,
@@ -136,6 +138,95 @@ const MOCK_HUMIDITY_SENSORS: Record<
     unit: "%",
   },
 };
+
+const PRIORITY_OPENING_DEVICE_CLASSES = new Set([
+  "door",
+  "window",
+  "opening",
+  "garage_door",
+]);
+
+const MOCK_BINARY_SENSORS: Record<
+  string,
+  { friendly_name: string; state: string; device_class?: string }
+> = {
+  "binary_sensor.living_room_window": {
+    friendly_name: "Living Room Window",
+    state: "off",
+    device_class: "window",
+  },
+  "binary_sensor.kitchen_window": {
+    friendly_name: "Kitchen Window (Open)",
+    state: "on",
+    device_class: "window",
+  },
+  "binary_sensor.bedroom_door": {
+    friendly_name: "Bedroom Door (Closed)",
+    state: "off",
+    device_class: "door",
+  },
+  "binary_sensor.balcony_terrace_door": {
+    friendly_name: "Balcony Terrace Door (Open)",
+    state: "on",
+    device_class: "door",
+  },
+  "binary_sensor.hallway_motion": {
+    friendly_name: "Hallway Motion",
+    state: "off",
+    device_class: "motion",
+  },
+  "binary_sensor.garden_gate_unavailable": {
+    friendly_name: "Garden Gate (Unavailable)",
+    state: "unavailable",
+    device_class: "opening",
+  },
+};
+
+function readMockOpeningState(
+  kind: string,
+  entityId: string | null | undefined,
+): OpeningStateReading {
+  const defaultOpen = kind === "door";
+  if (!entityId) {
+    return {
+      is_open: defaultOpen,
+      source: "default",
+      entity_id: null,
+      available: false,
+    };
+  }
+  const sensor = MOCK_BINARY_SENSORS[entityId];
+  if (!sensor || sensor.state === "unknown" || sensor.state === "unavailable") {
+    return {
+      is_open: defaultOpen,
+      source: "default",
+      entity_id: entityId,
+      available: false,
+    };
+  }
+  if (sensor.state === "on") {
+    return {
+      is_open: true,
+      source: "sensor",
+      entity_id: entityId,
+      available: true,
+    };
+  }
+  if (sensor.state === "off") {
+    return {
+      is_open: false,
+      source: "sensor",
+      entity_id: entityId,
+      available: true,
+    };
+  }
+  return {
+    is_open: defaultOpen,
+    source: "default",
+    entity_id: entityId,
+    available: false,
+  };
+}
 
 function normalizeOptionalEntityId(value: unknown): string | undefined {
   if (typeof value !== "string") {
@@ -768,6 +859,18 @@ export class MockApiClient implements ApiClient {
       }
     }
 
+    const openingStates: Record<string, OpeningStateReading> = {};
+    for (const floor of this.data.floors) {
+      for (const wall of Object.values(floor.walls)) {
+        for (const opening of wall.openings ?? []) {
+          openingStates[opening.id] = readMockOpeningState(
+            opening.kind,
+            opening.contact_entity_id,
+          );
+        }
+      }
+    }
+
     return {
       data: structuredClone(this.data),
       flower_statuses: flowerStatuses,
@@ -775,6 +878,7 @@ export class MockApiClient implements ApiClient {
       zone_statuses: zoneStatuses,
       room_climate: roomClimate,
       zone_climate: zoneClimate,
+      opening_states: openingStates,
       ai_available: true,
       location: { ...DEFAULT_MOCK_LOCATION },
     };
@@ -839,6 +943,20 @@ export class MockApiClient implements ApiClient {
           cloned.color = normColor;
         } else {
           delete cloned.color;
+        }
+        if (Array.isArray(cloned.openings)) {
+          cloned.openings = cloned.openings.map((op) => {
+            const normContact = normalizeOptionalEntityId(op.contact_entity_id);
+            if (
+              normContact !== undefined &&
+              normContact.startsWith("binary_sensor.")
+            ) {
+              return { ...op, contact_entity_id: normContact };
+            }
+            const next = { ...op };
+            delete next.contact_entity_id;
+            return next;
+          });
         }
         return [id, cloned];
       }),
@@ -1363,5 +1481,27 @@ export class MockApiClient implements ApiClient {
       state: info.state,
       unit_of_measurement: info.unit,
     }));
+  }
+
+  listOpeningSensors(): BinarySensorOption[] {
+    return Object.entries(MOCK_BINARY_SENSORS)
+      .map(([entityId, info]) => ({
+        entity_id: entityId,
+        friendly_name: info.friendly_name,
+        state: info.state,
+        device_class: info.device_class,
+      }))
+      .sort((a, b) => {
+        const aPrio =
+          a.device_class && PRIORITY_OPENING_DEVICE_CLASSES.has(a.device_class)
+            ? 0
+            : 1;
+        const bPrio =
+          b.device_class && PRIORITY_OPENING_DEVICE_CLASSES.has(b.device_class)
+            ? 0
+            : 1;
+        if (aPrio !== bPrio) return aPrio - bPrio;
+        return a.friendly_name.localeCompare(b.friendly_name);
+      });
   }
 }
