@@ -145,8 +145,17 @@ export interface Flower {
   watering_history: WateringEvent[]; // chronological; capped at latest 10 events
   photos: PlantPhoto[];   // chronological; capped at latest 5 photos; last element = latest status photo
   care_info: PlantCareInfo | null;
+  sunlight_estimate?: PlantSunlightEstimate | null; // per-season daily direct sunlight in minutes (resets on move)
   created_at: string;     // ISO 8601 UTC
   updated_at: string;     // ISO 8601 UTC
+}
+
+export interface PlantSunlightEstimate {
+  spring_min: number;     // 0..1440 (Mar 20)
+  summer_min: number;     // 0..1440 (Jun 21)
+  autumn_min: number;     // 0..1440 (Sep 22)
+  winter_min: number;     // 0..1440 (Dec 21)
+  computed_at: string;    // ISO 8601 UTC
 }
 
 export interface WateringEvent {

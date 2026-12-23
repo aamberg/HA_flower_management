@@ -14,11 +14,19 @@ import type {
   AiPlantResult,
   AskAiInput,
   ComputedFlowerStatus,
+  Floor,
   Flower,
+  HomeLocation,
   Language,
   MoistureSensorOption,
+  OpeningStateReading,
+  PlaceableItem,
   UpsertFlowerInput,
 } from "../../api/types";
+import {
+  estimatePlantSeasonalSunlight,
+  formatSunlightHours,
+} from "../../geometry/sunlightEstimate";
 import type { Translator } from "../../i18n";
 import {
   clampPlantHeight,
@@ -32,6 +40,10 @@ export interface FlowerDetailsDrawerProps {
   t: Translator;
   language: Language;
   flower: Flower;
+  floor?: Floor | null;
+  placeables?: PlaceableItem[];
+  openingStates?: Record<string, OpeningStateReading>;
+  location?: HomeLocation;
   roomName: string;
   status: ComputedFlowerStatus | undefined;
   aiAvailable: boolean;
@@ -59,6 +71,10 @@ export function FlowerDetailsDrawer({
   t,
   language,
   flower,
+  floor,
+  placeables = [],
+  openingStates,
+  location,
   roomName,
   status,
   aiAvailable,
@@ -97,6 +113,7 @@ export function FlowerDetailsDrawer({
   const [waterNote, setWaterNote] = useState("");
 
   const [askingAi, setAskingAi] = useState(false);
+  const [calculatingSun, setCalculatingSun] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [lastAiResult, setLastAiResult] = useState<AiPlantResult | null>(null);
 
@@ -258,6 +275,32 @@ export function FlowerDetailsDrawer({
   const handleWaterNow = async () => {
     await onWaterFlower(flower.id, waterNote.trim() || undefined);
     setWaterNote("");
+  };
+
+  const handleCalculateSunlight = async () => {
+    if (!floor) return;
+    setCalculatingSun(true);
+    try {
+      const effectiveLocation: HomeLocation = location ?? {
+        latitude: 52.52,
+        longitude: 13.405,
+        time_zone: "UTC",
+        configured: false,
+      };
+      const estimate = estimatePlantSeasonalSunlight(
+        flower,
+        floor,
+        placeables,
+        effectiveLocation,
+        openingStates,
+        { effectiveHeightM: getEffectivePlantHeightM(flower) },
+      );
+      await onUpsertFlower(
+        buildUpsertPayload({ sunlight_estimate: estimate }),
+      );
+    } finally {
+      setCalculatingSun(false);
+    }
   };
 
   const stateKey = status?.state ?? "unknown";
@@ -514,6 +557,81 @@ export function FlowerDetailsDrawer({
               </div>
             )}
           </section>
+
+          {/* 2b. Daily Sunlight (4 seasons) */}
+          {floor && (
+            <section
+              className="fm-drawer-section fm-sunlight-card"
+              aria-label={t("plant.sunlightTitle")}
+            >
+              <div className="fm-drawer-section-header">
+                <h3 className="fm-drawer-section-title">
+                  {t("plant.sunlightTitle")}
+                </h3>
+                <button
+                  type="button"
+                  className="fm-btn fm-btn-compact"
+                  disabled={calculatingSun}
+                  onClick={() => void handleCalculateSunlight()}
+                >
+                  {calculatingSun ? (
+                    <Loader2 size={13} className="fm-spin" aria-hidden="true" />
+                  ) : (
+                    <Sun size={13} aria-hidden="true" />
+                  )}
+                  <span>
+                    {flower.sunlight_estimate
+                      ? t("plant.sunlightRecalculate")
+                      : t("plant.sunlightCalculate")}
+                  </span>
+                </button>
+              </div>
+
+              {flower.sunlight_estimate ? (
+                <>
+                  <div className="fm-sunlight-grid">
+                    {(
+                      [
+                        ["plant.sunlightSpring", flower.sunlight_estimate.spring_min],
+                        ["plant.sunlightSummer", flower.sunlight_estimate.summer_min],
+                        ["plant.sunlightAutumn", flower.sunlight_estimate.autumn_min],
+                        ["plant.sunlightWinter", flower.sunlight_estimate.winter_min],
+                      ] as const
+                    ).map(([labelKey, minutes]) => {
+                      const hours = formatSunlightHours(minutes);
+                      return (
+                        <div
+                          key={labelKey}
+                          className="fm-sunlight-cell"
+                          title={t("plant.sunlightMinutesTooltip", { minutes })}
+                        >
+                          <span className="fm-sunlight-season">
+                            {t(labelKey)}
+                          </span>
+                          <strong className="fm-sunlight-hours">
+                            {t("plant.sunlightHoursValue", { hours })}
+                          </strong>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="fm-sunlight-hint">
+                    {t("plant.sunlightResetHint")}
+                    {location && !location.configured
+                      ? ` ${t("plant.sunlightFallbackLocation")}`
+                      : ""}
+                  </p>
+                </>
+              ) : (
+                <p className="fm-sunlight-hint">
+                  {t("plant.sunlightEmpty")}
+                  {location && !location.configured
+                    ? ` ${t("plant.sunlightFallbackLocation")}`
+                    : ""}
+                </p>
+              )}
+            </section>
+          )}
 
           {/* 3. Watering Schedule & Soil Moisture Sensor */}
           <section className="fm-drawer-section">

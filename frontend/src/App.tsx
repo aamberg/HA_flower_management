@@ -467,6 +467,16 @@ export function App({
           t={t}
           language={language}
           flower={detailsFlower}
+          floor={
+            store.state?.data.floors.find(
+              (f) => f.id === detailsFlower.floor_id,
+            ) ?? null
+          }
+          placeables={Object.values(store.state?.data.placeables ?? {}).filter(
+            (p) => p.floor_id === detailsFlower.floor_id,
+          )}
+          openingStates={store.state?.opening_states ?? {}}
+          location={store.state?.location}
           roomName={getRoomNameForFlower(detailsFlower)}
           status={store.state?.flower_statuses[detailsFlower.id]}
           aiAvailable={store.state?.ai_available ?? false}

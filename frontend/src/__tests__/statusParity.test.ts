@@ -439,4 +439,53 @@ describe("MockApiClient", () => {
       available: false,
     });
   });
+
+  it("persists sunlight_estimate and automatically resets it when a plant moves", async () => {
+    const client = new MockApiClient({ persist: false });
+    const initial = await client.getState();
+    const monstera = initial.data.flowers.flower_monstera!;
+
+    const estimate = {
+      spring_min: 180,
+      summer_min: 240,
+      autumn_min: 120,
+      winter_min: 30,
+      computed_at: "2026-06-21T12:00:00.000Z",
+    };
+    const saved = await client.upsertFlower({
+      flower_id: monstera.id,
+      floor_id: monstera.floor_id,
+      name: monstera.name,
+      x: monstera.x,
+      y: monstera.y,
+      z: monstera.z,
+      diameter_m: monstera.diameter_m,
+      sunlight_estimate: estimate,
+    });
+    expect(saved.flower.sunlight_estimate).toEqual(estimate);
+
+    // Rename without moving -> kept
+    const renamed = await client.upsertFlower({
+      flower_id: monstera.id,
+      floor_id: monstera.floor_id,
+      name: "Big Monstera",
+      x: monstera.x,
+      y: monstera.y,
+      z: monstera.z,
+      diameter_m: monstera.diameter_m,
+    });
+    expect(renamed.flower.sunlight_estimate).toEqual(estimate);
+
+    // Move plant -> cleared automatically
+    const moved = await client.upsertFlower({
+      flower_id: monstera.id,
+      floor_id: monstera.floor_id,
+      name: "Big Monstera",
+      x: monstera.x + 1.0,
+      y: monstera.y,
+      z: monstera.z,
+      diameter_m: monstera.diameter_m,
+    });
+    expect(moved.flower.sunlight_estimate).toBeUndefined();
+  });
 });

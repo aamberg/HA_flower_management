@@ -81,6 +81,27 @@ def _normalize_optional_entity_id(value: Any) -> str | None:
     return stripped if stripped else None
 
 
+def _normalize_sunlight_estimate(value: Any) -> dict[str, Any] | None:
+    """Normalize optional per-season daily sunlight estimate (minutes in [0, 1440])."""
+    if not isinstance(value, dict):
+        return None
+    result: dict[str, Any] = {}
+    for key in ("spring_min", "summer_min", "autumn_min", "winter_min"):
+        raw = value.get(key)
+        if raw is None or isinstance(raw, bool):
+            return None
+        try:
+            num = float(raw)
+        except (TypeError, ValueError):
+            return None
+        if not math.isfinite(num):
+            return None
+        result[key] = max(0, min(1440, round(num)))
+    computed_at = value.get("computed_at")
+    result["computed_at"] = str(computed_at).strip()[:64] if computed_at else ""
+    return result
+
+
 def create_default_floor(
     floor_id: str = DEFAULT_FLOOR_ID,
     name: str = DEFAULT_FLOOR_NAME,
@@ -322,6 +343,9 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
                 min(MAX_FLOWER_HEIGHT_M, float(flower["height_m"])),
             )
         )
+    sunlight = _normalize_sunlight_estimate(flower.get("sunlight_estimate"))
+    if sunlight is not None:
+        normalized["sunlight_estimate"] = sunlight
     return normalized
 
 

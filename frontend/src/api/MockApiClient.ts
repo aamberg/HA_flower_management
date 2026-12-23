@@ -1129,6 +1129,26 @@ export class MockApiClient implements ApiClient {
     const roomId = findRoomForPoint(x, y, floor);
     const zoneId = findZoneForPoint(x, y, floor);
 
+    const nextZ = roundMeters(
+      Math.max(
+        0,
+        Math.min(20, input.z !== undefined ? input.z : (existing?.z ?? 0.0)),
+      ),
+    );
+    const moved =
+      existing !== undefined &&
+      (existing.floor_id !== input.floor_id ||
+        roundMeters(existing.x) !== x ||
+        roundMeters(existing.y) !== y ||
+        roundMeters(existing.z ?? 0.0) !== nextZ);
+
+    const sunlightEstimate =
+      input.sunlight_estimate !== undefined
+        ? input.sunlight_estimate
+        : moved
+          ? undefined
+          : existing?.sunlight_estimate;
+
     const flower: Flower = {
       id: flowerId,
       floor_id: input.floor_id,
@@ -1141,15 +1161,7 @@ export class MockApiClient implements ApiClient {
           : existing?.species,
       x,
       y,
-      z: roundMeters(
-        Math.max(
-          0,
-          Math.min(
-            20,
-            input.z !== undefined ? input.z : (existing?.z ?? 0.0),
-          ),
-        ),
-      ),
+      z: nextZ,
       diameter_m: roundMeters(input.diameter_m),
       ...(input.height_m !== undefined
         ? input.height_m !== null
@@ -1184,6 +1196,7 @@ export class MockApiClient implements ApiClient {
         input.care_info !== undefined
           ? input.care_info
           : (existing?.care_info ?? null),
+      ...(sunlightEstimate ? { sunlight_estimate: sunlightEstimate } : {}),
       created_at: existing?.created_at ?? nowIso,
       updated_at: nowIso,
     };
