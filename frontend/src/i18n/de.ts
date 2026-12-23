@@ -122,6 +122,7 @@ export const de: Record<TranslationKey, string> = {
   "inspector.openingSill": "Brüstungshöhe (m)",
   "inspector.openingDefaultPlaceholder": "Standard: {value} m",
   "inspector.openingResetDefaults": "Höhen zurücksetzen",
+  "inspector.openingWindowHinged": "Drehfenster (mit Anschlag)",
   "inspector.openingSwingSide": "Öffnungsseite",
   "inspector.openingFlipSwing": "Seite spiegeln",
   "inspector.openingHinge": "Anschlagseite",
