@@ -41,7 +41,7 @@ All phase and task planning state lives on GitHub (`aamberg/HA_flower_management
 
 ## Strict Rules
 
-1. **`main` is always green and HACS-deployable.** Never commit feature or fix work directly to `main`. Always commit atomic conventional commits on the task's feature branch before requesting review, and merge into `main` only after the user accepts.
+1. **`main` is always green, protected, and HACS-deployable.** Never commit or push directly to `main` — this applies to **all** changes, including ad-hoc edits to skills, docs, `AGENTS.md`, CI/config, or releases. Always create a branch off `main`, commit atomic conventional commits on that branch, open a Pull Request, and merge into `main` via PR only after the user accepts.
 2. **Always pause for review.** After creating/updating a Milestone's phases, after creating task Issues for a new phase, and after finishing & verifying any task, summarize what was done and ask the user for review and confirmation before merging or continuing.
 3. **One task at a time.** Do not start the next task Issue until the user has explicitly accepted the current one (and it has been merged/pushed).
 4. **Network & git-lock commands:** `gh` API calls require network access, and mutating/network `git` commands (`git add`, `git commit`, `git checkout`, `git switch`, `git merge`, `git branch -d`, `git push`, `git pull`, `git fetch`) fail in the sandbox on this symlinked workspace. Run those with `BypassSandbox: true` on the first attempt; keep read-only `git` (`git status`, `git diff`, `git log`) and all build/test commands (`uv`, `pnpm`, `python3`) inside the standard sandbox (`BypassSandbox: false`).
@@ -132,10 +132,14 @@ When the user reports a bug, check the active Milestone's open Issues for `statu
      gh issue edit <number> --remove-label "status:in-review"
      gh issue close <number> --comment "Accepted in review."
      ```
-  2. Merge the feature branch into `main` (fast-forward or clean merge commit), delete the merged branch, and push `main` to `origin`:
+  2. Push the feature branch, open a Pull Request, merge it into `main` via PR (deleting the remote/local branch), and sync local `main`:
      ```bash
-     git checkout main && git merge --ff-only <branch> && git branch -d <branch> && git push origin main
+     git push -u origin <branch>
+     gh pr create --fill
+     gh pr merge --merge --delete-branch
+     git checkout main && git pull origin main
      ```
+     *(If a PR already exists for `<branch>`, skip `gh pr create` and merge that PR. Note: `main` is branch-protected, so direct pushes to `main` are rejected.)*
   3. Check if any open Issues remain in the active Milestone. If none remain, update the active `[-]` phase in the Milestone description to `[x]`.
   4. Verify `git status` is clean and report the merged/pushed commit hash. If the user also asked to continue, proceed to the next step in the Startup Checklist.
 - **User requests changes on a `status:in-review` Issue:**
@@ -219,9 +223,9 @@ HACS detects Home Assistant updates from **GitHub Releases** tagged with SemVer 
    - `custom_components/flower_management/manifest.json` (`"version"`)
    - `pyproject.toml` (`[project].version`)
    - `frontend/package.json` (`"version"`)
-2. **Verify & merge to `main`**:
+2. **Verify & merge to `main` via PR**:
    - Run `python3 scripts/security_check.py` (verifies SemVer format & version parity), plus the full backend/frontend verification gate.
-   - Commit on a branch (e.g. `chore(release): bump version to X.Y.Z`), merge to `main`, and push `origin main`.
+   - Commit on a branch (e.g. `chore(release): bump version to X.Y.Z`), push the branch, open a PR (`gh pr create`), merge via PR (`gh pr merge --merge --delete-branch`), and sync local `main` (`git checkout main && git pull origin main`).
 3. **Draft release notes** (do not rely on `--generate-notes` alone, because direct merges to `main` omit PR entries and leave only the compare link):
    - Find the previous release tag (`git describe --tags --abbrev=0` before creating the new tag, or `gh release list --limit 1`).
    - Put a **`## What's Changed`** section at the top and a **`**Full Changelog**`** compare link at the bottom:

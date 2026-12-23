@@ -165,6 +165,10 @@ Follow [.agents/skills/security-audit/SKILL.md](.agents/skills/security-audit/SK
 
 Follow [.agents/skills/project-workflow/SKILL.md](.agents/skills/project-workflow/SKILL.md) and [.agents/skills/security-audit/SKILL.md](.agents/skills/security-audit/SKILL.md) for all GitHub Milestones/Issues planning, branching, ADR updates (`docs/DECISIONS.md`), conventional commits, and mandatory Testing/QA + Security Audit + Code Review + browser verification gates before merging to `main`.
 
+### Branch & Pull Request Rule (No Direct Commits to `main`)
+- **Never commit or push directly to `main`** — this applies to **every** change without exception, including ad-hoc edits outside an Issue or Milestone (skills, `AGENTS.md`, docs, CI/config, release bumps, and quick fixes).
+- Before committing any change, create a branch off `main` (`<type>/<short-kebab-description>` or `<type>/<issue-number>-<short-kebab-description>`), commit there, push the branch, open a Pull Request (`gh pr create`), and merge into `main` **only via PR** (`gh pr merge`). GitHub branch protection enforces this on `main`.
+
 ### Git & `gh` Command Execution Note
 - **Use `BypassSandbox: true` on the first attempt** for any `gh` CLI command (requires network access) and any Git command that mutates `.git` or accesses the network (`git add`, `git commit`, `git checkout -b`, `git switch`, `git merge`, `git branch -d`, `git push`, `git pull`, `git fetch`). Do **not** try these sandboxed first—this workspace path is accessed via a symlink (`/home/aamberg/Desktop/repos` -> `/home/aamberg/Documents/repos`), so sandboxed Git writes fail with exit code `128` (`Read-only file system` on `.git/index.lock`), and sandboxed network calls fail DNS resolution.
 - Keep **read-only Git commands** (`git status`, `git diff`, `git log`, `git branch -a`) and all **build/test commands** (`uv run pytest`, `uv run ruff`, `pnpm`) inside the standard sandbox (`BypassSandbox: false`).
