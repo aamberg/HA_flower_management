@@ -18,7 +18,7 @@ All phase and task planning state lives on GitHub (`aamberg/HA_flower_management
 - **Issues (in active Milestone):**
   - Open (no `status:*` label) → `[ ]` Not started
   - Open + `status:in-progress` → `[-]` In progress
-  - Open + `status:in-review` → `[~]` Committed on feature branch, awaiting user review
+  - Open + `status:in-review` → `[~]` Pushed & PR open, awaiting user review
   - Closed → `[x]` Accepted & merged to `main` via PR
 
 ## Strict Rules
@@ -45,20 +45,24 @@ All phase and task planning state lives on GitHub (`aamberg/HA_flower_management
 
 ### Case 2: Open Issue has `status:in-progress` (`[-]`)
 - Resume work on the **current git branch** (do not create a new branch).
-- When finished, read and run [references/pre-review-gate.md](./references/pre-review-gate.md), commit on the branch, swap to `status:in-review`, and ask for review:
+- When finished, read and run [references/pre-review-gate.md](./references/pre-review-gate.md), commit on the branch, push & open a PR (if none exists yet), swap to `status:in-review`, and ask for review with the **PR link**:
   ```bash
+  git push -u origin <branch>
+  gh pr create --fill
   gh issue edit <number> --remove-label "status:in-progress" --add-label "status:in-review"
   ```
+  *(If a PR already exists for `<branch>`, push updates to it and skip `gh pr create`.)*
 
 ### Case 3: Open Issue with no `status:*` label (`[ ]`)
 1. **Git Pre-Flight:** Run `git status --porcelain`. If dirty, **stop** and ask the user how to handle uncommitted changes. Once clean, branch off `main`:
    `git checkout main && git pull origin main && git checkout -b <type>/<issue-number>-<short-kebab-description>`
    *(Prefixes: `feat/`, `fix/`, `refactor/`, `chore/`, `docs/`.)*
 2. **Mark & Implement:** `gh issue edit <number> --add-label "status:in-progress"`. Implement only the Issue's scope.
-3. **Verify, Commit & Request Review:**
+3. **Verify, Commit, Open PR & Request Review:**
    - Read and run [references/pre-review-gate.md](./references/pre-review-gate.md).
    - Commit logical increments with Conventional Commits (`feat|fix|test|docs|chore(<scope>): <imperative summary>`).
-   - Swap to `status:in-review` and report changes, branch/commit, and verification results to ask for review.
+   - Push the branch and open a Pull Request (`git push -u origin <branch>` and `gh pr create --fill`).
+   - Swap to `status:in-review` and report changes, **GitHub PR link**, branch/commit, and verification results to ask for review.
 
 ### Case 4: No open Issues, but Milestone has an open `[ ]` phase
 - Read and follow **Activating the Next Phase** in [references/planning.md](./references/planning.md).
@@ -81,19 +85,17 @@ All phase and task planning state lives on GitHub (`aamberg/HA_flower_management
      gh issue edit <number> --remove-label "status:in-review"
      gh issue close <number> --comment "Accepted in review."
      ```
-  2. Push, open PR, merge via PR, and sync `main`:
+  2. Merge the open PR and sync `main`:
      ```bash
-     git push -u origin <branch>
-     gh pr create --fill
      gh pr merge --merge --delete-branch
      git checkout main && git pull origin main
      ```
-     *(If a PR already exists for `<branch>`, skip `gh pr create`.)*
+     *(If no PR exists yet for `<branch>`, push and run `gh pr create --fill` before merging.)*
   3. If no open Issues remain in the active Milestone, mark the active `[-]` phase `[x]` in the Milestone description.
   4. Verify `git status` is clean, report the merged commit hash, and continue only if asked.
 - **User requests changes:**
   1. Swap back to `status:in-progress`: `gh issue edit <number> --remove-label "status:in-review" --add-label "status:in-progress"`.
-  2. Apply fixes on the existing branch, re-run [references/pre-review-gate.md](./references/pre-review-gate.md), commit, swap back to `status:in-review`, and ask for re-review.
+  2. Apply fixes on the existing branch, re-run [references/pre-review-gate.md](./references/pre-review-gate.md), commit & push to update the open PR, swap back to `status:in-review`, and ask for re-review with the PR link.
 
 ---
 
