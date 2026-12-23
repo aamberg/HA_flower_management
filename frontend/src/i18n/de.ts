@@ -246,6 +246,7 @@ export const de: Record<TranslationKey, string> = {
   "furniture.category.seating": "Sitzmöbel",
   "furniture.category.bedroom": "Schlafzimmer",
   "furniture.category.kitchen": "Küche",
+  "furniture.category.bathroom": "Badezimmer",
   "furniture.category.electronics": "Elektronik",
   "furniture.category.all": "Alle",
   "furniture.catalogTitle": "Möbelkatalog",
@@ -289,4 +290,10 @@ export const de: Record<TranslationKey, string> = {
   "furniture.item.bed": "Einzelbett",
   "furniture.item.double_bed": "Doppelbett",
   "furniture.item.nightstand": "Nachttisch",
+  "furniture.item.toilet": "Toilette",
+  "furniture.item.bathroom_sink": "Waschbecken",
+  "furniture.item.shower": "Dusche",
+  "furniture.item.bathtub": "Badewanne",
+  "furniture.item.bathroom_cabinet": "Spiegelschrank",
+  "furniture.item.washing_machine": "Waschmaschine",
 };

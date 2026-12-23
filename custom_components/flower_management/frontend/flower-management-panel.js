@@ -23364,6 +23364,164 @@ var wp = {
 		return $(a, f + .02, p, u, 0, s + d + p / 2, -t / 2 + u / 2, o.primary), $(a, f - .02, n * .15, Math.max(.1, t - u - .04), 0, s + d + n * .075, u / 2 - .01, o.highlight), Cp(a, o);
 	}
 }, Tp = {
+	id: "bathroom_cabinet",
+	labelKey: "furniture.item.bathroom_cabinet",
+	category: "bathroom",
+	defaultWidthM: .6,
+	defaultDepthM: .22,
+	defaultHeightM: .7,
+	defaultColor: "#e6eaef",
+	defaultCanPlaceFlowers: !0,
+	defaultCanWallMount: !0,
+	defaultElevationM: 1.25,
+	render2D({ width_m: e, depth_m: t, primaryColor: n, accentColor: r, strokeColor: i }) {
+		return [
+			{
+				kind: "rect",
+				x: -e / 2,
+				y: -t / 2,
+				width: e,
+				height: t,
+				rx: .015,
+				fill: n,
+				stroke: i,
+				strokeWidth: .02
+			},
+			{
+				kind: "line",
+				x1: -e * .46,
+				y1: t / 2 - .025,
+				x2: e * .46,
+				y2: t / 2 - .025,
+				stroke: "#7aa9c7",
+				strokeWidth: .024
+			},
+			{
+				kind: "line",
+				x1: 0,
+				y1: t / 2 - .06,
+				x2: 0,
+				y2: t / 2,
+				stroke: r,
+				strokeWidth: .014
+			}
+		];
+	},
+	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
+		let a = new Ta(), o = xp(r, "#e6eaef", i), s = o.custom(i === "dark" ? "#5c758a" : "#c6dae8");
+		$(a, e, n, t * .9, 0, n / 2, -t * .05, o.primary);
+		let c = e * .96 / 2;
+		for (let e of [-1, 1]) $(a, c - .012, n - .02, .018, c / 2 * e, n / 2, t * .4 + .01, s);
+		return Cp(a, o);
+	}
+}, Ep = {
+	id: "bathroom_sink",
+	labelKey: "furniture.item.bathroom_sink",
+	category: "bathroom",
+	defaultWidthM: .6,
+	defaultDepthM: .48,
+	defaultHeightM: .85,
+	defaultColor: "#e8ecef",
+	defaultCanPlaceFlowers: !1,
+	defaultCanWallMount: !1,
+	render2D({ width_m: e, depth_m: t, primaryColor: n, accentColor: r, strokeColor: i }) {
+		return [
+			{
+				kind: "rect",
+				x: -e / 2,
+				y: -t / 2,
+				width: e,
+				height: t,
+				rx: .03,
+				fill: n,
+				stroke: i,
+				strokeWidth: .024
+			},
+			{
+				kind: "ellipse",
+				cx: 0,
+				cy: .03,
+				rx: e * .36,
+				ry: t * .3,
+				fill: "#ffffff",
+				stroke: i,
+				strokeWidth: .016
+			},
+			{
+				kind: "circle",
+				cx: 0,
+				cy: .03,
+				r: .028,
+				fill: r
+			},
+			{
+				kind: "line",
+				x1: 0,
+				y1: -t * .38,
+				x2: 0,
+				y2: -t * .14,
+				stroke: i,
+				strokeWidth: .026
+			}
+		];
+	},
+	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
+		let a = new Ta(), o = xp(r, "#e8ecef", i), s = o.custom("#b8c2cc"), c = .08, l = .045, u = n - c - l;
+		$(a, e * .94, c, t * .84, 0, c / 2, -t * .05, o.neutralDark), $(a, e * .96, u, t * .92, 0, c + u / 2, -.01, o.primary);
+		for (let n of [-1, 1]) $(a, e * .45, u * .88, .016, n * e * .23, c + u / 2, t * .45 + .008, o.accent), $(a, .014, .08, .022, n * .04, c + u * .65, t * .45 + .024, s);
+		$(a, e, l, t, 0, n - l / 2, 0, o.highlight), Sp(a, e * .32, e * .26, .014, 0, n + .003, .02, o.custom("#d8e3ec"), 14).scale.set(1, 1, .78), Sp(a, .024, .024, .016, 0, n + .004, .02, o.neutralDark, 8);
+		let d = -t * .32;
+		return Sp(a, .014, .016, .12, 0, n + .06, d, s, 8), $(a, .02, .018, .11, 0, n + .11, d + .05, s), Cp(a, o);
+	}
+}, Dp = {
+	id: "bathtub",
+	labelKey: "furniture.item.bathtub",
+	category: "bathroom",
+	defaultWidthM: .8,
+	defaultDepthM: 1.7,
+	defaultHeightM: .58,
+	defaultColor: "#f2f4f7",
+	defaultCanPlaceFlowers: !1,
+	defaultCanWallMount: !1,
+	render2D({ width_m: e, depth_m: t, primaryColor: n, accentColor: r, strokeColor: i }) {
+		let a = Math.min(.08, e * .12);
+		return [
+			{
+				kind: "rect",
+				x: -e / 2,
+				y: -t / 2,
+				width: e,
+				height: t,
+				rx: .06,
+				fill: n,
+				stroke: i,
+				strokeWidth: .026
+			},
+			{
+				kind: "rect",
+				x: -e / 2 + a,
+				y: -t / 2 + a,
+				width: e - a * 2,
+				height: t - a * 2,
+				rx: .12,
+				fill: "#d7e6f0",
+				stroke: i,
+				strokeWidth: .016
+			},
+			{
+				kind: "circle",
+				cx: 0,
+				cy: -t * .32,
+				r: .032,
+				fill: r
+			}
+		];
+	},
+	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
+		let a = new Ta(), o = xp(r, "#f2f4f7", i), s = o.custom("#b0bac4"), c = o.custom("#cfe3f0"), l = Math.min(.08, e * .11);
+		return $(a, e, .12, t, 0, .06, 0, o.primary), $(a, l, n, t, -e / 2 + l / 2, n / 2, 0, o.primary), $(a, l, n, t, e / 2 - l / 2, n / 2, 0, o.primary), $(a, e - l * 2, n, l, 0, n / 2, -t / 2 + l / 2, o.primary), $(a, e - l * 2, n, l, 0, n / 2, t / 2 - l / 2, o.primary), $(a, e - l * 2, .02, t - l * 2, 0, .13, 0, c), Sp(a, .03, .03, .024, 0, .135, -t * .3, o.neutralDark, 10), Sp(a, .016, .018, .06, 0, n + .02, -t / 2 + l / 2, s, 8), $(a, .024, .02, .1, 0, n + .045, -t / 2 + l / 2 + .045, s), Cp(a, o);
+	}
+}, Op = {
 	id: "bed",
 	labelKey: "furniture.item.bed",
 	category: "bedroom",
@@ -23435,7 +23593,7 @@ var wp = {
 		let f = Math.min(.64, e * .68), p = Math.min(.34, t * .18);
 		return $(a, f, .1, p, 0, d + .05, -t / 2 + u + p * .65, o.neutralLight), Cp(a, o);
 	}
-}, Ep = {
+}, kp = {
 	id: "bookshelf",
 	labelKey: "furniture.item.bookshelf",
 	category: "storage",
@@ -23500,7 +23658,7 @@ var wp = {
 		}
 		return Cp(a, o);
 	}
-}, Dp = {
+}, Ap = {
 	id: "coffee_table",
 	labelKey: "furniture.item.coffee_table",
 	category: "tables",
@@ -23539,7 +23697,7 @@ var wp = {
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, u, l, u, n * (e / 2 - d), l / 2, r * (t / 2 - f), o.accent);
 		return Cp(a, o);
 	}
-}, Op = {
+}, jp = {
 	id: "desk",
 	labelKey: "furniture.item.desk",
 	category: "tables",
@@ -23592,7 +23750,7 @@ var wp = {
 		for (let n of [-1, 1]) $(a, u, c, u, -e / 2 + d, c / 2, n * (t / 2 - f), o.neutralDark);
 		return $(a, u * .6, .03, Math.max(.05, t - f * 2), -e / 2 + d, c * .25, 0, o.neutralDark), Cp(a, o);
 	}
-}, kp = {
+}, Mp = {
 	id: "dining_chair",
 	labelKey: "furniture.item.dining_chair",
 	category: "seating",
@@ -23633,7 +23791,7 @@ var wp = {
 		for (let n of [-1, 1]) $(a, u, m, u, n * (e / 2 - d), s + m / 2, -t / 2 + u / 2, o.accent);
 		return $(a, e * .94, m * .52, p, 0, n - m * .26, -t / 2 + p / 2, o.primary), Cp(a, o);
 	}
-}, Ap = {
+}, Np = {
 	id: "dining_table",
 	labelKey: "furniture.item.dining_table",
 	category: "tables",
@@ -23717,7 +23875,7 @@ var wp = {
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, u, l, u, n * (e / 2 - d), l / 2, r * (t / 2 - f), o.accent);
 		return Cp(a, o);
 	}
-}, jp = {
+}, Pp = {
 	id: "double_bed",
 	labelKey: "furniture.item.double_bed",
 	category: "bedroom",
@@ -23801,7 +23959,7 @@ var wp = {
 		for (let n of [-1, 1]) $(a, f, .1, p, e * .22 * n, d + .05, -t / 2 + u + p * .65, o.neutralLight);
 		return Cp(a, o);
 	}
-}, Mp = {
+}, Fp = {
 	id: "dresser",
 	labelKey: "furniture.item.dresser",
 	category: "storage",
@@ -23862,7 +24020,7 @@ var wp = {
 		}
 		return Cp(a, o);
 	}
-}, Np = {
+}, Ip = {
 	id: "kitchen_counter",
 	labelKey: "furniture.item.kitchen_counter",
 	category: "kitchen",
@@ -23928,7 +24086,7 @@ var wp = {
 		}
 		return Cp(a, o);
 	}
-}, Pp = {
+}, Lp = {
 	id: "kitchen_sink",
 	labelKey: "furniture.item.kitchen_sink",
 	category: "kitchen",
@@ -23993,7 +24151,7 @@ var wp = {
 		}
 		return Cp(a, o);
 	}
-}, Fp = {
+}, Rp = {
 	id: "kitchen_stove",
 	labelKey: "furniture.item.kitchen_stove",
 	category: "kitchen",
@@ -24094,7 +24252,7 @@ var wp = {
 		}
 		return Cp(a, o);
 	}
-}, Ip = {
+}, zp = {
 	id: "laptop",
 	labelKey: "furniture.item.laptop",
 	category: "electronics",
@@ -24155,7 +24313,7 @@ var wp = {
 		let d = new Ta();
 		return d.position.set(0, l, -t / 2 + .012), d.rotation.x = -.18, $(d, e, u, .012, 0, u / 2, 0, o.primary), $(d, e * .92, u * .88, .004, 0, u / 2, .006, c), a.add(d), Cp(a, o);
 	}
-}, Lp = {
+}, Bp = {
 	id: "nightstand",
 	labelKey: "furniture.item.nightstand",
 	category: "bedroom",
@@ -24210,7 +24368,7 @@ var wp = {
 		}
 		return Cp(a, o);
 	}
-}, Rp = {
+}, Vp = {
 	id: "office_chair",
 	labelKey: "furniture.item.office_chair",
 	category: "seating",
@@ -24293,7 +24451,7 @@ var wp = {
 		}
 		return $(a, .05, p * .55, .04, 0, l + p * .22, -f / 2 - .01, o.neutralDark), $(a, d * .88, p * .86, .065, 0, n - p * .43, -f / 2 + .01, o.primary), Cp(a, o);
 	}
-}, zp = {
+}, Hp = {
 	id: "pc_monitor",
 	labelKey: "furniture.item.pc_monitor",
 	category: "electronics",
@@ -24332,7 +24490,7 @@ var wp = {
 		let a = new Ta(), o = xp(r, "#333942", i), s = o.custom("#1f2b3a"), c = .014, l = .028, u = n * .74, d = n - u / 2;
 		return $(a, e * .4, c, t * .85, 0, c / 2, 0, o.neutralDark), $(a, .045, d - c, .028, 0, c + (d - c) / 2, -t * .24, o.neutralDark), $(a, e, u, l, 0, d, -t * .14, o.primary), $(a, e * .94, u * .9, .006, 0, d, -t * .14 + l / 2 + .002, s), Cp(a, o);
 	}
-}, Bp = {
+}, Up = {
 	id: "plant_stand",
 	labelKey: "furniture.item.plant_stand",
 	category: "tables",
@@ -24388,7 +24546,7 @@ var wp = {
 		for (let e of [-1, 1]) for (let t of [-1, 1]) Sp(a, u, u, l, e * d * .72, l / 2, t * d * .72, o.accent, 8);
 		return Cp(a, o);
 	}
-}, Vp = {
+}, Wp = {
 	id: "refrigerator",
 	labelKey: "furniture.item.refrigerator",
 	category: "kitchen",
@@ -24437,7 +24595,83 @@ var wp = {
 		let d = -e * .38, f = t / 2 - .005;
 		return $(a, .022, Math.min(.32, u * .38), .028, d, l + .24, f, o.neutralDark), $(a, .022, Math.min(.24, l * .45), .028, d, l * .62, f, o.neutralDark), Cp(a, o);
 	}
-}, Hp = {
+}, Gp = {
+	id: "shower",
+	labelKey: "furniture.item.shower",
+	category: "bathroom",
+	defaultWidthM: .9,
+	defaultDepthM: .9,
+	defaultHeightM: 2.1,
+	defaultColor: "#e4ebf0",
+	defaultCanPlaceFlowers: !1,
+	defaultCanWallMount: !1,
+	render2D({ width_m: e, depth_m: t, primaryColor: n, accentColor: r, strokeColor: i }) {
+		return [
+			{
+				kind: "rect",
+				x: -e / 2,
+				y: -t / 2,
+				width: e,
+				height: t,
+				rx: .02,
+				fill: n,
+				stroke: i,
+				strokeWidth: .026
+			},
+			{
+				kind: "line",
+				x1: e / 2 - .02,
+				y1: -t / 2,
+				x2: e / 2 - .02,
+				y2: t / 2 - .02,
+				stroke: "#6ba4c4",
+				strokeWidth: .028
+			},
+			{
+				kind: "line",
+				x1: -e / 2,
+				y1: t / 2 - .02,
+				x2: e / 2 - .02,
+				y2: t / 2 - .02,
+				stroke: "#6ba4c4",
+				strokeWidth: .028
+			},
+			{
+				kind: "line",
+				x1: -e * .42,
+				y1: -t * .42,
+				x2: e * .42,
+				y2: t * .42,
+				stroke: r,
+				strokeWidth: .012,
+				opacity: .45
+			},
+			{
+				kind: "line",
+				x1: e * .42,
+				y1: -t * .42,
+				x2: -e * .42,
+				y2: t * .42,
+				stroke: r,
+				strokeWidth: .012,
+				opacity: .45
+			},
+			{
+				kind: "circle",
+				cx: 0,
+				cy: 0,
+				r: .04,
+				fill: r
+			}
+		];
+	},
+	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
+		let a = new Ta(), o = xp(r, "#e4ebf0", i), s = o.custom("#b0bac4"), c = o.custom("#b9d8e8");
+		c.transparent = !0, c.opacity = i === "dark" ? .28 : .34, c.depthWrite = !1;
+		let l = .09, u = Math.max(.4, n - l), d = l + u / 2;
+		return $(a, e, l, t, 0, l / 2, 0, o.primary), Sp(a, .04, .04, .01, 0, .092, 0, o.neutralDark, 10), $(a, .018, u, t - .02, e / 2 - .015, d, 0, c), $(a, e - .02, u, .018, 0, d, t / 2 - .015, c), $(a, .026, .026, t, e / 2 - .015, n - .013, 0, s), $(a, e, .026, .026, 0, n - .013, t / 2 - .015, s), $(a, .026, u, .026, e / 2 - .015, d, t / 2 - .015, s), Sp(a, .014, .014, n * .78, 0, l + n * .39, -t / 2 + .04, s, 8), $(a, .02, .02, .24, 0, n - .16, -t / 2 + .15, s), Sp(a, .075, .075, .018, 0, n - .175, -t / 2 + .26, s, 12), Cp(a, o);
+	}
+}, Kp = {
 	id: "sideboard",
 	labelKey: "furniture.item.sideboard",
 	category: "storage",
@@ -24493,7 +24727,7 @@ var wp = {
 		}
 		return Cp(a, o);
 	}
-}, Up = {
+}, qp = {
 	id: "sofa",
 	labelKey: "furniture.item.sofa",
 	category: "seating",
@@ -24558,7 +24792,58 @@ var wp = {
 		}
 		return Cp(a, o);
 	}
-}, Wp = {
+}, Jp = {
+	id: "toilet",
+	labelKey: "furniture.item.toilet",
+	category: "bathroom",
+	defaultWidthM: .4,
+	defaultDepthM: .68,
+	defaultHeightM: .78,
+	defaultColor: "#f0f2f4",
+	defaultCanPlaceFlowers: !1,
+	defaultCanWallMount: !1,
+	render2D({ width_m: e, depth_m: t, primaryColor: n, accentColor: r, strokeColor: i }) {
+		let a = t * .28;
+		return [
+			{
+				kind: "rect",
+				x: -e * .46,
+				y: -t / 2,
+				width: e * .92,
+				height: a,
+				rx: .03,
+				fill: n,
+				stroke: i,
+				strokeWidth: .022
+			},
+			{
+				kind: "ellipse",
+				cx: 0,
+				cy: t * .1,
+				rx: e * .46,
+				ry: t * .38,
+				fill: n,
+				stroke: i,
+				strokeWidth: .022
+			},
+			{
+				kind: "ellipse",
+				cx: 0,
+				cy: t * .11,
+				rx: e * .31,
+				ry: t * .25,
+				fill: r,
+				opacity: .22,
+				stroke: i,
+				strokeWidth: .012
+			}
+		];
+	},
+	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
+		let a = new Ta(), o = xp(r, "#f0f2f4", i), s = Math.min(.42, n * .54), c = t * .26;
+		return Sp(a, e * .3, e * .26, s - .06, 0, (s - .06) / 2, t * .06, o.primary, 12), Sp(a, e * .44, e * .32, .22, 0, s - .11, t * .1, o.primary, 14).scale.set(1, 1, 1.2), Sp(a, e * .46, e * .46, .035, 0, s + .015, t * .1, o.highlight, 14).scale.set(1, 1, 1.22), $(a, e * .9, n - .22, c, 0, .22 + (n - .22) / 2, -t / 2 + c / 2, o.primary), Sp(a, .025, .025, .012, 0, n + .002, -t / 2 + c / 2, o.neutralDark, 8), Cp(a, o);
+	}
+}, Yp = {
 	id: "tv",
 	labelKey: "furniture.item.tv",
 	category: "electronics",
@@ -24598,7 +24883,7 @@ var wp = {
 		let a = new Ta(), o = xp(r, "#2c3138", i), s = o.custom("#1a2029"), c = Math.min(.045, t * .45), l = .018, u = Math.min(.08, n * .12), d = Math.max(.18, n - l - u * .6), f = n - d / 2;
 		return $(a, e * .46, l, t, 0, l / 2, 0, o.neutralDark), $(a, e * .1, u, c, 0, l + u / 2, -t * .1, o.neutralDark), $(a, e, d, c, 0, f, -t * .1, o.primary), $(a, e * .96, d * .92, .008, 0, f, -t * .1 + c / 2 + .002, s), Cp(a, o);
 	}
-}, Gp = {
+}, Xp = {
 	id: "tv_stand",
 	labelKey: "furniture.item.tv_stand",
 	category: "storage",
@@ -24654,7 +24939,7 @@ var wp = {
 		}
 		return $(a, e * .36, .02, t * .88, 0, u, -.01, o.highlight), $(a, e, c, t, 0, n - c / 2, 0, o.highlight), Cp(a, o);
 	}
-}, Kp = {
+}, Zp = {
 	id: "wall_shelf",
 	labelKey: "furniture.item.wall_shelf",
 	category: "storage",
@@ -24707,7 +24992,7 @@ var wp = {
 		}
 		return Cp(a, o);
 	}
-}, qp = {
+}, Qp = {
 	id: "wardrobe",
 	labelKey: "furniture.item.wardrobe",
 	category: "storage",
@@ -24758,7 +25043,58 @@ var wp = {
 		for (let e of [-1, 1]) $(a, u - .012, c - .03, .02, u / 2 * e, l, t * .45 + .01, o.highlight), $(a, .018, Math.min(.28, c * .16), .028, e * .06, l, t * .45 + .03, o.neutralDark);
 		return Cp(a, o);
 	}
-}, Jp = [
+}, $p = {
+	id: "washing_machine",
+	labelKey: "furniture.item.washing_machine",
+	category: "bathroom",
+	defaultWidthM: .6,
+	defaultDepthM: .6,
+	defaultHeightM: .85,
+	defaultColor: "#f0f2f5",
+	defaultCanPlaceFlowers: !0,
+	defaultCanWallMount: !1,
+	render2D({ width_m: e, depth_m: t, primaryColor: n, accentColor: r, strokeColor: i }) {
+		return [
+			{
+				kind: "rect",
+				x: -e / 2,
+				y: -t / 2,
+				width: e,
+				height: t,
+				rx: .025,
+				fill: n,
+				stroke: i,
+				strokeWidth: .024
+			},
+			{
+				kind: "circle",
+				cx: 0,
+				cy: 0,
+				r: Math.min(e, t) * .28,
+				fill: "none",
+				stroke: r,
+				strokeWidth: .014,
+				opacity: .5
+			},
+			{
+				kind: "line",
+				x1: -e * .42,
+				y1: t / 2 - .06,
+				x2: e * .42,
+				y2: t / 2 - .06,
+				stroke: i,
+				strokeWidth: .014,
+				opacity: .5
+			}
+		];
+	},
+	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
+		let a = new Ta(), o = xp(r, "#f0f2f5", i), s = o.custom("#2a3542");
+		$(a, e, n, t, 0, n / 2, 0, o.primary), $(a, e * .28, .09, .018, -e * .28, n - .09, t / 2 + .006, o.highlight), Sp(a, .032, .032, .024, 0, n - .09, t / 2 + .008, o.neutralDark, 10).rotation.x = Math.PI / 2, $(a, e * .22, .06, .016, e * .28, n - .09, t / 2 + .006, o.custom("#4c5d70"));
+		let c = n * .42;
+		return Sp(a, e * .34, e * .34, .03, 0, c, t / 2 + .008, o.neutralDark, 14).rotation.x = Math.PI / 2, Sp(a, e * .26, e * .26, .036, 0, c, t / 2 + .01, s, 14).rotation.x = Math.PI / 2, Cp(a, o);
+	}
+}, em = [
 	{
 		id: "tables",
 		labelKey: "furniture.category.tables"
@@ -24780,52 +25116,62 @@ var wp = {
 		labelKey: "furniture.category.kitchen"
 	},
 	{
+		id: "bathroom",
+		labelKey: "furniture.category.bathroom"
+	},
+	{
 		id: "electronics",
 		labelKey: "furniture.category.electronics"
 	}
-], Yp = [
-	Ap,
-	Dp,
-	Bp,
-	Op,
-	Hp,
-	Gp,
-	Mp,
-	qp,
-	Ep,
-	Kp,
+], tm = [
 	Np,
-	Vp,
-	Fp,
-	Pp,
+	Ap,
 	Up,
-	wp,
-	kp,
-	Rp,
-	Tp,
 	jp,
-	Lp,
+	Kp,
+	Xp,
+	Fp,
+	Qp,
+	kp,
+	Zp,
+	Ip,
 	Wp,
-	zp,
-	Ip
-], Xp = Object.fromEntries(Yp.map((e) => [e.id, e]));
-function Zp(e) {
-	if (e) return Xp[e];
+	Rp,
+	Lp,
+	qp,
+	wp,
+	Mp,
+	Vp,
+	Op,
+	Pp,
+	Bp,
+	Jp,
+	Ep,
+	Gp,
+	Dp,
+	Tp,
+	$p,
+	Yp,
+	Hp,
+	zp
+], nm = Object.fromEntries(tm.map((e) => [e.id, e]));
+function rm(e) {
+	if (e) return nm[e];
 }
 // src/components/editor/CompassWidget.tsx
-var Qp = 15, $p = 1;
-function em(e) {
+var im = 15, am = 1;
+function om(e) {
 	let t = yt(e);
 	return Number.isInteger(t) ? String(t) : t.toFixed(1);
 }
-function tm(e, t, n, r) {
-	let i = n.left + n.width / 2, a = n.top + n.height / 2, o = e - i, s = t - a, c = (Math.atan2(o, -s) * 180 / Math.PI + 360) % 360, l = r ? $p : Qp;
+function sm(e, t, n, r) {
+	let i = n.left + n.width / 2, a = n.top + n.height / 2, o = e - i, s = t - a, c = (Math.atan2(o, -s) * 180 / Math.PI + 360) % 360, l = r ? am : im;
 	return yt(Math.round(c / l) * l);
 }
-function nm({ t: e, angleDeg: t, onChange: n }) {
-	let r = (0, y.useRef)(null), i = yt(t), [a, o] = (0, y.useState)(null), [s, c] = (0, y.useState)(() => em(i)), [l, u] = (0, y.useState)(!1), d = a ?? i;
+function cm({ t: e, angleDeg: t, onChange: n }) {
+	let r = (0, y.useRef)(null), i = yt(t), [a, o] = (0, y.useState)(null), [s, c] = (0, y.useState)(() => om(i)), [l, u] = (0, y.useState)(!1), d = a ?? i;
 	(0, y.useEffect)(() => {
-		!l && a === null && c(em(i));
+		!l && a === null && c(om(i));
 	}, [
 		i,
 		a,
@@ -24835,32 +25181,32 @@ function nm({ t: e, angleDeg: t, onChange: n }) {
 		u(!1);
 		let t = Number.parseFloat(e.replace(",", "."));
 		if (!Number.isFinite(t)) {
-			c(em(i));
+			c(om(i));
 			return;
 		}
 		let r = yt(t);
-		c(em(r)), r !== i && n(r);
+		c(om(r)), r !== i && n(r);
 	}, p = (e) => {
 		e.stopPropagation();
 		let t = r.current;
 		if (!t) return;
 		t.setPointerCapture(e.pointerId);
-		let n = tm(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey);
-		o(n), c(em(n));
+		let n = sm(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey);
+		o(n), c(om(n));
 	}, m = (e) => {
 		if (a === null) return;
 		e.stopPropagation();
 		let t = r.current;
 		if (!t) return;
-		let n = tm(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey);
-		o(n), c(em(n));
+		let n = sm(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey);
+		o(n), c(om(n));
 	}, h = (e) => {
 		if (a === null) return;
 		e.stopPropagation();
 		let t = r.current;
 		t?.hasPointerCapture(e.pointerId) && t.releasePointerCapture(e.pointerId);
-		let s = t ? tm(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey) : a;
-		o(null), c(em(s)), s !== i && n(s);
+		let s = t ? sm(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey) : a;
+		o(null), c(om(s)), s !== i && n(s);
 	};
 	return /* @__PURE__ */ (0, q.jsxs)("div", {
 		className: "fm-compass-widget",
@@ -24878,13 +25224,13 @@ function nm({ t: e, angleDeg: t, onChange: n }) {
 			"aria-valuemin": 0,
 			"aria-valuemax": 359.9,
 			"aria-valuenow": d,
-			"aria-valuetext": `${em(d)}°`,
+			"aria-valuetext": `${om(d)}°`,
 			onPointerDown: p,
 			onPointerMove: m,
 			onPointerUp: h,
 			onPointerCancel: h,
 			onKeyDown: (e) => {
-				let t = e.shiftKey ? $p : Qp;
+				let t = e.shiftKey ? am : im;
 				e.key === "ArrowRight" || e.key === "ArrowUp" ? (e.preventDefault(), n(yt(i + t))) : (e.key === "ArrowLeft" || e.key === "ArrowDown") && (e.preventDefault(), n(yt(i - t)));
 			},
 			children: /* @__PURE__ */ (0, q.jsxs)("svg", {
@@ -24958,7 +25304,7 @@ function nm({ t: e, angleDeg: t, onChange: n }) {
 						onChange: (e) => c(e.target.value),
 						onBlur: () => f(s),
 						onKeyDown: (e) => {
-							e.key === "Enter" ? e.currentTarget.blur() : e.key === "Escape" && (u(!1), c(em(i)), e.currentTarget.blur());
+							e.key === "Enter" ? e.currentTarget.blur() : e.key === "Escape" && (u(!1), c(om(i)), e.currentTarget.blur());
 						}
 					}),
 					/* @__PURE__ */ (0, q.jsx)("span", {
@@ -24986,7 +25332,7 @@ function nm({ t: e, angleDeg: t, onChange: n }) {
 	});
 }
 // src/components/editor/EditorToolbar.tsx
-function rm({ t: e, activeTool: t, onSelectTool: n, openingKind: r = "window", onSelectOpeningKind: i, zoneDrawMode: a = "rect", onSelectZoneDrawMode: o, gridSnap: s, onToggleGridSnap: c, zoom: l, onZoomIn: u, onZoomOut: d, onFitView: f, canUndo: p = !1, canRedo: m = !1, onUndo: h, onRedo: g, typedLengthBuffer: _ }) {
+function lm({ t: e, activeTool: t, onSelectTool: n, openingKind: r = "window", onSelectOpeningKind: i, zoneDrawMode: a = "rect", onSelectZoneDrawMode: o, gridSnap: s, onToggleGridSnap: c, zoom: l, onZoomIn: u, onZoomOut: d, onFitView: f, canUndo: p = !1, canRedo: m = !1, onUndo: h, onRedo: g, typedLengthBuffer: _ }) {
 	let v = t === "room" ? "editor.hintRoom" : t === "wall" ? "editor.hintWall" : t === "opening" ? "editor.hintOpening" : t === "zone" ? a === "polygon" ? "editor.hintZonePolygon" : "editor.hintZoneRect" : t === "furniture" ? "editor.hintFurniture" : t === "flower" ? "editor.hintFlower" : "editor.hintSelect";
 	return /* @__PURE__ */ (0, q.jsxs)("div", {
 		className: "fm-editor-toolbar",
@@ -25207,7 +25553,7 @@ function rm({ t: e, activeTool: t, onSelectTool: n, openingKind: r = "window", o
 	});
 }
 // src/components/editor/FurnitureSymbol2D.tsx
-function im(e, t) {
+function um(e, t) {
 	switch (e.kind) {
 		case "rect": return /* @__PURE__ */ (0, q.jsx)("rect", {
 			x: e.x,
@@ -25250,7 +25596,7 @@ function im(e, t) {
 		}, t);
 	}
 }
-function am({ item: e, width_m: t, depth_m: n, color: r }) {
+function dm({ item: e, width_m: t, depth_m: n, color: r }) {
 	let i = yp(r, e.defaultColor), a = e.render2D({
 		width_m: t,
 		depth_m: n,
@@ -25261,12 +25607,12 @@ function am({ item: e, width_m: t, depth_m: n, color: r }) {
 	});
 	return /* @__PURE__ */ (0, q.jsx)("g", {
 		className: "fm-furniture-symbol",
-		children: a.map(im)
+		children: a.map(um)
 	});
 }
 // src/components/editor/FurnitureCatalogBar.tsx
-function om({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
-	let [r, i] = (0, y.useState)("all"), a = r === "all" ? Yp : Yp.filter((e) => e.category === r);
+function fm({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
+	let [r, i] = (0, y.useState)("all"), a = r === "all" ? tm : tm.filter((e) => e.category === r);
 	return /* @__PURE__ */ (0, q.jsxs)("div", {
 		className: "fm-furniture-catalog-bar",
 		role: "region",
@@ -25279,7 +25625,7 @@ function om({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 				"aria-pressed": r === "all",
 				onClick: () => i("all"),
 				children: e("furniture.category.all")
-			}), Jp.map((t) => /* @__PURE__ */ (0, q.jsx)("button", {
+			}), em.map((t) => /* @__PURE__ */ (0, q.jsx)("button", {
 				type: "button",
 				className: `fm-btn fm-btn-compact ${r === t.id ? "fm-btn-active" : ""}`,
 				"aria-pressed": r === t.id,
@@ -25301,7 +25647,7 @@ function om({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 							className: "fm-catalog-chip-icon",
 							viewBox: `${-a / 2} ${-a / 2} ${a} ${a}`,
 							"aria-hidden": "true",
-							children: /* @__PURE__ */ (0, q.jsx)(am, {
+							children: /* @__PURE__ */ (0, q.jsx)(dm, {
 								item: r,
 								width_m: r.defaultWidthM,
 								depth_m: r.defaultDepthM,
@@ -25328,50 +25674,50 @@ function om({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 	});
 }
 // src/components/three/ProceduralPlantBuilder.ts
-var sm = [
+var pm = [
 	"leafy",
 	"tall",
 	"succulent",
 	"trailing"
-], cm = {
+], mm = {
 	ok: 3054939,
 	due_soon: 0xe09f24,
 	overdue: 0xdc4c46,
 	unknown: 9147813
-}, lm = [
+}, hm = [
 	0xc76f4a,
 	0xd8d2c7,
 	9347471,
 	6055022
-], um = [
+], gm = [
 	4033363,
 	3110470,
 	5413720
-], dm = 9276991, fm = .35, pm = .05;
-function mm(e) {
-	return Math.round(Math.max(pm, Math.min(4, e)) * 1e3) / 1e3;
+], _m = 9276991, vm = .35, ym = .05;
+function bm(e) {
+	return Math.round(Math.max(ym, Math.min(4, e)) * 1e3) / 1e3;
 }
-function hm(e, t) {
+function xm(e, t) {
 	let n = Math.max(.14, Math.min(.48, Math.max(.16, Math.min(2, e)) * .62));
 	return Math.min(n, Math.max(.03, t * .55));
 }
-function gm(e) {
-	let t = Math.max(.16, Math.min(2, e.diameter_m)), n = Math.max(.14, Math.min(.48, t * .62)), r = ym(e), i;
-	return i = r === "tall" ? n + Math.max(.32, t * 1.15) * 1.15 + t * .2 : r === "succulent" ? n + t * .45 : r === "trailing" ? n + t * .42 : n + t * .56, Math.round(mm(i) * 100) / 100;
+function Sm(e) {
+	let t = Math.max(.16, Math.min(2, e.diameter_m)), n = Math.max(.14, Math.min(.48, t * .62)), r = Tm(e), i;
+	return i = r === "tall" ? n + Math.max(.32, t * 1.15) * 1.15 + t * .2 : r === "succulent" ? n + t * .45 : r === "trailing" ? n + t * .42 : n + t * .56, Math.round(bm(i) * 100) / 100;
 }
-function _m(e) {
-	return typeof e.height_m == "number" && Number.isFinite(e.height_m) ? mm(e.height_m) : gm(e);
+function Cm(e) {
+	return typeof e.height_m == "number" && Number.isFinite(e.height_m) ? bm(e.height_m) : Sm(e);
 }
-function vm(e) {
+function wm(e) {
 	let t = 0x811c9dc5;
 	for (let n = 0; n < e.length; n++) t ^= e.charCodeAt(n), t = Math.imul(t, 16777619);
 	return t >>> 0;
 }
-function ym(e) {
+function Tm(e) {
 	let t = `${e.name} ${e.species ?? ""}`.toLowerCase();
-	return t.includes("fig") || t.includes("ficus") || t.includes("snake") || t.includes("palm") || t.includes("dracaena") ? "tall" : t.includes("succulent") || t.includes("cactus") || t.includes("aloe") || t.includes("echeveria") ? "succulent" : t.includes("fern") || t.includes("pothos") || t.includes("ivy") || t.includes("string") ? "trailing" : t.includes("monstera") || t.includes("basil") || t.includes("philodendron") || t.includes("calathea") ? "leafy" : sm[vm(e.id) % sm.length];
+	return t.includes("fig") || t.includes("ficus") || t.includes("snake") || t.includes("palm") || t.includes("dracaena") ? "tall" : t.includes("succulent") || t.includes("cactus") || t.includes("aloe") || t.includes("echeveria") ? "succulent" : t.includes("fern") || t.includes("pothos") || t.includes("ivy") || t.includes("string") ? "trailing" : t.includes("monstera") || t.includes("basil") || t.includes("philodendron") || t.includes("calathea") ? "leafy" : pm[wm(e.id) % pm.length];
 }
-function bm() {
+function Em() {
 	if (typeof document > "u") return null;
 	let e = document.createElement("canvas");
 	e.width = 64, e.height = 64;
@@ -25382,7 +25728,7 @@ function bm() {
 	let r = new ls(e);
 	return r.generateMipmaps = !1, r.minFilter = vn, r.magFilter = vn, r;
 }
-var xm = class {
+var Dm = class {
 	shadowTexture;
 	shadowGeom;
 	shadowMatLight;
@@ -25406,7 +25752,7 @@ var xm = class {
 	foliageHealthyMats;
 	foliageOverdueMat;
 	constructor() {
-		this.shadowTexture = bm(), this.shadowGeom = new Nc(1, 1), this.shadowGeom.rotateX(-Math.PI / 2), this.shadowMatLight = new Vo({
+		this.shadowTexture = Em(), this.shadowGeom = new Nc(1, 1), this.shadowGeom.rotateX(-Math.PI / 2), this.shadowMatLight = new Vo({
 			map: this.shadowTexture ?? void 0,
 			color: 0,
 			transparent: !0,
@@ -25428,22 +25774,22 @@ var xm = class {
 			opacity: .5
 		}), this.ringGeom = new Pc(.45, .56, 20), this.ringGeom.rotateX(-Math.PI / 2), this.ringMaterials = {
 			ok: new Vo({
-				color: cm.ok,
+				color: mm.ok,
 				side: 0
 			}),
 			due_soon: new Vo({
-				color: cm.due_soon,
+				color: mm.due_soon,
 				side: 0
 			}),
 			overdue: new Vo({
-				color: cm.overdue,
+				color: mm.overdue,
 				side: 0
 			}),
 			unknown: new Vo({
-				color: cm.unknown,
+				color: mm.unknown,
 				side: 0
 			})
-		}, this.hitGeom = new hs(1, 1, 1, 8), this.hitGeom.translate(0, .5, 0), this.hitMat = new Vo({ visible: !1 }), this.potGeom = new hs(.48, .35, 1, 10), this.potGeom.translate(0, .5, 0), this.potRimGeom = new hs(.52, .49, .14, 10), this.potRimGeom.translate(0, .96, 0), this.soilGeom = new ms(.45, 10), this.soilGeom.rotateX(-Math.PI / 2), this.leafBladeGeom = new vs(.5, 0), this.stemGeom = new hs(.05, .07, 1, 6), this.stemGeom.translate(0, .5, 0), this.succulentPetalGeom = new gs(.24, .65, 5), this.succulentPetalGeom.translate(0, .325, 0), this.potMaterials = lm.map((e) => new qc({ color: e })), this.soilMat = new qc({ color: 4929576 }), this.stemMat = new qc({ color: 6114359 }), this.foliageHealthyMats = um.map((e) => new qc({ color: e })), this.foliageOverdueMat = new qc({ color: dm });
+		}, this.hitGeom = new hs(1, 1, 1, 8), this.hitGeom.translate(0, .5, 0), this.hitMat = new Vo({ visible: !1 }), this.potGeom = new hs(.48, .35, 1, 10), this.potGeom.translate(0, .5, 0), this.potRimGeom = new hs(.52, .49, .14, 10), this.potRimGeom.translate(0, .96, 0), this.soilGeom = new ms(.45, 10), this.soilGeom.rotateX(-Math.PI / 2), this.leafBladeGeom = new vs(.5, 0), this.stemGeom = new hs(.05, .07, 1, 6), this.stemGeom.translate(0, .5, 0), this.succulentPetalGeom = new gs(.24, .65, 5), this.succulentPetalGeom.translate(0, .325, 0), this.potMaterials = hm.map((e) => new qc({ color: e })), this.soilMat = new qc({ color: 4929576 }), this.stemMat = new qc({ color: 6114359 }), this.foliageHealthyMats = gm.map((e) => new qc({ color: e })), this.foliageOverdueMat = new qc({ color: _m });
 	}
 	dispose() {
 		this.shadowTexture?.dispose(), this.shadowGeom.dispose(), this.shadowMatLight.dispose(), this.shadowMatDark.dispose(), this.guideGeom.dispose(), this.guideMatLight.dispose(), this.guideMatDark.dispose(), this.ringGeom.dispose();
@@ -25455,7 +25801,7 @@ var xm = class {
 		this.foliageOverdueMat.dispose();
 	}
 };
-function Sm(e, t, n, r, i, a, o) {
+function Om(e, t, n, r, i, a, o) {
 	let s = o ? .14 : 0;
 	if (t === "tall") {
 		let t = Math.max(.32, n * 1.15), r = new Z(a.stemGeom, a.stemMat);
@@ -25509,12 +25855,12 @@ function Sm(e, t, n, r, i, a, o) {
 	let l = new Z(a.leafBladeGeom, i);
 	return l.position.y = c + n * .22, l.scale.set(n * .48, n * .34, n * .48), e.add(l), n * .56;
 }
-function Cm(e, t, n, r = []) {
+function km(e, t, n, r = []) {
 	let i = new Ta();
 	i.name = "flowers_root";
-	let a = new xm(), o = /* @__PURE__ */ new Map(), s = [], c = [], l = [];
+	let a = new Dm(), o = /* @__PURE__ */ new Map(), s = [], c = [], l = [];
 	for (let u of e) {
-		let e = t[u.id]?.state ?? "unknown", d = e === "overdue", f = Math.max(.16, Math.min(2, u.diameter_m)), p = Math.max(0, u.z ?? 0), m = vm(u.id), h = ym(u), g = new Ta();
+		let e = t[u.id]?.state ?? "unknown", d = e === "overdue", f = Math.max(.16, Math.min(2, u.diameter_m)), p = Math.max(0, u.z ?? 0), m = wm(u.id), h = Tm(u), g = new Ta();
 		g.name = `flower_${u.id}`, g.position.set(u.x, 0, u.y);
 		let _ = on(u.x, u.y, p, r), v = _ ? f * 1.16 : f * (1.28 + Math.min(.45, p * .18)), y = new Z(a.shadowGeom, n === "dark" ? a.shadowMatDark : a.shadowMatLight);
 		if (y.position.y = _ ? p + .004 : .004, y.scale.set(v, 1, v), g.add(y), c.push(y), p > .01 && !_) {
@@ -25527,7 +25873,7 @@ function Cm(e, t, n, r = []) {
 		x.position.y = .008;
 		let S = f * 1.15;
 		x.scale.set(S, 1, S), b.add(x);
-		let C = typeof u.height_m == "number" && Number.isFinite(u.height_m), w = C ? mm(u.height_m) : gm(u), T = f * .62, E = hm(f, w), D = a.potMaterials[m % a.potMaterials.length], O = new Z(a.potGeom, D);
+		let C = typeof u.height_m == "number" && Number.isFinite(u.height_m), w = C ? bm(u.height_m) : Sm(u), T = f * .62, E = xm(f, w), D = a.potMaterials[m % a.potMaterials.length], O = new Z(a.potGeom, D);
 		O.name = "pot", O.scale.set(T, E, T), b.add(O);
 		let k = new Z(a.potRimGeom, D);
 		k.scale.set(T, E, T), b.add(k);
@@ -25535,9 +25881,9 @@ function Cm(e, t, n, r = []) {
 		A.position.y = E * .96, A.scale.set(T, 1, T), b.add(A);
 		let j = new Ta();
 		j.name = "foliage", j.position.y = E, b.add(j);
-		let M = Sm(j, h, f, E, d ? a.foliageOverdueMat : a.foliageHealthyMats[m % a.foliageHealthyMats.length], a, d), N = C ? Math.max(.02, w - E) : M, P = M > .001 ? N / M : 1;
+		let M = Om(j, h, f, E, d ? a.foliageOverdueMat : a.foliageHealthyMats[m % a.foliageHealthyMats.length], a, d), N = C ? Math.max(.02, w - E) : M, P = M > .001 ? N / M : 1;
 		j.scale.set(1, P, 1);
-		let F = E + N, I = Math.max(f * .55, fm), L = Math.max(.45, F + .08), ee = new Z(a.hitGeom, a.hitMat);
+		let F = E + N, I = Math.max(f * .55, vm), L = Math.max(.45, F + .08), ee = new Z(a.hitGeom, a.hitMat);
 		ee.position.y = p, ee.scale.set(I, L, I), ee.userData.flowerId = u.id, g.add(ee), s.push(ee), i.add(g), o.set(u.id, {
 			flowerId: u.id,
 			root: g,
@@ -25572,7 +25918,7 @@ function Cm(e, t, n, r = []) {
 	};
 }
 // src/components/editor/ColorPickerField.tsx
-var wm = [
+var Am = [
 	{
 		hex: "#f1ede5",
 		label: "Warm Plaster"
@@ -25605,7 +25951,7 @@ var wm = [
 		hex: "#3f4650",
 		label: "Charcoal"
 	}
-], Tm = [
+], jm = [
 	{
 		hex: "#f5efe6",
 		label: "Warm Cream"
@@ -25639,7 +25985,7 @@ var wm = [
 		label: "Cool Slate"
 	}
 ];
-function Em({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: i, invalidHint: a, customAriaLabel: o, onChange: s }) {
+function Mm({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: i, invalidHint: a, customAriaLabel: o, onChange: s }) {
 	let [c, l] = (0, y.useState)(t ?? ""), [u, d] = (0, y.useState)(!1);
 	(0, y.useEffect)(() => {
 		l(t ?? ""), d(!1);
@@ -25731,7 +26077,7 @@ function Em({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: 
 	});
 }
 // src/components/editor/FurnitureInspectorSection.tsx
-var Dm = [
+var Nm = [
 	{
 		hex: "#a47a51",
 		label: "Warm Oak"
@@ -25765,8 +26111,8 @@ var Dm = [
 		label: "Cognac"
 	}
 ];
-function Om({ t: e, item: t, onUpdate: n, onDelete: r }) {
-	let i = Zp(t.catalog_id), [a, o] = (0, y.useState)(t.label ?? ""), [s, c] = (0, y.useState)(t.width_m.toFixed(2)), [l, u] = (0, y.useState)(t.depth_m.toFixed(2)), [d, f] = (0, y.useState)(t.height_m.toFixed(2)), [p, m] = (0, y.useState)((t.z ?? 0).toFixed(2)), [h, g] = (0, y.useState)(String(Math.round(t.rotation_rad * 180 / Math.PI)));
+function Pm({ t: e, item: t, onUpdate: n, onDelete: r }) {
+	let i = rm(t.catalog_id), [a, o] = (0, y.useState)(t.label ?? ""), [s, c] = (0, y.useState)(t.width_m.toFixed(2)), [l, u] = (0, y.useState)(t.depth_m.toFixed(2)), [d, f] = (0, y.useState)(t.height_m.toFixed(2)), [p, m] = (0, y.useState)((t.z ?? 0).toFixed(2)), [h, g] = (0, y.useState)(String(Math.round(t.rotation_rad * 180 / Math.PI)));
 	(0, y.useEffect)(() => {
 		o(t.label ?? ""), c(t.width_m.toFixed(2)), u(t.depth_m.toFixed(2)), f(t.height_m.toFixed(2)), m((t.z ?? 0).toFixed(2)), g(String(Math.round(t.rotation_rad * 180 / Math.PI)));
 	}, [
@@ -25921,11 +26267,11 @@ function Om({ t: e, item: t, onUpdate: n, onDelete: r }) {
 					]
 				})]
 			}),
-			/* @__PURE__ */ (0, q.jsx)(Em, {
+			/* @__PURE__ */ (0, q.jsx)(Mm, {
 				label: e("inspector.furnitureColor"),
 				value: t.color,
 				defaultPreviewHex: i?.defaultColor ?? "#a47a51",
-				presets: Dm,
+				presets: Nm,
 				resetLabel: e("inspector.colorReset"),
 				invalidHint: e("inspector.colorInvalid"),
 				customAriaLabel: e("inspector.colorCustomAria"),
@@ -26011,7 +26357,7 @@ function Om({ t: e, item: t, onUpdate: n, onDelete: r }) {
 	});
 }
 // src/components/editor/InspectorPanel.tsx
-function km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, selection: a, activeTool: o, onResizeWall: s, onDeleteWall: c, onSetWallColor: l, onSelectOpening: u, onUpdateOpening: d, onDeleteOpening: f, onRenameRoom: p, onSetRoomColor: m, onSetRoomClimate: h, roomClimate: g, zoneClimate: _, temperatureSensors: v, humiditySensors: b, onUpdateZone: x, onDeleteZone: S, zoneError: C, onAddExactRoom: w, onUpdateFlower: T, onWaterFlower: E, onDeleteFlower: O, onOpenFlowerDetails: k, onUpsertPlaceable: A, onDeletePlaceable: j, isDevMode: M, onResetDemo: P }) {
+function Fm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, selection: a, activeTool: o, onResizeWall: s, onDeleteWall: c, onSetWallColor: l, onSelectOpening: u, onUpdateOpening: d, onDeleteOpening: f, onRenameRoom: p, onSetRoomColor: m, onSetRoomClimate: h, roomClimate: g, zoneClimate: _, temperatureSensors: v, humiditySensors: b, onUpdateZone: x, onDeleteZone: S, zoneError: C, onAddExactRoom: w, onUpdateFlower: T, onWaterFlower: E, onDeleteFlower: O, onOpenFlowerDetails: k, onUpsertPlaceable: A, onDeletePlaceable: j, isDevMode: M, onResetDemo: P }) {
 	let F = a?.kind === "wall" ? t.walls[a.id] : void 0, I = a?.kind === "opening" ? t.walls[a.wallId] : void 0, L = a?.kind === "opening" ? I?.openings?.find((e) => e.id === a.id) : void 0, ee = a?.kind === "room" ? t.rooms[a.id] : void 0, te = a?.kind === "zone" ? t.zones?.[a.id] : void 0, R = a?.kind === "flower" ? n.find((e) => e.id === a.id) : void 0, ne = a?.kind === "furniture" ? r.find((e) => e.id === a.id) : void 0, re = F ? Ut(t, F.id) : null, z = I ? Ut(t, I.id) : null, [B, ae] = (0, y.useState)(""), [oe, se] = (0, y.useState)(!0), [le, V] = (0, y.useState)(""), [H, ue] = (0, y.useState)(""), [de, fe] = (0, y.useState)(""), [pe, me] = (0, y.useState)(""), [he, U] = (0, y.useState)(""), [ge, _e] = (0, y.useState)(""), [ve, W] = (0, y.useState)(""), [ye, G] = (0, y.useState)("0.35"), [be, xe] = (0, y.useState)("0.50"), [Se, Ce] = (0, y.useState)("0.00"), [we, Te] = (0, y.useState)("4.0"), [Ee, Oe] = (0, y.useState)("3.5"), [K, ke] = (0, y.useState)("");
 	(0, y.useEffect)(() => {
 		re !== null && ae(re.toFixed(2));
@@ -26028,7 +26374,7 @@ function km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	}, [ee?.id, ee?.name]), (0, y.useEffect)(() => {
 		te && _e(te.name);
 	}, [te?.id, te?.name]), (0, y.useEffect)(() => {
-		R && (W(R.name), G(R.diameter_m.toFixed(2)), xe(_m(R).toFixed(2)), Ce((R.z ?? 0).toFixed(2)));
+		R && (W(R.name), G(R.diameter_m.toFixed(2)), xe(Cm(R).toFixed(2)), Ce((R.z ?? 0).toFixed(2)));
 	}, [
 		R?.id,
 		R?.name,
@@ -26121,11 +26467,11 @@ function km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							})
 						})]
 					}),
-					/* @__PURE__ */ (0, q.jsx)(Em, {
+					/* @__PURE__ */ (0, q.jsx)(Mm, {
 						label: e("inspector.wallColor"),
 						value: F.color,
 						defaultPreviewHex: "#f1ede5",
-						presets: wm,
+						presets: Am,
 						resetLabel: e("inspector.colorReset"),
 						invalidHint: e("inspector.colorInvalid"),
 						customAriaLabel: e("inspector.colorCustomAria"),
@@ -26358,17 +26704,17 @@ function km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							children: e("inspector.saveRoom")
 						})]
 					}),
-					/* @__PURE__ */ (0, q.jsx)(Em, {
+					/* @__PURE__ */ (0, q.jsx)(Mm, {
 						label: e("inspector.roomColor"),
 						value: ee.floor_color,
 						defaultPreviewHex: "#f5efe6",
-						presets: Tm,
+						presets: jm,
 						resetLabel: e("inspector.colorReset"),
 						invalidHint: e("inspector.colorInvalid"),
 						customAriaLabel: e("inspector.colorCustomAria"),
 						onChange: (e) => m(ee.id, e)
 					}),
-					/* @__PURE__ */ (0, q.jsx)(jm, {
+					/* @__PURE__ */ (0, q.jsx)(Lm, {
 						t: e,
 						temperatureEntityId: ee.temperature_entity_id ?? null,
 						humidityEntityId: ee.humidity_entity_id ?? null,
@@ -26426,11 +26772,11 @@ function km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						className: "fm-error",
 						children: C
 					}),
-					/* @__PURE__ */ (0, q.jsx)(Em, {
+					/* @__PURE__ */ (0, q.jsx)(Mm, {
 						label: e("inspector.zoneColor"),
 						value: te.floor_color,
 						defaultPreviewHex: "#0d9488",
-						presets: Tm,
+						presets: jm,
 						resetLabel: e("inspector.colorReset"),
 						invalidHint: e("inspector.colorInvalid"),
 						customAriaLabel: e("inspector.colorCustomAria"),
@@ -26439,7 +26785,7 @@ function km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							e ? t.floor_color = e : delete t.floor_color, x(t);
 						}
 					}),
-					/* @__PURE__ */ (0, q.jsx)(jm, {
+					/* @__PURE__ */ (0, q.jsx)(Lm, {
 						t: e,
 						temperatureEntityId: te.temperature_entity_id ?? null,
 						humidityEntityId: te.humidity_entity_id ?? null,
@@ -26623,11 +26969,11 @@ function km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								min: .05,
 								max: 2.5,
 								step: "0.05",
-								value: Math.min(2.5, _m(R)),
+								value: Math.min(2.5, Cm(R)),
 								onChange: (e) => {
 									let t = Number.parseFloat(e.target.value);
 									if (Number.isFinite(t)) {
-										let e = mm(t);
+										let e = bm(t);
 										xe(e.toFixed(2)), T(R, { height_m: e });
 									}
 								}
@@ -26641,7 +26987,7 @@ function km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								onChange: (e) => {
 									xe(e.target.value);
 									let t = Number.parseFloat(e.target.value);
-									Number.isFinite(t) && t >= .05 && t <= 4 && T(R, { height_m: mm(t) });
+									Number.isFinite(t) && t >= .05 && t <= 4 && T(R, { height_m: bm(t) });
 								}
 							})]
 						})]
@@ -26797,7 +27143,7 @@ function km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					})
 				]
 			}),
-			ne && A && j && /* @__PURE__ */ (0, q.jsx)(Om, {
+			ne && A && j && /* @__PURE__ */ (0, q.jsx)(Pm, {
 				t: e,
 				item: ne,
 				onUpdate: A,
@@ -26818,7 +27164,7 @@ function km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		]
 	});
 }
-function Am(e, t, n) {
+function Im(e, t, n) {
 	if (!t) return null;
 	if (!e || !e.available || e.value === null) return {
 		text: n("inspector.sensorUnavailable"),
@@ -26830,8 +27176,8 @@ function Am(e, t, n) {
 		unavailable: !1
 	};
 }
-function jm({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureReading: r, humidityReading: i, temperatureSensors: a, humiditySensors: o, onChange: s }) {
-	let c = Am(r, t, e), l = Am(i, n, e), u = !!t && !a.some((e) => e.entity_id === t), d = !!n && !o.some((e) => e.entity_id === n);
+function Lm({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureReading: r, humidityReading: i, temperatureSensors: a, humiditySensors: o, onChange: s }) {
+	let c = Im(r, t, e), l = Im(i, n, e), u = !!t && !a.some((e) => e.entity_id === t), d = !!n && !o.some((e) => e.entity_id === n);
 	return /* @__PURE__ */ (0, q.jsxs)("div", {
 		className: "fm-climate-fields",
 		children: [
@@ -26911,7 +27257,7 @@ function jm({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureRead
 	});
 }
 // src/components/editor/WallOpeningSymbol2D.tsx
-function Mm({ ax: e, ay: t, bx: n, by: r, wallLenM: i, scale: a, thicknessPx: o, opening: s, selected: c = !1, preview: l = !1, invalid: u = !1, onPointerDown: d }) {
+function Rm({ ax: e, ay: t, bx: n, by: r, wallLenM: i, scale: a, thicknessPx: o, opening: s, selected: c = !1, preview: l = !1, invalid: u = !1, onPointerDown: d }) {
 	if (i <= 1e-4) return null;
 	let f = s.offset_m / i, p = e + (n - e) * f, m = t + (r - t) * f, h = Math.atan2(r - t, n - e) * 180 / Math.PI, g = Math.max(8, s.width_m * a), _ = g / 2, v = Math.max(2, o / 2), y = s.swing_side === "right" ? 1 : -1, b = s.hinge === "end", x = u ? "fm-opening-invalid" : c ? "fm-opening-selected" : l ? "fm-opening-preview" : "", S = (e, t, n, r) => {
 		let i = y * v, a = i + y * n, o = e + t * n, s = +(t * y > 0);
@@ -27014,26 +27360,26 @@ function Mm({ ax: e, ay: t, bx: n, by: r, wallLenM: i, scale: a, thicknessPx: o,
 	});
 }
 // src/components/editor/FloorplanEditor2D.tsx
-var Nm = 80, Pm = .25, Fm = 4, Im = 12;
-function Lm(e) {
-	return Math.max(Pm, Math.min(Fm, e));
+var zm = 80, Bm = .25, Vm = 4, Hm = 12;
+function Um(e) {
+	return Math.max(Bm, Math.min(Vm, e));
 }
-function Rm(e, t, n) {
+function Wm(e, t, n) {
 	if (!t) return Nt(e);
 	let r = n ? .01 : .1;
 	return Nt(Math.round(e / r) * r);
 }
-function zm(e) {
+function Gm(e) {
 	return e === "overdue" ? "var(--fm-status-overdue)" : e === "due_soon" ? "var(--fm-status-due)" : e === "ok" ? "var(--fm-status-ok)" : "var(--fm-status-unknown)";
 }
-function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a, zoneClimate: o, temperatureSensors: s, humiditySensors: c, onSaveFloorplan: l, onUpsertFlower: u, onDeleteFlower: d, onUpsertPlaceable: f, onDeletePlaceable: p, canUndo: m = !1, canRedo: h = !1, onUndo: g, onRedo: _, onWaterFlower: v, onOpenFlowerMenu: b, onOpenFlowerDetails: x, isDevMode: S, onResetDemo: C }) {
+function Km({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a, zoneClimate: o, temperatureSensors: s, humiditySensors: c, onSaveFloorplan: l, onUpsertFlower: u, onDeleteFlower: d, onUpsertPlaceable: f, onDeletePlaceable: p, canUndo: m = !1, canRedo: h = !1, onUndo: g, onRedo: _, onWaterFlower: v, onOpenFlowerMenu: b, onOpenFlowerDetails: x, isDevMode: S, onResetDemo: C }) {
 	let w = (0, y.useRef)(null), [T, E] = (0, y.useState)({
 		width: 900,
 		height: 600
 	}), [D, O] = (0, y.useState)(1), [k, A] = (0, y.useState)({
 		x: 80,
 		y: 60
-	}), [j, M] = (0, y.useState)("select"), [N, P] = (0, y.useState)("dining_table"), [F, I] = (0, y.useState)("window"), [L, ee] = (0, y.useState)("rect"), [te, R] = (0, y.useState)(null), [ne, re] = (0, y.useState)(!0), [z, B] = (0, y.useState)(null), [ie, ae] = (0, y.useState)(null), [oe, se] = (0, y.useState)(null), [ce, le] = (0, y.useState)(""), [V, H] = (0, y.useState)(null), [ue, de] = (0, y.useState)(null), [fe, pe] = (0, y.useState)([]), [me, he] = (0, y.useState)(null), [U, ge] = (0, y.useState)(null), [_e, ve] = (0, y.useState)(null), [W, ye] = (0, y.useState)(null), [G, be] = (0, y.useState)(null), [xe, Se] = (0, y.useState)(null), [Ce, we] = (0, y.useState)(null), [Te, Ee] = (0, y.useState)(null), [De, Oe] = (0, y.useState)(null), K = Nm * D, ke = (0, y.useCallback)((e, t) => ({
+	}), [j, M] = (0, y.useState)("select"), [N, P] = (0, y.useState)("dining_table"), [F, I] = (0, y.useState)("window"), [L, ee] = (0, y.useState)("rect"), [te, R] = (0, y.useState)(null), [ne, re] = (0, y.useState)(!0), [z, B] = (0, y.useState)(null), [ie, ae] = (0, y.useState)(null), [oe, se] = (0, y.useState)(null), [ce, le] = (0, y.useState)(""), [V, H] = (0, y.useState)(null), [ue, de] = (0, y.useState)(null), [fe, pe] = (0, y.useState)([]), [me, he] = (0, y.useState)(null), [U, ge] = (0, y.useState)(null), [_e, ve] = (0, y.useState)(null), [W, ye] = (0, y.useState)(null), [G, be] = (0, y.useState)(null), [xe, Se] = (0, y.useState)(null), [Ce, we] = (0, y.useState)(null), [Te, Ee] = (0, y.useState)(null), [De, Oe] = (0, y.useState)(null), K = zm * D, ke = (0, y.useCallback)((e, t) => ({
 		x: e * K + k.x,
 		y: t * K + k.y
 	}), [K, k]), Ae = (0, y.useCallback)((e, t) => ({
@@ -27050,7 +27396,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		}
 		let n = 1e400, r = 1e400, i = -1e400, a = -1e400;
 		for (let t of e) t.x < n && (n = t.x), t.y < r && (r = t.y), t.x > i && (i = t.x), t.y > a && (a = t.y);
-		let o = Math.max(2, i - n), s = Math.max(2, a - r), c = Math.max(200, T.width - 144), l = Math.max(200, T.height - 144), u = Lm(Math.min(c / (o * Nm), l / (s * Nm), 1.35)), d = Nm * u, f = (n + i) / 2, p = (r + a) / 2;
+		let o = Math.max(2, i - n), s = Math.max(2, a - r), c = Math.max(200, T.width - 144), l = Math.max(200, T.height - 144), u = Um(Math.min(c / (o * zm), l / (s * zm), 1.35)), d = zm * u, f = (n + i) / 2, p = (r + a) / 2;
 		O(u), A({
 			x: T.width / 2 - f * d,
 			y: T.height / 2 - p * d
@@ -27215,7 +27561,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 				start: n,
 				end: o,
 				wallLen: s,
-				offsetM: Rm(c.t * s, ne, r),
+				offsetM: Wm(c.t * s, ne, r),
 				pxDist: l
 			});
 		}
@@ -27291,7 +27637,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		let n = { ...t.zones ?? {} };
 		delete n[e], He(n), R(null), B((t) => t?.kind === "zone" && t.id === e ? null : t);
 	}, [t.zones, He]), Je = (0, y.useCallback)((e, n, r, i) => {
-		let a = w.current?.getBoundingClientRect(), o = a ? e - a.left : e, s = a ? n - a.top : n, c = Ae(o, s), l = null, u = Im;
+		let a = w.current?.getBoundingClientRect(), o = a ? e - a.left : e, s = a ? n - a.top : n, c = Ae(o, s), l = null, u = Hm;
 		for (let e of Object.values(t.vertices)) {
 			if (e.id === i) continue;
 			let t = ke(e.x, e.y), n = Math.hypot(t.x - o, t.y - s);
@@ -27301,8 +27647,8 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 			});
 		}
 		return l || {
-			x: Rm(c.x, ne, r),
-			y: Rm(c.y, ne, r)
+			x: Wm(c.x, ne, r),
+			y: Wm(c.y, ne, r)
 		};
 	}, [
 		t.vertices,
@@ -27381,7 +27727,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		e.preventDefault();
 		let t = w.current?.getBoundingClientRect();
 		if (!t) return;
-		let n = e.clientX - t.left, r = e.clientY - t.top, i = Ae(n, r), a = e.deltaY < 0 ? 1.12 : 1 / 1.12, o = Lm(D * a), s = Nm * o;
+		let n = e.clientX - t.left, r = e.clientY - t.top, i = Ae(n, r), a = e.deltaY < 0 ? 1.12 : 1 / 1.12, o = Um(D * a), s = zm * o;
 		O(o), A({
 			x: n - i.x * s,
 			y: r - i.y * s
@@ -27445,7 +27791,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 				(!e || rt(e, c) >= .05) && pe((e) => [...e, c]);
 			}
 		} else if (j === "furniture") {
-			let e = Zp(N);
+			let e = rm(N);
 			if (e && f) {
 				let n = e.defaultCanWallMount && !i.shiftKey ? sn({
 					x: c.x,
@@ -27546,7 +27892,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					return;
 				}
 			}
-			let s = Rm(a, ne, e.shiftKey), c = Rm(o, ne, e.shiftKey);
+			let s = Wm(a, ne, e.shiftKey), c = Wm(o, ne, e.shiftKey);
 			be({
 				...G,
 				x: s,
@@ -27592,7 +27938,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 			return;
 		}
 		if (U) {
-			let t = Ae(r, i), n = t.x - U.startWorld.x, a = t.y - U.startWorld.y, o = ne ? Rm(n, !0, e.shiftKey) : Nt(n), s = ne ? Rm(a, !0, e.shiftKey) : Nt(a), c = U.origPoints.map((e) => ({
+			let t = Ae(r, i), n = t.x - U.startWorld.x, a = t.y - U.startWorld.y, o = ne ? Wm(n, !0, e.shiftKey) : Nt(n), s = ne ? Wm(a, !0, e.shiftKey) : Nt(a), c = U.origPoints.map((e) => ({
 				x: Nt(e.x + o),
 				y: Nt(e.y + s)
 			}));
@@ -27605,7 +27951,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		if (Te) {
 			let n = t.walls[Te.wallId], a = n ? t.vertices[n.start_vertex_id] : void 0, o = n ? t.vertices[n.end_vertex_id] : void 0, s = n?.openings?.find((e) => e.id === Te.openingId);
 			if (n && a && o && s) {
-				let t = rt(a, o), c = Et(Rm(it(Ae(r, i), a, o).t * t, ne, e.shiftKey), s.width_m, t, n.openings ?? [], s.id);
+				let t = rt(a, o), c = Et(Wm(it(Ae(r, i), a, o).t * t, ne, e.shiftKey), s.width_m, t, n.openings ?? [], s.id);
 				c !== null && c !== Te.currentOffset && Ee({
 					...Te,
 					currentOffset: c
@@ -27728,7 +28074,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					nextX: n,
 					nextY: i,
 					placeables: r,
-					snapToFurnitureSurface: !!Zp(t.catalog_id)?.snapToFurnitureSurface && !e.shiftKey,
+					snapToFurnitureSurface: !!rm(t.catalog_id)?.snapToFurnitureSurface && !e.shiftKey,
 					wallSnapped: !!o
 				});
 				f({
@@ -27849,7 +28195,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	return /* @__PURE__ */ (0, q.jsxs)("div", {
 		className: "fm-editor-shell",
 		children: [
-			/* @__PURE__ */ (0, q.jsx)(rm, {
+			/* @__PURE__ */ (0, q.jsx)(lm, {
 				t: e,
 				activeTool: j,
 				onSelectTool: (e) => {
@@ -27866,8 +28212,8 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 				gridSnap: ne,
 				onToggleGridSnap: () => re((e) => !e),
 				zoom: D,
-				onZoomIn: () => O((e) => Lm(e * 1.2)),
-				onZoomOut: () => O((e) => Lm(e / 1.2)),
+				onZoomIn: () => O((e) => Um(e * 1.2)),
+				onZoomOut: () => O((e) => Um(e / 1.2)),
 				onFitView: je,
 				typedLengthBuffer: ce,
 				canUndo: m,
@@ -27875,7 +28221,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 				onUndo: g,
 				onRedo: _
 			}),
-			j === "furniture" && /* @__PURE__ */ (0, q.jsx)(om, {
+			j === "furniture" && /* @__PURE__ */ (0, q.jsx)(fm, {
 				t: e,
 				selectedCatalogId: N,
 				onSelectCatalogId: P
@@ -28127,7 +28473,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 												...t,
 												offset_m: Te.currentOffset
 											} : t, r = z?.kind === "opening" && z.wallId === e.id && z.id === t.id;
-											return /* @__PURE__ */ (0, q.jsx)(Mm, {
+											return /* @__PURE__ */ (0, q.jsx)(Rm, {
 												ax: i.x,
 												ay: i.y,
 												bx: a.x,
@@ -28155,7 +28501,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										let e = t.walls[De.wallId], n = e ? nt[e.start_vertex_id] : void 0, r = e ? nt[e.end_vertex_id] : void 0;
 										if (!e || !n || !r) return null;
 										let i = ke(n.x, n.y), a = ke(r.x, r.y), o = rt(n, r), s = Math.max(4, (e.thickness_m ?? t.wall_thickness_m) * K);
-										return /* @__PURE__ */ (0, q.jsx)(Mm, {
+										return /* @__PURE__ */ (0, q.jsx)(Rm, {
 											ax: i.x,
 											ay: i.y,
 											bx: a.x,
@@ -28191,7 +28537,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								/* @__PURE__ */ (0, q.jsx)("g", {
 									className: "fm-furniture-layer",
 									children: r.filter((e) => e.kind === "furniture").map((e) => {
-										let t = Zp(e.catalog_id);
+										let t = rm(e.catalog_id);
 										if (!t) return null;
 										let n = G?.item.id === e.id ? G.x : e.x, r = G?.item.id === e.id ? G.y : e.y, i = (xe?.item.id === e.id ? xe.rotationRad : G?.item.id === e.id ? G.rotationRad : e.rotation_rad) * 180 / Math.PI, a = ke(n, r), o = z?.kind === "furniture" && z.id === e.id, s = -e.depth_m / 2 - .28, c = e.z ?? 0;
 										return /* @__PURE__ */ (0, q.jsxs)("g", {
@@ -28218,7 +28564,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 												});
 											},
 											children: [
-												/* @__PURE__ */ (0, q.jsx)(am, {
+												/* @__PURE__ */ (0, q.jsx)(dm, {
 													item: t,
 													width_m: e.width_m,
 													depth_m: e.depth_m,
@@ -28310,14 +28656,14 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 													cy: r.y,
 													r: a,
 													className: `fm-flower-circle ${s ? "fm-flower-selected" : ""}`,
-													style: { stroke: zm(o?.state) }
+													style: { stroke: Gm(o?.state) }
 												}),
 												/* @__PURE__ */ (0, q.jsx)("circle", {
 													cx: r.x,
 													cy: r.y,
 													r: Math.max(4, a * .42),
 													className: "fm-flower-core",
-													style: { fill: zm(o?.state) },
+													style: { fill: Gm(o?.state) },
 													pointerEvents: "none"
 												}),
 												/* @__PURE__ */ (0, q.jsx)("text", {
@@ -28478,7 +28824,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 									})()
 								}),
 								j === "furniture" && oe && (() => {
-									let e = Zp(N);
+									let e = rm(N);
 									if (!e) return null;
 									let n = e.defaultCanWallMount ? sn({
 										x: oe.x,
@@ -28494,7 +28840,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										pointerEvents: "none",
 										opacity: .55,
 										transform: `translate(${r.x}, ${r.y}) rotate(${i}) scale(${K})`,
-										children: /* @__PURE__ */ (0, q.jsx)(am, {
+										children: /* @__PURE__ */ (0, q.jsx)(dm, {
 											item: e,
 											width_m: e.defaultWidthM,
 											depth_m: e.defaultDepthM,
@@ -28516,7 +28862,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								})
 							]
 						}),
-						/* @__PURE__ */ (0, q.jsx)(nm, {
+						/* @__PURE__ */ (0, q.jsx)(cm, {
 							t: e,
 							angleDeg: t.north_angle_deg ?? 0,
 							onChange: Fe
@@ -28527,7 +28873,7 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							children: te
 						})
 					]
-				}), /* @__PURE__ */ (0, q.jsx)(km, {
+				}), /* @__PURE__ */ (0, q.jsx)(Fm, {
 					t: e,
 					floor: t,
 					flowers: n,
@@ -28584,14 +28930,14 @@ function Bm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	});
 }
 // src/components/plant/PhotoLightbox.tsx
-function Vm(e, t) {
+function qm(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short"
 	}).format(n);
 }
-function Hm(e, t) {
+function Jm(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		month: "short",
@@ -28600,12 +28946,12 @@ function Hm(e, t) {
 		minute: "2-digit"
 	}).format(n);
 }
-function Um(e, t, n) {
+function Ym(e, t, n) {
 	if (e.length <= 1) return null;
 	let r = e.findIndex((e) => e.id === t);
 	return r < 0 ? e[0]?.id ?? null : e[(r + n + e.length) % e.length]?.id ?? null;
 }
-function Wm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
+function Xm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
 	let c = (0, y.useRef)(null), l = (0, y.useRef)(null), u = Math.max(0, n.findIndex((e) => e.id === r)), d = n[u], f = n.length > 1;
 	if ((0, y.useEffect)(() => {
 		l.current?.focus();
@@ -28614,10 +28960,10 @@ function Wm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			if (e.key === "Escape") e.stopPropagation(), e.preventDefault(), s();
 			else if (f) {
 				if (e.key === "ArrowLeft") {
-					let t = Um(n, r, -1);
+					let t = Ym(n, r, -1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				} else if (e.key === "ArrowRight") {
-					let t = Um(n, r, 1);
+					let t = Ym(n, r, 1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				}
 			}
@@ -28636,8 +28982,8 @@ function Wm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			inline: "center"
 		});
 	}, [r, f]), !d) return null;
-	let p = Vm(d.timestamp, t), m = (e) => {
-		let t = Um(n, r, e);
+	let p = qm(d.timestamp, t), m = (e) => {
+		let t = Ym(n, r, e);
 		t && o(t);
 	};
 	return /* @__PURE__ */ (0, q.jsxs)("div", {
@@ -28723,7 +29069,7 @@ function Wm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 				role: "list",
 				"aria-label": e("plant.photoTimelineAria"),
 				children: n.map((n) => {
-					let r = n.id === d.id, i = a[n.id], s = Vm(n.timestamp, t), l = Hm(n.timestamp, t);
+					let r = n.id === d.id, i = a[n.id], s = qm(n.timestamp, t), l = Jm(n.timestamp, t);
 					return /* @__PURE__ */ (0, q.jsxs)("button", {
 						ref: r ? c : null,
 						type: "button",
@@ -28752,7 +29098,7 @@ function Wm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 	});
 }
 // src/components/plant/PhotoTimeline.tsx
-function Gm({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onDeletePhoto: o }) {
+function Zm({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onDeletePhoto: o }) {
 	let s = (0, y.useRef)(null), [c, l] = (0, y.useState)(r.length > 0 ? r[r.length - 1]?.id ?? null : null), [u, d] = (0, y.useState)(""), [f, p] = (0, y.useState)({}), [m, h] = (0, y.useState)(!1), [g, _] = (0, y.useState)(!1);
 	(0, y.useEffect)(() => {
 		r.length === 0 ? (l(null), _(!1)) : l((e) => e && r.some((t) => t.id === e) ? e : r[r.length - 1]?.id ?? null);
@@ -28822,7 +29168,7 @@ function Gm({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					onClick: () => _(!0),
 					children: [/* @__PURE__ */ (0, q.jsx)("img", {
 						src: u,
-						alt: Vm(v.timestamp, t)
+						alt: qm(v.timestamp, t)
 					}), /* @__PURE__ */ (0, q.jsx)("span", {
 						className: "fm-photo-expand-badge",
 						"aria-hidden": "true",
@@ -28832,7 +29178,7 @@ function Gm({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					className: "fm-photo-hero-overlay",
 					children: [/* @__PURE__ */ (0, q.jsx)("span", {
 						className: "fm-photo-date-badge",
-						children: Vm(v.timestamp, t)
+						children: qm(v.timestamp, t)
 					}), /* @__PURE__ */ (0, q.jsx)("button", {
 						type: "button",
 						className: "fm-icon-btn",
@@ -28865,11 +29211,11 @@ function Gm({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 						type: "button",
 						role: "listitem",
 						className: `fm-photo-thumb ${r ? "fm-photo-thumb-active" : ""}`,
-						title: Vm(n.timestamp, t),
+						title: qm(n.timestamp, t),
 						onClick: () => l(n.id),
 						children: [i && /* @__PURE__ */ (0, q.jsx)("img", {
 							src: i,
-							alt: Vm(n.timestamp, t)
+							alt: qm(n.timestamp, t)
 						}), n.ai_health_note && /* @__PURE__ */ (0, q.jsx)("span", {
 							className: "fm-photo-thumb-dot",
 							title: e("plant.photoHealthNote")
@@ -28884,7 +29230,7 @@ function Gm({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				hidden: !0,
 				onChange: (e) => void b(e)
 			}),
-			g && v && /* @__PURE__ */ (0, q.jsx)(Wm, {
+			g && v && /* @__PURE__ */ (0, q.jsx)(Xm, {
 				t: e,
 				language: t,
 				photos: x,
@@ -28898,17 +29244,17 @@ function Gm({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 	});
 }
 // src/components/plant/FlowerDetailsDrawer.tsx
-function Km(e, t) {
+function Qm(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short"
 	}).format(n);
 }
-function qm({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable: a, moistureSensors: o, onClose: s, onUpsertFlower: c, onWaterFlower: l, onUnwaterFlower: u, onUploadPhoto: d, onDeletePhoto: f, getPhotoUrl: p, onAskAi: m }) {
-	let [h, g] = (0, y.useState)(!1), [_, v] = (0, y.useState)(n.name), [b, x] = (0, y.useState)(n.species ?? ""), [S, C] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [w, T] = (0, y.useState)(String(n.due_soon_hours)), [E, D] = (0, y.useState)(n.moisture_entity_id ?? ""), [O, k] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [A, j] = (0, y.useState)((n.z ?? 0).toFixed(2)), [M, N] = (0, y.useState)(_m(n).toFixed(2)), [P, I] = (0, y.useState)(""), [L, ee] = (0, y.useState)(!1), [te, R] = (0, y.useState)(null), [ne, re] = (0, y.useState)(null);
+function $m({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable: a, moistureSensors: o, onClose: s, onUpsertFlower: c, onWaterFlower: l, onUnwaterFlower: u, onUploadPhoto: d, onDeletePhoto: f, getPhotoUrl: p, onAskAi: m }) {
+	let [h, g] = (0, y.useState)(!1), [_, v] = (0, y.useState)(n.name), [b, x] = (0, y.useState)(n.species ?? ""), [S, C] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [w, T] = (0, y.useState)(String(n.due_soon_hours)), [E, D] = (0, y.useState)(n.moisture_entity_id ?? ""), [O, k] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [A, j] = (0, y.useState)((n.z ?? 0).toFixed(2)), [M, N] = (0, y.useState)(Cm(n).toFixed(2)), [P, I] = (0, y.useState)(""), [L, ee] = (0, y.useState)(!1), [te, R] = (0, y.useState)(null), [ne, re] = (0, y.useState)(null);
 	(0, y.useEffect)(() => {
-		v(n.name), x(n.species ?? ""), C(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), T(String(n.due_soon_hours)), D(n.moisture_entity_id ?? ""), k(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), j((n.z ?? 0).toFixed(2)), N(_m(n).toFixed(2));
+		v(n.name), x(n.species ?? ""), C(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), T(String(n.due_soon_hours)), D(n.moisture_entity_id ?? ""), k(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), j((n.z ?? 0).toFixed(2)), N(Cm(n).toFixed(2));
 	}, [
 		n.id,
 		n.name,
@@ -28953,7 +29299,7 @@ function qm({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 		let e = S.trim() ? Number.parseFloat(S) : null, t = Number.parseFloat(w), r = O.trim() ? Number.parseFloat(O) : null, i = Number.parseFloat(A), a = Number.parseFloat(M);
 		await c(z({
 			z: Number.isFinite(i) && i >= 0 ? Math.min(20, i) : n.z,
-			height_m: Number.isFinite(a) && a >= .05 && a <= 4 ? mm(a) : n.height_m ?? null,
+			height_m: Number.isFinite(a) && a >= .05 && a <= 4 ? bm(a) : n.height_m ?? null,
 			watering_interval_days: e !== null && Number.isFinite(e) && e > 0 ? e : null,
 			due_soon_hours: Number.isFinite(t) && t >= 0 ? t : n.due_soon_hours,
 			moisture_entity_id: E || null,
@@ -29114,7 +29460,7 @@ function qm({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 							"aria-hidden": "true"
 						}), /* @__PURE__ */ (0, q.jsx)("span", { children: e("plant.applySuggestedName", { name: ne.suggested_name }) })]
 					}),
-					/* @__PURE__ */ (0, q.jsx)(Gm, {
+					/* @__PURE__ */ (0, q.jsx)(Zm, {
 						t: e,
 						language: t,
 						flowerId: n.id,
@@ -29295,7 +29641,7 @@ function qm({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 										className: "fm-form-field",
 										children: [/* @__PURE__ */ (0, q.jsx)("span", { children: e("inspector.flowerHeight") }), /* @__PURE__ */ (0, q.jsx)("input", {
 											type: "number",
-											min: pm,
+											min: ym,
 											max: 4,
 											step: .05,
 											className: "fm-input",
@@ -29384,7 +29730,7 @@ function qm({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 								className: "fm-history-list",
 								children: pe.map((r) => /* @__PURE__ */ (0, q.jsxs)("li", {
 									className: "fm-history-item",
-									children: [/* @__PURE__ */ (0, q.jsxs)("div", { children: [/* @__PURE__ */ (0, q.jsx)("span", { children: Km(r.timestamp, t) }), r.note && /* @__PURE__ */ (0, q.jsx)("span", {
+									children: [/* @__PURE__ */ (0, q.jsxs)("div", { children: [/* @__PURE__ */ (0, q.jsx)("span", { children: Qm(r.timestamp, t) }), r.note && /* @__PURE__ */ (0, q.jsx)("span", {
 										className: "fm-history-note",
 										children: r.note
 									})] }), /* @__PURE__ */ (0, q.jsxs)("button", {
@@ -29406,8 +29752,8 @@ function qm({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 	});
 }
 // src/components/plant/FlowerQuickMenu.tsx
-var Jm = 268, Ym = 320;
-function Xm({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
+var eh = 268, th = 320;
+function nh({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
 	let m = (0, y.useRef)(null), [h, g] = (0, y.useState)(!1), [_, v] = (0, y.useState)(t.name), [b, x] = (0, y.useState)(!1);
 	(0, y.useEffect)(() => {
 		v(t.name);
@@ -29417,7 +29763,7 @@ function Xm({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [o]);
-	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - Jm - 12)), T = Math.max(12, Math.min(a.y + 8, C - Ym - 12)), E = r?.state ?? "unknown", D = async () => {
+	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - eh - 12)), T = Math.max(12, Math.min(a.y + 8, C - th - 12)), E = r?.state ?? "unknown", D = async () => {
 		let e = _.trim();
 		e && (await l(t, e), g(!1));
 	}, O = async (e) => {
@@ -29430,10 +29776,10 @@ function Xm({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 				x(!1);
 			}
 		}
-	}, k = _m(t), A = (e) => {
+	}, k = Cm(t), A = (e) => {
 		d && d(t, Math.max(.1, Math.min(3, Math.round((t.diameter_m + e) * 100) / 100)));
 	}, M = (e) => {
-		f && f(t, mm(Math.round((k + e) * 100) / 100));
+		f && f(t, bm(Math.round((k + e) * 100) / 100));
 	};
 	return /* @__PURE__ */ (0, q.jsxs)(q.Fragment, { children: [/* @__PURE__ */ (0, q.jsx)("div", {
 		className: "fm-quickmenu-backdrop",
@@ -29606,19 +29952,19 @@ function Xm({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 	})] });
 }
 // src/geometry/sunPosition.ts
-var Zm = Math.PI / 180, Qm = 180 / Math.PI;
-function $m(e) {
+var rh = Math.PI / 180, ih = 180 / Math.PI;
+function ah(e) {
 	let t = (e % 360 + 360) % 360;
 	return t === 0 ? 0 : t;
 }
-function eh(e) {
+function oh(e) {
 	return e.getTime() / 864e5 + 2440587.5;
 }
-function th(e, t, n) {
-	let r = (eh(e) - 2451545) / 36525, i = $m(280.46646 + r * (36000.76983 + r * 3032e-7)), a = 357.52911 + r * (35999.05029 - 1537e-7 * r), o = .016708634 - r * (42037e-9 + 1.267e-7 * r), s = a * Zm, c = i + (Math.sin(s) * (1.914602 - r * (.004817 + 14e-6 * r)) + Math.sin(2 * s) * (.019993 - 101e-6 * r) + Math.sin(3 * s) * 289e-6), l = (125.04 - 1934.136 * r) * Zm, u = c - .00569 - .00478 * Math.sin(l), d = (23 + (26 + (21.448 - r * (46.815 + r * (59e-5 - r * .001813))) / 60) / 60 + .00256 * Math.cos(l)) * Zm, f = u * Zm, p = Math.sin(d) * Math.sin(f), m = Math.asin(Math.max(-1, Math.min(1, p))), h = Math.tan(d / 2) ** 2, g = i * Zm, _ = 4 * Qm * (h * Math.sin(2 * g) - 2 * o * Math.sin(s) + 4 * o * h * Math.sin(s) * Math.cos(2 * g) - .5 * h * h * Math.sin(4 * g) - 1.25 * o * o * Math.sin(2 * s)), v = ((e.getUTCHours() * 60 + e.getUTCMinutes() + e.getUTCSeconds() / 60 + e.getUTCMilliseconds() / 6e4 + _ + 4 * n) % 1440 + 1440) % 1440, y = v / 4 < 0 ? v / 4 + 180 : v / 4 - 180, b = y * Zm, x = Math.max(-89.99, Math.min(89.99, t)) * Zm, S = Math.max(-1, Math.min(1, Math.sin(x) * Math.sin(m) + Math.cos(x) * Math.cos(m) * Math.cos(b))), C = Math.acos(S), w = 90 - C * Qm, T = Math.sin(C), E = 180;
+function sh(e, t, n) {
+	let r = (oh(e) - 2451545) / 36525, i = ah(280.46646 + r * (36000.76983 + r * 3032e-7)), a = 357.52911 + r * (35999.05029 - 1537e-7 * r), o = .016708634 - r * (42037e-9 + 1.267e-7 * r), s = a * rh, c = i + (Math.sin(s) * (1.914602 - r * (.004817 + 14e-6 * r)) + Math.sin(2 * s) * (.019993 - 101e-6 * r) + Math.sin(3 * s) * 289e-6), l = (125.04 - 1934.136 * r) * rh, u = c - .00569 - .00478 * Math.sin(l), d = (23 + (26 + (21.448 - r * (46.815 + r * (59e-5 - r * .001813))) / 60) / 60 + .00256 * Math.cos(l)) * rh, f = u * rh, p = Math.sin(d) * Math.sin(f), m = Math.asin(Math.max(-1, Math.min(1, p))), h = Math.tan(d / 2) ** 2, g = i * rh, _ = 4 * ih * (h * Math.sin(2 * g) - 2 * o * Math.sin(s) + 4 * o * h * Math.sin(s) * Math.cos(2 * g) - .5 * h * h * Math.sin(4 * g) - 1.25 * o * o * Math.sin(2 * s)), v = ((e.getUTCHours() * 60 + e.getUTCMinutes() + e.getUTCSeconds() / 60 + e.getUTCMilliseconds() / 6e4 + _ + 4 * n) % 1440 + 1440) % 1440, y = v / 4 < 0 ? v / 4 + 180 : v / 4 - 180, b = y * rh, x = Math.max(-89.99, Math.min(89.99, t)) * rh, S = Math.max(-1, Math.min(1, Math.sin(x) * Math.sin(m) + Math.cos(x) * Math.cos(m) * Math.cos(b))), C = Math.acos(S), w = 90 - C * ih, T = Math.sin(C), E = 180;
 	if (T > 1e-6) {
-		let e = (Math.sin(x) * S - Math.sin(m)) / (Math.cos(x) * T), t = Math.acos(Math.max(-1, Math.min(1, e))) * Qm;
-		E = $m(y > 0 ? t + 180 : 540 - t);
+		let e = (Math.sin(x) * S - Math.sin(m)) / (Math.cos(x) * T), t = Math.acos(Math.max(-1, Math.min(1, e))) * ih;
+		E = ah(y > 0 ? t + 180 : 540 - t);
 	}
 	return {
 		azimuthDeg: E,
@@ -29626,19 +29972,19 @@ function th(e, t, n) {
 		isDaylight: w > 0
 	};
 }
-function nh(e, t) {
-	let n = e.elevationDeg * Zm, r = Math.cos(n), i = $m(e.azimuthDeg + t) * Zm;
+function ch(e, t) {
+	let n = e.elevationDeg * rh, r = Math.cos(n), i = ah(e.azimuthDeg + t) * rh;
 	return {
 		x: r * Math.sin(i),
 		y: Math.sin(n),
 		z: -r * Math.cos(i)
 	};
 }
-function rh(e) {
+function lh(e) {
 	let t = Math.max(0, Math.min(1439, Math.round(e)));
 	return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 }
-function ih(e, t) {
+function uh(e, t) {
 	try {
 		let n = new Intl.DateTimeFormat("en-CA", {
 			timeZone: t || void 0,
@@ -29666,21 +30012,21 @@ function ih(e, t) {
 		};
 	}
 }
-function ah(e) {
-	let t = ih(/* @__PURE__ */ new Date(), e);
+function dh(e) {
+	let t = uh(/* @__PURE__ */ new Date(), e);
 	return {
 		dateIso: `${String(t.year).padStart(4, "0")}-${String(t.month).padStart(2, "0")}-${String(t.day).padStart(2, "0")}`,
 		minutes: t.hour * 60 + t.minute
 	};
 }
-function oh(e, t, n) {
+function fh(e, t, n) {
 	let r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e);
 	if (!r) return /* @__PURE__ */ new Date();
-	let i = Number.parseInt(r[1], 10), a = Number.parseInt(r[2], 10), o = Number.parseInt(r[3], 10), s = Math.max(0, Math.min(1439, Math.round(t))), c = Math.floor(s / 60), l = s % 60, u = Date.UTC(i, a - 1, o, c, l, 0, 0), d = ih(new Date(u), n), f = Date.UTC(d.year, d.month - 1, d.day, d.hour, d.minute, 0, 0) - u, p = new Date(u - f), m = ih(p, n), h = Date.UTC(m.year, m.month - 1, m.day, m.hour, m.minute, 0, 0) - u;
+	let i = Number.parseInt(r[1], 10), a = Number.parseInt(r[2], 10), o = Number.parseInt(r[3], 10), s = Math.max(0, Math.min(1439, Math.round(t))), c = Math.floor(s / 60), l = s % 60, u = Date.UTC(i, a - 1, o, c, l, 0, 0), d = uh(new Date(u), n), f = Date.UTC(d.year, d.month - 1, d.day, d.hour, d.minute, 0, 0) - u, p = new Date(u - f), m = uh(p, n), h = Date.UTC(m.year, m.month - 1, m.day, m.hour, m.minute, 0, 0) - u;
 	return new Date(p.getTime() - h);
 }
 // node_modules/.pnpm/three@0.187.0/node_modules/three/examples/jsm/controls/OrbitControls.js
-var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = new Bo(), dh = new No(), fh = Math.cos(70 * Ei.DEG2RAD), ph = new X(), mh = 2 * Math.PI, hh = {
+var ph = { type: "change" }, mh = { type: "start" }, hh = { type: "end" }, gh = new Bo(), _h = new No(), vh = Math.cos(70 * Ei.DEG2RAD), yh = new X(), bh = 2 * Math.PI, xh = {
 	NONE: -1,
 	ROTATE: 0,
 	DOLLY: 1,
@@ -29689,9 +30035,9 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 	TOUCH_PAN: 4,
 	TOUCH_DOLLY_PAN: 5,
 	TOUCH_DOLLY_ROTATE: 6
-}, gh = 1e-6, _h = class extends tu {
+}, Sh = 1e-6, Ch = class extends tu {
 	constructor(e, t = null) {
-		super(e, t), this.state = hh.NONE, this.target = new X(), this.cursor = new X(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
+		super(e, t), this.state = xh.NONE, this.target = new X(), this.cursor = new X(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
 			LEFT: "ArrowLeft",
 			UP: "ArrowUp",
 			RIGHT: "ArrowRight",
@@ -29703,7 +30049,7 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 		}, this.touches = {
 			ONE: dn.ROTATE,
 			TWO: dn.DOLLY_PAN
-		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new X(), this._lastQuaternion = new Di(), this._lastTargetPosition = new X(), this._quat = new Di().setFromUnitVectors(e.up, new X(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new eu(), this._sphericalDelta = new eu(), this._scale = 1, this._panOffset = new X(), this._rotateStart = new Y(), this._rotateEnd = new Y(), this._rotateDelta = new Y(), this._panStart = new Y(), this._panEnd = new Y(), this._panDelta = new Y(), this._dollyStart = new Y(), this._dollyEnd = new Y(), this._dollyDelta = new Y(), this._dollyDirection = new X(), this._mouse = new Y(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = yh.bind(this), this._onPointerDown = vh.bind(this), this._onPointerUp = bh.bind(this), this._onContextMenu = Dh.bind(this), this._onMouseWheel = Ch.bind(this), this._onKeyDown = wh.bind(this), this._onTouchStart = Th.bind(this), this._onTouchMove = Eh.bind(this), this._onMouseDown = xh.bind(this), this._onMouseMove = Sh.bind(this), this._interceptControlDown = Oh.bind(this), this._interceptControlUp = kh.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
+		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new X(), this._lastQuaternion = new Di(), this._lastTargetPosition = new X(), this._quat = new Di().setFromUnitVectors(e.up, new X(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new eu(), this._sphericalDelta = new eu(), this._scale = 1, this._panOffset = new X(), this._rotateStart = new Y(), this._rotateEnd = new Y(), this._rotateDelta = new Y(), this._panStart = new Y(), this._panEnd = new Y(), this._panDelta = new Y(), this._dollyStart = new Y(), this._dollyEnd = new Y(), this._dollyDelta = new Y(), this._dollyDirection = new X(), this._mouse = new Y(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = Th.bind(this), this._onPointerDown = wh.bind(this), this._onPointerUp = Eh.bind(this), this._onContextMenu = Nh.bind(this), this._onMouseWheel = kh.bind(this), this._onKeyDown = Ah.bind(this), this._onTouchStart = jh.bind(this), this._onTouchMove = Mh.bind(this), this._onMouseDown = Dh.bind(this), this._onMouseMove = Oh.bind(this), this._interceptControlDown = Ph.bind(this), this._interceptControlUp = Fh.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
 	}
 	set cursorStyle(e) {
 		this._cursorStyle = e, e === "grab" ? this.domElement.style.cursor = "grab" : this.domElement.style.cursor = "auto";
@@ -29718,7 +30064,7 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 		}), this.domElement.style.touchAction = "none";
 	}
 	disconnect() {
-		this.state = hh.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
+		this.state = xh.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
 	}
 	dispose() {
 		this.disconnect();
@@ -29742,7 +30088,7 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 		this.target0.copy(this.target), this.position0.copy(this.object.position), this.zoom0 = this.object.zoom;
 	}
 	reset() {
-		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(sh), this.update(), this.state = hh.NONE;
+		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(ph), this.update(), this.state = xh.NONE;
 	}
 	pan(e, t) {
 		this._pan(e, t), this.update();
@@ -29761,19 +30107,19 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 	}
 	update(e = null) {
 		let t = this.object.position;
-		ph.copy(t).sub(this.target), ph.applyQuaternion(this._quat), this._spherical.setFromVector3(ph), this.autoRotate && this.state === hh.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
+		yh.copy(t).sub(this.target), yh.applyQuaternion(this._quat), this._spherical.setFromVector3(yh), this.autoRotate && this.state === xh.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
 		let n = this.minAzimuthAngle, r = this.maxAzimuthAngle;
-		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += mh : n > Math.PI && (n -= mh), r < -Math.PI ? r += mh : r > Math.PI && (r -= mh), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
+		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += bh : n > Math.PI && (n -= bh), r < -Math.PI ? r += bh : r > Math.PI && (r -= bh), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
 		let i = !1;
 		if (this.zoomToCursor && this._performCursorZoom || this.object.isOrthographicCamera) this._spherical.radius = this._clampDistance(this._spherical.radius);
 		else {
 			let e = this._spherical.radius;
 			this._spherical.radius = this._clampDistance(this._spherical.radius * this._scale), i = e != this._spherical.radius;
 		}
-		if (ph.setFromSpherical(this._spherical), ph.applyQuaternion(this._quatInverse), t.copy(this.target).add(ph), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
+		if (yh.setFromSpherical(this._spherical), yh.applyQuaternion(this._quatInverse), t.copy(this.target).add(yh), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
 			let e = null;
 			if (this.object.isPerspectiveCamera) {
-				let t = ph.length();
+				let t = yh.length();
 				e = this._clampDistance(t * this._scale);
 				let n = t - e;
 				this.object.position.addScaledVector(this._dollyDirection, n), this.object.updateMatrixWorld(), i = !!n;
@@ -29783,17 +30129,17 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 				let n = this.object.zoom;
 				this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), this.object.updateProjectionMatrix(), i = n !== this.object.zoom;
 				let r = new X(this._mouse.x, this._mouse.y, 0);
-				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = ph.length();
+				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = yh.length();
 			} else console.warn("WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled."), this.zoomToCursor = !1;
-			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (uh.origin.copy(this.object.position), uh.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(uh.direction)) < fh ? this.object.lookAt(this.target) : (dh.setFromNormalAndCoplanarPoint(this.object.up, this.target), uh.intersectPlane(dh, this.target))));
+			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (gh.origin.copy(this.object.position), gh.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(gh.direction)) < vh ? this.object.lookAt(this.target) : (_h.setFromNormalAndCoplanarPoint(this.object.up, this.target), gh.intersectPlane(_h, this.target))));
 		} else if (this.object.isOrthographicCamera) {
 			let e = this.object.zoom;
 			this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), e !== this.object.zoom && (this.object.updateProjectionMatrix(), i = !0);
 		}
-		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > gh || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > gh || this._lastTargetPosition.distanceToSquared(this.target) > gh ? (this.dispatchEvent(sh), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
+		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > Sh || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > Sh || this._lastTargetPosition.distanceToSquared(this.target) > Sh ? (this.dispatchEvent(ph), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
 	}
 	_getAutoRotationAngle(e) {
-		return e === null ? mh / 60 / 60 * this.autoRotateSpeed : mh / 60 * this.autoRotateSpeed * e;
+		return e === null ? bh / 60 / 60 * this.autoRotateSpeed : bh / 60 * this.autoRotateSpeed * e;
 	}
 	_getZoomScale(e) {
 		let t = Math.abs(e * .01);
@@ -29806,17 +30152,17 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 		this._sphericalDelta.phi -= e;
 	}
 	_panLeft(e, t) {
-		ph.setFromMatrixColumn(t, 0), ph.multiplyScalar(-e), this._panOffset.add(ph);
+		yh.setFromMatrixColumn(t, 0), yh.multiplyScalar(-e), this._panOffset.add(yh);
 	}
 	_panUp(e, t) {
-		this.screenSpacePanning === !0 ? ph.setFromMatrixColumn(t, 1) : (ph.setFromMatrixColumn(t, 0), ph.crossVectors(this.object.up, ph)), ph.multiplyScalar(e), this._panOffset.add(ph);
+		this.screenSpacePanning === !0 ? yh.setFromMatrixColumn(t, 1) : (yh.setFromMatrixColumn(t, 0), yh.crossVectors(this.object.up, yh)), yh.multiplyScalar(e), this._panOffset.add(yh);
 	}
 	_pan(e, t) {
 		let n = this.domElement;
 		if (this.object.isPerspectiveCamera) {
 			let r = this.object.position;
-			ph.copy(r).sub(this.target);
-			let i = ph.length();
+			yh.copy(r).sub(this.target);
+			let i = yh.length();
 			i *= Math.tan(this.object.fov / 2 * Math.PI / 180), this._panLeft(2 * e * i / n.clientHeight, this.object.matrix), this._panUp(2 * t * i / n.clientHeight, this.object.matrix);
 		} else this.object.isOrthographicCamera ? (this._panLeft(e * (this.object.right - this.object.left) / this.object.zoom / n.clientWidth, this.object.matrix), this._panUp(t * (this.object.top - this.object.bottom) / this.object.zoom / n.clientHeight, this.object.matrix)) : (console.warn("WARNING: OrbitControls.js encountered an unknown camera type - pan disabled."), this.enablePan = !1);
 	}
@@ -29847,7 +30193,7 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 	_handleMouseMoveRotate(e) {
 		this._rotateEnd.set(e.clientX, e.clientY), this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(mh * this._rotateDelta.x / t.clientHeight), this._rotateUp(mh * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
+		this._rotateLeft(bh * this._rotateDelta.x / t.clientHeight), this._rotateUp(bh * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
 	}
 	_handleMouseMoveDolly(e) {
 		this._dollyEnd.set(e.clientX, e.clientY), this._dollyDelta.subVectors(this._dollyEnd, this._dollyStart), this._dollyDelta.y > 0 ? this._dollyOut(this._getZoomScale(this._dollyDelta.y)) : this._dollyDelta.y < 0 && this._dollyIn(this._getZoomScale(this._dollyDelta.y)), this._dollyStart.copy(this._dollyEnd), this.zoomToCursor && (this._performCursorZoom = !0, this._dollyDirection.set(this._mouse.x, this._mouse.y, 1).unproject(this.object).sub(this.object.position).normalize()), this.update();
@@ -29862,15 +30208,15 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 		let t = !1;
 		switch (e.code) {
 			case this.keys.UP:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(mh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(bh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.BOTTOM:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-mh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-bh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.LEFT:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(mh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(bh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
 				break;
-			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-mh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
+			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-bh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
 		}
 		t && (e.preventDefault(), this.update());
 	}
@@ -29906,7 +30252,7 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 		}
 		this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(mh * this._rotateDelta.x / t.clientHeight), this._rotateUp(mh * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
+		this._rotateLeft(bh * this._rotateDelta.x / t.clientHeight), this._rotateUp(bh * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
 	}
 	_handleTouchMovePan(e) {
 		if (this._pointers.length === 1) this._panEnd.set(e.pageX, e.pageY);
@@ -29965,16 +30311,16 @@ var sh = { type: "change" }, ch = { type: "start" }, lh = { type: "end" }, uh = 
 		return e.ctrlKey && !this._controlActive && (n.deltaY *= 10), n;
 	}
 };
-function vh(e) {
+function wh(e) {
 	this.enabled !== !1 && (this._pointers.length === 0 && (this.domElement.setPointerCapture(e.pointerId), this.domElement.ownerDocument.addEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.addEventListener("pointerup", this._onPointerUp)), this._isTrackingPointer(e) || (this._addPointer(e), e.pointerType === "touch" ? this._onTouchStart(e) : this._onMouseDown(e), this._cursorStyle === "grab" && (this.domElement.style.cursor = "grabbing")));
 }
-function yh(e) {
+function Th(e) {
 	this.enabled !== !1 && (e.pointerType === "touch" ? this._onTouchMove(e) : this._onMouseMove(e));
 }
-function bh(e) {
+function Eh(e) {
 	switch (this._removePointer(e), this._pointers.length) {
 		case 0:
-			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(lh), this.state = hh.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
+			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(hh), this.state = xh.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
 			break;
 		case 1:
 			let t = this._pointers[0], n = this._pointerPositions[t];
@@ -29985,7 +30331,7 @@ function bh(e) {
 			});
 	}
 }
-function xh(e) {
+function Dh(e) {
 	let t;
 	switch (e.button) {
 		case 0:
@@ -30002,131 +30348,131 @@ function xh(e) {
 	switch (t) {
 		case un.DOLLY:
 			if (this.enableZoom === !1) return;
-			this._handleMouseDownDolly(e), this.state = hh.DOLLY;
+			this._handleMouseDownDolly(e), this.state = xh.DOLLY;
 			break;
 		case un.ROTATE:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = hh.PAN;
+				this._handleMouseDownPan(e), this.state = xh.PAN;
 			} else {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = hh.ROTATE;
+				this._handleMouseDownRotate(e), this.state = xh.ROTATE;
 			}
 			break;
 		case un.PAN:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = hh.ROTATE;
+				this._handleMouseDownRotate(e), this.state = xh.ROTATE;
 			} else {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = hh.PAN;
+				this._handleMouseDownPan(e), this.state = xh.PAN;
 			}
 			break;
-		default: this.state = hh.NONE;
+		default: this.state = xh.NONE;
 	}
-	this.state !== hh.NONE && this.dispatchEvent(ch);
+	this.state !== xh.NONE && this.dispatchEvent(mh);
 }
-function Sh(e) {
+function Oh(e) {
 	switch (this.state) {
-		case hh.ROTATE:
+		case xh.ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleMouseMoveRotate(e);
 			break;
-		case hh.DOLLY:
+		case xh.DOLLY:
 			if (this.enableZoom === !1) return;
 			this._handleMouseMoveDolly(e);
 			break;
-		case hh.PAN:
+		case xh.PAN:
 			if (this.enablePan === !1) return;
 			this._handleMouseMovePan(e);
 	}
 }
-function Ch(e) {
-	this.enabled !== !1 && this.enableZoom !== !1 && this.state === hh.NONE && (e.preventDefault(), this.dispatchEvent(ch), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(lh));
+function kh(e) {
+	this.enabled !== !1 && this.enableZoom !== !1 && this.state === xh.NONE && (e.preventDefault(), this.dispatchEvent(mh), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(hh));
 }
-function wh(e) {
+function Ah(e) {
 	this.enabled !== !1 && this._handleKeyDown(e);
 }
-function Th(e) {
+function jh(e) {
 	switch (this._trackPointer(e), this._pointers.length) {
 		case 1:
 			switch (this.touches.ONE) {
 				case dn.ROTATE:
 					if (this.enableRotate === !1) {
-						this.state = hh.NONE;
+						this.state = xh.NONE;
 						break;
 					}
-					this._handleTouchStartRotate(e), this.state = hh.TOUCH_ROTATE;
+					this._handleTouchStartRotate(e), this.state = xh.TOUCH_ROTATE;
 					break;
 				case dn.PAN:
 					if (this.enablePan === !1) {
-						this.state = hh.NONE;
+						this.state = xh.NONE;
 						break;
 					}
-					this._handleTouchStartPan(e), this.state = hh.TOUCH_PAN;
+					this._handleTouchStartPan(e), this.state = xh.TOUCH_PAN;
 					break;
-				default: this.state = hh.NONE;
+				default: this.state = xh.NONE;
 			}
 			break;
 		case 2:
 			switch (this.touches.TWO) {
 				case dn.DOLLY_PAN:
 					if (this.enableZoom === !1 && this.enablePan === !1) return;
-					this._handleTouchStartDollyPan(e), this.state = hh.TOUCH_DOLLY_PAN;
+					this._handleTouchStartDollyPan(e), this.state = xh.TOUCH_DOLLY_PAN;
 					break;
 				case dn.DOLLY_ROTATE:
 					if (this.enableZoom === !1 && this.enableRotate === !1) return;
-					this._handleTouchStartDollyRotate(e), this.state = hh.TOUCH_DOLLY_ROTATE;
+					this._handleTouchStartDollyRotate(e), this.state = xh.TOUCH_DOLLY_ROTATE;
 					break;
-				default: this.state = hh.NONE;
+				default: this.state = xh.NONE;
 			}
 			break;
-		default: this.state = hh.NONE;
+		default: this.state = xh.NONE;
 	}
-	this.state !== hh.NONE && this.dispatchEvent(ch);
+	this.state !== xh.NONE && this.dispatchEvent(mh);
 }
-function Eh(e) {
+function Mh(e) {
 	switch (this._trackPointer(e), this.state) {
-		case hh.TOUCH_ROTATE:
+		case xh.TOUCH_ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleTouchMoveRotate(e), this.update();
 			break;
-		case hh.TOUCH_PAN:
+		case xh.TOUCH_PAN:
 			if (this.enablePan === !1) return;
 			this._handleTouchMovePan(e), this.update();
 			break;
-		case hh.TOUCH_DOLLY_PAN:
+		case xh.TOUCH_DOLLY_PAN:
 			if (this.enableZoom === !1 && this.enablePan === !1) return;
 			this._handleTouchMoveDollyPan(e), this.update();
 			break;
-		case hh.TOUCH_DOLLY_ROTATE:
+		case xh.TOUCH_DOLLY_ROTATE:
 			if (this.enableZoom === !1 && this.enableRotate === !1) return;
 			this._handleTouchMoveDollyRotate(e), this.update();
 			break;
-		default: this.state = hh.NONE;
+		default: this.state = xh.NONE;
 	}
 }
-function Dh(e) {
+function Nh(e) {
 	this.enabled !== !1 && e.preventDefault();
 }
-function Oh(e) {
+function Ph(e) {
 	e.key === "Control" && (this._controlActive = !0, this.domElement.ownerDocument.addEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
-function kh(e) {
+function Fh(e) {
 	e.key === "Control" && (this._controlActive = !1, this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
 // src/geometry/wallCutaway.ts
-var Ah = .8, jh = .3, Mh = .15;
-function Nh(e) {
+var Ih = .8, Lh = .3, Rh = .15;
+function zh(e) {
 	return e === 0 ? 0 : e;
 }
-function Ph(e, t, n) {
+function Bh(e, t, n) {
 	let r = e.walls[n];
 	if (!r) return null;
 	let i = e.vertices[r.start_vertex_id], a = e.vertices[r.end_vertex_id];
@@ -30136,11 +30482,11 @@ function Ph(e, t, n) {
 	let l = ut(t, e.vertices);
 	if (l.length < 3) return null;
 	let u = {
-		x: Nh(s / c),
-		y: Nh(-o / c)
+		x: zh(s / c),
+		y: zh(-o / c)
 	}, d = {
-		x: Nh(-s / c),
-		y: Nh(o / c)
+		x: zh(-s / c),
+		y: zh(o / c)
 	}, f = (i.x + a.x) / 2, p = (i.y + a.y) / 2, m = Math.min(.01, c * .1), h = at({
 		x: f + u.x * m,
 		y: p + u.y * m
@@ -30164,7 +30510,7 @@ function Ph(e, t, n) {
 	}
 	return u;
 }
-function Fh(e) {
+function Vh(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of Object.values(e.rooms)) for (let e of n.wall_ids) {
 		let r = t.get(e);
@@ -30177,14 +30523,14 @@ function Fh(e) {
 		let s = o.x - a.x, c = o.y - a.y, l = Math.hypot(s, c);
 		if (l < 1e-6) continue;
 		let u = {
-			x: Nh(c / l),
-			y: Nh(-s / l)
+			x: zh(c / l),
+			y: zh(-s / l)
 		}, d = {
-			x: Nh(-c / l),
-			y: Nh(s / l)
+			x: zh(-c / l),
+			y: zh(s / l)
 		}, f = t.get(i.id), p;
 		if (f && f.length === 1) {
-			let t = Ph(e, f[0], i.id);
+			let t = Bh(e, f[0], i.id);
 			p = t ? [t] : [u, d];
 		} else p = [u, d];
 		n.push({
@@ -30201,12 +30547,12 @@ function Fh(e) {
 		vertexIds: Array.from(r)
 	};
 }
-function Ih(e, t, n, r, i, a = Mh) {
+function Hh(e, t, n, r, i, a = Rh) {
 	if (r.clear(), i.clear(), n === "all_low") {
-		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, jh);
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], jh);
+		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, Lh);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], Lh);
 	} else {
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], Ah);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], Ih);
 		for (let n = 0; n < e.walls.length; n++) {
 			let o = e.walls[n], s = t.x - o.midX, c = t.y - o.midY, l = Math.hypot(s, c), u = !1;
 			if (l >= 1e-6) {
@@ -30219,17 +30565,17 @@ function Ih(e, t, n, r, i, a = Mh) {
 					}
 				}
 			}
-			let d = u ? jh : Ah;
+			let d = u ? Lh : Ih;
 			r.set(o.id, d), d < (i.get(o.startVertexId) ?? .8) && i.set(o.startVertexId, d), d < (i.get(o.endVertexId) ?? .8) && i.set(o.endVertexId, d);
 		}
 	}
 }
-function Lh(e, t, n, r = 14) {
+function Uh(e, t, n, r = 14) {
 	let i = Math.max(0, Math.min(n, .1)), a = e + (t - e) * (1 - Math.exp(-r * i));
 	return Math.abs(t - a) < .002 ? t : a;
 }
 // src/components/three/FloorplanMeshBuilder.ts
-var Rh = {
+var Wh = {
 	wallColor: 0xf1ede5,
 	pillarColor: 0xeae4da,
 	groundColor: 0xe6e2da,
@@ -30238,7 +30584,7 @@ var Rh = {
 	frameColor: 8746339,
 	thresholdColor: 0xc2bab0,
 	glassColor: 0x9fd0f0
-}, zh = {
+}, Gh = {
 	wallColor: 3883855,
 	pillarColor: 3423303,
 	groundColor: 1711652,
@@ -30248,7 +30594,7 @@ var Rh = {
 	thresholdColor: 4542043,
 	glassColor: 6064821
 };
-function Bh(e, t, n = .52) {
+function Kh(e, t, n = .52) {
 	let r = new Ma(e), i = {
 		h: 0,
 		s: 0,
@@ -30261,14 +30607,14 @@ function Bh(e, t, n = .52) {
 		dark: new Ma(t).lerp(a, n)
 	};
 }
-function Vh(e) {
+function qh(e) {
 	let t = bt(e.floor_color);
-	return t ? Bh(t, zh.defaultRoomFloor, .58) : {
-		light: new Ma(Rh.defaultRoomFloor),
-		dark: new Ma(zh.defaultRoomFloor)
+	return t ? Kh(t, Gh.defaultRoomFloor, .58) : {
+		light: new Ma(Wh.defaultRoomFloor),
+		dark: new Ma(Gh.defaultRoomFloor)
 	};
 }
-function Hh(e) {
+function Jh(e) {
 	let t = Object.values(e.vertices);
 	if (t.length === 0) return {
 		minX: -3,
@@ -30292,7 +30638,7 @@ function Hh(e) {
 		radius: u
 	};
 }
-function Uh(e, t, n) {
+function Yh(e, t, n) {
 	if (e.currentRatio = t, e.singleMesh) {
 		e.singleMesh.scale.y = t;
 		return;
@@ -30305,7 +30651,7 @@ function Uh(e, t, n) {
 		t.yBottom >= i - 1e-4 ? t.mesh.visible = !1 : t.yTop <= i ? (t.mesh.visible = !0, t.mesh.scale.y = 1) : (t.mesh.visible = !0, t.mesh.scale.y = Math.max(.001, (i - t.yBottom) / (t.yTop - t.yBottom)));
 	}
 }
-function Wh(e, t) {
+function Xh(e, t) {
 	let n = new Ta();
 	n.name = `floorplan_${e.id}`;
 	let r = new Ta();
@@ -30317,7 +30663,7 @@ function Wh(e, t) {
 		shadowSide: 2
 	});
 	a.push(s);
-	let c = t === "dark" ? zh : Rh, l = new qc({ color: c.wallColor }), u = new qc({ color: c.pillarColor }), d = new qc({ color: c.groundColor }), f = new qc({ color: c.frameColor }), p = new qc({ color: c.thresholdColor }), m = new qc({
+	let c = t === "dark" ? Gh : Wh, l = new qc({ color: c.wallColor }), u = new qc({ color: c.pillarColor }), d = new qc({ color: c.groundColor }), f = new qc({ color: c.frameColor }), p = new qc({ color: c.thresholdColor }), m = new qc({
 		color: c.glassColor,
 		transparent: !0,
 		opacity: .42,
@@ -30327,7 +30673,7 @@ function Wh(e, t) {
 	let h = e.wall_height_m > 0 ? e.wall_height_m : 2.5, g = e.wall_thickness_m > 0 ? e.wall_thickness_m : .15, _ = /* @__PURE__ */ new Map(), v = /* @__PURE__ */ new Map(), y = /* @__PURE__ */ new Map(), b = /* @__PURE__ */ new Map(), x = /* @__PURE__ */ new Map(), S = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map(), w = /* @__PURE__ */ new Map(), T = (e) => {
 		let n = x.get(e);
 		if (!n) {
-			let { light: r, dark: i } = Bh(e, zh.wallColor, .68), o = new qc({ color: t === "dark" ? i : r });
+			let { light: r, dark: i } = Kh(e, Gh.wallColor, .68), o = new qc({ color: t === "dark" ? i : r });
 			a.push(o), n = {
 				mat: o,
 				light: r,
@@ -30361,9 +30707,9 @@ function Wh(e, t) {
 			let e = new ps(d, h, y);
 			e.translate(0, h / 2, 0), i.push(e);
 			let l = new Z(e, x);
-			l.name = `wall_${t.id}`, l.position.set((a.x + o.x) / 2, 0, (a.y + o.y) / 2), l.rotation.y = -Math.atan2(u, c), l.scale.y = Ah, l.userData.wallId = t.id, n.add(l), _.set(t.id, l), v.set(t.id, {
+			l.name = `wall_${t.id}`, l.position.set((a.x + o.x) / 2, 0, (a.y + o.y) / 2), l.rotation.y = -Math.atan2(u, c), l.scale.y = Ih, l.userData.wallId = t.id, n.add(l), _.set(t.id, l), v.set(t.id, {
 				id: t.id,
-				currentRatio: Ah,
+				currentRatio: Ih,
 				singleMesh: l,
 				masonryMeshes: [l]
 			});
@@ -30422,11 +30768,11 @@ function Wh(e, t) {
 		F < d - .005 && j(F, d, 0, h, y, x, !0);
 		let I = {
 			id: t.id,
-			currentRatio: Ah,
+			currentRatio: Ih,
 			slices: k,
 			masonryMeshes: A
 		};
-		Uh(I, Ah, h), v.set(t.id, I), A[0] && _.set(t.id, A[0]);
+		Yh(I, Ih, h), v.set(t.id, I), A[0] && _.set(t.id, A[0]);
 	}
 	let D = new hs(.5, .5, h, 10), O = D.attributes.uv;
 	if (O) {
@@ -30442,7 +30788,7 @@ function Wh(e, t) {
 		let c = new Z(D, s);
 		c.name = `pillar_${t}`, c.position.set(i.x, 0, i.y);
 		let l = r + .002;
-		c.scale.set(l, Ah, l), c.userData.vertexId = t, n.add(c), y.set(t, c);
+		c.scale.set(l, Ih, l), c.userData.vertexId = t, n.add(c), y.set(t, c);
 	}
 	for (let o of Object.values(e.rooms)) {
 		let c = ut(o, e.vertices);
@@ -30453,7 +30799,7 @@ function Wh(e, t) {
 		l.closePath();
 		let u = new Fc(l);
 		i.push(u);
-		let { light: d, dark: f } = Vh(o), p = new qc({ color: t === "dark" ? f : d });
+		let { light: d, dark: f } = qh(o), p = new qc({ color: t === "dark" ? f : d });
 		a.push(p);
 		let m = new Z(u, p);
 		m.name = `room_${o.id}`, m.rotation.x = -Math.PI / 2, m.position.y = .002, m.userData.roomId = o.id, n.add(m);
@@ -30481,7 +30827,7 @@ function Wh(e, t) {
 		o.closePath();
 		let s = new Fc(o);
 		i.push(s);
-		let { light: c, dark: l } = Bh(e, zh.defaultRoomFloor, .62), u = new qc({
+		let { light: c, dark: l } = Kh(e, Gh.defaultRoomFloor, .62), u = new qc({
 			color: t === "dark" ? l : c,
 			transparent: !0,
 			opacity: t === "dark" ? .58 : .65,
@@ -30496,18 +30842,18 @@ function Wh(e, t) {
 			dark: l
 		});
 	}
-	let A = Hh(e), j = Math.max(3, A.radius * .65), M = new Nc(Math.max(8, A.maxX - A.minX + j * 2), Math.max(8, A.maxZ - A.minZ + j * 2));
+	let A = Jh(e), j = Math.max(3, A.radius * .65), M = new Nc(Math.max(8, A.maxX - A.minX + j * 2), Math.max(8, A.maxZ - A.minZ + j * 2));
 	i.push(M);
 	let N = new Z(M, d);
 	N.name = "floorplan_ground", N.rotation.x = -Math.PI / 2, N.position.set(A.centerX, 0, A.centerZ), n.add(N);
 	let P = t, F = null, I = new Ma(), L = () => {
-		I.setHex(P === "dark" ? zh.activeRoomTint : Rh.activeRoomTint);
+		I.setHex(P === "dark" ? Gh.activeRoomTint : Wh.activeRoomTint);
 		for (let e of b.values()) {
 			let t = P === "dark" ? e.baseColorDark : e.baseColorLight;
 			e.id === F ? e.plainMat.color.copy(t).lerp(I, .55) : e.plainMat.color.copy(t);
 		}
 	}, ee = () => {
-		let e = P === "dark" ? zh : Rh;
+		let e = P === "dark" ? Gh : Wh;
 		f.color.setHex(e.frameColor), p.color.setHex(e.thresholdColor), m.color.setHex(e.glassColor);
 	}, te = () => {
 		for (let e of x.values()) e.mat.color.copy(P === "dark" ? e.dark : e.light);
@@ -30523,7 +30869,7 @@ function Wh(e, t) {
 		bounds: A,
 		setWallHeightRatio(e, t) {
 			let n = v.get(e);
-			n && Uh(n, t, h);
+			n && Yh(n, t, h);
 		},
 		setActiveRoomHighlight(e) {
 			F !== e && (F = e, L());
@@ -30535,7 +30881,7 @@ function Wh(e, t) {
 		},
 		applyTheme(e) {
 			P = e;
-			let t = e === "dark" ? zh : Rh;
+			let t = e === "dark" ? Gh : Wh;
 			l.color.setHex(t.wallColor), u.color.setHex(t.pillarColor), d.color.setHex(t.groundColor), ee(), te(), L();
 		},
 		dispose() {
@@ -30547,13 +30893,13 @@ function Wh(e, t) {
 	};
 }
 // src/components/three/FurnitureSceneBuilder.ts
-function Gh(e, t) {
+function Zh(e, t) {
 	let n = new Ta();
 	n.name = "furniture_root";
 	let r = [];
 	for (let i of e) {
 		if (i.kind !== "furniture") continue;
-		let e = Zp(i.catalog_id);
+		let e = rm(i.catalog_id);
 		if (!e) continue;
 		let a = e.build3D({
 			width_m: i.width_m,
@@ -30581,14 +30927,14 @@ function Gh(e, t) {
 	};
 }
 // src/components/three/SceneController.ts
-var Kh = 1.5, qh = 1, Jh = 8, Yh = 14, Xh = 380;
-function Zh() {
+var Qh = 1.5, $h = 1, eg = 8, tg = 14, ng = 380;
+function rg() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(pointer: coarse)").matches;
 }
-function Qh() {
+function ig() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-var $h = class {
+var ag = class {
 	container;
 	callbacks;
 	isTouchDevice;
@@ -30649,13 +30995,13 @@ var $h = class {
 	width = 1;
 	height = 1;
 	constructor(e, t, n) {
-		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = Zh(), this.maxPixelRatio = this.isTouchDevice ? qh : Kh, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new hp({
+		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = rg(), this.maxPixelRatio = this.isTouchDevice ? $h : Qh, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new hp({
 			antialias: !this.isTouchDevice,
 			alpha: !1,
 			powerPreference: "high-performance"
 		}), this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio)), this.renderer.setSize(this.width, this.height, !1), this.renderer.shadowMap.enabled = !1, this.renderer.toneMapping = 4, this.renderer.toneMappingExposure = 1.04;
 		let r = this.renderer.domElement;
-		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new Pa(), this.camera = new kl(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new _h(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new _l(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new Ml(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new Nl(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
+		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new Pa(), this.camera = new kl(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new Ch(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new _l(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new Ml(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new Nl(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
 	}
 	registerRoomLabelElement(e, t) {
 		t ? (this.roomLabelEls.set(e, t), this.overlaysDirty = !0, this.requestRender()) : this.roomLabelEls.delete(e);
@@ -30690,12 +31036,12 @@ var $h = class {
 			centerX: 0,
 			centerZ: 0,
 			radius: 5
-		}, t = this.floor?.north_angle_deg ?? 0, n = th(this.sunDate, this.sunLocation.latitude, this.sunLocation.longitude);
+		}, t = this.floor?.north_angle_deg ?? 0, n = sh(this.sunDate, this.sunLocation.latitude, this.sunLocation.longitude);
 		if (this.renderer.shadowMap.enabled = !0, this.renderer.shadowMap.type = 2, this.floorplanHandles?.setShadowCastingEnabled(!0), this.furnitureHandles?.setShadowsEnabled(!0), this.plantsHandles?.setShadowsEnabled(!0), this.fitShadowCameraToBounds(), !n.isDaylight) {
 			this.dirLight.castShadow = !1, this.dirLight.intensity = 0, this.scene.background = new Ma(this.theme === "dark" ? 988189 : 2765894), this.hemiLight.color.setHex(0x9fb6d8), this.hemiLight.groundColor.setHex(2633789), this.hemiLight.intensity = .52, this.ambientLight.intensity = .28;
 			return;
 		}
-		let r = nh(n, t), i = Math.max(18, e.radius * 2.8);
+		let r = ch(n, t), i = Math.max(18, e.radius * 2.8);
 		this.dirLight.target.position.set(e.centerX, 0, e.centerZ), this.dirLight.target.updateMatrixWorld(), this.dirLight.position.set(e.centerX + r.x * i, r.y * i, e.centerZ + r.z * i), this.dirLight.castShadow = !0;
 		let a = Math.max(0, Math.min(1, n.elevationDeg / 18));
 		this.dirLight.color.copy(this.sunLowColor).lerp(this.sunHighColor, a), this.dirLight.intensity = .65 + a * 1.15, this.theme === "dark" ? (this.scene.background = new Ma(1448998), this.hemiLight.color.setHex(0xcbd8ec), this.hemiLight.groundColor.setHex(2304048), this.hemiLight.intensity = .48 + a * .16, this.ambientLight.intensity = .2) : (this.scene.background = new Ma(0xd9d2c9).lerp(new Ma(0xe9eef4), a), this.hemiLight.color.setHex(0xf4f7fc), this.hemiLight.groundColor.setHex(0xc5bdb1), this.hemiLight.intensity = .5 + a * .22, this.ambientLight.intensity = .18);
@@ -30717,20 +31063,20 @@ var $h = class {
 	}
 	setFloorplan(e) {
 		let t = !this.floor || this.floor.id !== e.id;
-		this.floor = e, this.cutawayCache = Fh(e), this.hiddenRoomLabelIds = gt(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
+		this.floor = e, this.cutawayCache = Vh(e), this.hiddenRoomLabelIds = gt(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
 			let t = ct(e.points);
 			return {
 				id: e.id,
 				centroidX: t.x,
 				centroidZ: t.y
 			};
-		}), this.cutawayDirty = !0, this.overlaysDirty = !0, this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.floorplanHandles = Wh(e, this.theme), this.scene.add(this.floorplanHandles.root), this.applySunLighting(), t ? this.resetCamera() : this.requestRender();
+		}), this.cutawayDirty = !0, this.overlaysDirty = !0, this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.floorplanHandles = Xh(e, this.theme), this.scene.add(this.floorplanHandles.root), this.applySunLighting(), t ? this.resetCamera() : this.requestRender();
 	}
 	setPlaceables(e) {
-		this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = Gh(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.requestRender();
+		this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = Zh(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.requestRender();
 	}
 	rebuildPlants() {
-		this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.plantsHandles = Cm(this.flowers, this.flowerStatuses, this.theme, this.placeables), this.plantsHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.plantsHandles.root);
+		this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.plantsHandles = km(this.flowers, this.flowerStatuses, this.theme, this.placeables), this.plantsHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.plantsHandles.root);
 	}
 	setFlowers(e, t) {
 		this.flowers = e, this.flowerStatuses = t, this.flowerById = new Map(e.map((e) => [e.id, e])), this.overlaysDirty = !0, this.rebuildPlants(), this.hoveredFlowerId && !this.flowerById.has(this.hoveredFlowerId) && (this.hoveredFlowerId = null, this.callbacks.onHoverChange(null)), this.requestRender();
@@ -30793,7 +31139,7 @@ var $h = class {
 		let t = this.pointerDownInfo;
 		if (this.pointerDownInfo = null, !t) return;
 		let n = Math.hypot(e.clientX - t.x, e.clientY - t.y), r = performance.now() - t.time;
-		if (n > (t.pointerType === "mouse" ? Jh : Yh) || r > Xh) return;
+		if (n > (t.pointerType === "mouse" ? eg : tg) || r > ng) return;
 		let i = this.raycastFlower(e.clientX, e.clientY);
 		i && this.callbacks.onSelectFlower(i, {
 			x: e.clientX,
@@ -30855,17 +31201,17 @@ var $h = class {
 			let r = Math.min(Math.max((e - this.lastFrameMs) / 1e3, 0), .1);
 			if (this.lastFrameMs = e, t = this.controls.update(), this.cutawayCache && this.floorplanHandles) {
 				let e = this.camera.position.x, t = this.camera.position.z;
-				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, Ih(this.cutawayCache, {
+				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, Hh(this.cutawayCache, {
 					x: e,
 					y: t
 				}, this.wallMode, this.wallTargetMap, this.pillarTargetMap));
-				let i = Qh();
+				let i = ig();
 				for (let [e, t] of this.floorplanHandles.wallHandles.entries()) {
-					let a = this.wallTargetMap.get(e) ?? .8, o = i ? a : Lh(t.currentRatio, a, r);
+					let a = this.wallTargetMap.get(e) ?? .8, o = i ? a : Uh(t.currentRatio, a, r);
 					this.floorplanHandles.setWallHeightRatio(e, o), Math.abs(a - o) >= .002 && (n = !0);
 				}
 				for (let [e, t] of this.floorplanHandles.pillarMeshes.entries()) {
-					let a = this.pillarTargetMap.get(e) ?? .8, o = i ? a : Lh(t.scale.y, a, r);
+					let a = this.pillarTargetMap.get(e) ?? .8, o = i ? a : Uh(t.scale.y, a, r);
 					t.scale.y = o, Math.abs(a - o) >= .002 && (n = !0);
 				}
 			}
@@ -30880,17 +31226,17 @@ var $h = class {
 		let e = this.renderer.domElement;
 		e.removeEventListener("pointerdown", this.handlePointerDown), e.removeEventListener("pointermove", this.handlePointerMove), e.removeEventListener("pointerup", this.handlePointerUp), e.removeEventListener("pointerleave", this.handlePointerLeave), e.removeEventListener("webglcontextlost", this.handleContextLost), e.removeEventListener("webglcontextrestored", this.handleContextRestored), this.controls.removeEventListener("change", this.handleControlsChange), this.controls.dispose(), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.renderer.dispose(), e.parentElement === this.container && this.container.removeChild(e);
 	}
-}, eg = {
+}, og = {
 	latitude: 52.52,
 	longitude: 13.405,
 	time_zone: "UTC",
 	configured: !1
 };
-function tg(e) {
+function sg(e) {
 	let t = Number.isInteger(e.value) || e.value === null ? String(e.value) : e.value.toFixed(1);
 	return e.unit ? `${t} ${e.unit}` : t;
 }
-function ng({ climate: e }) {
+function cg({ climate: e }) {
 	let t = e?.temperature?.available && e.temperature.value !== null ? e.temperature : null, n = e?.humidity?.available && e.humidity.value !== null ? e.humidity : null;
 	return !t && !n ? null : /* @__PURE__ */ (0, q.jsxs)("span", {
 		className: "fm-3d-label-climate",
@@ -30900,7 +31246,7 @@ function ng({ climate: e }) {
 				children: [/* @__PURE__ */ (0, q.jsx)(He, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, q.jsx)("span", { children: tg(t) })]
+				}), /* @__PURE__ */ (0, q.jsx)("span", { children: sg(t) })]
 			}),
 			t && n && /* @__PURE__ */ (0, q.jsx)("span", {
 				className: "fm-3d-label-sep",
@@ -30912,19 +31258,19 @@ function ng({ climate: e }) {
 				children: [/* @__PURE__ */ (0, q.jsx)(ie, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, q.jsx)("span", { children: tg(n) })]
+				}), /* @__PURE__ */ (0, q.jsx)("span", { children: sg(n) })]
 			})
 		]
 	});
 }
-function rg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a = {}, zoneClimate: o = {}, location: s, theme: c, onOpenFlowerMenu: l }) {
-	let u = s ?? eg, d = (0, y.useRef)(null), f = (0, y.useRef)(null), p = (0, y.useRef)(/* @__PURE__ */ new Map()), m = (0, y.useRef)(/* @__PURE__ */ new Map()), h = (0, y.useRef)(/* @__PURE__ */ new Map()), g = (0, y.useRef)(l);
+function lg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a = {}, zoneClimate: o = {}, location: s, theme: c, onOpenFlowerMenu: l }) {
+	let u = s ?? og, d = (0, y.useRef)(null), f = (0, y.useRef)(null), p = (0, y.useRef)(/* @__PURE__ */ new Map()), m = (0, y.useRef)(/* @__PURE__ */ new Map()), h = (0, y.useRef)(/* @__PURE__ */ new Map()), g = (0, y.useRef)(l);
 	g.current = l;
-	let [_, v] = (0, y.useState)("auto"), [b, x] = (0, y.useState)(!1), [S, C] = (0, y.useState)(() => ah(u.time_zone).dateIso), [w, T] = (0, y.useState)(() => ah(u.time_zone).minutes), [E, D] = (0, y.useState)(null), [O, k] = (0, y.useState)(!1), A = (0, y.useMemo)(() => oh(S, w, u.time_zone), [
+	let [_, v] = (0, y.useState)("auto"), [b, x] = (0, y.useState)(!1), [S, C] = (0, y.useState)(() => dh(u.time_zone).dateIso), [w, T] = (0, y.useState)(() => dh(u.time_zone).minutes), [E, D] = (0, y.useState)(null), [O, k] = (0, y.useState)(!1), A = (0, y.useMemo)(() => fh(S, w, u.time_zone), [
 		S,
 		w,
 		u.time_zone
-	]), j = (0, y.useMemo)(() => th(A, u.latitude, u.longitude), [
+	]), j = (0, y.useMemo)(() => sh(A, u.latitude, u.longitude), [
 		A,
 		u.latitude,
 		u.longitude
@@ -30935,7 +31281,7 @@ function rg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	(0, y.useEffect)(() => {
 		let e = d.current;
 		if (!e) return;
-		let t = new $h(e, c, {
+		let t = new ag(e, c, {
 			onSelectFlower: (e, t) => {
 				g.current(e, t);
 			},
@@ -30975,7 +31321,7 @@ function rg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		f.current?.setSunMode(b);
 	}, [b]);
 	let I = () => {
-		let e = ah(u.time_zone);
+		let e = dh(u.time_zone);
 		C(e.dateIso), T(e.minutes);
 	}, L = Object.keys(t.walls).length > 0 || n.length > 0;
 	return /* @__PURE__ */ (0, q.jsxs)("div", {
@@ -30998,7 +31344,7 @@ function rg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					children: [/* @__PURE__ */ (0, q.jsx)("span", {
 						className: "fm-3d-label-name",
 						children: e.name
-					}), /* @__PURE__ */ (0, q.jsx)(ng, { climate: a[e.id] })]
+					}), /* @__PURE__ */ (0, q.jsx)(cg, { climate: a[e.id] })]
 				}, e.id)), P.map((e) => /* @__PURE__ */ (0, q.jsxs)("div", {
 					ref: (t) => {
 						t ? m.current.set(e.id, t) : m.current.delete(e.id), f.current?.registerZoneLabelElement(e.id, t);
@@ -31008,7 +31354,7 @@ function rg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					children: [/* @__PURE__ */ (0, q.jsx)("span", {
 						className: "fm-3d-label-name",
 						children: e.name
-					}), /* @__PURE__ */ (0, q.jsx)(ng, { climate: o[e.id] })]
+					}), /* @__PURE__ */ (0, q.jsx)(cg, { climate: o[e.id] })]
 				}, e.id))]
 			}),
 			/* @__PURE__ */ (0, q.jsx)("div", {
@@ -31100,7 +31446,7 @@ function rg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							onChange: (e) => T(Number(e.target.value))
 						}), /* @__PURE__ */ (0, q.jsx)("span", {
 							className: "fm-sun-time",
-							children: rh(w)
+							children: lh(w)
 						})]
 					}),
 					/* @__PURE__ */ (0, q.jsx)("button", {
@@ -31158,7 +31504,7 @@ function rg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	});
 }
 // src/i18n/index.ts
-var ig = {
+var ug = {
 	en: {
 		"app.title": "Flower Management",
 		"app.loading": "Loading floorplan…",
@@ -31381,6 +31727,7 @@ var ig = {
 		"furniture.category.seating": "Seating",
 		"furniture.category.bedroom": "Bedroom",
 		"furniture.category.kitchen": "Kitchen",
+		"furniture.category.bathroom": "Bathroom",
 		"furniture.category.electronics": "Electronics",
 		"furniture.category.all": "All",
 		"furniture.catalogTitle": "Furniture Catalog",
@@ -31423,7 +31770,13 @@ var ig = {
 		"furniture.item.laptop": "Laptop",
 		"furniture.item.bed": "Single Bed",
 		"furniture.item.double_bed": "Double Bed",
-		"furniture.item.nightstand": "Nightstand"
+		"furniture.item.nightstand": "Nightstand",
+		"furniture.item.toilet": "Toilet",
+		"furniture.item.bathroom_sink": "Bathroom Sink",
+		"furniture.item.shower": "Shower",
+		"furniture.item.bathtub": "Bathtub",
+		"furniture.item.bathroom_cabinet": "Bathroom Cabinet",
+		"furniture.item.washing_machine": "Washing Machine"
 	},
 	de: {
 		"app.title": "Pflanzenverwaltung",
@@ -31647,6 +32000,7 @@ var ig = {
 		"furniture.category.seating": "Sitzmöbel",
 		"furniture.category.bedroom": "Schlafzimmer",
 		"furniture.category.kitchen": "Küche",
+		"furniture.category.bathroom": "Badezimmer",
 		"furniture.category.electronics": "Elektronik",
 		"furniture.category.all": "Alle",
 		"furniture.catalogTitle": "Möbelkatalog",
@@ -31689,25 +32043,31 @@ var ig = {
 		"furniture.item.laptop": "Laptop",
 		"furniture.item.bed": "Einzelbett",
 		"furniture.item.double_bed": "Doppelbett",
-		"furniture.item.nightstand": "Nachttisch"
+		"furniture.item.nightstand": "Nachttisch",
+		"furniture.item.toilet": "Toilette",
+		"furniture.item.bathroom_sink": "Waschbecken",
+		"furniture.item.shower": "Dusche",
+		"furniture.item.bathtub": "Badewanne",
+		"furniture.item.bathroom_cabinet": "Spiegelschrank",
+		"furniture.item.washing_machine": "Waschmaschine"
 	}
 };
-function ag(e) {
+function dg(e) {
 	return e && e.toLowerCase().startsWith("de") ? "de" : "en";
 }
-function og(e, t, n) {
-	let r = (ig[e] ?? ig.en)[t] ?? ig.en[t] ?? t;
+function fg(e, t, n) {
+	let r = (ug[e] ?? ug.en)[t] ?? ug.en[t] ?? t;
 	if (n) for (let [e, t] of Object.entries(n)) r = r.replaceAll(`{${e}}`, String(t));
 	return r;
 }
-function sg(e) {
-	return (t, n) => og(e, t, n);
+function pg(e) {
+	return (t, n) => fg(e, t, n);
 }
-function cg(e) {
+function mg(e) {
 	return JSON.parse(JSON.stringify(e));
 }
-function lg(e) {
-	return cg({
+function hg(e) {
+	return mg({
 		floor_id: e.id,
 		vertices: e.vertices,
 		walls: e.walls,
@@ -31716,8 +32076,8 @@ function lg(e) {
 		north_angle_deg: e.north_angle_deg ?? 0
 	});
 }
-function ug(e) {
-	return cg({
+function gg(e) {
+	return mg({
 		flower_id: e.id,
 		floor_id: e.floor_id,
 		name: e.name,
@@ -31734,8 +32094,8 @@ function ug(e) {
 		care_info: e.care_info
 	});
 }
-function dg(e) {
-	return cg({
+function _g(e) {
+	return mg({
 		placeable_id: e.id,
 		kind: e.kind,
 		floor_id: e.floor_id,
@@ -31754,17 +32114,17 @@ function dg(e) {
 		metadata: e.metadata ?? {}
 	});
 }
-function fg() {
+function vg() {
 	return {};
 }
-function pg(e, t) {
+function yg(e, t) {
 	return e[t] ?? {
 		past: [],
 		future: []
 	};
 }
-function mg(e, t, n = 10, r = 600) {
-	let i = pg(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
+function bg(e, t, n = 10, r = 600) {
+	let i = yg(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
 	if (o && a) {
 		let e = t.kind === "floorplan" && a.kind === "floorplan" || t.kind === "flower_upsert" && a.kind === "flower_upsert" || t.kind === "placeable_upsert" && a.kind === "placeable_upsert" ? {
 			...a,
@@ -31781,8 +32141,8 @@ function mg(e, t, n = 10, r = 600) {
 		}
 	};
 }
-function hg(e, t) {
-	let n = pg(e, t);
+function xg(e, t) {
+	let n = yg(e, t);
 	if (n.past.length === 0) return {
 		nextState: e,
 		entry: null
@@ -31799,8 +32159,8 @@ function hg(e, t) {
 		}
 	};
 }
-function gg(e, t) {
-	let n = pg(e, t);
+function Sg(e, t) {
+	let n = yg(e, t);
 	if (n.future.length === 0) return {
 		nextState: e,
 		entry: null
@@ -31817,14 +32177,14 @@ function gg(e, t) {
 		}
 	};
 }
-function _g(e, t) {
+function Cg(e, t) {
 	return (e[t]?.past.length ?? 0) > 0;
 }
-function vg(e, t) {
+function wg(e, t) {
 	return (e[t]?.future.length ?? 0) > 0;
 }
 // src/state/useFlowerStore.ts
-function yg(e) {
+function Tg(e) {
 	let [t, n] = (0, y.useState)(null), [r, i] = (0, y.useState)(!0), [a, o] = (0, y.useState)(null), [s, c] = (0, y.useState)("editor"), [l, u] = (0, y.useState)(null), d = (0, y.useCallback)((e) => {
 		n(e), u((t) => t && e.data.floors.some((e) => e.id === t) ? t : e.data.floors[0]?.id ?? null);
 	}, []), f = (0, y.useCallback)(async () => {
@@ -31991,36 +32351,36 @@ function yg(e) {
 	};
 }
 // src/App.tsx
-function bg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, onToggleLanguage: a, onResetDemo: o }) {
-	let s = (0, y.useMemo)(() => sg(n), [n]), c = yg(e), [l, u] = (0, y.useState)(null), [d, f] = (0, y.useState)(null), [p, m] = (0, y.useState)(() => fg()), h = (0, y.useRef)(p);
+function Eg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, onToggleLanguage: a, onResetDemo: o }) {
+	let s = (0, y.useMemo)(() => pg(n), [n]), c = Tg(e), [l, u] = (0, y.useState)(null), [d, f] = (0, y.useState)(null), [p, m] = (0, y.useState)(() => vg()), h = (0, y.useRef)(p);
 	h.current = p;
 	let g = (0, y.useRef)(!1), _ = (0, y.useCallback)((e) => {
 		h.current = e, m(e);
 	}, []), v = (0, y.useCallback)((e) => {
-		g.current || _(mg(h.current, e));
+		g.current || _(bg(h.current, e));
 	}, [_]), b = (0, y.useCallback)(async (e) => {
-		let t = c.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? lg(t) : null;
+		let t = c.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? hg(t) : null;
 		await c.saveFloorplan(e), n && v({
 			kind: "floorplan",
 			floorId: e.floor_id,
 			before: n,
-			after: cg(e),
+			after: mg(e),
 			coalesceKey: `floorplan:${e.floor_id}`,
 			timestamp: Date.now()
 		});
 	}, [v, c]), x = (0, y.useCallback)(async (e) => {
-		let t = e.flower_id ? c.state?.data.flowers[e.flower_id] : void 0, n = t ? ug(t) : null, r = await c.upsertFlower(e);
+		let t = e.flower_id ? c.state?.data.flowers[e.flower_id] : void 0, n = t ? gg(t) : null, r = await c.upsertFlower(e);
 		return r && v({
 			kind: "flower_upsert",
 			floorId: r.floor_id,
 			flowerId: r.id,
 			before: n,
-			after: ug(r),
+			after: gg(r),
 			coalesceKey: `flower:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [v, c]), S = (0, y.useCallback)(async (e) => {
-		let t = c.state?.data.flowers[e], n = t ? ug(t) : null;
+		let t = c.state?.data.flowers[e], n = t ? gg(t) : null;
 		await c.deleteFlower(e), t && n && v({
 			kind: "flower_delete",
 			floorId: t.floor_id,
@@ -32030,18 +32390,18 @@ function bg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 			timestamp: Date.now()
 		});
 	}, [v, c]), C = (0, y.useCallback)(async (e) => {
-		let t = e.placeable_id ? c.state?.data.placeables[e.placeable_id] : void 0, n = t ? dg(t) : null, r = await c.upsertPlaceable(e);
+		let t = e.placeable_id ? c.state?.data.placeables[e.placeable_id] : void 0, n = t ? _g(t) : null, r = await c.upsertPlaceable(e);
 		return r && v({
 			kind: "placeable_upsert",
 			floorId: r.floor_id,
 			placeableId: r.id,
 			before: n,
-			after: dg(r),
+			after: _g(r),
 			coalesceKey: `placeable:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [v, c]), w = (0, y.useCallback)(async (e) => {
-		let t = c.state?.data.placeables[e], n = t ? dg(t) : null;
+		let t = c.state?.data.placeables[e], n = t ? _g(t) : null;
 		await c.deletePlaceable(e), t && n && v({
 			kind: "placeable_delete",
 			floorId: t.floor_id,
@@ -32060,7 +32420,7 @@ function bg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 	}, [c]), E = (0, y.useCallback)(() => {
 		let e = c.activeFloorId;
 		if (!e || g.current) return;
-		let { nextState: t, entry: n } = hg(h.current, e);
+		let { nextState: t, entry: n } = xg(h.current, e);
 		n && (_(t), T(n, "undo"));
 	}, [
 		T,
@@ -32069,7 +32429,7 @@ function bg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 	]), D = (0, y.useCallback)(() => {
 		let e = c.activeFloorId;
 		if (!e || g.current) return;
-		let { nextState: t, entry: n } = gg(h.current, e);
+		let { nextState: t, entry: n } = Sg(h.current, e);
 		n && (_(t), T(n, "redo"));
 	}, [
 		T,
@@ -32178,7 +32538,7 @@ function bg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 					className: "fm-empty",
 					children: s("app.loading")
 				})
-			}) : c.activeView === "editor" ? /* @__PURE__ */ (0, q.jsx)(Bm, {
+			}) : c.activeView === "editor" ? /* @__PURE__ */ (0, q.jsx)(Km, {
 				t: s,
 				floor: c.activeFloor,
 				flowers: c.activeFloorFlowers,
@@ -32193,8 +32553,8 @@ function bg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 				onDeleteFlower: S,
 				onUpsertPlaceable: C,
 				onDeletePlaceable: w,
-				canUndo: c.activeFloorId ? _g(p, c.activeFloorId) : !1,
-				canRedo: c.activeFloorId ? vg(p, c.activeFloorId) : !1,
+				canUndo: c.activeFloorId ? Cg(p, c.activeFloorId) : !1,
+				canRedo: c.activeFloorId ? wg(p, c.activeFloorId) : !1,
 				onUndo: E,
 				onRedo: D,
 				onWaterFlower: (e) => c.waterFlower({ flower_id: e }),
@@ -32207,7 +32567,7 @@ function bg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 				},
 				isDevMode: r,
 				onResetDemo: o
-			}) : /* @__PURE__ */ (0, q.jsx)(rg, {
+			}) : /* @__PURE__ */ (0, q.jsx)(lg, {
 				t: s,
 				floor: c.activeFloor,
 				flowers: c.activeFloorFlowers,
@@ -32222,7 +32582,7 @@ function bg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 					anchor: t
 				})
 			}),
-			l && M && /* @__PURE__ */ (0, q.jsx)(Xm, {
+			l && M && /* @__PURE__ */ (0, q.jsx)(nh, {
 				t: s,
 				flower: M,
 				roomName: O(M),
@@ -32246,7 +32606,7 @@ function bg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 					await c.deleteFlower(e), d === e && f(null);
 				}
 			}),
-			N && /* @__PURE__ */ (0, q.jsx)(qm, {
+			N && /* @__PURE__ */ (0, q.jsx)($m, {
 				t: s,
 				language: n,
 				flower: N,
@@ -32274,7 +32634,7 @@ function bg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 	});
 }
 // src/api/HaApiClient.ts
-var xg = "flower_management", Sg = class {
+var Dg = "flower_management", Og = class {
 	hass;
 	photoObjectUrls = /* @__PURE__ */ new Map();
 	constructor(e) {
@@ -32288,14 +32648,14 @@ var xg = "flower_management", Sg = class {
 		this.photoObjectUrls.clear();
 	}
 	async getState() {
-		return this.hass.callWS({ type: `${xg}/get_state` });
+		return this.hass.callWS({ type: `${Dg}/get_state` });
 	}
 	async subscribe(e) {
-		return this.hass.connection?.subscribeMessage ? this.hass.connection.subscribeMessage((t) => e(t), { type: `${xg}/subscribe` }) : () => void 0;
+		return this.hass.connection?.subscribeMessage ? this.hass.connection.subscribeMessage((t) => e(t), { type: `${Dg}/subscribe` }) : () => void 0;
 	}
 	async saveFloorplan(e) {
 		let t = {
-			type: `${xg}/save_floorplan`,
+			type: `${Dg}/save_floorplan`,
 			floor_id: e.floor_id,
 			vertices: e.vertices,
 			walls: e.walls,
@@ -32305,20 +32665,20 @@ var xg = "flower_management", Sg = class {
 	}
 	async upsertFloor(e) {
 		let t = {
-			type: `${xg}/floor/upsert`,
+			type: `${Dg}/floor/upsert`,
 			name: e.name
 		};
 		return e.floor_id !== void 0 && (t.floor_id = e.floor_id), e.order !== void 0 && (t.order = e.order), e.wall_height_m !== void 0 && (t.wall_height_m = e.wall_height_m), e.wall_thickness_m !== void 0 && (t.wall_thickness_m = e.wall_thickness_m), e.north_angle_deg !== void 0 && (t.north_angle_deg = e.north_angle_deg), this.hass.callWS(t);
 	}
 	async deleteFloor(e) {
 		return this.hass.callWS({
-			type: `${xg}/floor/delete`,
+			type: `${Dg}/floor/delete`,
 			floor_id: e
 		});
 	}
 	async upsertFlower(e) {
 		let t = {
-			type: `${xg}/flower/upsert`,
+			type: `${Dg}/flower/upsert`,
 			floor_id: e.floor_id,
 			name: e.name,
 			x: e.x,
@@ -32329,13 +32689,13 @@ var xg = "flower_management", Sg = class {
 	}
 	async deleteFlower(e) {
 		return this.hass.callWS({
-			type: `${xg}/flower/delete`,
+			type: `${Dg}/flower/delete`,
 			flower_id: e
 		});
 	}
 	async upsertPlaceable(e) {
 		let t = {
-			type: `${xg}/placeable/upsert`,
+			type: `${Dg}/placeable/upsert`,
 			floor_id: e.floor_id,
 			x: e.x,
 			y: e.y
@@ -32344,20 +32704,20 @@ var xg = "flower_management", Sg = class {
 	}
 	async deletePlaceable(e) {
 		return this.hass.callWS({
-			type: `${xg}/placeable/delete`,
+			type: `${Dg}/placeable/delete`,
 			placeable_id: e
 		});
 	}
 	async waterFlower(e) {
 		let t = {
-			type: `${xg}/flower/water`,
+			type: `${Dg}/flower/water`,
 			flower_id: e.flower_id
 		};
 		return e.timestamp !== void 0 && (t.timestamp = e.timestamp), e.note !== void 0 && (t.note = e.note), this.hass.callWS(t);
 	}
 	async unwaterFlower(e, t) {
 		return this.hass.callWS({
-			type: `${xg}/flower/unwater`,
+			type: `${Dg}/flower/unwater`,
 			flower_id: e,
 			event_id: t
 		});
@@ -32373,7 +32733,7 @@ var xg = "flower_management", Sg = class {
 	async uploadPhoto(e, t) {
 		let n = new FormData();
 		n.append("file", t);
-		let r = await this.authenticatedFetch(`/api/${xg}/flowers/${encodeURIComponent(e)}/photos`, {
+		let r = await this.authenticatedFetch(`/api/${Dg}/flowers/${encodeURIComponent(e)}/photos`, {
 			method: "POST",
 			body: n
 		});
@@ -32381,7 +32741,7 @@ var xg = "flower_management", Sg = class {
 		return await r.json();
 	}
 	async deletePhoto(e) {
-		let t = await this.authenticatedFetch(`/api/${xg}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
+		let t = await this.authenticatedFetch(`/api/${Dg}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
 		if (!t.ok) throw Error(`Photo delete failed (${t.status})`);
 		for (let t of ["full", "thumb"]) {
 			let n = `${e}:${t}`, r = this.photoObjectUrls.get(n);
@@ -32391,14 +32751,14 @@ var xg = "flower_management", Sg = class {
 	async getPhotoUrl(e, t = "full") {
 		let n = `${e}:${t}`, r = this.photoObjectUrls.get(n);
 		if (r) return r;
-		let i = await this.authenticatedFetch(`/api/${xg}/photos/${encodeURIComponent(e)}?size=${t}`);
+		let i = await this.authenticatedFetch(`/api/${Dg}/photos/${encodeURIComponent(e)}?size=${t}`);
 		if (!i.ok) throw Error(`Failed to fetch photo (${i.status})`);
 		let a = await i.blob(), o = URL.createObjectURL(a);
 		return this.photoObjectUrls.set(n, o), o;
 	}
 	async askAi(e) {
 		return this.hass.callWS({
-			type: `${xg}/flower/ask_ai`,
+			type: `${Dg}/flower/ask_ai`,
 			flower_id: e.flower_id,
 			language: e.language,
 			apply_care_info: e.apply_care_info ?? !0
@@ -32436,7 +32796,7 @@ var xg = "flower_management", Sg = class {
 		}
 		return n.sort((e, t) => e.friendly_name.localeCompare(t.friendly_name));
 	}
-}, Cg = ":host{width:100%;height:100dvh;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-primary:var(--primary-color,#2f7d4e);--fm-primary-contrast:#fff;--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e8b57;--fm-status-ok-bg:#2e8b571f;--fm-status-due:#c97a00;--fm-status-due-bg:#c97a0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-primary:var(--primary-color,#52b77a);--fm-primary-contrast:#0d1510;--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4ade80;--fm-status-ok-bg:#4ade8029;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);z-index:10;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;display:flex}.fm-topbar-group{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-brand{letter-spacing:-.01em;align-items:center;gap:8px;font-size:15px;font-weight:650;display:flex}.fm-brand-icon{color:var(--fm-primary);align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:600}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:6px;padding:6px 12px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-floor-picker{align-items:center;gap:6px;display:inline-flex}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-primary)}.fm-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-banner{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;display:flex}.fm-banner h1{margin:0 0 4px;font-size:18px;font-weight:650}.fm-banner p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-metrics{flex-wrap:wrap;gap:12px;display:flex}.fm-metric{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;min-width:92px;padding:8px 14px}.fm-metric-value{font-size:18px;font-weight:700}.fm-metric-label{color:var(--fm-text-muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:12px;flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-card-header{justify-content:space-between;align-items:flex-start;gap:8px;display:flex}.fm-card-title{margin:0;font-size:15px;font-weight:650}.fm-card-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-card-meta{color:var(--fm-text-muted);flex-wrap:wrap;gap:10px;font-size:12px;display:flex}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-inline-form{align-items:center;gap:4px;display:inline-flex}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-compact{width:140px;padding:5px 8px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-toolbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;display:flex}.fm-toolbar-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-toolbar-divider{background:var(--fm-divider);width:1px;height:20px;margin:0 2px}.fm-toolbar-hint{min-width:180px;color:var(--fm-text-muted);text-align:center;flex:1;font-size:12px}.fm-live-length-badge{background:var(--fm-primary);color:var(--fm-primary-contrast);border-radius:999px;padding:3px 10px;font-weight:600;display:inline-block}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;min-width:42px;font-size:12px;font-weight:600}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-segmented{align-items:center;gap:2px;display:inline-flex}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px;filter:drop-shadow(0 0 6px var(--fm-primary))}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-inspector{background:var(--fm-surface);border-left:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;width:280px;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-stats{grid-template-columns:repeat(3,1fr);gap:8px;display:grid}.fm-inspector-stats>div{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:8px;flex-direction:column;align-items:center;padding:8px;display:flex}.fm-inspector-stats strong{font-size:16px}.fm-inspector-stats span{color:var(--fm-text-muted);font-size:11px}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}.fm-inspector-footer{border-bottom:none;margin-top:auto}@media (width<=760px){.fm-editor-workspace{flex-direction:column}.fm-inspector{border-left:none;border-top:1px solid var(--fm-divider);width:100%;max-height:240px}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-drawer-backdrop{z-index:50;background:#0000005c;justify-content:flex-end;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-bg);width:440px;max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000040}.fm-drawer-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px 14px;display:flex}.fm-drawer-title-row{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.fm-drawer-title{margin:0;font-size:18px;font-weight:700;line-height:1.2}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 0;font-size:12.5px;display:flex}.fm-drawer-body{flex-direction:column;flex:1;gap:16px;padding:16px 18px 28px;display:flex;overflow-y:auto}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-muted);margin:0;font-size:13px;font-weight:700}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-suggestion-chip{border:1px dashed var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-text);cursor:pointer;border-radius:10px;align-self:flex-start;align-items:center;gap:6px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex}.fm-suggestion-chip:hover{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}.fm-spin{animation:.9s linear infinite fm-spin-kf}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-card-clickable{cursor:pointer;transition:border-color .14s,transform .12s}.fm-card-clickable:hover{border-color:var(--fm-primary)}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-room-label-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;flex-wrap:wrap;gap:6px;display:flex;position:absolute;top:12px;right:12px}.fm-3d-hud-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12px;font-weight:600;transition:border-color .14s,background .14s,color .14s;display:inline-flex;box-shadow:0 2px 8px #0000001f}.fm-3d-hud-btn:hover{border-color:var(--fm-primary)}.fm-3d-hud-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:6px 9px;font-size:11.5px}.fm-3d-hint{font-size:11px;bottom:8px;left:8px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-furniture-catalog-bar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:6px;padding:8px 12px;display:flex}.fm-furniture-catalog-cats{flex-wrap:wrap;gap:4px;display:flex}.fm-furniture-catalog-items{gap:8px;padding-bottom:2px;display:flex;overflow-x:auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-compass-widget{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;display:flex;position:absolute;bottom:12px;left:12px;box-shadow:0 2px 10px #00000024}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=640px){.fm-compass-widget{gap:6px;padding:5px 6px;bottom:8px;left:8px}.fm-compass-dial{width:44px;height:44px}}.fm-sun-bar{z-index:6;border:1px solid var(--fm-divider);background:var(--fm-surface);max-width:calc(100% - 24px);color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%);box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;min-width:38px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-readout{color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px;bottom:8px}.fm-sun-slider{width:110px}}", wg = "flower-management-panel", Tg = class extends HTMLElement {
+}, kg = ":host{width:100%;height:100dvh;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-primary:var(--primary-color,#2f7d4e);--fm-primary-contrast:#fff;--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e8b57;--fm-status-ok-bg:#2e8b571f;--fm-status-due:#c97a00;--fm-status-due-bg:#c97a0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-primary:var(--primary-color,#52b77a);--fm-primary-contrast:#0d1510;--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4ade80;--fm-status-ok-bg:#4ade8029;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);z-index:10;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;display:flex}.fm-topbar-group{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-brand{letter-spacing:-.01em;align-items:center;gap:8px;font-size:15px;font-weight:650;display:flex}.fm-brand-icon{color:var(--fm-primary);align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:600}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:6px;padding:6px 12px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-floor-picker{align-items:center;gap:6px;display:inline-flex}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-primary)}.fm-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-banner{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;display:flex}.fm-banner h1{margin:0 0 4px;font-size:18px;font-weight:650}.fm-banner p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-metrics{flex-wrap:wrap;gap:12px;display:flex}.fm-metric{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;min-width:92px;padding:8px 14px}.fm-metric-value{font-size:18px;font-weight:700}.fm-metric-label{color:var(--fm-text-muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:12px;flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-card-header{justify-content:space-between;align-items:flex-start;gap:8px;display:flex}.fm-card-title{margin:0;font-size:15px;font-weight:650}.fm-card-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-card-meta{color:var(--fm-text-muted);flex-wrap:wrap;gap:10px;font-size:12px;display:flex}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-inline-form{align-items:center;gap:4px;display:inline-flex}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-compact{width:140px;padding:5px 8px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-toolbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;display:flex}.fm-toolbar-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-toolbar-divider{background:var(--fm-divider);width:1px;height:20px;margin:0 2px}.fm-toolbar-hint{min-width:180px;color:var(--fm-text-muted);text-align:center;flex:1;font-size:12px}.fm-live-length-badge{background:var(--fm-primary);color:var(--fm-primary-contrast);border-radius:999px;padding:3px 10px;font-weight:600;display:inline-block}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;min-width:42px;font-size:12px;font-weight:600}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-segmented{align-items:center;gap:2px;display:inline-flex}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px;filter:drop-shadow(0 0 6px var(--fm-primary))}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-inspector{background:var(--fm-surface);border-left:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;width:280px;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-stats{grid-template-columns:repeat(3,1fr);gap:8px;display:grid}.fm-inspector-stats>div{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:8px;flex-direction:column;align-items:center;padding:8px;display:flex}.fm-inspector-stats strong{font-size:16px}.fm-inspector-stats span{color:var(--fm-text-muted);font-size:11px}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}.fm-inspector-footer{border-bottom:none;margin-top:auto}@media (width<=760px){.fm-editor-workspace{flex-direction:column}.fm-inspector{border-left:none;border-top:1px solid var(--fm-divider);width:100%;max-height:240px}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-drawer-backdrop{z-index:50;background:#0000005c;justify-content:flex-end;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-bg);width:440px;max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000040}.fm-drawer-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px 14px;display:flex}.fm-drawer-title-row{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.fm-drawer-title{margin:0;font-size:18px;font-weight:700;line-height:1.2}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 0;font-size:12.5px;display:flex}.fm-drawer-body{flex-direction:column;flex:1;gap:16px;padding:16px 18px 28px;display:flex;overflow-y:auto}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-muted);margin:0;font-size:13px;font-weight:700}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-suggestion-chip{border:1px dashed var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-text);cursor:pointer;border-radius:10px;align-self:flex-start;align-items:center;gap:6px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex}.fm-suggestion-chip:hover{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}.fm-spin{animation:.9s linear infinite fm-spin-kf}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-card-clickable{cursor:pointer;transition:border-color .14s,transform .12s}.fm-card-clickable:hover{border-color:var(--fm-primary)}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-room-label-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;flex-wrap:wrap;gap:6px;display:flex;position:absolute;top:12px;right:12px}.fm-3d-hud-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12px;font-weight:600;transition:border-color .14s,background .14s,color .14s;display:inline-flex;box-shadow:0 2px 8px #0000001f}.fm-3d-hud-btn:hover{border-color:var(--fm-primary)}.fm-3d-hud-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:6px 9px;font-size:11.5px}.fm-3d-hint{font-size:11px;bottom:8px;left:8px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-furniture-catalog-bar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:6px;padding:8px 12px;display:flex}.fm-furniture-catalog-cats{flex-wrap:wrap;gap:4px;display:flex}.fm-furniture-catalog-items{gap:8px;padding-bottom:2px;display:flex;overflow-x:auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-compass-widget{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;display:flex;position:absolute;bottom:12px;left:12px;box-shadow:0 2px 10px #00000024}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=640px){.fm-compass-widget{gap:6px;padding:5px 6px;bottom:8px;left:8px}.fm-compass-dial{width:44px;height:44px}}.fm-sun-bar{z-index:6;border:1px solid var(--fm-divider);background:var(--fm-surface);max-width:calc(100% - 24px);color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%);box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;min-width:38px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-readout{color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px;bottom:8px}.fm-sun-slider{width:110px}}", Ag = "flower-management-panel", jg = class extends HTMLElement {
 	_hass;
 	_root = null;
 	_mountPoint = null;
@@ -32445,8 +32805,8 @@ var xg = "flower_management", Sg = class {
 	_lastLanguage = null;
 	_hasRendered = !1;
 	set hass(e) {
-		this._hass = e, this._client ? this._client.setHass(e) : this._client = new Sg(e);
-		let t = e.themes?.darkMode ? "dark" : "light", n = ag(e.locale?.language ?? e.language);
+		this._hass = e, this._client ? this._client.setHass(e) : this._client = new Og(e);
+		let t = e.themes?.darkMode ? "dark" : "light", n = dg(e.locale?.language ?? e.language);
 		this._hasRendered && t === this._lastTheme && n === this._lastLanguage || this.render();
 	}
 	get hass() {
@@ -32455,7 +32815,7 @@ var xg = "flower_management", Sg = class {
 	connectedCallback() {
 		if (!this.shadowRoot) {
 			let e = this.attachShadow({ mode: "open" }), t = document.createElement("style");
-			t.textContent = Cg, e.appendChild(t);
+			t.textContent = kg, e.appendChild(t);
 			let n = document.createElement("div");
 			n.style.display = "flex", n.style.flexDirection = "column", n.style.flex = "1 1 auto", n.style.width = "100%", n.style.height = "100%", n.style.minHeight = "0", e.appendChild(n), this._mountPoint = n;
 		}
@@ -32466,8 +32826,8 @@ var xg = "flower_management", Sg = class {
 	}
 	render() {
 		if (!this._root || !this._hass || !this._client) return;
-		let e = this._hass.themes?.darkMode ? "dark" : "light", t = ag(this._hass.locale?.language ?? this._hass.language);
-		this._lastTheme = e, this._lastLanguage = t, this._hasRendered = !0, this._root.render(/* @__PURE__ */ (0, q.jsx)(y.StrictMode, { children: /* @__PURE__ */ (0, q.jsx)(bg, {
+		let e = this._hass.themes?.darkMode ? "dark" : "light", t = dg(this._hass.locale?.language ?? this._hass.language);
+		this._lastTheme = e, this._lastLanguage = t, this._hasRendered = !0, this._root.render(/* @__PURE__ */ (0, q.jsx)(y.StrictMode, { children: /* @__PURE__ */ (0, q.jsx)(Eg, {
 			client: this._client,
 			theme: e,
 			language: t,
@@ -32475,5 +32835,5 @@ var xg = "flower_management", Sg = class {
 		}) }));
 	}
 };
-customElements.get(wg) || customElements.define(wg, Tg);
-export { Tg as FlowerManagementPanelElement };
+customElements.get(Ag) || customElements.define(Ag, jg);
+export { jg as FlowerManagementPanelElement };
