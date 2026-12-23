@@ -422,6 +422,7 @@ export function App({
           flowerStatuses={store.state.flower_statuses}
           roomClimate={store.state.room_climate ?? {}}
           zoneClimate={store.state.zone_climate ?? {}}
+          openingStates={store.state.opening_states ?? {}}
           location={store.state.location}
           theme={theme}
           onOpenFlowerMenu={(flowerId, anchor) =>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { WallOpening } from "../api/types";
+import type { Floor, WallOpening } from "../api/types";
+import { buildFloorplanMeshes } from "../components/three/FloorplanMeshBuilder";
 import {
   type FloorplanGraph,
   addWall,
@@ -13,8 +14,10 @@ import {
   createDefaultOpening,
   findValidOpeningOffset,
   getOpeningRange,
+  isOpeningHingedWindow,
   openingOverlapsSibling,
   resolveOpeningDimensions,
+  resolveOpeningIsOpen,
   splitOpeningsForWallSegment,
 } from "../geometry/wallOpenings";
 
@@ -197,5 +200,103 @@ describe("wallOpenings — splitting and resizing with planarGraph", () => {
 
     g = setWallLength(g, "w1", 1.5);
     expect(g.walls.w1?.openings).toBeUndefined();
+  });
+
+  it("resolves open/closed defaults, hinged window flags, and 3D door shadows", () => {
+    expect(resolveOpeningIsOpen({ id: "d1", kind: "door" })).toBe(true);
+    expect(resolveOpeningIsOpen({ id: "w1", kind: "window" })).toBe(false);
+    expect(resolveOpeningIsOpen({ id: "t1", kind: "terrace_single" })).toBe(false);
+    expect(resolveOpeningIsOpen({ id: "t2", kind: "terrace_double" })).toBe(false);
+
+    expect(isOpeningHingedWindow({ kind: "window" })).toBe(false);
+    expect(
+      isOpeningHingedWindow({ kind: "window", hinge: "start", swing_side: "left" }),
+    ).toBe(true);
+    expect(
+      isOpeningHingedWindow({ kind: "door", hinge: "start", swing_side: "left" }),
+    ).toBe(false);
+
+    const floor: Floor = {
+      id: "f1",
+      name: "Ground",
+      order: 0,
+      wall_height_m: 2.5,
+      wall_thickness_m: 0.15,
+      vertices: {
+        v1: { id: "v1", x: 0, y: 0 },
+        v2: { id: "v2", x: 8, y: 0 },
+      },
+      walls: {
+        w1: {
+          id: "w1",
+          start_vertex_id: "v1",
+          end_vertex_id: "v2",
+          openings: [
+            { id: "d_default", kind: "door", offset_m: 1.5, width_m: 0.9, hinge: "start", swing_side: "left" },
+            { id: "d_closed", kind: "door", offset_m: 3.5, width_m: 0.9, hinge: "start", swing_side: "right" },
+            { id: "w_hung", kind: "window", offset_m: 5.2, width_m: 1.0 },
+            { id: "w_hinged", kind: "window", offset_m: 6.8, width_m: 1.0, hinge: "end", swing_side: "left" },
+          ],
+        },
+      },
+      rooms: {},
+      zones: {},
+    };
+
+    const handles = buildFloorplanMeshes(floor, "light", {
+      d_closed: {
+        is_open: false,
+        source: "sensor",
+        entity_id: "binary_sensor.door",
+        available: true,
+      },
+      w_hung: {
+        is_open: true,
+        source: "sensor",
+        entity_id: "binary_sensor.win1",
+        available: true,
+      },
+      w_hinged: {
+        is_open: true,
+        source: "sensor",
+        entity_id: "binary_sensor.win2",
+        available: true,
+      },
+    });
+
+    // Only closed solid door should produce a door shadow caster
+    const shadowOpenings: string[] = [];
+    handles.root.traverse((obj) => {
+      if (obj.userData.openingId && obj.castShadow) {
+        shadowOpenings.push(String(obj.userData.openingId));
+      }
+    });
+    expect(shadowOpenings).toEqual(["d_closed"]);
+
+    // Verify open door & hinged window leaves are rotated open while closed door is flush
+    const leafRotations: Record<string, number> = {};
+    handles.root.traverse((obj) => {
+      if (
+        obj.type === "Group" &&
+        typeof obj.userData.openingId === "string" &&
+        typeof obj.userData.openingOpen === "boolean"
+      ) {
+        leafRotations[obj.userData.openingId] = obj.rotation.y;
+      }
+    });
+    expect(Math.abs(leafRotations.d_default ?? 0)).toBeGreaterThan(1.0);
+    expect(leafRotations.d_closed).toBe(0);
+    expect(Math.abs(leafRotations.w_hinged ?? 0)).toBeGreaterThan(1.0);
+
+    // Cutaway scales open leaves cleanly with wall height
+    handles.setWallHeightRatio("w1", 0.3);
+    const w1Handle = handles.wallHandles.get("w1")!;
+    for (const slice of w1Handle.slices ?? []) {
+      if (slice.yBottom >= 0.3 * 2.5 - 1e-4) {
+        expect(slice.mesh.visible).toBe(false);
+      }
+    }
+
+    handles.dispose();
   });
 });
