@@ -57,6 +57,7 @@ export function App({
       y: flower.y,
       z: flower.z,
       diameter_m: flower.diameter_m,
+      height_m: flower.height_m ?? null,
       watering_interval_days: flower.watering_interval_days,
       due_soon_hours: flower.due_soon_hours,
       moisture_entity_id: flower.moisture_entity_id,
@@ -75,6 +76,26 @@ export function App({
       y: flower.y,
       z: flower.z,
       diameter_m: diameterM,
+      height_m: flower.height_m ?? null,
+      watering_interval_days: flower.watering_interval_days,
+      due_soon_hours: flower.due_soon_hours,
+      moisture_entity_id: flower.moisture_entity_id,
+      moisture_low_threshold: flower.moisture_low_threshold,
+      care_info: flower.care_info,
+    });
+  };
+
+  const handleResizeFlowerHeight = async (flower: Flower, heightM: number) => {
+    await store.upsertFlower({
+      flower_id: flower.id,
+      floor_id: flower.floor_id,
+      name: flower.name,
+      species: flower.species ?? null,
+      x: flower.x,
+      y: flower.y,
+      z: flower.z,
+      diameter_m: flower.diameter_m,
+      height_m: heightM,
       watering_interval_days: flower.watering_interval_days,
       due_soon_hours: flower.due_soon_hours,
       moisture_entity_id: flower.moisture_entity_id,
@@ -203,6 +224,7 @@ export function App({
             setDetailsFlowerId(flowerId);
           }}
           onResizeDiameter={handleResizeFlower}
+          onResizeHeight={handleResizeFlowerHeight}
           onDeleteFlower={async (flowerId) => {
             await store.deleteFlower(flowerId);
             if (detailsFlowerId === flowerId) {

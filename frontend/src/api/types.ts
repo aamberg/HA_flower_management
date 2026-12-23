@@ -116,6 +116,8 @@ export interface Flower {
   y: number;
   z: number;
   diameter_m: number;
+  /** Optional explicit total plant height in meters (0.05–4.00 m). */
+  height_m?: number;
   watering_interval_days: number | null;
   due_soon_hours: number;
   moisture_entity_id: string | null;
@@ -252,6 +254,7 @@ export interface UpsertFlowerInput {
   y: number;
   z?: number;
   diameter_m: number;
+  height_m?: number | null;
   watering_interval_days?: number | null;
   due_soon_hours?: number | null;
   moisture_entity_id?: string | null;

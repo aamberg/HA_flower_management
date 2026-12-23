@@ -21,6 +21,8 @@ from .const import (
     DEFAULT_PLACEABLE_WIDTH_M,
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
+    MAX_FLOWER_HEIGHT_M,
+    MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
     SCHEMA_VERSION,
     STORAGE_KEY,
@@ -291,6 +293,13 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
     }
     if flower.get("species") is not None:
         normalized["species"] = str(flower["species"])
+    if flower.get("height_m") is not None:
+        normalized["height_m"] = round_m(
+            max(
+                MIN_FLOWER_HEIGHT_M,
+                min(MAX_FLOWER_HEIGHT_M, float(flower["height_m"])),
+            )
+        )
     return normalized
 
 

@@ -13,7 +13,9 @@ from homeassistant.core import HomeAssistant, callback
 from .ai_service import AiNotConfiguredError, AiServiceError
 from .const import (
     DOMAIN,
+    MAX_FLOWER_HEIGHT_M,
     MAX_OPENINGS_PER_WALL,
+    MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
     WALL_OPENING_HINGES,
     WALL_OPENING_KINDS,
@@ -375,6 +377,9 @@ async def ws_floor_delete(
         vol.Required("y"): _finite_float(-1000.0, 1000.0),
         vol.Optional("z"): vol.Any(None, _finite_float(0.0, 20.0)),
         vol.Required("diameter_m"): _finite_float(0.05, 10.0),
+        vol.Optional("height_m"): vol.Any(
+            None, _finite_float(MIN_FLOWER_HEIGHT_M, MAX_FLOWER_HEIGHT_M)
+        ),
         vol.Optional("watering_interval_days"): vol.Any(
             None, _finite_float(0.1, 365.0)
         ),

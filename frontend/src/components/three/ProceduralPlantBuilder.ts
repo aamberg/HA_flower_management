@@ -60,6 +60,64 @@ export const POT_COLORS = [0xc76f4a, 0xd8d2c7, 0x8ea18f, 0x5c646e] as const;
 const FOLIAGE_HEALTHY_COLORS = [0x3d8b53, 0x2f7646, 0x529b58] as const;
 const FOLIAGE_OVERDUE_COLOR = 0x8d8e3f;
 export const MIN_HIT_RADIUS_M = 0.35;
+export const MIN_PLANT_HEIGHT_M = 0.05;
+export const MAX_PLANT_HEIGHT_M = 4.0;
+
+export function clampPlantHeight(value: number): number {
+  return (
+    Math.round(
+      Math.max(MIN_PLANT_HEIGHT_M, Math.min(MAX_PLANT_HEIGHT_M, value)) * 1000,
+    ) / 1000
+  );
+}
+
+/**
+ * Compute realistic pot height (meters) from footprint diameter, never
+ * stretching the pot on tall plants, and capping at 55% of total height on
+ * very short plants so foliage always retains at least 45% of the height.
+ */
+export function computePlantPotHeightM(
+  diameterM: number,
+  targetHeightM: number,
+): number {
+  const diameter = Math.max(0.16, Math.min(2.0, diameterM));
+  const basePotHeight = Math.max(0.14, Math.min(0.48, diameter * 0.62));
+  return Math.min(basePotHeight, Math.max(0.03, targetHeightM * 0.55));
+}
+
+/**
+ * Derive a realistic natural plant height (meters) from diameter & archetype
+ * matching the procedural mesh silhouette before any explicit height override.
+ */
+export function getDefaultPlantHeightM(
+  flower: Pick<Flower, "id" | "name" | "species" | "diameter_m">,
+): number {
+  const diameter = Math.max(0.16, Math.min(2.0, flower.diameter_m));
+  const potHeight = Math.max(0.14, Math.min(0.48, diameter * 0.62));
+  const archetype = selectArchetype(flower as Flower);
+  let naturalHeight: number;
+  if (archetype === "tall") {
+    const trunkHeight = Math.max(0.32, diameter * 1.15);
+    naturalHeight = potHeight + trunkHeight * 1.15 + diameter * 0.2;
+  } else if (archetype === "succulent") {
+    naturalHeight = potHeight + diameter * 0.45;
+  } else if (archetype === "trailing") {
+    naturalHeight = potHeight + diameter * 0.42;
+  } else {
+    naturalHeight = potHeight + diameter * 0.56;
+  }
+  return Math.round(clampPlantHeight(naturalHeight) * 100) / 100;
+}
+
+/** Return the flower's explicit height_m if set, otherwise its derived default. */
+export function getEffectivePlantHeightM(
+  flower: Pick<Flower, "id" | "name" | "species" | "diameter_m" | "height_m">,
+): number {
+  if (typeof flower.height_m === "number" && Number.isFinite(flower.height_m)) {
+    return clampPlantHeight(flower.height_m);
+  }
+  return getDefaultPlantHeightM(flower);
+}
 
 /** Deterministic non-cryptographic hash for selecting plant archetype & pot color. */
 export function hashString(input: string): number {
@@ -280,6 +338,10 @@ class PlantResourceCache {
   }
 }
 
+/**
+ * Build foliage in local coordinates relative to the pot rim (y = 0) and
+ * return the natural foliage height above the rim.
+ */
 function addFoliage(
   container: THREE.Group,
   archetype: PlantArchetype,
@@ -294,14 +356,14 @@ function addFoliage(
   if (archetype === "tall") {
     const trunkHeight = Math.max(0.32, diameter * 1.15);
     const stem = new THREE.Mesh(cache.stemGeom, cache.stemMat);
-    stem.position.y = potHeight * 0.92;
-    stem.scale.set(diameter * 0.55, trunkHeight, diameter * 0.55);
+    stem.position.y = -0.02;
+    stem.scale.set(diameter * 0.55, trunkHeight + 0.02, diameter * 0.55);
     container.add(stem);
 
     const tiers = [
-      { y: potHeight + trunkHeight * 0.58, r: diameter * 0.42, sy: diameter * 0.32 },
-      { y: potHeight + trunkHeight * 0.85, r: diameter * 0.36, sy: diameter * 0.3 },
-      { y: potHeight + trunkHeight * 1.05, r: diameter * 0.25, sy: diameter * 0.24 },
+      { y: trunkHeight * 0.58, r: diameter * 0.42, sy: diameter * 0.32 },
+      { y: trunkHeight * 0.85, r: diameter * 0.36, sy: diameter * 0.3 },
+      { y: trunkHeight * 1.05, r: diameter * 0.25, sy: diameter * 0.24 },
     ];
     for (let i = 0; i < tiers.length; i++) {
       const t = tiers[i]!;
@@ -315,12 +377,12 @@ function addFoliage(
       cluster.rotation.z = droop;
       container.add(cluster);
     }
-    return potHeight + trunkHeight * 1.15 + diameter * 0.2;
+    return trunkHeight * 1.15 + diameter * 0.2;
   }
 
   if (archetype === "succulent") {
     const petalCount = 7;
-    const baseY = potHeight * 0.96;
+    const baseY = -0.015;
     for (let i = 0; i < petalCount; i++) {
       const angle = (i / petalCount) * Math.PI * 2;
       const petal = new THREE.Mesh(cache.succulentPetalGeom, foliageMat);
@@ -338,12 +400,12 @@ function addFoliage(
     center.position.y = baseY;
     center.scale.setScalar(diameter * 0.55);
     container.add(center);
-    return potHeight + diameter * 0.45;
+    return diameter * 0.45;
   }
 
   if (archetype === "trailing") {
     const crown = new THREE.Mesh(cache.leafBladeGeom, foliageMat);
-    crown.position.y = potHeight + diameter * 0.14;
+    crown.position.y = diameter * 0.14;
     crown.scale.set(diameter * 0.92, diameter * 0.46, diameter * 0.92);
     container.add(crown);
 
@@ -353,7 +415,7 @@ function addFoliage(
       const sprig = new THREE.Mesh(cache.leafBladeGeom, foliageMat);
       sprig.position.set(
         Math.cos(angle) * diameter * 0.36,
-        potHeight * 0.72,
+        -potHeight * 0.22,
         Math.sin(angle) * diameter * 0.36,
       );
       sprig.scale.set(diameter * 0.34, diameter * 0.52, diameter * 0.28);
@@ -361,12 +423,12 @@ function addFoliage(
       sprig.rotation.z = 0.28 + droop;
       container.add(sprig);
     }
-    return potHeight + diameter * 0.42;
+    return diameter * 0.42;
   }
 
   // Default: "leafy" (Monstera / basil / bushy houseplant)
   const leafCount = 6;
-  const baseY = potHeight + diameter * 0.12;
+  const baseY = diameter * 0.12;
   for (let i = 0; i < leafCount; i++) {
     const angle = (i / leafCount) * Math.PI * 2;
     const leaf = new THREE.Mesh(cache.leafBladeGeom, foliageMat);
@@ -385,7 +447,7 @@ function addFoliage(
   crown.position.y = baseY + diameter * 0.22;
   crown.scale.set(diameter * 0.48, diameter * 0.34, diameter * 0.48);
   container.add(crown);
-  return potHeight + diameter * 0.56;
+  return diameter * 0.56;
 }
 
 /**
@@ -466,12 +528,20 @@ export function buildPlantsMeshes(
     ringMesh.scale.set(ringScale, 1, ringScale);
     bodyGroup.add(ringMesh);
 
-    // Pot + rim + soil
+    // Pot + rim + soil anchored at y = 0 (sized from diameter, capped at 55% of
+    // targetHeight on very short plants — never stretched vertically on tall plants).
+    const hasExplicitHeight =
+      typeof flower.height_m === "number" && Number.isFinite(flower.height_m);
+    const targetHeight = hasExplicitHeight
+      ? clampPlantHeight(flower.height_m!)
+      : getDefaultPlantHeightM(flower);
+
     const potDiameter = diameter * 0.62;
-    const potHeight = Math.max(0.14, Math.min(0.48, diameter * 0.62));
+    const potHeight = computePlantPotHeightM(diameter, targetHeight);
     const potMat = cache.potMaterials[hash % cache.potMaterials.length]!;
 
     const potMesh = new THREE.Mesh(cache.potGeom, potMat);
+    potMesh.name = "pot";
     potMesh.scale.set(potDiameter, potHeight, potDiameter);
     bodyGroup.add(potMesh);
 
@@ -484,12 +554,17 @@ export function buildPlantsMeshes(
     soilMesh.scale.set(potDiameter, 1, potDiameter);
     bodyGroup.add(soilMesh);
 
-    // Foliage
+    // Foliage group mounted at pot rim (y = potHeight) absorbs any extra/reduced height
+    const foliageGroup = new THREE.Group();
+    foliageGroup.name = "foliage";
+    foliageGroup.position.y = potHeight;
+    bodyGroup.add(foliageGroup);
+
     const foliageMat = isOverdue
       ? cache.foliageOverdueMat
       : cache.foliageHealthyMats[hash % cache.foliageHealthyMats.length]!;
-    const canopyTopLocalY = addFoliage(
-      bodyGroup,
+    const naturalFoliageHeight = addFoliage(
+      foliageGroup,
       archetype,
       diameter,
       potHeight,
@@ -497,6 +572,16 @@ export function buildPlantsMeshes(
       cache,
       isOverdue,
     );
+
+    const desiredFoliageHeight = hasExplicitHeight
+      ? Math.max(0.02, targetHeight - potHeight)
+      : naturalFoliageHeight;
+    const foliageScaleY =
+      naturalFoliageHeight > 0.001
+        ? desiredFoliageHeight / naturalFoliageHeight
+        : 1;
+    foliageGroup.scale.set(1, foliageScaleY, 1);
+    const canopyTopLocalY = potHeight + desiredFoliageHeight;
 
     // 4. Touch-friendly invisible hit cylinder (min radius 0.35 m)
     const hitRadius = Math.max(diameter * 0.55, MIN_HIT_RADIUS_M);
