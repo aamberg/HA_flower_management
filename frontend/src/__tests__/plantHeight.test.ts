@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildPlantsMeshes,
   clampPlantHeight,
+  computePlantPotHeightM,
   getDefaultPlantHeightM,
   getEffectivePlantHeightM,
   MAX_PLANT_HEIGHT_M,
@@ -80,6 +81,27 @@ describe("Plant height helpers & 3D scaling", () => {
     expect(hTall.badgeWorldY).toBeCloseTo(0.4 + 1.8 + 0.14, 3);
     expect(hTall.hitMesh.scale.y).toBeCloseTo(1.8 + 0.08, 3);
     expect(hShort.hitMesh.scale.y).toBeCloseTo(0.45, 3); // min hit height 0.45
+
+    scene.dispose();
+  });
+
+  it("keeps pot height unstretched on tall plants and capped at 55% on very short plants", () => {
+    // Tall floor plant: diameter 0.65 m, height 1.72 m -> pot stays ~0.403 m (~23%)
+    const tallPotH = computePlantPotHeightM(0.65, 1.72);
+    expect(tallPotH).toBeCloseTo(0.65 * 0.62, 3);
+    expect(tallPotH / 1.72).toBeLessThan(0.25);
+
+    // Very short plant: diameter 0.65 m, height 0.25 m -> pot capped at 55% = 0.1375 m
+    const shortPotH = computePlantPotHeightM(0.65, 0.25);
+    expect(shortPotH).toBeCloseTo(0.25 * 0.55, 3);
+
+    const fTall = makeFlower({ id: "p_tall_pot", diameter_m: 0.65, height_m: 1.72 });
+    const scene = buildPlantsMeshes([fTall], {}, "light");
+    const root = scene.handles.get("p_tall_pot")!.root;
+    const potMesh = root.getObjectByName("pot");
+    const foliageGroup = root.getObjectByName("foliage");
+    expect(potMesh?.scale.y).toBeCloseTo(tallPotH, 3);
+    expect(foliageGroup?.position.y).toBeCloseTo(tallPotH, 3);
 
     scene.dispose();
   });
