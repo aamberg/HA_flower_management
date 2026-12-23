@@ -82,6 +82,7 @@ export function floorToSaveInput(floor: Floor): SaveFloorplanInput {
     walls: floor.walls,
     rooms: floor.rooms,
     zones: floor.zones ?? {},
+    north_angle_deg: floor.north_angle_deg ?? 0,
   });
 }
 

@@ -28,6 +28,7 @@ from custom_components.flower_management.coordinator import FlowerManagementCoor
 from custom_components.flower_management.storage import (
     FlowerManagementStorage,
     normalize_hex_color,
+    normalize_north_angle_deg,
 )
 
 
@@ -656,3 +657,65 @@ async def test_storage_normalizes_placeables_and_legacy_records(hass: Any) -> No
     assert "catalog_id" not in legacy
     assert "label" not in legacy
     assert legacy["metadata"] == {}
+
+
+async def test_storage_and_coordinator_north_angle_deg(
+    hass: Any, config_entry: Any
+) -> None:
+    assert normalize_north_angle_deg(None) == 0.0
+    assert normalize_north_angle_deg(True) == 0.0
+    assert normalize_north_angle_deg("bad") == 0.0
+    assert normalize_north_angle_deg(float("nan")) == 0.0
+    assert normalize_north_angle_deg(float("inf")) == 0.0
+    assert normalize_north_angle_deg(0) == 0.0
+    assert normalize_north_angle_deg(360) == 0.0
+    assert normalize_north_angle_deg(359.99) == 0.0
+    assert normalize_north_angle_deg(-90) == 270.0
+    assert normalize_north_angle_deg(45.26) == 45.3
+    assert normalize_north_angle_deg(405) == 45.0
+
+    # Legacy floor missing north_angle_deg backfills to 0.0
+    storage = FlowerManagementStorage(hass)
+    data = await storage.async_load()
+    assert data["floors"][0]["north_angle_deg"] == 0.0
+    data["floors"][0].pop("north_angle_deg", None)
+    saved = await storage.async_save(data)
+    assert saved["floors"][0]["north_angle_deg"] == 0.0
+
+    # Coordinator persists north_angle_deg via save_floorplan and upsert_floor
+    coord = FlowerManagementCoordinator(hass, config_entry, storage=storage)
+    await coord.async_load()
+    state = await coord.async_save_floorplan(
+        floor_id=DEFAULT_FLOOR_ID,
+        vertices={},
+        walls={},
+        rooms={},
+        north_angle_deg=-30.0,
+    )
+    assert state["data"]["floors"][0]["north_angle_deg"] == 330.0
+
+    # Omitting north_angle_deg preserves existing orientation
+    state = await coord.async_save_floorplan(
+        floor_id=DEFAULT_FLOOR_ID,
+        vertices={},
+        walls={},
+        rooms={},
+    )
+    assert state["data"]["floors"][0]["north_angle_deg"] == 330.0
+
+    # upsert_floor sets north_angle_deg for new and existing floors
+    state = await coord.async_upsert_floor(
+        floor_id="floor_upper",
+        name="Upper Floor",
+        north_angle_deg=90.0,
+    )
+    upper = next(f for f in state["data"]["floors"] if f["id"] == "floor_upper")
+    assert upper["north_angle_deg"] == 90.0
+
+    state = await coord.async_upsert_floor(
+        floor_id="floor_upper",
+        name="Upper Floor",
+        north_angle_deg=450.5,
+    )
+    upper = next(f for f in state["data"]["floors"] if f["id"] == "floor_upper")
+    assert upper["north_angle_deg"] == 90.5

@@ -24,6 +24,8 @@ export interface Floor {
   order: number;
   wall_height_m: number;
   wall_thickness_m: number;
+  /** Clockwise degrees from top of 2D canvas (-Y / 3D -Z), normalized to [0, 360). */
+  north_angle_deg?: number;
   vertices: Record<string, Vertex2D>;
   walls: Record<string, WallSegment>;
   rooms: Record<string, Room>;
@@ -235,6 +237,7 @@ export interface SaveFloorplanInput {
   walls: Record<string, WallSegment>;
   rooms: Record<string, Room>;
   zones?: Record<string, Zone>;
+  north_angle_deg?: number;
 }
 
 export interface UpsertFloorInput {
@@ -243,6 +246,7 @@ export interface UpsertFloorInput {
   order?: number;
   wall_height_m?: number;
   wall_thickness_m?: number;
+  north_angle_deg?: number;
 }
 
 export interface UpsertFlowerInput {

@@ -62,6 +62,7 @@ export interface Floor {
   order: number;
   wall_height_m: number;    // default: 2.5
   wall_thickness_m: number; // default: 0.15
+  north_angle_deg: number;  // clockwise degrees from top (-Y / 3D -Z), [0, 360), default: 0
   vertices: Record<string, Vertex2D>;
   walls: Record<string, WallSegment>;
   rooms: Record<string, Room>;

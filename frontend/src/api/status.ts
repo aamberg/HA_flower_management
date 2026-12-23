@@ -26,12 +26,26 @@ export { findRoomForPoint, findZoneForPoint, pointInPolygon };
 export const DEFAULT_DUE_SOON_HOURS = 24;
 export const DEFAULT_WALL_HEIGHT_M = 2.5;
 export const DEFAULT_WALL_THICKNESS_M = 0.15;
+export const DEFAULT_NORTH_ANGLE_DEG = 0;
 export const DEFAULT_FLOWER_DIAMETER_M = 0.35;
 
 const HEX_COLOR_RE = /^#(?:([0-9a-fA-F]{3})|([0-9a-fA-F]{6}))$/;
 
 export function roundMeters(value: number): number {
   return Math.round(value * 1000) / 1000;
+}
+
+/**
+ * Normalize a North orientation angle in degrees to [0, 360).
+ * Mirrors custom_components/flower_management/storage.py:normalize_north_angle_deg.
+ */
+export function normalizeNorthAngleDeg(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return DEFAULT_NORTH_ANGLE_DEG;
+  }
+  const mod = ((value % 360) + 360) % 360;
+  const rounded = (Math.round(mod * 10) / 10) % 360;
+  return rounded === 0 ? 0 : rounded;
 }
 
 /**
