@@ -1,0 +1,61 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in Flower Management
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please include enough detail so we can reproduce it.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the Flower Management panel
+        2. Switch to 3D View
+        3. Click on ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Home Assistant Core version and Flower Management integration version.
+      placeholder: "HA 2026.x / Flower Management 0.2.0"
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - 2D Floorplan Editor
+        - 3D Architectural View
+        - Plants / Watering / Photos
+        - AskAI
+        - Home Assistant Entities / Services
+        - Installation / HACS
+        - Other
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or diagnostics
+      description: Paste any Home Assistant logs or browser console errors (remove API keys or tokens first).
+      render: text
+    validations:
+      required: false

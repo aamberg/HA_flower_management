@@ -39,6 +39,7 @@ def _install_ha_stubs() -> None:
     ha_sensor = types.ModuleType("homeassistant.components.sensor")
     ha_button = types.ModuleType("homeassistant.components.button")
     ha_image = types.ModuleType("homeassistant.components.image")
+    ha_diagnostics = types.ModuleType("homeassistant.components.diagnostics")
     ha_helpers = types.ModuleType("homeassistant.helpers")
     ha_storage = types.ModuleType("homeassistant.helpers.storage")
     ha_dispatcher = types.ModuleType("homeassistant.helpers.dispatcher")
@@ -486,6 +487,18 @@ def _install_ha_stubs() -> None:
     ha_button.ButtonEntity = ButtonEntity
     ha_image.ImageEntity = ImageEntity
 
+    def async_redact_data(data: Any, to_redact: Any) -> Any:
+        if isinstance(data, dict):
+            return {
+                key: "**REDACTED**"
+                if key in to_redact
+                else async_redact_data(val, to_redact)
+                for key, val in data.items()
+            }
+        return data
+
+    ha_diagnostics.async_redact_data = async_redact_data
+
     # homeassistant.helpers.device_registry / entity_platform / entity_registry
     class DeviceInfo(dict[str, Any]):
         pass
@@ -632,6 +645,7 @@ def _install_ha_stubs() -> None:
     ha_components.sensor = ha_sensor
     ha_components.button = ha_button
     ha_components.image = ha_image
+    ha_components.diagnostics = ha_diagnostics
     ha.helpers = ha_helpers
     ha_helpers.storage = ha_storage
     ha_helpers.dispatcher = ha_dispatcher
@@ -655,6 +669,7 @@ def _install_ha_stubs() -> None:
     sys.modules["homeassistant.components.sensor"] = ha_sensor
     sys.modules["homeassistant.components.button"] = ha_button
     sys.modules["homeassistant.components.image"] = ha_image
+    sys.modules["homeassistant.components.diagnostics"] = ha_diagnostics
     sys.modules["homeassistant.helpers"] = ha_helpers
     sys.modules["homeassistant.helpers.storage"] = ha_storage
     sys.modules["homeassistant.helpers.dispatcher"] = ha_dispatcher
