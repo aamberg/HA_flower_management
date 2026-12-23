@@ -21,7 +21,8 @@ export type FurnitureCategory =
   | "storage"
   | "seating"
   | "bedroom"
-  | "kitchen";
+  | "kitchen"
+  | "electronics";
 
 export type Furniture2DPart =
   | {
@@ -101,6 +102,10 @@ export interface FurnitureCatalogItem {
   defaultColor: string;
   defaultCanPlaceFlowers: boolean;
   defaultCanWallMount: boolean;
+  /** Optional initial elevation (z, meters) when newly placed on the floorplan. */
+  defaultElevationM?: number;
+  /** When true, auto-snaps elevation onto underlying flat furniture surfaces. */
+  snapToFurnitureSurface?: boolean;
   render2D: (ctx: Furniture2DRenderContext) => Furniture2DPart[];
   build3D: (options: Furniture3DBuildOptions) => BuiltFurnitureMesh;
 }
