@@ -98,8 +98,12 @@ Whenever you start working:
 
 ### Case 5: No open Issues and no `[ ]` / `[-]` phases left (or no open Milestone exists)
 - Tell the user that all phases and tasks are complete (or no active Milestone exists).
-- Ask if they would like to close the finished Milestone (if open) and start a new iteration.
-- When closing the active Milestone, run a final **Docs & `AGENTS.md` Sync Check** (see below) across the milestone's changes before archiving it.
+- Ask if they would like to close the finished Milestone (if open), cut a HACS release, and start a new iteration.
+- When closing the active Milestone:
+  1. Run a final **Docs & `AGENTS.md` Sync Check** (see below) across the milestone's changes before archiving it.
+  2. Close the Milestone:
+     `gh api -X PATCH repos/aamberg/HA_flower_management/milestones/<number> -f state=closed`
+  3. Start the **Cutting a HACS Release (SemVer)** section below for the completed milestone.
 
 ---
 
@@ -218,10 +222,24 @@ HACS detects Home Assistant updates from **GitHub Releases** tagged with SemVer 
 2. **Verify & merge to `main`**:
    - Run `python3 scripts/security_check.py` (verifies SemVer format & version parity), plus the full backend/frontend verification gate.
    - Commit on a branch (e.g. `chore(release): bump version to X.Y.Z`), merge to `main`, and push `origin main`.
-3. **Tag & publish GitHub Release** (uses GitHub's auto-generated release notes):
+3. **Draft release notes** (do not rely on `--generate-notes` alone, because direct merges to `main` omit PR entries and leave only the compare link):
+   - Find the previous release tag (`git describe --tags --abbrev=0` before creating the new tag, or `gh release list --limit 1`).
+   - Put a **`## What's Changed`** section at the top and a **`**Full Changelog**`** compare link at the bottom:
+     - **Milestone release:** list all important changes from the completed milestone (gather with `gh issue list --milestone "<MILESTONE_TITLE>" --state closed --json number,title,labels`), referencing issue numbers (`#<number>`).
+     - **Bugfix / patch release:** list only the latest issue(s) fixed since the previous release tag, referencing issue numbers (`#<number>`).
+   - Template:
+     ```markdown
+     ## What's Changed
+     * <concise summary of important change / fix> (#<number>)
+     * ...
+
+     **Full Changelog**: https://github.com/aamberg/HA_flower_management/compare/<PREV_TAG>...vX.Y.Z
+     ```
+     *(If there is no previous tag yet, use `.../commits/vX.Y.Z` for the Full Changelog link.)*
+4. **Tag & publish GitHub Release** using the drafted notes:
    ```bash
    git tag -a vX.Y.Z -m "Release vX.Y.Z"
    git push origin vX.Y.Z
-   gh release create vX.Y.Z --title "vX.Y.Z" --generate-notes
+   gh release create vX.Y.Z --title "vX.Y.Z" --notes-file <path-to-notes.md>
    ```
-   *(Add `--prerelease` for beta/RC tags like `v0.2.0-beta.1`.)*
+   *(Add `--prerelease` for beta/RC tags like `v0.2.0-beta.1`, and delete any temporary notes file afterwards. You can also omit `--notes-file` and pass `--notes "..."` for short bugfix releases.)*
