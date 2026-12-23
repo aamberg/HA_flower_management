@@ -135,6 +135,9 @@ export class HaApiClient implements ApiClient {
     if (input.care_info !== undefined) {
       payload.care_info = input.care_info;
     }
+    if (input.sunlight_estimate !== undefined) {
+      payload.sunlight_estimate = input.sunlight_estimate;
+    }
     return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(
       payload,
     );

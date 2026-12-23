@@ -29002,15 +29002,275 @@ function Jm({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		]
 	});
 }
+// src/geometry/sunPosition.ts
+var Ym = Math.PI / 180, Xm = 180 / Math.PI;
+function Zm(e) {
+	let t = (e % 360 + 360) % 360;
+	return t === 0 ? 0 : t;
+}
+function Qm(e) {
+	return e.getTime() / 864e5 + 2440587.5;
+}
+function $m(e, t, n) {
+	let r = (Qm(e) - 2451545) / 36525, i = Zm(280.46646 + r * (36000.76983 + r * 3032e-7)), a = 357.52911 + r * (35999.05029 - 1537e-7 * r), o = .016708634 - r * (42037e-9 + 1.267e-7 * r), s = a * Ym, c = i + (Math.sin(s) * (1.914602 - r * (.004817 + 14e-6 * r)) + Math.sin(2 * s) * (.019993 - 101e-6 * r) + Math.sin(3 * s) * 289e-6), l = (125.04 - 1934.136 * r) * Ym, u = c - .00569 - .00478 * Math.sin(l), d = (23 + (26 + (21.448 - r * (46.815 + r * (59e-5 - r * .001813))) / 60) / 60 + .00256 * Math.cos(l)) * Ym, f = u * Ym, p = Math.sin(d) * Math.sin(f), m = Math.asin(Math.max(-1, Math.min(1, p))), h = Math.tan(d / 2) ** 2, g = i * Ym, _ = 4 * Xm * (h * Math.sin(2 * g) - 2 * o * Math.sin(s) + 4 * o * h * Math.sin(s) * Math.cos(2 * g) - .5 * h * h * Math.sin(4 * g) - 1.25 * o * o * Math.sin(2 * s)), v = ((e.getUTCHours() * 60 + e.getUTCMinutes() + e.getUTCSeconds() / 60 + e.getUTCMilliseconds() / 6e4 + _ + 4 * n) % 1440 + 1440) % 1440, y = v / 4 < 0 ? v / 4 + 180 : v / 4 - 180, b = y * Ym, x = Math.max(-89.99, Math.min(89.99, t)) * Ym, S = Math.max(-1, Math.min(1, Math.sin(x) * Math.sin(m) + Math.cos(x) * Math.cos(m) * Math.cos(b))), C = Math.acos(S), w = 90 - C * Xm, T = Math.sin(C), E = 180;
+	if (T > 1e-6) {
+		let e = (Math.sin(x) * S - Math.sin(m)) / (Math.cos(x) * T), t = Math.acos(Math.max(-1, Math.min(1, e))) * Xm;
+		E = Zm(y > 0 ? t + 180 : 540 - t);
+	}
+	return {
+		azimuthDeg: E,
+		elevationDeg: w,
+		isDaylight: w > 0
+	};
+}
+function eh(e, t) {
+	let n = e.elevationDeg * Ym, r = Math.cos(n), i = Zm(e.azimuthDeg + t) * Ym;
+	return {
+		x: r * Math.sin(i),
+		y: Math.sin(n),
+		z: -r * Math.cos(i)
+	};
+}
+function th(e) {
+	let t = Math.max(0, Math.min(1439, Math.round(e)));
+	return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+function nh(e, t) {
+	try {
+		let n = new Intl.DateTimeFormat("en-CA", {
+			timeZone: t || void 0,
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			hour12: !1
+		}).formatToParts(e), r = (e) => Number.parseInt(n.find((t) => t.type === e)?.value ?? "0", 10), i = r("hour");
+		return {
+			year: r("year"),
+			month: r("month"),
+			day: r("day"),
+			hour: i === 24 ? 0 : i,
+			minute: r("minute")
+		};
+	} catch {
+		return {
+			year: e.getFullYear(),
+			month: e.getMonth() + 1,
+			day: e.getDate(),
+			hour: e.getHours(),
+			minute: e.getMinutes()
+		};
+	}
+}
+function rh(e) {
+	let t = nh(/* @__PURE__ */ new Date(), e);
+	return {
+		dateIso: `${String(t.year).padStart(4, "0")}-${String(t.month).padStart(2, "0")}-${String(t.day).padStart(2, "0")}`,
+		minutes: t.hour * 60 + t.minute
+	};
+}
+function ih(e, t, n) {
+	let r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e);
+	if (!r) return /* @__PURE__ */ new Date();
+	let i = Number.parseInt(r[1], 10), a = Number.parseInt(r[2], 10), o = Number.parseInt(r[3], 10), s = Math.max(0, Math.min(1439, Math.round(t))), c = Math.floor(s / 60), l = s % 60, u = Date.UTC(i, a - 1, o, c, l, 0, 0), d = nh(new Date(u), n), f = Date.UTC(d.year, d.month - 1, d.day, d.hour, d.minute, 0, 0) - u, p = new Date(u - f), m = nh(p, n), h = Date.UTC(m.year, m.month - 1, m.day, m.hour, m.minute, 0, 0) - u;
+	return new Date(p.getTime() - h);
+}
+var ah = .001, oh = .55, sh = [
+	{
+		key: "spring",
+		monthDay: "03-20"
+	},
+	{
+		key: "summer",
+		monthDay: "06-21"
+	},
+	{
+		key: "autumn",
+		monthDay: "09-22"
+	},
+	{
+		key: "winter",
+		monthDay: "12-21"
+	}
+];
+function ch(e) {
+	return !Number.isFinite(e) || e <= 0 ? 0 : Math.ceil(e / 60);
+}
+function lh(e, t, n, r, i, a, o, s, c) {
+	let l = a - i, u = s - o;
+	if (l < .005 || u < .005 || c < .005) return null;
+	let d = (i + a) / 2, f = e + d * n, p = t + d * r;
+	return {
+		cx: f,
+		cy: (o + s) / 2,
+		cz: p,
+		hx: l / 2,
+		hy: u / 2,
+		hz: c / 2,
+		invCos: n,
+		invSin: -r,
+		skipIfInside: !1
+	};
+}
+function uh(e, t = [], n) {
+	let r = [], i = [], a = e.wall_height_m > 0 ? e.wall_height_m : 2.5, o = e.wall_thickness_m > 0 ? e.wall_thickness_m : .15;
+	for (let t of Object.values(e.walls)) {
+		let i = e.vertices[t.start_vertex_id], s = e.vertices[t.end_vertex_id];
+		if (!i || !s) continue;
+		let c = s.x - i.x, l = s.y - i.y, u = Math.hypot(c, l);
+		if (u < 1e-4) continue;
+		let d = c / u, f = l / u, p = t.thickness_m ?? o, m = (t.openings ?? []).map((e) => {
+			let t = wt(e, a);
+			return {
+				op: e,
+				dims: t,
+				startM: Math.max(0, e.offset_m - t.width_m / 2),
+				endM: Math.min(u, e.offset_m + t.width_m / 2)
+			};
+		}).filter((e) => e.endM - e.startM > .05).sort((e, t) => e.startM - t.startM);
+		if (m.length === 0) {
+			let e = lh(i.x, i.y, d, f, 0, u, 0, a, p);
+			e && r.push(e);
+			continue;
+		}
+		let h = 0;
+		for (let { op: e, dims: t, startM: o, endM: s } of m) {
+			let c = Math.max(h, o);
+			if (s <= c + .05) continue;
+			if (c > h + .005) {
+				let e = lh(i.x, i.y, d, f, h, c, 0, a, p);
+				e && r.push(e);
+			}
+			let l = t.sill_height_m, u = Math.min(a, l + t.height_m);
+			if (l > .01) {
+				let e = lh(i.x, i.y, d, f, c, s, 0, l, p);
+				e && r.push(e);
+			}
+			if (u < a - .01) {
+				let e = lh(i.x, i.y, d, f, c, s, u, a, p);
+				e && r.push(e);
+			}
+			if (e.kind === "door" && !Tt(e, n)) {
+				let e = lh(i.x, i.y, d, f, c, s, l, u, Math.min(p, .05));
+				e && r.push(e);
+			}
+			h = s;
+		}
+		if (h < u - .005) {
+			let e = lh(i.x, i.y, d, f, h, u, 0, a, p);
+			e && r.push(e);
+		}
+	}
+	for (let t of Object.values(e.rooms)) {
+		let n = ut(t, e.vertices);
+		n.length >= 3 && i.push({
+			y: a,
+			points: n
+		});
+	}
+	for (let n of t) {
+		if (n.floor_id !== e.id) continue;
+		let t = Math.max(.01, n.width_m), i = Math.max(.01, n.depth_m), a = Math.max(.01, n.height_m), o = Math.max(0, n.z ?? 0), s = Math.cos(n.rotation_rad ?? 0), c = Math.sin(n.rotation_rad ?? 0);
+		r.push({
+			cx: n.x,
+			cy: o + a / 2,
+			cz: n.y,
+			hx: t / 2,
+			hy: a / 2,
+			hz: i / 2,
+			invCos: s,
+			invSin: -c,
+			skipIfInside: !0
+		});
+	}
+	return {
+		boxes: r,
+		ceilings: i
+	};
+}
+function dh(e, t, n, r, i, a, o) {
+	let s = e - o.cx, c = t - o.cy, l = n - o.cz, u = s * o.invCos - l * o.invSin, d = s * o.invSin + l * o.invCos, f = r * o.invCos - a * o.invSin, p = r * o.invSin + a * o.invCos, m = -1e400, h = 1e400;
+	if (Math.abs(f) < 1e-8) {
+		if (u < -o.hx || u > o.hx) return !1;
+	} else {
+		let e = (-o.hx - u) / f, t = (o.hx - u) / f;
+		if (e > t) {
+			let n = e;
+			e = t, t = n;
+		}
+		if (e > m && (m = e), t < h && (h = t), m > h) return !1;
+	}
+	if (Math.abs(i) < 1e-8) {
+		if (c < -o.hy || c > o.hy) return !1;
+	} else {
+		let e = (-o.hy - c) / i, t = (o.hy - c) / i;
+		if (e > t) {
+			let n = e;
+			e = t, t = n;
+		}
+		if (e > m && (m = e), t < h && (h = t), m > h) return !1;
+	}
+	if (Math.abs(p) < 1e-8) {
+		if (d < -o.hz || d > o.hz) return !1;
+	} else {
+		let e = (-o.hz - d) / p, t = (o.hz - d) / p;
+		if (e > t) {
+			let n = e;
+			e = t, t = n;
+		}
+		if (e > m && (m = e), t < h && (h = t), m > h) return !1;
+	}
+	return o.skipIfInside ? m > ah && h >= m : h >= Math.max(ah, m);
+}
+function fh(e, t, n) {
+	let { x: r, y: i, z: a } = e, { x: o, y: s, z: c } = t;
+	if (s > 1e-6) for (let e = 0; e < n.ceilings.length; e++) {
+		let t = n.ceilings[e], l = (t.y - i) / s;
+		if (!(l <= ah) && at({
+			x: r + l * o,
+			y: a + l * c
+		}, t.points)) return !0;
+	}
+	for (let e = 0; e < n.boxes.length; e++) if (dh(r, i, a, o, s, c, n.boxes[e])) return !0;
+	return !1;
+}
+function ph(e, t, n, r, i, a) {
+	let o = Math.max(1, Math.round(a?.stepMinutes ?? 10)), s = a?.year ?? (/* @__PURE__ */ new Date()).getUTCFullYear(), c = t.north_angle_deg ?? 0, l = Math.max(.18, Math.min(4, (e.diameter_m > 0 ? e.diameter_m : .35) * 1.4)), u = a?.effectiveHeightM !== void 0 && Number.isFinite(a.effectiveHeightM) && a.effectiveHeightM > 0 ? a.effectiveHeightM : typeof e.height_m == "number" && Number.isFinite(e.height_m) ? Math.max(.05, Math.min(4, e.height_m)) : l, d = {
+		x: e.x,
+		y: Math.max(0, e.z ?? 0) + u * oh,
+		z: e.y
+	}, f = uh(t, n, i), p = {
+		spring: 0,
+		summer: 0,
+		autumn: 0,
+		winter: 0
+	};
+	for (let { key: e, monthDay: t } of sh) {
+		let n = `${String(s).padStart(4, "0")}-${t}`, i = 0;
+		for (let e = 0; e < 1440; e += o) {
+			let t = $m(ih(n, e, r.time_zone), r.latitude, r.longitude);
+			t.isDaylight && (fh(d, eh(t, c), f) || (i += o));
+		}
+		p[e] = Math.max(0, Math.min(1440, Math.round(i)));
+	}
+	return {
+		spring_min: p.spring,
+		summer_min: p.summer,
+		autumn_min: p.autumn,
+		winter_min: p.winter,
+		computed_at: a?.computedAt ?? (/* @__PURE__ */ new Date()).toISOString()
+	};
+}
 // src/components/plant/PhotoLightbox.tsx
-function Ym(e, t) {
+function mh(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short"
 	}).format(n);
 }
-function Xm(e, t) {
+function hh(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		month: "short",
@@ -29019,12 +29279,12 @@ function Xm(e, t) {
 		minute: "2-digit"
 	}).format(n);
 }
-function Zm(e, t, n) {
+function gh(e, t, n) {
 	if (e.length <= 1) return null;
 	let r = e.findIndex((e) => e.id === t);
 	return r < 0 ? e[0]?.id ?? null : e[(r + n + e.length) % e.length]?.id ?? null;
 }
-function Qm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
+function _h({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
 	let c = (0, y.useRef)(null), l = (0, y.useRef)(null), u = Math.max(0, n.findIndex((e) => e.id === r)), d = n[u], f = n.length > 1;
 	if ((0, y.useEffect)(() => {
 		l.current?.focus();
@@ -29033,10 +29293,10 @@ function Qm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			if (e.key === "Escape") e.stopPropagation(), e.preventDefault(), s();
 			else if (f) {
 				if (e.key === "ArrowLeft") {
-					let t = Zm(n, r, -1);
+					let t = gh(n, r, -1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				} else if (e.key === "ArrowRight") {
-					let t = Zm(n, r, 1);
+					let t = gh(n, r, 1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				}
 			}
@@ -29055,8 +29315,8 @@ function Qm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			inline: "center"
 		});
 	}, [r, f]), !d) return null;
-	let p = Ym(d.timestamp, t), m = (e) => {
-		let t = Zm(n, r, e);
+	let p = mh(d.timestamp, t), m = (e) => {
+		let t = gh(n, r, e);
 		t && o(t);
 	};
 	return /* @__PURE__ */ (0, q.jsxs)("div", {
@@ -29142,7 +29402,7 @@ function Qm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 				role: "list",
 				"aria-label": e("plant.photoTimelineAria"),
 				children: n.map((n) => {
-					let r = n.id === d.id, i = a[n.id], s = Ym(n.timestamp, t), l = Xm(n.timestamp, t);
+					let r = n.id === d.id, i = a[n.id], s = mh(n.timestamp, t), l = hh(n.timestamp, t);
 					return /* @__PURE__ */ (0, q.jsxs)("button", {
 						ref: r ? c : null,
 						type: "button",
@@ -29171,7 +29431,7 @@ function Qm({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 	});
 }
 // src/components/plant/PhotoTimeline.tsx
-function $m({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onDeletePhoto: o }) {
+function vh({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onDeletePhoto: o }) {
 	let s = (0, y.useRef)(null), [c, l] = (0, y.useState)(r.length > 0 ? r[r.length - 1]?.id ?? null : null), [u, d] = (0, y.useState)(""), [f, p] = (0, y.useState)({}), [m, h] = (0, y.useState)(!1), [g, _] = (0, y.useState)(!1);
 	(0, y.useEffect)(() => {
 		r.length === 0 ? (l(null), _(!1)) : l((e) => e && r.some((t) => t.id === e) ? e : r[r.length - 1]?.id ?? null);
@@ -29241,7 +29501,7 @@ function $m({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					onClick: () => _(!0),
 					children: [/* @__PURE__ */ (0, q.jsx)("img", {
 						src: u,
-						alt: Ym(v.timestamp, t)
+						alt: mh(v.timestamp, t)
 					}), /* @__PURE__ */ (0, q.jsx)("span", {
 						className: "fm-photo-expand-badge",
 						"aria-hidden": "true",
@@ -29251,7 +29511,7 @@ function $m({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					className: "fm-photo-hero-overlay",
 					children: [/* @__PURE__ */ (0, q.jsx)("span", {
 						className: "fm-photo-date-badge",
-						children: Ym(v.timestamp, t)
+						children: mh(v.timestamp, t)
 					}), /* @__PURE__ */ (0, q.jsx)("button", {
 						type: "button",
 						className: "fm-icon-btn",
@@ -29284,11 +29544,11 @@ function $m({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 						type: "button",
 						role: "listitem",
 						className: `fm-photo-thumb ${r ? "fm-photo-thumb-active" : ""}`,
-						title: Ym(n.timestamp, t),
+						title: mh(n.timestamp, t),
 						onClick: () => l(n.id),
 						children: [i && /* @__PURE__ */ (0, q.jsx)("img", {
 							src: i,
-							alt: Ym(n.timestamp, t)
+							alt: mh(n.timestamp, t)
 						}), n.ai_health_note && /* @__PURE__ */ (0, q.jsx)("span", {
 							className: "fm-photo-thumb-dot",
 							title: e("plant.photoHealthNote")
@@ -29303,7 +29563,7 @@ function $m({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				hidden: !0,
 				onChange: (e) => void b(e)
 			}),
-			g && v && /* @__PURE__ */ (0, q.jsx)(Qm, {
+			g && v && /* @__PURE__ */ (0, q.jsx)(_h, {
 				t: e,
 				language: t,
 				photos: x,
@@ -29317,17 +29577,17 @@ function $m({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 	});
 }
 // src/components/plant/FlowerDetailsDrawer.tsx
-function eh(e, t) {
+function yh(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short"
 	}).format(n);
 }
-function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable: a, moistureSensors: o, onClose: s, onUpsertFlower: c, onWaterFlower: l, onUnwaterFlower: u, onUploadPhoto: d, onDeletePhoto: f, getPhotoUrl: p, onAskAi: m }) {
-	let [h, g] = (0, y.useState)(!1), [_, v] = (0, y.useState)(n.name), [b, x] = (0, y.useState)(n.species ?? ""), [S, C] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [w, T] = (0, y.useState)(String(n.due_soon_hours)), [E, D] = (0, y.useState)(n.moisture_entity_id ?? ""), [O, k] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [A, j] = (0, y.useState)((n.z ?? 0).toFixed(2)), [M, N] = (0, y.useState)(Tm(n).toFixed(2)), [ee, te] = (0, y.useState)(""), [F, I] = (0, y.useState)(!1), [L, ne] = (0, y.useState)(null), [R, z] = (0, y.useState)(null);
+function bh({ t: e, language: t, flower: n, floor: r, placeables: i = [], openingStates: a, location: o, roomName: s, status: c, aiAvailable: l, moistureSensors: u, onClose: d, onUpsertFlower: f, onWaterFlower: p, onUnwaterFlower: m, onUploadPhoto: h, onDeletePhoto: g, getPhotoUrl: _, onAskAi: v }) {
+	let [b, x] = (0, y.useState)(!1), [S, C] = (0, y.useState)(n.name), [w, T] = (0, y.useState)(n.species ?? ""), [E, D] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [O, k] = (0, y.useState)(String(n.due_soon_hours)), [A, j] = (0, y.useState)(n.moisture_entity_id ?? ""), [M, N] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [ee, te] = (0, y.useState)((n.z ?? 0).toFixed(2)), [F, I] = (0, y.useState)(Tm(n).toFixed(2)), [L, ne] = (0, y.useState)(""), [R, z] = (0, y.useState)(!1), [re, ie] = (0, y.useState)(!1), [ae, oe] = (0, y.useState)(null), [se, ce] = (0, y.useState)(null);
 	(0, y.useEffect)(() => {
-		v(n.name), x(n.species ?? ""), C(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), T(String(n.due_soon_hours)), D(n.moisture_entity_id ?? ""), k(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), j((n.z ?? 0).toFixed(2)), N(Tm(n).toFixed(2));
+		C(n.name), T(n.species ?? ""), D(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), k(String(n.due_soon_hours)), j(n.moisture_entity_id ?? ""), N(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), te((n.z ?? 0).toFixed(2)), I(Tm(n).toFixed(2));
 	}, [
 		n.id,
 		n.name,
@@ -29339,14 +29599,14 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 		n.z,
 		n.height_m
 	]), (0, y.useEffect)(() => {
-		z(null), ne(null), g(!1);
+		ce(null), oe(null), x(!1);
 	}, [n.id]), (0, y.useEffect)(() => {
 		let e = (e) => {
-			e.key === "Escape" && s();
+			e.key === "Escape" && d();
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
-	}, [s]);
-	let re = (e) => ({
+	}, [d]);
+	let le = (e) => ({
 		flower_id: n.id,
 		floor_id: n.floor_id,
 		name: n.name,
@@ -29362,53 +29622,68 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 		moisture_low_threshold: n.moisture_low_threshold,
 		care_info: n.care_info,
 		...e
-	}), ie = async () => {
-		let e = _.trim();
-		e && (await c(re({
+	}), V = async () => {
+		let e = S.trim();
+		e && (await f(le({
 			name: e,
-			species: b.trim() || null
-		})), g(!1));
-	}, ae = async () => {
-		let e = S.trim() ? Number.parseFloat(S) : null, t = Number.parseFloat(w), r = O.trim() ? Number.parseFloat(O) : null, i = Number.parseFloat(A), a = Number.parseFloat(M);
-		await c(re({
+			species: w.trim() || null
+		})), x(!1));
+	}, H = async () => {
+		let e = E.trim() ? Number.parseFloat(E) : null, t = Number.parseFloat(O), r = M.trim() ? Number.parseFloat(M) : null, i = Number.parseFloat(ee), a = Number.parseFloat(F);
+		await f(le({
 			z: Number.isFinite(i) && i >= 0 ? Math.min(20, i) : n.z,
 			height_m: Number.isFinite(a) && a >= .05 && a <= 4 ? Sm(a) : n.height_m ?? null,
 			watering_interval_days: e !== null && Number.isFinite(e) && e > 0 ? e : null,
 			due_soon_hours: Number.isFinite(t) && t >= 0 ? t : n.due_soon_hours,
-			moisture_entity_id: E || null,
+			moisture_entity_id: A || null,
 			moisture_low_threshold: r !== null && Number.isFinite(r) ? Math.max(0, Math.min(100, r)) : null
 		}));
-	}, oe = async () => {
-		I(!0), ne(null);
+	}, ue = async () => {
+		z(!0), oe(null);
 		try {
-			let e = await m({
+			let e = await v({
 				flower_id: n.id,
 				language: t,
 				apply_care_info: !0
 			});
-			z(e);
+			ce(e);
 		} catch (e) {
-			ne(e instanceof Error ? e.message : String(e));
+			oe(e instanceof Error ? e.message : String(e));
 		} finally {
-			I(!1);
+			z(!1);
 		}
-	}, se = async (e) => {
-		await c(re({
+	}, de = async (e) => {
+		await f(le({
 			name: e,
-			species: R?.identified_species ?? n.species ?? null
-		})), z((e) => e ? {
+			species: se?.identified_species ?? n.species ?? null
+		})), ce((e) => e ? {
 			...e,
 			suggested_name: void 0
 		} : null);
-	}, ce = async (e) => {
-		C(String(e)), await c(re({ watering_interval_days: e }));
-	}, le = async () => {
-		await l(n.id, ee.trim() || void 0), te("");
-	}, V = i?.state ?? "unknown", H = R?.suggested_watering_interval_days ?? n.care_info?.suggested_watering_interval_days, ue = typeof H == "number" && H > 0 && H !== n.watering_interval_days, de = !!R?.suggested_name && R?.suggested_name?.trim().toLowerCase() !== n.name.trim().toLowerCase(), pe = [...n.watering_history].reverse();
+	}, pe = async (e) => {
+		D(String(e)), await f(le({ watering_interval_days: e }));
+	}, me = async () => {
+		await p(n.id, L.trim() || void 0), ne("");
+	}, he = async () => {
+		if (r) {
+			ie(!0);
+			try {
+				let e = ph(n, r, i, o ?? {
+					latitude: 52.52,
+					longitude: 13.405,
+					time_zone: "UTC",
+					configured: !1
+				}, a, { effectiveHeightM: Tm(n) });
+				await f(le({ sunlight_estimate: e }));
+			} finally {
+				ie(!1);
+			}
+		}
+	}, U = c?.state ?? "unknown", ge = se?.suggested_watering_interval_days ?? n.care_info?.suggested_watering_interval_days, _e = typeof ge == "number" && ge > 0 && ge !== n.watering_interval_days, ve = !!se?.suggested_name && se?.suggested_name?.trim().toLowerCase() !== n.name.trim().toLowerCase(), W = [...n.watering_history].reverse();
 	return /* @__PURE__ */ (0, q.jsx)("div", {
 		className: "fm-drawer-backdrop",
 		onClick: (e) => {
-			e.target === e.currentTarget && s();
+			e.target === e.currentTarget && d();
 		},
 		children: /* @__PURE__ */ (0, q.jsxs)("aside", {
 			className: "fm-drawer",
@@ -29422,29 +29697,29 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 						flex: 1,
 						minWidth: 0
 					},
-					children: h ? /* @__PURE__ */ (0, q.jsxs)("div", {
+					children: b ? /* @__PURE__ */ (0, q.jsxs)("div", {
 						className: "fm-quickmenu-rename",
 						children: [
 							/* @__PURE__ */ (0, q.jsx)("input", {
 								type: "text",
 								className: "fm-input",
-								value: _,
+								value: S,
 								autoFocus: !0,
 								"aria-label": e("inspector.flowerName"),
-								onChange: (e) => v(e.target.value),
+								onChange: (e) => C(e.target.value),
 								onKeyDown: (e) => {
-									e.key === "Enter" && ie();
+									e.key === "Enter" && V();
 								}
 							}),
 							/* @__PURE__ */ (0, q.jsx)("input", {
 								type: "text",
 								className: "fm-input",
-								value: b,
+								value: w,
 								placeholder: e("plant.speciesPlaceholder"),
 								"aria-label": e("inspector.flowerSpecies"),
-								onChange: (e) => x(e.target.value),
+								onChange: (e) => T(e.target.value),
 								onKeyDown: (e) => {
-									e.key === "Enter" && ie();
+									e.key === "Enter" && V();
 								}
 							}),
 							/* @__PURE__ */ (0, q.jsxs)("div", {
@@ -29452,7 +29727,7 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 								children: [/* @__PURE__ */ (0, q.jsxs)("button", {
 									type: "button",
 									className: "fm-btn fm-btn-primary",
-									onClick: () => void ie(),
+									onClick: () => void V(),
 									children: [/* @__PURE__ */ (0, q.jsx)(P, {
 										size: 14,
 										"aria-hidden": "true"
@@ -29461,7 +29736,7 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 									type: "button",
 									className: "fm-btn",
 									onClick: () => {
-										g(!1), v(n.name), x(n.species ?? "");
+										x(!1), C(n.name), T(n.species ?? "");
 									},
 									children: e("floors.cancel")
 								})]
@@ -29479,33 +29754,33 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 								className: "fm-icon-btn",
 								title: e("plant.rename"),
 								"aria-label": e("plant.rename"),
-								onClick: () => g(!0),
+								onClick: () => x(!0),
 								children: /* @__PURE__ */ (0, q.jsx)(Ce, { size: 14 })
 							}),
 							/* @__PURE__ */ (0, q.jsxs)("button", {
 								type: "button",
 								className: "fm-btn-ai",
-								disabled: F || !a,
-								title: e(a ? "plant.askAi" : "plant.aiUnavailable"),
-								onClick: () => void oe(),
-								children: [F ? /* @__PURE__ */ (0, q.jsx)(fe, {
+								disabled: R || !l,
+								title: e(l ? "plant.askAi" : "plant.aiUnavailable"),
+								onClick: () => void ue(),
+								children: [R ? /* @__PURE__ */ (0, q.jsx)(fe, {
 									size: 14,
 									className: "fm-spin",
 									"aria-hidden": "true"
 								}) : /* @__PURE__ */ (0, q.jsx)(Pe, {
 									size: 14,
 									"aria-hidden": "true"
-								}), /* @__PURE__ */ (0, q.jsx)("span", { children: e(F ? "plant.askingAi" : "plant.askAi") })]
+								}), /* @__PURE__ */ (0, q.jsx)("span", { children: e(R ? "plant.askingAi" : "plant.askAi") })]
 							})
 						]
 					}), /* @__PURE__ */ (0, q.jsxs)("div", {
 						className: "fm-drawer-sub",
 						children: [
 							n.species && /* @__PURE__ */ (0, q.jsx)("span", { children: n.species }),
-							/* @__PURE__ */ (0, q.jsxs)("span", { children: ["· ", r] }),
+							/* @__PURE__ */ (0, q.jsxs)("span", { children: ["· ", s] }),
 							/* @__PURE__ */ (0, q.jsx)("span", {
-								className: `fm-pill fm-pill-${V}`,
-								children: e(`status.${V}`)
+								className: `fm-pill fm-pill-${U}`,
+								children: e(`status.${U}`)
 							})
 						]
 					})] })
@@ -29513,34 +29788,34 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 					type: "button",
 					className: "fm-icon-btn",
 					"aria-label": e("plant.closeDetails"),
-					onClick: s,
+					onClick: d,
 					children: /* @__PURE__ */ (0, q.jsx)(Je, { size: 18 })
 				})]
 			}), /* @__PURE__ */ (0, q.jsxs)("div", {
 				className: "fm-drawer-body",
 				children: [
-					L && /* @__PURE__ */ (0, q.jsx)("div", {
+					ae && /* @__PURE__ */ (0, q.jsx)("div", {
 						className: "fm-error-bar",
 						role: "alert",
-						children: L
+						children: ae
 					}),
-					de && R?.suggested_name && /* @__PURE__ */ (0, q.jsxs)("button", {
+					ve && se?.suggested_name && /* @__PURE__ */ (0, q.jsxs)("button", {
 						type: "button",
 						className: "fm-suggestion-chip",
-						onClick: () => void se(R.suggested_name),
+						onClick: () => void de(se.suggested_name),
 						children: [/* @__PURE__ */ (0, q.jsx)(Pe, {
 							size: 14,
 							"aria-hidden": "true"
-						}), /* @__PURE__ */ (0, q.jsx)("span", { children: e("plant.applySuggestedName", { name: R.suggested_name }) })]
+						}), /* @__PURE__ */ (0, q.jsx)("span", { children: e("plant.applySuggestedName", { name: se.suggested_name }) })]
 					}),
-					/* @__PURE__ */ (0, q.jsx)($m, {
+					/* @__PURE__ */ (0, q.jsx)(vh, {
 						t: e,
 						language: t,
 						flowerId: n.id,
 						photos: n.photos,
-						getPhotoUrl: p,
-						onUploadPhoto: d,
-						onDeletePhoto: f
+						getPhotoUrl: _,
+						onUploadPhoto: h,
+						onDeletePhoto: g
 					}),
 					/* @__PURE__ */ (0, q.jsxs)("section", {
 						className: "fm-care-card",
@@ -29606,10 +29881,10 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 									})
 								]
 							}),
-							ue && /* @__PURE__ */ (0, q.jsxs)("button", {
+							_e && /* @__PURE__ */ (0, q.jsxs)("button", {
 								type: "button",
 								className: "fm-suggestion-chip",
-								onClick: () => void ce(H),
+								onClick: () => void pe(ge),
 								children: [/* @__PURE__ */ (0, q.jsx)(Pe, {
 									size: 14,
 									"aria-hidden": "true"
@@ -29617,7 +29892,7 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 									e("plant.careSuggestedInterval"),
 									":",
 									" ",
-									e("plant.applySuggestedInterval", { days: H })
+									e("plant.applySuggestedInterval", { days: ge })
 								] })]
 							})
 						] }) : /* @__PURE__ */ (0, q.jsxs)("div", {
@@ -29628,18 +29903,69 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 								/* @__PURE__ */ (0, q.jsxs)("button", {
 									type: "button",
 									className: "fm-btn-ai",
-									disabled: F || !a,
-									onClick: () => void oe(),
-									children: [F ? /* @__PURE__ */ (0, q.jsx)(fe, {
+									disabled: R || !l,
+									onClick: () => void ue(),
+									children: [R ? /* @__PURE__ */ (0, q.jsx)(fe, {
 										size: 14,
 										className: "fm-spin",
 										"aria-hidden": "true"
 									}) : /* @__PURE__ */ (0, q.jsx)(Pe, {
 										size: 14,
 										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, q.jsx)("span", { children: e(F ? "plant.askingAi" : "plant.careAskCta") })]
+									}), /* @__PURE__ */ (0, q.jsx)("span", { children: e(R ? "plant.askingAi" : "plant.careAskCta") })]
 								})
 							]
+						})]
+					}),
+					r && /* @__PURE__ */ (0, q.jsxs)("section", {
+						className: "fm-drawer-section fm-sunlight-card",
+						"aria-label": e("plant.sunlightTitle"),
+						children: [/* @__PURE__ */ (0, q.jsxs)("div", {
+							className: "fm-drawer-section-header",
+							children: [/* @__PURE__ */ (0, q.jsx)("h3", {
+								className: "fm-drawer-section-title",
+								children: e("plant.sunlightTitle")
+							}), /* @__PURE__ */ (0, q.jsxs)("button", {
+								type: "button",
+								className: "fm-btn fm-btn-compact",
+								disabled: re,
+								onClick: () => void he(),
+								children: [re ? /* @__PURE__ */ (0, q.jsx)(fe, {
+									size: 13,
+									className: "fm-spin",
+									"aria-hidden": "true"
+								}) : /* @__PURE__ */ (0, q.jsx)(Be, {
+									size: 13,
+									"aria-hidden": "true"
+								}), /* @__PURE__ */ (0, q.jsx)("span", { children: n.sunlight_estimate ? e("plant.sunlightRecalculate") : e("plant.sunlightCalculate") })]
+							})]
+						}), n.sunlight_estimate ? /* @__PURE__ */ (0, q.jsxs)(q.Fragment, { children: [/* @__PURE__ */ (0, q.jsx)("div", {
+							className: "fm-sunlight-grid",
+							children: [
+								["plant.sunlightSpring", n.sunlight_estimate.spring_min],
+								["plant.sunlightSummer", n.sunlight_estimate.summer_min],
+								["plant.sunlightAutumn", n.sunlight_estimate.autumn_min],
+								["plant.sunlightWinter", n.sunlight_estimate.winter_min]
+							].map(([t, n]) => {
+								let r = ch(n);
+								return /* @__PURE__ */ (0, q.jsxs)("div", {
+									className: "fm-sunlight-cell",
+									title: e("plant.sunlightMinutesTooltip", { minutes: n }),
+									children: [/* @__PURE__ */ (0, q.jsx)("span", {
+										className: "fm-sunlight-season",
+										children: e(t)
+									}), /* @__PURE__ */ (0, q.jsx)("strong", {
+										className: "fm-sunlight-hours",
+										children: e("plant.sunlightHoursValue", { hours: r })
+									})]
+								}, t);
+							})
+						}), /* @__PURE__ */ (0, q.jsxs)("p", {
+							className: "fm-sunlight-hint",
+							children: [e("plant.sunlightResetHint"), o && !o.configured ? ` ${e("plant.sunlightFallbackLocation")}` : ""]
+						})] }) : /* @__PURE__ */ (0, q.jsxs)("p", {
+							className: "fm-sunlight-hint",
+							children: [e("plant.sunlightEmpty"), o && !o.configured ? ` ${e("plant.sunlightFallbackLocation")}` : ""]
 						})]
 					}),
 					/* @__PURE__ */ (0, q.jsxs)("section", {
@@ -29661,8 +29987,8 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 											step: 1,
 											className: "fm-input",
 											placeholder: e("plant.intervalPlaceholder"),
-											value: S,
-											onChange: (e) => C(e.target.value)
+											value: E,
+											onChange: (e) => D(e.target.value)
 										})]
 									}),
 									/* @__PURE__ */ (0, q.jsxs)("label", {
@@ -29673,20 +29999,20 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 											max: 168,
 											step: 1,
 											className: "fm-input",
-											value: w,
-											onChange: (e) => T(e.target.value)
+											value: O,
+											onChange: (e) => k(e.target.value)
 										})]
 									}),
 									/* @__PURE__ */ (0, q.jsxs)("label", {
 										className: "fm-form-field fm-form-field-full",
 										children: [/* @__PURE__ */ (0, q.jsx)("span", { children: e("plant.moistureSensor") }), /* @__PURE__ */ (0, q.jsxs)("select", {
 											className: "fm-select",
-											value: E,
-											onChange: (e) => D(e.target.value),
+											value: A,
+											onChange: (e) => j(e.target.value),
 											children: [/* @__PURE__ */ (0, q.jsx)("option", {
 												value: "",
 												children: e("plant.moistureNone")
-											}), o.map((e) => /* @__PURE__ */ (0, q.jsxs)("option", {
+											}), u.map((e) => /* @__PURE__ */ (0, q.jsxs)("option", {
 												value: e.entity_id,
 												children: [
 													e.friendly_name,
@@ -29698,16 +30024,16 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 											}, e.entity_id))]
 										})]
 									}),
-									E && /* @__PURE__ */ (0, q.jsxs)("label", {
+									A && /* @__PURE__ */ (0, q.jsxs)("label", {
 										className: "fm-form-field fm-form-field-full",
-										children: [/* @__PURE__ */ (0, q.jsxs)("span", { children: [e("plant.moistureThreshold"), i?.moisture_value !== null && i?.moisture_value !== void 0 ? ` · ${e("summary.moisture")}: ${i.moisture_value}%` : ""] }), /* @__PURE__ */ (0, q.jsx)("input", {
+										children: [/* @__PURE__ */ (0, q.jsxs)("span", { children: [e("plant.moistureThreshold"), c?.moisture_value !== null && c?.moisture_value !== void 0 ? ` · ${e("summary.moisture")}: ${c.moisture_value}%` : ""] }), /* @__PURE__ */ (0, q.jsx)("input", {
 											type: "number",
 											min: 0,
 											max: 100,
 											step: 1,
 											className: "fm-input",
-											value: O,
-											onChange: (e) => k(e.target.value)
+											value: M,
+											onChange: (e) => N(e.target.value)
 										})]
 									}),
 									/* @__PURE__ */ (0, q.jsxs)("label", {
@@ -29718,8 +30044,8 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 											max: 4,
 											step: .05,
 											className: "fm-input",
-											value: M,
-											onChange: (e) => N(e.target.value)
+											value: F,
+											onChange: (e) => I(e.target.value)
 										})]
 									}),
 									/* @__PURE__ */ (0, q.jsxs)("div", {
@@ -29732,8 +30058,8 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 												max: 2.5,
 												step: .05,
 												className: "fm-input",
-												value: A,
-												onChange: (e) => j(e.target.value)
+												value: ee,
+												onChange: (e) => te(e.target.value)
 											})]
 										}), /* @__PURE__ */ (0, q.jsx)("div", {
 											className: "fm-preset-row",
@@ -29748,7 +30074,7 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 													type: "button",
 													className: `fm-preset-chip ${i ? "fm-preset-chip-active" : ""}`,
 													onClick: () => {
-														j(t.toFixed(2)), c(re({ z: t }));
+														te(t.toFixed(2)), f(le({ z: t }));
 													},
 													children: e(r)
 												}, t);
@@ -29760,7 +30086,7 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 							/* @__PURE__ */ (0, q.jsx)("div", { children: /* @__PURE__ */ (0, q.jsxs)("button", {
 								type: "button",
 								className: "fm-btn",
-								onClick: () => void ae(),
+								onClick: () => void H(),
 								children: [/* @__PURE__ */ (0, q.jsx)(P, {
 									size: 14,
 									"aria-hidden": "true"
@@ -29781,35 +30107,35 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 									type: "text",
 									className: "fm-input",
 									placeholder: e("plant.waterNotePlaceholder"),
-									value: ee,
-									onChange: (e) => te(e.target.value),
+									value: L,
+									onChange: (e) => ne(e.target.value),
 									onKeyDown: (e) => {
-										e.key === "Enter" && le();
+										e.key === "Enter" && me();
 									}
 								}), /* @__PURE__ */ (0, q.jsxs)("button", {
 									type: "button",
 									className: "fm-btn fm-btn-primary",
-									onClick: () => void le(),
+									onClick: () => void me(),
 									children: [/* @__PURE__ */ (0, q.jsx)(B, {
 										size: 14,
 										"aria-hidden": "true"
 									}), /* @__PURE__ */ (0, q.jsx)("span", { children: e("summary.waterNow") })]
 								})]
 							}),
-							pe.length === 0 ? /* @__PURE__ */ (0, q.jsx)("p", {
+							W.length === 0 ? /* @__PURE__ */ (0, q.jsx)("p", {
 								className: "fm-quickmenu-sub",
 								children: e("plant.historyEmpty")
 							}) : /* @__PURE__ */ (0, q.jsx)("ul", {
 								className: "fm-history-list",
-								children: pe.map((r) => /* @__PURE__ */ (0, q.jsxs)("li", {
+								children: W.map((r) => /* @__PURE__ */ (0, q.jsxs)("li", {
 									className: "fm-history-item",
-									children: [/* @__PURE__ */ (0, q.jsxs)("div", { children: [/* @__PURE__ */ (0, q.jsx)("span", { children: eh(r.timestamp, t) }), r.note && /* @__PURE__ */ (0, q.jsx)("span", {
+									children: [/* @__PURE__ */ (0, q.jsxs)("div", { children: [/* @__PURE__ */ (0, q.jsx)("span", { children: yh(r.timestamp, t) }), r.note && /* @__PURE__ */ (0, q.jsx)("span", {
 										className: "fm-history-note",
 										children: r.note
 									})] }), /* @__PURE__ */ (0, q.jsxs)("button", {
 										type: "button",
 										className: "fm-btn",
-										onClick: () => void u(n.id, r.id),
+										onClick: () => void m(n.id, r.id),
 										children: [/* @__PURE__ */ (0, q.jsx)(K, {
 											size: 13,
 											"aria-hidden": "true"
@@ -29825,8 +30151,8 @@ function th({ t: e, language: t, flower: n, roomName: r, status: i, aiAvailable:
 	});
 }
 // src/components/plant/FlowerQuickMenu.tsx
-var nh = 268, rh = 320;
-function ih({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
+var xh = 268, Sh = 320;
+function Ch({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
 	let m = (0, y.useRef)(null), [h, g] = (0, y.useState)(!1), [_, v] = (0, y.useState)(t.name), [b, x] = (0, y.useState)(!1);
 	(0, y.useEffect)(() => {
 		v(t.name);
@@ -29836,7 +30162,7 @@ function ih({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [o]);
-	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - nh - 12)), T = Math.max(12, Math.min(a.y + 8, C - rh - 12)), E = r?.state ?? "unknown", D = async () => {
+	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - xh - 12)), T = Math.max(12, Math.min(a.y + 8, C - Sh - 12)), E = r?.state ?? "unknown", D = async () => {
 		let e = _.trim();
 		e && (await l(t, e), g(!1));
 	}, O = async (e) => {
@@ -30024,82 +30350,8 @@ function ih({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 		]
 	})] });
 }
-// src/geometry/sunPosition.ts
-var ah = Math.PI / 180, oh = 180 / Math.PI;
-function sh(e) {
-	let t = (e % 360 + 360) % 360;
-	return t === 0 ? 0 : t;
-}
-function ch(e) {
-	return e.getTime() / 864e5 + 2440587.5;
-}
-function lh(e, t, n) {
-	let r = (ch(e) - 2451545) / 36525, i = sh(280.46646 + r * (36000.76983 + r * 3032e-7)), a = 357.52911 + r * (35999.05029 - 1537e-7 * r), o = .016708634 - r * (42037e-9 + 1.267e-7 * r), s = a * ah, c = i + (Math.sin(s) * (1.914602 - r * (.004817 + 14e-6 * r)) + Math.sin(2 * s) * (.019993 - 101e-6 * r) + Math.sin(3 * s) * 289e-6), l = (125.04 - 1934.136 * r) * ah, u = c - .00569 - .00478 * Math.sin(l), d = (23 + (26 + (21.448 - r * (46.815 + r * (59e-5 - r * .001813))) / 60) / 60 + .00256 * Math.cos(l)) * ah, f = u * ah, p = Math.sin(d) * Math.sin(f), m = Math.asin(Math.max(-1, Math.min(1, p))), h = Math.tan(d / 2) ** 2, g = i * ah, _ = 4 * oh * (h * Math.sin(2 * g) - 2 * o * Math.sin(s) + 4 * o * h * Math.sin(s) * Math.cos(2 * g) - .5 * h * h * Math.sin(4 * g) - 1.25 * o * o * Math.sin(2 * s)), v = ((e.getUTCHours() * 60 + e.getUTCMinutes() + e.getUTCSeconds() / 60 + e.getUTCMilliseconds() / 6e4 + _ + 4 * n) % 1440 + 1440) % 1440, y = v / 4 < 0 ? v / 4 + 180 : v / 4 - 180, b = y * ah, x = Math.max(-89.99, Math.min(89.99, t)) * ah, S = Math.max(-1, Math.min(1, Math.sin(x) * Math.sin(m) + Math.cos(x) * Math.cos(m) * Math.cos(b))), C = Math.acos(S), w = 90 - C * oh, T = Math.sin(C), E = 180;
-	if (T > 1e-6) {
-		let e = (Math.sin(x) * S - Math.sin(m)) / (Math.cos(x) * T), t = Math.acos(Math.max(-1, Math.min(1, e))) * oh;
-		E = sh(y > 0 ? t + 180 : 540 - t);
-	}
-	return {
-		azimuthDeg: E,
-		elevationDeg: w,
-		isDaylight: w > 0
-	};
-}
-function uh(e, t) {
-	let n = e.elevationDeg * ah, r = Math.cos(n), i = sh(e.azimuthDeg + t) * ah;
-	return {
-		x: r * Math.sin(i),
-		y: Math.sin(n),
-		z: -r * Math.cos(i)
-	};
-}
-function dh(e) {
-	let t = Math.max(0, Math.min(1439, Math.round(e)));
-	return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
-}
-function fh(e, t) {
-	try {
-		let n = new Intl.DateTimeFormat("en-CA", {
-			timeZone: t || void 0,
-			year: "numeric",
-			month: "2-digit",
-			day: "2-digit",
-			hour: "2-digit",
-			minute: "2-digit",
-			hour12: !1
-		}).formatToParts(e), r = (e) => Number.parseInt(n.find((t) => t.type === e)?.value ?? "0", 10), i = r("hour");
-		return {
-			year: r("year"),
-			month: r("month"),
-			day: r("day"),
-			hour: i === 24 ? 0 : i,
-			minute: r("minute")
-		};
-	} catch {
-		return {
-			year: e.getFullYear(),
-			month: e.getMonth() + 1,
-			day: e.getDate(),
-			hour: e.getHours(),
-			minute: e.getMinutes()
-		};
-	}
-}
-function ph(e) {
-	let t = fh(/* @__PURE__ */ new Date(), e);
-	return {
-		dateIso: `${String(t.year).padStart(4, "0")}-${String(t.month).padStart(2, "0")}-${String(t.day).padStart(2, "0")}`,
-		minutes: t.hour * 60 + t.minute
-	};
-}
-function mh(e, t, n) {
-	let r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e);
-	if (!r) return /* @__PURE__ */ new Date();
-	let i = Number.parseInt(r[1], 10), a = Number.parseInt(r[2], 10), o = Number.parseInt(r[3], 10), s = Math.max(0, Math.min(1439, Math.round(t))), c = Math.floor(s / 60), l = s % 60, u = Date.UTC(i, a - 1, o, c, l, 0, 0), d = fh(new Date(u), n), f = Date.UTC(d.year, d.month - 1, d.day, d.hour, d.minute, 0, 0) - u, p = new Date(u - f), m = fh(p, n), h = Date.UTC(m.year, m.month - 1, m.day, m.hour, m.minute, 0, 0) - u;
-	return new Date(p.getTime() - h);
-}
 // node_modules/.pnpm/three@0.187.0/node_modules/three/examples/jsm/controls/OrbitControls.js
-var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = new Vo(), yh = new Po(), bh = Math.cos(70 * Oi.DEG2RAD), xh = new X(), Sh = 2 * Math.PI, Ch = {
+var wh = { type: "change" }, Th = { type: "start" }, Eh = { type: "end" }, Dh = new Vo(), Oh = new Po(), kh = Math.cos(70 * Oi.DEG2RAD), Ah = new X(), jh = 2 * Math.PI, Mh = {
 	NONE: -1,
 	ROTATE: 0,
 	DOLLY: 1,
@@ -30108,9 +30360,9 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 	TOUCH_PAN: 4,
 	TOUCH_DOLLY_PAN: 5,
 	TOUCH_DOLLY_ROTATE: 6
-}, wh = 1e-6, Th = class extends ru {
+}, Nh = 1e-6, Ph = class extends ru {
 	constructor(e, t = null) {
-		super(e, t), this.state = Ch.NONE, this.target = new X(), this.cursor = new X(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
+		super(e, t), this.state = Mh.NONE, this.target = new X(), this.cursor = new X(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
 			LEFT: "ArrowLeft",
 			UP: "ArrowUp",
 			RIGHT: "ArrowRight",
@@ -30122,7 +30374,7 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 		}, this.touches = {
 			ONE: pn.ROTATE,
 			TWO: pn.DOLLY_PAN
-		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new X(), this._lastQuaternion = new ki(), this._lastTargetPosition = new X(), this._quat = new ki().setFromUnitVectors(e.up, new X(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new nu(), this._sphericalDelta = new nu(), this._scale = 1, this._panOffset = new X(), this._rotateStart = new Y(), this._rotateEnd = new Y(), this._rotateDelta = new Y(), this._panStart = new Y(), this._panEnd = new Y(), this._panDelta = new Y(), this._dollyStart = new Y(), this._dollyEnd = new Y(), this._dollyDelta = new Y(), this._dollyDirection = new X(), this._mouse = new Y(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = Dh.bind(this), this._onPointerDown = Eh.bind(this), this._onPointerUp = Oh.bind(this), this._onContextMenu = Fh.bind(this), this._onMouseWheel = jh.bind(this), this._onKeyDown = Mh.bind(this), this._onTouchStart = Nh.bind(this), this._onTouchMove = Ph.bind(this), this._onMouseDown = kh.bind(this), this._onMouseMove = Ah.bind(this), this._interceptControlDown = Ih.bind(this), this._interceptControlUp = Lh.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
+		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new X(), this._lastQuaternion = new ki(), this._lastTargetPosition = new X(), this._quat = new ki().setFromUnitVectors(e.up, new X(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new nu(), this._sphericalDelta = new nu(), this._scale = 1, this._panOffset = new X(), this._rotateStart = new Y(), this._rotateEnd = new Y(), this._rotateDelta = new Y(), this._panStart = new Y(), this._panEnd = new Y(), this._panDelta = new Y(), this._dollyStart = new Y(), this._dollyEnd = new Y(), this._dollyDelta = new Y(), this._dollyDirection = new X(), this._mouse = new Y(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = Ih.bind(this), this._onPointerDown = Fh.bind(this), this._onPointerUp = Lh.bind(this), this._onContextMenu = Wh.bind(this), this._onMouseWheel = Bh.bind(this), this._onKeyDown = Vh.bind(this), this._onTouchStart = Hh.bind(this), this._onTouchMove = Uh.bind(this), this._onMouseDown = Rh.bind(this), this._onMouseMove = zh.bind(this), this._interceptControlDown = Gh.bind(this), this._interceptControlUp = Kh.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
 	}
 	set cursorStyle(e) {
 		this._cursorStyle = e, e === "grab" ? this.domElement.style.cursor = "grab" : this.domElement.style.cursor = "auto";
@@ -30137,7 +30389,7 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 		}), this.domElement.style.touchAction = "none";
 	}
 	disconnect() {
-		this.state = Ch.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
+		this.state = Mh.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
 	}
 	dispose() {
 		this.disconnect();
@@ -30161,7 +30413,7 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 		this.target0.copy(this.target), this.position0.copy(this.object.position), this.zoom0 = this.object.zoom;
 	}
 	reset() {
-		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(hh), this.update(), this.state = Ch.NONE;
+		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(wh), this.update(), this.state = Mh.NONE;
 	}
 	pan(e, t) {
 		this._pan(e, t), this.update();
@@ -30180,19 +30432,19 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 	}
 	update(e = null) {
 		let t = this.object.position;
-		xh.copy(t).sub(this.target), xh.applyQuaternion(this._quat), this._spherical.setFromVector3(xh), this.autoRotate && this.state === Ch.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
+		Ah.copy(t).sub(this.target), Ah.applyQuaternion(this._quat), this._spherical.setFromVector3(Ah), this.autoRotate && this.state === Mh.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
 		let n = this.minAzimuthAngle, r = this.maxAzimuthAngle;
-		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += Sh : n > Math.PI && (n -= Sh), r < -Math.PI ? r += Sh : r > Math.PI && (r -= Sh), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
+		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += jh : n > Math.PI && (n -= jh), r < -Math.PI ? r += jh : r > Math.PI && (r -= jh), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
 		let i = !1;
 		if (this.zoomToCursor && this._performCursorZoom || this.object.isOrthographicCamera) this._spherical.radius = this._clampDistance(this._spherical.radius);
 		else {
 			let e = this._spherical.radius;
 			this._spherical.radius = this._clampDistance(this._spherical.radius * this._scale), i = e != this._spherical.radius;
 		}
-		if (xh.setFromSpherical(this._spherical), xh.applyQuaternion(this._quatInverse), t.copy(this.target).add(xh), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
+		if (Ah.setFromSpherical(this._spherical), Ah.applyQuaternion(this._quatInverse), t.copy(this.target).add(Ah), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
 			let e = null;
 			if (this.object.isPerspectiveCamera) {
-				let t = xh.length();
+				let t = Ah.length();
 				e = this._clampDistance(t * this._scale);
 				let n = t - e;
 				this.object.position.addScaledVector(this._dollyDirection, n), this.object.updateMatrixWorld(), i = !!n;
@@ -30202,17 +30454,17 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 				let n = this.object.zoom;
 				this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), this.object.updateProjectionMatrix(), i = n !== this.object.zoom;
 				let r = new X(this._mouse.x, this._mouse.y, 0);
-				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = xh.length();
+				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = Ah.length();
 			} else console.warn("WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled."), this.zoomToCursor = !1;
-			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (vh.origin.copy(this.object.position), vh.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(vh.direction)) < bh ? this.object.lookAt(this.target) : (yh.setFromNormalAndCoplanarPoint(this.object.up, this.target), vh.intersectPlane(yh, this.target))));
+			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (Dh.origin.copy(this.object.position), Dh.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(Dh.direction)) < kh ? this.object.lookAt(this.target) : (Oh.setFromNormalAndCoplanarPoint(this.object.up, this.target), Dh.intersectPlane(Oh, this.target))));
 		} else if (this.object.isOrthographicCamera) {
 			let e = this.object.zoom;
 			this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), e !== this.object.zoom && (this.object.updateProjectionMatrix(), i = !0);
 		}
-		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > wh || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > wh || this._lastTargetPosition.distanceToSquared(this.target) > wh ? (this.dispatchEvent(hh), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
+		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > Nh || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > Nh || this._lastTargetPosition.distanceToSquared(this.target) > Nh ? (this.dispatchEvent(wh), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
 	}
 	_getAutoRotationAngle(e) {
-		return e === null ? Sh / 60 / 60 * this.autoRotateSpeed : Sh / 60 * this.autoRotateSpeed * e;
+		return e === null ? jh / 60 / 60 * this.autoRotateSpeed : jh / 60 * this.autoRotateSpeed * e;
 	}
 	_getZoomScale(e) {
 		let t = Math.abs(e * .01);
@@ -30225,17 +30477,17 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 		this._sphericalDelta.phi -= e;
 	}
 	_panLeft(e, t) {
-		xh.setFromMatrixColumn(t, 0), xh.multiplyScalar(-e), this._panOffset.add(xh);
+		Ah.setFromMatrixColumn(t, 0), Ah.multiplyScalar(-e), this._panOffset.add(Ah);
 	}
 	_panUp(e, t) {
-		this.screenSpacePanning === !0 ? xh.setFromMatrixColumn(t, 1) : (xh.setFromMatrixColumn(t, 0), xh.crossVectors(this.object.up, xh)), xh.multiplyScalar(e), this._panOffset.add(xh);
+		this.screenSpacePanning === !0 ? Ah.setFromMatrixColumn(t, 1) : (Ah.setFromMatrixColumn(t, 0), Ah.crossVectors(this.object.up, Ah)), Ah.multiplyScalar(e), this._panOffset.add(Ah);
 	}
 	_pan(e, t) {
 		let n = this.domElement;
 		if (this.object.isPerspectiveCamera) {
 			let r = this.object.position;
-			xh.copy(r).sub(this.target);
-			let i = xh.length();
+			Ah.copy(r).sub(this.target);
+			let i = Ah.length();
 			i *= Math.tan(this.object.fov / 2 * Math.PI / 180), this._panLeft(2 * e * i / n.clientHeight, this.object.matrix), this._panUp(2 * t * i / n.clientHeight, this.object.matrix);
 		} else this.object.isOrthographicCamera ? (this._panLeft(e * (this.object.right - this.object.left) / this.object.zoom / n.clientWidth, this.object.matrix), this._panUp(t * (this.object.top - this.object.bottom) / this.object.zoom / n.clientHeight, this.object.matrix)) : (console.warn("WARNING: OrbitControls.js encountered an unknown camera type - pan disabled."), this.enablePan = !1);
 	}
@@ -30266,7 +30518,7 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 	_handleMouseMoveRotate(e) {
 		this._rotateEnd.set(e.clientX, e.clientY), this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(Sh * this._rotateDelta.x / t.clientHeight), this._rotateUp(Sh * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
+		this._rotateLeft(jh * this._rotateDelta.x / t.clientHeight), this._rotateUp(jh * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
 	}
 	_handleMouseMoveDolly(e) {
 		this._dollyEnd.set(e.clientX, e.clientY), this._dollyDelta.subVectors(this._dollyEnd, this._dollyStart), this._dollyDelta.y > 0 ? this._dollyOut(this._getZoomScale(this._dollyDelta.y)) : this._dollyDelta.y < 0 && this._dollyIn(this._getZoomScale(this._dollyDelta.y)), this._dollyStart.copy(this._dollyEnd), this.zoomToCursor && (this._performCursorZoom = !0, this._dollyDirection.set(this._mouse.x, this._mouse.y, 1).unproject(this.object).sub(this.object.position).normalize()), this.update();
@@ -30281,15 +30533,15 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 		let t = !1;
 		switch (e.code) {
 			case this.keys.UP:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(Sh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(jh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.BOTTOM:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-Sh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-jh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.LEFT:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(Sh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(jh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
 				break;
-			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-Sh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
+			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-jh * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
 		}
 		t && (e.preventDefault(), this.update());
 	}
@@ -30325,7 +30577,7 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 		}
 		this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(Sh * this._rotateDelta.x / t.clientHeight), this._rotateUp(Sh * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
+		this._rotateLeft(jh * this._rotateDelta.x / t.clientHeight), this._rotateUp(jh * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
 	}
 	_handleTouchMovePan(e) {
 		if (this._pointers.length === 1) this._panEnd.set(e.pageX, e.pageY);
@@ -30384,16 +30636,16 @@ var hh = { type: "change" }, gh = { type: "start" }, _h = { type: "end" }, vh = 
 		return e.ctrlKey && !this._controlActive && (n.deltaY *= 10), n;
 	}
 };
-function Eh(e) {
+function Fh(e) {
 	this.enabled !== !1 && (this._pointers.length === 0 && (this.domElement.setPointerCapture(e.pointerId), this.domElement.ownerDocument.addEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.addEventListener("pointerup", this._onPointerUp)), this._isTrackingPointer(e) || (this._addPointer(e), e.pointerType === "touch" ? this._onTouchStart(e) : this._onMouseDown(e), this._cursorStyle === "grab" && (this.domElement.style.cursor = "grabbing")));
 }
-function Dh(e) {
+function Ih(e) {
 	this.enabled !== !1 && (e.pointerType === "touch" ? this._onTouchMove(e) : this._onMouseMove(e));
 }
-function Oh(e) {
+function Lh(e) {
 	switch (this._removePointer(e), this._pointers.length) {
 		case 0:
-			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(_h), this.state = Ch.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
+			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(Eh), this.state = Mh.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
 			break;
 		case 1:
 			let t = this._pointers[0], n = this._pointerPositions[t];
@@ -30404,7 +30656,7 @@ function Oh(e) {
 			});
 	}
 }
-function kh(e) {
+function Rh(e) {
 	let t;
 	switch (e.button) {
 		case 0:
@@ -30421,131 +30673,131 @@ function kh(e) {
 	switch (t) {
 		case fn.DOLLY:
 			if (this.enableZoom === !1) return;
-			this._handleMouseDownDolly(e), this.state = Ch.DOLLY;
+			this._handleMouseDownDolly(e), this.state = Mh.DOLLY;
 			break;
 		case fn.ROTATE:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = Ch.PAN;
+				this._handleMouseDownPan(e), this.state = Mh.PAN;
 			} else {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = Ch.ROTATE;
+				this._handleMouseDownRotate(e), this.state = Mh.ROTATE;
 			}
 			break;
 		case fn.PAN:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = Ch.ROTATE;
+				this._handleMouseDownRotate(e), this.state = Mh.ROTATE;
 			} else {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = Ch.PAN;
+				this._handleMouseDownPan(e), this.state = Mh.PAN;
 			}
 			break;
-		default: this.state = Ch.NONE;
+		default: this.state = Mh.NONE;
 	}
-	this.state !== Ch.NONE && this.dispatchEvent(gh);
+	this.state !== Mh.NONE && this.dispatchEvent(Th);
 }
-function Ah(e) {
+function zh(e) {
 	switch (this.state) {
-		case Ch.ROTATE:
+		case Mh.ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleMouseMoveRotate(e);
 			break;
-		case Ch.DOLLY:
+		case Mh.DOLLY:
 			if (this.enableZoom === !1) return;
 			this._handleMouseMoveDolly(e);
 			break;
-		case Ch.PAN:
+		case Mh.PAN:
 			if (this.enablePan === !1) return;
 			this._handleMouseMovePan(e);
 	}
 }
-function jh(e) {
-	this.enabled !== !1 && this.enableZoom !== !1 && this.state === Ch.NONE && (e.preventDefault(), this.dispatchEvent(gh), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(_h));
+function Bh(e) {
+	this.enabled !== !1 && this.enableZoom !== !1 && this.state === Mh.NONE && (e.preventDefault(), this.dispatchEvent(Th), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(Eh));
 }
-function Mh(e) {
+function Vh(e) {
 	this.enabled !== !1 && this._handleKeyDown(e);
 }
-function Nh(e) {
+function Hh(e) {
 	switch (this._trackPointer(e), this._pointers.length) {
 		case 1:
 			switch (this.touches.ONE) {
 				case pn.ROTATE:
 					if (this.enableRotate === !1) {
-						this.state = Ch.NONE;
+						this.state = Mh.NONE;
 						break;
 					}
-					this._handleTouchStartRotate(e), this.state = Ch.TOUCH_ROTATE;
+					this._handleTouchStartRotate(e), this.state = Mh.TOUCH_ROTATE;
 					break;
 				case pn.PAN:
 					if (this.enablePan === !1) {
-						this.state = Ch.NONE;
+						this.state = Mh.NONE;
 						break;
 					}
-					this._handleTouchStartPan(e), this.state = Ch.TOUCH_PAN;
+					this._handleTouchStartPan(e), this.state = Mh.TOUCH_PAN;
 					break;
-				default: this.state = Ch.NONE;
+				default: this.state = Mh.NONE;
 			}
 			break;
 		case 2:
 			switch (this.touches.TWO) {
 				case pn.DOLLY_PAN:
 					if (this.enableZoom === !1 && this.enablePan === !1) return;
-					this._handleTouchStartDollyPan(e), this.state = Ch.TOUCH_DOLLY_PAN;
+					this._handleTouchStartDollyPan(e), this.state = Mh.TOUCH_DOLLY_PAN;
 					break;
 				case pn.DOLLY_ROTATE:
 					if (this.enableZoom === !1 && this.enableRotate === !1) return;
-					this._handleTouchStartDollyRotate(e), this.state = Ch.TOUCH_DOLLY_ROTATE;
+					this._handleTouchStartDollyRotate(e), this.state = Mh.TOUCH_DOLLY_ROTATE;
 					break;
-				default: this.state = Ch.NONE;
+				default: this.state = Mh.NONE;
 			}
 			break;
-		default: this.state = Ch.NONE;
+		default: this.state = Mh.NONE;
 	}
-	this.state !== Ch.NONE && this.dispatchEvent(gh);
+	this.state !== Mh.NONE && this.dispatchEvent(Th);
 }
-function Ph(e) {
+function Uh(e) {
 	switch (this._trackPointer(e), this.state) {
-		case Ch.TOUCH_ROTATE:
+		case Mh.TOUCH_ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleTouchMoveRotate(e), this.update();
 			break;
-		case Ch.TOUCH_PAN:
+		case Mh.TOUCH_PAN:
 			if (this.enablePan === !1) return;
 			this._handleTouchMovePan(e), this.update();
 			break;
-		case Ch.TOUCH_DOLLY_PAN:
+		case Mh.TOUCH_DOLLY_PAN:
 			if (this.enableZoom === !1 && this.enablePan === !1) return;
 			this._handleTouchMoveDollyPan(e), this.update();
 			break;
-		case Ch.TOUCH_DOLLY_ROTATE:
+		case Mh.TOUCH_DOLLY_ROTATE:
 			if (this.enableZoom === !1 && this.enableRotate === !1) return;
 			this._handleTouchMoveDollyRotate(e), this.update();
 			break;
-		default: this.state = Ch.NONE;
+		default: this.state = Mh.NONE;
 	}
 }
-function Fh(e) {
+function Wh(e) {
 	this.enabled !== !1 && e.preventDefault();
 }
-function Ih(e) {
+function Gh(e) {
 	e.key === "Control" && (this._controlActive = !0, this.domElement.ownerDocument.addEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
-function Lh(e) {
+function Kh(e) {
 	e.key === "Control" && (this._controlActive = !1, this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
 // src/geometry/wallCutaway.ts
-var Rh = .8, zh = .3, Bh = .15;
-function Vh(e) {
+var qh = .8, Jh = .3, Yh = .15;
+function Xh(e) {
 	return e === 0 ? 0 : e;
 }
-function Hh(e, t, n) {
+function Zh(e, t, n) {
 	let r = e.walls[n];
 	if (!r) return null;
 	let i = e.vertices[r.start_vertex_id], a = e.vertices[r.end_vertex_id];
@@ -30555,11 +30807,11 @@ function Hh(e, t, n) {
 	let l = ut(t, e.vertices);
 	if (l.length < 3) return null;
 	let u = {
-		x: Vh(s / c),
-		y: Vh(-o / c)
+		x: Xh(s / c),
+		y: Xh(-o / c)
 	}, d = {
-		x: Vh(-s / c),
-		y: Vh(o / c)
+		x: Xh(-s / c),
+		y: Xh(o / c)
 	}, f = (i.x + a.x) / 2, p = (i.y + a.y) / 2, m = Math.min(.01, c * .1), h = at({
 		x: f + u.x * m,
 		y: p + u.y * m
@@ -30583,7 +30835,7 @@ function Hh(e, t, n) {
 	}
 	return u;
 }
-function Uh(e) {
+function Qh(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of Object.values(e.rooms)) for (let e of n.wall_ids) {
 		let r = t.get(e);
@@ -30596,14 +30848,14 @@ function Uh(e) {
 		let s = o.x - a.x, c = o.y - a.y, l = Math.hypot(s, c);
 		if (l < 1e-6) continue;
 		let u = {
-			x: Vh(c / l),
-			y: Vh(-s / l)
+			x: Xh(c / l),
+			y: Xh(-s / l)
 		}, d = {
-			x: Vh(-c / l),
-			y: Vh(s / l)
+			x: Xh(-c / l),
+			y: Xh(s / l)
 		}, f = t.get(i.id), p;
 		if (f && f.length === 1) {
-			let t = Hh(e, f[0], i.id);
+			let t = Zh(e, f[0], i.id);
 			p = t ? [t] : [u, d];
 		} else p = [u, d];
 		n.push({
@@ -30620,12 +30872,12 @@ function Uh(e) {
 		vertexIds: Array.from(r)
 	};
 }
-function Wh(e, t, n, r, i, a = Bh) {
+function $h(e, t, n, r, i, a = Yh) {
 	if (r.clear(), i.clear(), n === "all_low") {
-		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, zh);
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], zh);
+		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, Jh);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], Jh);
 	} else {
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], Rh);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], qh);
 		for (let n = 0; n < e.walls.length; n++) {
 			let o = e.walls[n], s = t.x - o.midX, c = t.y - o.midY, l = Math.hypot(s, c), u = !1;
 			if (l >= 1e-6) {
@@ -30638,17 +30890,17 @@ function Wh(e, t, n, r, i, a = Bh) {
 					}
 				}
 			}
-			let d = u ? zh : Rh;
+			let d = u ? Jh : qh;
 			r.set(o.id, d), d < (i.get(o.startVertexId) ?? .8) && i.set(o.startVertexId, d), d < (i.get(o.endVertexId) ?? .8) && i.set(o.endVertexId, d);
 		}
 	}
 }
-function Gh(e, t, n, r = 14) {
+function eg(e, t, n, r = 14) {
 	let i = Math.max(0, Math.min(n, .1)), a = e + (t - e) * (1 - Math.exp(-r * i));
 	return Math.abs(t - a) < .002 ? t : a;
 }
 // src/components/three/FloorplanMeshBuilder.ts
-var Kh = {
+var tg = {
 	wallColor: 0xf1ede5,
 	pillarColor: 0xeae4da,
 	groundColor: 0xe6e2da,
@@ -30658,7 +30910,7 @@ var Kh = {
 	doorLeafColor: 0xd9cbb8,
 	thresholdColor: 0xc2bab0,
 	glassColor: 0x9fd0f0
-}, qh = {
+}, ng = {
 	wallColor: 3883855,
 	pillarColor: 3423303,
 	groundColor: 1711652,
@@ -30669,7 +30921,7 @@ var Kh = {
 	thresholdColor: 4542043,
 	glassColor: 6064821
 };
-function Jh(e, t, n = .52) {
+function rg(e, t, n = .52) {
 	let r = new Na(e), i = {
 		h: 0,
 		s: 0,
@@ -30682,14 +30934,14 @@ function Jh(e, t, n = .52) {
 		dark: new Na(t).lerp(a, n)
 	};
 }
-function Yh(e) {
+function ig(e) {
 	let t = bt(e.floor_color);
-	return t ? Jh(t, qh.defaultRoomFloor, .58) : {
-		light: new Na(Kh.defaultRoomFloor),
-		dark: new Na(qh.defaultRoomFloor)
+	return t ? rg(t, ng.defaultRoomFloor, .58) : {
+		light: new Na(tg.defaultRoomFloor),
+		dark: new Na(ng.defaultRoomFloor)
 	};
 }
-function Xh(e) {
+function ag(e) {
 	let t = Object.values(e.vertices);
 	if (t.length === 0) return {
 		minX: -3,
@@ -30713,7 +30965,7 @@ function Xh(e) {
 		radius: u
 	};
 }
-function Zh(e, t, n) {
+function og(e, t, n) {
 	if (e.currentRatio = t, e.singleMesh) {
 		e.singleMesh.scale.y = t;
 		return;
@@ -30726,7 +30978,7 @@ function Zh(e, t, n) {
 		t.yBottom >= i - 1e-4 ? t.mesh.visible = !1 : t.yTop <= i ? (t.mesh.visible = !0, t.mesh.scale.y = 1) : (t.mesh.visible = !0, t.mesh.scale.y = Math.max(.001, (i - t.yBottom) / (t.yTop - t.yBottom)));
 	}
 }
-function Qh(e, t, n) {
+function sg(e, t, n) {
 	let r = new Ea();
 	r.name = `floorplan_${e.id}`;
 	let i = new Ea();
@@ -30738,7 +30990,7 @@ function Qh(e, t, n) {
 		shadowSide: 2
 	});
 	o.push(c);
-	let l = t === "dark" ? qh : Kh, u = new Yc({ color: l.wallColor }), d = new Yc({ color: l.pillarColor }), f = new Yc({ color: l.groundColor }), p = new Yc({ color: l.frameColor }), m = new Yc({ color: l.doorLeafColor }), h = new Yc({ color: l.thresholdColor }), g = new Yc({
+	let l = t === "dark" ? ng : tg, u = new Yc({ color: l.wallColor }), d = new Yc({ color: l.pillarColor }), f = new Yc({ color: l.groundColor }), p = new Yc({ color: l.frameColor }), m = new Yc({ color: l.doorLeafColor }), h = new Yc({ color: l.thresholdColor }), g = new Yc({
 		color: l.glassColor,
 		transparent: !0,
 		opacity: .42,
@@ -30748,7 +31000,7 @@ function Qh(e, t, n) {
 	let _ = e.wall_height_m > 0 ? e.wall_height_m : 2.5, v = e.wall_thickness_m > 0 ? e.wall_thickness_m : .15, y = /* @__PURE__ */ new Map(), b = /* @__PURE__ */ new Map(), x = /* @__PURE__ */ new Map(), S = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map(), w = /* @__PURE__ */ new Map(), T = /* @__PURE__ */ new Map(), E = /* @__PURE__ */ new Map(), D = (e) => {
 		let n = C.get(e);
 		if (!n) {
-			let { light: r, dark: i } = Jh(e, qh.wallColor, .68), a = new Yc({ color: t === "dark" ? i : r });
+			let { light: r, dark: i } = rg(e, ng.wallColor, .68), a = new Yc({ color: t === "dark" ? i : r });
 			o.push(a), n = {
 				mat: a,
 				light: r,
@@ -30782,9 +31034,9 @@ function Qh(e, t, n) {
 			let e = new hs(f, _, x);
 			e.translate(0, _ / 2, 0), a.push(e);
 			let n = new es(e, C);
-			n.name = `wall_${t.id}`, n.position.set((o.x + s.x) / 2, 0, (o.y + s.y) / 2), n.rotation.y = -Math.atan2(d, l), n.scale.y = Rh, n.userData.wallId = t.id, r.add(n), y.set(t.id, n), b.set(t.id, {
+			n.name = `wall_${t.id}`, n.position.set((o.x + s.x) / 2, 0, (o.y + s.y) / 2), n.rotation.y = -Math.atan2(d, l), n.scale.y = qh, n.userData.wallId = t.id, r.add(n), y.set(t.id, n), b.set(t.id, {
 				id: t.id,
-				currentRatio: Rh,
+				currentRatio: qh,
 				singleMesh: n,
 				masonryMeshes: [n]
 			});
@@ -30901,11 +31153,11 @@ function Qh(e, t, n) {
 		F < f - .005 && N(F, f, 0, _, x, C, !0);
 		let I = {
 			id: t.id,
-			currentRatio: Rh,
+			currentRatio: qh,
 			slices: j,
 			masonryMeshes: M
 		};
-		Zh(I, Rh, _), b.set(t.id, I), M[0] && y.set(t.id, M[0]);
+		og(I, qh, _), b.set(t.id, I), M[0] && y.set(t.id, M[0]);
 	}
 	let k = new _s(.5, .5, _, 10), A = k.attributes.uv;
 	if (A) {
@@ -30921,7 +31173,7 @@ function Qh(e, t, n) {
 		let c = new es(k, s);
 		c.name = `pillar_${t}`, c.position.set(i.x, 0, i.y);
 		let l = n + .002;
-		c.scale.set(l, Rh, l), c.userData.vertexId = t, r.add(c), x.set(t, c);
+		c.scale.set(l, qh, l), c.userData.vertexId = t, r.add(c), x.set(t, c);
 	}
 	for (let n of Object.values(e.rooms)) {
 		let s = ut(n, e.vertices);
@@ -30932,7 +31184,7 @@ function Qh(e, t, n) {
 		l.closePath();
 		let u = new Lc(l);
 		a.push(u);
-		let { light: d, dark: f } = Yh(n), p = new Yc({ color: t === "dark" ? f : d });
+		let { light: d, dark: f } = ig(n), p = new Yc({ color: t === "dark" ? f : d });
 		o.push(p);
 		let m = new es(u, p);
 		m.name = `room_${n.id}`, m.rotation.x = -Math.PI / 2, m.position.y = .002, m.userData.roomId = n.id, r.add(m);
@@ -30960,7 +31212,7 @@ function Qh(e, t, n) {
 		i.closePath();
 		let s = new Lc(i);
 		a.push(s);
-		let { light: c, dark: l } = Jh(e, qh.defaultRoomFloor, .62), u = new Yc({
+		let { light: c, dark: l } = rg(e, ng.defaultRoomFloor, .62), u = new Yc({
 			color: t === "dark" ? l : c,
 			transparent: !0,
 			opacity: t === "dark" ? .58 : .65,
@@ -30975,18 +31227,18 @@ function Qh(e, t, n) {
 			dark: l
 		});
 	}
-	let M = Xh(e), N = Math.max(3, M.radius * .65), ee = new Fc(Math.max(8, M.maxX - M.minX + N * 2), Math.max(8, M.maxZ - M.minZ + N * 2));
+	let M = ag(e), N = Math.max(3, M.radius * .65), ee = new Fc(Math.max(8, M.maxX - M.minX + N * 2), Math.max(8, M.maxZ - M.minZ + N * 2));
 	a.push(ee);
 	let P = new es(ee, f);
 	P.name = "floorplan_ground", P.rotation.x = -Math.PI / 2, P.position.set(M.centerX, 0, M.centerZ), r.add(P);
 	let te = t, F = null, I = new Na(), L = () => {
-		I.setHex(te === "dark" ? qh.activeRoomTint : Kh.activeRoomTint);
+		I.setHex(te === "dark" ? ng.activeRoomTint : tg.activeRoomTint);
 		for (let e of S.values()) {
 			let t = te === "dark" ? e.baseColorDark : e.baseColorLight;
 			e.id === F ? e.plainMat.color.copy(t).lerp(I, .55) : e.plainMat.color.copy(t);
 		}
 	}, ne = () => {
-		let e = te === "dark" ? qh : Kh;
+		let e = te === "dark" ? ng : tg;
 		p.color.setHex(e.frameColor), m.color.setHex(e.doorLeafColor), h.color.setHex(e.thresholdColor), g.color.setHex(e.glassColor);
 	}, R = () => {
 		for (let e of C.values()) e.mat.color.copy(te === "dark" ? e.dark : e.light);
@@ -31002,7 +31254,7 @@ function Qh(e, t, n) {
 		bounds: M,
 		setWallHeightRatio(e, t) {
 			let n = b.get(e);
-			n && Zh(n, t, _);
+			n && og(n, t, _);
 		},
 		setActiveRoomHighlight(e) {
 			F !== e && (F = e, L());
@@ -31014,7 +31266,7 @@ function Qh(e, t, n) {
 		},
 		applyTheme(e) {
 			te = e;
-			let t = e === "dark" ? qh : Kh;
+			let t = e === "dark" ? ng : tg;
 			u.color.setHex(t.wallColor), d.color.setHex(t.pillarColor), f.color.setHex(t.groundColor), ne(), R(), L();
 		},
 		dispose() {
@@ -31026,7 +31278,7 @@ function Qh(e, t, n) {
 	};
 }
 // src/components/three/FurnitureSceneBuilder.ts
-function $h(e, t) {
+function cg(e, t) {
 	let n = new Ea();
 	n.name = "furniture_root";
 	let r = [];
@@ -31060,14 +31312,14 @@ function $h(e, t) {
 	};
 }
 // src/components/three/SceneController.ts
-var eg = 1.5, tg = 1, ng = 8, rg = 14, ig = 380;
-function ag() {
+var lg = 1.5, ug = 1, dg = 8, fg = 14, pg = 380;
+function mg() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(pointer: coarse)").matches;
 }
-function og() {
+function hg() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-var sg = class {
+var gg = class {
 	container;
 	callbacks;
 	isTouchDevice;
@@ -31130,13 +31382,13 @@ var sg = class {
 	width = 1;
 	height = 1;
 	constructor(e, t, n) {
-		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = ag(), this.maxPixelRatio = this.isTouchDevice ? tg : eg, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new _p({
+		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = mg(), this.maxPixelRatio = this.isTouchDevice ? ug : lg, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new _p({
 			antialias: !this.isTouchDevice,
 			alpha: !1,
 			powerPreference: "high-performance"
 		}), this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio)), this.renderer.setSize(this.width, this.height, !1), this.renderer.shadowMap.enabled = !1, this.renderer.toneMapping = 4, this.renderer.toneMappingExposure = 1.04;
 		let r = this.renderer.domElement;
-		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new Fa(), this.camera = new jl(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new Th(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new yl(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new Pl(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new Fl(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
+		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new Fa(), this.camera = new jl(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new Ph(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new yl(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new Pl(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new Fl(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
 	}
 	registerRoomLabelElement(e, t) {
 		t ? (this.roomLabelEls.set(e, t), this.overlaysDirty = !0, this.requestRender()) : this.roomLabelEls.delete(e);
@@ -31171,12 +31423,12 @@ var sg = class {
 			centerX: 0,
 			centerZ: 0,
 			radius: 5
-		}, t = this.floor?.north_angle_deg ?? 0, n = lh(this.sunDate, this.sunLocation.latitude, this.sunLocation.longitude);
+		}, t = this.floor?.north_angle_deg ?? 0, n = $m(this.sunDate, this.sunLocation.latitude, this.sunLocation.longitude);
 		if (this.renderer.shadowMap.enabled = !0, this.renderer.shadowMap.type = 2, this.floorplanHandles?.setShadowCastingEnabled(!0), this.furnitureHandles?.setShadowsEnabled(!0), this.plantsHandles?.setShadowsEnabled(!0), this.fitShadowCameraToBounds(), !n.isDaylight) {
 			this.dirLight.castShadow = !1, this.dirLight.intensity = 0, this.scene.background = new Na(this.theme === "dark" ? 988189 : 2765894), this.hemiLight.color.setHex(0x9fb6d8), this.hemiLight.groundColor.setHex(2633789), this.hemiLight.intensity = .52, this.ambientLight.intensity = .28;
 			return;
 		}
-		let r = uh(n, t), i = Math.max(18, e.radius * 2.8);
+		let r = eh(n, t), i = Math.max(18, e.radius * 2.8);
 		this.dirLight.target.position.set(e.centerX, 0, e.centerZ), this.dirLight.target.updateMatrixWorld(), this.dirLight.position.set(e.centerX + r.x * i, r.y * i, e.centerZ + r.z * i), this.dirLight.castShadow = !0;
 		let a = Math.max(0, Math.min(1, n.elevationDeg / 18));
 		this.dirLight.color.copy(this.sunLowColor).lerp(this.sunHighColor, a), this.dirLight.intensity = .65 + a * 1.15, this.theme === "dark" ? (this.scene.background = new Na(1448998), this.hemiLight.color.setHex(0xcbd8ec), this.hemiLight.groundColor.setHex(2304048), this.hemiLight.intensity = .48 + a * .16, this.ambientLight.intensity = .2) : (this.scene.background = new Na(0xd9d2c9).lerp(new Na(0xe9eef4), a), this.hemiLight.color.setHex(0xf4f7fc), this.hemiLight.groundColor.setHex(0xc5bdb1), this.hemiLight.intensity = .5 + a * .22, this.ambientLight.intensity = .18);
@@ -31206,14 +31458,14 @@ var sg = class {
 		return n.sort(), n.join("|");
 	}
 	rebuildFloorplanMeshes() {
-		this.floor && (this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.floorplanHandles = Qh(this.floor, this.theme, this.openingStates), this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates), this.scene.add(this.floorplanHandles.root), this.cutawayDirty = !0, this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0);
+		this.floor && (this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.floorplanHandles = sg(this.floor, this.theme, this.openingStates), this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates), this.scene.add(this.floorplanHandles.root), this.cutawayDirty = !0, this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0);
 	}
 	setOpeningStates(e) {
 		this.openingStates = e, this.floor && this.computeOpeningStatesKey(this.floor, e) !== this.openingStatesKey && (this.rebuildFloorplanMeshes(), this.requestRender());
 	}
 	setFloorplan(e) {
 		let t = !this.floor || this.floor.id !== e.id;
-		this.floor = e, this.cutawayCache = Uh(e), this.hiddenRoomLabelIds = gt(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
+		this.floor = e, this.cutawayCache = Qh(e), this.hiddenRoomLabelIds = gt(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
 			let t = ct(e.points);
 			return {
 				id: e.id,
@@ -31223,7 +31475,7 @@ var sg = class {
 		}), this.cutawayDirty = !0, this.overlaysDirty = !0, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.rebuildFloorplanMeshes(), t ? this.resetCamera() : this.requestRender();
 	}
 	setPlaceables(e) {
-		this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = $h(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.requestRender();
+		this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = cg(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.requestRender();
 	}
 	rebuildPlants() {
 		this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.plantsHandles = jm(this.flowers, this.flowerStatuses, this.theme, this.placeables), this.plantsHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.plantsHandles.root);
@@ -31289,7 +31541,7 @@ var sg = class {
 		let t = this.pointerDownInfo;
 		if (this.pointerDownInfo = null, !t) return;
 		let n = Math.hypot(e.clientX - t.x, e.clientY - t.y), r = performance.now() - t.time;
-		if (n > (t.pointerType === "mouse" ? ng : rg) || r > ig) return;
+		if (n > (t.pointerType === "mouse" ? dg : fg) || r > pg) return;
 		let i = this.raycastFlower(e.clientX, e.clientY);
 		i && this.callbacks.onSelectFlower(i, {
 			x: e.clientX,
@@ -31351,17 +31603,17 @@ var sg = class {
 			let r = Math.min(Math.max((e - this.lastFrameMs) / 1e3, 0), .1);
 			if (this.lastFrameMs = e, t = this.controls.update(), this.cutawayCache && this.floorplanHandles) {
 				let e = this.camera.position.x, t = this.camera.position.z;
-				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, Wh(this.cutawayCache, {
+				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, $h(this.cutawayCache, {
 					x: e,
 					y: t
 				}, this.wallMode, this.wallTargetMap, this.pillarTargetMap));
-				let i = og();
+				let i = hg();
 				for (let [e, t] of this.floorplanHandles.wallHandles.entries()) {
-					let a = this.wallTargetMap.get(e) ?? .8, o = i ? a : Gh(t.currentRatio, a, r);
+					let a = this.wallTargetMap.get(e) ?? .8, o = i ? a : eg(t.currentRatio, a, r);
 					this.floorplanHandles.setWallHeightRatio(e, o), Math.abs(a - o) >= .002 && (n = !0);
 				}
 				for (let [e, t] of this.floorplanHandles.pillarMeshes.entries()) {
-					let a = this.pillarTargetMap.get(e) ?? .8, o = i ? a : Gh(t.scale.y, a, r);
+					let a = this.pillarTargetMap.get(e) ?? .8, o = i ? a : eg(t.scale.y, a, r);
 					t.scale.y = o, Math.abs(a - o) >= .002 && (n = !0);
 				}
 			}
@@ -31376,17 +31628,17 @@ var sg = class {
 		let e = this.renderer.domElement;
 		e.removeEventListener("pointerdown", this.handlePointerDown), e.removeEventListener("pointermove", this.handlePointerMove), e.removeEventListener("pointerup", this.handlePointerUp), e.removeEventListener("pointerleave", this.handlePointerLeave), e.removeEventListener("webglcontextlost", this.handleContextLost), e.removeEventListener("webglcontextrestored", this.handleContextRestored), this.controls.removeEventListener("change", this.handleControlsChange), this.controls.dispose(), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.renderer.dispose(), e.parentElement === this.container && this.container.removeChild(e);
 	}
-}, cg = {
+}, _g = {
 	latitude: 52.52,
 	longitude: 13.405,
 	time_zone: "UTC",
 	configured: !1
 };
-function lg(e) {
+function vg(e) {
 	let t = Number.isInteger(e.value) || e.value === null ? String(e.value) : e.value.toFixed(1);
 	return e.unit ? `${t} ${e.unit}` : t;
 }
-function ug({ climate: e }) {
+function yg({ climate: e }) {
 	let t = e?.temperature?.available && e.temperature.value !== null ? e.temperature : null, n = e?.humidity?.available && e.humidity.value !== null ? e.humidity : null;
 	return !t && !n ? null : /* @__PURE__ */ (0, q.jsxs)("span", {
 		className: "fm-3d-label-climate",
@@ -31396,7 +31648,7 @@ function ug({ climate: e }) {
 				children: [/* @__PURE__ */ (0, q.jsx)(He, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, q.jsx)("span", { children: lg(t) })]
+				}), /* @__PURE__ */ (0, q.jsx)("span", { children: vg(t) })]
 			}),
 			t && n && /* @__PURE__ */ (0, q.jsx)("span", {
 				className: "fm-3d-label-sep",
@@ -31408,19 +31660,19 @@ function ug({ climate: e }) {
 				children: [/* @__PURE__ */ (0, q.jsx)(B, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, q.jsx)("span", { children: lg(n) })]
+				}), /* @__PURE__ */ (0, q.jsx)("span", { children: vg(n) })]
 			})
 		]
 	});
 }
-function dg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a = {}, zoneClimate: o = {}, openingStates: s = {}, location: c, theme: l, onOpenFlowerMenu: u }) {
-	let d = c ?? cg, f = (0, y.useRef)(null), p = (0, y.useRef)(null), m = (0, y.useRef)(/* @__PURE__ */ new Map()), h = (0, y.useRef)(/* @__PURE__ */ new Map()), g = (0, y.useRef)(/* @__PURE__ */ new Map()), _ = (0, y.useRef)(u);
+function bg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a = {}, zoneClimate: o = {}, openingStates: s = {}, location: c, theme: l, onOpenFlowerMenu: u }) {
+	let d = c ?? _g, f = (0, y.useRef)(null), p = (0, y.useRef)(null), m = (0, y.useRef)(/* @__PURE__ */ new Map()), h = (0, y.useRef)(/* @__PURE__ */ new Map()), g = (0, y.useRef)(/* @__PURE__ */ new Map()), _ = (0, y.useRef)(u);
 	_.current = u;
-	let [v, b] = (0, y.useState)("auto"), [x, S] = (0, y.useState)(!1), [C, w] = (0, y.useState)(() => ph(d.time_zone).dateIso), [T, E] = (0, y.useState)(() => ph(d.time_zone).minutes), [D, O] = (0, y.useState)(null), [k, A] = (0, y.useState)(!1), j = (0, y.useMemo)(() => mh(C, T, d.time_zone), [
+	let [v, b] = (0, y.useState)("auto"), [x, S] = (0, y.useState)(!1), [C, w] = (0, y.useState)(() => rh(d.time_zone).dateIso), [T, E] = (0, y.useState)(() => rh(d.time_zone).minutes), [D, O] = (0, y.useState)(null), [k, A] = (0, y.useState)(!1), j = (0, y.useMemo)(() => ih(C, T, d.time_zone), [
 		C,
 		T,
 		d.time_zone
-	]), M = (0, y.useMemo)(() => lh(j, d.latitude, d.longitude), [
+	]), M = (0, y.useMemo)(() => $m(j, d.latitude, d.longitude), [
 		j,
 		d.latitude,
 		d.longitude
@@ -31431,7 +31683,7 @@ function dg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	(0, y.useEffect)(() => {
 		let e = f.current;
 		if (!e) return;
-		let t = new sg(e, l, {
+		let t = new gg(e, l, {
 			onSelectFlower: (e, t) => {
 				_.current(e, t);
 			},
@@ -31473,7 +31725,7 @@ function dg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		p.current?.setSunMode(x);
 	}, [x]);
 	let F = () => {
-		let e = ph(d.time_zone);
+		let e = rh(d.time_zone);
 		w(e.dateIso), E(e.minutes);
 	}, I = Object.keys(t.walls).length > 0 || n.length > 0;
 	return /* @__PURE__ */ (0, q.jsxs)("div", {
@@ -31496,7 +31748,7 @@ function dg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					children: [/* @__PURE__ */ (0, q.jsx)("span", {
 						className: "fm-3d-label-name",
 						children: e.name
-					}), /* @__PURE__ */ (0, q.jsx)(ug, { climate: a[e.id] })]
+					}), /* @__PURE__ */ (0, q.jsx)(yg, { climate: a[e.id] })]
 				}, e.id)), P.map((e) => /* @__PURE__ */ (0, q.jsxs)("div", {
 					ref: (t) => {
 						t ? h.current.set(e.id, t) : h.current.delete(e.id), p.current?.registerZoneLabelElement(e.id, t);
@@ -31506,7 +31758,7 @@ function dg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					children: [/* @__PURE__ */ (0, q.jsx)("span", {
 						className: "fm-3d-label-name",
 						children: e.name
-					}), /* @__PURE__ */ (0, q.jsx)(ug, { climate: o[e.id] })]
+					}), /* @__PURE__ */ (0, q.jsx)(yg, { climate: o[e.id] })]
 				}, e.id))]
 			}),
 			/* @__PURE__ */ (0, q.jsx)("div", {
@@ -31598,7 +31850,7 @@ function dg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							onChange: (e) => E(Number(e.target.value))
 						}), /* @__PURE__ */ (0, q.jsx)("span", {
 							className: "fm-sun-time",
-							children: dh(T)
+							children: th(T)
 						})]
 					}),
 					/* @__PURE__ */ (0, q.jsx)("button", {
@@ -31656,7 +31908,7 @@ function dg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	});
 }
 // src/i18n/index.ts
-var fg = {
+var xg = {
 	en: {
 		"app.title": "Flower Management",
 		"app.loading": "Loading floorplan…",
@@ -31867,6 +32119,18 @@ var fg = {
 		"plant.elevationPresetTable": "Table (0.75m)",
 		"plant.elevationPresetSill": "Sill (0.9m)",
 		"plant.elevationPresetShelf": "Shelf (1.5m)",
+		"plant.sunlightTitle": "Daily Sunlight",
+		"plant.sunlightCalculate": "Calculate Sunlight",
+		"plant.sunlightRecalculate": "Recalculate",
+		"plant.sunlightEmpty": "Estimate direct daily sunlight for each season using your rooms, openings, and furniture.",
+		"plant.sunlightResetHint": "Resets automatically when the plant is moved.",
+		"plant.sunlightSpring": "Spring",
+		"plant.sunlightSummer": "Summer",
+		"plant.sunlightAutumn": "Autumn",
+		"plant.sunlightWinter": "Winter",
+		"plant.sunlightHoursValue": "{hours} h",
+		"plant.sunlightMinutesTooltip": "{minutes} min/day direct sunlight",
+		"plant.sunlightFallbackLocation": "Using default location (52.52°, 13.41°).",
 		"scene3d.resetCamera": "Reset View",
 		"scene3d.wallsAuto": "Walls: Auto",
 		"scene3d.wallsAllLow": "Walls: All Low",
@@ -32148,6 +32412,18 @@ var fg = {
 		"plant.elevationPresetTable": "Tisch (0,75m)",
 		"plant.elevationPresetSill": "Fensterbank (0,9m)",
 		"plant.elevationPresetShelf": "Regal (1,5m)",
+		"plant.sunlightTitle": "Tägliche Sonne",
+		"plant.sunlightCalculate": "Sonne berechnen",
+		"plant.sunlightRecalculate": "Neu berechnen",
+		"plant.sunlightEmpty": "Schätzt die direkte tägliche Sonneneinstrahlung pro Jahreszeit anhand von Räumen, Öffnungen und Möbeln.",
+		"plant.sunlightResetHint": "Wird beim Verschieben der Pflanze automatisch zurückgesetzt.",
+		"plant.sunlightSpring": "Frühling",
+		"plant.sunlightSummer": "Sommer",
+		"plant.sunlightAutumn": "Herbst",
+		"plant.sunlightWinter": "Winter",
+		"plant.sunlightHoursValue": "{hours} h",
+		"plant.sunlightMinutesTooltip": "{minutes} Min./Tag direkte Sonne",
+		"plant.sunlightFallbackLocation": "Standardort wird verwendet (52,52°, 13,41°).",
 		"scene3d.resetCamera": "Ansicht zurücksetzen",
 		"scene3d.wallsAuto": "Wände: Auto",
 		"scene3d.wallsAllLow": "Wände: Alle tief",
@@ -32220,22 +32496,22 @@ var fg = {
 		"furniture.item.washing_machine": "Waschmaschine"
 	}
 };
-function pg(e) {
+function Sg(e) {
 	return e && e.toLowerCase().startsWith("de") ? "de" : "en";
 }
-function mg(e, t, n) {
-	let r = (fg[e] ?? fg.en)[t] ?? fg.en[t] ?? t;
+function Cg(e, t, n) {
+	let r = (xg[e] ?? xg.en)[t] ?? xg.en[t] ?? t;
 	if (n) for (let [e, t] of Object.entries(n)) r = r.replaceAll(`{${e}}`, String(t));
 	return r;
 }
-function hg(e) {
-	return (t, n) => mg(e, t, n);
+function wg(e) {
+	return (t, n) => Cg(e, t, n);
 }
-function gg(e) {
+function Tg(e) {
 	return JSON.parse(JSON.stringify(e));
 }
-function _g(e) {
-	return gg({
+function Eg(e) {
+	return Tg({
 		floor_id: e.id,
 		vertices: e.vertices,
 		walls: e.walls,
@@ -32244,8 +32520,8 @@ function _g(e) {
 		north_angle_deg: e.north_angle_deg ?? 0
 	});
 }
-function vg(e) {
-	return gg({
+function Dg(e) {
+	return Tg({
 		flower_id: e.id,
 		floor_id: e.floor_id,
 		name: e.name,
@@ -32262,8 +32538,8 @@ function vg(e) {
 		care_info: e.care_info
 	});
 }
-function yg(e) {
-	return gg({
+function Og(e) {
+	return Tg({
 		placeable_id: e.id,
 		kind: e.kind,
 		floor_id: e.floor_id,
@@ -32282,17 +32558,17 @@ function yg(e) {
 		metadata: e.metadata ?? {}
 	});
 }
-function bg() {
+function kg() {
 	return {};
 }
-function xg(e, t) {
+function Ag(e, t) {
 	return e[t] ?? {
 		past: [],
 		future: []
 	};
 }
-function Sg(e, t, n = 10, r = 600) {
-	let i = xg(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
+function jg(e, t, n = 10, r = 600) {
+	let i = Ag(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
 	if (o && a) {
 		let e = t.kind === "floorplan" && a.kind === "floorplan" || t.kind === "flower_upsert" && a.kind === "flower_upsert" || t.kind === "placeable_upsert" && a.kind === "placeable_upsert" ? {
 			...a,
@@ -32309,8 +32585,8 @@ function Sg(e, t, n = 10, r = 600) {
 		}
 	};
 }
-function Cg(e, t) {
-	let n = xg(e, t);
+function Mg(e, t) {
+	let n = Ag(e, t);
 	if (n.past.length === 0) return {
 		nextState: e,
 		entry: null
@@ -32327,8 +32603,8 @@ function Cg(e, t) {
 		}
 	};
 }
-function wg(e, t) {
-	let n = xg(e, t);
+function Ng(e, t) {
+	let n = Ag(e, t);
 	if (n.future.length === 0) return {
 		nextState: e,
 		entry: null
@@ -32345,14 +32621,14 @@ function wg(e, t) {
 		}
 	};
 }
-function Tg(e, t) {
+function Pg(e, t) {
 	return (e[t]?.past.length ?? 0) > 0;
 }
-function Eg(e, t) {
+function Fg(e, t) {
 	return (e[t]?.future.length ?? 0) > 0;
 }
 // src/state/useFlowerStore.ts
-function Dg(e) {
+function Ig(e) {
 	let [t, n] = (0, y.useState)(null), [r, i] = (0, y.useState)(!0), [a, o] = (0, y.useState)(null), [s, c] = (0, y.useState)("editor"), [l, u] = (0, y.useState)(null), d = (0, y.useCallback)((e) => {
 		n(e), u((t) => t && e.data.floors.some((e) => e.id === t) ? t : e.data.floors[0]?.id ?? null);
 	}, []), f = (0, y.useCallback)(async () => {
@@ -32520,36 +32796,36 @@ function Dg(e) {
 	};
 }
 // src/App.tsx
-function Og({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, onToggleLanguage: a, onResetDemo: o }) {
-	let s = (0, y.useMemo)(() => hg(n), [n]), c = Dg(e), [l, u] = (0, y.useState)(null), [d, f] = (0, y.useState)(null), [p, m] = (0, y.useState)(() => bg()), h = (0, y.useRef)(p);
+function Lg({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, onToggleLanguage: a, onResetDemo: o }) {
+	let s = (0, y.useMemo)(() => wg(n), [n]), c = Ig(e), [l, u] = (0, y.useState)(null), [d, f] = (0, y.useState)(null), [p, m] = (0, y.useState)(() => kg()), h = (0, y.useRef)(p);
 	h.current = p;
 	let g = (0, y.useRef)(!1), _ = (0, y.useCallback)((e) => {
 		h.current = e, m(e);
 	}, []), v = (0, y.useCallback)((e) => {
-		g.current || _(Sg(h.current, e));
+		g.current || _(jg(h.current, e));
 	}, [_]), b = (0, y.useCallback)(async (e) => {
-		let t = c.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? _g(t) : null;
+		let t = c.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? Eg(t) : null;
 		await c.saveFloorplan(e), n && v({
 			kind: "floorplan",
 			floorId: e.floor_id,
 			before: n,
-			after: gg(e),
+			after: Tg(e),
 			coalesceKey: `floorplan:${e.floor_id}`,
 			timestamp: Date.now()
 		});
 	}, [v, c]), x = (0, y.useCallback)(async (e) => {
-		let t = e.flower_id ? c.state?.data.flowers[e.flower_id] : void 0, n = t ? vg(t) : null, r = await c.upsertFlower(e);
+		let t = e.flower_id ? c.state?.data.flowers[e.flower_id] : void 0, n = t ? Dg(t) : null, r = await c.upsertFlower(e);
 		return r && v({
 			kind: "flower_upsert",
 			floorId: r.floor_id,
 			flowerId: r.id,
 			before: n,
-			after: vg(r),
+			after: Dg(r),
 			coalesceKey: `flower:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [v, c]), S = (0, y.useCallback)(async (e) => {
-		let t = c.state?.data.flowers[e], n = t ? vg(t) : null;
+		let t = c.state?.data.flowers[e], n = t ? Dg(t) : null;
 		await c.deleteFlower(e), t && n && v({
 			kind: "flower_delete",
 			floorId: t.floor_id,
@@ -32559,18 +32835,18 @@ function Og({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 			timestamp: Date.now()
 		});
 	}, [v, c]), C = (0, y.useCallback)(async (e) => {
-		let t = e.placeable_id ? c.state?.data.placeables[e.placeable_id] : void 0, n = t ? yg(t) : null, r = await c.upsertPlaceable(e);
+		let t = e.placeable_id ? c.state?.data.placeables[e.placeable_id] : void 0, n = t ? Og(t) : null, r = await c.upsertPlaceable(e);
 		return r && v({
 			kind: "placeable_upsert",
 			floorId: r.floor_id,
 			placeableId: r.id,
 			before: n,
-			after: yg(r),
+			after: Og(r),
 			coalesceKey: `placeable:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [v, c]), w = (0, y.useCallback)(async (e) => {
-		let t = c.state?.data.placeables[e], n = t ? yg(t) : null;
+		let t = c.state?.data.placeables[e], n = t ? Og(t) : null;
 		await c.deletePlaceable(e), t && n && v({
 			kind: "placeable_delete",
 			floorId: t.floor_id,
@@ -32589,7 +32865,7 @@ function Og({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 	}, [c]), E = (0, y.useCallback)(() => {
 		let e = c.activeFloorId;
 		if (!e || g.current) return;
-		let { nextState: t, entry: n } = Cg(h.current, e);
+		let { nextState: t, entry: n } = Mg(h.current, e);
 		n && (_(t), T(n, "undo"));
 	}, [
 		T,
@@ -32598,7 +32874,7 @@ function Og({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 	]), D = (0, y.useCallback)(() => {
 		let e = c.activeFloorId;
 		if (!e || g.current) return;
-		let { nextState: t, entry: n } = wg(h.current, e);
+		let { nextState: t, entry: n } = Ng(h.current, e);
 		n && (_(t), T(n, "redo"));
 	}, [
 		T,
@@ -32724,8 +33000,8 @@ function Og({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 				onDeleteFlower: S,
 				onUpsertPlaceable: C,
 				onDeletePlaceable: w,
-				canUndo: c.activeFloorId ? Tg(p, c.activeFloorId) : !1,
-				canRedo: c.activeFloorId ? Eg(p, c.activeFloorId) : !1,
+				canUndo: c.activeFloorId ? Pg(p, c.activeFloorId) : !1,
+				canRedo: c.activeFloorId ? Fg(p, c.activeFloorId) : !1,
 				onUndo: E,
 				onRedo: D,
 				onWaterFlower: (e) => c.waterFlower({ flower_id: e }),
@@ -32738,7 +33014,7 @@ function Og({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 				},
 				isDevMode: r,
 				onResetDemo: o
-			}) : /* @__PURE__ */ (0, q.jsx)(dg, {
+			}) : /* @__PURE__ */ (0, q.jsx)(bg, {
 				t: s,
 				floor: c.activeFloor,
 				flowers: c.activeFloorFlowers,
@@ -32754,7 +33030,7 @@ function Og({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 					anchor: t
 				})
 			}),
-			l && M && /* @__PURE__ */ (0, q.jsx)(ih, {
+			l && M && /* @__PURE__ */ (0, q.jsx)(Ch, {
 				t: s,
 				flower: M,
 				roomName: O(M),
@@ -32778,10 +33054,14 @@ function Og({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 					await c.deleteFlower(e), d === e && f(null);
 				}
 			}),
-			N && /* @__PURE__ */ (0, q.jsx)(th, {
+			N && /* @__PURE__ */ (0, q.jsx)(bh, {
 				t: s,
 				language: n,
 				flower: N,
+				floor: c.state?.data.floors.find((e) => e.id === N.floor_id) ?? null,
+				placeables: Object.values(c.state?.data.placeables ?? {}).filter((e) => e.floor_id === N.floor_id),
+				openingStates: c.state?.opening_states ?? {},
+				location: c.state?.location,
 				roomName: O(N),
 				status: c.state?.flower_statuses[N.id],
 				aiAvailable: c.state?.ai_available ?? !1,
@@ -32806,7 +33086,7 @@ function Og({ client: e, theme: t, language: n, isDevMode: r, onToggleTheme: i, 
 	});
 }
 // src/api/HaApiClient.ts
-var kg = "flower_management", Ag = class {
+var Rg = "flower_management", zg = class {
 	hass;
 	photoObjectUrls = /* @__PURE__ */ new Map();
 	constructor(e) {
@@ -32820,14 +33100,14 @@ var kg = "flower_management", Ag = class {
 		this.photoObjectUrls.clear();
 	}
 	async getState() {
-		return this.hass.callWS({ type: `${kg}/get_state` });
+		return this.hass.callWS({ type: `${Rg}/get_state` });
 	}
 	async subscribe(e) {
-		return this.hass.connection?.subscribeMessage ? this.hass.connection.subscribeMessage((t) => e(t), { type: `${kg}/subscribe` }) : () => void 0;
+		return this.hass.connection?.subscribeMessage ? this.hass.connection.subscribeMessage((t) => e(t), { type: `${Rg}/subscribe` }) : () => void 0;
 	}
 	async saveFloorplan(e) {
 		let t = {
-			type: `${kg}/save_floorplan`,
+			type: `${Rg}/save_floorplan`,
 			floor_id: e.floor_id,
 			vertices: e.vertices,
 			walls: e.walls,
@@ -32837,37 +33117,37 @@ var kg = "flower_management", Ag = class {
 	}
 	async upsertFloor(e) {
 		let t = {
-			type: `${kg}/floor/upsert`,
+			type: `${Rg}/floor/upsert`,
 			name: e.name
 		};
 		return e.floor_id !== void 0 && (t.floor_id = e.floor_id), e.order !== void 0 && (t.order = e.order), e.wall_height_m !== void 0 && (t.wall_height_m = e.wall_height_m), e.wall_thickness_m !== void 0 && (t.wall_thickness_m = e.wall_thickness_m), e.north_angle_deg !== void 0 && (t.north_angle_deg = e.north_angle_deg), this.hass.callWS(t);
 	}
 	async deleteFloor(e) {
 		return this.hass.callWS({
-			type: `${kg}/floor/delete`,
+			type: `${Rg}/floor/delete`,
 			floor_id: e
 		});
 	}
 	async upsertFlower(e) {
 		let t = {
-			type: `${kg}/flower/upsert`,
+			type: `${Rg}/flower/upsert`,
 			floor_id: e.floor_id,
 			name: e.name,
 			x: e.x,
 			y: e.y,
 			diameter_m: e.diameter_m
 		};
-		return e.z !== void 0 && (t.z = e.z), e.height_m !== void 0 && (t.height_m = e.height_m), e.flower_id !== void 0 && (t.flower_id = e.flower_id), e.species !== void 0 && (t.species = e.species), e.watering_interval_days !== void 0 && (t.watering_interval_days = e.watering_interval_days), e.due_soon_hours !== void 0 && (t.due_soon_hours = e.due_soon_hours), e.moisture_entity_id !== void 0 && (t.moisture_entity_id = e.moisture_entity_id), e.moisture_low_threshold !== void 0 && (t.moisture_low_threshold = e.moisture_low_threshold), e.care_info !== void 0 && (t.care_info = e.care_info), this.hass.callWS(t);
+		return e.z !== void 0 && (t.z = e.z), e.height_m !== void 0 && (t.height_m = e.height_m), e.flower_id !== void 0 && (t.flower_id = e.flower_id), e.species !== void 0 && (t.species = e.species), e.watering_interval_days !== void 0 && (t.watering_interval_days = e.watering_interval_days), e.due_soon_hours !== void 0 && (t.due_soon_hours = e.due_soon_hours), e.moisture_entity_id !== void 0 && (t.moisture_entity_id = e.moisture_entity_id), e.moisture_low_threshold !== void 0 && (t.moisture_low_threshold = e.moisture_low_threshold), e.care_info !== void 0 && (t.care_info = e.care_info), e.sunlight_estimate !== void 0 && (t.sunlight_estimate = e.sunlight_estimate), this.hass.callWS(t);
 	}
 	async deleteFlower(e) {
 		return this.hass.callWS({
-			type: `${kg}/flower/delete`,
+			type: `${Rg}/flower/delete`,
 			flower_id: e
 		});
 	}
 	async upsertPlaceable(e) {
 		let t = {
-			type: `${kg}/placeable/upsert`,
+			type: `${Rg}/placeable/upsert`,
 			floor_id: e.floor_id,
 			x: e.x,
 			y: e.y
@@ -32876,20 +33156,20 @@ var kg = "flower_management", Ag = class {
 	}
 	async deletePlaceable(e) {
 		return this.hass.callWS({
-			type: `${kg}/placeable/delete`,
+			type: `${Rg}/placeable/delete`,
 			placeable_id: e
 		});
 	}
 	async waterFlower(e) {
 		let t = {
-			type: `${kg}/flower/water`,
+			type: `${Rg}/flower/water`,
 			flower_id: e.flower_id
 		};
 		return e.timestamp !== void 0 && (t.timestamp = e.timestamp), e.note !== void 0 && (t.note = e.note), this.hass.callWS(t);
 	}
 	async unwaterFlower(e, t) {
 		return this.hass.callWS({
-			type: `${kg}/flower/unwater`,
+			type: `${Rg}/flower/unwater`,
 			flower_id: e,
 			event_id: t
 		});
@@ -32905,7 +33185,7 @@ var kg = "flower_management", Ag = class {
 	async uploadPhoto(e, t) {
 		let n = new FormData();
 		n.append("file", t);
-		let r = await this.authenticatedFetch(`/api/${kg}/flowers/${encodeURIComponent(e)}/photos`, {
+		let r = await this.authenticatedFetch(`/api/${Rg}/flowers/${encodeURIComponent(e)}/photos`, {
 			method: "POST",
 			body: n
 		});
@@ -32913,7 +33193,7 @@ var kg = "flower_management", Ag = class {
 		return await r.json();
 	}
 	async deletePhoto(e) {
-		let t = await this.authenticatedFetch(`/api/${kg}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
+		let t = await this.authenticatedFetch(`/api/${Rg}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
 		if (!t.ok) throw Error(`Photo delete failed (${t.status})`);
 		for (let t of ["full", "thumb"]) {
 			let n = `${e}:${t}`, r = this.photoObjectUrls.get(n);
@@ -32923,14 +33203,14 @@ var kg = "flower_management", Ag = class {
 	async getPhotoUrl(e, t = "full") {
 		let n = `${e}:${t}`, r = this.photoObjectUrls.get(n);
 		if (r) return r;
-		let i = await this.authenticatedFetch(`/api/${kg}/photos/${encodeURIComponent(e)}?size=${t}`);
+		let i = await this.authenticatedFetch(`/api/${Rg}/photos/${encodeURIComponent(e)}?size=${t}`);
 		if (!i.ok) throw Error(`Failed to fetch photo (${i.status})`);
 		let a = await i.blob(), o = URL.createObjectURL(a);
 		return this.photoObjectUrls.set(n, o), o;
 	}
 	async askAi(e) {
 		return this.hass.callWS({
-			type: `${kg}/flower/ask_ai`,
+			type: `${Rg}/flower/ask_ai`,
 			flower_id: e.flower_id,
 			language: e.language,
 			apply_care_info: e.apply_care_info ?? !0
@@ -32990,7 +33270,7 @@ var kg = "flower_management", Ag = class {
 			return r === i ? t.friendly_name.localeCompare(n.friendly_name) : r - i;
 		});
 	}
-}, jg = ":host{width:100%;height:100dvh;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-primary:var(--primary-color,#2f7d4e);--fm-primary-contrast:#fff;--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e8b57;--fm-status-ok-bg:#2e8b571f;--fm-status-due:#c97a00;--fm-status-due-bg:#c97a0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-primary:var(--primary-color,#52b77a);--fm-primary-contrast:#0d1510;--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4ade80;--fm-status-ok-bg:#4ade8029;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);z-index:10;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;display:flex}.fm-topbar-group{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-brand{letter-spacing:-.01em;align-items:center;gap:8px;font-size:15px;font-weight:650;display:flex}.fm-brand-icon{color:var(--fm-primary);align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:600}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:6px;padding:6px 12px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-floor-picker{align-items:center;gap:6px;display:inline-flex}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-primary)}.fm-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-banner{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;display:flex}.fm-banner h1{margin:0 0 4px;font-size:18px;font-weight:650}.fm-banner p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-metrics{flex-wrap:wrap;gap:12px;display:flex}.fm-metric{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;min-width:92px;padding:8px 14px}.fm-metric-value{font-size:18px;font-weight:700}.fm-metric-label{color:var(--fm-text-muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:12px;flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-card-header{justify-content:space-between;align-items:flex-start;gap:8px;display:flex}.fm-card-title{margin:0;font-size:15px;font-weight:650}.fm-card-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-card-meta{color:var(--fm-text-muted);flex-wrap:wrap;gap:10px;font-size:12px;display:flex}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-inline-form{align-items:center;gap:4px;display:inline-flex}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-compact{width:140px;padding:5px 8px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-toolbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;display:flex}.fm-toolbar-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-toolbar-divider{background:var(--fm-divider);width:1px;height:20px;margin:0 2px}.fm-toolbar-hint{min-width:180px;color:var(--fm-text-muted);text-align:center;flex:1;font-size:12px}.fm-live-length-badge{background:var(--fm-primary);color:var(--fm-primary-contrast);border-radius:999px;padding:3px 10px;font-weight:600;display:inline-block}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;min-width:42px;font-size:12px;font-weight:600}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-segmented{align-items:center;gap:2px;display:inline-flex}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px;filter:drop-shadow(0 0 6px var(--fm-primary))}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-inspector{background:var(--fm-surface);border-left:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;width:280px;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-stats{grid-template-columns:repeat(3,1fr);gap:8px;display:grid}.fm-inspector-stats>div{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:8px;flex-direction:column;align-items:center;padding:8px;display:flex}.fm-inspector-stats strong{font-size:16px}.fm-inspector-stats span{color:var(--fm-text-muted);font-size:11px}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}.fm-inspector-footer{border-bottom:none;margin-top:auto}@media (width<=760px){.fm-editor-workspace{flex-direction:column}.fm-inspector{border-left:none;border-top:1px solid var(--fm-divider);width:100%;max-height:240px}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-drawer-backdrop{z-index:50;background:#0000005c;justify-content:flex-end;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-bg);width:440px;max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000040}.fm-drawer-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px 14px;display:flex}.fm-drawer-title-row{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.fm-drawer-title{margin:0;font-size:18px;font-weight:700;line-height:1.2}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 0;font-size:12.5px;display:flex}.fm-drawer-body{flex-direction:column;flex:1;gap:16px;padding:16px 18px 28px;display:flex;overflow-y:auto}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-muted);margin:0;font-size:13px;font-weight:700}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-suggestion-chip{border:1px dashed var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-text);cursor:pointer;border-radius:10px;align-self:flex-start;align-items:center;gap:6px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex}.fm-suggestion-chip:hover{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;gap:6px;max-height:264px;margin:0;padding:0 4px 0 0;list-style:none;display:flex;overflow-y:auto}.fm-history-list::-webkit-scrollbar{width:6px}.fm-history-list::-webkit-scrollbar-track{background:0 0}.fm-history-list::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-item .fm-btn{flex-shrink:0}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}.fm-spin{animation:.9s linear infinite fm-spin-kf}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-card-clickable{cursor:pointer;transition:border-color .14s,transform .12s}.fm-card-clickable:hover{border-color:var(--fm-primary)}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-room-label-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;flex-wrap:wrap;gap:6px;display:flex;position:absolute;top:12px;right:12px}.fm-3d-hud-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12px;font-weight:600;transition:border-color .14s,background .14s,color .14s;display:inline-flex;box-shadow:0 2px 8px #0000001f}.fm-3d-hud-btn:hover{border-color:var(--fm-primary)}.fm-3d-hud-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:6px 9px;font-size:11.5px}.fm-3d-hint{font-size:11px;bottom:8px;left:8px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-furniture-catalog-bar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:6px;padding:8px 12px;display:flex}.fm-furniture-catalog-cats{flex-wrap:wrap;gap:4px;display:flex}.fm-furniture-catalog-items{gap:8px;padding-bottom:2px;display:flex;overflow-x:auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-compass-widget{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;display:flex;position:absolute;bottom:12px;left:12px;box-shadow:0 2px 10px #00000024}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=640px){.fm-compass-widget{gap:6px;padding:5px 6px;bottom:8px;left:8px}.fm-compass-dial{width:44px;height:44px}}.fm-sun-bar{z-index:6;border:1px solid var(--fm-divider);background:var(--fm-surface);max-width:calc(100% - 24px);color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%);box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;width:40px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-readout{width:98px;color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px;bottom:8px}.fm-sun-slider{width:110px}}.fm-opening-status-wrap{align-items:center;gap:6px;display:inline-flex}.fm-opening-state-source{color:var(--fm-text-secondary);font-size:11px}", Mg = "flower-management-panel", Ng = class extends HTMLElement {
+}, Bg = ":host{width:100%;height:100dvh;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-primary:var(--primary-color,#2f7d4e);--fm-primary-contrast:#fff;--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e8b57;--fm-status-ok-bg:#2e8b571f;--fm-status-due:#c97a00;--fm-status-due-bg:#c97a0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-primary:var(--primary-color,#52b77a);--fm-primary-contrast:#0d1510;--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4ade80;--fm-status-ok-bg:#4ade8029;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);z-index:10;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;display:flex}.fm-topbar-group{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-brand{letter-spacing:-.01em;align-items:center;gap:8px;font-size:15px;font-weight:650;display:flex}.fm-brand-icon{color:var(--fm-primary);align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:600}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:6px;padding:6px 12px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-floor-picker{align-items:center;gap:6px;display:inline-flex}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-primary)}.fm-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-banner{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;display:flex}.fm-banner h1{margin:0 0 4px;font-size:18px;font-weight:650}.fm-banner p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-metrics{flex-wrap:wrap;gap:12px;display:flex}.fm-metric{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;min-width:92px;padding:8px 14px}.fm-metric-value{font-size:18px;font-weight:700}.fm-metric-label{color:var(--fm-text-muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:12px;flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-card-header{justify-content:space-between;align-items:flex-start;gap:8px;display:flex}.fm-card-title{margin:0;font-size:15px;font-weight:650}.fm-card-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-card-meta{color:var(--fm-text-muted);flex-wrap:wrap;gap:10px;font-size:12px;display:flex}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-inline-form{align-items:center;gap:4px;display:inline-flex}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-compact{width:140px;padding:5px 8px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-toolbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;display:flex}.fm-toolbar-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-toolbar-divider{background:var(--fm-divider);width:1px;height:20px;margin:0 2px}.fm-toolbar-hint{min-width:180px;color:var(--fm-text-muted);text-align:center;flex:1;font-size:12px}.fm-live-length-badge{background:var(--fm-primary);color:var(--fm-primary-contrast);border-radius:999px;padding:3px 10px;font-weight:600;display:inline-block}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;min-width:42px;font-size:12px;font-weight:600}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-segmented{align-items:center;gap:2px;display:inline-flex}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px;filter:drop-shadow(0 0 6px var(--fm-primary))}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-inspector{background:var(--fm-surface);border-left:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;width:280px;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-stats{grid-template-columns:repeat(3,1fr);gap:8px;display:grid}.fm-inspector-stats>div{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:8px;flex-direction:column;align-items:center;padding:8px;display:flex}.fm-inspector-stats strong{font-size:16px}.fm-inspector-stats span{color:var(--fm-text-muted);font-size:11px}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}.fm-inspector-footer{border-bottom:none;margin-top:auto}@media (width<=760px){.fm-editor-workspace{flex-direction:column}.fm-inspector{border-left:none;border-top:1px solid var(--fm-divider);width:100%;max-height:240px}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-drawer-backdrop{z-index:50;background:#0000005c;justify-content:flex-end;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-bg);width:440px;max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000040}.fm-drawer-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px 14px;display:flex}.fm-drawer-title-row{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.fm-drawer-title{margin:0;font-size:18px;font-weight:700;line-height:1.2}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 0;font-size:12.5px;display:flex}.fm-drawer-body{flex-direction:column;flex:1;gap:16px;padding:16px 18px 28px;display:flex;overflow-y:auto}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-muted);margin:0;font-size:13px;font-weight:700}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-suggestion-chip{border:1px dashed var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-text);cursor:pointer;border-radius:10px;align-self:flex-start;align-items:center;gap:6px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex}.fm-suggestion-chip:hover{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;gap:6px;max-height:264px;margin:0;padding:0 4px 0 0;list-style:none;display:flex;overflow-y:auto}.fm-history-list::-webkit-scrollbar{width:6px}.fm-history-list::-webkit-scrollbar-track{background:0 0}.fm-history-list::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-item .fm-btn{flex-shrink:0}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}.fm-spin{animation:.9s linear infinite fm-spin-kf}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-card-clickable{cursor:pointer;transition:border-color .14s,transform .12s}.fm-card-clickable:hover{border-color:var(--fm-primary)}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-room-label-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;flex-wrap:wrap;gap:6px;display:flex;position:absolute;top:12px;right:12px}.fm-3d-hud-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12px;font-weight:600;transition:border-color .14s,background .14s,color .14s;display:inline-flex;box-shadow:0 2px 8px #0000001f}.fm-3d-hud-btn:hover{border-color:var(--fm-primary)}.fm-3d-hud-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:6px 9px;font-size:11.5px}.fm-3d-hint{font-size:11px;bottom:8px;left:8px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-furniture-catalog-bar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:6px;padding:8px 12px;display:flex}.fm-furniture-catalog-cats{flex-wrap:wrap;gap:4px;display:flex}.fm-furniture-catalog-items{gap:8px;padding-bottom:2px;display:flex;overflow-x:auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-compass-widget{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;display:flex;position:absolute;bottom:12px;left:12px;box-shadow:0 2px 10px #00000024}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=640px){.fm-compass-widget{gap:6px;padding:5px 6px;bottom:8px;left:8px}.fm-compass-dial{width:44px;height:44px}}.fm-sun-bar{z-index:6;border:1px solid var(--fm-divider);background:var(--fm-surface);max-width:calc(100% - 24px);color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%);box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;width:40px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-readout{width:98px;color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px;bottom:8px}.fm-sun-slider{width:110px}}.fm-opening-status-wrap{align-items:center;gap:6px;display:inline-flex}.fm-opening-state-source{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-card{flex-direction:column;gap:10px;display:flex}.fm-sunlight-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;display:grid}.fm-sunlight-cell{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;display:flex}.fm-sunlight-season{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-hours{font-variant-numeric:tabular-nums;color:var(--fm-text);font-size:15px}.fm-sunlight-hint{color:var(--fm-text-secondary);margin:0;font-size:11.5px}", Vg = "flower-management-panel", Hg = class extends HTMLElement {
 	_hass;
 	_root = null;
 	_mountPoint = null;
@@ -32999,8 +33279,8 @@ var kg = "flower_management", Ag = class {
 	_lastLanguage = null;
 	_hasRendered = !1;
 	set hass(e) {
-		this._hass = e, this._client ? this._client.setHass(e) : this._client = new Ag(e);
-		let t = e.themes?.darkMode ? "dark" : "light", n = pg(e.locale?.language ?? e.language);
+		this._hass = e, this._client ? this._client.setHass(e) : this._client = new zg(e);
+		let t = e.themes?.darkMode ? "dark" : "light", n = Sg(e.locale?.language ?? e.language);
 		this._hasRendered && t === this._lastTheme && n === this._lastLanguage || this.render();
 	}
 	get hass() {
@@ -33009,7 +33289,7 @@ var kg = "flower_management", Ag = class {
 	connectedCallback() {
 		if (!this.shadowRoot) {
 			let e = this.attachShadow({ mode: "open" }), t = document.createElement("style");
-			t.textContent = jg, e.appendChild(t);
+			t.textContent = Bg, e.appendChild(t);
 			let n = document.createElement("div");
 			n.style.display = "flex", n.style.flexDirection = "column", n.style.flex = "1 1 auto", n.style.width = "100%", n.style.height = "100%", n.style.minHeight = "0", e.appendChild(n), this._mountPoint = n;
 		}
@@ -33020,8 +33300,8 @@ var kg = "flower_management", Ag = class {
 	}
 	render() {
 		if (!this._root || !this._hass || !this._client) return;
-		let e = this._hass.themes?.darkMode ? "dark" : "light", t = pg(this._hass.locale?.language ?? this._hass.language);
-		this._lastTheme = e, this._lastLanguage = t, this._hasRendered = !0, this._root.render(/* @__PURE__ */ (0, q.jsx)(y.StrictMode, { children: /* @__PURE__ */ (0, q.jsx)(Og, {
+		let e = this._hass.themes?.darkMode ? "dark" : "light", t = Sg(this._hass.locale?.language ?? this._hass.language);
+		this._lastTheme = e, this._lastLanguage = t, this._hasRendered = !0, this._root.render(/* @__PURE__ */ (0, q.jsx)(y.StrictMode, { children: /* @__PURE__ */ (0, q.jsx)(Lg, {
 			client: this._client,
 			theme: e,
 			language: t,
@@ -33029,5 +33309,5 @@ var kg = "flower_management", Ag = class {
 		}) }));
 	}
 };
-customElements.get(Mg) || customElements.define(Mg, Ng);
-export { Ng as FlowerManagementPanelElement };
+customElements.get(Vg) || customElements.define(Vg, Hg);
+export { Hg as FlowerManagementPanelElement };

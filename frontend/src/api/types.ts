@@ -143,6 +143,7 @@ export interface Flower {
   watering_history: WateringEvent[];
   photos: PlantPhoto[];
   care_info: PlantCareInfo | null;
+  sunlight_estimate?: PlantSunlightEstimate | null;
   created_at: string;
   updated_at: string;
 }
@@ -297,6 +298,7 @@ export interface UpsertFlowerInput {
   moisture_entity_id?: string | null;
   moisture_low_threshold?: number | null;
   care_info?: PlantCareInfo | null;
+  sunlight_estimate?: PlantSunlightEstimate | null;
 }
 
 export interface UpsertPlaceableInput {

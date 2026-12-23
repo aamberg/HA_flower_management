@@ -613,12 +613,21 @@ class FlowerManagementCoordinator:
                         flower["species"] = str(payload["species"])
                     else:
                         flower.pop("species", None)
+                existing_z = round_m(existing.get("z", DEFAULT_FLOWER_Z_M))
+                next_z = (
+                    round_m(max(0.0, min(20.0, float(payload["z"]))))
+                    if "z" in payload and payload["z"] is not None
+                    else existing_z
+                )
+                moved = (
+                    existing.get("floor_id") != floor_id
+                    or round_m(existing.get("x", 0.0)) != x
+                    or round_m(existing.get("y", 0.0)) != y
+                    or existing_z != next_z
+                )
                 flower["x"] = x
                 flower["y"] = y
-                if "z" in payload and payload["z"] is not None:
-                    flower["z"] = round_m(max(0.0, min(20.0, float(payload["z"]))))
-                elif "z" not in flower:
-                    flower["z"] = DEFAULT_FLOWER_Z_M
+                flower["z"] = next_z
                 if "diameter_m" in payload and payload["diameter_m"] is not None:
                     flower["diameter_m"] = round_m(payload["diameter_m"])
                 if "height_m" in payload:
@@ -641,6 +650,15 @@ class FlowerManagementCoordinator:
                     flower["moisture_low_threshold"] = payload["moisture_low_threshold"]
                 if "care_info" in payload:
                     flower["care_info"] = deepcopy(payload["care_info"])
+                if "sunlight_estimate" in payload:
+                    if payload["sunlight_estimate"] is not None:
+                        flower["sunlight_estimate"] = deepcopy(
+                            payload["sunlight_estimate"]
+                        )
+                    else:
+                        flower.pop("sunlight_estimate", None)
+                elif moved:
+                    flower.pop("sunlight_estimate", None)
                 flower["updated_at"] = now_iso
             else:
                 flower = {
@@ -689,6 +707,10 @@ class FlowerManagementCoordinator:
                             MIN_FLOWER_HEIGHT_M,
                             min(MAX_FLOWER_HEIGHT_M, float(payload["height_m"])),
                         )
+                    )
+                if payload.get("sunlight_estimate") is not None:
+                    flower["sunlight_estimate"] = deepcopy(
+                        payload["sunlight_estimate"]
                     )
 
             self.data.setdefault("flowers", {})[flower_id] = flower

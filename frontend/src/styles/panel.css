@@ -2770,3 +2770,43 @@
   font-size: 11px;
   color: var(--fm-text-secondary);
 }
+
+.fm-sunlight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fm-sunlight-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fm-sunlight-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: var(--fm-surface-elevated);
+  border: 1px solid var(--fm-divider);
+}
+
+.fm-sunlight-season {
+  font-size: 11px;
+  color: var(--fm-text-secondary);
+}
+
+.fm-sunlight-hours {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fm-text);
+}
+
+.fm-sunlight-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--fm-text-secondary);
+}

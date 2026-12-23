@@ -865,3 +865,87 @@ async def test_storage_and_coordinator_opening_contact_sensors(
     # Live state change updates opening_states
     hass.states.async_set("binary_sensor.door_contact", "on")
     assert coord.get_opening_states()["op_door_closed"]["is_open"] is True
+
+
+async def test_storage_and_coordinator_sunlight_estimate_reset_on_move(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    storage = FlowerManagementStorage(hass)
+    coord = FlowerManagementCoordinator(hass, config_entry, storage=storage)
+    await coord.async_load()
+
+    estimate = {
+        "spring_min": 180,
+        "summer_min": 240,
+        "autumn_min": 150,
+        "winter_min": 45,
+        "computed_at": "2026-06-21T12:00:00.000Z",
+    }
+    flower = await coord.async_upsert_flower(
+        {
+            "id": "f_sun",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Sun Lover",
+            "x": 1.0,
+            "y": 1.0,
+            "z": 0.0,
+            "diameter_m": 0.35,
+            "sunlight_estimate": estimate,
+        }
+    )
+    assert flower["sunlight_estimate"] == estimate
+
+    # Renaming without changing position preserves sunlight_estimate
+    renamed = await coord.async_upsert_flower(
+        {
+            "id": "f_sun",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Sunny Renamed",
+            "x": 1.0,
+            "y": 1.0,
+            "z": 0.0,
+            "diameter_m": 0.35,
+        }
+    )
+    assert renamed["sunlight_estimate"] == estimate
+
+    # Moving x/y/z automatically clears sunlight_estimate
+    moved = await coord.async_upsert_flower(
+        {
+            "id": "f_sun",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Sunny Renamed",
+            "x": 2.5,
+            "y": 1.0,
+            "z": 0.0,
+            "diameter_m": 0.35,
+        }
+    )
+    assert "sunlight_estimate" not in moved
+
+    # Re-saving and moving elevation z also clears sunlight_estimate
+    await coord.async_upsert_flower(
+        {
+            "id": "f_sun",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Sunny Renamed",
+            "x": 2.5,
+            "y": 1.0,
+            "z": 0.0,
+            "diameter_m": 0.35,
+            "sunlight_estimate": estimate,
+        }
+    )
+    lifted = await coord.async_upsert_flower(
+        {
+            "id": "f_sun",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Sunny Renamed",
+            "x": 2.5,
+            "y": 1.0,
+            "z": 0.9,
+            "diameter_m": 0.35,
+        }
+    )
+    assert "sunlight_estimate" not in lifted

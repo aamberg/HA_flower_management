@@ -429,3 +429,29 @@ def test_parse_clamp_redact_and_url_validation() -> None:
         "fail Bearer [REDACTED] [REDACTED]"
     )
     assert AiNotConfiguredError is not None
+
+
+def test_build_plant_prompt_includes_seasonal_sunlight_context() -> None:
+    from custom_components.flower_management.ai_service import build_plant_prompt
+
+    prompt = build_plant_prompt(
+        flower={
+            "name": "Monstera",
+            "species": "Monstera deliciosa",
+            "watering_interval_days": 7,
+            "watering_history": [],
+            "sunlight_estimate": {
+                "spring_min": 180,
+                "summer_min": 240,
+                "autumn_min": 150,
+                "winter_min": 45,
+                "computed_at": "2026-06-21T12:00:00.000Z",
+            },
+        },
+        room_name="Living Room",
+        language="en",
+        has_photo=False,
+    )
+    assert "estimated_daily_sunlight" in prompt
+    assert '"summer_minutes": 240' in prompt
+    assert '"winter_minutes": 45' in prompt

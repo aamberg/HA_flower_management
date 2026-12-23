@@ -209,6 +209,16 @@ CARE_INFO_SCHEMA = vol.Schema(
     }
 )
 
+SUNLIGHT_ESTIMATE_SCHEMA = vol.Schema(
+    {
+        vol.Required("spring_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+        vol.Required("summer_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+        vol.Required("autumn_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+        vol.Required("winter_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+        vol.Required("computed_at"): _bounded_str(64, allow_empty=True),
+    }
+)
+
 
 def _get_coordinator(hass: HomeAssistant) -> FlowerManagementCoordinator | None:
     """Return the active FlowerManagementCoordinator instance, if loaded."""
@@ -402,6 +412,7 @@ async def ws_floor_delete(
             None, _finite_float(0.0, 100.0)
         ),
         vol.Optional("care_info"): vol.Any(None, CARE_INFO_SCHEMA),
+        vol.Optional("sunlight_estimate"): vol.Any(None, SUNLIGHT_ESTIMATE_SCHEMA),
     }
 )
 @websocket_api.async_response
