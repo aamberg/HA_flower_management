@@ -172,6 +172,14 @@ export interface PlantCareInfo {
   source: "ai" | "manual";
 }
 
+export interface PlantSunlightEstimate {
+  spring_min: number;
+  summer_min: number;
+  autumn_min: number;
+  winter_min: number;
+  computed_at: string;
+}
+
 export type PlaceableKind = "furniture" | "decoration" | "ha_entity";
 
 export interface PlaceableItem {
