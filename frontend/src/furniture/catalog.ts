@@ -13,11 +13,19 @@ import { bedItem } from "./items/bed";
 import { bookshelfItem } from "./items/bookshelf";
 import { coffeeTableItem } from "./items/coffee_table";
 import { deskItem } from "./items/desk";
+import { diningChairItem } from "./items/dining_chair";
 import { diningTableItem } from "./items/dining_table";
 import { kitchenCounterItem } from "./items/kitchen_counter";
+import { kitchenSinkItem } from "./items/kitchen_sink";
+import { kitchenStoveItem } from "./items/kitchen_stove";
+import { laptopItem } from "./items/laptop";
+import { officeChairItem } from "./items/office_chair";
+import { pcMonitorItem } from "./items/pc_monitor";
 import { plantStandItem } from "./items/plant_stand";
+import { refrigeratorItem } from "./items/refrigerator";
 import { sideboardItem } from "./items/sideboard";
 import { sofaItem } from "./items/sofa";
+import { tvItem } from "./items/tv";
 import type { FurnitureCatalogItem, FurnitureCategory } from "./types";
 
 export const FURNITURE_CATEGORIES: ReadonlyArray<{
@@ -29,6 +37,7 @@ export const FURNITURE_CATEGORIES: ReadonlyArray<{
   { id: "seating", labelKey: "furniture.category.seating" },
   { id: "bedroom", labelKey: "furniture.category.bedroom" },
   { id: "kitchen", labelKey: "furniture.category.kitchen" },
+  { id: "electronics", labelKey: "furniture.category.electronics" },
 ];
 
 export const FURNITURE_CATALOG_LIST: readonly FurnitureCatalogItem[] = [
@@ -39,9 +48,17 @@ export const FURNITURE_CATALOG_LIST: readonly FurnitureCatalogItem[] = [
   sideboardItem,
   bookshelfItem,
   kitchenCounterItem,
+  refrigeratorItem,
+  kitchenStoveItem,
+  kitchenSinkItem,
   sofaItem,
   armchairItem,
+  diningChairItem,
+  officeChairItem,
   bedItem,
+  tvItem,
+  pcMonitorItem,
+  laptopItem,
 ];
 
 export const FURNITURE_CATALOG: Readonly<Record<string, FurnitureCatalogItem>> =

@@ -54,7 +54,9 @@ import {
 } from "../../geometry/wallOpenings";
 import {
   computePlacedFlowerZ,
+  computePlacedPlaceableZ,
   computeSnappedFlowerZ,
+  computeSnappedPlaceableZ,
   snapAngleRad,
   snapFurnitureToWall,
 } from "../../geometry/furnitureSnap";
@@ -918,13 +920,21 @@ export function FloorplanEditor2D({
                 floor,
               })
             : { snapped: false, x: pt.x, y: pt.y };
+        const initialZ = computePlacedPlaceableZ({
+          x: wallSnap.x,
+          y: wallSnap.y,
+          placeables,
+          defaultElevationM: catalog.defaultElevationM,
+          snapToFurnitureSurface: Boolean(catalog.snapToFurnitureSurface) && !e.shiftKey,
+          wallSnapped: wallSnap.snapped,
+        });
         void onUpsertPlaceable({
           kind: "furniture",
           floor_id: floor.id,
           catalog_id: catalog.id,
           x: wallSnap.x,
           y: wallSnap.y,
-          z: 0,
+          z: initialZ,
           rotation_rad: wallSnap.snapped ? (wallSnap.rotation_rad ?? 0) : 0,
           width_m: catalog.defaultWidthM,
           depth_m: catalog.defaultDepthM,
@@ -1250,7 +1260,7 @@ export function FloorplanEditor2D({
     }
 
     if (draggingFurniture) {
-      const { item, x, y, rotationRad, startClientX, startClientY } =
+      const { item, x, y, rotationRad, snappedWallId, startClientX, startClientY } =
         draggingFurniture;
       const movedPx = Math.hypot(
         e.clientX - startClientX,
@@ -1262,6 +1272,16 @@ export function FloorplanEditor2D({
         (x !== item.x || y !== item.y || rotationRad !== item.rotation_rad) &&
         onUpsertPlaceable
       ) {
+        const catalog = getFurnitureItem(item.catalog_id);
+        const nextZ = computeSnappedPlaceableZ({
+          item,
+          nextX: x,
+          nextY: y,
+          placeables,
+          snapToFurnitureSurface:
+            Boolean(catalog?.snapToFurnitureSurface) && !e.shiftKey,
+          wallSnapped: Boolean(snappedWallId),
+        });
         void onUpsertPlaceable({
           placeable_id: item.id,
           kind: item.kind,
@@ -1269,7 +1289,7 @@ export function FloorplanEditor2D({
           catalog_id: item.catalog_id ?? null,
           x: roundMeters(x),
           y: roundMeters(y),
-          z: item.z ?? 0,
+          z: nextZ,
           rotation_rad: rotationRad,
           width_m: item.width_m,
           depth_m: item.depth_m,

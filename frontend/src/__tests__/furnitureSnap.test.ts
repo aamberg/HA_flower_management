@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Floor, PlaceableItem } from "../api/types";
 import {
   computePlacedFlowerZ,
+  computePlacedPlaceableZ,
   computeSnappedFlowerZ,
+  computeSnappedPlaceableZ,
   findSupportingFurniture,
   getFurnitureSurfaceZ,
   isFlowerRestingOnFurniture,
@@ -227,5 +229,102 @@ describe("furnitureSnap geometry", () => {
       floor,
     });
     expect(noSnap.snapped).toBe(false);
+  });
+
+  it("snaps tabletop electronics onto underlying flat furniture surfaces", () => {
+    const desk = makeItem({
+      id: "desk_1",
+      catalog_id: "desk",
+      x: 2.0,
+      y: 2.0,
+      z: 0,
+      width_m: 1.4,
+      depth_m: 0.7,
+      height_m: 0.75,
+      can_place_flowers: true,
+    });
+    const monitor = makeItem({
+      id: "mon_1",
+      catalog_id: "pc_monitor",
+      x: 2.0,
+      y: 2.0,
+      z: 0.75,
+      width_m: 0.6,
+      depth_m: 0.22,
+      height_m: 0.45,
+      can_place_flowers: false,
+    });
+
+    // Placing monitor over desk snaps to 0.75; placing on empty floor uses 0
+    expect(
+      computePlacedPlaceableZ({
+        x: 2.0,
+        y: 2.0,
+        placeables: [desk],
+        snapToFurnitureSurface: true,
+      }),
+    ).toBe(0.75);
+    expect(
+      computePlacedPlaceableZ({
+        x: 5.0,
+        y: 5.0,
+        placeables: [desk],
+        snapToFurnitureSurface: true,
+      }),
+    ).toBe(0);
+    // Wall-snapped TV preserves defaultElevationM (0) instead of snapping to underlying surface
+    expect(
+      computePlacedPlaceableZ({
+        x: 2.0,
+        y: 2.0,
+        placeables: [desk],
+        snapToFurnitureSurface: true,
+        wallSnapped: true,
+      }),
+    ).toBe(0);
+    // Non-tabletop item with defaultElevationM uses defaultElevationM
+    expect(
+      computePlacedPlaceableZ({
+        x: 2.0,
+        y: 2.0,
+        placeables: [desk],
+        defaultElevationM: 1.4,
+        snapToFurnitureSurface: false,
+      }),
+    ).toBe(1.4);
+
+    // Dragging monitor off desk onto empty floor resets z to 0
+    expect(
+      computeSnappedPlaceableZ({
+        item: monitor,
+        nextX: 5.0,
+        nextY: 5.0,
+        placeables: [desk, monitor],
+        snapToFurnitureSurface: true,
+      }),
+    ).toBe(0);
+
+    // Dragging monitor onto desk from floor snaps to 0.75
+    expect(
+      computeSnappedPlaceableZ({
+        item: { ...monitor, x: 5.0, y: 5.0, z: 0 },
+        nextX: 2.0,
+        nextY: 2.0,
+        placeables: [desk, monitor],
+        snapToFurnitureSurface: true,
+      }),
+    ).toBe(0.75);
+
+    // Wall-snapped drag preserves existing z
+    expect(
+      computeSnappedPlaceableZ({
+        item: { ...monitor, z: 1.2 },
+        nextX: 5.0,
+        nextY: 5.0,
+        placeables: [desk, monitor],
+        snapToFurnitureSurface: true,
+        wallSnapped: true,
+      }),
+    ).toBe(1.2);
   });
 });

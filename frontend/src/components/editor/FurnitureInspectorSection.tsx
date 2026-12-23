@@ -249,57 +249,55 @@ export function FurnitureInspectorSection({
         <span>{t("inspector.furnitureCanWallMount")}</span>
       </label>
 
-      {item.can_wall_mount && (
-        <div className="fm-field">
-          <span>{t("inspector.furnitureElevation")}</span>
-          <input
-            type="number"
-            step="0.05"
-            min="0"
-            max="20"
-            className="fm-input"
-            value={zDraft}
-            onChange={(e) => setZDraft(e.target.value)}
-            onBlur={() => {
+      <div className="fm-field">
+        <span>{t("inspector.furnitureElevation")}</span>
+        <input
+          type="number"
+          step="0.05"
+          min="0"
+          max="20"
+          className="fm-input"
+          value={zDraft}
+          onChange={(e) => setZDraft(e.target.value)}
+          onBlur={() => {
+            const val = Number.parseFloat(zDraft);
+            if (Number.isFinite(val)) {
+              emitPatch({ z: Math.max(0, Math.min(20, val)) });
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
               const val = Number.parseFloat(zDraft);
               if (Number.isFinite(val)) {
                 emitPatch({ z: Math.max(0, Math.min(20, val)) });
               }
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                const val = Number.parseFloat(zDraft);
-                if (Number.isFinite(val)) {
-                  emitPatch({ z: Math.max(0, Math.min(20, val)) });
-                }
-              }
-            }}
-          />
-          <div className="fm-preset-row">
-            <button
-              type="button"
-              className="fm-btn fm-btn-compact"
-              onClick={() => emitPatch({ z: 0 })}
-            >
-              {t("inspector.furnitureElevationFloor")}
-            </button>
-            <button
-              type="button"
-              className="fm-btn fm-btn-compact"
-              onClick={() => emitPatch({ z: 1.2 })}
-            >
-              {t("inspector.furnitureElevationEye")}
-            </button>
-            <button
-              type="button"
-              className="fm-btn fm-btn-compact"
-              onClick={() => emitPatch({ z: 1.6 })}
-            >
-              {t("inspector.furnitureElevationHigh")}
-            </button>
-          </div>
+            }
+          }}
+        />
+        <div className="fm-preset-row">
+          <button
+            type="button"
+            className="fm-btn fm-btn-compact"
+            onClick={() => emitPatch({ z: 0 })}
+          >
+            {t("inspector.furnitureElevationFloor")}
+          </button>
+          <button
+            type="button"
+            className="fm-btn fm-btn-compact"
+            onClick={() => emitPatch({ z: 1.2 })}
+          >
+            {t("inspector.furnitureElevationEye")}
+          </button>
+          <button
+            type="button"
+            className="fm-btn fm-btn-compact"
+            onClick={() => emitPatch({ z: 1.6 })}
+          >
+            {t("inspector.furnitureElevationHigh")}
+          </button>
         </div>
-      )}
+      </div>
 
       <div className="fm-inspector-actions">
         <button

@@ -19,14 +19,22 @@ const EXPECTED_IDS = [
   "plant_stand",
   "desk",
   "kitchen_counter",
+  "refrigerator",
+  "kitchen_stove",
+  "kitchen_sink",
   "sofa",
   "armchair",
+  "dining_chair",
+  "office_chair",
   "bed",
+  "tv",
+  "pc_monitor",
+  "laptop",
 ] as const;
 
 describe("furniture catalog", () => {
-  it("registers all 10 starter items with unique IDs and translations", () => {
-    expect(FURNITURE_CATALOG_LIST).toHaveLength(10);
+  it("registers all 18 catalog items with unique IDs and translations", () => {
+    expect(FURNITURE_CATALOG_LIST).toHaveLength(18);
     for (const id of EXPECTED_IDS) {
       const item = getFurnitureItem(id);
       expect(item, `Missing catalog item: ${id}`).toBeDefined();
@@ -52,13 +60,29 @@ describe("furniture catalog", () => {
       "plant_stand",
       "desk",
       "kitchen_counter",
+      "refrigerator",
     ]) {
       expect(getFurnitureItem(id)?.defaultCanPlaceFlowers).toBe(true);
     }
-    for (const id of ["sofa", "armchair", "bed"]) {
+    for (const id of [
+      "sofa",
+      "armchair",
+      "dining_chair",
+      "office_chair",
+      "bed",
+      "kitchen_stove",
+      "kitchen_sink",
+      "tv",
+      "pc_monitor",
+      "laptop",
+    ]) {
       expect(getFurnitureItem(id)?.defaultCanPlaceFlowers).toBe(false);
     }
     expect(getFurnitureItem("bookshelf")?.defaultCanWallMount).toBe(true);
+    expect(getFurnitureItem("tv")?.defaultCanWallMount).toBe(true);
+    for (const id of ["tv", "pc_monitor", "laptop"]) {
+      expect(getFurnitureItem(id)?.snapToFurnitureSurface).toBe(true);
+    }
   });
 
   it("derives valid hex shades from custom or fallback color", () => {
@@ -100,9 +124,10 @@ describe("furniture catalog", () => {
       expect(box.isEmpty()).toBe(false);
       // Planted at y = 0
       expect(box.min.y).toBeGreaterThanOrEqual(-0.005);
-      // Matches requested height closely (bed pillows/blanket slightly protrude)
+      // Matches requested height closely (faucet on kitchen_sink rises above countertop)
       expect(box.max.y).toBeGreaterThanOrEqual(item.defaultHeightM * 0.9);
-      expect(box.max.y).toBeLessThanOrEqual(item.defaultHeightM * 1.1);
+      const maxRatio = item.id === "kitchen_sink" ? 1.25 : 1.1;
+      expect(box.max.y).toBeLessThanOrEqual(item.defaultHeightM * maxRatio);
 
       built.applyTheme("dark");
       built.applyTheme("light");

@@ -57,9 +57,13 @@ export function findSupportingFurniture(
   px: number,
   py: number,
   placeables: readonly PlaceableItem[],
+  excludeId?: string,
 ): PlaceableItem | null {
   let best: PlaceableItem | null = null;
   for (const item of placeables) {
+    if (excludeId && item.id === excludeId) {
+      continue;
+    }
     if (item.kind !== "furniture" || !item.can_place_flowers) {
       continue;
     }
@@ -74,6 +78,74 @@ export function findSupportingFurniture(
     }
   }
   return best;
+}
+
+/**
+ * Compute initial elevation (`z`) when placing a new furniture/placeable item.
+ * Tabletop electronics snap onto the tallest underlying flat surface; otherwise
+ * falls back to `defaultElevationM ?? 0`.
+ */
+export function computePlacedPlaceableZ(params: {
+  x: number;
+  y: number;
+  placeables: readonly PlaceableItem[];
+  defaultElevationM?: number;
+  snapToFurnitureSurface?: boolean;
+  wallSnapped?: boolean;
+}): number {
+  const {
+    x,
+    y,
+    placeables,
+    defaultElevationM = 0,
+    snapToFurnitureSurface = false,
+    wallSnapped = false,
+  } = params;
+  if (snapToFurnitureSurface && !wallSnapped) {
+    const support = findSupportingFurniture(x, y, placeables);
+    if (support) {
+      return getFurnitureSurfaceZ(support);
+    }
+  }
+  return Number(defaultElevationM.toFixed(3));
+}
+
+/**
+ * Compute elevation (`z`) when dragging an existing tabletop placeable item.
+ * Mirrors flower-on-top snapping while excluding the dragged item itself.
+ */
+export function computeSnappedPlaceableZ(params: {
+  item: Pick<PlaceableItem, "id" | "x" | "y" | "z">;
+  nextX: number;
+  nextY: number;
+  placeables: readonly PlaceableItem[];
+  snapToFurnitureSurface?: boolean;
+  wallSnapped?: boolean;
+}): number {
+  const {
+    item,
+    nextX,
+    nextY,
+    placeables,
+    snapToFurnitureSurface = false,
+    wallSnapped = false,
+  } = params;
+  const prevZ = item.z ?? 0;
+  if (!snapToFurnitureSurface || wallSnapped) {
+    return prevZ;
+  }
+  const nextSupport = findSupportingFurniture(nextX, nextY, placeables, item.id);
+  if (nextSupport) {
+    return getFurnitureSurfaceZ(nextSupport);
+  }
+  const prevSupport = findSupportingFurniture(item.x, item.y, placeables, item.id);
+  if (
+    prevSupport &&
+    Math.abs(prevZ - getFurnitureSurfaceZ(prevSupport)) <= HEIGHT_MATCH_EPS_M
+  ) {
+    return 0.0;
+  }
+  return prevZ;
 }
 
 /** Compute initial elevation (`z`) when placing a new flower at `(x, y)`. */

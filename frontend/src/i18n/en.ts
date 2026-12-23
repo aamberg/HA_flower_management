@@ -243,6 +243,7 @@ export const en = {
   "furniture.category.seating": "Seating",
   "furniture.category.bedroom": "Bedroom",
   "furniture.category.kitchen": "Kitchen",
+  "furniture.category.electronics": "Electronics",
   "furniture.category.all": "All",
   "furniture.catalogTitle": "Furniture Catalog",
   "inspector.furnitureTitle": "Furniture",
@@ -270,6 +271,14 @@ export const en = {
   "furniture.item.kitchen_counter": "Kitchen Counter",
   "furniture.item.sofa": "Sofa",
   "furniture.item.armchair": "Armchair",
+  "furniture.item.dining_chair": "Dining Chair",
+  "furniture.item.office_chair": "Office Chair",
+  "furniture.item.refrigerator": "Refrigerator",
+  "furniture.item.kitchen_stove": "Kitchen Stove",
+  "furniture.item.kitchen_sink": "Kitchen Sink",
+  "furniture.item.tv": "TV",
+  "furniture.item.pc_monitor": "PC Monitor",
+  "furniture.item.laptop": "Laptop",
   "furniture.item.bed": "Bed",
 } as const;
 
