@@ -265,7 +265,11 @@ export const en = {
   "furniture.item.dining_table": "Dining Table",
   "furniture.item.coffee_table": "Coffee Table",
   "furniture.item.sideboard": "Sideboard",
+  "furniture.item.tv_stand": "TV Stand",
+  "furniture.item.dresser": "Dresser",
+  "furniture.item.wardrobe": "Wardrobe",
   "furniture.item.bookshelf": "Bookshelf",
+  "furniture.item.wall_shelf": "Wall Shelf",
   "furniture.item.plant_stand": "Plant Stand",
   "furniture.item.desk": "Desk",
   "furniture.item.kitchen_counter": "Kitchen Counter",
@@ -279,7 +283,9 @@ export const en = {
   "furniture.item.tv": "TV",
   "furniture.item.pc_monitor": "PC Monitor",
   "furniture.item.laptop": "Laptop",
-  "furniture.item.bed": "Bed",
+  "furniture.item.bed": "Single Bed",
+  "furniture.item.double_bed": "Double Bed",
+  "furniture.item.nightstand": "Nightstand",
 } as const;
 
 export type TranslationKey = keyof typeof en;
