@@ -141,8 +141,8 @@ export interface Flower {
   due_soon_hours: number; // default: 24
   moisture_entity_id: string | null;
   moisture_low_threshold: number | null; // percentage e.g. 25
-  watering_history: WateringEvent[];
-  photos: PlantPhoto[];   // chronological; last element = latest status photo
+  watering_history: WateringEvent[]; // chronological; capped at latest 10 events
+  photos: PlantPhoto[];   // chronological; capped at latest 5 photos; last element = latest status photo
   care_info: PlantCareInfo | null;
   created_at: string;     // ISO 8601 UTC
   updated_at: string;     // ISO 8601 UTC
@@ -253,7 +253,7 @@ All endpoints set `requires_auth = True`.
   - Uses `Pillow` (`ImageOps.exif_transpose`), strips EXIF, saves:
     - `<ha_config>/flower_management/photos/<flower_id>/<photo_id>.webp` (max `1280 px` longest side, quality `84`)
     - `<ha_config>/flower_management/photos/<flower_id>/<photo_id>_thumb.webp` (max `320 px` longest side, quality `78`)
-  - Appends `PlantPhoto` to `flower.photos`, updates `image.<flower>_latest`, broadcasts WS update, returns created `PlantPhoto`.
+  - Appends `PlantPhoto` to `flower.photos` (retaining only the latest 5 photos per flower and deleting evicted files on disk), updates `image.<flower>_latest`, broadcasts WS update, returns created `PlantPhoto`.
 - `GET /api/flower_management/photos/{photo_id}` (`?size=full|thumb`)
   - Validates `photo_id` exists in store (prevents path traversal), returns `image/webp` with `Cache-Control: private, max-age=31536000, immutable`.
 - `DELETE /api/flower_management/photos/{photo_id}`

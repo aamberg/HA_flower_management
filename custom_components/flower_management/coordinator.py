@@ -34,7 +34,9 @@ from .const import (
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
     MAX_FLOWER_HEIGHT_M,
+    MAX_PHOTOS_PER_FLOWER,
     MAX_PLACEABLES,
+    MAX_WATERING_HISTORY_PER_FLOWER,
     MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
     SIGNAL_STATE_UPDATED,
@@ -816,7 +818,10 @@ class FlowerManagementCoordinator:
             if note:
                 event["note"] = str(note)
 
-            flower.setdefault("watering_history", []).append(event)
+            history = flower.setdefault("watering_history", [])
+            history.append(event)
+            if len(history) > MAX_WATERING_HISTORY_PER_FLOWER:
+                del history[: len(history) - MAX_WATERING_HISTORY_PER_FLOWER]
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
             return event
@@ -852,9 +857,19 @@ class FlowerManagementCoordinator:
             if flower is None:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
 
-            flower.setdefault("photos", []).append(deepcopy(photo))
+            photos = flower.setdefault("photos", [])
+            photos.append(deepcopy(photo))
+            evicted: list[dict[str, Any]] = []
+            if len(photos) > MAX_PHOTOS_PER_FLOWER:
+                overflow = len(photos) - MAX_PHOTOS_PER_FLOWER
+                evicted = photos[:overflow]
+                del photos[:overflow]
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
+            for old_photo in evicted:
+                await self.photo_store.async_delete_photo_files(
+                    self.hass, flower_id, old_photo
+                )
             return deepcopy(photo)
 
     def find_photo(self, photo_id: str) -> tuple[str, dict[str, Any]] | None:

@@ -1933,10 +1933,27 @@
 .fm-history-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 4px 0 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-height: 264px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fm-divider) transparent;
+}
+
+.fm-history-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.fm-history-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fm-history-list::-webkit-scrollbar-thumb {
+  background: var(--fm-divider);
+  border-radius: 999px;
 }
 
 .fm-history-item {
@@ -1944,10 +1961,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-shrink: 0;
   padding: 8px 10px;
   border-radius: 10px;
   background: var(--fm-surface-elevated);
   font-size: 12.5px;
+}
+
+.fm-history-item .fm-btn {
+  flex-shrink: 0;
 }
 
 .fm-history-note {

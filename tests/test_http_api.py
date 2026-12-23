@@ -269,3 +269,34 @@ async def test_http_security_rejects_oversized_traversal_bombs_and_bad_requests(
     ).status == 400
     assert (await item_view.delete(web.Request(app={"hass": hass}), "../../etc/passwd")).status == 400
     assert (await item_view.delete(web.Request(app={"hass": hass}), "missing_id")).status == 404
+
+
+async def test_http_photo_upload_retains_latest_five_and_deletes_oldest_files(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    coordinator, upload_view, _item_view = await _setup_with_flower(hass, config_entry)
+    jpeg = _make_jpeg()
+
+    uploaded: list[dict[str, Any]] = []
+    for _ in range(7):
+        req = web.Request(
+            app={"hass": hass},
+            content_length=len(jpeg) + 128,
+            multipart_reader=_FakeMultipartReader([_FakeMultipartPart("file", jpeg)]),
+        )
+        resp = await upload_view.post(req, "f_ficus")
+        assert resp.status == 201
+        uploaded.append(resp.json_data())
+
+    photos = coordinator.data["flowers"]["f_ficus"]["photos"]
+    assert [p["id"] for p in photos] == [p["id"] for p in uploaded[-5:]]
+
+    photo_dir = Path(hass.config.path(DOMAIN, "photos", "f_ficus"))
+    for old_photo in uploaded[:2]:
+        assert not (photo_dir / old_photo["filename"]).exists()
+        assert not (photo_dir / old_photo["thumb_filename"]).exists()
+    for kept_photo in uploaded[-5:]:
+        assert (photo_dir / kept_photo["filename"]).is_file()
+        assert (photo_dir / kept_photo["thumb_filename"]).is_file()
+

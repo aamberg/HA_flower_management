@@ -331,4 +331,54 @@ describe("MockApiClient", () => {
     });
     expect(saved.room_climate.room_living?.humidity).toBeNull();
   });
+
+  it("retains only the latest 10 watering events and latest 5 photos per flower", async () => {
+    const client = new MockApiClient({ persist: false });
+    const addedEventIds: string[] = [];
+
+    for (let i = 1; i <= 12; i++) {
+      const res = await client.waterFlower({
+        flower_id: "flower_fern",
+        note: `Water #${i}`,
+      });
+      addedEventIds.push(res.event.id);
+    }
+
+    const afterWatering = await client.getState();
+    const history = afterWatering.data.flowers.flower_fern!.watering_history;
+    expect(history).toHaveLength(10);
+    expect(history.map((e) => e.id)).toEqual(addedEventIds.slice(-10));
+
+    const prevFileReader = globalThis.FileReader;
+    class FakeFileReader {
+      result: string | null = null;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      readAsDataURL(file: File) {
+        this.result = `data:image/webp;base64,${file.name}`;
+        this.onload?.();
+      }
+    }
+    globalThis.FileReader = FakeFileReader as unknown as typeof FileReader;
+    try {
+      const uploadedIds: string[] = [];
+      for (let i = 1; i <= 7; i++) {
+        const photo = await client.uploadPhoto(
+          "flower_fern",
+          new File(["x"], `p${i}.webp`, { type: "image/webp" }),
+        );
+        uploadedIds.push(photo.id);
+      }
+
+      const afterPhotos = await client.getState();
+      const photos = afterPhotos.data.flowers.flower_fern!.photos;
+      expect(photos).toHaveLength(5);
+      expect(photos.map((p) => p.id)).toEqual(uploadedIds.slice(-5));
+      expect(await client.getPhotoUrl(uploadedIds[0]!)).toBe("");
+      expect(await client.getPhotoUrl(uploadedIds[1]!)).toBe("");
+      expect(await client.getPhotoUrl(uploadedIds[6]!)).toContain("p7.webp");
+    } finally {
+      globalThis.FileReader = prevFileReader;
+    }
+  });
 });
