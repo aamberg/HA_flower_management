@@ -231,10 +231,10 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 
 | Command Type | Payload | Response |
 | --- | --- | --- |
-| `flower_management/get_state` | `{}` | `{ data: FlowerManagementData, flower_statuses, room_statuses, zone_statuses, room_climate, zone_climate, ai_available: boolean }` |
+| `flower_management/get_state` | `{}` | `{ data: FlowerManagementData, flower_statuses, room_statuses, zone_statuses, room_climate, zone_climate, ai_available: boolean, location: { latitude, longitude, time_zone, configured } }` |
 | `flower_management/subscribe` | `{}` | Subscribes client to live state-change push events (watering, moisture/climate changes, edits from other tabs) |
-| `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms, zones? }` | Saves floor geometry (preserving existing `zones` when omitted), recomputes `flower.room_id` & `flower.zone_id`, syncs room/zone HA entities, returns updated state |
-| `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m? }` | Creates/updates floor |
+| `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms, zones?, north_angle_deg? }` | Saves floor geometry (preserving existing `zones` / `north_angle_deg` when omitted), recomputes `flower.room_id` & `flower.zone_id`, syncs room/zone HA entities, returns updated state |
+| `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m?, north_angle_deg? }` | Creates/updates floor |
 | `flower_management/floor/delete` | `{ floor_id }` | Deletes floor (refuses if last remaining floor) |
 | `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, height_m?, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info? }` | Creates/updates flower, computes `room_id`, dynamically registers/updates HA entities |
 | `flower_management/flower/delete` | `{ flower_id }` | Deletes flower, its photos, and removes HA entities |

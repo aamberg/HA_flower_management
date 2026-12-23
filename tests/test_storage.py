@@ -719,3 +719,28 @@ async def test_storage_and_coordinator_north_angle_deg(
     )
     upper = next(f for f in state["data"]["floors"] if f["id"] == "floor_upper")
     assert upper["north_angle_deg"] == 90.5
+
+
+async def test_coordinator_exposes_ha_location(hass: Any, config_entry: Any) -> None:
+    storage = FlowerManagementStorage(hass)
+    coord = FlowerManagementCoordinator(hass, config_entry, storage=storage)
+    await coord.async_load()
+
+    hass.config.latitude = 48.1351
+    hass.config.longitude = 11.582
+    hass.config.time_zone = "Europe/Berlin"
+    payload = coord.get_state_payload()
+    assert payload["location"] == {
+        "latitude": 48.1351,
+        "longitude": 11.582,
+        "time_zone": "Europe/Berlin",
+        "configured": True,
+    }
+
+    # Invalid / unconfigured location falls back cleanly with configured=False
+    hass.config.latitude = None
+    hass.config.longitude = 999.0
+    fallback = coord.get_location()
+    assert fallback["configured"] is False
+    assert -90.0 <= fallback["latitude"] <= 90.0
+    assert -180.0 <= fallback["longitude"] <= 180.0

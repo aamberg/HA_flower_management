@@ -27,6 +27,7 @@ import type {
   Flower,
   FlowerManagementData,
   FlowerManagementStatePayload,
+  HomeLocation,
   MoistureSensorOption,
   PlaceableItem,
   PlantPhoto,
@@ -42,6 +43,12 @@ import type {
 
 const STORAGE_KEY = "ha_flower_management_mock_v1";
 const PHOTO_STORAGE_KEY = "ha_flower_management_mock_photos_v1";
+const DEFAULT_MOCK_LOCATION: HomeLocation = {
+  latitude: 52.52,
+  longitude: 13.405,
+  time_zone: "Europe/Berlin",
+  configured: true,
+};
 
 const MOCK_MOISTURE_SENSORS: Record<
   string,
@@ -767,6 +774,7 @@ export class MockApiClient implements ApiClient {
       room_climate: roomClimate,
       zone_climate: zoneClimate,
       ai_available: true,
+      location: { ...DEFAULT_MOCK_LOCATION },
     };
   }
 

@@ -2630,3 +2630,105 @@
     height: 44px;
   }
 }
+
+/* 3D Sun Mode Date & Time Scrubber */
+.fm-sun-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface);
+  color: var(--fm-text);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+}
+
+.fm-sun-date {
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+  font-size: 12px;
+}
+
+.fm-sun-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fm-sun-slider {
+  width: 140px;
+  accent-color: var(--fm-primary);
+  cursor: pointer;
+}
+
+.fm-sun-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  min-width: 38px;
+}
+
+.fm-sun-now-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fm-sun-now-btn:hover {
+  border-color: var(--fm-primary);
+  color: var(--fm-primary);
+}
+
+.fm-sun-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #e09f24 16%, transparent);
+  color: var(--fm-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.fm-sun-readout.is-night {
+  background: color-mix(in srgb, #6382b8 22%, transparent);
+}
+
+.fm-sun-fallback-badge {
+  font-size: 11px;
+  color: var(--fm-text-secondary);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .fm-sun-bar {
+    bottom: 8px;
+    border-radius: 14px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .fm-sun-slider {
+    width: 110px;
+  }
+}

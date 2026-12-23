@@ -305,6 +305,40 @@ class FlowerManagementCoordinator:
                 }
         return zone_climate
 
+    def get_location(self) -> dict[str, Any]:
+        """Return Home Assistant configured location with graceful fallback."""
+        raw_lat = getattr(self.hass.config, "latitude", None)
+        raw_lon = getattr(self.hass.config, "longitude", None)
+        raw_tz = getattr(self.hass.config, "time_zone", None)
+
+        lat_valid = (
+            isinstance(raw_lat, (int, float))
+            and not isinstance(raw_lat, bool)
+            and math.isfinite(float(raw_lat))
+            and -90.0 <= float(raw_lat) <= 90.0
+        )
+        lon_valid = (
+            isinstance(raw_lon, (int, float))
+            and not isinstance(raw_lon, bool)
+            and math.isfinite(float(raw_lon))
+            and -180.0 <= float(raw_lon) <= 180.0
+        )
+        tz_str = str(raw_tz).strip() if isinstance(raw_tz, str) and raw_tz.strip() else "UTC"
+
+        if lat_valid and lon_valid:
+            return {
+                "latitude": round(float(raw_lat), 6),
+                "longitude": round(float(raw_lon), 6),
+                "time_zone": tz_str,
+                "configured": True,
+            }
+        return {
+            "latitude": 52.52,
+            "longitude": 13.405,
+            "time_zone": tz_str,
+            "configured": False,
+        }
+
     def get_state_payload(self, now: datetime | None = None) -> dict[str, Any]:
         """Build the full WebSocket state payload (never exposing API keys)."""
         flower_statuses = self.get_flower_statuses(now=now)
@@ -318,6 +352,7 @@ class FlowerManagementCoordinator:
             "room_climate": self.get_room_climate(),
             "zone_climate": self.get_zone_climate(),
             "ai_available": self.is_ai_available(),
+            "location": self.get_location(),
         }
 
     async def _async_persist_and_notify(self) -> None:
