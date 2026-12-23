@@ -1,7 +1,8 @@
-import { Camera, Sparkles, Trash2 } from "lucide-react";
+import { Camera, Maximize2, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Language, PlantPhoto } from "../../api/types";
 import type { Translator } from "../../i18n";
+import { formatPhotoDateTime, PhotoLightbox } from "./PhotoLightbox";
 
 export interface PhotoTimelineProps {
   t: Translator;
@@ -11,15 +12,6 @@ export interface PhotoTimelineProps {
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
   onUploadPhoto: (flowerId: string, file: File) => Promise<void>;
   onDeletePhoto: (photoId: string) => Promise<void>;
-}
-
-function formatPhotoDate(iso: string, language: Language): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
 }
 
 export function PhotoTimeline({
@@ -38,11 +30,13 @@ export function PhotoTimeline({
   const [heroUrl, setHeroUrl] = useState<string>("");
   const [thumbUrls, setThumbUrls] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   // Keep selectedId pointing to latest photo when a new one is uploaded or current deleted
   useEffect(() => {
     if (photos.length === 0) {
       setSelectedId(null);
+      setLightboxOpen(false);
       return;
     }
     setSelectedId((prev) => {
@@ -128,13 +122,24 @@ export function PhotoTimeline({
       <div className="fm-photo-hero">
         {activePhoto && heroUrl ? (
           <>
-            <img
-              src={heroUrl}
-              alt={formatPhotoDate(activePhoto.timestamp, language)}
-            />
+            <button
+              type="button"
+              className="fm-photo-hero-trigger"
+              title={t("plant.photoOpenFullscreen")}
+              aria-label={t("plant.photoOpenFullscreen")}
+              onClick={() => setLightboxOpen(true)}
+            >
+              <img
+                src={heroUrl}
+                alt={formatPhotoDateTime(activePhoto.timestamp, language)}
+              />
+              <span className="fm-photo-expand-badge" aria-hidden="true">
+                <Maximize2 size={14} />
+              </span>
+            </button>
             <div className="fm-photo-hero-overlay">
               <span className="fm-photo-date-badge">
-                {formatPhotoDate(activePhoto.timestamp, language)}
+                {formatPhotoDateTime(activePhoto.timestamp, language)}
               </span>
               <button
                 type="button"
@@ -176,13 +181,13 @@ export function PhotoTimeline({
                 type="button"
                 role="listitem"
                 className={`fm-photo-thumb ${isActive ? "fm-photo-thumb-active" : ""}`}
-                title={formatPhotoDate(photo.timestamp, language)}
+                title={formatPhotoDateTime(photo.timestamp, language)}
                 onClick={() => setSelectedId(photo.id)}
               >
                 {src && (
                   <img
                     src={src}
-                    alt={formatPhotoDate(photo.timestamp, language)}
+                    alt={formatPhotoDateTime(photo.timestamp, language)}
                   />
                 )}
                 {photo.ai_health_note && (
@@ -204,6 +209,19 @@ export function PhotoTimeline({
         hidden
         onChange={(e) => void handleFileChange(e)}
       />
+
+      {lightboxOpen && activePhoto && (
+        <PhotoLightbox
+          t={t}
+          language={language}
+          photos={newestFirst}
+          activePhotoId={activePhoto.id}
+          fullImageUrl={heroUrl}
+          thumbUrls={thumbUrls}
+          onSelectPhoto={setSelectedId}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </section>
   );
 }
