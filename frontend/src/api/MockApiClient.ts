@@ -43,6 +43,8 @@ import type {
 
 const STORAGE_KEY = "ha_flower_management_mock_v1";
 const PHOTO_STORAGE_KEY = "ha_flower_management_mock_photos_v1";
+export const MAX_WATERING_HISTORY_PER_FLOWER = 10;
+export const MAX_PHOTOS_PER_FLOWER = 5;
 const DEFAULT_MOCK_LOCATION: HomeLocation = {
   latitude: 52.52,
   longitude: 13.405,
@@ -1194,6 +1196,12 @@ export class MockApiClient implements ApiClient {
       ...(input.note ? { note: input.note } : {}),
     };
     flower.watering_history.push(event);
+    if (flower.watering_history.length > MAX_WATERING_HISTORY_PER_FLOWER) {
+      flower.watering_history.splice(
+        0,
+        flower.watering_history.length - MAX_WATERING_HISTORY_PER_FLOWER,
+      );
+    }
     flower.updated_at = nowIso;
     this.saveToStorage();
     const payload = this.buildPayload();
@@ -1242,6 +1250,13 @@ export class MockApiClient implements ApiClient {
     };
     this.photoDataUrls[photoId] = dataUrl;
     flower.photos.push(photo);
+    if (flower.photos.length > MAX_PHOTOS_PER_FLOWER) {
+      const overflow = flower.photos.length - MAX_PHOTOS_PER_FLOWER;
+      const evicted = flower.photos.splice(0, overflow);
+      for (const oldPhoto of evicted) {
+        delete this.photoDataUrls[oldPhoto.id];
+      }
+    }
     flower.updated_at = nowIso;
     this.saveToStorage();
     this.notify(this.buildPayload());

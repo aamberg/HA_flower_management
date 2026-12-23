@@ -854,3 +854,52 @@ async def test_ws_placeable_crud_room_recompute_and_floor_cascade(
             )
 
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_water_flower_retains_latest_ten_events(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+
+    upsert = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 601,
+            "type": f"{DOMAIN}/flower/upsert",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Fern",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.35,
+            "watering_interval_days": 5,
+        },
+    )
+    flower_id = upsert["result"]["flower"]["id"]
+
+    event_ids: list[str] = []
+    for idx in range(12):
+        w_res = await dispatch_ws_command(
+            hass,
+            ws_connection,
+            {
+                "id": 610 + idx,
+                "type": f"{DOMAIN}/flower/water",
+                "flower_id": flower_id,
+                "note": f"Water #{idx + 1}",
+            },
+        )
+        assert w_res["success"] is True
+        event_ids.append(w_res["result"]["event"]["id"])
+
+    state_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {"id": 630, "type": f"{DOMAIN}/get_state"},
+    )
+    history = state_res["result"]["data"]["flowers"][flower_id]["watering_history"]
+    assert [ev["id"] for ev in history] == event_ids[-10:]
+
+    assert await async_unload_entry(hass, config_entry) is True

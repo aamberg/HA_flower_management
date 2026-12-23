@@ -80,6 +80,8 @@ DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 SIGNAL_STATE_UPDATED = f"{DOMAIN}_state_updated"
 
 # Photo storage & processing limits
+MAX_WATERING_HISTORY_PER_FLOWER = 10
+MAX_PHOTOS_PER_FLOWER = 5
 PHOTOS_DIR_NAME = "photos"
 PHOTO_MAX_UPLOAD_BYTES = 15 * 1024 * 1024  # 15 MB
 PHOTO_MULTIPART_OVERHEAD_BYTES = 64 * 1024  # 64 KB for multipart headers
