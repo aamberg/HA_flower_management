@@ -221,6 +221,13 @@ export interface RoomClimateReadings {
 
 export type ZoneClimateReadings = RoomClimateReadings;
 
+export interface HomeLocation {
+  latitude: number;
+  longitude: number;
+  time_zone: string;
+  configured: boolean;
+}
+
 export interface FlowerManagementStatePayload {
   data: FlowerManagementData;
   flower_statuses: Record<string, ComputedFlowerStatus>;
@@ -229,6 +236,7 @@ export interface FlowerManagementStatePayload {
   room_climate: Record<string, RoomClimateReadings>;
   zone_climate: Record<string, ZoneClimateReadings>;
   ai_available: boolean;
+  location?: HomeLocation;
 }
 
 export interface SaveFloorplanInput {

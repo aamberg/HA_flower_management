@@ -38,6 +38,7 @@ export interface PlantsSceneHandles {
   root: THREE.Group;
   handles: Map<string, PlantRenderHandle>;
   hitMeshes: THREE.Mesh[];
+  setShadowsEnabled: (enabled: boolean) => void;
   applyTheme: (theme: ThemeMode) => void;
   dispose: () => void;
 }
@@ -605,10 +606,24 @@ export function buildPlantsMeshes(
     });
   }
 
+  const excludedFromShadows = new Set<THREE.Object3D>([
+    ...shadowMeshes,
+    ...guideMeshes,
+    ...hitMeshes,
+  ]);
+
   return {
     root,
     handles,
     hitMeshes,
+    setShadowsEnabled(enabled: boolean) {
+      root.traverse((obj) => {
+        if (!(obj as THREE.Mesh).isMesh) return;
+        if (excludedFromShadows.has(obj)) return;
+        obj.castShadow = enabled;
+        obj.receiveShadow = enabled;
+      });
+    },
     applyTheme(theme: ThemeMode) {
       const shadowMat =
         theme === "dark" ? cache.shadowMatDark : cache.shadowMatLight;

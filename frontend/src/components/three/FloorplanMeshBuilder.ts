@@ -58,6 +58,7 @@ export interface FloorplanSceneHandles {
   bounds: FloorBounds3D;
   setWallHeightRatio: (wallId: string, ratio: number) => void;
   setActiveRoomHighlight: (roomId: string | null) => void;
+  setShadowCastingEnabled: (enabled: boolean) => void;
   applyTheme: (theme: ThemeMode) => void;
   dispose: () => void;
 }
@@ -206,9 +207,23 @@ export function buildFloorplanMeshes(
   const root = new THREE.Group();
   root.name = `floorplan_${floor.id}`;
 
+  // Invisible full-height wall & room-ceiling shadow casters (active only in Sun Mode).
+  const shadowCasterGroup = new THREE.Group();
+  shadowCasterGroup.name = `shadow_casters_${floor.id}`;
+  shadowCasterGroup.visible = false;
+  root.add(shadowCasterGroup);
+
   const geometries: THREE.BufferGeometry[] = [];
   const materials: THREE.Material[] = [];
   const textures: THREE.Texture[] = [];
+
+  const shadowCasterMaterial = new THREE.MeshBasicMaterial({
+    colorWrite: false,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    shadowSide: THREE.DoubleSide,
+  });
+  materials.push(shadowCasterMaterial);
 
   const palette = initialTheme === "dark" ? DARK_PALETTE : LIGHT_PALETTE;
   const wallMaterial = new THREE.MeshLambertMaterial({
@@ -339,6 +354,13 @@ export function buildFloorplanMeshes(
         singleMesh: mesh,
         masonryMeshes: [mesh],
       });
+
+      // Invisible full-height shadow caster for walls without openings.
+      const shadowMesh = new THREE.Mesh(geom, shadowCasterMaterial);
+      shadowMesh.position.set((a.x + b.x) / 2, 0, (a.y + b.y) / 2);
+      shadowMesh.rotation.y = -Math.atan2(dy, dx);
+      shadowMesh.castShadow = true;
+      shadowCasterGroup.add(shadowMesh);
       continue;
     }
 
@@ -348,6 +370,12 @@ export function buildFloorplanMeshes(
     group.position.set((a.x + b.x) / 2, 0, (a.y + b.y) / 2);
     group.rotation.y = -Math.atan2(dy, dx);
     root.add(group);
+
+    // Full-height shadow caster group aligned to this wall segment.
+    const wallShadowGroup = new THREE.Group();
+    wallShadowGroup.position.set((a.x + b.x) / 2, 0, (a.y + b.y) / 2);
+    wallShadowGroup.rotation.y = -Math.atan2(dy, dx);
+    shadowCasterGroup.add(wallShadowGroup);
 
     const slices: WallSliceMesh[] = [];
     const masonryMeshes: THREE.Mesh[] = [];
@@ -375,6 +403,10 @@ export function buildFloorplanMeshes(
       slices.push({ mesh, yBottom, yTop });
       if (isMasonry) {
         masonryMeshes.push(mesh);
+        const shadowMesh = new THREE.Mesh(geom, shadowCasterMaterial);
+        shadowMesh.position.set((startM + endM) / 2 - length / 2, yBottom, 0);
+        shadowMesh.castShadow = true;
+        wallShadowGroup.add(shadowMesh);
       }
     };
 
@@ -438,6 +470,25 @@ export function buildFloorplanMeshes(
         addBoxSlice(clampedStart, innerStart, threshTop, headBarBottom, frameDepth, frameMaterial, false);
         addBoxSlice(innerEnd, endM, threshTop, headBarBottom, frameDepth, frameMaterial, false);
         addBoxSlice(clampedStart, endM, headBarBottom, headY, frameDepth, frameMaterial, false);
+
+        if (op.kind === "door") {
+          // Solid doors cast shadows as closed; windows & terrace doors let sunlight through.
+          const doorW = endM - clampedStart;
+          const doorH = headY - sillY;
+          if (doorW > 0.02 && doorH > 0.02) {
+            const doorGeom = new THREE.BoxGeometry(
+              doorW,
+              doorH,
+              Math.min(thickness, 0.05),
+            );
+            doorGeom.translate(0, doorH / 2, 0);
+            geometries.push(doorGeom);
+            const doorShadow = new THREE.Mesh(doorGeom, shadowCasterMaterial);
+            doorShadow.position.set((clampedStart + endM) / 2 - length / 2, sillY, 0);
+            doorShadow.castShadow = true;
+            wallShadowGroup.add(doorShadow);
+          }
+        }
 
         if (op.kind === "terrace_single" || op.kind === "terrace_double") {
           // Tall framed glass patio door
@@ -546,6 +597,15 @@ export function buildFloorplanMeshes(
     mesh.userData.roomId = room.id;
 
     root.add(mesh);
+
+    // Invisible room ceiling shadow caster at y = wallHeight so sunlight enters
+    // enclosed rooms exclusively through windows & terrace doors.
+    const ceilingMesh = new THREE.Mesh(geom, shadowCasterMaterial);
+    ceilingMesh.name = `ceiling_shadow_${room.id}`;
+    ceilingMesh.rotation.x = -Math.PI / 2;
+    ceilingMesh.position.y = wallHeight;
+    ceilingMesh.castShadow = true;
+    shadowCasterGroup.add(ceilingMesh);
 
     const centroid = polygonCentroid(poly);
     roomInfos.set(room.id, {
@@ -676,6 +736,16 @@ export function buildFloorplanMeshes(
       if (activeRoomId === roomId) return;
       activeRoomId = roomId;
       refreshRoomColors();
+    },
+    setShadowCastingEnabled(enabled: boolean) {
+      shadowCasterGroup.visible = enabled;
+      groundMesh.receiveShadow = enabled;
+      for (const info of roomInfos.values()) {
+        info.mesh.receiveShadow = enabled;
+      }
+      for (const info of zoneFloorInfos) {
+        info.mesh.receiveShadow = enabled;
+      }
     },
     applyTheme(theme: ThemeMode) {
       currentTheme = theme;

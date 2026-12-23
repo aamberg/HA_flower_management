@@ -20,9 +20,14 @@ import type {
   Floor,
   Flower,
   FlowerStatusState,
+  HomeLocation,
   PlaceableItem,
   ThemeMode,
 } from "../../api/types";
+import {
+  computeSolarPosition,
+  solarPositionToLightDirection,
+} from "../../geometry/sunPosition";
 import {
   getRoomsContainingZones,
   polygonCentroid,
@@ -119,6 +124,17 @@ export class SceneController {
   private flowerStatuses: Record<string, ComputedFlowerStatus> = {};
   private theme: ThemeMode;
   private wallMode: WallCutawayMode = "auto";
+  private sunMode = false;
+  private sunDate: Date = new Date();
+  private sunLocation: HomeLocation = {
+    latitude: 52.52,
+    longitude: 13.405,
+    time_zone: "UTC",
+    configured: false,
+  };
+  private readonly shadowMapSize: number;
+  private readonly sunLowColor = new THREE.Color(0xffa95c);
+  private readonly sunHighColor = new THREE.Color(0xfff6e5);
 
   private floorplanHandles: FloorplanSceneHandles | null = null;
   private furnitureHandles: FurnitureSceneHandles | null = null;
@@ -175,6 +191,7 @@ export class SceneController {
     this.maxPixelRatio = this.isTouchDevice
       ? MAX_PIXEL_RATIO_MOBILE
       : MAX_PIXEL_RATIO_DESKTOP;
+    this.shadowMapSize = this.isTouchDevice ? 1024 : 2048;
 
     this.width = Math.max(1, container.clientWidth);
     this.height = Math.max(1, container.clientHeight);
@@ -225,7 +242,11 @@ export class SceneController {
 
     this.dirLight = new THREE.DirectionalLight(0xfff7e8, 0.85);
     this.dirLight.position.set(10, 18, 12);
+    this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize);
+    this.dirLight.shadow.bias = -0.0005;
+    this.dirLight.shadow.normalBias = 0.025;
     this.scene.add(this.dirLight);
+    this.scene.add(this.dirLight.target);
 
     this.ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
     this.scene.add(this.ambientLight);
@@ -272,6 +293,9 @@ export class SceneController {
   }
 
   private applyThemeLighting(theme: ThemeMode): void {
+    this.dirLight.position.set(10, 18, 12);
+    this.dirLight.target.position.set(0, 0, 0);
+    this.dirLight.target.updateMatrixWorld();
     if (theme === "dark") {
       this.scene.background = new THREE.Color(0x14181e);
       this.hemiLight.color.setHex(0xd8e2f0);
@@ -291,6 +315,125 @@ export class SceneController {
     }
   }
 
+  private fitShadowCameraToBounds(): void {
+    const bounds = this.floorplanHandles?.bounds ?? {
+      minX: -4,
+      maxX: 4,
+      minZ: -4,
+      maxZ: 4,
+      centerX: 0,
+      centerZ: 0,
+      radius: 5,
+    };
+    const extent = Math.max(4, bounds.radius + 2.5);
+    const cam = this.dirLight.shadow.camera;
+    cam.left = -extent;
+    cam.right = extent;
+    cam.top = extent;
+    cam.bottom = -extent;
+    cam.near = 1;
+    cam.far = Math.max(40, extent * 4 + 24);
+    cam.updateProjectionMatrix();
+  }
+
+  private applySunLighting(): void {
+    if (!this.sunMode) {
+      this.renderer.shadowMap.enabled = false;
+      this.dirLight.castShadow = false;
+      this.floorplanHandles?.setShadowCastingEnabled(false);
+      this.furnitureHandles?.setShadowsEnabled(false);
+      this.plantsHandles?.setShadowsEnabled(false);
+      this.applyThemeLighting(this.theme);
+      return;
+    }
+
+    const bounds = this.floorplanHandles?.bounds ?? {
+      centerX: 0,
+      centerZ: 0,
+      radius: 5,
+    };
+    const northAngleDeg = this.floor?.north_angle_deg ?? 0;
+    const pos = computeSolarPosition(
+      this.sunDate,
+      this.sunLocation.latitude,
+      this.sunLocation.longitude,
+    );
+
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.floorplanHandles?.setShadowCastingEnabled(true);
+    this.furnitureHandles?.setShadowsEnabled(true);
+    this.plantsHandles?.setShadowsEnabled(true);
+    this.fitShadowCameraToBounds();
+
+    if (!pos.isDaylight) {
+      // Dim, readable twilight state when sun is below horizon.
+      this.dirLight.castShadow = false;
+      this.dirLight.intensity = 0;
+      this.scene.background = new THREE.Color(
+        this.theme === "dark" ? 0x0f141d : 0x2a3446,
+      );
+      this.hemiLight.color.setHex(0x9fb6d8);
+      this.hemiLight.groundColor.setHex(0x28303d);
+      this.hemiLight.intensity = 0.52;
+      this.ambientLight.intensity = 0.28;
+      return;
+    }
+
+    const dir = solarPositionToLightDirection(pos, northAngleDeg);
+    const sunDist = Math.max(18, bounds.radius * 2.8);
+    this.dirLight.target.position.set(bounds.centerX, 0, bounds.centerZ);
+    this.dirLight.target.updateMatrixWorld();
+    this.dirLight.position.set(
+      bounds.centerX + dir.x * sunDist,
+      dir.y * sunDist,
+      bounds.centerZ + dir.z * sunDist,
+    );
+    this.dirLight.castShadow = true;
+
+    // Smooth color & intensity transition from golden hour (0–18°) to full sun.
+    const tElev = Math.max(0, Math.min(1, pos.elevationDeg / 18));
+    this.dirLight.color.copy(this.sunLowColor).lerp(this.sunHighColor, tElev);
+    this.dirLight.intensity = 0.65 + tElev * 1.15;
+
+    if (this.theme === "dark") {
+      this.scene.background = new THREE.Color(0x161c26);
+      this.hemiLight.color.setHex(0xcbd8ec);
+      this.hemiLight.groundColor.setHex(0x232830);
+      this.hemiLight.intensity = 0.48 + tElev * 0.16;
+      this.ambientLight.intensity = 0.2;
+    } else {
+      const skyLow = 0xd9d2c9;
+      const skyHigh = 0xe9eef4;
+      this.scene.background = new THREE.Color(skyLow).lerp(
+        new THREE.Color(skyHigh),
+        tElev,
+      );
+      this.hemiLight.color.setHex(0xf4f7fc);
+      this.hemiLight.groundColor.setHex(0xc5bdb1);
+      this.hemiLight.intensity = 0.5 + tElev * 0.22;
+      this.ambientLight.intensity = 0.18;
+    }
+  }
+
+  setSunMode(enabled: boolean): void {
+    if (this.sunMode === enabled) return;
+    this.sunMode = enabled;
+    this.applySunLighting();
+    this.renderer.shadowMap.needsUpdate = true;
+    this.requestRender();
+  }
+
+  setSunState(date: Date, location: HomeLocation): void {
+    this.sunDate = date;
+    this.sunLocation = location;
+    if (this.sunMode) {
+      this.applySunLighting();
+      this.renderer.shadowMap.needsUpdate = true;
+      this.requestRender();
+    }
+  }
+
   private getActivePlantsHandles(): PlantsSceneHandles | null {
     return this.plantsHandles;
   }
@@ -298,7 +441,7 @@ export class SceneController {
   setTheme(theme: ThemeMode): void {
     if (this.theme === theme) return;
     this.theme = theme;
-    this.applyThemeLighting(theme);
+    this.applySunLighting();
     this.floorplanHandles?.applyTheme(theme);
     this.furnitureHandles?.applyTheme(theme);
     this.plantsHandles?.applyTheme(theme);
@@ -339,6 +482,7 @@ export class SceneController {
 
     this.floorplanHandles = buildFloorplanMeshes(floor, this.theme);
     this.scene.add(this.floorplanHandles.root);
+    this.applySunLighting();
 
     if (isNewFloor) {
       this.resetCamera();
@@ -355,6 +499,7 @@ export class SceneController {
       this.furnitureHandles = null;
     }
     this.furnitureHandles = buildFurnitureMeshes(placeables, this.theme);
+    this.furnitureHandles.setShadowsEnabled(this.sunMode);
     this.scene.add(this.furnitureHandles.root);
 
     // Re-sync plant shadows & vertical guide lines against updated furniture surfaces
@@ -375,6 +520,7 @@ export class SceneController {
       this.theme,
       this.placeables,
     );
+    this.plantsHandles.setShadowsEnabled(this.sunMode);
     this.scene.add(this.plantsHandles.root);
   }
 

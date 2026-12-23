@@ -420,6 +420,7 @@ export function App({
           flowerStatuses={store.state.flower_statuses}
           roomClimate={store.state.room_climate ?? {}}
           zoneClimate={store.state.zone_climate ?? {}}
+          location={store.state.location}
           theme={theme}
           onOpenFlowerMenu={(flowerId, anchor) =>
             setQuickMenu({ flowerId, anchor })

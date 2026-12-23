@@ -1,18 +1,39 @@
-import { Compass, Droplets, Layers, Thermometer } from "lucide-react";
+import {
+  Compass,
+  Droplets,
+  Layers,
+  Moon,
+  Sun,
+  Thermometer,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ClimateReading,
   ComputedFlowerStatus,
   Floor,
   Flower,
+  HomeLocation,
   PlaceableItem,
   RoomClimateReadings,
   ThemeMode,
   ZoneClimateReadings,
 } from "../../api/types";
+import {
+  buildDateAtLocalMinutes,
+  computeSolarPosition,
+  formatTimeMinutes,
+  getCurrentDateAndMinutes,
+} from "../../geometry/sunPosition";
 import type { WallCutawayMode } from "../../geometry/wallCutaway";
 import type { Translator } from "../../i18n";
 import { SceneController, type HoverTooltipState } from "./SceneController";
+
+const FALLBACK_LOCATION: HomeLocation = {
+  latitude: 52.52,
+  longitude: 13.405,
+  time_zone: "UTC",
+  configured: false,
+};
 
 export interface SceneView3DProps {
   t: Translator;
@@ -22,6 +43,7 @@ export interface SceneView3DProps {
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   roomClimate?: Record<string, RoomClimateReadings>;
   zoneClimate?: Record<string, ZoneClimateReadings>;
+  location?: HomeLocation;
   theme: ThemeMode;
   onOpenFlowerMenu: (flowerId: string, anchor: { x: number; y: number }) => void;
 }
@@ -80,9 +102,11 @@ export function SceneView3D({
   flowerStatuses,
   roomClimate = {},
   zoneClimate = {},
+  location,
   theme,
   onOpenFlowerMenu,
 }: SceneView3DProps) {
+  const effectiveLocation = location ?? FALLBACK_LOCATION;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<SceneController | null>(null);
   const roomLabelNodesRef = useRef<Map<string, HTMLElement>>(new Map());
@@ -92,8 +116,35 @@ export function SceneView3D({
   onOpenFlowerMenuRef.current = onOpenFlowerMenu;
 
   const [wallMode, setWallMode] = useState<WallCutawayMode>("auto");
+  const [sunMode, setSunMode] = useState(false);
+  const [sunDateIso, setSunDateIso] = useState(
+    () => getCurrentDateAndMinutes(effectiveLocation.time_zone).dateIso,
+  );
+  const [sunMinutes, setSunMinutes] = useState(
+    () => getCurrentDateAndMinutes(effectiveLocation.time_zone).minutes,
+  );
   const [hover, setHover] = useState<HoverTooltipState | null>(null);
   const [contextLost, setContextLost] = useState(false);
+
+  const sunDate = useMemo(
+    () =>
+      buildDateAtLocalMinutes(
+        sunDateIso,
+        sunMinutes,
+        effectiveLocation.time_zone,
+      ),
+    [sunDateIso, sunMinutes, effectiveLocation.time_zone],
+  );
+
+  const solarPos = useMemo(
+    () =>
+      computeSolarPosition(
+        sunDate,
+        effectiveLocation.latitude,
+        effectiveLocation.longitude,
+      ),
+    [sunDate, effectiveLocation.latitude, effectiveLocation.longitude],
+  );
 
   const isTouchDevice =
     typeof window !== "undefined" &&
@@ -179,6 +230,20 @@ export function SceneView3D({
   useEffect(() => {
     controllerRef.current?.setWallMode(wallMode);
   }, [wallMode]);
+
+  useEffect(() => {
+    controllerRef.current?.setSunState(sunDate, effectiveLocation);
+  }, [sunDate, effectiveLocation]);
+
+  useEffect(() => {
+    controllerRef.current?.setSunMode(sunMode);
+  }, [sunMode]);
+
+  const handleResetSunNow = () => {
+    const now = getCurrentDateAndMinutes(effectiveLocation.time_zone);
+    setSunDateIso(now.dateIso);
+    setSunMinutes(now.minutes);
+  };
 
   const hasGeometry =
     Object.keys(floor.walls).length > 0 || flowers.length > 0;
@@ -266,6 +331,19 @@ export function SceneView3D({
       <div className="fm-3d-hud">
         <button
           type="button"
+          className={`fm-3d-hud-btn ${sunMode ? "fm-3d-hud-btn-active" : ""}`}
+          aria-pressed={sunMode}
+          onClick={() => setSunMode((prev) => !prev)}
+        >
+          {sunMode && !solarPos.isDaylight ? (
+            <Moon size={14} aria-hidden="true" />
+          ) : (
+            <Sun size={14} aria-hidden="true" />
+          )}
+          <span>{t("scene3d.sunMode")}</span>
+        </button>
+        <button
+          type="button"
           className={`fm-3d-hud-btn ${wallMode === "all_low" ? "fm-3d-hud-btn-active" : ""}`}
           onClick={() =>
             setWallMode((prev) => (prev === "auto" ? "all_low" : "auto"))
@@ -288,8 +366,73 @@ export function SceneView3D({
         </button>
       </div>
 
+      {/* Compact Sun Mode Date & Time Scrubber */}
+      {sunMode && (
+        <div
+          className="fm-sun-bar"
+          role="region"
+          aria-label={t("scene3d.sunControlsAria")}
+        >
+          <input
+            type="date"
+            className="fm-sun-date"
+            value={sunDateIso}
+            aria-label={t("scene3d.sunDateAria")}
+            onChange={(e) => {
+              if (e.target.value) setSunDateIso(e.target.value);
+            }}
+          />
+          <div className="fm-sun-slider-wrap">
+            <input
+              type="range"
+              className="fm-sun-slider"
+              min={0}
+              max={1435}
+              step={5}
+              value={sunMinutes}
+              aria-label={t("scene3d.sunTimeAria")}
+              onChange={(e) => setSunMinutes(Number(e.target.value))}
+            />
+            <span className="fm-sun-time">{formatTimeMinutes(sunMinutes)}</span>
+          </div>
+          <button
+            type="button"
+            className="fm-sun-now-btn"
+            onClick={handleResetSunNow}
+          >
+            {t("scene3d.sunNow")}
+          </button>
+          <span
+            className={`fm-sun-readout ${!solarPos.isDaylight ? "is-night" : ""}`}
+          >
+            {solarPos.isDaylight ? (
+              <>
+                <Sun size={12} aria-hidden="true" />
+                <span>
+                  {Math.round(solarPos.elevationDeg)}° ·{" "}
+                  {Math.round(solarPos.azimuthDeg)}°
+                </span>
+              </>
+            ) : (
+              <>
+                <Moon size={12} aria-hidden="true" />
+                <span>{t("scene3d.sunNight")}</span>
+              </>
+            )}
+          </span>
+          {!effectiveLocation.configured && (
+            <span
+              className="fm-sun-fallback-badge"
+              title={t("scene3d.sunLocationFallback")}
+            >
+              {t("scene3d.sunLocationFallbackShort")}
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Subtle Bottom-Left Interaction Hint */}
-      {hasGeometry && (
+      {hasGeometry && !sunMode && (
         <div className="fm-3d-hint">
           {isTouchDevice ? t("scene3d.hintTouch") : t("scene3d.hintDesktop")}
         </div>

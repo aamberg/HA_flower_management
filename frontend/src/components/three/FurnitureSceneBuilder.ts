@@ -18,6 +18,7 @@ import type { BuiltFurnitureMesh } from "../../furniture/types";
 
 export interface FurnitureSceneHandles {
   root: THREE.Group;
+  setShadowsEnabled: (enabled: boolean) => void;
   applyTheme: (theme: ThemeMode) => void;
   dispose: () => void;
 }
@@ -57,6 +58,14 @@ export function buildFurnitureMeshes(
 
   return {
     root,
+    setShadowsEnabled: (enabled: boolean) => {
+      root.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          obj.castShadow = enabled;
+          obj.receiveShadow = enabled;
+        }
+      });
+    },
     applyTheme: (theme: ThemeMode) => {
       for (const built of builtItems) {
         built.applyTheme(theme);
