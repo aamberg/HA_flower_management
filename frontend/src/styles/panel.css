@@ -2677,7 +2677,9 @@
 .fm-sun-time {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  min-width: 38px;
+  width: 40px;
+  flex-shrink: 0;
+  text-align: right;
 }
 
 .fm-sun-now-btn {
@@ -2699,7 +2701,10 @@
 .fm-sun-readout {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  width: 98px;
+  flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 999px;
   background: color-mix(in srgb, #e09f24 16%, transparent);
