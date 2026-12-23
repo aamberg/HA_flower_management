@@ -15,10 +15,13 @@ import { coffeeTableItem } from "./items/coffee_table";
 import { deskItem } from "./items/desk";
 import { diningChairItem } from "./items/dining_chair";
 import { diningTableItem } from "./items/dining_table";
+import { doubleBedItem } from "./items/double_bed";
+import { dresserItem } from "./items/dresser";
 import { kitchenCounterItem } from "./items/kitchen_counter";
 import { kitchenSinkItem } from "./items/kitchen_sink";
 import { kitchenStoveItem } from "./items/kitchen_stove";
 import { laptopItem } from "./items/laptop";
+import { nightstandItem } from "./items/nightstand";
 import { officeChairItem } from "./items/office_chair";
 import { pcMonitorItem } from "./items/pc_monitor";
 import { plantStandItem } from "./items/plant_stand";
@@ -26,6 +29,9 @@ import { refrigeratorItem } from "./items/refrigerator";
 import { sideboardItem } from "./items/sideboard";
 import { sofaItem } from "./items/sofa";
 import { tvItem } from "./items/tv";
+import { tvStandItem } from "./items/tv_stand";
+import { wallShelfItem } from "./items/wall_shelf";
+import { wardrobeItem } from "./items/wardrobe";
 import type { FurnitureCatalogItem, FurnitureCategory } from "./types";
 
 export const FURNITURE_CATEGORIES: ReadonlyArray<{
@@ -46,7 +52,11 @@ export const FURNITURE_CATALOG_LIST: readonly FurnitureCatalogItem[] = [
   plantStandItem,
   deskItem,
   sideboardItem,
+  tvStandItem,
+  dresserItem,
+  wardrobeItem,
   bookshelfItem,
+  wallShelfItem,
   kitchenCounterItem,
   refrigeratorItem,
   kitchenStoveItem,
@@ -56,6 +66,8 @@ export const FURNITURE_CATALOG_LIST: readonly FurnitureCatalogItem[] = [
   diningChairItem,
   officeChairItem,
   bedItem,
+  doubleBedItem,
+  nightstandItem,
   tvItem,
   pcMonitorItem,
   laptopItem,

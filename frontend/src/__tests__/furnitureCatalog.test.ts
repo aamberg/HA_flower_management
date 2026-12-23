@@ -15,7 +15,11 @@ const EXPECTED_IDS = [
   "dining_table",
   "coffee_table",
   "sideboard",
+  "tv_stand",
+  "dresser",
+  "wardrobe",
   "bookshelf",
+  "wall_shelf",
   "plant_stand",
   "desk",
   "kitchen_counter",
@@ -27,14 +31,16 @@ const EXPECTED_IDS = [
   "dining_chair",
   "office_chair",
   "bed",
+  "double_bed",
+  "nightstand",
   "tv",
   "pc_monitor",
   "laptop",
 ] as const;
 
 describe("furniture catalog", () => {
-  it("registers all 18 catalog items with unique IDs and translations", () => {
-    expect(FURNITURE_CATALOG_LIST).toHaveLength(18);
+  it("registers all 24 catalog items with unique IDs and translations", () => {
+    expect(FURNITURE_CATALOG_LIST).toHaveLength(24);
     for (const id of EXPECTED_IDS) {
       const item = getFurnitureItem(id);
       expect(item, `Missing catalog item: ${id}`).toBeDefined();
@@ -56,11 +62,16 @@ describe("furniture catalog", () => {
       "dining_table",
       "coffee_table",
       "sideboard",
+      "tv_stand",
+      "dresser",
+      "wardrobe",
       "bookshelf",
+      "wall_shelf",
       "plant_stand",
       "desk",
       "kitchen_counter",
       "refrigerator",
+      "nightstand",
     ]) {
       expect(getFurnitureItem(id)?.defaultCanPlaceFlowers).toBe(true);
     }
@@ -70,6 +81,7 @@ describe("furniture catalog", () => {
       "dining_chair",
       "office_chair",
       "bed",
+      "double_bed",
       "kitchen_stove",
       "kitchen_sink",
       "tv",
@@ -79,7 +91,11 @@ describe("furniture catalog", () => {
       expect(getFurnitureItem(id)?.defaultCanPlaceFlowers).toBe(false);
     }
     expect(getFurnitureItem("bookshelf")?.defaultCanWallMount).toBe(true);
+    expect(getFurnitureItem("wall_shelf")?.defaultCanWallMount).toBe(true);
+    expect(getFurnitureItem("wall_shelf")?.defaultElevationM).toBe(1.4);
     expect(getFurnitureItem("tv")?.defaultCanWallMount).toBe(true);
+    expect(getFurnitureItem("bed")?.defaultWidthM).toBe(1.0);
+    expect(getFurnitureItem("double_bed")?.defaultWidthM).toBe(1.8);
     for (const id of ["tv", "pc_monitor", "laptop"]) {
       expect(getFurnitureItem(id)?.snapToFurnitureSurface).toBe(true);
     }

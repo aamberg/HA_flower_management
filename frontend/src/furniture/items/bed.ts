@@ -10,14 +10,14 @@ export const bedItem: FurnitureCatalogItem = {
   id: "bed",
   labelKey: "furniture.item.bed",
   category: "bedroom",
-  defaultWidthM: 1.6,
+  defaultWidthM: 1.0,
   defaultDepthM: 2.0,
-  defaultHeightM: 0.95,
+  defaultHeightM: 0.9,
   defaultColor: "#8c9bb0",
   defaultCanPlaceFlowers: false,
   defaultCanWallMount: false,
   render2D({ width_m: w, depth_m: d, primaryColor, accentColor, highlightColor, strokeColor }) {
-    const pillowW = Math.min(0.62, w * 0.39);
+    const pillowW = Math.min(0.68, w * 0.72);
     const pillowD = Math.min(0.36, d * 0.19);
     const headD = Math.min(0.12, d * 0.07);
     return [
@@ -43,21 +43,10 @@ export const bedItem: FurnitureCatalogItem = {
         rx: 0.02,
         fill: accentColor,
       },
-      // 2 pillows near headboard
+      // Single centered pillow near headboard
       {
         kind: "rect",
-        x: -w * 0.44,
-        y: -d / 2 + headD + 0.05,
-        width: pillowW,
-        height: pillowD,
-        rx: 0.04,
-        fill: "#ffffff",
-        stroke: strokeColor,
-        strokeWidth: 0.014,
-      },
-      {
-        kind: "rect",
-        x: w * 0.44 - pillowW,
+        x: -pillowW / 2,
         y: -d / 2 + headD + 0.05,
         width: pillowW,
         height: pillowD,
@@ -151,21 +140,19 @@ export const bedItem: FurnitureCatalogItem = {
       -d * 0.06,
       rig.highlight,
     );
-    // 2 pillows near headboard
-    const pillowW = Math.min(0.58, w * 0.36);
+    // Single centered pillow near headboard
+    const pillowW = Math.min(0.64, w * 0.68);
     const pillowD = Math.min(0.34, d * 0.18);
-    for (const sx of [-1, 1]) {
-      addBox(
-        group,
-        pillowW,
-        0.1,
-        pillowD,
-        sx * (w * 0.22),
-        mattressTopY + 0.05,
-        -d / 2 + headD + pillowD * 0.65,
-        rig.neutralLight,
-      );
-    }
+    addBox(
+      group,
+      pillowW,
+      0.1,
+      pillowD,
+      0,
+      mattressTopY + 0.05,
+      -d / 2 + headD + pillowD * 0.65,
+      rig.neutralLight,
+    );
 
     return finalizeFurnitureMesh(group, rig);
   },
