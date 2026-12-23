@@ -243,6 +243,7 @@ export const en = {
   "furniture.category.seating": "Seating",
   "furniture.category.bedroom": "Bedroom",
   "furniture.category.kitchen": "Kitchen",
+  "furniture.category.bathroom": "Bathroom",
   "furniture.category.electronics": "Electronics",
   "furniture.category.all": "All",
   "furniture.catalogTitle": "Furniture Catalog",
@@ -286,6 +287,12 @@ export const en = {
   "furniture.item.bed": "Single Bed",
   "furniture.item.double_bed": "Double Bed",
   "furniture.item.nightstand": "Nightstand",
+  "furniture.item.toilet": "Toilet",
+  "furniture.item.bathroom_sink": "Bathroom Sink",
+  "furniture.item.shower": "Shower",
+  "furniture.item.bathtub": "Bathtub",
+  "furniture.item.bathroom_cabinet": "Bathroom Cabinet",
+  "furniture.item.washing_machine": "Washing Machine",
 } as const;
 
 export type TranslationKey = keyof typeof en;

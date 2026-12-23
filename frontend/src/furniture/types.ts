@@ -22,6 +22,7 @@ export type FurnitureCategory =
   | "seating"
   | "bedroom"
   | "kitchen"
+  | "bathroom"
   | "electronics";
 
 export type Furniture2DPart =

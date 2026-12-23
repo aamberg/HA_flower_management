@@ -33,14 +33,21 @@ const EXPECTED_IDS = [
   "bed",
   "double_bed",
   "nightstand",
+  "toilet",
+  "bathroom_sink",
+  "shower",
+  "bathtub",
+  "bathroom_cabinet",
+  "washing_machine",
   "tv",
   "pc_monitor",
   "laptop",
 ] as const;
 
 describe("furniture catalog", () => {
-  it("registers all 24 catalog items with unique IDs and translations", () => {
-    expect(FURNITURE_CATALOG_LIST).toHaveLength(24);
+  it("registers all 30 catalog items with unique IDs and translations", () => {
+    expect(FURNITURE_CATALOG_LIST).toHaveLength(30);
+    expect(FURNITURE_CATEGORIES).toHaveLength(7);
     for (const id of EXPECTED_IDS) {
       const item = getFurnitureItem(id);
       expect(item, `Missing catalog item: ${id}`).toBeDefined();
@@ -72,6 +79,8 @@ describe("furniture catalog", () => {
       "kitchen_counter",
       "refrigerator",
       "nightstand",
+      "bathroom_cabinet",
+      "washing_machine",
     ]) {
       expect(getFurnitureItem(id)?.defaultCanPlaceFlowers).toBe(true);
     }
@@ -84,6 +93,10 @@ describe("furniture catalog", () => {
       "double_bed",
       "kitchen_stove",
       "kitchen_sink",
+      "toilet",
+      "bathroom_sink",
+      "shower",
+      "bathtub",
       "tv",
       "pc_monitor",
       "laptop",
@@ -93,6 +106,8 @@ describe("furniture catalog", () => {
     expect(getFurnitureItem("bookshelf")?.defaultCanWallMount).toBe(true);
     expect(getFurnitureItem("wall_shelf")?.defaultCanWallMount).toBe(true);
     expect(getFurnitureItem("wall_shelf")?.defaultElevationM).toBe(1.4);
+    expect(getFurnitureItem("bathroom_cabinet")?.defaultCanWallMount).toBe(true);
+    expect(getFurnitureItem("bathroom_cabinet")?.defaultElevationM).toBe(1.25);
     expect(getFurnitureItem("tv")?.defaultCanWallMount).toBe(true);
     expect(getFurnitureItem("bed")?.defaultWidthM).toBe(1.0);
     expect(getFurnitureItem("double_bed")?.defaultWidthM).toBe(1.8);
@@ -140,9 +155,10 @@ describe("furniture catalog", () => {
       expect(box.isEmpty()).toBe(false);
       // Planted at y = 0
       expect(box.min.y).toBeGreaterThanOrEqual(-0.005);
-      // Matches requested height closely (faucet on kitchen_sink rises above countertop)
+      // Matches requested height closely (faucets on sinks rise above countertop)
       expect(box.max.y).toBeGreaterThanOrEqual(item.defaultHeightM * 0.9);
-      const maxRatio = item.id === "kitchen_sink" ? 1.25 : 1.1;
+      const maxRatio =
+        item.id === "kitchen_sink" || item.id === "bathroom_sink" ? 1.25 : 1.1;
       expect(box.max.y).toBeLessThanOrEqual(item.defaultHeightM * maxRatio);
 
       built.applyTheme("dark");

@@ -9,6 +9,9 @@
 
 import type { TranslationKey } from "../i18n/en";
 import { armchairItem } from "./items/armchair";
+import { bathroomCabinetItem } from "./items/bathroom_cabinet";
+import { bathroomSinkItem } from "./items/bathroom_sink";
+import { bathtubItem } from "./items/bathtub";
 import { bedItem } from "./items/bed";
 import { bookshelfItem } from "./items/bookshelf";
 import { coffeeTableItem } from "./items/coffee_table";
@@ -26,12 +29,15 @@ import { officeChairItem } from "./items/office_chair";
 import { pcMonitorItem } from "./items/pc_monitor";
 import { plantStandItem } from "./items/plant_stand";
 import { refrigeratorItem } from "./items/refrigerator";
+import { showerItem } from "./items/shower";
 import { sideboardItem } from "./items/sideboard";
 import { sofaItem } from "./items/sofa";
+import { toiletItem } from "./items/toilet";
 import { tvItem } from "./items/tv";
 import { tvStandItem } from "./items/tv_stand";
 import { wallShelfItem } from "./items/wall_shelf";
 import { wardrobeItem } from "./items/wardrobe";
+import { washingMachineItem } from "./items/washing_machine";
 import type { FurnitureCatalogItem, FurnitureCategory } from "./types";
 
 export const FURNITURE_CATEGORIES: ReadonlyArray<{
@@ -43,6 +49,7 @@ export const FURNITURE_CATEGORIES: ReadonlyArray<{
   { id: "seating", labelKey: "furniture.category.seating" },
   { id: "bedroom", labelKey: "furniture.category.bedroom" },
   { id: "kitchen", labelKey: "furniture.category.kitchen" },
+  { id: "bathroom", labelKey: "furniture.category.bathroom" },
   { id: "electronics", labelKey: "furniture.category.electronics" },
 ];
 
@@ -68,6 +75,12 @@ export const FURNITURE_CATALOG_LIST: readonly FurnitureCatalogItem[] = [
   bedItem,
   doubleBedItem,
   nightstandItem,
+  toiletItem,
+  bathroomSinkItem,
+  showerItem,
+  bathtubItem,
+  bathroomCabinetItem,
+  washingMachineItem,
   tvItem,
   pcMonitorItem,
   laptopItem,

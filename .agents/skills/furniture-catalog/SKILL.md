@@ -46,7 +46,7 @@ Use **meters** everywhere — never hardcode pixel values.
 | --- | --- |
 | `id` | Lowercase `snake_case` identifier (matches filename `items/<id>.ts`). |
 | `labelKey` | `"furniture.item.<id>"` — must exist in both `en.ts` and `de.ts`. |
-| `category` | One of `"tables" \| "storage" \| "seating" \| "bedroom" \| "kitchen"`. |
+| `category` | One of `"tables" \| "storage" \| "seating" \| "bedroom" \| "kitchen" \| "bathroom" \| "electronics"`. |
 | `defaultWidthM` / `defaultDepthM` / `defaultHeightM` | Realistic real-world dimensions in meters (e.g., Dining Table `1.6 × 0.9 × 0.75`). |
 | `defaultColor` | Normalized `#rrggbb` primary surface color (wood/fabric/stone). |
 | `defaultCanPlaceFlowers` | `true` for flat tabletops, shelves, sideboards, desks, counters, and plant stands; `false` for soft seating/beds (`sofa`, `armchair`, `bed`). |
