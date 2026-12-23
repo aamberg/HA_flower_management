@@ -1,6 +1,7 @@
 import type { ApiClient } from "./ApiClient";
 import {
   DEFAULT_DUE_SOON_HOURS,
+  DEFAULT_NORTH_ANGLE_DEG,
   DEFAULT_WALL_HEIGHT_M,
   DEFAULT_WALL_THICKNESS_M,
   computeFlowerStatus,
@@ -10,6 +11,7 @@ import {
   findZoneForPoint,
   formatIsoUtc,
   normalizeHexColor,
+  normalizeNorthAngleDeg,
   roundMeters,
 } from "./status";
 import type {
@@ -198,6 +200,7 @@ export function createSeededMockData(
     order: 0,
     wall_height_m: DEFAULT_WALL_HEIGHT_M,
     wall_thickness_m: DEFAULT_WALL_THICKNESS_M,
+    north_angle_deg: DEFAULT_NORTH_ANGLE_DEG,
     vertices: {
       v1: { id: "v1", x: 0.0, y: 0.0 },
       v2: { id: "v2", x: 5.0, y: 0.0 },
@@ -573,6 +576,7 @@ export class MockApiClient implements ApiClient {
       const parsed = JSON.parse(raw) as FlowerManagementData;
       if (parsed?.schema_version === 1 && Array.isArray(parsed.floors)) {
         for (const floor of parsed.floors) {
+          floor.north_angle_deg = normalizeNorthAngleDeg(floor.north_angle_deg);
           if (!floor.zones || typeof floor.zones !== "object") {
             floor.zones = {};
           }
@@ -895,6 +899,11 @@ export class MockApiClient implements ApiClient {
     } else if (!floor.zones) {
       floor.zones = {};
     }
+    if (input.north_angle_deg !== undefined) {
+      floor.north_angle_deg = normalizeNorthAngleDeg(input.north_angle_deg);
+    } else if (floor.north_angle_deg === undefined) {
+      floor.north_angle_deg = DEFAULT_NORTH_ANGLE_DEG;
+    }
     this.recomputeFlowerRooms(floor);
     this.saveToStorage();
     const payload = this.buildPayload();
@@ -918,6 +927,11 @@ export class MockApiClient implements ApiClient {
       if (input.wall_thickness_m !== undefined) {
         existing.wall_thickness_m = roundMeters(input.wall_thickness_m);
       }
+      if (input.north_angle_deg !== undefined) {
+        existing.north_angle_deg = normalizeNorthAngleDeg(
+          input.north_angle_deg,
+        );
+      }
     } else {
       const floorId = input.floor_id ?? generateId("floor");
       const nextOrder =
@@ -935,6 +949,7 @@ export class MockApiClient implements ApiClient {
         wall_thickness_m: roundMeters(
           input.wall_thickness_m ?? DEFAULT_WALL_THICKNESS_M,
         ),
+        north_angle_deg: normalizeNorthAngleDeg(input.north_angle_deg),
         vertices: {},
         walls: {},
         rooms: {},

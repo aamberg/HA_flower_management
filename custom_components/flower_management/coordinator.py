@@ -27,6 +27,7 @@ from .const import (
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_FLOWER_DIAMETER_M,
     DEFAULT_FLOWER_Z_M,
+    DEFAULT_NORTH_ANGLE_DEG,
     DEFAULT_PLACEABLE_DEPTH_M,
     DEFAULT_PLACEABLE_HEIGHT_M,
     DEFAULT_PLACEABLE_WIDTH_M,
@@ -52,6 +53,7 @@ from .storage import (
     FlowerManagementStorage,
     create_default_floor,
     normalize_hex_color,
+    normalize_north_angle_deg,
     round_m,
 )
 
@@ -331,6 +333,7 @@ class FlowerManagementCoordinator:
         walls: dict[str, Any],
         rooms: dict[str, Any],
         zones: dict[str, Any] | None = None,
+        north_angle_deg: float | None = None,
     ) -> dict[str, Any]:
         """Save floor geometry and recompute room_id/zone_id for flowers on that floor."""
         async with self._lock:
@@ -345,6 +348,10 @@ class FlowerManagementCoordinator:
                 floor["zones"] = deepcopy(zones)
             else:
                 floor.setdefault("zones", {})
+            if north_angle_deg is not None:
+                floor["north_angle_deg"] = normalize_north_angle_deg(north_angle_deg)
+            else:
+                floor.setdefault("north_angle_deg", DEFAULT_NORTH_ANGLE_DEG)
 
             # Recompute room and zone assignments for flowers on this floor
             for flower in self.data.get("flowers", {}).values():
@@ -380,6 +387,7 @@ class FlowerManagementCoordinator:
         order: int | None = None,
         wall_height_m: float | None = None,
         wall_thickness_m: float | None = None,
+        north_angle_deg: float | None = None,
     ) -> dict[str, Any]:
         """Create or update a floor."""
         async with self._lock:
@@ -400,6 +408,10 @@ class FlowerManagementCoordinator:
                     existing["wall_height_m"] = round_m(wall_height_m)
                 if wall_thickness_m is not None:
                     existing["wall_thickness_m"] = round_m(wall_thickness_m)
+                if north_angle_deg is not None:
+                    existing["north_angle_deg"] = normalize_north_angle_deg(
+                        north_angle_deg
+                    )
             else:
                 new_id = floor_id or f"floor_{uuid4().hex[:8]}"
                 next_order = (
@@ -419,6 +431,11 @@ class FlowerManagementCoordinator:
                             wall_thickness_m
                             if wall_thickness_m is not None
                             else default_thickness
+                        ),
+                        north_angle_deg=(
+                            north_angle_deg
+                            if north_angle_deg is not None
+                            else DEFAULT_NORTH_ANGLE_DEG
                         ),
                     )
                 )

@@ -5,12 +5,15 @@ import {
   COALESCE_WINDOW_MS,
   createEmptyEditorHistory,
   type EditorHistoryEntry,
+  floorToSaveInput,
   MAX_EDITOR_HISTORY,
   pushHistoryEntry,
   redoHistory,
   undoHistory,
 } from "../state/editorHistory";
-import type { SaveFloorplanInput, UpsertFlowerInput } from "../api/types";
+import { MockApiClient } from "../api/MockApiClient";
+import { normalizeNorthAngleDeg } from "../api/status";
+import type { Floor, SaveFloorplanInput, UpsertFlowerInput } from "../api/types";
 
 function makeFloorplanInput(floorId: string, wallId: string): SaveFloorplanInput {
   return {
@@ -170,5 +173,54 @@ describe("editorHistory", () => {
 
     expect(canUndoFloor(state, "floor_1")).toBe(true);
     expect(canUndoFloor(state, "floor_2")).toBe(false);
+  });
+
+  it("normalizes and captures north_angle_deg in floor snapshots and MockApiClient", async () => {
+    expect(normalizeNorthAngleDeg(undefined)).toBe(0);
+    expect(normalizeNorthAngleDeg(Number.NaN)).toBe(0);
+    expect(normalizeNorthAngleDeg(360)).toBe(0);
+    expect(normalizeNorthAngleDeg(359.99)).toBe(0);
+    expect(normalizeNorthAngleDeg(-90)).toBe(270);
+    expect(normalizeNorthAngleDeg(45.26)).toBe(45.3);
+    expect(normalizeNorthAngleDeg(405)).toBe(45);
+
+    const floor: Floor = {
+      id: "floor_1",
+      name: "Ground",
+      order: 0,
+      wall_height_m: 2.5,
+      wall_thickness_m: 0.15,
+      north_angle_deg: 135,
+      vertices: {},
+      walls: {},
+      rooms: {},
+      zones: {},
+    };
+    expect(floorToSaveInput(floor).north_angle_deg).toBe(135);
+
+    const client = new MockApiClient({ persist: false });
+    const initial = await client.getState();
+    const f0 = initial.data.floors[0]!;
+    expect(f0.north_angle_deg).toBe(0);
+
+    const updated = await client.saveFloorplan({
+      floor_id: f0.id,
+      vertices: f0.vertices,
+      walls: f0.walls,
+      rooms: f0.rooms,
+      zones: f0.zones,
+      north_angle_deg: -45,
+    });
+    expect(updated.data.floors[0]!.north_angle_deg).toBe(315);
+
+    // Omitting north_angle_deg preserves existing angle
+    const preserved = await client.saveFloorplan({
+      floor_id: f0.id,
+      vertices: f0.vertices,
+      walls: f0.walls,
+      rooms: f0.rooms,
+      zones: f0.zones,
+    });
+    expect(preserved.data.floors[0]!.north_angle_deg).toBe(315);
   });
 });

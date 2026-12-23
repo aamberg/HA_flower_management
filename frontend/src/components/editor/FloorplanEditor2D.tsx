@@ -60,6 +60,7 @@ import {
 } from "../../geometry/furnitureSnap";
 import { getFurnitureItem } from "../../furniture/catalog";
 import type { Translator } from "../../i18n";
+import { CompassWidget } from "./CompassWidget";
 import {
   EditorToolbar,
   type EditorTool,
@@ -323,9 +324,10 @@ export function FloorplanEditor2D({
         walls: next.walls,
         rooms: next.rooms,
         zones: floor.zones ?? {},
+        north_angle_deg: floor.north_angle_deg ?? 0,
       });
     },
-    [floor.id, floor.zones, onSaveFloorplan],
+    [floor.id, floor.zones, floor.north_angle_deg, onSaveFloorplan],
   );
 
   const commitWalls = useCallback(
@@ -336,9 +338,38 @@ export function FloorplanEditor2D({
         walls: nextWalls,
         rooms: floor.rooms,
         zones: floor.zones ?? {},
+        north_angle_deg: floor.north_angle_deg ?? 0,
       });
     },
-    [floor.id, floor.vertices, floor.rooms, floor.zones, onSaveFloorplan],
+    [
+      floor.id,
+      floor.vertices,
+      floor.rooms,
+      floor.zones,
+      floor.north_angle_deg,
+      onSaveFloorplan,
+    ],
+  );
+
+  const handleSetNorthAngle = useCallback(
+    (nextAngleDeg: number) => {
+      void onSaveFloorplan({
+        floor_id: floor.id,
+        vertices: floor.vertices,
+        walls: floor.walls,
+        rooms: floor.rooms,
+        zones: floor.zones ?? {},
+        north_angle_deg: nextAngleDeg,
+      });
+    },
+    [
+      floor.id,
+      floor.vertices,
+      floor.walls,
+      floor.rooms,
+      floor.zones,
+      onSaveFloorplan,
+    ],
   );
 
   const handleUpdateOpening = useCallback(
@@ -2285,6 +2316,11 @@ export function FloorplanEditor2D({
               </g>
             )}
           </svg>
+          <CompassWidget
+            t={t}
+            angleDeg={floor.north_angle_deg ?? 0}
+            onChange={handleSetNorthAngle}
+          />
           {zoneError && (
             <div className="fm-zone-error-toast" role="alert">
               {zoneError}

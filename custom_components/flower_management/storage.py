@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from copy import deepcopy
 from typing import Any
@@ -16,6 +17,7 @@ from .const import (
     DEFAULT_FLOOR_NAME,
     DEFAULT_FLOWER_DIAMETER_M,
     DEFAULT_FLOWER_Z_M,
+    DEFAULT_NORTH_ANGLE_DEG,
     DEFAULT_PLACEABLE_DEPTH_M,
     DEFAULT_PLACEABLE_HEIGHT_M,
     DEFAULT_PLACEABLE_WIDTH_M,
@@ -38,6 +40,20 @@ _HEX_COLOR_RE = re.compile(r"^#(?:([0-9a-fA-F]{3})|([0-9a-fA-F]{6}))$")
 def round_m(value: float | int) -> float:
     """Round a meter measurement to millimeter precision (0.001 m)."""
     return round(float(value), COORD_PRECISION)
+
+
+def normalize_north_angle_deg(value: Any) -> float:
+    """Normalize a North orientation angle in degrees to [0.0, 360.0)."""
+    if isinstance(value, bool) or value is None:
+        return DEFAULT_NORTH_ANGLE_DEG
+    try:
+        angle = float(value)
+    except (TypeError, ValueError):
+        return DEFAULT_NORTH_ANGLE_DEG
+    if not math.isfinite(angle):
+        return DEFAULT_NORTH_ANGLE_DEG
+    normalized = round(angle % 360.0, 1) % 360.0
+    return 0.0 if normalized == 0.0 else normalized
 
 
 def normalize_hex_color(value: Any) -> str | None:
@@ -71,6 +87,7 @@ def create_default_floor(
     order: int = 0,
     wall_height_m: float = DEFAULT_WALL_HEIGHT_M,
     wall_thickness_m: float = DEFAULT_WALL_THICKNESS_M,
+    north_angle_deg: float = DEFAULT_NORTH_ANGLE_DEG,
 ) -> dict[str, Any]:
     """Create an empty floor structure with canonical meter defaults."""
     return {
@@ -79,6 +96,7 @@ def create_default_floor(
         "order": int(order),
         "wall_height_m": round_m(wall_height_m),
         "wall_thickness_m": round_m(wall_thickness_m),
+        "north_angle_deg": normalize_north_angle_deg(north_angle_deg),
         "vertices": {},
         "walls": {},
         "rooms": {},
@@ -236,6 +254,7 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
         "wall_thickness_m": round_m(
             floor.get("wall_thickness_m", DEFAULT_WALL_THICKNESS_M)
         ),
+        "north_angle_deg": normalize_north_angle_deg(floor.get("north_angle_deg")),
         "vertices": vertices_out,
         "walls": walls_out,
         "rooms": rooms_out,

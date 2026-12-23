@@ -267,6 +267,7 @@ def ws_subscribe(
         vol.Required("walls"): _bounded_dict(_valid_id, WALL_SCHEMA, MAX_WALLS),
         vol.Required("rooms"): _bounded_dict(_valid_id, ROOM_SCHEMA, MAX_ROOMS),
         vol.Optional("zones"): _bounded_dict(_valid_id, ZONE_SCHEMA, MAX_ZONES),
+        vol.Optional("north_angle_deg"): vol.Any(None, _finite_float(-360.0, 360.0)),
     }
 )
 @websocket_api.async_response
@@ -288,6 +289,7 @@ async def ws_save_floorplan(
             walls=msg["walls"],
             rooms=msg["rooms"],
             zones=msg.get("zones"),
+            north_angle_deg=msg.get("north_angle_deg"),
         )
     except KeyError as err:
         connection.send_error(msg["id"], "not_found", str(err))
@@ -307,6 +309,7 @@ async def ws_save_floorplan(
         vol.Optional("order"): vol.All(vol.Coerce(int), vol.Range(min=-100, max=100)),
         vol.Optional("wall_height_m"): _finite_float(0.5, 20.0),
         vol.Optional("wall_thickness_m"): _finite_float(0.02, 2.0),
+        vol.Optional("north_angle_deg"): vol.Any(None, _finite_float(-360.0, 360.0)),
     }
 )
 @websocket_api.async_response
@@ -328,6 +331,7 @@ async def ws_floor_upsert(
             order=msg.get("order"),
             wall_height_m=msg.get("wall_height_m"),
             wall_thickness_m=msg.get("wall_thickness_m"),
+            north_angle_deg=msg.get("north_angle_deg"),
         )
     except ValueError as err:
         connection.send_error(msg["id"], "invalid_request", str(err))

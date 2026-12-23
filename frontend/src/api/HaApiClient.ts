@@ -70,6 +70,9 @@ export class HaApiClient implements ApiClient {
     if (input.zones !== undefined) {
       payload.zones = input.zones;
     }
+    if (input.north_angle_deg !== undefined) {
+      payload.north_angle_deg = input.north_angle_deg;
+    }
     return this.hass.callWS<FlowerManagementStatePayload>(payload);
   }
 
@@ -87,6 +90,9 @@ export class HaApiClient implements ApiClient {
     }
     if (input.wall_thickness_m !== undefined) {
       payload.wall_thickness_m = input.wall_thickness_m;
+    }
+    if (input.north_angle_deg !== undefined) {
+      payload.north_angle_deg = input.north_angle_deg;
     }
     return this.hass.callWS<FlowerManagementStatePayload>(payload);
   }
