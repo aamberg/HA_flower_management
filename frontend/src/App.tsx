@@ -379,8 +379,10 @@ export function App({
           flowerStatuses={store.state.flower_statuses}
           roomClimate={store.state.room_climate ?? {}}
           zoneClimate={store.state.zone_climate ?? {}}
+          openingStates={store.state.opening_states ?? {}}
           temperatureSensors={store.listClimateSensors("temperature")}
           humiditySensors={store.listClimateSensors("humidity")}
+          openingSensors={store.listOpeningSensors()}
           onSaveFloorplan={handleSaveFloorplanWithHistory}
           onUpsertFlower={handleUpsertFlowerWithHistory}
           onDeleteFlower={handleDeleteFlowerWithHistory}

@@ -58,10 +58,26 @@ export interface WallOpening {
   height_m?: number;
   /** Optional sill elevation override in meters. */
   sill_height_m?: number;
-  /** Optional 2D door/terrace swing direction relative to wall tangent. */
+  /** Optional 2D door/terrace/hinged-window swing direction relative to wall tangent. */
   swing_side?: WallOpeningSwingSide;
-  /** Optional 2D door/terrace hinge end along the wall. */
+  /** Optional 2D door/terrace/hinged-window hinge end along the wall. */
   hinge?: WallOpeningHinge;
+  /** Optional linked Home Assistant binary_sensor entity_id driving open/closed state. */
+  contact_entity_id?: string | null;
+}
+
+export interface OpeningStateReading {
+  is_open: boolean;
+  source: "sensor" | "default";
+  entity_id: string | null;
+  available: boolean;
+}
+
+export interface BinarySensorOption {
+  entity_id: string;
+  friendly_name: string;
+  state: string;
+  device_class?: string;
 }
 
 export interface WallSegment {
@@ -235,6 +251,7 @@ export interface FlowerManagementStatePayload {
   zone_statuses: Record<string, ComputedZoneStatus>;
   room_climate: Record<string, RoomClimateReadings>;
   zone_climate: Record<string, ZoneClimateReadings>;
+  opening_states: Record<string, OpeningStateReading>;
   ai_available: boolean;
   location?: HomeLocation;
 }

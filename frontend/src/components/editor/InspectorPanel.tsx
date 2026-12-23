@@ -10,12 +10,14 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type {
+  BinarySensorOption,
   ClimateReading,
   ClimateSensorKind,
   ClimateSensorOption,
   ComputedFlowerStatus,
   Floor,
   Flower,
+  OpeningStateReading,
   PlaceableItem,
   RoomClimateReadings,
   UpsertPlaceableInput,
@@ -82,8 +84,10 @@ export interface InspectorPanelProps {
   ) => void;
   roomClimate: Record<string, RoomClimateReadings>;
   zoneClimate: Record<string, ZoneClimateReadings>;
+  openingStates?: Record<string, OpeningStateReading>;
   temperatureSensors: ClimateSensorOption[];
   humiditySensors: ClimateSensorOption[];
+  openingSensors?: BinarySensorOption[];
   onUpdateZone: (zone: Zone) => boolean;
   onDeleteZone: (zoneId: string) => void;
   zoneError?: string | null;
@@ -120,8 +124,10 @@ export function InspectorPanel({
   onSetRoomClimate,
   roomClimate,
   zoneClimate,
+  openingStates = {},
   temperatureSensors,
   humiditySensors,
+  openingSensors = [],
   onUpdateZone,
   onDeleteZone,
   zoneError,
@@ -593,6 +599,65 @@ export function InspectorPanel({
               )}
             </div>
           )}
+
+          <label className="fm-field">
+            <span>{t("inspector.openingContactSensor")}</span>
+            <select
+              className="fm-select"
+              value={selectedOpening.contact_entity_id ?? ""}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value) {
+                  onUpdateOpening(selectedOpeningWall.id, {
+                    ...selectedOpening,
+                    contact_entity_id: value,
+                  });
+                } else {
+                  const next = { ...selectedOpening };
+                  delete next.contact_entity_id;
+                  onUpdateOpening(selectedOpeningWall.id, next);
+                }
+              }}
+            >
+              <option value="">{t("inspector.openingContactNone")}</option>
+              {openingSensors.map((sensor) => (
+                <option key={sensor.entity_id} value={sensor.entity_id}>
+                  {sensor.friendly_name}
+                  {sensor.device_class ? ` (${sensor.device_class})` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {(() => {
+            const reading = openingStates[selectedOpening.id];
+            const isOpen = reading
+              ? reading.is_open
+              : selectedOpening.kind === "door";
+            const sourceKey =
+              reading?.source === "sensor"
+                ? "inspector.openingStateSourceSensor"
+                : "inspector.openingStateSourceDefault";
+            return (
+              <div className="fm-inspector-kv">
+                <span>{t("inspector.openingStateLabel")}</span>
+                <span className="fm-opening-status-wrap">
+                  <span
+                    className={`fm-pill ${isOpen ? "fm-pill-due_soon" : "fm-pill-ok"}`}
+                  >
+                    {t(
+                      isOpen
+                        ? "inspector.openingStateOpen"
+                        : "inspector.openingStateClosed",
+                    )}
+                  </span>
+                  <span className="fm-opening-state-source">
+                    ({t(sourceKey)})
+                  </span>
+                </span>
+              </div>
+            );
+          })()}
 
           <button
             type="button"

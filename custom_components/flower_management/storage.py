@@ -142,6 +142,9 @@ def _normalize_wall_opening(opening: dict[str, Any]) -> dict[str, Any] | None:
     hinge = opening.get("hinge")
     if hinge in WALL_OPENING_HINGES:
         normalized["hinge"] = str(hinge)
+    contact_entity_id = _normalize_optional_entity_id(opening.get("contact_entity_id"))
+    if contact_entity_id is not None and contact_entity_id.startswith("binary_sensor."):
+        normalized["contact_entity_id"] = contact_entity_id
     return normalized
 
 

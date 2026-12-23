@@ -903,3 +903,89 @@ async def test_ws_water_flower_retains_latest_ten_events(
     assert [ev["id"] for ev in history] == event_ids[-10:]
 
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_opening_contact_entity_validation_and_live_states(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+    hass.states.async_set("binary_sensor.front_door", "off")
+
+    # Reject non-binary_sensor entity_id on wall openings
+    with pytest.raises(vol.Invalid):
+        await dispatch_ws_command(
+            hass,
+            ws_connection,
+            {
+                "id": 700,
+                "type": f"{DOMAIN}/save_floorplan",
+                "floor_id": DEFAULT_FLOOR_ID,
+                "vertices": {
+                    "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+                    "v2": {"id": "v2", "x": 4.0, "y": 0.0},
+                },
+                "walls": {
+                    "w1": {
+                        "id": "w1",
+                        "start_vertex_id": "v1",
+                        "end_vertex_id": "v2",
+                        "openings": [
+                            {
+                                "id": "op1",
+                                "kind": "door",
+                                "offset_m": 2.0,
+                                "width_m": 0.9,
+                                "contact_entity_id": "sensor.temp_sensor",
+                            }
+                        ],
+                    }
+                },
+                "rooms": {},
+            },
+        )
+
+    res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 701,
+            "type": f"{DOMAIN}/save_floorplan",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "vertices": {
+                "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+                "v2": {"id": "v2", "x": 4.0, "y": 0.0},
+            },
+            "walls": {
+                "w1": {
+                    "id": "w1",
+                    "start_vertex_id": "v1",
+                    "end_vertex_id": "v2",
+                    "openings": [
+                        {
+                            "id": "op_door",
+                            "kind": "door",
+                            "offset_m": 1.2,
+                            "width_m": 0.9,
+                            "contact_entity_id": "binary_sensor.front_door",
+                        },
+                        {
+                            "id": "op_win",
+                            "kind": "window",
+                            "offset_m": 2.8,
+                            "width_m": 1.0,
+                        },
+                    ],
+                }
+            },
+            "rooms": {},
+        },
+    )
+    assert res["success"] is True
+    assert res["result"]["opening_states"]["op_door"]["is_open"] is False
+    assert res["result"]["opening_states"]["op_door"]["source"] == "sensor"
+    assert res["result"]["opening_states"]["op_win"]["is_open"] is False
+    assert res["result"]["opening_states"]["op_win"]["source"] == "default"
+
+    assert await async_unload_entry(hass, config_entry) is True

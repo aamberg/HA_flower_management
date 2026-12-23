@@ -2,6 +2,7 @@ import type { ApiClient } from "./ApiClient";
 import type {
   AiPlantResult,
   AskAiInput,
+  BinarySensorOption,
   ClimateSensorKind,
   ClimateSensorOption,
   Flower,
@@ -365,5 +366,41 @@ export class HaApiClient implements ApiClient {
     return options.sort((a, b) =>
       a.friendly_name.localeCompare(b.friendly_name),
     );
+  }
+
+  listOpeningSensors(): BinarySensorOption[] {
+    const priorityClasses = new Set([
+      "door",
+      "window",
+      "opening",
+      "garage_door",
+    ]);
+    const states = this.hass.states ?? {};
+    const options: BinarySensorOption[] = [];
+    for (const entity of Object.values(states)) {
+      if (!entity.entity_id.startsWith("binary_sensor.")) {
+        continue;
+      }
+      const deviceClass =
+        typeof entity.attributes["device_class"] === "string"
+          ? entity.attributes["device_class"]
+          : undefined;
+      const friendlyName =
+        typeof entity.attributes["friendly_name"] === "string"
+          ? entity.attributes["friendly_name"]
+          : entity.entity_id;
+      options.push({
+        entity_id: entity.entity_id,
+        friendly_name: friendlyName,
+        state: entity.state,
+        device_class: deviceClass,
+      });
+    }
+    return options.sort((a, b) => {
+      const aPrio = a.device_class && priorityClasses.has(a.device_class) ? 0 : 1;
+      const bPrio = b.device_class && priorityClasses.has(b.device_class) ? 0 : 1;
+      if (aPrio !== bPrio) return aPrio - bPrio;
+      return a.friendly_name.localeCompare(b.friendly_name);
+    });
   }
 }

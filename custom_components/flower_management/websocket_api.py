@@ -87,6 +87,14 @@ def _optional_entity_id(value: Any) -> str | None:
     return value
 
 
+def _optional_binary_sensor_entity_id(value: Any) -> str | None:
+    """Validate an optional Home Assistant binary_sensor entity_id."""
+    entity_id = _optional_entity_id(value)
+    if entity_id is not None and not entity_id.startswith("binary_sensor."):
+        raise vol.Invalid("Must be a binary_sensor entity_id")
+    return entity_id
+
+
 def _optional_hex_color(value: Any) -> str | None:
     """Validate and normalize an optional hex color (#RGB or #RRGGBB -> #rrggbb)."""
     if value is None:
@@ -131,6 +139,7 @@ WALL_OPENING_SCHEMA = vol.Schema(
         vol.Optional("sill_height_m"): vol.Any(None, _finite_float(0.0, 10.0)),
         vol.Optional("swing_side"): vol.Any(None, vol.In(WALL_OPENING_SWING_SIDES)),
         vol.Optional("hinge"): vol.Any(None, vol.In(WALL_OPENING_HINGES)),
+        vol.Optional("contact_entity_id"): _optional_binary_sensor_entity_id,
     }
 )
 

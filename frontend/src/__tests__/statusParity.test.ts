@@ -381,4 +381,62 @@ describe("MockApiClient", () => {
       globalThis.FileReader = prevFileReader;
     }
   });
+
+  it("sorts opening binary_sensors with opening device_classes first and resolves opening_states", async () => {
+    const client = new MockApiClient({ persist: false });
+    const sensors = client.listOpeningSensors();
+    expect(sensors.length).toBeGreaterThanOrEqual(5);
+
+    const priorityClasses = new Set([
+      "door",
+      "window",
+      "opening",
+      "garage_door",
+    ]);
+    const motionIdx = sensors.findIndex(
+      (s) => s.entity_id === "binary_sensor.hallway_motion",
+    );
+    expect(motionIdx).toBeGreaterThan(0);
+    for (let i = 0; i < motionIdx; i++) {
+      expect(priorityClasses.has(sensors[i]!.device_class ?? "")).toBe(true);
+    }
+
+    const initial = await client.getState();
+    const floor = initial.data.floors[0]!;
+    const targetWall = Object.values(floor.walls).find(
+      (w) => (w.openings ?? []).length > 0,
+    )!;
+    const windowOp = targetWall.openings!.find((o) => o.kind === "window")!;
+    windowOp.contact_entity_id = "binary_sensor.kitchen_window"; // state: "on"
+
+    const saved = await client.saveFloorplan({
+      floor_id: floor.id,
+      vertices: floor.vertices,
+      walls: floor.walls,
+      rooms: floor.rooms,
+      zones: floor.zones,
+    });
+    expect(saved.opening_states[windowOp.id]).toEqual({
+      is_open: true,
+      source: "sensor",
+      entity_id: "binary_sensor.kitchen_window",
+      available: true,
+    });
+
+    // Clearing entity falls back to default (closed for window)
+    windowOp.contact_entity_id = "   ";
+    const cleared = await client.saveFloorplan({
+      floor_id: floor.id,
+      vertices: floor.vertices,
+      walls: floor.walls,
+      rooms: floor.rooms,
+      zones: floor.zones,
+    });
+    expect(cleared.opening_states[windowOp.id]).toEqual({
+      is_open: false,
+      source: "default",
+      entity_id: null,
+      available: false,
+    });
+  });
 });

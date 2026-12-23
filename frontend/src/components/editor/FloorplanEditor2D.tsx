@@ -9,11 +9,13 @@ import {
 } from "react";
 import { DEFAULT_FLOWER_DIAMETER_M } from "../../api/status";
 import type {
+  BinarySensorOption,
   ClimateSensorKind,
   ClimateSensorOption,
   ComputedFlowerStatus,
   Floor,
   Flower,
+  OpeningStateReading,
   PlaceableItem,
   RoomClimateReadings,
   SaveFloorplanInput,
@@ -86,8 +88,10 @@ export interface FloorplanEditor2DProps {
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   roomClimate: Record<string, RoomClimateReadings>;
   zoneClimate: Record<string, ZoneClimateReadings>;
+  openingStates?: Record<string, OpeningStateReading>;
   temperatureSensors: ClimateSensorOption[];
   humiditySensors: ClimateSensorOption[];
+  openingSensors?: BinarySensorOption[];
   onSaveFloorplan: (input: SaveFloorplanInput) => Promise<void>;
   onUpsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   onDeleteFlower: (flowerId: string) => Promise<void>;
@@ -134,8 +138,10 @@ export function FloorplanEditor2D({
   flowerStatuses,
   roomClimate,
   zoneClimate,
+  openingStates = {},
   temperatureSensors,
   humiditySensors,
+  openingSensors = [],
   onSaveFloorplan,
   onUpsertFlower,
   onDeleteFlower,
@@ -2380,8 +2386,10 @@ export function FloorplanEditor2D({
           onSetRoomClimate={handleSetRoomClimate}
           roomClimate={roomClimate}
           zoneClimate={zoneClimate}
+          openingStates={openingStates}
           temperatureSensors={temperatureSensors}
           humiditySensors={humiditySensors}
+          openingSensors={openingSensors}
           onUpdateZone={handleUpdateZone}
           onDeleteZone={handleDeleteZone}
           zoneError={zoneError}

@@ -88,8 +88,9 @@ export interface WallOpening {
   width_m: number;               // opening width in meters (0.001 m)
   height_m?: number;             // optional height override in meters
   sill_height_m?: number;        // optional sill elevation override in meters
-  swing_side?: "left" | "right"; // optional 2D door/terrace swing direction
-  hinge?: "start" | "end";       // optional 2D door/terrace hinge end
+  swing_side?: "left" | "right"; // optional 2D door/terrace/hinged-window swing direction
+  hinge?: "start" | "end";       // optional 2D door/terrace/hinged-window hinge end
+  contact_entity_id?: string | null; // optional HA binary_sensor entity_id for open/closed state
 }
 
 export interface WallSegment {

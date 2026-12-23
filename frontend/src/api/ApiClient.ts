@@ -1,6 +1,7 @@
 import type {
   AiPlantResult,
   AskAiInput,
+  BinarySensorOption,
   ClimateSensorKind,
   ClimateSensorOption,
   Flower,
@@ -47,4 +48,5 @@ export interface ApiClient {
   askAi(input: AskAiInput): Promise<AiPlantResult>;
   listMoistureSensors(): MoistureSensorOption[];
   listClimateSensors(kind: ClimateSensorKind): ClimateSensorOption[];
+  listOpeningSensors(): BinarySensorOption[];
 }

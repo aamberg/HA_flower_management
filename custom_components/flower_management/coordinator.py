@@ -135,6 +135,10 @@ class FlowerManagementCoordinator:
                     tracked.add(str(zone["temperature_entity_id"]))
                 if zone.get("humidity_entity_id"):
                     tracked.add(str(zone["humidity_entity_id"]))
+            for wall in floor.get("walls", {}).values():
+                for opening in wall.get("openings") or []:
+                    if opening.get("contact_entity_id"):
+                        tracked.add(str(opening["contact_entity_id"]))
 
         entity_ids = sorted(tracked)
         if entity_ids:
@@ -307,6 +311,64 @@ class FlowerManagementCoordinator:
                 }
         return zone_climate
 
+    def get_opening_state(self, opening: dict[str, Any]) -> dict[str, Any]:
+        """Resolve live open/closed state for a wall opening from HA or default."""
+        default_open = opening.get("kind") == "door"
+        entity_id = opening.get("contact_entity_id")
+        if not entity_id:
+            return {
+                "is_open": default_open,
+                "source": "default",
+                "entity_id": None,
+                "available": False,
+            }
+        state_obj = self.hass.states.get(entity_id)
+        if state_obj is None or state_obj.state in (
+            None,
+            "",
+            "unknown",
+            "unavailable",
+        ):
+            return {
+                "is_open": default_open,
+                "source": "default",
+                "entity_id": str(entity_id),
+                "available": False,
+            }
+        if state_obj.state == "on":
+            return {
+                "is_open": True,
+                "source": "sensor",
+                "entity_id": str(entity_id),
+                "available": True,
+            }
+        if state_obj.state == "off":
+            return {
+                "is_open": False,
+                "source": "sensor",
+                "entity_id": str(entity_id),
+                "available": True,
+            }
+        return {
+            "is_open": default_open,
+            "source": "default",
+            "entity_id": str(entity_id),
+            "available": False,
+        }
+
+    def get_opening_states(self) -> dict[str, dict[str, Any]]:
+        """Compute live open/closed states for every wall opening across all floors."""
+        opening_states: dict[str, dict[str, Any]] = {}
+        for floor in self.data.get("floors", []):
+            for wall in floor.get("walls", {}).values():
+                for opening in wall.get("openings") or []:
+                    opening_id = opening.get("id")
+                    if opening_id:
+                        opening_states[str(opening_id)] = self.get_opening_state(
+                            opening
+                        )
+        return opening_states
+
     def get_location(self) -> dict[str, Any]:
         """Return Home Assistant configured location with graceful fallback."""
         raw_lat = getattr(self.hass.config, "latitude", None)
@@ -353,6 +415,7 @@ class FlowerManagementCoordinator:
             "zone_statuses": zone_statuses,
             "room_climate": self.get_room_climate(),
             "zone_climate": self.get_zone_climate(),
+            "opening_states": self.get_opening_states(),
             "ai_available": self.is_ai_available(),
             "location": self.get_location(),
         }
