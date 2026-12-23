@@ -21,6 +21,7 @@ import type {
   Flower,
   FlowerStatusState,
   HomeLocation,
+  OpeningStateReading,
   PlaceableItem,
   ThemeMode,
 } from "../../api/types";
@@ -120,6 +121,8 @@ export class SceneController {
 
   private flowers: Flower[] = [];
   private placeables: PlaceableItem[] = [];
+  private openingStates: Record<string, OpeningStateReading> = {};
+  private openingStatesKey = "";
   private flowerById = new Map<string, Flower>();
   private flowerStatuses: Record<string, ComputedFlowerStatus> = {};
   private theme: ThemeMode;
@@ -455,6 +458,53 @@ export class SceneController {
     this.requestRender();
   }
 
+  private computeOpeningStatesKey(
+    floor: Floor | null,
+    openingStates: Record<string, OpeningStateReading>,
+  ): string {
+    if (!floor) return "";
+    const parts: string[] = [];
+    for (const wall of Object.values(floor.walls)) {
+      for (const op of wall.openings ?? []) {
+        const isOpen = openingStates[op.id]?.is_open ?? op.kind === "door";
+        parts.push(`${op.id}:${isOpen ? 1 : 0}`);
+      }
+    }
+    parts.sort();
+    return parts.join("|");
+  }
+
+  private rebuildFloorplanMeshes(): void {
+    if (!this.floor) return;
+    if (this.floorplanHandles) {
+      this.scene.remove(this.floorplanHandles.root);
+      this.floorplanHandles.dispose();
+      this.floorplanHandles = null;
+    }
+    this.floorplanHandles = buildFloorplanMeshes(
+      this.floor,
+      this.theme,
+      this.openingStates,
+    );
+    this.openingStatesKey = this.computeOpeningStatesKey(
+      this.floor,
+      this.openingStates,
+    );
+    this.scene.add(this.floorplanHandles.root);
+    this.cutawayDirty = true;
+    this.applySunLighting();
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  setOpeningStates(openingStates: Record<string, OpeningStateReading>): void {
+    this.openingStates = openingStates;
+    if (!this.floor) return;
+    const nextKey = this.computeOpeningStatesKey(this.floor, openingStates);
+    if (nextKey === this.openingStatesKey) return;
+    this.rebuildFloorplanMeshes();
+    this.requestRender();
+  }
+
   setFloorplan(floor: Floor): void {
     const isNewFloor = !this.floor || this.floor.id !== floor.id;
     this.floor = floor;
@@ -469,20 +519,13 @@ export class SceneController {
     this.cutawayDirty = true;
     this.overlaysDirty = true;
 
-    if (this.floorplanHandles) {
-      this.scene.remove(this.floorplanHandles.root);
-      this.floorplanHandles.dispose();
-      this.floorplanHandles = null;
-    }
     if (this.furnitureHandles) {
       this.scene.remove(this.furnitureHandles.root);
       this.furnitureHandles.dispose();
       this.furnitureHandles = null;
     }
 
-    this.floorplanHandles = buildFloorplanMeshes(floor, this.theme);
-    this.scene.add(this.floorplanHandles.root);
-    this.applySunLighting();
+    this.rebuildFloorplanMeshes();
 
     if (isNewFloor) {
       this.resetCamera();

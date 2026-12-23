@@ -13,6 +13,7 @@ import type {
   Floor,
   Flower,
   HomeLocation,
+  OpeningStateReading,
   PlaceableItem,
   RoomClimateReadings,
   ThemeMode,
@@ -43,6 +44,7 @@ export interface SceneView3DProps {
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   roomClimate?: Record<string, RoomClimateReadings>;
   zoneClimate?: Record<string, ZoneClimateReadings>;
+  openingStates?: Record<string, OpeningStateReading>;
   location?: HomeLocation;
   theme: ThemeMode;
   onOpenFlowerMenu: (flowerId: string, anchor: { x: number; y: number }) => void;
@@ -102,6 +104,7 @@ export function SceneView3D({
   flowerStatuses,
   roomClimate = {},
   zoneClimate = {},
+  openingStates = {},
   location,
   theme,
   onOpenFlowerMenu,
@@ -218,6 +221,10 @@ export function SceneView3D({
   useEffect(() => {
     controllerRef.current?.setFloorplan(floor);
   }, [floor]);
+
+  useEffect(() => {
+    controllerRef.current?.setOpeningStates(openingStates);
+  }, [openingStates]);
 
   useEffect(() => {
     controllerRef.current?.setFlowers(flowers, flowerStatuses);

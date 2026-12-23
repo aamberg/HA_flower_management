@@ -5,7 +5,11 @@
  * All measurements are in meters (rounded to 0.001 m).
  */
 
-import type { WallOpening, WallOpeningKind } from "../api/types";
+import type {
+  OpeningStateReading,
+  WallOpening,
+  WallOpeningKind,
+} from "../api/types";
 
 export const OPENING_END_MARGIN_M = 0.05;
 export const MIN_OPENING_GAP_M = 0.05;
@@ -100,6 +104,28 @@ export function resolveOpeningDimensions(
   }
 
   return { width_m, height_m, sill_height_m };
+}
+
+/** Resolve effective open/closed state for an opening from live state readings or defaults. */
+export function resolveOpeningIsOpen(
+  opening: Pick<WallOpening, "id" | "kind">,
+  openingStates?: Record<string, OpeningStateReading>,
+): boolean {
+  const reading = openingStates?.[opening.id];
+  if (reading !== undefined) {
+    return reading.is_open;
+  }
+  return opening.kind === "door";
+}
+
+/** Return true when a window opening is configured with an optional hinge/swing. */
+export function isOpeningHingedWindow(
+  opening: Pick<WallOpening, "kind" | "hinge" | "swing_side">,
+): boolean {
+  return (
+    opening.kind === "window" &&
+    (opening.hinge !== undefined || opening.swing_side !== undefined)
+  );
 }
 
 /** Return the [start_m, end_m] span along a wall for an opening. */

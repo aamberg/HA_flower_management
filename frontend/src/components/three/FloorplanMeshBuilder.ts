@@ -8,10 +8,19 @@
 
 import * as THREE from "three";
 import { normalizeHexColor } from "../../api/status";
-import type { Floor, Room, ThemeMode } from "../../api/types";
+import type {
+  Floor,
+  OpeningStateReading,
+  Room,
+  ThemeMode,
+} from "../../api/types";
 import { getRoomPolygon, polygonCentroid } from "../../geometry/pointInPolygon";
 import { DEFAULT_WALL_HEIGHT_RATIO } from "../../geometry/wallCutaway";
-import { resolveOpeningDimensions } from "../../geometry/wallOpenings";
+import {
+  isOpeningHingedWindow,
+  resolveOpeningDimensions,
+  resolveOpeningIsOpen,
+} from "../../geometry/wallOpenings";
 
 export interface FloorBounds3D {
   minX: number;
@@ -35,7 +44,7 @@ export interface RoomRenderInfo {
 }
 
 export interface WallSliceMesh {
-  mesh: THREE.Mesh;
+  mesh: THREE.Object3D;
   yBottom: number;
   yTop: number;
 }
@@ -70,6 +79,7 @@ interface FloorplanThemePalette {
   defaultRoomFloor: number;
   activeRoomTint: number;
   frameColor: number;
+  doorLeafColor: number;
   thresholdColor: number;
   glassColor: number;
 }
@@ -81,6 +91,7 @@ const LIGHT_PALETTE: FloorplanThemePalette = {
   defaultRoomFloor: 0xf6f2ea,
   activeRoomTint: 0xdff0e3,
   frameColor: 0x857563,
+  doorLeafColor: 0xd9cbb8,
   thresholdColor: 0xc2bab0,
   glassColor: 0x9fd0f0,
 };
@@ -92,6 +103,7 @@ const DARK_PALETTE: FloorplanThemePalette = {
   defaultRoomFloor: 0x262c35,
   activeRoomTint: 0x294034,
   frameColor: 0x626b7a,
+  doorLeafColor: 0x4f5866,
   thresholdColor: 0x454e5b,
   glassColor: 0x5c8ab5,
 };
@@ -203,6 +215,7 @@ function applyRatioToWallHandle(
 export function buildFloorplanMeshes(
   floor: Floor,
   initialTheme: ThemeMode,
+  openingStates?: Record<string, OpeningStateReading>,
 ): FloorplanSceneHandles {
   const root = new THREE.Group();
   root.name = `floorplan_${floor.id}`;
@@ -238,6 +251,9 @@ export function buildFloorplanMeshes(
   const frameMaterial = new THREE.MeshLambertMaterial({
     color: palette.frameColor,
   });
+  const doorLeafMaterial = new THREE.MeshLambertMaterial({
+    color: palette.doorLeafColor,
+  });
   const thresholdMaterial = new THREE.MeshLambertMaterial({
     color: palette.thresholdColor,
   });
@@ -252,6 +268,7 @@ export function buildFloorplanMeshes(
     pillarMaterial,
     groundMaterial,
     frameMaterial,
+    doorLeafMaterial,
     thresholdMaterial,
     glassMaterial,
   );
@@ -439,6 +456,77 @@ export function buildFloorplanMeshes(
       // Opening architectural inserts
       const innerStart = clampedStart + frameT;
       const innerEnd = endM - frameT;
+      const isOpen = resolveOpeningIsOpen(op, openingStates);
+      const swingSign = op.swing_side === "right" ? 1 : -1;
+
+      const addPivotedLeaf = (
+        hingeM: number,
+        dirX: 1 | -1,
+        leafW: number,
+        yBottom: number,
+        yTop: number,
+        openAngleRad: number,
+        kind: "solid" | "glass",
+      ) => {
+        const leafH = yTop - yBottom;
+        if (leafW < 0.02 || leafH < 0.02) return;
+        const pivot = new THREE.Group();
+        pivot.position.set(hingeM - length / 2, yBottom, 0);
+        pivot.rotation.y = isOpen ? -dirX * swingSign * openAngleRad : 0;
+        pivot.userData.openingId = op.id;
+        pivot.userData.openingOpen = isOpen;
+        group.add(pivot);
+
+        if (kind === "solid") {
+          const leafGeom = new THREE.BoxGeometry(leafW, leafH, 0.045);
+          leafGeom.translate((dirX * leafW) / 2, leafH / 2, 0);
+          geometries.push(leafGeom);
+          const leafMesh = new THREE.Mesh(leafGeom, doorLeafMaterial);
+          leafMesh.userData.wallId = wall.id;
+          leafMesh.userData.openingId = op.id;
+          pivot.add(leafMesh);
+        } else {
+          // Framed glass sash (perimeter stiles/rails + inner glass pane)
+          const railT = Math.min(0.045, leafW * 0.2, leafH * 0.2);
+          const sashDepth = 0.036;
+          const addBar = (
+            cx: number,
+            cy: number,
+            bw: number,
+            bh: number,
+            bd: number,
+            mat: THREE.Material,
+          ) => {
+            if (bw < 0.005 || bh < 0.005) return;
+            const g = new THREE.BoxGeometry(bw, bh, bd);
+            geometries.push(g);
+            const m = new THREE.Mesh(g, mat);
+            m.position.set(cx, cy, 0);
+            m.userData.wallId = wall.id;
+            m.userData.openingId = op.id;
+            pivot.add(m);
+          };
+          const midX = (dirX * leafW) / 2;
+          // Top & bottom rails
+          addBar(midX, railT / 2, leafW, railT, sashDepth, frameMaterial);
+          addBar(midX, leafH - railT / 2, leafW, railT, sashDepth, frameMaterial);
+          // Hinge & latch stiles
+          const stileH = leafH - railT * 2;
+          addBar((dirX * railT) / 2, leafH / 2, railT, stileH, sashDepth, frameMaterial);
+          addBar(dirX * (leafW - railT / 2), leafH / 2, railT, stileH, sashDepth, frameMaterial);
+          // Glass pane
+          addBar(
+            midX,
+            leafH / 2,
+            leafW - railT * 2,
+            stileH,
+            0.016,
+            glassMaterial,
+          );
+        }
+
+        slices.push({ mesh: pivot, yBottom, yTop });
+      };
 
       if (op.kind === "window") {
         const sillBarTop = Math.min(headY, sillY + 0.05);
@@ -457,9 +545,58 @@ export function buildFloorplanMeshes(
         // Jambs
         addBoxSlice(clampedStart, innerStart, sillBarTop, headBarBottom, frameDepth, frameMaterial, false);
         addBoxSlice(innerEnd, endM, sillBarTop, headBarBottom, frameDepth, frameMaterial, false);
-        // Semi-transparent glass pane
+
         if (innerEnd > innerStart + 0.02 && headBarBottom > sillBarTop + 0.02) {
-          addBoxSlice(innerStart, innerEnd, sillBarTop, headBarBottom, 0.018, glassMaterial, false);
+          if (isOpeningHingedWindow(op)) {
+            const hingeEnd = op.hinge === "end";
+            addPivotedLeaf(
+              hingeEnd ? innerEnd : innerStart,
+              hingeEnd ? -1 : 1,
+              innerEnd - innerStart,
+              sillBarTop,
+              headBarBottom,
+              (75 * Math.PI) / 180,
+              "glass",
+            );
+          } else if (isOpen) {
+            // Double-hung American style: lower sash slides up over upper half.
+            const midY = (sillBarTop + headBarBottom) / 2;
+            const sashH = headBarBottom - midY;
+            const sashW = innerEnd - innerStart;
+            const addPaneAtZ = (zOffset: number, y0: number, y1: number) => {
+              const h = y1 - y0;
+              if (h < 0.02) return;
+              const sashGroup = new THREE.Group();
+              sashGroup.position.set((innerStart + innerEnd) / 2 - length / 2, y0, zOffset);
+              sashGroup.userData.openingId = op.id;
+              sashGroup.userData.openingOpen = true;
+              group.add(sashGroup);
+
+              const glassGeom = new THREE.BoxGeometry(sashW, h, 0.014);
+              glassGeom.translate(0, h / 2, 0);
+              geometries.push(glassGeom);
+              const glassMesh = new THREE.Mesh(glassGeom, glassMaterial);
+              glassMesh.userData.wallId = wall.id;
+              glassMesh.userData.openingId = op.id;
+              sashGroup.add(glassMesh);
+
+              const barGeom = new THREE.BoxGeometry(sashW, 0.032, 0.026);
+              barGeom.translate(0, 0.016, 0);
+              geometries.push(barGeom);
+              const barMesh = new THREE.Mesh(barGeom, frameMaterial);
+              barMesh.userData.wallId = wall.id;
+              barMesh.userData.openingId = op.id;
+              sashGroup.add(barMesh);
+
+              slices.push({ mesh: sashGroup, yBottom: y0, yTop: y1 });
+            };
+            // Fixed upper sash (back) and raised lower sash (front)
+            addPaneAtZ(-0.014, midY, headBarBottom);
+            addPaneAtZ(0.014, midY, midY + sashH);
+          } else {
+            // Closed non-hinged window glass pane
+            addBoxSlice(innerStart, innerEnd, sillBarTop, headBarBottom, 0.018, glassMaterial, false);
+          }
         }
       } else {
         const threshTop = op.kind === "door" ? 0.024 : 0.032;
@@ -472,39 +609,72 @@ export function buildFloorplanMeshes(
         addBoxSlice(clampedStart, endM, headBarBottom, headY, frameDepth, frameMaterial, false);
 
         if (op.kind === "door") {
-          // Solid doors cast shadows as closed; windows & terrace doors let sunlight through.
-          const doorW = endM - clampedStart;
-          const doorH = headY - sillY;
-          if (doorW > 0.02 && doorH > 0.02) {
-            const doorGeom = new THREE.BoxGeometry(
-              doorW,
-              doorH,
-              Math.min(thickness, 0.05),
-            );
-            doorGeom.translate(0, doorH / 2, 0);
-            geometries.push(doorGeom);
-            const doorShadow = new THREE.Mesh(doorGeom, shadowCasterMaterial);
-            doorShadow.position.set((clampedStart + endM) / 2 - length / 2, sillY, 0);
-            doorShadow.castShadow = true;
-            wallShadowGroup.add(doorShadow);
+          const hingeEnd = op.hinge === "end";
+          addPivotedLeaf(
+            hingeEnd ? innerEnd : innerStart,
+            hingeEnd ? -1 : 1,
+            innerEnd - innerStart,
+            threshTop,
+            headBarBottom,
+            (80 * Math.PI) / 180,
+            "solid",
+          );
+
+          // Solid doors cast shadows only when closed; open doors let sunlight pass through.
+          if (!isOpen) {
+            const doorW = endM - clampedStart;
+            const doorH = headY - sillY;
+            if (doorW > 0.02 && doorH > 0.02) {
+              const doorGeom = new THREE.BoxGeometry(
+                doorW,
+                doorH,
+                Math.min(thickness, 0.05),
+              );
+              doorGeom.translate(0, doorH / 2, 0);
+              geometries.push(doorGeom);
+              const doorShadow = new THREE.Mesh(doorGeom, shadowCasterMaterial);
+              doorShadow.position.set((clampedStart + endM) / 2 - length / 2, sillY, 0);
+              doorShadow.castShadow = true;
+              doorShadow.userData.openingId = op.id;
+              wallShadowGroup.add(doorShadow);
+            }
           }
         }
 
-        if (op.kind === "terrace_single" || op.kind === "terrace_double") {
-          // Tall framed glass patio door
-          if (innerEnd > innerStart + 0.02 && headBarBottom > threshTop + 0.02) {
-            addBoxSlice(innerStart, innerEnd, threshTop, headBarBottom, 0.018, glassMaterial, false);
-          }
-          if (op.kind === "terrace_double" && innerEnd - innerStart > 0.4) {
-            const mid = (innerStart + innerEnd) / 2;
-            addBoxSlice(
-              mid - frameT / 2,
-              mid + frameT / 2,
+        if (op.kind === "terrace_single") {
+          const hingeEnd = op.hinge === "end";
+          addPivotedLeaf(
+            hingeEnd ? innerEnd : innerStart,
+            hingeEnd ? -1 : 1,
+            innerEnd - innerStart,
+            threshTop,
+            headBarBottom,
+            (80 * Math.PI) / 180,
+            "glass",
+          );
+        }
+
+        if (op.kind === "terrace_double") {
+          const span = innerEnd - innerStart;
+          const halfSpan = span / 2;
+          if (halfSpan > 0.05) {
+            addPivotedLeaf(
+              innerStart,
+              1,
+              halfSpan,
               threshTop,
               headBarBottom,
-              frameDepth * 0.85,
-              frameMaterial,
-              false,
+              (80 * Math.PI) / 180,
+              "glass",
+            );
+            addPivotedLeaf(
+              innerEnd,
+              -1,
+              halfSpan,
+              threshTop,
+              headBarBottom,
+              (80 * Math.PI) / 180,
+              "glass",
             );
           }
         }
@@ -702,6 +872,7 @@ export function buildFloorplanMeshes(
   const refreshOpeningMaterials = () => {
     const p = currentTheme === "dark" ? DARK_PALETTE : LIGHT_PALETTE;
     frameMaterial.color.setHex(p.frameColor);
+    doorLeafMaterial.color.setHex(p.doorLeafColor);
     thresholdMaterial.color.setHex(p.thresholdColor);
     glassMaterial.color.setHex(p.glassColor);
   };
