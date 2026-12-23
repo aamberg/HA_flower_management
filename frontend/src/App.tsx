@@ -1,12 +1,34 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { ApiClient } from "./api/ApiClient";
-import type { Flower, Language, ThemeMode } from "./api/types";
+import type {
+  Flower,
+  Language,
+  PlaceableItem,
+  SaveFloorplanInput,
+  ThemeMode,
+  UpsertFlowerInput,
+  UpsertPlaceableInput,
+} from "./api/types";
 import { TopBar } from "./components/TopBar";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { FlowerDetailsDrawer } from "./components/plant/FlowerDetailsDrawer";
 import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
 import { SceneView3D } from "./components/three/SceneView3D";
 import { createTranslator } from "./i18n";
+import {
+  canRedoFloor,
+  canUndoFloor,
+  cloneSnapshot,
+  createEmptyEditorHistory,
+  type EditorHistoryEntry,
+  type EditorHistoryState,
+  floorToSaveInput,
+  flowerToUpsertInput,
+  placeableToUpsertInput,
+  pushHistoryEntry,
+  redoHistory,
+  undoHistory,
+} from "./state/editorHistory";
 import { useFlowerStore } from "./state/useFlowerStore";
 
 export interface AppProps {
@@ -35,6 +57,196 @@ export function App({
     anchor: { x: number; y: number };
   } | null>(null);
   const [detailsFlowerId, setDetailsFlowerId] = useState<string | null>(null);
+  const [editorHistory, setEditorHistory] = useState<EditorHistoryState>(() =>
+    createEmptyEditorHistory(),
+  );
+  const historyRef = useRef<EditorHistoryState>(editorHistory);
+  historyRef.current = editorHistory;
+  const isReplayingRef = useRef(false);
+
+  const commitHistory = useCallback((next: EditorHistoryState) => {
+    historyRef.current = next;
+    setEditorHistory(next);
+  }, []);
+
+  const recordHistory = useCallback(
+    (entry: EditorHistoryEntry) => {
+      if (isReplayingRef.current) return;
+      commitHistory(pushHistoryEntry(historyRef.current, entry));
+    },
+    [commitHistory],
+  );
+
+  const handleSaveFloorplanWithHistory = useCallback(
+    async (input: SaveFloorplanInput) => {
+      const floor = store.state?.data.floors.find(
+        (f) => f.id === input.floor_id,
+      );
+      const before = floor ? floorToSaveInput(floor) : null;
+      await store.saveFloorplan(input);
+      if (before) {
+        recordHistory({
+          kind: "floorplan",
+          floorId: input.floor_id,
+          before,
+          after: cloneSnapshot(input),
+          coalesceKey: `floorplan:${input.floor_id}`,
+          timestamp: Date.now(),
+        });
+      }
+    },
+    [recordHistory, store],
+  );
+
+  const handleUpsertFlowerWithHistory = useCallback(
+    async (input: UpsertFlowerInput): Promise<Flower | null> => {
+      const existing = input.flower_id
+        ? store.state?.data.flowers[input.flower_id]
+        : undefined;
+      const before = existing ? flowerToUpsertInput(existing) : null;
+      const saved = await store.upsertFlower(input);
+      if (saved) {
+        recordHistory({
+          kind: "flower_upsert",
+          floorId: saved.floor_id,
+          flowerId: saved.id,
+          before,
+          after: flowerToUpsertInput(saved),
+          coalesceKey: `flower:${saved.id}`,
+          timestamp: Date.now(),
+        });
+      }
+      return saved;
+    },
+    [recordHistory, store],
+  );
+
+  const handleDeleteFlowerWithHistory = useCallback(
+    async (flowerId: string) => {
+      const existing = store.state?.data.flowers[flowerId];
+      const before = existing ? flowerToUpsertInput(existing) : null;
+      await store.deleteFlower(flowerId);
+      if (existing && before) {
+        recordHistory({
+          kind: "flower_delete",
+          floorId: existing.floor_id,
+          flowerId,
+          before,
+          coalesceKey: `flower_delete:${flowerId}`,
+          timestamp: Date.now(),
+        });
+      }
+    },
+    [recordHistory, store],
+  );
+
+  const handleUpsertPlaceableWithHistory = useCallback(
+    async (input: UpsertPlaceableInput): Promise<PlaceableItem | null> => {
+      const existing = input.placeable_id
+        ? store.state?.data.placeables[input.placeable_id]
+        : undefined;
+      const before = existing ? placeableToUpsertInput(existing) : null;
+      const saved = await store.upsertPlaceable(input);
+      if (saved) {
+        recordHistory({
+          kind: "placeable_upsert",
+          floorId: saved.floor_id,
+          placeableId: saved.id,
+          before,
+          after: placeableToUpsertInput(saved),
+          coalesceKey: `placeable:${saved.id}`,
+          timestamp: Date.now(),
+        });
+      }
+      return saved;
+    },
+    [recordHistory, store],
+  );
+
+  const handleDeletePlaceableWithHistory = useCallback(
+    async (placeableId: string) => {
+      const existing = store.state?.data.placeables[placeableId];
+      const before = existing ? placeableToUpsertInput(existing) : null;
+      await store.deletePlaceable(placeableId);
+      if (existing && before) {
+        recordHistory({
+          kind: "placeable_delete",
+          floorId: existing.floor_id,
+          placeableId,
+          before,
+          coalesceKey: `placeable_delete:${placeableId}`,
+          timestamp: Date.now(),
+        });
+      }
+    },
+    [recordHistory, store],
+  );
+
+  const applyHistoryEntry = useCallback(
+    async (entry: EditorHistoryEntry, direction: "undo" | "redo") => {
+      isReplayingRef.current = true;
+      try {
+        if (entry.kind === "floorplan") {
+          await store.saveFloorplan(
+            direction === "undo" ? entry.before : entry.after,
+          );
+        } else if (entry.kind === "flower_upsert") {
+          if (direction === "undo") {
+            if (entry.before) {
+              await store.upsertFlower(entry.before);
+            } else {
+              await store.deleteFlower(entry.flowerId);
+            }
+          } else {
+            await store.upsertFlower(entry.after);
+          }
+        } else if (entry.kind === "flower_delete") {
+          if (direction === "undo") {
+            await store.upsertFlower(entry.before);
+          } else {
+            await store.deleteFlower(entry.flowerId);
+          }
+        } else if (entry.kind === "placeable_upsert") {
+          if (direction === "undo") {
+            if (entry.before) {
+              await store.upsertPlaceable(entry.before);
+            } else {
+              await store.deletePlaceable(entry.placeableId);
+            }
+          } else {
+            await store.upsertPlaceable(entry.after);
+          }
+        } else if (entry.kind === "placeable_delete") {
+          if (direction === "undo") {
+            await store.upsertPlaceable(entry.before);
+          } else {
+            await store.deletePlaceable(entry.placeableId);
+          }
+        }
+      } finally {
+        isReplayingRef.current = false;
+      }
+    },
+    [store],
+  );
+
+  const handleUndo = useCallback(() => {
+    const floorId = store.activeFloorId;
+    if (!floorId || isReplayingRef.current) return;
+    const { nextState, entry } = undoHistory(historyRef.current, floorId);
+    if (!entry) return;
+    commitHistory(nextState);
+    void applyHistoryEntry(entry, "undo");
+  }, [applyHistoryEntry, commitHistory, store.activeFloorId]);
+
+  const handleRedo = useCallback(() => {
+    const floorId = store.activeFloorId;
+    if (!floorId || isReplayingRef.current) return;
+    const { nextState, entry } = redoHistory(historyRef.current, floorId);
+    if (!entry) return;
+    commitHistory(nextState);
+    void applyHistoryEntry(entry, "redo");
+  }, [applyHistoryEntry, commitHistory, store.activeFloorId]);
 
   const getRoomNameForFlower = (flower: Flower): string => {
     const floor = store.state?.data.floors.find((f) => f.id === flower.floor_id);
@@ -169,11 +381,23 @@ export function App({
           zoneClimate={store.state.zone_climate ?? {}}
           temperatureSensors={store.listClimateSensors("temperature")}
           humiditySensors={store.listClimateSensors("humidity")}
-          onSaveFloorplan={store.saveFloorplan}
-          onUpsertFlower={store.upsertFlower}
-          onDeleteFlower={store.deleteFlower}
-          onUpsertPlaceable={store.upsertPlaceable}
-          onDeletePlaceable={store.deletePlaceable}
+          onSaveFloorplan={handleSaveFloorplanWithHistory}
+          onUpsertFlower={handleUpsertFlowerWithHistory}
+          onDeleteFlower={handleDeleteFlowerWithHistory}
+          onUpsertPlaceable={handleUpsertPlaceableWithHistory}
+          onDeletePlaceable={handleDeletePlaceableWithHistory}
+          canUndo={
+            store.activeFloorId
+              ? canUndoFloor(editorHistory, store.activeFloorId)
+              : false
+          }
+          canRedo={
+            store.activeFloorId
+              ? canRedoFloor(editorHistory, store.activeFloorId)
+              : false
+          }
+          onUndo={handleUndo}
+          onRedo={handleRedo}
           onWaterFlower={(flowerId) =>
             store.waterFlower({ flower_id: flowerId })
           }

@@ -7,7 +7,9 @@ import {
   MousePointer2,
   PenTool,
   Pentagon,
+  Redo2,
   Square,
+  Undo2,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -38,6 +40,10 @@ export interface EditorToolbarProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFitView: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  onUndo?: () => void;
+  onRedo?: () => void;
   typedLengthBuffer: string;
 }
 
@@ -55,6 +61,10 @@ export function EditorToolbar({
   onZoomIn,
   onZoomOut,
   onFitView,
+  canUndo = false,
+  canRedo = false,
+  onUndo,
+  onRedo,
   typedLengthBuffer,
 }: EditorToolbarProps) {
   const hintKey =
@@ -220,6 +230,31 @@ export function EditorToolbar({
       </div>
 
       <div className="fm-toolbar-group">
+        {onUndo && onRedo && (
+          <>
+            <button
+              type="button"
+              className="fm-btn fm-btn-icon"
+              disabled={!canUndo}
+              onClick={onUndo}
+              title={t("editor.undoTooltip")}
+              aria-label={t("editor.undo")}
+            >
+              <Undo2 size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="fm-btn fm-btn-icon"
+              disabled={!canRedo}
+              onClick={onRedo}
+              title={t("editor.redoTooltip")}
+              aria-label={t("editor.redo")}
+            >
+              <Redo2 size={14} aria-hidden="true" />
+            </button>
+            <span className="fm-toolbar-divider" aria-hidden="true" />
+          </>
+        )}
         <button
           type="button"
           className="fm-btn fm-btn-icon"

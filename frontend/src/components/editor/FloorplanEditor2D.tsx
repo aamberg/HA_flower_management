@@ -92,6 +92,10 @@ export interface FloorplanEditor2DProps {
     input: UpsertPlaceableInput,
   ) => Promise<PlaceableItem | null>;
   onDeletePlaceable?: (placeableId: string) => Promise<void>;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  onUndo?: () => void;
+  onRedo?: () => void;
   onWaterFlower: (flowerId: string) => Promise<void>;
   onOpenFlowerMenu: (
     flowerId: string,
@@ -134,6 +138,10 @@ export function FloorplanEditor2D({
   onDeleteFlower,
   onUpsertPlaceable,
   onDeletePlaceable,
+  canUndo = false,
+  canRedo = false,
+  onUndo,
+  onRedo,
   onWaterFlower,
   onOpenFlowerMenu,
   onOpenFlowerDetails,
@@ -639,9 +647,24 @@ export function FloorplanEditor2D({
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT")
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
       ) {
         return;
+      }
+
+      if (e.ctrlKey || e.metaKey) {
+        const key = e.key.toLowerCase();
+        if (key === "z" && !e.shiftKey && onUndo && canUndo) {
+          e.preventDefault();
+          onUndo();
+          return;
+        }
+        if (((key === "z" && e.shiftKey) || key === "y") && onRedo && canRedo) {
+          e.preventDefault();
+          onRedo();
+          return;
+        }
       }
 
       if (e.key === "Escape") {
@@ -737,6 +760,10 @@ export function FloorplanEditor2D({
     selection,
     onDeleteFlower,
     onDeletePlaceable,
+    onUndo,
+    onRedo,
+    canUndo,
+    canRedo,
   ]);
 
   const handleWheel = (e: ReactWheelEvent<SVGSVGElement>) => {
@@ -1377,6 +1404,10 @@ export function FloorplanEditor2D({
         onZoomOut={() => setZoom((z) => clampZoom(z / 1.2))}
         onFitView={fitView}
         typedLengthBuffer={typedLength}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={onUndo}
+        onRedo={onRedo}
       />
 
       {activeTool === "furniture" && (
