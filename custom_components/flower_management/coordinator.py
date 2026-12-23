@@ -32,7 +32,9 @@ from .const import (
     DEFAULT_PLACEABLE_WIDTH_M,
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
+    MAX_FLOWER_HEIGHT_M,
     MAX_PLACEABLES,
+    MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
     SIGNAL_STATE_UPDATED,
 )
@@ -502,6 +504,16 @@ class FlowerManagementCoordinator:
                     flower["z"] = DEFAULT_FLOWER_Z_M
                 if "diameter_m" in payload and payload["diameter_m"] is not None:
                     flower["diameter_m"] = round_m(payload["diameter_m"])
+                if "height_m" in payload:
+                    if payload["height_m"] is not None:
+                        flower["height_m"] = round_m(
+                            max(
+                                MIN_FLOWER_HEIGHT_M,
+                                min(MAX_FLOWER_HEIGHT_M, float(payload["height_m"])),
+                            )
+                        )
+                    else:
+                        flower.pop("height_m", None)
                 if "watering_interval_days" in payload:
                     flower["watering_interval_days"] = payload["watering_interval_days"]
                 if "due_soon_hours" in payload and payload["due_soon_hours"] is not None:
@@ -554,6 +566,13 @@ class FlowerManagementCoordinator:
                 }
                 if payload.get("species"):
                     flower["species"] = str(payload["species"])
+                if payload.get("height_m") is not None:
+                    flower["height_m"] = round_m(
+                        max(
+                            MIN_FLOWER_HEIGHT_M,
+                            min(MAX_FLOWER_HEIGHT_M, float(payload["height_m"])),
+                        )
+                    )
 
             self.data.setdefault("flowers", {})[flower_id] = flower
             await self._async_persist_and_notify()

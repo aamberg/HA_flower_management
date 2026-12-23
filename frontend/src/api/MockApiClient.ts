@@ -1008,6 +1008,17 @@ export class MockApiClient implements ApiClient {
         ),
       ),
       diameter_m: roundMeters(input.diameter_m),
+      ...(input.height_m !== undefined
+        ? input.height_m !== null
+          ? {
+              height_m: roundMeters(
+                Math.max(0.05, Math.min(4.0, input.height_m)),
+              ),
+            }
+          : {}
+        : existing?.height_m !== undefined
+          ? { height_m: existing.height_m }
+          : {}),
       watering_interval_days:
         input.watering_interval_days !== undefined
           ? input.watering_interval_days

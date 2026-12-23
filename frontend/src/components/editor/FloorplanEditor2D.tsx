@@ -1179,6 +1179,7 @@ export function FloorplanEditor2D({
           y: nextY,
           z: nextZ,
           diameter_m: flower.diameter_m,
+          height_m: flower.height_m ?? null,
           watering_interval_days: flower.watering_interval_days,
           due_soon_hours: flower.due_soon_hours,
           moisture_entity_id: flower.moisture_entity_id,
@@ -1308,7 +1309,7 @@ export function FloorplanEditor2D({
 
   const handleUpdateFlower = (
     flower: Flower,
-    patch: { name?: string; diameter_m?: number; z?: number },
+    patch: { name?: string; diameter_m?: number; height_m?: number; z?: number },
   ) => {
     void onUpsertFlower({
       flower_id: flower.id,
@@ -1319,6 +1320,7 @@ export function FloorplanEditor2D({
       y: flower.y,
       z: patch.z ?? flower.z,
       diameter_m: patch.diameter_m ?? flower.diameter_m,
+      height_m: patch.height_m ?? flower.height_m ?? null,
       watering_interval_days: flower.watering_interval_days,
       due_soon_hours: flower.due_soon_hours,
       moisture_entity_id: flower.moisture_entity_id,

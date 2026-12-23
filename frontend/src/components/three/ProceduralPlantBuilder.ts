@@ -60,6 +60,50 @@ export const POT_COLORS = [0xc76f4a, 0xd8d2c7, 0x8ea18f, 0x5c646e] as const;
 const FOLIAGE_HEALTHY_COLORS = [0x3d8b53, 0x2f7646, 0x529b58] as const;
 const FOLIAGE_OVERDUE_COLOR = 0x8d8e3f;
 export const MIN_HIT_RADIUS_M = 0.35;
+export const MIN_PLANT_HEIGHT_M = 0.05;
+export const MAX_PLANT_HEIGHT_M = 4.0;
+
+export function clampPlantHeight(value: number): number {
+  return (
+    Math.round(
+      Math.max(MIN_PLANT_HEIGHT_M, Math.min(MAX_PLANT_HEIGHT_M, value)) * 1000,
+    ) / 1000
+  );
+}
+
+/**
+ * Derive a realistic natural plant height (meters) from diameter & archetype
+ * matching the procedural mesh silhouette before any explicit height override.
+ */
+export function getDefaultPlantHeightM(
+  flower: Pick<Flower, "id" | "name" | "species" | "diameter_m">,
+): number {
+  const diameter = Math.max(0.16, Math.min(2.0, flower.diameter_m));
+  const potHeight = Math.max(0.14, Math.min(0.48, diameter * 0.62));
+  const archetype = selectArchetype(flower as Flower);
+  let naturalHeight: number;
+  if (archetype === "tall") {
+    const trunkHeight = Math.max(0.32, diameter * 1.15);
+    naturalHeight = potHeight + trunkHeight * 1.15 + diameter * 0.2;
+  } else if (archetype === "succulent") {
+    naturalHeight = potHeight + diameter * 0.45;
+  } else if (archetype === "trailing") {
+    naturalHeight = potHeight + diameter * 0.42;
+  } else {
+    naturalHeight = potHeight + diameter * 0.56;
+  }
+  return Math.round(clampPlantHeight(naturalHeight) * 100) / 100;
+}
+
+/** Return the flower's explicit height_m if set, otherwise its derived default. */
+export function getEffectivePlantHeightM(
+  flower: Pick<Flower, "id" | "name" | "species" | "diameter_m" | "height_m">,
+): number {
+  if (typeof flower.height_m === "number" && Number.isFinite(flower.height_m)) {
+    return clampPlantHeight(flower.height_m);
+  }
+  return getDefaultPlantHeightM(flower);
+}
 
 /** Deterministic non-cryptographic hash for selecting plant archetype & pot color. */
 export function hashString(input: string): number {
@@ -466,30 +510,34 @@ export function buildPlantsMeshes(
     ringMesh.scale.set(ringScale, 1, ringScale);
     bodyGroup.add(ringMesh);
 
-    // Pot + rim + soil
+    // Pot + rim + soil + foliage in a scalable group anchored cleanly at y = 0
+    // (keeps the status ring flat at y = 0.008 without vertical stretching)
+    const modelGroup = new THREE.Group();
+    bodyGroup.add(modelGroup);
+
     const potDiameter = diameter * 0.62;
     const potHeight = Math.max(0.14, Math.min(0.48, diameter * 0.62));
     const potMat = cache.potMaterials[hash % cache.potMaterials.length]!;
 
     const potMesh = new THREE.Mesh(cache.potGeom, potMat);
     potMesh.scale.set(potDiameter, potHeight, potDiameter);
-    bodyGroup.add(potMesh);
+    modelGroup.add(potMesh);
 
     const rimMesh = new THREE.Mesh(cache.potRimGeom, potMat);
     rimMesh.scale.set(potDiameter, potHeight, potDiameter);
-    bodyGroup.add(rimMesh);
+    modelGroup.add(rimMesh);
 
     const soilMesh = new THREE.Mesh(cache.soilGeom, cache.soilMat);
     soilMesh.position.y = potHeight * 0.96;
     soilMesh.scale.set(potDiameter, 1, potDiameter);
-    bodyGroup.add(soilMesh);
+    modelGroup.add(soilMesh);
 
     // Foliage
     const foliageMat = isOverdue
       ? cache.foliageOverdueMat
       : cache.foliageHealthyMats[hash % cache.foliageHealthyMats.length]!;
-    const canopyTopLocalY = addFoliage(
-      bodyGroup,
+    const naturalTopLocalY = addFoliage(
+      modelGroup,
       archetype,
       diameter,
       potHeight,
@@ -497,6 +545,16 @@ export function buildPlantsMeshes(
       cache,
       isOverdue,
     );
+
+    const hasExplicitHeight =
+      typeof flower.height_m === "number" && Number.isFinite(flower.height_m);
+    const targetHeight = hasExplicitHeight
+      ? clampPlantHeight(flower.height_m!)
+      : naturalTopLocalY;
+    const heightScale =
+      naturalTopLocalY > 0.001 ? targetHeight / naturalTopLocalY : 1;
+    modelGroup.scale.set(1, heightScale, 1);
+    const canopyTopLocalY = naturalTopLocalY * heightScale;
 
     // 4. Touch-friendly invisible hit cylinder (min radius 0.35 m)
     const hitRadius = Math.max(diameter * 0.55, MIN_HIT_RADIUS_M);

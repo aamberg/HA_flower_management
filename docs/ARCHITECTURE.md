@@ -135,6 +135,7 @@ export interface Flower {
   y: number;              // center Y in meters
   z: number;              // elevation above floor in meters (default: 0.0)
   diameter_m: number;     // circular footprint diameter in meters (default: 0.35)
+  height_m?: number;      // optional explicit total plant height in meters (0.05–4.00)
   watering_interval_days: number | null;
   due_soon_hours: number; // default: 24
   moisture_entity_id: string | null;
@@ -234,7 +235,7 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 | `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms, zones? }` | Saves floor geometry (preserving existing `zones` when omitted), recomputes `flower.room_id` & `flower.zone_id`, syncs room/zone HA entities, returns updated state |
 | `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m? }` | Creates/updates floor |
 | `flower_management/floor/delete` | `{ floor_id }` | Deletes floor (refuses if last remaining floor) |
-| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info? }` | Creates/updates flower, computes `room_id`, dynamically registers/updates HA entities |
+| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, height_m?, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info? }` | Creates/updates flower, computes `room_id`, dynamically registers/updates HA entities |
 | `flower_management/flower/delete` | `{ flower_id }` | Deletes flower, its photos, and removes HA entities |
 | `flower_management/placeable/upsert` | `{ placeable_id?, kind?, floor_id, catalog_id?, x, y, z?, rotation_rad?, width_m?, depth_m?, height_m?, color?, can_place_flowers?, can_wall_mount?, label?, metadata? }` | Creates/updates a placeable item (furniture/decoration/HA entity), auto-assigns `room_id`, broadcasts updated state |
 | `flower_management/placeable/delete` | `{ placeable_id }` | Deletes a placeable item and broadcasts updated state |

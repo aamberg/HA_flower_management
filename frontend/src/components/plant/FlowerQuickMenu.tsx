@@ -14,6 +14,10 @@ import type {
   ViewMode,
 } from "../../api/types";
 import type { Translator } from "../../i18n";
+import {
+  clampPlantHeight,
+  getEffectivePlantHeightM,
+} from "../three/ProceduralPlantBuilder";
 
 export interface FlowerQuickMenuProps {
   t: Translator;
@@ -28,6 +32,7 @@ export interface FlowerQuickMenuProps {
   onRename: (flower: Flower, newName: string) => Promise<void>;
   onShowDetails: (flowerId: string) => void;
   onResizeDiameter?: (flower: Flower, diameterM: number) => Promise<void>;
+  onResizeHeight?: (flower: Flower, heightM: number) => Promise<void>;
   onDeleteFlower?: (flowerId: string) => Promise<void>;
 }
 
@@ -47,6 +52,7 @@ export function FlowerQuickMenu({
   onRename,
   onShowDetails,
   onResizeDiameter,
+  onResizeHeight,
   onDeleteFlower,
 }: FlowerQuickMenuProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -94,6 +100,8 @@ export function FlowerQuickMenu({
     }
   };
 
+  const effectiveHeight = getEffectivePlantHeightM(flower);
+
   const stepDiameter = (delta: number) => {
     if (!onResizeDiameter) return;
     const next = Math.max(
@@ -101,6 +109,14 @@ export function FlowerQuickMenu({
       Math.min(3.0, Math.round((flower.diameter_m + delta) * 100) / 100),
     );
     void onResizeDiameter(flower, next);
+  };
+
+  const stepHeight = (delta: number) => {
+    if (!onResizeHeight) return;
+    const next = clampPlantHeight(
+      Math.round((effectiveHeight + delta) * 100) / 100,
+    );
+    void onResizeHeight(flower, next);
   };
 
   return (
@@ -213,6 +229,34 @@ export function FlowerQuickMenu({
               <Info size={15} aria-hidden="true" />
               <span>{t("plant.showDetails")}</span>
             </button>
+
+            {onResizeHeight && (
+              <>
+                <div className="fm-quickmenu-divider" />
+                <div className="fm-quickmenu-size-row">
+                  <span>{t("plant.heightStep")}</span>
+                  <div className="fm-quickmenu-stepper">
+                    <button
+                      type="button"
+                      className="fm-icon-btn"
+                      aria-label={t("plant.decreaseHeight")}
+                      onClick={() => stepHeight(-0.05)}
+                    >
+                      <Minus size={13} />
+                    </button>
+                    <strong>{effectiveHeight.toFixed(2)} m</strong>
+                    <button
+                      type="button"
+                      className="fm-icon-btn"
+                      aria-label={t("plant.increaseHeight")}
+                      onClick={() => stepHeight(0.05)}
+                    >
+                      <Plus size={13} />
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
 
             {viewMode === "editor" && (
               <>

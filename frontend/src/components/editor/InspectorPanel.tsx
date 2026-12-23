@@ -33,6 +33,12 @@ import {
 } from "../../geometry/wallOpenings";
 import type { Translator } from "../../i18n";
 import {
+  clampPlantHeight,
+  getEffectivePlantHeightM,
+  MAX_PLANT_HEIGHT_M,
+  MIN_PLANT_HEIGHT_M,
+} from "../three/ProceduralPlantBuilder";
+import {
   ColorPickerField,
   FLOOR_COLOR_PRESETS,
   WALL_COLOR_PRESETS,
@@ -84,7 +90,7 @@ export interface InspectorPanelProps {
   onAddExactRoom: (widthM: number, depthM: number, name: string) => void;
   onUpdateFlower: (
     flower: Flower,
-    patch: { name?: string; diameter_m?: number; z?: number },
+    patch: { name?: string; diameter_m?: number; height_m?: number; z?: number },
   ) => void;
   onWaterFlower: (flowerId: string) => void;
   onDeleteFlower: (flowerId: string) => void;
@@ -167,6 +173,7 @@ export function InspectorPanel({
   const [zoneNameDraft, setZoneNameDraft] = useState("");
   const [flowerNameDraft, setFlowerNameDraft] = useState("");
   const [flowerDiamDraft, setFlowerDiamDraft] = useState("0.35");
+  const [flowerHeightDraft, setFlowerHeightDraft] = useState("0.50");
   const [flowerZDraft, setFlowerZDraft] = useState("0.00");
 
   const [exactWidth, setExactWidth] = useState("4.0");
@@ -218,12 +225,14 @@ export function InspectorPanel({
     if (selectedFlower) {
       setFlowerNameDraft(selectedFlower.name);
       setFlowerDiamDraft(selectedFlower.diameter_m.toFixed(2));
+      setFlowerHeightDraft(getEffectivePlantHeightM(selectedFlower).toFixed(2));
       setFlowerZDraft((selectedFlower.z ?? 0).toFixed(2));
     }
   }, [
     selectedFlower?.id,
     selectedFlower?.name,
     selectedFlower?.diameter_m,
+    selectedFlower?.height_m,
     selectedFlower?.z,
   ]);
 
@@ -884,6 +893,51 @@ export function InspectorPanel({
                   const val = Number.parseFloat(e.target.value);
                   if (Number.isFinite(val) && val >= 0.05 && val <= 5.0) {
                     onUpdateFlower(selectedFlower, { diameter_m: val });
+                  }
+                }}
+              />
+            </div>
+          </label>
+
+          <label className="fm-field">
+            <span>{t("inspector.flowerHeight")}</span>
+            <div className="fm-range-row">
+              <input
+                type="range"
+                min={MIN_PLANT_HEIGHT_M}
+                max={Math.min(MAX_PLANT_HEIGHT_M, 2.5)}
+                step="0.05"
+                value={Math.min(
+                  2.5,
+                  getEffectivePlantHeightM(selectedFlower),
+                )}
+                onChange={(e) => {
+                  const val = Number.parseFloat(e.target.value);
+                  if (Number.isFinite(val)) {
+                    const clamped = clampPlantHeight(val);
+                    setFlowerHeightDraft(clamped.toFixed(2));
+                    onUpdateFlower(selectedFlower, { height_m: clamped });
+                  }
+                }}
+              />
+              <input
+                type="number"
+                className="fm-input fm-input-num"
+                min={MIN_PLANT_HEIGHT_M}
+                max={MAX_PLANT_HEIGHT_M}
+                step="0.05"
+                value={flowerHeightDraft}
+                onChange={(e) => {
+                  setFlowerHeightDraft(e.target.value);
+                  const val = Number.parseFloat(e.target.value);
+                  if (
+                    Number.isFinite(val) &&
+                    val >= MIN_PLANT_HEIGHT_M &&
+                    val <= MAX_PLANT_HEIGHT_M
+                  ) {
+                    onUpdateFlower(selectedFlower, {
+                      height_m: clampPlantHeight(val),
+                    });
                   }
                 }}
               />

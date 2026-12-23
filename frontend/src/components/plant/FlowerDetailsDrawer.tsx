@@ -20,6 +20,12 @@ import type {
   UpsertFlowerInput,
 } from "../../api/types";
 import type { Translator } from "../../i18n";
+import {
+  clampPlantHeight,
+  getEffectivePlantHeightM,
+  MAX_PLANT_HEIGHT_M,
+  MIN_PLANT_HEIGHT_M,
+} from "../three/ProceduralPlantBuilder";
 import { PhotoTimeline } from "./PhotoTimeline";
 
 export interface FlowerDetailsDrawerProps {
@@ -85,6 +91,9 @@ export function FlowerDetailsDrawer({
       : "",
   );
   const [zDraft, setZDraft] = useState((flower.z ?? 0).toFixed(2));
+  const [heightDraft, setHeightDraft] = useState(
+    getEffectivePlantHeightM(flower).toFixed(2),
+  );
   const [waterNote, setWaterNote] = useState("");
 
   const [askingAi, setAskingAi] = useState(false);
@@ -107,6 +116,7 @@ export function FlowerDetailsDrawer({
         : "",
     );
     setZDraft((flower.z ?? 0).toFixed(2));
+    setHeightDraft(getEffectivePlantHeightM(flower).toFixed(2));
   }, [
     flower.id,
     flower.name,
@@ -116,6 +126,7 @@ export function FlowerDetailsDrawer({
     flower.moisture_entity_id,
     flower.moisture_low_threshold,
     flower.z,
+    flower.height_m,
   ]);
 
   useEffect(() => {
@@ -145,6 +156,7 @@ export function FlowerDetailsDrawer({
     y: flower.y,
     z: flower.z,
     diameter_m: flower.diameter_m,
+    height_m: flower.height_m ?? null,
     watering_interval_days: flower.watering_interval_days,
     due_soon_hours: flower.due_soon_hours,
     moisture_entity_id: flower.moisture_entity_id,
@@ -174,6 +186,7 @@ export function FlowerDetailsDrawer({
       ? Number.parseFloat(moistureThresholdDraft)
       : null;
     const parsedZ = Number.parseFloat(zDraft);
+    const parsedHeight = Number.parseFloat(heightDraft);
 
     await onUpsertFlower(
       buildUpsertPayload({
@@ -181,6 +194,12 @@ export function FlowerDetailsDrawer({
           Number.isFinite(parsedZ) && parsedZ >= 0
             ? Math.min(20, parsedZ)
             : flower.z,
+        height_m:
+          Number.isFinite(parsedHeight) &&
+          parsedHeight >= MIN_PLANT_HEIGHT_M &&
+          parsedHeight <= MAX_PLANT_HEIGHT_M
+            ? clampPlantHeight(parsedHeight)
+            : (flower.height_m ?? null),
         watering_interval_days:
           parsedInterval !== null && Number.isFinite(parsedInterval) && parsedInterval > 0
             ? parsedInterval
@@ -567,6 +586,19 @@ export function FlowerDetailsDrawer({
                   />
                 </label>
               )}
+
+              <label className="fm-form-field">
+                <span>{t("inspector.flowerHeight")}</span>
+                <input
+                  type="number"
+                  min={MIN_PLANT_HEIGHT_M}
+                  max={MAX_PLANT_HEIGHT_M}
+                  step={0.05}
+                  className="fm-input"
+                  value={heightDraft}
+                  onChange={(e) => setHeightDraft(e.target.value)}
+                />
+              </label>
 
               <div className="fm-form-field fm-form-field-full">
                 <label className="fm-form-field">
