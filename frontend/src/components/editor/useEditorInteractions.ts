@@ -125,10 +125,6 @@ export interface UseEditorInteractionsParams {
     input: UpsertPlaceableInput,
   ) => Promise<PlaceableItem | null>;
   onDeletePlaceable?: (placeableId: string) => Promise<void>;
-  onOpenFlowerMenu: (
-    flowerId: string,
-    anchor: { x: number; y: number },
-  ) => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo?: () => void;
@@ -191,7 +187,6 @@ export function useEditorInteractions({
   onDeleteFlower,
   onUpsertPlaceable,
   onDeletePlaceable,
-  onOpenFlowerMenu,
   canUndo,
   canRedo,
   onUndo,
@@ -996,9 +991,6 @@ export function useEditorInteractions({
         });
       } else {
         restoreOrig();
-        if (!started && e.type !== "pointercancel") {
-          onOpenFlowerMenu(flower.id, { x: e.clientX, y: e.clientY });
-        }
       }
     }
 

@@ -161,6 +161,8 @@ export const de: Record<TranslationKey, string> = {
   "editor.zoneTooSmallError": "Eine Zone benötigt mindestens 3 Ecken und eine Fläche > 0.",
 
   "inspector.title": "Inspektor",
+  "inspector.close": "Inspektor schließen",
+  "inspector.openPlantDetails": "Pflanzendetails öffnen",
   "inspector.nothingSelected":
     "Wand, Raum oder Pflanze auf dem Grundriss auswählen, um exakte Metermaße zu bearbeiten.",
   "inspector.wallTitle": "Wandsegment",

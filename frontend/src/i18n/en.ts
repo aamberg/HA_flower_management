@@ -158,6 +158,8 @@ export const en = {
   "editor.zoneTooSmallError": "Zone needs at least 3 corners and a non-zero area.",
 
   "inspector.title": "Inspector",
+  "inspector.close": "Close inspector",
+  "inspector.openPlantDetails": "Open Plant Details",
   "inspector.nothingSelected":
     "Select a wall, room, or flower on the canvas to edit exact meter dimensions.",
   "inspector.wallTitle": "Wall Segment",

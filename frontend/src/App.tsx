@@ -475,9 +475,6 @@ export function App({
             onWaterFlower={(flowerId) =>
               store.waterFlower({ flower_id: flowerId })
             }
-            onOpenFlowerMenu={(flowerId, anchor) =>
-              setQuickMenu({ flowerId, anchor })
-            }
             onOpenFlowerDetails={openFlowerDetails}
             isDevMode={isDevMode}
             onResetDemo={onResetDemo}
