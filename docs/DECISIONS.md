@@ -134,3 +134,19 @@ Record every non-trivial technical or design choice here using the template in `
 - **Consequences:**
   - *Positive:* Smaller HACS frontend bundle, simpler `SceneController` and `FloorplanMeshBuilder` maintenance, and faster feature iteration for furniture and floorplan capabilities.
   - *Trade-offs:* Removes the stylized pixel-art rendering mode (recoverable from git history if ever wanted again).
+
+---
+
+## ADR-011: Mobile-First 2D SVG Editor Performance Architecture
+
+- **Date:** 2026-12-24
+- **Status:** Accepted
+- **Context:** On mobile devices (e.g., Pixel 8 Pro inside the Home Assistant Companion App WebView), the 3D Architectural View runs smoothly under ADR-008, while the 2D SVG Floorplan Editor dropped to ~15–20 FPS on dense layouts (43+ walls, 6 zones, 25+ furniture items) and would degrade further with 40+ flowers. Root causes were per-frame full-tree React re-renders during pan/zoom/drag, 200–350+ individual grid `<line>` DOM nodes, uncoalesced pointer events with `setCursorWorld` in `select` mode, expensive SVG `drop-shadow` filters and text labels at low zoom, missing 2-finger pinch-to-zoom, and tiny touch hit targets.
+- **Decision:** Keep and optimize the existing **SVG renderer** (no `<canvas>` rewrite) using the same mobile-first principles as ADR-008:
+  - **Imperative SVG camera `<g>` transform**: render floorplan layers in canvas space (`wx * scale, wy * scale`) inside `<g ref={cameraGroupRef}>` and update pan, 2-finger pinch-to-zoom, and wheel zoom via `requestAnimationFrame` with **0 React re-renders** during gestures, committing `{ pan, zoom }` on gesture end / 120 ms wheel idle.
+  - **SVG `<pattern>` grid**: replace 200–350+ grid `<line>` nodes with minor + major SVG `<pattern>` elements shifted imperatively via `patternTransform`, plus lightweight major edge ruler `<text>` labels.
+  - **Memoization & imperative item drag**: wrap all 5 SVG layers, `FurnitureSymbol2D`, `WallOpeningSymbol2D`, `EditorToolbar`, `CompassWidget`, and `InspectorPanel` in `React.memo`; extract memoized per-item `FlowerItemNode` / `FurnitureItemNode` subcomponents; drive single flower and non-wall-snapping furniture drags via direct `<g>` `transform` mutation in `rAF`.
+  - **Zoom LOD, coarse-pointer touch targets & CSS hygiene**: hide non-selected wall dimension pills (`< 0.55×`), elevation pills (`< 0.55×`), and flower labels (`< 0.45×`) when zoomed out; add transparent coarse-pointer hit circles (`r = 18` px / `min r = 20` px for small flowers / `18 / scale` for rotate handles); replace `filter: drop-shadow(...)` on selected flowers with a crisp vector halo ring.
+- **Consequences:**
+  - *Positive:* Smooth 60 FPS panning, pinch-zooming, dragging, and selection on mobile WebViews with 50+ flowers while preserving all procedural 2D furniture symbols, wall openings, crisp vector scaling, and accessibility.
+  - *Trade-offs / Constraints:* Mid-gesture strokes and text scale visually until gesture commit re-renders crisp vector sizes; any new draggable SVG element should avoid per-`pointermove` React state updates.

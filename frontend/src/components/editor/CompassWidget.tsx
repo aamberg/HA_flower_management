@@ -1,5 +1,6 @@
 import { RotateCcw } from "lucide-react";
 import {
+  memo,
   useEffect,
   useRef,
   useState,
@@ -39,7 +40,7 @@ function pointerToNorthAngle(
   return normalizeNorthAngleDeg(Math.round(rawDeg / step) * step);
 }
 
-export function CompassWidget({ t, angleDeg, onChange }: CompassWidgetProps) {
+export const CompassWidget = memo(function CompassWidget({ t, angleDeg, onChange }: CompassWidgetProps) {
   const dialRef = useRef<HTMLDivElement | null>(null);
   const committedAngle = normalizeNorthAngleDeg(angleDeg);
   const [dragAngle, setDragAngle] = useState<number | null>(null);
@@ -233,4 +234,4 @@ export function CompassWidget({ t, angleDeg, onChange }: CompassWidgetProps) {
       </div>
     </div>
   );
-}
+});

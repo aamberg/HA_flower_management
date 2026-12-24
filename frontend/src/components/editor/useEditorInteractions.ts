@@ -2,8 +2,10 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type Dispatch,
+  type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   type SetStateAction,
@@ -64,7 +66,12 @@ import type {
   ZoneBodyDragState,
   ZoneVertexDragState,
 } from "./editorInteractionTypes";
-import { type NearestWallOpeningHit, snapCoord } from "./editorMath";
+import {
+  BASE_PX_PER_METER,
+  type NearestWallOpeningHit,
+  computePinchTransform,
+  snapCoord,
+} from "./editorMath";
 
 export interface UseEditorInteractionsParams {
   t: Translator;
@@ -72,8 +79,17 @@ export interface UseEditorInteractionsParams {
   flowers: Flower[];
   placeables: PlaceableItem[];
   svgRef: RefObject<SVGSVGElement | null>;
-  pan: Point2D;
-  setPan: Dispatch<SetStateAction<Point2D>>;
+  liveViewportRef: MutableRefObject<{ pan: Point2D; zoom: number }>;
+  refreshSvgRect: () => DOMRect | null;
+  getSvgRect: () => DOMRect | null;
+  applyImperativePan: (nextPan: Point2D) => void;
+  applyImperativeGesture: (
+    tx: number,
+    ty: number,
+    scaleRatio: number,
+    nextZoom: number,
+  ) => void;
+  commitViewport: (nextPan?: Point2D, nextZoom?: number) => void;
   worldToScreen: (wx: number, wy: number) => Point2D;
   screenToWorld: (sx: number, sy: number) => Point2D;
   resolveSnappedPoint: (
@@ -119,14 +135,38 @@ export interface UseEditorInteractionsParams {
   onRedo?: () => void;
 }
 
+interface ImperativeFlowerDrag extends FlowerDragState {
+  node: SVGGElement | null;
+  started: boolean;
+  pointerType: string;
+}
+
+interface ImperativeFurnitureDrag extends FurnitureDragState {
+  node: SVGGElement | null;
+  started: boolean;
+  pointerType: string;
+}
+
+interface PinchGestureState {
+  pointerIds: [number, number];
+  startP1: Point2D;
+  startP2: Point2D;
+  startPan: Point2D;
+  startZoom: number;
+}
+
 export function useEditorInteractions({
   t,
   floor,
   flowers,
   placeables,
   svgRef,
-  pan,
-  setPan,
+  liveViewportRef,
+  refreshSvgRect,
+  getSvgRect,
+  applyImperativePan,
+  applyImperativeGesture,
+  commitViewport,
   worldToScreen,
   screenToWorld,
   resolveSnappedPoint,
@@ -167,10 +207,6 @@ export function useEditorInteractions({
     useState<ZoneVertexDragState | null>(null);
   const [draggingZoneBody, setDraggingZoneBody] =
     useState<ZoneBodyDragState | null>(null);
-  const [panDrag, setPanDrag] = useState<PanDragState | null>(null);
-  const [draggingFlower, setDraggingFlower] = useState<FlowerDragState | null>(
-    null,
-  );
   const [draggingFurniture, setDraggingFurniture] =
     useState<FurnitureDragState | null>(null);
   const [rotatingFurniture, setRotatingFurniture] =
@@ -183,6 +219,35 @@ export function useEditorInteractions({
   const [hoverOpeningPreview, setHoverOpeningPreview] =
     useState<OpeningPreviewState | null>(null);
 
+  // Imperative refs for zero-React-render pan, pinch-zoom, and item drags
+  const activePointersRef = useRef<Map<number, Point2D>>(new Map());
+  const pinchStateRef = useRef<PinchGestureState | null>(null);
+  const panDragRef = useRef<PanDragState | null>(null);
+  const flowerDragRef = useRef<ImperativeFlowerDrag | null>(null);
+  const furnitureDragRef = useRef<ImperativeFurnitureDrag | null>(null);
+  const dragRafRef = useRef<number | null>(null);
+  const pendingDragActionRef = useRef<(() => void) | null>(null);
+
+  const scheduleDragRaf = useCallback((action: () => void) => {
+    pendingDragActionRef.current = action;
+    if (dragRafRef.current === null) {
+      dragRafRef.current = requestAnimationFrame(() => {
+        dragRafRef.current = null;
+        const fn = pendingDragActionRef.current;
+        pendingDragActionRef.current = null;
+        fn?.();
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (dragRafRef.current !== null) {
+        cancelAnimationFrame(dragRafRef.current);
+      }
+    };
+  }, []);
+
   const clearTransientState = useCallback(() => {
     setWallAnchor(null);
     setTypedLength("");
@@ -192,6 +257,10 @@ export function useEditorInteractions({
     setZoneError(null);
     setDraggingOpening(null);
     setHoverOpeningPreview(null);
+    panDragRef.current = null;
+    flowerDragRef.current = null;
+    furnitureDragRef.current = null;
+    pinchStateRef.current = null;
   }, [setZoneError]);
 
   const clearZoneDraft = useCallback(() => {
@@ -327,20 +396,70 @@ export function useEditorInteractions({
   ]);
 
   const handleCanvasPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
-    const rect = svgRef.current?.getBoundingClientRect();
+    const rect = refreshSvgRect();
     if (!rect) return;
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
 
+    // Track active touch pointers for 2-finger pinch-to-zoom + pan
+    if (e.pointerType === "touch") {
+      activePointersRef.current.set(e.pointerId, { x: sx, y: sy });
+      try {
+        svgRef.current?.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if capture fails on synthetic events
+      }
+      if (activePointersRef.current.size === 2) {
+        const entries = Array.from(activePointersRef.current.entries());
+        const [id1, p1] = entries[0]!;
+        const [id2, p2] = entries[1]!;
+        // Cancel any single-finger drag before entering pinch mode
+        panDragRef.current = null;
+        if (flowerDragRef.current?.node) {
+          const f = flowerDragRef.current.flower;
+          const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
+          flowerDragRef.current.node.setAttribute(
+            "transform",
+            `translate(${f.x * liveScale}, ${f.y * liveScale})`,
+          );
+        }
+        flowerDragRef.current = null;
+        if (furnitureDragRef.current?.node) {
+          const it = furnitureDragRef.current.item;
+          const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
+          const rotDeg = (it.rotation_rad * 180) / Math.PI;
+          furnitureDragRef.current.node.setAttribute(
+            "transform",
+            `translate(${it.x * liveScale}, ${it.y * liveScale}) rotate(${rotDeg}) scale(${liveScale})`,
+          );
+        }
+        furnitureDragRef.current = null;
+        setDraggingFurniture(null);
+        setRotatingFurniture(null);
+        setDraggingVertex(null);
+        setDraggingZoneVertex(null);
+        setDraggingZoneBody(null);
+        setDraggingOpening(null);
+        pinchStateRef.current = {
+          pointerIds: [id1, id2],
+          startP1: { ...p1 },
+          startP2: { ...p2 },
+          startPan: { ...liveViewportRef.current.pan },
+          startZoom: liveViewportRef.current.zoom,
+        };
+        return;
+      }
+    }
+
     // Middle-click pans in any tool
     if (e.button === 1) {
       e.preventDefault();
-      setPanDrag({
+      panDragRef.current = {
         startScreenX: sx,
         startScreenY: sy,
-        origPanX: pan.x,
-        origPanY: pan.y,
-      });
+        origPanX: liveViewportRef.current.pan.x,
+        origPanY: liveViewportRef.current.pan.y,
+      };
       return;
     }
 
@@ -481,67 +600,141 @@ export function useEditorInteractions({
       return;
     }
 
-    // Select tool on background: clear selection & start pan
+    // Select tool on background: clear selection & start imperative pan
     setSelection(null);
-    setPanDrag({
+    panDragRef.current = {
       startScreenX: sx,
       startScreenY: sy,
-      origPanX: pan.x,
-      origPanY: pan.y,
-    });
+      origPanX: liveViewportRef.current.pan.x,
+      origPanY: liveViewportRef.current.pan.y,
+    };
   };
 
   const handleCanvasPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
-    const rect = svgRef.current?.getBoundingClientRect();
+    const rect = getSvgRect();
     if (!rect) return;
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
 
+    // Update tracked touch pointer & handle 2-finger pinch-to-zoom + pan
+    if (e.pointerType === "touch" && activePointersRef.current.has(e.pointerId)) {
+      activePointersRef.current.set(e.pointerId, { x: sx, y: sy });
+    }
+    const pinch = pinchStateRef.current;
+    if (pinch) {
+      const p1 = activePointersRef.current.get(pinch.pointerIds[0]);
+      const p2 = activePointersRef.current.get(pinch.pointerIds[1]);
+      if (p1 && p2) {
+        const res = computePinchTransform(
+          pinch.startP1,
+          pinch.startP2,
+          p1,
+          p2,
+          pinch.startPan,
+          pinch.startZoom,
+        );
+        applyImperativeGesture(
+          res.gestureTx,
+          res.gestureTy,
+          res.gestureRatio,
+          res.zoom,
+        );
+      }
+      return;
+    }
+
+    // Imperative zero-React-render pan
+    const panDrag = panDragRef.current;
     if (panDrag) {
-      setPan({
+      applyImperativePan({
         x: panDrag.origPanX + (sx - panDrag.startScreenX),
         y: panDrag.origPanY + (sy - panDrag.startScreenY),
       });
       return;
     }
 
-    if (draggingFlower) {
+    // Imperative zero-React-render flower drag (only move after drag threshold)
+    const flowerDrag = flowerDragRef.current;
+    if (flowerDrag) {
+      const movedPx = Math.hypot(
+        e.clientX - flowerDrag.startClientX,
+        e.clientY - flowerDrag.startClientY,
+      );
+      const threshold = flowerDrag.pointerType === "touch" ? 10 : 5;
+      if (!flowerDrag.started) {
+        if (movedPx < threshold) return;
+        flowerDrag.started = true;
+      }
       const pt = resolveSnappedPoint(e.clientX, e.clientY, e.shiftKey);
-      setDraggingFlower({ ...draggingFlower, x: pt.x, y: pt.y });
+      flowerDrag.x = pt.x;
+      flowerDrag.y = pt.y;
+      const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
+      scheduleDragRaf(() => {
+        flowerDrag.node?.setAttribute(
+          "transform",
+          `translate(${flowerDrag.x * liveScale}, ${flowerDrag.y * liveScale})`,
+        );
+      });
       return;
     }
 
-    if (draggingFurniture) {
+    // Furniture drag: imperative for non-wall-mount items, rAF-coalesced state for wall-snap items
+    const furnDrag = furnitureDragRef.current;
+    if (furnDrag) {
+      const movedPx = Math.hypot(
+        e.clientX - furnDrag.startClientX,
+        e.clientY - furnDrag.startClientY,
+      );
+      const threshold = furnDrag.pointerType === "touch" ? 8 : 3;
+      if (!furnDrag.started) {
+        if (movedPx < threshold) return;
+        furnDrag.started = true;
+      }
       const raw = screenToWorld(sx, sy);
-      const rawX = raw.x + draggingFurniture.offsetX;
-      const rawY = raw.y + draggingFurniture.offsetY;
-      if (draggingFurniture.item.can_wall_mount && !e.shiftKey) {
+      const rawX = raw.x + furnDrag.offsetX;
+      const rawY = raw.y + furnDrag.offsetY;
+      if (furnDrag.item.can_wall_mount && !e.shiftKey) {
         const wallSnap = snapFurnitureToWall({
           x: rawX,
           y: rawY,
-          depth_m: draggingFurniture.item.depth_m,
+          depth_m: furnDrag.item.depth_m,
           floor,
         });
         if (wallSnap.snapped) {
-          setDraggingFurniture({
-            ...draggingFurniture,
-            x: wallSnap.x,
-            y: wallSnap.y,
-            rotationRad:
-              wallSnap.rotation_rad ?? draggingFurniture.item.rotation_rad,
-            snappedWallId: wallSnap.wallId,
+          furnDrag.x = wallSnap.x;
+          furnDrag.y = wallSnap.y;
+          furnDrag.rotationRad =
+            wallSnap.rotation_rad ?? furnDrag.item.rotation_rad;
+          furnDrag.snappedWallId = wallSnap.wallId;
+          scheduleDragRaf(() => {
+            setDraggingFurniture({
+              item: furnDrag.item,
+              x: furnDrag.x,
+              y: furnDrag.y,
+              rotationRad: furnDrag.rotationRad,
+              snappedWallId: furnDrag.snappedWallId,
+              offsetX: furnDrag.offsetX,
+              offsetY: furnDrag.offsetY,
+              startClientX: furnDrag.startClientX,
+              startClientY: furnDrag.startClientY,
+            });
           });
           return;
         }
       }
       const nextX = snapCoord(rawX, gridSnap, e.shiftKey);
       const nextY = snapCoord(rawY, gridSnap, e.shiftKey);
-      setDraggingFurniture({
-        ...draggingFurniture,
-        x: nextX,
-        y: nextY,
-        rotationRad: draggingFurniture.item.rotation_rad,
-        snappedWallId: undefined,
+      furnDrag.x = nextX;
+      furnDrag.y = nextY;
+      furnDrag.rotationRad = furnDrag.item.rotation_rad;
+      furnDrag.snappedWallId = undefined;
+      const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
+      const rotDeg = (furnDrag.rotationRad * 180) / Math.PI;
+      scheduleDragRaf(() => {
+        furnDrag.node?.setAttribute(
+          "transform",
+          `translate(${furnDrag.x * liveScale}, ${furnDrag.y * liveScale}) rotate(${rotDeg}) scale(${liveScale})`,
+        );
       });
       return;
     }
@@ -554,7 +747,9 @@ export function useEditorInteractions({
       );
       // Handle sits at local -Y (angle = -PI/2), so add PI/2
       const rot = snapAngleRad(angle + Math.PI / 2, e.shiftKey ? 1 : 15);
-      setRotatingFurniture({ ...rotatingFurniture, rotationRad: rot });
+      scheduleDragRaf(() => {
+        setRotatingFurniture({ ...rotatingFurniture, rotationRad: rot });
+      });
       return;
     }
 
@@ -565,7 +760,9 @@ export function useEditorInteractions({
         e.shiftKey,
         draggingVertex.vertexId,
       );
-      setDraggingVertex({ ...draggingVertex, x: pt.x, y: pt.y });
+      scheduleDragRaf(() => {
+        setDraggingVertex({ ...draggingVertex, x: pt.x, y: pt.y });
+      });
       return;
     }
 
@@ -574,7 +771,9 @@ export function useEditorInteractions({
       const nextPoints = draggingZoneVertex.points.map((p, i) =>
         i === draggingZoneVertex.index ? pt : p,
       );
-      setDraggingZoneVertex({ ...draggingZoneVertex, points: nextPoints });
+      scheduleDragRaf(() => {
+        setDraggingZoneVertex({ ...draggingZoneVertex, points: nextPoints });
+      });
       return;
     }
 
@@ -592,7 +791,9 @@ export function useEditorInteractions({
         x: roundMeters(p.x + dx),
         y: roundMeters(p.y + dy),
       }));
-      setDraggingZoneBody({ ...draggingZoneBody, points: nextPoints });
+      scheduleDragRaf(() => {
+        setDraggingZoneBody({ ...draggingZoneBody, points: nextPoints });
+      });
       return;
     }
 
@@ -619,14 +820,21 @@ export function useEditorInteractions({
           validOffset !== null &&
           validOffset !== draggingOpening.currentOffset
         ) {
-          setDraggingOpening({ ...draggingOpening, currentOffset: validOffset });
+          scheduleDragRaf(() => {
+            setDraggingOpening({
+              ...draggingOpening,
+              currentOffset: validOffset,
+            });
+          });
         }
       }
       return;
     }
 
-    const pt = resolveSnappedPoint(e.clientX, e.clientY, e.shiftKey);
-    setCursorWorld(pt);
+    // Avoid wasted setCursorWorld() React re-renders in select mode
+    if (activeTool === "select") {
+      return;
+    }
 
     if (activeTool === "opening") {
       const hit = findNearestWall(sx, sy, e.shiftKey);
@@ -664,17 +872,41 @@ export function useEditorInteractions({
       return;
     }
 
-    if (roomDrag) {
-      setRoomDrag({ ...roomDrag, current: pt });
-    }
-    if (zoneRectDrag) {
-      setZoneRectDrag({ ...zoneRectDrag, current: pt });
-    }
+    const pt = resolveSnappedPoint(e.clientX, e.clientY, e.shiftKey);
+    scheduleDragRaf(() => {
+      setCursorWorld(pt);
+      if (roomDrag) {
+        setRoomDrag((prev) => (prev ? { ...prev, current: pt } : null));
+      }
+      if (zoneRectDrag) {
+        setZoneRectDrag((prev) => (prev ? { ...prev, current: pt } : null));
+      }
+    });
   };
 
   const handleCanvasPointerUp = (e: ReactPointerEvent<SVGSVGElement>) => {
-    if (panDrag) {
-      setPanDrag(null);
+    if (e.pointerType === "touch") {
+      activePointersRef.current.delete(e.pointerId);
+      if (svgRef.current?.hasPointerCapture(e.pointerId)) {
+        svgRef.current.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    if (pinchStateRef.current) {
+      if (activePointersRef.current.size < 2) {
+        pinchStateRef.current = null;
+        commitViewport();
+      }
+      return;
+    }
+
+    if (panDragRef.current) {
+      const { origPanX, origPanY } = panDragRef.current;
+      panDragRef.current = null;
+      const finalPan = liveViewportRef.current.pan;
+      if (finalPan.x !== origPanX || finalPan.y !== origPanY) {
+        commitViewport(finalPan);
+      }
     }
 
     if (roomDrag) {
@@ -725,14 +957,17 @@ export function useEditorInteractions({
       }
     }
 
-    if (draggingFlower) {
-      const { flower, x, y, startClientX, startClientY } = draggingFlower;
-      const movedPx = Math.hypot(
-        e.clientX - startClientX,
-        e.clientY - startClientY,
-      );
-      setDraggingFlower(null);
-      if (movedPx >= 5 && (x !== flower.x || y !== flower.y)) {
+    if (flowerDragRef.current) {
+      const { flower, node, x, y, started } = flowerDragRef.current;
+      flowerDragRef.current = null;
+      const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
+      const restoreOrig = () => {
+        node?.setAttribute(
+          "transform",
+          `translate(${flower.x * liveScale}, ${flower.y * liveScale})`,
+        );
+      };
+      if (started && (x !== flower.x || y !== flower.y)) {
         const nextX = roundMeters(x);
         const nextY = roundMeters(y);
         const nextZ = computeSnappedFlowerZ({
@@ -759,28 +994,28 @@ export function useEditorInteractions({
           moisture_low_threshold: flower.moisture_low_threshold,
           care_info: flower.care_info,
         });
-      } else if (movedPx < 5) {
-        onOpenFlowerMenu(flower.id, { x: e.clientX, y: e.clientY });
+      } else {
+        restoreOrig();
+        if (!started && e.type !== "pointercancel") {
+          onOpenFlowerMenu(flower.id, { x: e.clientX, y: e.clientY });
+        }
       }
     }
 
-    if (draggingFurniture) {
+    if (furnitureDragRef.current) {
       const {
         item,
+        node,
         x,
         y,
         rotationRad,
         snappedWallId,
-        startClientX,
-        startClientY,
-      } = draggingFurniture;
-      const movedPx = Math.hypot(
-        e.clientX - startClientX,
-        e.clientY - startClientY,
-      );
+        started,
+      } = furnitureDragRef.current;
+      furnitureDragRef.current = null;
       setDraggingFurniture(null);
       if (
-        movedPx >= 3 &&
+        started &&
         (x !== item.x || y !== item.y || rotationRad !== item.rotation_rad) &&
         onUpsertPlaceable
       ) {
@@ -812,6 +1047,13 @@ export function useEditorInteractions({
           label: item.label ?? null,
           metadata: item.metadata,
         });
+      } else if (node) {
+        const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
+        const rotDeg = (item.rotation_rad * 180) / Math.PI;
+        node.setAttribute(
+          "transform",
+          `translate(${item.x * liveScale}, ${item.y * liveScale}) rotate(${rotDeg}) scale(${liveScale})`,
+        );
       }
     }
 
@@ -875,7 +1117,14 @@ export function useEditorInteractions({
   };
 
   const handleCanvasPointerLeave = () => {
-    setPanDrag(null);
+    if (panDragRef.current) {
+      const { origPanX, origPanY } = panDragRef.current;
+      panDragRef.current = null;
+      const finalPan = liveViewportRef.current.pan;
+      if (finalPan.x !== origPanX || finalPan.y !== origPanY) {
+        commitViewport(finalPan);
+      }
+    }
     setCursorWorld(null);
     setHoverOpeningPreview(null);
   };
@@ -884,7 +1133,7 @@ export function useEditorInteractions({
     (zone: Zone, clientX: number, clientY: number) => {
       setSelection({ kind: "zone", id: zone.id });
       setZoneError(null);
-      const rect = svgRef.current?.getBoundingClientRect();
+      const rect = refreshSvgRect();
       const sx = rect ? clientX - rect.left : clientX;
       const sy = rect ? clientY - rect.top : clientY;
       const startWorld = screenToWorld(sx, sy);
@@ -895,7 +1144,7 @@ export function useEditorInteractions({
         points: zone.points,
       });
     },
-    [svgRef, screenToWorld, setSelection, setZoneError],
+    [refreshSvgRect, screenToWorld, setSelection, setZoneError],
   );
 
   const startZoneVertexDrag = useCallback(
@@ -931,13 +1180,22 @@ export function useEditorInteractions({
   );
 
   const startFurnitureDrag = useCallback(
-    (item: PlaceableItem, clientX: number, clientY: number) => {
-      const rect = svgRef.current?.getBoundingClientRect();
+    (
+      item: PlaceableItem,
+      clientX: number,
+      clientY: number,
+      node: SVGGElement | null,
+      pointerType = "mouse",
+    ) => {
+      const rect = refreshSvgRect();
       if (!rect) return;
       const raw = screenToWorld(clientX - rect.left, clientY - rect.top);
       setSelection({ kind: "furniture", id: item.id });
-      setDraggingFurniture({
+      furnitureDragRef.current = {
         item,
+        node,
+        started: false,
+        pointerType,
         x: item.x,
         y: item.y,
         rotationRad: item.rotation_rad,
@@ -945,9 +1203,9 @@ export function useEditorInteractions({
         offsetY: item.y - raw.y,
         startClientX: clientX,
         startClientY: clientY,
-      });
+      };
     },
-    [svgRef, screenToWorld, setSelection],
+    [refreshSvgRect, screenToWorld, setSelection],
   );
 
   const startFurnitureRotate = useCallback((item: PlaceableItem) => {
@@ -955,17 +1213,27 @@ export function useEditorInteractions({
   }, []);
 
   const startFlowerDrag = useCallback(
-    (flower: Flower, clientX: number, clientY: number) => {
+    (
+      flower: Flower,
+      clientX: number,
+      clientY: number,
+      node: SVGGElement | null,
+      pointerType = "mouse",
+    ) => {
+      refreshSvgRect();
       setSelection({ kind: "flower", id: flower.id });
-      setDraggingFlower({
+      flowerDragRef.current = {
         flower,
+        node,
+        started: false,
+        pointerType,
         x: flower.x,
         y: flower.y,
         startClientX: clientX,
         startClientY: clientY,
-      });
+      };
     },
-    [setSelection],
+    [refreshSvgRect, setSelection],
   );
 
   // Effective vertices with live drag preview
@@ -991,7 +1259,7 @@ export function useEditorInteractions({
     zonePolyDraft,
     draggingZoneVertex,
     draggingZoneBody,
-    draggingFlower,
+    draggingFlower: null as FlowerDragState | null,
     draggingFurniture,
     rotatingFurniture,
     draggingOpening,

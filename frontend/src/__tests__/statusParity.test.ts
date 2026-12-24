@@ -251,12 +251,16 @@ describe("MockApiClient", () => {
     const initial = await client.getState();
 
     expect(initial.data.schema_version).toBe(1);
-    expect(initial.data.floors.length).toBe(1);
+    expect(initial.data.floors.length).toBe(2);
     expect(Object.keys(initial.data.floors[0]!.zones).length).toBe(2);
     expect(initial.data.flowers.flower_monstera?.zone_id).toBe("zone_window_nook");
     expect(initial.zone_statuses.zone_window_nook?.state).toBe("ok");
     expect(initial.zone_statuses.zone_balcony?.state).toBe("empty");
-    expect(Object.keys(initial.data.flowers).length).toBe(4);
+    const floor1Flowers = Object.values(initial.data.flowers).filter(
+      (f) => f.floor_id === "floor_1",
+    );
+    expect(floor1Flowers.length).toBe(4);
+    expect(Object.keys(initial.data.flowers).length).toBe(49);
     expect(initial.flower_statuses.flower_monstera?.state).toBe("ok");
     expect(initial.flower_statuses.flower_fiddle?.state).toBe("due_soon");
     expect(initial.flower_statuses.flower_basil?.reason).toBe("low_moisture");
@@ -268,12 +272,17 @@ describe("MockApiClient", () => {
     const undone = await client.unwaterFlower("flower_fern", watered.event.id);
     expect(undone.flower_statuses.flower_fern?.state).toBe("overdue");
 
-    const withFloor2 = await client.upsertFloor({ name: "Upper Floor" });
-    expect(withFloor2.data.floors.length).toBe(2);
-    const secondFloor = withFloor2.data.floors[1]!;
+    const withUpperFloor = await client.upsertFloor({ name: "Upper Floor" });
+    expect(withUpperFloor.data.floors.length).toBe(3);
+    const upperFloor = withUpperFloor.data.floors.find(
+      (f) => f.name === "Upper Floor",
+    )!;
 
-    const afterDelete = await client.deleteFloor(secondFloor.id);
-    expect(afterDelete.data.floors.length).toBe(1);
+    const afterDeleteUpper = await client.deleteFloor(upperFloor.id);
+    expect(afterDeleteUpper.data.floors.length).toBe(2);
+
+    const afterDeleteLarge = await client.deleteFloor("floor_large");
+    expect(afterDeleteLarge.data.floors.length).toBe(1);
 
     await expect(client.deleteFloor("floor_1")).rejects.toThrow();
   });

@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react";
 import type { Floor, Zone } from "../../../api/types";
 import { roundMeters } from "../../../geometry/planarGraph";
 import {
@@ -17,11 +18,13 @@ import type { ZoneValidationResult } from "../useFloorplanMutations";
 export interface EditorRoomsZonesLayerProps {
   floor: Floor;
   effectiveVertices: Floor["vertices"];
+  scale: number;
   activeTool: EditorTool;
   selection: EditorSelection;
+  isCoarsePointer: boolean;
   draggingZoneVertex: ZoneVertexDragState | null;
   draggingZoneBody: ZoneBodyDragState | null;
-  worldToScreen: (wx: number, wy: number) => Point2D;
+  worldToCanvas: (wx: number, wy: number) => Point2D;
   validateZonePoints: (
     points: Point2D[],
     excludeZoneId?: string,
@@ -32,36 +35,51 @@ export interface EditorRoomsZonesLayerProps {
   onUpdateZone: (updated: Zone) => boolean;
 }
 
-export function EditorRoomsZonesLayer({
+export const EditorRoomsZonesLayer = memo(function EditorRoomsZonesLayer({
   floor,
   effectiveVertices,
+  scale,
   activeTool,
   selection,
+  isCoarsePointer,
   draggingZoneVertex,
   draggingZoneBody,
-  worldToScreen,
+  worldToCanvas,
   validateZonePoints,
   onSelectRoom,
   onStartZoneBodyDrag,
   onStartZoneVertexDrag,
   onUpdateZone,
 }: EditorRoomsZonesLayerProps) {
+  const roomEntries = useMemo(() => {
+    return Object.values(floor.rooms)
+      .map((room) => {
+        const poly = getRoomPolygon(room, effectiveVertices);
+        if (poly.length < 3) return null;
+        const pointsAttr = poly
+          .map((p) => {
+            const s = worldToCanvas(p.x, p.y);
+            return `${s.x},${s.y}`;
+          })
+          .join(" ");
+        const center = polygonCentroid(poly);
+        const centerCanvas = worldToCanvas(center.x, center.y);
+        const area = polygonArea(poly);
+        return { room, pointsAttr, centerCanvas, area };
+      })
+      .filter((e): e is NonNullable<typeof e> => e !== null);
+  }, [floor.rooms, effectiveVertices, scale, worldToCanvas]);
+
+  const zones = useMemo(
+    () => Object.values(floor.zones ?? {}),
+    [floor.zones],
+  );
+
   return (
     <>
       {/* Rooms layer */}
       <g className="fm-rooms-layer">
-        {Object.values(floor.rooms).map((room) => {
-          const poly = getRoomPolygon(room, effectiveVertices);
-          if (poly.length < 3) return null;
-          const pointsAttr = poly
-            .map((p) => {
-              const s = worldToScreen(p.x, p.y);
-              return `${s.x},${s.y}`;
-            })
-            .join(" ");
-          const center = polygonCentroid(poly);
-          const centerScreen = worldToScreen(center.x, center.y);
-          const area = polygonArea(poly);
+        {roomEntries.map(({ room, pointsAttr, centerCanvas, area }) => {
           const isSelected =
             selection?.kind === "room" && selection.id === room.id;
 
@@ -82,8 +100,8 @@ export function EditorRoomsZonesLayer({
                 }
               />
               <text
-                x={centerScreen.x}
-                y={centerScreen.y - 4}
+                x={centerCanvas.x}
+                y={centerCanvas.y - 4}
                 textAnchor="middle"
                 className="fm-room-label"
                 pointerEvents="none"
@@ -91,8 +109,8 @@ export function EditorRoomsZonesLayer({
                 {room.name}
               </text>
               <text
-                x={centerScreen.x}
-                y={centerScreen.y + 12}
+                x={centerCanvas.x}
+                y={centerCanvas.y + 12}
                 textAnchor="middle"
                 className="fm-room-area-label"
                 pointerEvents="none"
@@ -106,7 +124,7 @@ export function EditorRoomsZonesLayer({
 
       {/* Zones layer */}
       <g className="fm-zones-layer">
-        {Object.values(floor.zones ?? {}).map((zone) => {
+        {zones.map((zone) => {
           const points =
             draggingZoneVertex?.zoneId === zone.id
               ? draggingZoneVertex.points
@@ -123,12 +141,12 @@ export function EditorRoomsZonesLayer({
             isDraggingThis && validateZonePoints(points, zone.id) !== "ok";
           const pointsAttr = points
             .map((p) => {
-              const s = worldToScreen(p.x, p.y);
+              const s = worldToCanvas(p.x, p.y);
               return `${s.x},${s.y}`;
             })
             .join(" ");
           const center = polygonCentroid(points);
-          const centerScreen = worldToScreen(center.x, center.y);
+          const centerCanvas = worldToCanvas(center.x, center.y);
           const area = polygonArea(points);
 
           return (
@@ -150,8 +168,8 @@ export function EditorRoomsZonesLayer({
                 }
               />
               <text
-                x={centerScreen.x}
-                y={centerScreen.y - 3}
+                x={centerCanvas.x}
+                y={centerCanvas.y - 3}
                 textAnchor="middle"
                 className="fm-zone-label"
                 pointerEvents="none"
@@ -159,8 +177,8 @@ export function EditorRoomsZonesLayer({
                 {zone.name}
               </text>
               <text
-                x={centerScreen.x}
-                y={centerScreen.y + 11}
+                x={centerCanvas.x}
+                y={centerCanvas.y + 11}
                 textAnchor="middle"
                 className="fm-zone-area-label"
                 pointerEvents="none"
@@ -177,41 +195,63 @@ export function EditorRoomsZonesLayer({
                       x: roundMeters((pt.x + next.x) / 2),
                       y: roundMeters((pt.y + next.y) / 2),
                     };
-                    const sm = worldToScreen(mid.x, mid.y);
+                    const sm = worldToCanvas(mid.x, mid.y);
+                    const insertMidpoint = (e: { stopPropagation: () => void }) => {
+                      e.stopPropagation();
+                      const nextPoints = [
+                        ...points.slice(0, idx + 1),
+                        mid,
+                        ...points.slice(idx + 1),
+                      ];
+                      onUpdateZone({ ...zone, points: nextPoints });
+                    };
                     return (
-                      <circle
-                        key={`mid-${idx}`}
-                        cx={sm.x}
-                        cy={sm.y}
-                        r={4.5}
-                        className="fm-zone-midpoint-handle"
-                        onPointerDown={(e) => {
-                          e.stopPropagation();
-                          const nextPoints = [
-                            ...points.slice(0, idx + 1),
-                            mid,
-                            ...points.slice(idx + 1),
-                          ];
-                          onUpdateZone({ ...zone, points: nextPoints });
-                        }}
-                      />
+                      <g key={`mid-${idx}`}>
+                        {isCoarsePointer && (
+                          <circle
+                            cx={sm.x}
+                            cy={sm.y}
+                            r={18}
+                            className="fm-touch-hit"
+                            onPointerDown={insertMidpoint}
+                          />
+                        )}
+                        <circle
+                          cx={sm.x}
+                          cy={sm.y}
+                          r={4.5}
+                          className="fm-zone-midpoint-handle"
+                          onPointerDown={insertMidpoint}
+                        />
+                      </g>
                     );
                   })}
                   {/* Corner vertex handles (drag to reshape) */}
                   {points.map((pt, idx) => {
-                    const sv = worldToScreen(pt.x, pt.y);
+                    const sv = worldToCanvas(pt.x, pt.y);
+                    const startDrag = (e: { stopPropagation: () => void }) => {
+                      e.stopPropagation();
+                      onStartZoneVertexDrag(zone, idx);
+                    };
                     return (
-                      <circle
-                        key={`zv-${idx}`}
-                        cx={sv.x}
-                        cy={sv.y}
-                        r={5.5}
-                        className="fm-zone-vertex-handle"
-                        onPointerDown={(e) => {
-                          e.stopPropagation();
-                          onStartZoneVertexDrag(zone, idx);
-                        }}
-                      />
+                      <g key={`zv-${idx}`}>
+                        {isCoarsePointer && (
+                          <circle
+                            cx={sv.x}
+                            cy={sv.y}
+                            r={18}
+                            className="fm-touch-hit"
+                            onPointerDown={startDrag}
+                          />
+                        )}
+                        <circle
+                          cx={sv.x}
+                          cy={sv.y}
+                          r={5.5}
+                          className="fm-zone-vertex-handle"
+                          onPointerDown={startDrag}
+                        />
+                      </g>
                     );
                   })}
                 </g>
@@ -222,4 +262,4 @@ export function EditorRoomsZonesLayer({
       </g>
     </>
   );
-}
+});

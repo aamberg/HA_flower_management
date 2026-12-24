@@ -1,8 +1,10 @@
+import { memo, useMemo } from "react";
 import type { Floor, WallOpening } from "../../../api/types";
 import { type Point2D, distance2D } from "../../../geometry/pointInPolygon";
 import type { EditorTool } from "../EditorToolbar";
 import type { EditorSelection } from "../InspectorPanel";
 import { WallOpeningSymbol2D } from "../WallOpeningSymbol2D";
+import type { EditorLod } from "../editorMath";
 import type {
   OpeningDragState,
   OpeningPreviewState,
@@ -12,39 +14,49 @@ export interface EditorWallsLayerProps {
   floor: Floor;
   effectiveVertices: Floor["vertices"];
   scale: number;
+  lod: EditorLod;
+  isCoarsePointer: boolean;
   activeTool: EditorTool;
   selection: EditorSelection;
   draggingOpening: OpeningDragState | null;
   hoverOpeningPreview: OpeningPreviewState | null;
-  worldToScreen: (wx: number, wy: number) => Point2D;
+  worldToCanvas: (wx: number, wy: number) => Point2D;
   onSelectWall: (wallId: string) => void;
   onStartOpeningDrag: (wallId: string, opening: WallOpening) => void;
   onStartVertexDrag: (vertexId: string, x: number, y: number) => void;
 }
 
-export function EditorWallsLayer({
+export const EditorWallsLayer = memo(function EditorWallsLayer({
   floor,
   effectiveVertices,
   scale,
+  lod,
+  isCoarsePointer,
   activeTool,
   selection,
   draggingOpening,
   hoverOpeningPreview,
-  worldToScreen,
+  worldToCanvas,
   onSelectWall,
   onStartOpeningDrag,
   onStartVertexDrag,
 }: EditorWallsLayerProps) {
+  const walls = useMemo(() => Object.values(floor.walls), [floor.walls]);
+  const vertices = useMemo(
+    () => Object.values(effectiveVertices),
+    [effectiveVertices],
+  );
+
   return (
     <>
       {/* Walls layer */}
       <g className="fm-walls-layer">
-        {Object.values(floor.walls).map((wall) => {
+        {walls.map((wall) => {
           const a = effectiveVertices[wall.start_vertex_id];
           const b = effectiveVertices[wall.end_vertex_id];
           if (!a || !b) return null;
-          const sa = worldToScreen(a.x, a.y);
-          const sb = worldToScreen(b.x, b.y);
+          const sa = worldToCanvas(a.x, a.y);
+          const sb = worldToCanvas(b.x, b.y);
           const thicknessPx = Math.max(
             4,
             (wall.thickness_m ?? floor.wall_thickness_m) * scale,
@@ -54,6 +66,7 @@ export function EditorWallsLayer({
           const midY = (sa.y + sb.y) / 2;
           const isSelected =
             selection?.kind === "wall" && selection.id === wall.id;
+          const showDimPill = lenM >= 0.4 && (lod.showDimPills || isSelected);
 
           return (
             <g
@@ -87,7 +100,7 @@ export function EditorWallsLayer({
                 className={`fm-wall-line ${wall.color ? "fm-wall-line-custom" : ""} ${isSelected ? "fm-wall-selected" : ""}`}
                 style={wall.color ? { stroke: wall.color } : undefined}
               />
-              {lenM >= 0.4 && (
+              {showDimPill && (
                 <g pointerEvents="none">
                   <rect
                     x={midX - 24}
@@ -114,13 +127,13 @@ export function EditorWallsLayer({
 
       {/* Wall openings layer (architectural symbols carving into walls) */}
       <g className="fm-openings-layer">
-        {Object.values(floor.walls).map((wall) => {
+        {walls.map((wall) => {
           if (!wall.openings || wall.openings.length === 0) return null;
           const a = effectiveVertices[wall.start_vertex_id];
           const b = effectiveVertices[wall.end_vertex_id];
           if (!a || !b) return null;
-          const sa = worldToScreen(a.x, a.y);
-          const sb = worldToScreen(b.x, b.y);
+          const sa = worldToCanvas(a.x, a.y);
+          const sb = worldToCanvas(b.x, b.y);
           const wallLenM = distance2D(a, b);
           const thicknessPx = Math.max(
             4,
@@ -168,8 +181,8 @@ export function EditorWallsLayer({
               : undefined;
             const b = wall ? effectiveVertices[wall.end_vertex_id] : undefined;
             if (!wall || !a || !b) return null;
-            const sa = worldToScreen(a.x, a.y);
-            const sb = worldToScreen(b.x, b.y);
+            const sa = worldToCanvas(a.x, a.y);
+            const sb = worldToCanvas(b.x, b.y);
             const wallLenM = distance2D(a, b);
             const thicknessPx = Math.max(
               4,
@@ -194,24 +207,35 @@ export function EditorWallsLayer({
 
       {/* Vertices layer (draggable in Select mode) */}
       <g className="fm-vertices-layer">
-        {Object.values(effectiveVertices).map((v) => {
-          const sv = worldToScreen(v.x, v.y);
+        {vertices.map((v) => {
+          const sv = worldToCanvas(v.x, v.y);
+          const startDrag = (e: { stopPropagation: () => void }) => {
+            if (activeTool !== "select") return;
+            e.stopPropagation();
+            onStartVertexDrag(v.id, v.x, v.y);
+          };
           return (
-            <circle
-              key={v.id}
-              cx={sv.x}
-              cy={sv.y}
-              r={activeTool === "select" ? 5 : 3.5}
-              className="fm-vertex-handle"
-              onPointerDown={(e) => {
-                if (activeTool !== "select") return;
-                e.stopPropagation();
-                onStartVertexDrag(v.id, v.x, v.y);
-              }}
-            />
+            <g key={v.id}>
+              {isCoarsePointer && activeTool === "select" && (
+                <circle
+                  cx={sv.x}
+                  cy={sv.y}
+                  r={18}
+                  className="fm-touch-hit"
+                  onPointerDown={startDrag}
+                />
+              )}
+              <circle
+                cx={sv.x}
+                cy={sv.y}
+                r={activeTool === "select" ? 5 : 3.5}
+                className="fm-vertex-handle"
+                onPointerDown={startDrag}
+              />
+            </g>
           );
         })}
       </g>
     </>
   );
-}
+});

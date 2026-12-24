@@ -1,4 +1,4 @@
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { memo, type PointerEvent as ReactPointerEvent } from "react";
 import type { WallOpening } from "../../api/types";
 
 export interface WallOpeningSymbol2DProps {
@@ -25,7 +25,7 @@ export interface WallOpeningSymbol2DProps {
  * Crisp 2D architectural SVG symbol for windows, interior doors, and single/double
  * terrace doors rendered aligned along a wall segment.
  */
-export function WallOpeningSymbol2D({
+export const WallOpeningSymbol2D = memo(function WallOpeningSymbol2D({
   ax,
   ay,
   bx,
@@ -212,4 +212,4 @@ export function WallOpeningSymbol2D({
       )}
     </g>
   );
-}
+});
