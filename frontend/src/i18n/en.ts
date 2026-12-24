@@ -46,6 +46,11 @@ export const en = {
   "care.emptyFilterHint": "No plants match this filter in the selected floor scope.",
   "care.waterNow": "Water",
   "care.openDetails": "Details",
+  "care.forecastTitle": "7-Day Forecast",
+  "care.forecastToday": "Today",
+  "care.forecastDayTooltip": "{day}: {count} due",
+  "care.forecastCountBadge": "{count} due",
+  "care.forecastNoneDue": "Nothing scheduled for watering on this day.",
 
   "floors.label": "Floor",
   "floors.allFloors": "All Floors",

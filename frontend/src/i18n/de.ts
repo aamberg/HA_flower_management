@@ -49,6 +49,11 @@ export const de: Record<TranslationKey, string> = {
   "care.emptyFilterHint": "Keine Pflanzen entsprechen diesem Filter auf der gewählten Etage.",
   "care.waterNow": "Gießen",
   "care.openDetails": "Details",
+  "care.forecastTitle": "7-Tage-Vorschau",
+  "care.forecastToday": "Heute",
+  "care.forecastDayTooltip": "{day}: {count} fällig",
+  "care.forecastCountBadge": "{count} fällig",
+  "care.forecastNoneDue": "An diesem Tag ist kein Gießen geplant.",
 
   "floors.label": "Etage",
   "floors.allFloors": "Alle Etagen",

@@ -430,6 +430,7 @@ export function App({
       ) : store.activeView === "care" ? (
         <CareView
           t={t}
+          language={language}
           floors={store.state.data.floors}
           selectedFloorId={activeCareFloorFilterId}
           flowers={Object.values(store.state.data.flowers)}

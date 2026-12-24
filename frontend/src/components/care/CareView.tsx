@@ -11,8 +11,10 @@ import type {
   ComputedFlowerStatus,
   Floor,
   Flower,
+  Language,
 } from "../../api/types";
 import type { Translator } from "../../i18n";
+import { CareForecastCard } from "./CareForecastCard";
 import {
   computeCareFilterCounts,
   groupFlowersForCare,
@@ -22,6 +24,7 @@ import {
 
 export interface CareViewProps {
   t: Translator;
+  language: Language;
   floors: Floor[];
   selectedFloorId: string | null;
   flowers: Flower[];
@@ -92,6 +95,7 @@ function GroupIcon({ kind }: { kind: CareGroup["kind"] }) {
 
 export function CareView({
   t,
+  language,
   floors,
   selectedFloorId,
   flowers,
@@ -365,6 +369,17 @@ export function CareView({
             </div>
           )}
         </div>
+
+        <aside className="fm-careview-sidebar">
+          <CareForecastCard
+            t={t}
+            language={language}
+            flowers={flowers}
+            flowerStatuses={flowerStatuses}
+            selectedFloorId={selectedFloorId}
+            onOpenFlowerDetails={onOpenFlowerDetails}
+          />
+        </aside>
       </div>
     </main>
   );
