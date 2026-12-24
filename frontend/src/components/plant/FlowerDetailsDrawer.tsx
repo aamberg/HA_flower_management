@@ -499,6 +499,9 @@ export function FlowerDetailsDrawer({
       >
         {/* Sticky Hero Header (always visible above scrolling tab body) */}
         <header className="fm-drawer-sticky-header">
+          {/* Decorative grab-bar pill (visible on mobile < 768px only) */}
+          <div className="fm-drawer-sheet-handle" aria-hidden="true" />
+
           {/* Compact Rounded Hero Photo Banner */}
           <div className="fm-drawer-hero">
             {latestPhoto && heroUrl ? (
