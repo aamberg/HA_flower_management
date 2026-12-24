@@ -51,7 +51,7 @@ export interface SceneView3DProps {
   openingStates?: Record<string, OpeningStateReading>;
   location?: HomeLocation;
   theme: ThemeMode;
-  onOpenFlowerMenu: (flowerId: string, anchor: { x: number; y: number }) => void;
+  onOpenFlowerDetails: (flowerId: string) => void;
 }
 
 function formatChipValue(reading: ClimateReading): string {
@@ -111,7 +111,7 @@ export function SceneView3D({
   openingStates = {},
   location,
   theme,
-  onOpenFlowerMenu,
+  onOpenFlowerDetails,
 }: SceneView3DProps) {
   const effectiveLocation = location ?? FALLBACK_LOCATION;
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -119,8 +119,8 @@ export function SceneView3D({
   const roomLabelNodesRef = useRef<Map<string, HTMLElement>>(new Map());
   const zoneLabelNodesRef = useRef<Map<string, HTMLElement>>(new Map());
   const badgeNodesRef = useRef<Map<string, HTMLElement>>(new Map());
-  const onOpenFlowerMenuRef = useRef(onOpenFlowerMenu);
-  onOpenFlowerMenuRef.current = onOpenFlowerMenu;
+  const onOpenFlowerDetailsRef = useRef(onOpenFlowerDetails);
+  onOpenFlowerDetailsRef.current = onOpenFlowerDetails;
 
   const [wallMode, setWallMode] = useState<WallCutawayMode>("auto");
   const [activeLens, setActiveLens] = useState<SceneLens>("overview");
@@ -189,8 +189,8 @@ export function SceneView3D({
     if (!container) return;
 
     const controller = new SceneController(container, theme, {
-      onSelectFlower: (flowerId, anchor) => {
-        onOpenFlowerMenuRef.current(flowerId, anchor);
+      onSelectFlower: (flowerId) => {
+        onOpenFlowerDetailsRef.current(flowerId);
       },
       onHoverChange: (nextHover) => {
         setHover(nextHover);
@@ -353,7 +353,7 @@ export function SceneView3D({
               aria-label={`${flower.name}: ${t(`status.${state}`)}`}
               onClick={(e) => {
                 e.stopPropagation();
-                onOpenFlowerMenu(flower.id, { x: e.clientX, y: e.clientY });
+                onOpenFlowerDetails(flower.id);
               }}
             >
               <Droplets size={14} aria-hidden="true" />
