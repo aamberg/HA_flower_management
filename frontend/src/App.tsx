@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ApiClient } from "./api/ApiClient";
 import type {
   Flower,
@@ -64,6 +64,14 @@ export function App({
     anchor: { x: number; y: number };
   } | null>(null);
   const [detailsFlowerId, setDetailsFlowerId] = useState<string | null>(null);
+  const openFlowerDetails = useCallback((flowerId: string) => {
+    setQuickMenu(null);
+    setDetailsFlowerId(flowerId);
+  }, []);
+
+  useEffect(() => {
+    setQuickMenu(null);
+  }, [store.activeView]);
   const [careFloorFilterId, setCareFloorFilterId] = useState<string | null>(
     null,
   );
@@ -429,10 +437,7 @@ export function App({
           onWaterFlower={(flowerId) =>
             store.waterFlower({ flower_id: flowerId })
           }
-          onOpenFlowerDetails={(flowerId) => {
-            setQuickMenu(null);
-            setDetailsFlowerId(flowerId);
-          }}
+          onOpenFlowerDetails={openFlowerDetails}
         />
       ) : store.activeView === "editor" ? (
         <div className="fm-editor-host">
@@ -471,10 +476,7 @@ export function App({
             onOpenFlowerMenu={(flowerId, anchor) =>
               setQuickMenu({ flowerId, anchor })
             }
-            onOpenFlowerDetails={(flowerId) => {
-              setQuickMenu(null);
-              setDetailsFlowerId(flowerId);
-            }}
+            onOpenFlowerDetails={openFlowerDetails}
             isDevMode={isDevMode}
             onResetDemo={onResetDemo}
           />
@@ -500,9 +502,7 @@ export function App({
           openingStates={store.state.opening_states ?? {}}
           location={store.state.location}
           theme={theme}
-          onOpenFlowerMenu={(flowerId, anchor) =>
-            setQuickMenu({ flowerId, anchor })
-          }
+          onOpenFlowerDetails={openFlowerDetails}
         />
       )}
 
@@ -522,10 +522,7 @@ export function App({
             await store.uploadPhoto(flowerId, file);
           }}
           onRename={handleRenameFlower}
-          onShowDetails={(flowerId) => {
-            setQuickMenu(null);
-            setDetailsFlowerId(flowerId);
-          }}
+          onShowDetails={openFlowerDetails}
           onResizeDiameter={handleResizeFlower}
           onResizeHeight={handleResizeFlowerHeight}
           onDeleteFlower={async (flowerId) => {

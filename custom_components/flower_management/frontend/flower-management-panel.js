@@ -131,7 +131,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		if (e._status === 1) return e._result.default;
 		throw e._result;
 	}
-	var L = typeof reportError == "function" ? reportError : function(e) {
+	var ee = typeof reportError == "function" ? reportError : function(e) {
 		if (typeof window == "object" && typeof window.ErrorEvent == "function") {
 			var t = new window.ErrorEvent("error", {
 				bubbles: !0,
@@ -146,26 +146,26 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		console.error(e);
 	};
-	function R(e) {
+	function L(e) {
 		var t = T.T, n = {};
 		n.types = t === null ? null : t.types, T.T = n;
 		try {
 			var r = e(), i = T.S;
-			i !== null && i(n, r), typeof r == "object" && r && typeof r.then == "function" && r.then(w, L);
+			i !== null && i(n, r), typeof r == "object" && r && typeof r.then == "function" && r.then(w, ee);
 		} catch (e) {
-			L(e);
+			ee(e);
 		} finally {
 			t !== null && n.types !== null && (t.types = n.types), T.T = t;
 		}
 	}
-	function z(e) {
+	function R(e) {
 		var t = T.T;
 		if (t !== null) {
 			var n = t.types;
 			n === null ? t.types = [e] : n.indexOf(e) === -1 && n.push(e);
-		} else R(z.bind(null, e));
+		} else L(R.bind(null, e));
 	}
-	var ee = {
+	var z = {
 		map: F,
 		forEach: function(e, t, n) {
 			F(e, function() {
@@ -188,12 +188,12 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			return e;
 		}
 	};
-	e.Activity = f, e.Children = ee, e.Component = y, e.Fragment = r, e.Profiler = a, e.PureComponent = x, e.StrictMode = i, e.Suspense = l, e.ViewTransition = p, e.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = T, e.__COMPILER_RUNTIME = {
+	e.Activity = f, e.Children = z, e.Component = y, e.Fragment = r, e.Profiler = a, e.PureComponent = x, e.StrictMode = i, e.Suspense = l, e.ViewTransition = p, e.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = T, e.__COMPILER_RUNTIME = {
 		__proto__: null,
 		c: function(e) {
 			return T.H.useMemoCache(e);
 		}
-	}, e.addTransitionType = z, e.cache = function(e) {
+	}, e.addTransitionType = R, e.cache = function(e) {
 		return function() {
 			return e.apply(null, arguments);
 		};
@@ -255,7 +255,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			type: e,
 			compare: t === void 0 ? null : t
 		};
-	}, e.startTransition = R, e.unstable_useCacheRefresh = function() {
+	}, e.startTransition = L, e.unstable_useCacheRefresh = function() {
 		return T.H.useCacheRefresh();
 	}, e.use = function(e) {
 		return T.H.use(e);
@@ -804,7 +804,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		return null;
 	}
-	var D = Object.assign, O = Symbol.for("react.element"), k = Symbol.for("react.transitional.element"), A = Symbol.for("react.portal"), j = Symbol.for("react.fragment"), M = Symbol.for("react.strict_mode"), N = Symbol.for("react.profiler"), P = Symbol.for("react.consumer"), F = Symbol.for("react.context"), I = Symbol.for("react.forward_ref"), L = Symbol.for("react.suspense"), R = Symbol.for("react.suspense_list"), z = Symbol.for("react.memo"), ee = Symbol.for("react.lazy"), B = Symbol.for("react.activity"), V = Symbol.for("react.legacy_hidden"), H = Symbol.for("react.memo_cache_sentinel"), te = Symbol.for("react.view_transition"), ne = Symbol.for("react.recoverable"), re = Symbol.iterator;
+	var D = Object.assign, O = Symbol.for("react.element"), k = Symbol.for("react.transitional.element"), A = Symbol.for("react.portal"), j = Symbol.for("react.fragment"), M = Symbol.for("react.strict_mode"), N = Symbol.for("react.profiler"), P = Symbol.for("react.consumer"), F = Symbol.for("react.context"), I = Symbol.for("react.forward_ref"), ee = Symbol.for("react.suspense"), L = Symbol.for("react.suspense_list"), R = Symbol.for("react.memo"), z = Symbol.for("react.lazy"), B = Symbol.for("react.activity"), V = Symbol.for("react.legacy_hidden"), H = Symbol.for("react.memo_cache_sentinel"), te = Symbol.for("react.view_transition"), ne = Symbol.for("react.recoverable"), re = Symbol.iterator;
 	function ie(e) {
 		return typeof e != "object" || !e ? null : (e = re && e[re] || e["@@iterator"], typeof e == "function" ? e : null);
 	}
@@ -817,8 +817,8 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			case j: return "Fragment";
 			case N: return "Profiler";
 			case M: return "StrictMode";
-			case L: return "Suspense";
-			case R: return "SuspenseList";
+			case ee: return "Suspense";
+			case L: return "SuspenseList";
 			case B: return "Activity";
 			case te: return "ViewTransition";
 		}
@@ -829,8 +829,8 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			case I:
 				var t = e.render;
 				return e = e.displayName, e ||= (e = t.displayName || t.name || "", e === "" ? "ForwardRef" : "ForwardRef(" + e + ")");
-			case z: return t = e.displayName || null, t === null ? oe(e.type) || "Memo" : t;
-			case ee:
+			case R: return t = e.displayName || null, t === null ? oe(e.type) || "Memo" : t;
+			case z:
 				t = e._payload, e = e._init;
 				try {
 					return oe(e(t));
@@ -2151,8 +2151,8 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				o = 8, i |= 24;
 				break;
 			case N: return e = xi(12, n, t, i | 2), e.elementType = N, e.lanes = a, e;
-			case L: return e = xi(13, n, t, i), e.elementType = L, e.lanes = a, e;
-			case R: return e = xi(19, n, t, i), e.elementType = R, e.lanes = a, e;
+			case ee: return e = xi(13, n, t, i), e.elementType = ee, e.lanes = a, e;
+			case L: return e = xi(19, n, t, i), e.elementType = L, e.lanes = a, e;
 			case V:
 			case te: return e = i | 32, e = xi(30, n, t, e), e.elementType = te, e.lanes = a, e.stateNode = {
 				autoName: null,
@@ -2171,10 +2171,10 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 					case I:
 						o = 11;
 						break e;
-					case z:
+					case R:
 						o = 14;
 						break e;
-					case ee:
+					case z:
 						o = 16, r = null;
 						break e;
 				}
@@ -2622,7 +2622,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		function l(e, t, n, r) {
 			var a = n.type;
-			return a === j ? (e = d(e, t, n.props.children, r, n.key), Za(e, n), e) : t !== null && (t.elementType === a || typeof a == "object" && a && a.$$typeof === ee && Wa(a) === t.type) ? (t = i(t, n.props), Za(t, n), t.return = e, t) : (t = Ti(n.type, n.key, n.props, null, e.mode, r), Za(t, n), t.return = e, t);
+			return a === j ? (e = d(e, t, n.props.children, r, n.key), Za(e, n), e) : t !== null && (t.elementType === a || typeof a == "object" && a && a.$$typeof === z && Wa(a) === t.type) ? (t = i(t, n.props), Za(t, n), t.return = e, t) : (t = Ti(n.type, n.key, n.props, null, e.mode, r), Za(t, n), t.return = e, t);
 		}
 		function u(e, t, n, r) {
 			return t === null || t.tag !== 4 || t.stateNode.containerInfo !== n.containerInfo || t.stateNode.implementation !== n.implementation ? (t = ki(n, e.mode, r), t.return = e, t) : (t = i(t, n.children || []), t.return = e, t);
@@ -2636,7 +2636,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				switch (t.$$typeof) {
 					case k: return n = Ti(t.type, t.key, t.props, null, e.mode, n), Za(n, t), n.return = e, n;
 					case A: return t = ki(t, e.mode, n), t.return = e, t;
-					case ee: return t = Wa(t), f(e, t, n);
+					case z: return t = Wa(t), f(e, t, n);
 				}
 				if (se(t) || ie(t)) return t = Ei(t, e.mode, n, null), t.return = e, t;
 				if (typeof t.then == "function") return f(e, Xa(t), n);
@@ -2652,7 +2652,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				switch (n.$$typeof) {
 					case k: return n.key === i ? l(e, t, n, r) : null;
 					case A: return n.key === i ? u(e, t, n, r) : null;
-					case ee: return n = Wa(n), p(e, t, n, r);
+					case z: return n = Wa(n), p(e, t, n, r);
 				}
 				if (se(n) || ie(n)) return i === null ? d(e, t, n, r, null) : null;
 				if (typeof n.then == "function") return p(e, t, Xa(n), r);
@@ -2667,7 +2667,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				switch (r.$$typeof) {
 					case k: return e = e.get(r.key === null ? n : r.key) || null, l(t, e, r, i);
 					case A: return e = e.get(r.key === null ? n : r.key) || null, u(t, e, r, i);
-					case ee: return r = Wa(r), m(e, t, n, r, i);
+					case z: return r = Wa(r), m(e, t, n, r, i);
 				}
 				if (se(r) || ie(r)) return e = e.get(n) || null, d(t, e, r, i, null);
 				if (typeof r.then == "function") return m(e, t, n, Xa(r), i);
@@ -2729,7 +2729,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 											n(e, r.sibling), c = i(r, a.props.children), Za(c, a), c.return = e, e = c;
 											break e;
 										}
-									} else if (r.elementType === l || typeof l == "object" && l && l.$$typeof === ee && Wa(l) === r.type) {
+									} else if (r.elementType === l || typeof l == "object" && l && l.$$typeof === z && Wa(l) === r.type) {
 										n(e, r.sibling), c = i(r, a.props), Za(c, a), c.return = e, e = c;
 										break e;
 									}
@@ -2757,7 +2757,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 							c = ki(a, e.mode, c), c.return = e, e = c;
 						}
 						return o(e);
-					case ee: return a = Wa(a), _(e, r, a, c);
+					case z: return a = Wa(a), _(e, r, a, c);
 				}
 				if (se(a)) return h(e, r, a, c);
 				if (ie(a)) {
@@ -4372,7 +4372,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 								t.tag = 11, t = Dc(null, t, e, r, n);
 								break e;
 							}
-							if (i === z) {
+							if (i === R) {
 								t.tag = 14, t = Oc(null, t, e, r, n);
 								break e;
 							}
@@ -9236,7 +9236,7 @@ var F = C(P), I = {
 	}]]
 };
 I.node;
-var L = C(I), R = {
+var ee = C(I), L = {
 	name: "chevron-left",
 	size: 24,
 	node: [["path", {
@@ -9244,8 +9244,8 @@ var L = C(I), R = {
 		key: "1wnfg3"
 	}]]
 };
-R.node;
-var z = C(R), ee = {
+L.node;
+var R = C(L), z = {
 	name: "chevron-right",
 	size: 24,
 	node: [["path", {
@@ -9253,8 +9253,8 @@ var z = C(R), ee = {
 		key: "mthhwq"
 	}]]
 };
-ee.node;
-var B = C(ee), V = {
+z.node;
+var B = C(z), V = {
 	name: "circle-check",
 	size: 24,
 	node: [["circle", {
@@ -10042,7 +10042,7 @@ function mt({ t: e, floors: t, activeFloorId: n, showAllFloorsOption: r = !1, se
 					className: "fm-floor-trigger-label",
 					children: C
 				}),
-				/* @__PURE__ */ (0, J.jsx)(L, {
+				/* @__PURE__ */ (0, J.jsx)(ee, {
 					size: 14,
 					className: u ? "fm-floor-chevron fm-floor-chevron-open" : "fm-floor-chevron",
 					"aria-hidden": "true"
@@ -14619,7 +14619,7 @@ var Ha = /*@__PURE__*/ new X(), Ua = /*@__PURE__*/ new Y(), Wa = 0, Ga = class e
 	intersectTriangle(e, t, n, r, i) {
 		let a = this.origin, o = this.direction, s = o.x, c = o.y, l = o.z, u = e.x - a.x, d = e.y - a.y, f = e.z - a.z, p = t.x - a.x, m = t.y - a.y, h = t.z - a.z, g = n.x - a.x, _ = n.y - a.y, v = n.z - a.z, y = Math.abs(s), b = Math.abs(c), x = Math.abs(l), S, C, w, T, E, D, O, k, A, j, M, N;
 		if (y >= b && y >= x ? (w = s, D = u, A = p, N = g, s >= 0 ? (S = c, C = l, T = d, E = f, O = m, k = h, j = _, M = v) : (S = l, C = c, T = f, E = d, O = h, k = m, j = v, M = _)) : b >= x ? (w = c, D = d, A = m, N = _, c >= 0 ? (S = l, C = s, T = f, E = u, O = h, k = p, j = v, M = g) : (S = s, C = l, T = u, E = f, O = p, k = h, j = g, M = v)) : (w = l, D = f, A = h, N = v, l >= 0 ? (S = s, C = c, T = u, E = d, O = p, k = m, j = g, M = _) : (S = c, C = s, T = d, E = u, O = m, k = p, j = _, M = g)), w === 0) return null;
-		let P = S / w, F = C / w, I = 1 / w, L = T - P * D, R = E - F * D, z = O - P * A, ee = k - F * A, B = j - P * N, V = M - F * N, H = B * ee - V * z, te = L * V - R * B, ne = z * R - ee * L;
+		let P = S / w, F = C / w, I = 1 / w, ee = T - P * D, L = E - F * D, R = O - P * A, z = k - F * A, B = j - P * N, V = M - F * N, H = B * z - V * R, te = ee * V - L * B, ne = R * L - z * ee;
 		if (r) {
 			if (H < 0 || te < 0 || ne < 0) return null;
 		} else if ((H < 0 || te < 0 || ne < 0) && (H > 0 || te > 0 || ne > 0)) return null;
@@ -20185,9 +20185,9 @@ function hf(e, t, n, r, i, a) {
 			let e = s.getVertexShaderStage(i), t = s.getFragmentShaderStage(i);
 			s.update(i, e, t), O = e.id, k = t.id;
 		}
-		let A = e.getRenderTarget(), j = e.state.buffers.depth.getReversed(), M = m.isInstancedMesh === !0, N = m.isBatchedMesh === !0, P = !!i.map, F = !!i.matcap, I = !!b, L = I && b.isPMREMTexture === !0, R = !!i.aoMap, z = !!i.lightMap, ee = !!i.bumpMap && i.wireframe === !1, B = !!i.normalMap, V = !!i.displacementMap, H = !!i.emissiveMap, te = !!i.metalnessMap, ne = !!i.roughnessMap, re = i.anisotropy > 0, ie = i.clearcoat > 0, ae = i.diffuseRoughness > 0, oe = i.dispersion > 0, se = i.retroreflectivity > 0, U = i.iridescence > 0, W = i.sheen > 0, ce = i.transmission > 0, le = re && !!i.anisotropyMap, ue = ie && !!i.clearcoatMap, de = ie && !!i.clearcoatNormalMap, fe = ie && !!i.clearcoatRoughnessMap, pe = ae && !!i.diffuseRoughnessMap, G = U && !!i.iridescenceMap, me = U && !!i.iridescenceThicknessMap, he = W && !!i.sheenColorMap, ge = W && !!i.sheenRoughnessMap, K = !!i.specularMap, _e = !!i.specularColorMap, q = !!i.specularIntensityMap, ve = ce && !!i.transmissionMap, ye = ce && !!i.thicknessMap, be = !!i.gradientMap, xe = !!i.alphaMap, Se = i.alphaTest > 0, Ce = !!i.alphaHash, we = !!i.extensions, Te = 0;
+		let A = e.getRenderTarget(), j = e.state.buffers.depth.getReversed(), M = m.isInstancedMesh === !0, N = m.isBatchedMesh === !0, P = !!i.map, F = !!i.matcap, I = !!b, ee = I && b.isPMREMTexture === !0, L = !!i.aoMap, R = !!i.lightMap, z = !!i.bumpMap && i.wireframe === !1, B = !!i.normalMap, V = !!i.displacementMap, H = !!i.emissiveMap, te = !!i.metalnessMap, ne = !!i.roughnessMap, re = i.anisotropy > 0, ie = i.clearcoat > 0, ae = i.diffuseRoughness > 0, oe = i.dispersion > 0, se = i.retroreflectivity > 0, U = i.iridescence > 0, W = i.sheen > 0, ce = i.transmission > 0, le = re && !!i.anisotropyMap, ue = ie && !!i.clearcoatMap, de = ie && !!i.clearcoatNormalMap, fe = ie && !!i.clearcoatRoughnessMap, pe = ae && !!i.diffuseRoughnessMap, G = U && !!i.iridescenceMap, me = U && !!i.iridescenceThicknessMap, he = W && !!i.sheenColorMap, ge = W && !!i.sheenRoughnessMap, K = !!i.specularMap, _e = !!i.specularColorMap, q = !!i.specularIntensityMap, ve = ce && !!i.transmissionMap, ye = ce && !!i.thicknessMap, be = !!i.gradientMap, xe = !!i.alphaMap, Se = i.alphaTest > 0, Ce = !!i.alphaHash, we = !!i.extensions, Te = 0;
 		i.toneMapped && (A === null || A.isXRRenderTarget === !0) && (Te = e.toneMapping);
-		let Ee = L ? b.isCompressedCubeTexture ? b.image[0].mipmaps : b.mipmaps : null, De = {
+		let Ee = ee ? b.isCompressedCubeTexture ? b.image[0].mipmaps : b.mipmaps : null, De = {
 			shaderID: x,
 			shaderType: i.type,
 			shaderName: i.name,
@@ -20210,12 +20210,12 @@ function hf(e, t, n, r, i, a) {
 			matcap: F,
 			envMap: I,
 			envMapMode: I && b.mapping,
-			envMapPMREM: L,
-			envMapMaxLod: L ? Ee.length - 1 : null,
-			envMapSize: L ? Ee[0].width : null,
-			aoMap: R,
-			lightMap: z,
-			bumpMap: ee,
+			envMapPMREM: ee,
+			envMapMaxLod: ee ? Ee.length - 1 : null,
+			envMapSize: ee ? Ee[0].width : null,
+			aoMap: L,
+			lightMap: R,
+			bumpMap: z,
 			normalMap: B,
 			displacementMap: V,
 			emissiveMap: H,
@@ -20253,9 +20253,9 @@ function hf(e, t, n, r, i, a) {
 			alphaHash: Ce,
 			combine: i.combine,
 			mapUv: P && p(i.map.channel),
-			aoMapUv: R && p(i.aoMap.channel),
-			lightMapUv: z && p(i.lightMap.channel),
-			bumpMapUv: ee && p(i.bumpMap.channel),
+			aoMapUv: L && p(i.aoMap.channel),
+			lightMapUv: R && p(i.lightMap.channel),
+			bumpMapUv: z && p(i.bumpMap.channel),
 			normalMapUv: B && p(i.normalMap.channel),
 			displacementMapUv: V && p(i.displacementMap.channel),
 			emissiveMapUv: H && p(i.emissiveMap.channel),
@@ -21009,7 +21009,7 @@ function If(e, t) {
 	}
 	let a = new n(), o = new r(), s = new i(), c = {}, l = /* @__PURE__ */ new WeakMap(), u = {}, d = {}, f = {}, p = /* @__PURE__ */ new WeakMap(), m = [], h = null, g = !1, _ = null, v = null, y = null, b = null, x = null, S = null, C = null, w = new Z(0, 0, 0), T = 0, E = !1, D = null, O = null, k = null, A = null, j = null, M = e.getParameter(e.MAX_COMBINED_TEXTURE_IMAGE_UNITS), N = !1, P = 0, F = e.getParameter(e.VERSION);
 	F.indexOf("WebGL") === -1 ? F.indexOf("OpenGL ES") !== -1 && (P = parseFloat(/^OpenGL ES (\d)/.exec(F)[1]), N = P >= 2) : (P = parseFloat(/^WebGL (\d)/.exec(F)[1]), N = P >= 1);
-	let I = null, L = {}, R = e.getParameter(e.SCISSOR_BOX), z = e.getParameter(e.VIEWPORT), ee = new Ti().fromArray(R), B = new Ti().fromArray(z);
+	let I = null, ee = {}, L = e.getParameter(e.SCISSOR_BOX), R = e.getParameter(e.VIEWPORT), z = new Ti().fromArray(L), B = new Ti().fromArray(R);
 	function V(t, n, r, i) {
 		let a = /* @__PURE__ */ new Uint8Array(4), o = e.createTexture();
 		e.bindTexture(t, o), e.texParameteri(t, e.TEXTURE_MIN_FILTER, e.NEAREST), e.texParameteri(t, e.TEXTURE_MAG_FILTER, e.NEAREST);
@@ -21130,14 +21130,14 @@ function If(e, t) {
 	}
 	function G(t, n, r) {
 		r === void 0 && (r = I === null ? e.TEXTURE0 + M - 1 : I);
-		let i = L[r];
+		let i = ee[r];
 		i === void 0 && (i = {
 			type: void 0,
 			texture: void 0
-		}, L[r] = i), (i.type !== t || i.texture !== n) && (I !== r && (e.activeTexture(r), I = r), e.bindTexture(t, n || H[t]), i.type = t, i.texture = n);
+		}, ee[r] = i), (i.type !== t || i.texture !== n) && (I !== r && (e.activeTexture(r), I = r), e.bindTexture(t, n || H[t]), i.type = t, i.texture = n);
 	}
 	function me() {
-		let t = L[I];
+		let t = ee[I];
 		t !== void 0 && t.type !== void 0 && (e.bindTexture(t.type, null), t.type = void 0, t.texture = void 0);
 	}
 	function he() {
@@ -21217,7 +21217,7 @@ function If(e, t) {
 		d[t] !== n && (e.pixelStorei(t, n), d[t] = n);
 	}
 	function Te(t) {
-		ee.equals(t) === !1 && (e.scissor(t.x, t.y, t.z, t.w), ee.copy(t));
+		z.equals(t) === !1 && (e.scissor(t.x, t.y, t.z, t.w), z.copy(t));
 	}
 	function Ee(t) {
 		B.equals(t) === !1 && (e.viewport(t.x, t.y, t.z, t.w), B.copy(t));
@@ -21233,7 +21233,7 @@ function If(e, t) {
 		c[i] !== r && (e.bindBufferBase(e.UNIFORM_BUFFER, i, r), c[i] = r);
 	}
 	function ke() {
-		e.disable(e.BLEND), e.disable(e.CULL_FACE), e.disable(e.DEPTH_TEST), e.disable(e.POLYGON_OFFSET_FILL), e.disable(e.SCISSOR_TEST), e.disable(e.STENCIL_TEST), e.disable(e.SAMPLE_ALPHA_TO_COVERAGE), e.blendEquation(e.FUNC_ADD), e.blendFunc(e.ONE, e.ZERO), e.blendFuncSeparate(e.ONE, e.ZERO, e.ONE, e.ZERO), e.blendColor(0, 0, 0, 0), e.colorMask(!0, !0, !0, !0), e.clearColor(0, 0, 0, 0), e.depthMask(!0), e.depthFunc(e.LESS), o.setReversed(!1), e.clearDepth(1), e.stencilMask(0xffffffff), e.stencilFunc(e.ALWAYS, 0, 0xffffffff), e.stencilOp(e.KEEP, e.KEEP, e.KEEP), e.clearStencil(0), e.cullFace(e.BACK), e.frontFace(e.CCW), e.polygonOffset(0, 0), e.activeTexture(e.TEXTURE0), e.bindFramebuffer(e.FRAMEBUFFER, null), e.bindFramebuffer(e.DRAW_FRAMEBUFFER, null), e.bindFramebuffer(e.READ_FRAMEBUFFER, null), e.useProgram(null), e.lineWidth(1), e.scissor(0, 0, e.canvas.width, e.canvas.height), e.viewport(0, 0, e.canvas.width, e.canvas.height), e.pixelStorei(e.PACK_ALIGNMENT, 4), e.pixelStorei(e.UNPACK_ALIGNMENT, 4), e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL, !1), e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !1), e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL, e.BROWSER_DEFAULT_WEBGL), e.pixelStorei(e.PACK_ROW_LENGTH, 0), e.pixelStorei(e.PACK_SKIP_PIXELS, 0), e.pixelStorei(e.PACK_SKIP_ROWS, 0), e.pixelStorei(e.UNPACK_ROW_LENGTH, 0), e.pixelStorei(e.UNPACK_IMAGE_HEIGHT, 0), e.pixelStorei(e.UNPACK_SKIP_PIXELS, 0), e.pixelStorei(e.UNPACK_SKIP_ROWS, 0), e.pixelStorei(e.UNPACK_SKIP_IMAGES, 0), u = {}, d = {}, I = null, L = {}, f = {}, c = {}, p = /* @__PURE__ */ new WeakMap(), m = [], h = null, g = !1, _ = null, v = null, y = null, b = null, x = null, S = null, C = null, w = new Z(0, 0, 0), T = 0, E = !1, D = null, O = null, k = null, A = null, j = null, ee.set(0, 0, e.canvas.width, e.canvas.height), B.set(0, 0, e.canvas.width, e.canvas.height), a.reset(), o.reset(), s.reset();
+		e.disable(e.BLEND), e.disable(e.CULL_FACE), e.disable(e.DEPTH_TEST), e.disable(e.POLYGON_OFFSET_FILL), e.disable(e.SCISSOR_TEST), e.disable(e.STENCIL_TEST), e.disable(e.SAMPLE_ALPHA_TO_COVERAGE), e.blendEquation(e.FUNC_ADD), e.blendFunc(e.ONE, e.ZERO), e.blendFuncSeparate(e.ONE, e.ZERO, e.ONE, e.ZERO), e.blendColor(0, 0, 0, 0), e.colorMask(!0, !0, !0, !0), e.clearColor(0, 0, 0, 0), e.depthMask(!0), e.depthFunc(e.LESS), o.setReversed(!1), e.clearDepth(1), e.stencilMask(0xffffffff), e.stencilFunc(e.ALWAYS, 0, 0xffffffff), e.stencilOp(e.KEEP, e.KEEP, e.KEEP), e.clearStencil(0), e.cullFace(e.BACK), e.frontFace(e.CCW), e.polygonOffset(0, 0), e.activeTexture(e.TEXTURE0), e.bindFramebuffer(e.FRAMEBUFFER, null), e.bindFramebuffer(e.DRAW_FRAMEBUFFER, null), e.bindFramebuffer(e.READ_FRAMEBUFFER, null), e.useProgram(null), e.lineWidth(1), e.scissor(0, 0, e.canvas.width, e.canvas.height), e.viewport(0, 0, e.canvas.width, e.canvas.height), e.pixelStorei(e.PACK_ALIGNMENT, 4), e.pixelStorei(e.UNPACK_ALIGNMENT, 4), e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL, !1), e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !1), e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL, e.BROWSER_DEFAULT_WEBGL), e.pixelStorei(e.PACK_ROW_LENGTH, 0), e.pixelStorei(e.PACK_SKIP_PIXELS, 0), e.pixelStorei(e.PACK_SKIP_ROWS, 0), e.pixelStorei(e.UNPACK_ROW_LENGTH, 0), e.pixelStorei(e.UNPACK_IMAGE_HEIGHT, 0), e.pixelStorei(e.UNPACK_SKIP_PIXELS, 0), e.pixelStorei(e.UNPACK_SKIP_ROWS, 0), e.pixelStorei(e.UNPACK_SKIP_IMAGES, 0), u = {}, d = {}, I = null, ee = {}, f = {}, c = {}, p = /* @__PURE__ */ new WeakMap(), m = [], h = null, g = !1, _ = null, v = null, y = null, b = null, x = null, S = null, C = null, w = new Z(0, 0, 0), T = 0, E = !1, D = null, O = null, k = null, A = null, j = null, z.set(0, 0, e.canvas.width, e.canvas.height), B.set(0, 0, e.canvas.width, e.canvas.height), a.reset(), o.reset(), s.reset();
 	}
 	return {
 		buffers: {
@@ -21402,22 +21402,22 @@ function Lf(e, t, n, r, i, a, o) {
 		} else t.isExternalTexture && (a.__webglTexture = t.sourceTexture ? t.sourceTexture : null);
 		n.bindTexture(e.TEXTURE_2D, a.__webglTexture, e.TEXTURE0 + i);
 	}
-	function L(t, i) {
+	function ee(t, i) {
 		let a = r.get(t);
 		t.version > 0 && a.__version !== t.version ? re(a, t, i) : n.bindTexture(e.TEXTURE_CUBE_MAP, a.__webglTexture, e.TEXTURE0 + i);
 	}
-	let R = {
+	let L = {
 		[Ut]: e.REPEAT,
 		[Wt]: e.CLAMP_TO_EDGE,
 		[Gt]: e.MIRRORED_REPEAT
-	}, z = {
+	}, R = {
 		[Kt]: e.NEAREST,
 		[qt]: e.NEAREST_MIPMAP_NEAREST,
 		[Jt]: e.NEAREST_MIPMAP_LINEAR,
 		[Yt]: e.LINEAR,
 		[Xt]: e.LINEAR_MIPMAP_NEAREST,
 		[Zt]: e.LINEAR_MIPMAP_LINEAR
-	}, ee = {
+	}, z = {
 		512: e.NEVER,
 		519: e.ALWAYS,
 		513: e.LESS,
@@ -21428,7 +21428,7 @@ function Lf(e, t, n, r, i, a, o) {
 		517: e.NOTEQUAL
 	};
 	function B(n, a) {
-		if (a.type === 1015 && t.has("OES_texture_float_linear") === !1 && (a.magFilter === 1006 || a.magFilter === 1007 || a.magFilter === 1005 || a.magFilter === 1008 || a.minFilter === 1006 || a.minFilter === 1007 || a.minFilter === 1005 || a.minFilter === 1008) && Er("WebGLRenderer: Unable to use linear filtering with floating point textures. OES_texture_float_linear not supported on this device."), e.texParameteri(n, e.TEXTURE_WRAP_S, R[a.wrapS]), e.texParameteri(n, e.TEXTURE_WRAP_T, R[a.wrapT]), (n === e.TEXTURE_3D || n === e.TEXTURE_2D_ARRAY) && e.texParameteri(n, e.TEXTURE_WRAP_R, R[a.wrapR]), e.texParameteri(n, e.TEXTURE_MAG_FILTER, z[a.magFilter]), e.texParameteri(n, e.TEXTURE_MIN_FILTER, z[a.minFilter]), a.compareFunction && (e.texParameteri(n, e.TEXTURE_COMPARE_MODE, e.COMPARE_REF_TO_TEXTURE), e.texParameteri(n, e.TEXTURE_COMPARE_FUNC, ee[a.compareFunction])), t.has("EXT_texture_filter_anisotropic") === !0) {
+		if (a.type === 1015 && t.has("OES_texture_float_linear") === !1 && (a.magFilter === 1006 || a.magFilter === 1007 || a.magFilter === 1005 || a.magFilter === 1008 || a.minFilter === 1006 || a.minFilter === 1007 || a.minFilter === 1005 || a.minFilter === 1008) && Er("WebGLRenderer: Unable to use linear filtering with floating point textures. OES_texture_float_linear not supported on this device."), e.texParameteri(n, e.TEXTURE_WRAP_S, L[a.wrapS]), e.texParameteri(n, e.TEXTURE_WRAP_T, L[a.wrapT]), (n === e.TEXTURE_3D || n === e.TEXTURE_2D_ARRAY) && e.texParameteri(n, e.TEXTURE_WRAP_R, L[a.wrapR]), e.texParameteri(n, e.TEXTURE_MAG_FILTER, R[a.magFilter]), e.texParameteri(n, e.TEXTURE_MIN_FILTER, R[a.minFilter]), a.compareFunction && (e.texParameteri(n, e.TEXTURE_COMPARE_MODE, e.COMPARE_REF_TO_TEXTURE), e.texParameteri(n, e.TEXTURE_COMPARE_FUNC, z[a.compareFunction])), t.has("EXT_texture_filter_anisotropic") === !0) {
 			if (a.magFilter === 1003 || a.minFilter !== 1005 && a.minFilter !== 1008 || a.type === 1015 && t.has("OES_texture_float_linear") === !1) return;
 			if (a.anisotropy > 1 || r.get(a).__currentAnisotropy) {
 				let o = t.get("EXT_texture_filter_anisotropic");
@@ -21658,7 +21658,7 @@ function Lf(e, t, n, r, i, a, o) {
 		let c = r.get(i.depthTexture);
 		c.__renderTarget = i;
 		let l = o ? i.depthTexture.image[0] : i.depthTexture.image;
-		c.__webglTexture && l.width === i.width && l.height === i.height || (l.width = i.width, l.height = i.height, i.depthTexture.needsUpdate = !0), o ? L(i.depthTexture, 0) : I(i.depthTexture, 0);
+		c.__webglTexture && l.width === i.width && l.height === i.height || (l.width = i.width, l.height = i.height, i.depthTexture.needsUpdate = !0), o ? ee(i.depthTexture, 0) : I(i.depthTexture, 0);
 		let u = c.__webglTexture, d = W(i), f = o ? e.TEXTURE_CUBE_MAP_POSITIVE_X + a : e.TEXTURE_2D, p = i.depthTexture.format === 1027 ? e.DEPTH_STENCIL_ATTACHMENT : e.DEPTH_ATTACHMENT;
 		if (i.depthTexture.format === 1026) ce(i) ? s.framebufferTexture2DMultisampleEXT(e.FRAMEBUFFER, p, f, u, 0, d) : e.framebufferTexture2D(e.FRAMEBUFFER, p, f, u, 0);
 		else if (i.depthTexture.format === 1027) ce(i) ? s.framebufferTexture2DMultisampleEXT(e.FRAMEBUFFER, p, f, u, 0, d) : e.framebufferTexture2D(e.FRAMEBUFFER, p, f, u, 0);
@@ -21727,7 +21727,7 @@ function Lf(e, t, n, r, i, a, o) {
 	}, this.setTexture3D = function(t, i) {
 		let a = r.get(t);
 		t.isRenderTargetTexture === !1 && t.version > 0 && a.__version !== t.version ? ne(a, t, i) : n.bindTexture(e.TEXTURE_3D, a.__webglTexture, e.TEXTURE0 + i);
-	}, this.setTextureCube = L, this.rebindTextures = function(t, n, i) {
+	}, this.setTextureCube = ee, this.rebindTextures = function(t, n, i) {
 		let a = r.get(t);
 		n !== void 0 && ie(a.__webglFramebuffer, t, t.texture, e.COLOR_ATTACHMENT0, e.TEXTURE_2D, 0), i !== void 0 && se(t);
 	}, this.setupRenderTarget = function(t) {
@@ -21981,7 +21981,7 @@ var zf = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", Bf = "
 			}
 			k = null, A = null, h.reset();
 			for (let e in g) delete g[e];
-			if (e.setRenderTarget(v), f = null, d = null, u = null, r = null, y = null, R.stop(), n.isPresenting = !1, e.setPixelRatio(C), e.setSize(S.width, S.height, !1), w !== null) {
+			if (e.setRenderTarget(v), f = null, d = null, u = null, r = null, y = null, L.stop(), n.isPresenting = !1, e.setPixelRatio(C), e.setSize(S.width, S.height, !1), w !== null) {
 				let e = w.camera;
 				e.fov = w.fov, e.zoom = w.zoom, e.updateProjectionMatrix(), w = null;
 			}
@@ -22044,7 +22044,7 @@ var zf = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", Bf = "
 						storeMultisampledStencilBuffer: f.ignoreDepthValues === !1
 					});
 				}
-				y.isXRRenderTarget = !0, this.setFoveation(s), c = null, a = await r.requestReferenceSpace(o), R.setContext(r), R.start(), n.isPresenting = !0, n.dispatchEvent({ type: "sessionstart" });
+				y.isXRRenderTarget = !0, this.setFoveation(s), c = null, a = await r.requestReferenceSpace(o), L.setContext(r), L.start(), n.isPresenting = !0, n.dispatchEvent({ type: "sessionstart" });
 			}
 		}, this.getEnvironmentBlendMode = function() {
 			if (r !== null) return r.environmentBlendMode;
@@ -22108,7 +22108,7 @@ var zf = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", Bf = "
 			return g[e];
 		};
 		let I = null;
-		function L(t, i) {
+		function ee(t, i) {
 			if (l = i.getViewerPose(c || a), p = i, l !== null) {
 				let t = l.views;
 				f !== null && (e.setRenderTargetFramebuffer(y, f.framebuffer), e.setRenderTarget(y));
@@ -22152,8 +22152,8 @@ var zf = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", Bf = "
 				data: i
 			}), p = null;
 		}
-		let R = new zl();
-		R.setAnimationLoop(L), this.setAnimationLoop = function(e) {
+		let L = new zl();
+		L.setAnimationLoop(ee), this.setAnimationLoop = function(e) {
 			I = e;
 		}, this.dispose = function() {};
 	}
@@ -22862,7 +22862,7 @@ var Xf = class {
 		}, this.autoClear = !0, this.autoClearColor = !0, this.autoClearDepth = !0, this.autoClearStencil = !0, this.sortObjects = !0, this.clippingPlanes = [], this.localClippingEnabled = !1, this.toneMapping = 0, this.toneMappingExposure = 1, this.transmissionResolutionScale = 1;
 		let T = this, E = !1, D = null, O = null, k = null, A = null;
 		this._outputColorSpace = fr;
-		let j = 0, M = 0, N = null, P = -1, F = null, I = new Ti(), L = new Ti(), R = null, z = new Z(0), ee = 0, B = t.width, V = t.height, H = 1, te = null, ne = null, re = new Ti(0, 0, B, V), ie = new Ti(0, 0, B, V), ae = !1, oe = new Ro(), se = new Bo(), U = !1, W = !1, ce = new Ai(), le = new X(), ue = new Ti(), de = {
+		let j = 0, M = 0, N = null, P = -1, F = null, I = new Ti(), ee = new Ti(), L = null, R = new Z(0), z = 0, B = t.width, V = t.height, H = 1, te = null, ne = null, re = new Ti(0, 0, B, V), ie = new Ti(0, 0, B, V), ae = !1, oe = new Ro(), se = new Bo(), U = !1, W = !1, ce = new Ai(), le = new X(), ue = new Ti(), de = {
 			background: null,
 			fog: null,
 			environment: null,
@@ -22943,7 +22943,7 @@ var Xf = class {
 		}, this.getScissor = function(e) {
 			return e.copy(ie);
 		}, this.setScissor = function(e, t, n, r) {
-			e.isVector4 ? ie.set(e.x, e.y, e.z, e.w) : ie.set(e, t, n, r), K.scissor(L.copy(ie).multiplyScalar(pe()).round());
+			e.isVector4 ? ie.set(e.x, e.y, e.z, e.w) : ie.set(e, t, n, r), K.scissor(ee.copy(ie).multiplyScalar(pe()).round());
 		}, this.getScissorTest = function() {
 			return ae;
 		}, this.setScissorTest = function(e) {
@@ -23169,7 +23169,7 @@ var Xf = class {
 			let a = x.state.transmissionRenderTarget[r.id], o = r.viewport || I;
 			a.setSize(o.z * T.transmissionResolutionScale, o.w * T.transmissionResolutionScale);
 			let s = T.getRenderTarget(), c = T.getActiveCubeFace(), l = T.getActiveMipmapLevel();
-			T.setRenderTarget(a), T.getClearColor(z), ee = T.getClearAlpha(), ee < 1 && T.setClearColor(0xffffff, .5), T.clear(), fe && ke.render(n);
+			T.setRenderTarget(a), T.getClearColor(R), z = T.getClearAlpha(), z < 1 && T.setClearColor(0xffffff, .5), T.clear(), fe && ke.render(n);
 			let u = T.toneMapping;
 			T.toneMapping = 0;
 			let d = r.viewport;
@@ -23184,7 +23184,7 @@ var Xf = class {
 				}
 				e === !0 && (ve.updateMultisampleRenderTarget(a), ve.updateRenderTargetMipmap(a));
 			}
-			T.setRenderTarget(s, c, l), T.setClearColor(z, ee), d !== void 0 && (r.viewport = d), T.toneMapping = u;
+			T.setRenderTarget(s, c, l), T.setClearColor(R, z), d !== void 0 && (r.viewport = d), T.toneMapping = u;
 		}
 		function $e(e, t, n) {
 			let r = t.isScene === !0 ? t.overrideMaterial : null;
@@ -23297,7 +23297,7 @@ var Xf = class {
 			if (e) {
 				let o = q.get(e);
 				if (o.__useDefaultFramebuffer !== void 0) {
-					K.bindFramebuffer(G.FRAMEBUFFER, o.__webglFramebuffer), I.copy(e.viewport), L.copy(e.scissor), R = e.scissorTest, K.viewport(I), K.scissor(L), K.setScissorTest(R), P = -1;
+					K.bindFramebuffer(G.FRAMEBUFFER, o.__webglFramebuffer), I.copy(e.viewport), ee.copy(e.scissor), L = e.scissorTest, K.viewport(I), K.scissor(ee), K.setScissorTest(L), P = -1;
 					return;
 				}
 				if (o.__webglFramebuffer === void 0) ve.setupRenderTarget(e);
@@ -23312,9 +23312,9 @@ var Xf = class {
 				let s = e.texture;
 				(s.isData3DTexture || s.isDataArrayTexture || s.isCompressedArrayTexture) && (a = !0);
 				let c = q.get(e).__webglFramebuffer;
-				e.isWebGLCubeRenderTarget ? (r = Array.isArray(c[t]) ? c[t][n] : c[t], i = !0) : r = e.samples > 0 && ve.useMultisampledRTT(e) === !1 ? q.get(e).__webglMultisampledFramebuffer : Array.isArray(c) ? c[n] : c, I.copy(e.viewport), L.copy(e.scissor), R = e.scissorTest;
-			} else I.copy(re).multiplyScalar(H).floor(), L.copy(ie).multiplyScalar(H).floor(), R = ae;
-			if (n !== 0 && (r = O), K.bindFramebuffer(G.FRAMEBUFFER, r) && K.drawBuffers(e, r), K.viewport(I), K.scissor(L), K.setScissorTest(R), i) {
+				e.isWebGLCubeRenderTarget ? (r = Array.isArray(c[t]) ? c[t][n] : c[t], i = !0) : r = e.samples > 0 && ve.useMultisampledRTT(e) === !1 ? q.get(e).__webglMultisampledFramebuffer : Array.isArray(c) ? c[n] : c, I.copy(e.viewport), ee.copy(e.scissor), L = e.scissorTest;
+			} else I.copy(re).multiplyScalar(H).floor(), ee.copy(ie).multiplyScalar(H).floor(), L = ae;
+			if (n !== 0 && (r = O), K.bindFramebuffer(G.FRAMEBUFFER, r) && K.drawBuffers(e, r), K.viewport(I), K.scissor(ee), K.setScissorTest(L), i) {
 				let r = q.get(e.texture);
 				G.framebufferTexture2D(G.FRAMEBUFFER, G.COLOR_ATTACHMENT0, G.TEXTURE_CUBE_MAP_POSITIVE_X + t, r.__webglTexture, n);
 			} else if (a) {
@@ -26340,11 +26340,11 @@ function Jm(e, t, n, r = []) {
 		j.name = "foliage", j.position.y = E, b.add(j);
 		let M = qm(j, h, f, E, d ? a.foliageOverdueMat : a.foliageHealthyMats[m % a.foliageHealthyMats.length], a, d), N = C ? Math.max(.02, w - E) : M, P = M > .001 ? N / M : 1;
 		j.scale.set(1, P, 1);
-		let F = E + N, I = Math.max(f * .55, Lm), L = Math.max(.45, F + .08), R = new jo(a.hitGeom, a.hitMat);
-		R.position.y = p, R.scale.set(I, L, I), R.userData.flowerId = u.id, g.add(R), s.push(R), i.add(g), o.set(u.id, {
+		let F = E + N, I = Math.max(f * .55, Lm), ee = Math.max(.45, F + .08), L = new jo(a.hitGeom, a.hitMat);
+		L.position.y = p, L.scale.set(I, ee, I), L.userData.flowerId = u.id, g.add(L), s.push(L), i.add(g), o.set(u.id, {
 			flowerId: u.id,
 			root: g,
-			hitMesh: R,
+			hitMesh: L,
 			worldX: u.x,
 			worldZ: u.y,
 			badgeWorldY: p + F + .14
@@ -26815,20 +26815,20 @@ function $m({ t: e, item: t, onUpdate: n, onDelete: r }) {
 }
 // src/components/editor/InspectorPanel.tsx
 function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, selection: a, activeTool: o, onResizeWall: s, onDeleteWall: c, onSetWallColor: l, onSelectOpening: u, onUpdateOpening: d, onDeleteOpening: f, onRenameRoom: p, onSetRoomColor: m, onSetRoomClimate: h, roomClimate: g, zoneClimate: _, openingStates: v = {}, temperatureSensors: b, humiditySensors: x, openingSensors: S = [], onUpdateZone: C, onDeleteZone: w, zoneError: T, onAddExactRoom: E, onUpdateFlower: O, onWaterFlower: k, onDeleteFlower: A, onOpenFlowerDetails: j, onUpsertPlaceable: M, onDeletePlaceable: P, isDevMode: F, onResetDemo: I }) {
-	let L = a?.kind === "wall" ? t.walls[a.id] : void 0, R = a?.kind === "opening" ? t.walls[a.wallId] : void 0, z = a?.kind === "opening" ? R?.openings?.find((e) => e.id === a.id) : void 0, ee = a?.kind === "room" ? t.rooms[a.id] : void 0, B = a?.kind === "zone" ? t.zones?.[a.id] : void 0, V = a?.kind === "flower" ? n.find((e) => e.id === a.id) : void 0, H = a?.kind === "furniture" ? r.find((e) => e.id === a.id) : void 0, te = L ? fm(t, L.id) : null, ne = R ? fm(t, R.id) : null, [re, ie] = (0, y.useState)(""), [ae, oe] = (0, y.useState)(!0), [se, U] = (0, y.useState)(""), [W, le] = (0, y.useState)(""), [ue, de] = (0, y.useState)(""), [fe, pe] = (0, y.useState)(""), [me, he] = (0, y.useState)(""), [ge, K] = (0, y.useState)(""), [_e, q] = (0, y.useState)(""), [ve, ye] = (0, y.useState)("0.35"), [be, xe] = (0, y.useState)("0.50"), [Se, Ce] = (0, y.useState)("0.00"), [we, Te] = (0, y.useState)("4.0"), [Ee, De] = (0, y.useState)("3.5"), [Oe, ke] = (0, y.useState)("");
+	let ee = a?.kind === "wall" ? t.walls[a.id] : void 0, L = a?.kind === "opening" ? t.walls[a.wallId] : void 0, R = a?.kind === "opening" ? L?.openings?.find((e) => e.id === a.id) : void 0, z = a?.kind === "room" ? t.rooms[a.id] : void 0, B = a?.kind === "zone" ? t.zones?.[a.id] : void 0, V = a?.kind === "flower" ? n.find((e) => e.id === a.id) : void 0, H = a?.kind === "furniture" ? r.find((e) => e.id === a.id) : void 0, te = ee ? fm(t, ee.id) : null, ne = L ? fm(t, L.id) : null, [re, ie] = (0, y.useState)(""), [ae, oe] = (0, y.useState)(!0), [se, U] = (0, y.useState)(""), [W, le] = (0, y.useState)(""), [ue, de] = (0, y.useState)(""), [fe, pe] = (0, y.useState)(""), [me, he] = (0, y.useState)(""), [ge, K] = (0, y.useState)(""), [_e, q] = (0, y.useState)(""), [ve, ye] = (0, y.useState)("0.35"), [be, xe] = (0, y.useState)("0.50"), [Se, Ce] = (0, y.useState)("0.00"), [we, Te] = (0, y.useState)("4.0"), [Ee, De] = (0, y.useState)("3.5"), [Oe, ke] = (0, y.useState)("");
 	(0, y.useEffect)(() => {
 		te !== null && ie(te.toFixed(2));
-	}, [L?.id, te]), (0, y.useEffect)(() => {
-		z && (U(z.width_m.toFixed(2)), le(z.offset_m.toFixed(2)), de(z.height_m === void 0 ? "" : z.height_m.toFixed(2)), pe(z.sill_height_m === void 0 ? "" : z.sill_height_m.toFixed(2)));
+	}, [ee?.id, te]), (0, y.useEffect)(() => {
+		R && (U(R.width_m.toFixed(2)), le(R.offset_m.toFixed(2)), de(R.height_m === void 0 ? "" : R.height_m.toFixed(2)), pe(R.sill_height_m === void 0 ? "" : R.sill_height_m.toFixed(2)));
 	}, [
-		z?.id,
-		z?.width_m,
-		z?.offset_m,
-		z?.height_m,
-		z?.sill_height_m
+		R?.id,
+		R?.width_m,
+		R?.offset_m,
+		R?.height_m,
+		R?.sill_height_m
 	]), (0, y.useEffect)(() => {
-		ee && he(ee.name);
-	}, [ee?.id, ee?.name]), (0, y.useEffect)(() => {
+		z && he(z.name);
+	}, [z?.id, z?.name]), (0, y.useEffect)(() => {
 		B && K(B.name);
 	}, [B?.id, B?.name]), (0, y.useEffect)(() => {
 		V && (q(V.name), ye(V.diameter_m.toFixed(2)), xe(Hm(V).toFixed(2)), Ce((V.z ?? 0).toFixed(2)));
@@ -26859,7 +26859,7 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					]
 				})]
 			}),
-			L && /* @__PURE__ */ (0, J.jsxs)("div", {
+			ee && /* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-inspector-section",
 				children: [
 					/* @__PURE__ */ (0, J.jsx)("div", {
@@ -26871,7 +26871,7 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						onSubmit: (e) => {
 							e.preventDefault();
 							let t = Number.parseFloat(re);
-							Number.isFinite(t) && t >= .05 && s(L.id, t, ae);
+							Number.isFinite(t) && t >= .05 && s(ee.id, t, ae);
 						},
 						children: [
 							/* @__PURE__ */ (0, J.jsxs)("label", {
@@ -26901,16 +26901,16 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							})
 						]
 					}),
-					L.openings && L.openings.length > 0 && /* @__PURE__ */ (0, J.jsxs)("div", {
+					ee.openings && ee.openings.length > 0 && /* @__PURE__ */ (0, J.jsxs)("div", {
 						className: "fm-field",
 						children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.wallOpenings") }), /* @__PURE__ */ (0, J.jsx)("div", {
 							className: "fm-opening-list",
-							children: L.openings.map((t) => {
+							children: ee.openings.map((t) => {
 								let n = t.kind === "window" ? e("editor.openingWindow") : t.kind === "door" ? e("editor.openingDoor") : t.kind === "terrace_single" ? e("editor.openingTerraceSingle") : e("editor.openingTerraceDouble");
 								return /* @__PURE__ */ (0, J.jsxs)("button", {
 									type: "button",
 									className: "fm-btn fm-btn-compact",
-									onClick: () => u?.(L.id, t.id),
+									onClick: () => u?.(ee.id, t.id),
 									children: [/* @__PURE__ */ (0, J.jsx)("span", { children: n }), /* @__PURE__ */ (0, J.jsxs)("span", {
 										className: "fm-inspector-muted",
 										children: [
@@ -26926,18 +26926,18 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					}),
 					/* @__PURE__ */ (0, J.jsx)(Zm, {
 						label: e("inspector.wallColor"),
-						value: L.color,
+						value: ee.color,
 						defaultPreviewHex: "#f1ede5",
 						presets: Ym,
 						resetLabel: e("inspector.colorReset"),
 						invalidHint: e("inspector.colorInvalid"),
 						customAriaLabel: e("inspector.colorCustomAria"),
-						onChange: (e) => l(L.id, e)
+						onChange: (e) => l(ee.id, e)
 					}),
 					/* @__PURE__ */ (0, J.jsxs)("button", {
 						type: "button",
 						className: "fm-btn fm-btn-danger",
-						onClick: () => c(L.id),
+						onClick: () => c(ee.id),
 						children: [/* @__PURE__ */ (0, J.jsx)(tt, {
 							size: 14,
 							"aria-hidden": "true"
@@ -26945,7 +26945,7 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					})
 				]
 			}),
-			z && R && d && f && /* @__PURE__ */ (0, J.jsxs)("div", {
+			R && L && d && f && /* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-inspector-section",
 				children: [
 					/* @__PURE__ */ (0, J.jsx)("div", {
@@ -26956,13 +26956,13 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						className: "fm-field",
 						children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.openingKind") }), /* @__PURE__ */ (0, J.jsxs)("select", {
 							className: "fm-input",
-							value: z.kind,
+							value: R.kind,
 							onChange: (e) => {
 								let t = e.target.value, n = {
-									...z,
+									...R,
 									kind: t
 								};
-								t !== "window" && (n.swing_side = n.swing_side ?? "left", n.hinge = n.hinge ?? "start"), d(R.id, n);
+								t !== "window" && (n.swing_side = n.swing_side ?? "left", n.hinge = n.hinge ?? "start"), d(L.id, n);
 							},
 							children: [
 								/* @__PURE__ */ (0, J.jsx)("option", {
@@ -26998,8 +26998,8 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								onChange: (e) => U(e.target.value),
 								onBlur: () => {
 									let e = Number.parseFloat(se);
-									Number.isFinite(e) && e >= .2 && d(R.id, {
-										...z,
+									Number.isFinite(e) && e >= .2 && d(L.id, {
+										...R,
 										width_m: e
 									});
 								}
@@ -27016,8 +27016,8 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								onChange: (e) => le(e.target.value),
 								onBlur: () => {
 									let e = Number.parseFloat(W);
-									Number.isFinite(e) && e >= 0 && d(R.id, {
-										...z,
+									Number.isFinite(e) && e >= 0 && d(L.id, {
+										...R,
 										offset_m: e
 									});
 								}
@@ -27034,19 +27034,19 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								min: "0.1",
 								max: t.wall_height_m,
 								step: "0.05",
-								placeholder: e("inspector.openingDefaultPlaceholder", { value: Up[z.kind].height_m.toFixed(2) }),
+								placeholder: e("inspector.openingDefaultPlaceholder", { value: Up[R.kind].height_m.toFixed(2) }),
 								value: ue,
 								onChange: (e) => de(e.target.value),
 								onBlur: () => {
 									let e = ue.trim();
 									if (!e) {
-										let e = { ...z };
-										delete e.height_m, d(R.id, e);
+										let e = { ...R };
+										delete e.height_m, d(L.id, e);
 										return;
 									}
 									let n = Number.parseFloat(e);
-									Number.isFinite(n) && n >= .1 && n <= t.wall_height_m && d(R.id, {
-										...z,
+									Number.isFinite(n) && n >= .1 && n <= t.wall_height_m && d(L.id, {
+										...R,
 										height_m: n
 									});
 								}
@@ -27059,74 +27059,74 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								min: "0",
 								max: Math.max(0, t.wall_height_m - .1),
 								step: "0.05",
-								placeholder: e("inspector.openingDefaultPlaceholder", { value: Up[z.kind].sill_height_m.toFixed(2) }),
+								placeholder: e("inspector.openingDefaultPlaceholder", { value: Up[R.kind].sill_height_m.toFixed(2) }),
 								value: fe,
 								onChange: (e) => pe(e.target.value),
 								onBlur: () => {
 									let e = fe.trim();
 									if (!e) {
-										let e = { ...z };
-										delete e.sill_height_m, d(R.id, e);
+										let e = { ...R };
+										delete e.sill_height_m, d(L.id, e);
 										return;
 									}
 									let n = Number.parseFloat(e);
-									Number.isFinite(n) && n >= 0 && n < t.wall_height_m && d(R.id, {
-										...z,
+									Number.isFinite(n) && n >= 0 && n < t.wall_height_m && d(L.id, {
+										...R,
 										sill_height_m: n
 									});
 								}
 							})]
 						})]
 					}),
-					(z.height_m !== void 0 || z.sill_height_m !== void 0) && /* @__PURE__ */ (0, J.jsxs)("button", {
+					(R.height_m !== void 0 || R.sill_height_m !== void 0) && /* @__PURE__ */ (0, J.jsxs)("button", {
 						type: "button",
 						className: "fm-btn fm-btn-compact",
 						onClick: () => {
-							let e = { ...z };
-							delete e.height_m, delete e.sill_height_m, d(R.id, e);
+							let e = { ...R };
+							delete e.height_m, delete e.sill_height_m, d(L.id, e);
 						},
 						children: [/* @__PURE__ */ (0, J.jsx)(Ve, {
 							size: 12,
 							"aria-hidden": "true"
 						}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.openingResetDefaults") })]
 					}),
-					z.kind === "window" && /* @__PURE__ */ (0, J.jsxs)("label", {
+					R.kind === "window" && /* @__PURE__ */ (0, J.jsxs)("label", {
 						className: "fm-checkbox-row",
 						children: [/* @__PURE__ */ (0, J.jsx)("input", {
 							type: "checkbox",
-							checked: z.hinge !== void 0 || z.swing_side !== void 0,
+							checked: R.hinge !== void 0 || R.swing_side !== void 0,
 							onChange: (e) => {
-								if (e.target.checked) d(R.id, {
-									...z,
-									swing_side: z.swing_side ?? "left",
-									hinge: z.hinge ?? "start"
+								if (e.target.checked) d(L.id, {
+									...R,
+									swing_side: R.swing_side ?? "left",
+									hinge: R.hinge ?? "start"
 								});
 								else {
-									let e = { ...z };
-									delete e.swing_side, delete e.hinge, d(R.id, e);
+									let e = { ...R };
+									delete e.swing_side, delete e.hinge, d(L.id, e);
 								}
 							}
 						}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.openingWindowHinged") })]
 					}),
-					(z.kind !== "window" || z.hinge !== void 0 || z.swing_side !== void 0) && /* @__PURE__ */ (0, J.jsxs)("div", {
+					(R.kind !== "window" || R.hinge !== void 0 || R.swing_side !== void 0) && /* @__PURE__ */ (0, J.jsxs)("div", {
 						className: "fm-field-row",
 						children: [/* @__PURE__ */ (0, J.jsxs)("button", {
 							type: "button",
 							className: "fm-btn",
-							onClick: () => d(R.id, {
-								...z,
-								swing_side: z.swing_side === "right" ? "left" : "right"
+							onClick: () => d(L.id, {
+								...R,
+								swing_side: R.swing_side === "right" ? "left" : "right"
 							}),
 							children: [/* @__PURE__ */ (0, J.jsx)(N, {
 								size: 14,
 								"aria-hidden": "true"
 							}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.openingFlipSwing") })]
-						}), z.kind !== "terrace_double" && /* @__PURE__ */ (0, J.jsxs)("button", {
+						}), R.kind !== "terrace_double" && /* @__PURE__ */ (0, J.jsxs)("button", {
 							type: "button",
 							className: "fm-btn",
-							onClick: () => d(R.id, {
-								...z,
-								hinge: z.hinge === "end" ? "start" : "end"
+							onClick: () => d(L.id, {
+								...R,
+								hinge: R.hinge === "end" ? "start" : "end"
 							}),
 							children: [/* @__PURE__ */ (0, J.jsx)(D, {
 								size: 14,
@@ -27138,16 +27138,16 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						className: "fm-field",
 						children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.openingContactSensor") }), /* @__PURE__ */ (0, J.jsxs)("select", {
 							className: "fm-select",
-							value: z.contact_entity_id ?? "",
+							value: R.contact_entity_id ?? "",
 							onChange: (e) => {
 								let t = e.target.value;
-								if (t) d(R.id, {
-									...z,
+								if (t) d(L.id, {
+									...R,
 									contact_entity_id: t
 								});
 								else {
-									let e = { ...z };
-									delete e.contact_entity_id, d(R.id, e);
+									let e = { ...R };
+									delete e.contact_entity_id, d(L.id, e);
 								}
 							},
 							children: [/* @__PURE__ */ (0, J.jsx)("option", {
@@ -27160,7 +27160,7 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						})]
 					}),
 					(() => {
-						let t = v[z.id], n = t ? t.is_open : z.kind === "door", r = t?.source === "sensor" ? "inspector.openingStateSourceSensor" : "inspector.openingStateSourceDefault";
+						let t = v[R.id], n = t ? t.is_open : R.kind === "door", r = t?.source === "sensor" ? "inspector.openingStateSourceSensor" : "inspector.openingStateSourceDefault";
 						return /* @__PURE__ */ (0, J.jsxs)("div", {
 							className: "fm-inspector-kv",
 							children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.openingStateLabel") }), /* @__PURE__ */ (0, J.jsxs)("span", {
@@ -27182,7 +27182,7 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					/* @__PURE__ */ (0, J.jsxs)("button", {
 						type: "button",
 						className: "fm-btn fm-btn-danger",
-						onClick: () => f(R.id, z.id),
+						onClick: () => f(L.id, R.id),
 						children: [/* @__PURE__ */ (0, J.jsx)(tt, {
 							size: 14,
 							"aria-hidden": "true"
@@ -27190,7 +27190,7 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					})
 				]
 			}),
-			ee && /* @__PURE__ */ (0, J.jsxs)("div", {
+			z && /* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-inspector-section",
 				children: [
 					/* @__PURE__ */ (0, J.jsx)("div", {
@@ -27200,7 +27200,7 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					/* @__PURE__ */ (0, J.jsxs)("div", {
 						className: "fm-inspector-kv",
 						children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.roomArea") }), /* @__PURE__ */ (0, J.jsxs)("strong", { children: [
-							xt(wt(ee, t.vertices)).toFixed(2),
+							xt(wt(z, t.vertices)).toFixed(2),
 							" ",
 							"m²"
 						] })]
@@ -27208,7 +27208,7 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					/* @__PURE__ */ (0, J.jsxs)("form", {
 						className: "fm-inspector-form",
 						onSubmit: (e) => {
-							e.preventDefault(), me.trim() && p(ee.id, me.trim());
+							e.preventDefault(), me.trim() && p(z.id, me.trim());
 						},
 						children: [/* @__PURE__ */ (0, J.jsxs)("label", {
 							className: "fm-field",
@@ -27226,23 +27226,23 @@ function eh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					}),
 					/* @__PURE__ */ (0, J.jsx)(Zm, {
 						label: e("inspector.roomColor"),
-						value: ee.floor_color,
+						value: z.floor_color,
 						defaultPreviewHex: "#f5efe6",
 						presets: Xm,
 						resetLabel: e("inspector.colorReset"),
 						invalidHint: e("inspector.colorInvalid"),
 						customAriaLabel: e("inspector.colorCustomAria"),
-						onChange: (e) => m(ee.id, e)
+						onChange: (e) => m(z.id, e)
 					}),
 					/* @__PURE__ */ (0, J.jsx)(nh, {
 						t: e,
-						temperatureEntityId: ee.temperature_entity_id ?? null,
-						humidityEntityId: ee.humidity_entity_id ?? null,
-						temperatureReading: g[ee.id]?.temperature ?? null,
-						humidityReading: g[ee.id]?.humidity ?? null,
+						temperatureEntityId: z.temperature_entity_id ?? null,
+						humidityEntityId: z.humidity_entity_id ?? null,
+						temperatureReading: g[z.id]?.temperature ?? null,
+						humidityReading: g[z.id]?.humidity ?? null,
 						temperatureSensors: b,
 						humiditySensors: x,
-						onChange: (e, t) => h(ee.id, e, t)
+						onChange: (e, t) => h(z.id, e, t)
 					})
 				]
 			}),
@@ -28665,7 +28665,7 @@ var vh = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 	] });
 });
 // src/components/editor/useEditorInteractions.ts
-function Th({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewportRef: a, refreshSvgRect: o, getSvgRect: s, applyImperativePan: c, applyImperativeGesture: l, commitViewport: u, worldToScreen: d, screenToWorld: f, resolveSnappedPoint: p, findNearestWall: m, activeTool: h, setActiveTool: g, selectedCatalogId: _, openingKind: v, zoneDrawMode: b, gridSnap: x, selection: S, setSelection: C, setZoneError: w, commitGraph: T, commitWalls: E, commitNewZone: D, handleUpdateZone: O, handleDeleteZone: k, handleUpdateOpening: A, handleDeleteOpening: j, onUpsertFlower: M, onDeleteFlower: N, onUpsertPlaceable: P, onDeletePlaceable: F, onOpenFlowerMenu: I, canUndo: L, canRedo: R, onUndo: z, onRedo: ee }) {
+function Th({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewportRef: a, refreshSvgRect: o, getSvgRect: s, applyImperativePan: c, applyImperativeGesture: l, commitViewport: u, worldToScreen: d, screenToWorld: f, resolveSnappedPoint: p, findNearestWall: m, activeTool: h, setActiveTool: g, selectedCatalogId: _, openingKind: v, zoneDrawMode: b, gridSnap: x, selection: S, setSelection: C, setZoneError: w, commitGraph: T, commitWalls: E, commitNewZone: D, handleUpdateZone: O, handleDeleteZone: k, handleUpdateOpening: A, handleDeleteOpening: j, onUpsertFlower: M, onDeleteFlower: N, onUpsertPlaceable: P, onDeletePlaceable: F, onOpenFlowerMenu: I, canUndo: ee, canRedo: L, onUndo: R, onRedo: z }) {
 	let [B, V] = (0, y.useState)(null), [H, te] = (0, y.useState)(null), [ne, re] = (0, y.useState)(""), [ie, ae] = (0, y.useState)(null), [oe, se] = (0, y.useState)(null), [U, W] = (0, y.useState)([]), [ce, le] = (0, y.useState)(null), [ue, de] = (0, y.useState)(null), [fe, pe] = (0, y.useState)(null), [G, me] = (0, y.useState)(null), [he, ge] = (0, y.useState)(null), [K, _e] = (0, y.useState)(null), [q, ve] = (0, y.useState)(null), ye = (0, y.useRef)(/* @__PURE__ */ new Map()), be = (0, y.useRef)(null), xe = (0, y.useRef)(null), Se = (0, y.useRef)(null), Ce = (0, y.useRef)(null), we = (0, y.useRef)(null), Te = (0, y.useRef)(null), Ee = (0, y.useCallback)((e) => {
 		Te.current = e, we.current === null && (we.current = requestAnimationFrame(() => {
 			we.current = null;
@@ -28689,12 +28689,12 @@ function Th({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			if (!n || n.tagName !== "INPUT" && n.tagName !== "TEXTAREA" && n.tagName !== "SELECT" && !n.isContentEditable) {
 				if (e.ctrlKey || e.metaKey) {
 					let t = e.key.toLowerCase();
-					if (t === "z" && !e.shiftKey && z && L) {
-						e.preventDefault(), z();
+					if (t === "z" && !e.shiftKey && R && ee) {
+						e.preventDefault(), R();
 						return;
 					}
-					if ((t === "z" && e.shiftKey || t === "y") && ee && R) {
-						e.preventDefault(), ee();
+					if ((t === "z" && e.shiftKey || t === "y") && z && L) {
+						e.preventDefault(), z();
 						return;
 					}
 				}
@@ -28747,10 +28747,10 @@ function Th({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		De,
 		N,
 		F,
+		R,
 		z,
 		ee,
-		L,
-		R
+		L
 	]);
 	let Ae = (s) => {
 		let c = o();
@@ -29797,7 +29797,7 @@ function Oh({ t: e, floor: t, onSaveFloorplan: n, onUpsertFlower: r, setSelectio
 }
 // src/components/editor/FloorplanEditor2D.tsx
 function kh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a, zoneClimate: o, openingStates: s = {}, temperatureSensors: c, humiditySensors: l, openingSensors: u = [], onSaveFloorplan: d, onUpsertFlower: f, onDeleteFlower: p, onUpsertPlaceable: m, onDeletePlaceable: h, canUndo: g = !1, canRedo: _ = !1, onUndo: v, onRedo: b, onWaterFlower: x, onOpenFlowerMenu: S, onOpenFlowerDetails: C, isDevMode: w, onResetDemo: T }) {
-	let [E, D] = (0, y.useState)("select"), [O, k] = (0, y.useState)("dining_table"), [A, j] = (0, y.useState)("window"), [M, N] = (0, y.useState)("rect"), [P, F] = (0, y.useState)(null), [I, L] = (0, y.useState)(!0), [R, z] = (0, y.useState)(null), ee = (0, y.useMemo)(() => typeof window < "u" && window.matchMedia?.("(pointer: coarse)").matches === !0, []), B = Dh({
+	let [E, D] = (0, y.useState)("select"), [O, k] = (0, y.useState)("dining_table"), [A, j] = (0, y.useState)("window"), [M, N] = (0, y.useState)("rect"), [P, F] = (0, y.useState)(null), [I, ee] = (0, y.useState)(!0), [L, R] = (0, y.useState)(null), z = (0, y.useMemo)(() => typeof window < "u" && window.matchMedia?.("(pointer: coarse)").matches === !0, []), B = Dh({
 		floor: t,
 		gridSnap: I
 	}), V = Oh({
@@ -29805,7 +29805,7 @@ function kh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		floor: t,
 		onSaveFloorplan: d,
 		onUpsertFlower: f,
-		setSelection: z,
+		setSelection: R,
 		setActiveTool: D,
 		setZoneError: F
 	}), H = Th({
@@ -29830,8 +29830,8 @@ function kh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		openingKind: A,
 		zoneDrawMode: M,
 		gridSnap: I,
-		selection: R,
-		setSelection: z,
+		selection: L,
+		setSelection: R,
 		setZoneError: F,
 		commitGraph: V.commitGraph,
 		commitWalls: V.commitWalls,
@@ -29856,19 +29856,19 @@ function kh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	}, [H.clearHoverOpeningPreview]), re = (0, y.useCallback)((e) => {
 		N(e), H.clearZoneDraft();
 	}, [H.clearZoneDraft]), ie = (0, y.useCallback)(() => {
-		L((e) => !e);
+		ee((e) => !e);
 	}, []), ae = (0, y.useCallback)((e) => {
-		z({
+		R({
 			kind: "room",
 			id: e
 		});
 	}, []), oe = (0, y.useCallback)((e) => {
-		z({
+		R({
 			kind: "wall",
 			id: e
 		});
 	}, []), se = (0, y.useCallback)((e, t) => {
-		z({
+		R({
 			kind: "opening",
 			wallId: e,
 			id: t
@@ -29876,14 +29876,14 @@ function kh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	}, []), U = (0, y.useCallback)((e) => {
 		x(e);
 	}, [x]), W = (0, y.useCallback)((e) => {
-		p(e), z(null);
+		p(e), R(null);
 	}, [p]), ce = (0, y.useCallback)((e) => {
 		m && m(e);
 	}, [m]), le = (0, y.useCallback)((e) => {
-		h && h(e), z(null);
+		h && h(e), R(null);
 	}, [h]), ue = (0, y.useRef)(null);
 	return (0, y.useEffect)(() => {
-		ue.current !== t.id && (ue.current = t.id, z(null), H.clearTransientState(), B.fitView());
+		ue.current !== t.id && (ue.current = t.id, R(null), H.clearTransientState(), B.fitView());
 	}, [
 		t.id,
 		H.clearTransientState,
@@ -29949,8 +29949,8 @@ function kh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										effectiveVertices: H.effectiveVertices,
 										scale: B.scale,
 										activeTool: E,
-										selection: R,
-										isCoarsePointer: ee,
+										selection: L,
+										isCoarsePointer: z,
 										draggingZoneVertex: H.draggingZoneVertex,
 										draggingZoneBody: H.draggingZoneBody,
 										worldToCanvas: B.worldToCanvas,
@@ -29965,9 +29965,9 @@ function kh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										effectiveVertices: H.effectiveVertices,
 										scale: B.scale,
 										lod: B.lod,
-										isCoarsePointer: ee,
+										isCoarsePointer: z,
 										activeTool: E,
-										selection: R,
+										selection: L,
 										draggingOpening: H.draggingOpening,
 										hoverOpeningPreview: H.hoverOpeningPreview,
 										worldToCanvas: B.worldToCanvas,
@@ -29981,9 +29981,9 @@ function kh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										flowerStatuses: i,
 										scale: B.scale,
 										lod: B.lod,
-										isCoarsePointer: ee,
+										isCoarsePointer: z,
 										activeTool: E,
-										selection: R,
+										selection: L,
 										draggingFurniture: H.draggingFurniture,
 										rotatingFurniture: H.rotatingFurniture,
 										draggingFlower: H.draggingFlower,
@@ -30027,7 +30027,7 @@ function kh({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					flowers: n,
 					placeables: r,
 					flowerStatuses: i,
-					selection: R,
+					selection: L,
 					activeTool: E,
 					onResizeWall: V.handleResizeWall,
 					onDeleteWall: V.handleDeleteWall,
@@ -30620,7 +30620,7 @@ function lg({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 						title: e("plant.photoPrev"),
 						"aria-label": e("plant.photoPrev"),
 						onClick: () => m(-1),
-						children: /* @__PURE__ */ (0, J.jsx)(z, {
+						children: /* @__PURE__ */ (0, J.jsx)(R, {
 							size: 26,
 							"aria-hidden": "true"
 						})
@@ -30838,9 +30838,9 @@ function dg(e, t) {
 	}).format(n);
 }
 function fg({ t: e, language: t, flower: n, floor: r, placeables: i = [], openingStates: a, location: o, roomName: s, status: c, aiAvailable: l, moistureSensors: u, onClose: d, onUpsertFlower: f, onWaterFlower: p, onUnwaterFlower: m, onUploadPhoto: h, onDeletePhoto: g, getPhotoUrl: _, onAskAi: v }) {
-	let [b, x] = (0, y.useState)(!1), [S, C] = (0, y.useState)(n.name), [w, T] = (0, y.useState)(n.species ?? ""), [E, D] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [O, k] = (0, y.useState)(String(n.due_soon_hours)), [A, j] = (0, y.useState)(n.moisture_entity_id ?? ""), [M, N] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [P, I] = (0, y.useState)((n.z ?? 0).toFixed(2)), [L, R] = (0, y.useState)(Hm(n).toFixed(2)), [z, ee] = (0, y.useState)(""), [B, V] = (0, y.useState)(!1), [H, te] = (0, y.useState)(!1), [ne, re] = (0, y.useState)(null), [ae, oe] = (0, y.useState)(null);
+	let [b, x] = (0, y.useState)(!1), [S, C] = (0, y.useState)(n.name), [w, T] = (0, y.useState)(n.species ?? ""), [E, D] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [O, k] = (0, y.useState)(String(n.due_soon_hours)), [A, j] = (0, y.useState)(n.moisture_entity_id ?? ""), [M, N] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [P, I] = (0, y.useState)((n.z ?? 0).toFixed(2)), [ee, L] = (0, y.useState)(Hm(n).toFixed(2)), [R, z] = (0, y.useState)(""), [B, V] = (0, y.useState)(!1), [H, te] = (0, y.useState)(!1), [ne, re] = (0, y.useState)(null), [ae, oe] = (0, y.useState)(null);
 	(0, y.useEffect)(() => {
-		C(n.name), T(n.species ?? ""), D(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), k(String(n.due_soon_hours)), j(n.moisture_entity_id ?? ""), N(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), I((n.z ?? 0).toFixed(2)), R(Hm(n).toFixed(2));
+		C(n.name), T(n.species ?? ""), D(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), k(String(n.due_soon_hours)), j(n.moisture_entity_id ?? ""), N(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), I((n.z ?? 0).toFixed(2)), L(Hm(n).toFixed(2));
 	}, [
 		n.id,
 		n.name,
@@ -30882,7 +30882,7 @@ function fg({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 			species: w.trim() || null
 		})), x(!1));
 	}, W = async () => {
-		let e = E.trim() ? Number.parseFloat(E) : null, t = Number.parseFloat(O), r = M.trim() ? Number.parseFloat(M) : null, i = Number.parseFloat(P), a = Number.parseFloat(L);
+		let e = E.trim() ? Number.parseFloat(E) : null, t = Number.parseFloat(O), r = M.trim() ? Number.parseFloat(M) : null, i = Number.parseFloat(P), a = Number.parseFloat(ee);
 		await f(se({
 			z: Number.isFinite(i) && i >= 0 ? Math.min(20, i) : n.z,
 			height_m: Number.isFinite(a) && a >= .05 && a <= 4 ? zm(a) : n.height_m ?? null,
@@ -30916,7 +30916,7 @@ function fg({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 	}, de = async (e) => {
 		D(String(e)), await f(se({ watering_interval_days: e }));
 	}, fe = async () => {
-		await p(n.id, z.trim() || void 0), ee("");
+		await p(n.id, R.trim() || void 0), z("");
 	}, pe = async () => {
 		if (r) {
 			te(!0);
@@ -31367,8 +31367,8 @@ function fg({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 											max: 4,
 											step: .05,
 											className: "fm-input",
-											value: L,
-											onChange: (e) => R(e.target.value)
+											value: ee,
+											onChange: (e) => L(e.target.value)
 										})]
 									}),
 									/* @__PURE__ */ (0, J.jsxs)("div", {
@@ -31430,8 +31430,8 @@ function fg({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 									type: "text",
 									className: "fm-input",
 									placeholder: e("plant.waterNotePlaceholder"),
-									value: z,
-									onChange: (e) => ee(e.target.value),
+									value: R,
+									onChange: (e) => z(e.target.value),
 									onKeyDown: (e) => {
 										e.key === "Enter" && fe();
 									}
@@ -32506,11 +32506,11 @@ function t_(e, t, n) {
 					shadowMesh: i
 				});
 			}
-		}, I = .055, L = h + .028, R = h + .065, z = 0;
+		}, I = .055, ee = h + .028, L = h + .065, R = 0;
 		for (let { op: e, dims: r, startM: i, endM: o } of E) {
-			let s = Math.max(z, i);
+			let s = Math.max(R, i);
 			if (o <= s + .05) continue;
-			s > z + .005 && F(z, s, 0, b, h, T, !0);
+			s > R + .005 && F(R, s, 0, b, h, T, !0);
 			let c = r.sill_height_m, l = Math.min(b, c + r.height_m);
 			c > .01 && F(s, o, 0, c, h, T, !0), l < b - .01 && F(s, o, l, b, h, T, !0);
 			let u = s + I, f = o - I, p = Kp(e, n), x = e.swing_side === "right" ? 1 : -1, S = (n, r, i, o, s, c, l) => {
@@ -32542,7 +32542,7 @@ function t_(e, t, n) {
 			};
 			if (e.kind === "window") {
 				let n = Math.min(l, c + .05), r = Math.max(n, l - .05);
-				if (F(s - .025, o + .025, c, n, R, g, !1), F(s, o, r, l, L, g, !1), F(s, u, n, r, L, g, !1), F(f, o, n, r, L, g, !1), f > u + .02 && r > n + .02) {
+				if (F(s - .025, o + .025, c, n, L, g, !1), F(s, o, r, l, ee, g, !1), F(s, u, n, r, ee, g, !1), F(f, o, n, r, ee, g, !1), f > u + .02 && r > n + .02) {
 					if (qp(e)) {
 						let t = e.hinge === "end";
 						S(t ? f : u, t ? -1 : 1, f - u, n, r, 75 * Math.PI / 180, "glass");
@@ -32570,7 +32570,7 @@ function t_(e, t, n) {
 				}
 			} else {
 				let t = e.kind === "door" ? .024 : .032, n = Math.max(t, l - .055);
-				if (F(s, o, 0, t, h + .02, v, !1), F(s, u, t, n, L, g, !1), F(f, o, t, n, L, g, !1), F(s, o, n, l, L, g, !1), e.kind === "door") {
+				if (F(s, o, 0, t, h + .02, v, !1), F(s, u, t, n, ee, g, !1), F(f, o, t, n, ee, g, !1), F(s, o, n, l, ee, g, !1), e.kind === "door") {
 					let r = e.hinge === "end";
 					if (S(r ? f : u, r ? -1 : 1, f - u, t, n, 80 * Math.PI / 180, "solid"), !p) {
 						let t = o - s, n = l - c;
@@ -32591,16 +32591,16 @@ function t_(e, t, n) {
 					e > .05 && (S(u, 1, e, t, n, 80 * Math.PI / 180, "glass"), S(f, -1, e, t, n, 80 * Math.PI / 180, "glass"));
 				}
 			}
-			z = o;
+			R = o;
 		}
-		z < m - .005 && F(z, m, 0, b, h, T, !0);
-		let ee = {
+		R < m - .005 && F(R, m, 0, b, h, T, !0);
+		let z = {
 			id: t.id,
 			currentRatio: zg,
 			slices: N,
 			masonryMeshes: P
 		};
-		e_(ee, zg, b), C.set(t.id, ee), P[0] && S.set(t.id, P[0]);
+		e_(z, zg, b), C.set(t.id, z), P[0] && S.set(t.id, P[0]);
 	}
 	let M = new Jo(.5, .5, b, 10), N = M.attributes.uv;
 	if (N) {
@@ -32670,22 +32670,22 @@ function t_(e, t, n) {
 			dark: l
 		});
 	}
-	let F = $g(e), I = Math.max(3, F.radius * .65), L = new fc(Math.max(8, F.maxX - F.minX + I * 2), Math.max(8, F.maxZ - F.minZ + I * 2));
-	a.push(L);
-	let R = new jo(L, h);
-	R.name = "floorplan_ground", R.rotation.x = -Math.PI / 2, R.position.set(F.centerX, 0, F.centerZ), r.add(R);
-	let z = t, ee = null, B = new Z(), V = () => {
-		B.setHex(z === "dark" ? Xg.activeRoomTint : Yg.activeRoomTint);
+	let F = $g(e), I = Math.max(3, F.radius * .65), ee = new fc(Math.max(8, F.maxX - F.minX + I * 2), Math.max(8, F.maxZ - F.minZ + I * 2));
+	a.push(ee);
+	let L = new jo(ee, h);
+	L.name = "floorplan_ground", L.rotation.x = -Math.PI / 2, L.position.set(F.centerX, 0, F.centerZ), r.add(L);
+	let R = t, z = null, B = new Z(), V = () => {
+		B.setHex(R === "dark" ? Xg.activeRoomTint : Yg.activeRoomTint);
 		for (let e of T.values()) {
-			let t = z === "dark" ? e.baseColorDark : e.baseColorLight;
-			e.id === ee ? e.plainMat.color.copy(t).lerp(B, .55) : e.plainMat.color.copy(t);
+			let t = R === "dark" ? e.baseColorDark : e.baseColorLight;
+			e.id === z ? e.plainMat.color.copy(t).lerp(B, .55) : e.plainMat.color.copy(t);
 		}
 	}, H = () => {
-		let e = z === "dark" ? Xg : Yg;
+		let e = R === "dark" ? Xg : Yg;
 		g.color.setHex(e.frameColor), _.color.setHex(e.doorLeafColor), v.color.setHex(e.thresholdColor), y.color.setHex(e.glassColor);
 	}, te = () => {
-		for (let e of E.values()) e.mat.color.copy(z === "dark" ? e.dark : e.light);
-		for (let e of P) e.mat.color.copy(z === "dark" ? e.dark : e.light), e.mat.opacity = z === "dark" ? .58 : .65;
+		for (let e of E.values()) e.mat.color.copy(R === "dark" ? e.dark : e.light);
+		for (let e of P) e.mat.color.copy(R === "dark" ? e.dark : e.light), e.mat.opacity = R === "dark" ? .58 : .65;
 	};
 	V(), r.updateMatrixWorld(!0);
 	let ne = [], re = [];
@@ -32730,10 +32730,10 @@ function t_(e, t, n) {
 			n && e_(n, t, b);
 		},
 		setActiveRoomHighlight(e) {
-			ee !== e && (ee = e, V());
+			z !== e && (z = e, V());
 		},
 		setShadowCastingEnabled(e) {
-			i.visible = e, R.receiveShadow = e;
+			i.visible = e, L.receiveShadow = e;
 			for (let t of T.values()) t.mesh.receiveShadow = e;
 			for (let t of P) t.mesh.receiveShadow = e;
 		},
@@ -32741,7 +32741,7 @@ function t_(e, t, n) {
 			W(e, t);
 		},
 		applyTheme(e) {
-			z = e;
+			R = e;
 			let t = e === "dark" ? Xg : Yg;
 			p.color.setHex(t.wallColor), m.color.setHex(t.pillarColor), h.color.setHex(t.groundColor), H(), te(), V(), se && W(se, U);
 		},
@@ -33416,7 +33416,7 @@ function __({ climate: e }) {
 		]
 	});
 }
-function v_({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a = {}, zoneClimate: o = {}, openingStates: s = {}, location: c, theme: l, onOpenFlowerMenu: u }) {
+function v_({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a = {}, zoneClimate: o = {}, openingStates: s = {}, location: c, theme: l, onOpenFlowerDetails: u }) {
 	let d = c ?? h_, f = (0, y.useRef)(null), p = (0, y.useRef)(null), m = (0, y.useRef)(/* @__PURE__ */ new Map()), h = (0, y.useRef)(/* @__PURE__ */ new Map()), g = (0, y.useRef)(/* @__PURE__ */ new Map()), _ = (0, y.useRef)(u);
 	_.current = u;
 	let [v, b] = (0, y.useState)("auto"), [x, S] = (0, y.useState)("overview"), C = x === "sun", [w, T] = (0, y.useState)(() => zh(d.time_zone).dateIso), [E, D] = (0, y.useState)(() => zh(d.time_zone).minutes), [O, k] = (0, y.useState)(null), [A, j] = (0, y.useState)(!1), M = (0, y.useMemo)(() => Bh(w, E, d.time_zone), [
@@ -33435,7 +33435,7 @@ function v_({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		} catch {
 			return !0;
 		}
-	}), L = (0, y.useMemo)(() => Object.values(t.rooms), [t.rooms]), R = (0, y.useMemo)(() => Object.values(t.zones ?? {}), [t.zones]), z = (0, y.useMemo)(() => n.filter((e) => {
+	}), ee = (0, y.useMemo)(() => Object.values(t.rooms), [t.rooms]), L = (0, y.useMemo)(() => Object.values(t.zones ?? {}), [t.zones]), R = (0, y.useMemo)(() => n.filter((e) => {
 		let t = i[e.id]?.state ?? "unknown";
 		return t === "overdue" || t === "due_soon";
 	}), [n, i]);
@@ -33443,8 +33443,8 @@ function v_({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		let e = f.current;
 		if (!e) return;
 		let t = new m_(e, l, {
-			onSelectFlower: (e, t) => {
-				_.current(e, t);
+			onSelectFlower: (e) => {
+				_.current(e);
 			},
 			onHoverChange: (e) => {
 				k(e);
@@ -33490,7 +33490,7 @@ function v_({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 			} catch {}
 		}
 	}, [F, P]);
-	let ee = () => {
+	let z = () => {
 		let e = zh(d.time_zone);
 		T(e.dateIso), D(e.minutes);
 	}, B = Object.keys(t.walls).length > 0 || n.length > 0;
@@ -33505,7 +33505,7 @@ function v_({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 			/* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-scene3d-overlay-layer",
 				"aria-hidden": "true",
-				children: [L.map((e) => /* @__PURE__ */ (0, J.jsxs)("div", {
+				children: [ee.map((e) => /* @__PURE__ */ (0, J.jsxs)("div", {
 					ref: (t) => {
 						t ? m.current.set(e.id, t) : m.current.delete(e.id), p.current?.registerRoomLabelElement(e.id, t);
 					},
@@ -33515,7 +33515,7 @@ function v_({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						className: "fm-3d-label-name",
 						children: e.name
 					}), /* @__PURE__ */ (0, J.jsx)(__, { climate: a[e.id] })]
-				}, e.id)), R.map((e) => /* @__PURE__ */ (0, J.jsxs)("div", {
+				}, e.id)), L.map((e) => /* @__PURE__ */ (0, J.jsxs)("div", {
 					ref: (t) => {
 						t ? h.current.set(e.id, t) : h.current.delete(e.id), p.current?.registerZoneLabelElement(e.id, t);
 					},
@@ -33529,7 +33529,7 @@ function v_({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 			}),
 			/* @__PURE__ */ (0, J.jsx)("div", {
 				className: "fm-scene3d-badges-layer",
-				children: z.map((t) => {
+				children: R.map((t) => {
 					let n = i[t.id]?.state ?? "overdue";
 					return /* @__PURE__ */ (0, J.jsx)("button", {
 						ref: (e) => {
@@ -33541,10 +33541,7 @@ function v_({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						title: `${t.name} — ${e(`status.${n}`)}`,
 						"aria-label": `${t.name}: ${e(`status.${n}`)}`,
 						onClick: (e) => {
-							e.stopPropagation(), u(t.id, {
-								x: e.clientX,
-								y: e.clientY
-							});
+							e.stopPropagation(), u(t.id);
 						},
 						children: /* @__PURE__ */ (0, J.jsx)(ce, {
 							size: 14,
@@ -33619,7 +33616,7 @@ function v_({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						/* @__PURE__ */ (0, J.jsx)("button", {
 							type: "button",
 							className: "fm-sun-now-btn",
-							onClick: ee,
+							onClick: z,
 							children: e("scene3d.sunNow")
 						}),
 						!P && /* @__PURE__ */ (0, J.jsxs)("button", {
@@ -34674,15 +34671,21 @@ function P_(e) {
 }
 // src/App.tsx
 function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, onToggleMenu: a, onToggleTheme: o, onToggleLanguage: s, onResetDemo: c }) {
-	let l = (0, y.useMemo)(() => S_(n), [n]), u = P_(e), [d, f] = (0, y.useState)(null), [p, m] = (0, y.useState)(null), [h, g] = (0, y.useState)(null), [_, v] = (0, y.useState)(!1), [b, x] = (0, y.useState)(() => D_()), S = (0, y.useRef)(b);
-	S.current = b;
-	let C = (0, y.useRef)(!1), w = (0, y.useCallback)((e) => {
-		S.current = e, x(e);
-	}, []), T = (0, y.useCallback)((e) => {
-		C.current || w(k_(S.current, e));
-	}, [w]), E = (0, y.useCallback)(async (e) => {
+	let l = (0, y.useMemo)(() => S_(n), [n]), u = P_(e), [d, f] = (0, y.useState)(null), [p, m] = (0, y.useState)(null), h = (0, y.useCallback)((e) => {
+		f(null), m(e);
+	}, []);
+	(0, y.useEffect)(() => {
+		f(null);
+	}, [u.activeView]);
+	let [g, _] = (0, y.useState)(null), [v, b] = (0, y.useState)(!1), [x, S] = (0, y.useState)(() => D_()), C = (0, y.useRef)(x);
+	C.current = x;
+	let w = (0, y.useRef)(!1), T = (0, y.useCallback)((e) => {
+		C.current = e, S(e);
+	}, []), E = (0, y.useCallback)((e) => {
+		w.current || T(k_(C.current, e));
+	}, [T]), D = (0, y.useCallback)(async (e) => {
 		let t = u.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? w_(t) : null;
-		await u.saveFloorplan(e), n && T({
+		await u.saveFloorplan(e), n && E({
 			kind: "floorplan",
 			floorId: e.floor_id,
 			before: n,
@@ -34690,9 +34693,9 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			coalesceKey: `floorplan:${e.floor_id}`,
 			timestamp: Date.now()
 		});
-	}, [T, u]), D = (0, y.useCallback)(async (e) => {
+	}, [E, u]), O = (0, y.useCallback)(async (e) => {
 		let t = e.flower_id ? u.state?.data.flowers[e.flower_id] : void 0, n = t ? T_(t) : null, r = await u.upsertFlower(e);
-		return r && T({
+		return r && E({
 			kind: "flower_upsert",
 			floorId: r.floor_id,
 			flowerId: r.id,
@@ -34701,9 +34704,9 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			coalesceKey: `flower:${r.id}`,
 			timestamp: Date.now()
 		}), r;
-	}, [T, u]), O = (0, y.useCallback)(async (e) => {
+	}, [E, u]), k = (0, y.useCallback)(async (e) => {
 		let t = u.state?.data.flowers[e], n = t ? T_(t) : null;
-		await u.deleteFlower(e), t && n && T({
+		await u.deleteFlower(e), t && n && E({
 			kind: "flower_delete",
 			floorId: t.floor_id,
 			flowerId: e,
@@ -34711,9 +34714,9 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			coalesceKey: `flower_delete:${e}`,
 			timestamp: Date.now()
 		});
-	}, [T, u]), k = (0, y.useCallback)(async (e) => {
+	}, [E, u]), A = (0, y.useCallback)(async (e) => {
 		let t = e.placeable_id ? u.state?.data.placeables[e.placeable_id] : void 0, n = t ? E_(t) : null, r = await u.upsertPlaceable(e);
-		return r && T({
+		return r && E({
 			kind: "placeable_upsert",
 			floorId: r.floor_id,
 			placeableId: r.id,
@@ -34722,9 +34725,9 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			coalesceKey: `placeable:${r.id}`,
 			timestamp: Date.now()
 		}), r;
-	}, [T, u]), A = (0, y.useCallback)(async (e) => {
+	}, [E, u]), j = (0, y.useCallback)(async (e) => {
 		let t = u.state?.data.placeables[e], n = t ? E_(t) : null;
-		await u.deletePlaceable(e), t && n && T({
+		await u.deletePlaceable(e), t && n && E({
 			kind: "placeable_delete",
 			floorId: t.floor_id,
 			placeableId: e,
@@ -34732,35 +34735,35 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			coalesceKey: `placeable_delete:${e}`,
 			timestamp: Date.now()
 		});
-	}, [T, u]), j = (0, y.useCallback)(async (e, t) => {
-		C.current = !0;
+	}, [E, u]), M = (0, y.useCallback)(async (e, t) => {
+		w.current = !0;
 		try {
 			e.kind === "floorplan" ? await u.saveFloorplan(t === "undo" ? e.before : e.after) : e.kind === "flower_upsert" ? t === "undo" ? e.before ? await u.upsertFlower(e.before) : await u.deleteFlower(e.flowerId) : await u.upsertFlower(e.after) : e.kind === "flower_delete" ? t === "undo" ? await u.upsertFlower(e.before) : await u.deleteFlower(e.flowerId) : e.kind === "placeable_upsert" ? t === "undo" ? e.before ? await u.upsertPlaceable(e.before) : await u.deletePlaceable(e.placeableId) : await u.upsertPlaceable(e.after) : e.kind === "placeable_delete" && (t === "undo" ? await u.upsertPlaceable(e.before) : await u.deletePlaceable(e.placeableId));
 		} finally {
-			C.current = !1;
+			w.current = !1;
 		}
-	}, [u]), M = (0, y.useCallback)(() => {
+	}, [u]), N = (0, y.useCallback)(() => {
 		let e = u.activeFloorId;
-		if (!e || C.current) return;
-		let { nextState: t, entry: n } = A_(S.current, e);
-		n && (w(t), j(n, "undo"));
+		if (!e || w.current) return;
+		let { nextState: t, entry: n } = A_(C.current, e);
+		n && (T(t), M(n, "undo"));
 	}, [
-		j,
-		w,
+		M,
+		T,
 		u.activeFloorId
-	]), N = (0, y.useCallback)(() => {
+	]), P = (0, y.useCallback)(() => {
 		let e = u.activeFloorId;
-		if (!e || C.current) return;
-		let { nextState: t, entry: n } = j_(S.current, e);
-		n && (w(t), j(n, "redo"));
+		if (!e || w.current) return;
+		let { nextState: t, entry: n } = j_(C.current, e);
+		n && (T(t), M(n, "redo"));
 	}, [
-		j,
-		w,
+		M,
+		T,
 		u.activeFloorId
-	]), P = (e) => {
+	]), F = (e) => {
 		let t = u.state?.data.floors.find((t) => t.id === e.floor_id);
 		return e.zone_id && t?.zones?.[e.zone_id] ? t.zones[e.zone_id].name : e.room_id && t?.rooms[e.room_id] ? t.rooms[e.room_id].name : l("summary.unassigned");
-	}, F = async (e, t) => {
+	}, I = async (e, t) => {
 		await u.upsertFlower({
 			flower_id: e.id,
 			floor_id: e.floor_id,
@@ -34777,7 +34780,7 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			moisture_low_threshold: e.moisture_low_threshold,
 			care_info: e.care_info
 		});
-	}, I = async (e, t) => {
+	}, ee = async (e, t) => {
 		await u.upsertFlower({
 			flower_id: e.id,
 			floor_id: e.floor_id,
@@ -34811,17 +34814,17 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			moisture_low_threshold: e.moisture_low_threshold,
 			care_info: e.care_info
 		});
-	}, R = d && u.state ? u.state.data.flowers[d.flowerId] ?? null : null, z = p && u.state ? u.state.data.flowers[p] ?? null : null, ee = () => {
+	}, R = d && u.state ? u.state.data.flowers[d.flowerId] ?? null : null, z = p && u.state ? u.state.data.flowers[p] ?? null : null, B = () => {
 		let e = u.state?.data.floors.length ?? 0, t = `${l("floors.defaultNewName")} ${e + 1}`;
 		u.upsertFloor({ name: t });
-	}, B = (e, t) => {
+	}, V = (e, t) => {
 		u.upsertFloor({
 			floor_id: e,
 			name: t
 		});
-	}, V = (e) => {
+	}, H = (e) => {
 		u.deleteFloor(e);
-	}, H = (0, y.useMemo)(() => Object.values(u.state?.data.flowers ?? {}), [u.state?.data.flowers]), te = (0, y.useMemo)(() => (u.state?.data.floors ?? []).some((e) => Object.keys(e.rooms ?? {}).length > 0), [u.state?.data.floors]), ne = (0, y.useMemo)(() => (u.state?.data.floors ?? []).some((e) => Object.values(e.walls ?? {}).some((e) => (e.openings?.length ?? 0) > 0)), [u.state?.data.floors]), re = H.length > 0, ie = u.activeView === "editor" && u.startedEmpty && !_ && !(te && ne && re), ae = h && (u.state?.data.floors.some((e) => e.id === h) ?? !1) ? h : null;
+	}, te = (0, y.useMemo)(() => Object.values(u.state?.data.flowers ?? {}), [u.state?.data.flowers]), ne = (0, y.useMemo)(() => (u.state?.data.floors ?? []).some((e) => Object.keys(e.rooms ?? {}).length > 0), [u.state?.data.floors]), re = (0, y.useMemo)(() => (u.state?.data.floors ?? []).some((e) => Object.values(e.walls ?? {}).some((e) => (e.openings?.length ?? 0) > 0)), [u.state?.data.floors]), ie = te.length > 0, ae = u.activeView === "editor" && u.startedEmpty && !v && !(ne && re && ie), oe = g && (u.state?.data.floors.some((e) => e.id === g) ?? !1) ? g : null;
 	return /* @__PURE__ */ (0, J.jsxs)("div", {
 		className: "fm-root",
 		"data-theme": t,
@@ -34833,13 +34836,13 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				onSelectView: u.setActiveView,
 				floors: u.state?.data.floors ?? [],
 				activeFloorId: u.activeFloorId,
-				careFloorFilterId: ae,
+				careFloorFilterId: oe,
 				onSelectFloor: u.setActiveFloorId,
-				onSelectCareFloor: g,
-				onAddFloor: ee,
-				onRenameFloor: B,
-				onDeleteFloor: V,
-				allFlowers: H,
+				onSelectCareFloor: _,
+				onAddFloor: B,
+				onRenameFloor: V,
+				onDeleteFloor: H,
+				allFlowers: te,
 				flowerStatuses: u.state?.flower_statuses ?? {},
 				isDevMode: r,
 				narrow: i,
@@ -34867,13 +34870,11 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			}) : u.activeView === "care" ? /* @__PURE__ */ (0, J.jsx)(gt, {
 				t: l,
 				floors: u.state.data.floors,
-				selectedFloorId: ae,
+				selectedFloorId: oe,
 				flowers: Object.values(u.state.data.flowers),
 				flowerStatuses: u.state.flower_statuses,
 				onWaterFlower: (e) => u.waterFlower({ flower_id: e }),
-				onOpenFlowerDetails: (e) => {
-					f(null), m(e);
-				}
+				onOpenFlowerDetails: h
 			}) : u.activeView === "editor" ? /* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-editor-host",
 				children: [/* @__PURE__ */ (0, J.jsx)(kh, {
@@ -34888,31 +34889,29 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					temperatureSensors: u.listClimateSensors("temperature"),
 					humiditySensors: u.listClimateSensors("humidity"),
 					openingSensors: u.listOpeningSensors(),
-					onSaveFloorplan: E,
-					onUpsertFlower: D,
-					onDeleteFlower: O,
-					onUpsertPlaceable: k,
-					onDeletePlaceable: A,
-					canUndo: u.activeFloorId ? M_(b, u.activeFloorId) : !1,
-					canRedo: u.activeFloorId ? N_(b, u.activeFloorId) : !1,
-					onUndo: M,
-					onRedo: N,
+					onSaveFloorplan: D,
+					onUpsertFlower: O,
+					onDeleteFlower: k,
+					onUpsertPlaceable: A,
+					onDeletePlaceable: j,
+					canUndo: u.activeFloorId ? M_(x, u.activeFloorId) : !1,
+					canRedo: u.activeFloorId ? N_(x, u.activeFloorId) : !1,
+					onUndo: N,
+					onRedo: P,
 					onWaterFlower: (e) => u.waterFlower({ flower_id: e }),
 					onOpenFlowerMenu: (e, t) => f({
 						flowerId: e,
 						anchor: t
 					}),
-					onOpenFlowerDetails: (e) => {
-						f(null), m(e);
-					},
+					onOpenFlowerDetails: h,
 					isDevMode: r,
 					onResetDemo: c
-				}), ie && /* @__PURE__ */ (0, J.jsx)(Ah, {
+				}), ae && /* @__PURE__ */ (0, J.jsx)(Ah, {
 					t: l,
-					hasRoom: te,
-					hasOpening: ne,
-					hasPlant: re,
-					onDismiss: () => v(!0)
+					hasRoom: ne,
+					hasOpening: re,
+					hasPlant: ie,
+					onDismiss: () => b(!0)
 				})]
 			}) : /* @__PURE__ */ (0, J.jsx)(v_, {
 				t: l,
@@ -34925,15 +34924,12 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				openingStates: u.state.opening_states ?? {},
 				location: u.state.location,
 				theme: t,
-				onOpenFlowerMenu: (e, t) => f({
-					flowerId: e,
-					anchor: t
-				})
+				onOpenFlowerDetails: h
 			}),
 			d && R && /* @__PURE__ */ (0, J.jsx)(hg, {
 				t: l,
 				flower: R,
-				roomName: P(R),
+				roomName: F(R),
 				status: u.state?.flower_statuses[R.id],
 				viewMode: u.activeView,
 				anchor: d.anchor,
@@ -34944,11 +34940,9 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				onUploadPhoto: async (e, t) => {
 					await u.uploadPhoto(e, t);
 				},
-				onRename: F,
-				onShowDetails: (e) => {
-					f(null), m(e);
-				},
-				onResizeDiameter: I,
+				onRename: I,
+				onShowDetails: h,
+				onResizeDiameter: ee,
 				onResizeHeight: L,
 				onDeleteFlower: async (e) => {
 					await u.deleteFlower(e), p === e && m(null);
@@ -34962,7 +34956,7 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				placeables: Object.values(u.state?.data.placeables ?? {}).filter((e) => e.floor_id === z.floor_id),
 				openingStates: u.state?.opening_states ?? {},
 				location: u.state?.location,
-				roomName: P(z),
+				roomName: F(z),
 				status: u.state?.flower_statuses[z.id],
 				aiAvailable: u.state?.ai_available ?? !1,
 				moistureSensors: u.listMoistureSensors(),
@@ -34986,7 +34980,7 @@ function F_({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				t: l,
 				activeView: u.activeView,
 				onSelectView: u.setActiveView,
-				allFlowers: H,
+				allFlowers: te,
 				flowerStatuses: u.state?.flower_statuses ?? {}
 			})
 		]
