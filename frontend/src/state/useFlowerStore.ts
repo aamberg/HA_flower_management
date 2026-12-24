@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ApiClient } from "../api/ApiClient";
 import type {
   AiPlantResult,
@@ -26,6 +26,7 @@ export interface FlowerStore {
   error: string | null;
   activeView: ViewMode;
   setActiveView: (view: ViewMode) => void;
+  startedEmpty: boolean;
   activeFloorId: string | null;
   setActiveFloorId: (floorId: string) => void;
   activeFloor: Floor | null;
@@ -56,11 +57,23 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
   const [state, setState] = useState<FlowerManagementStatePayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeView, setActiveView] = useState<ViewMode>("editor");
+  const [activeView, setActiveView] = useState<ViewMode>("3d");
+  const [startedEmpty, setStartedEmpty] = useState<boolean>(false);
+  const hasInitializedLandingRef = useRef<boolean>(false);
   const [activeFloorId, setActiveFloorId] = useState<string | null>(null);
 
   const applyPayload = useCallback((payload: FlowerManagementStatePayload) => {
     setState(payload);
+    if (!hasInitializedLandingRef.current) {
+      hasInitializedLandingRef.current = true;
+      const hasStructure = payload.data.floors.some(
+        (floor) =>
+          Object.keys(floor.walls ?? {}).length > 0 ||
+          Object.keys(floor.rooms ?? {}).length > 0,
+      );
+      setStartedEmpty(!hasStructure);
+      setActiveView(hasStructure ? "3d" : "editor");
+    }
     setActiveFloorId((prev) => {
       if (prev && payload.data.floors.some((f) => f.id === prev)) {
         return prev;
@@ -336,6 +349,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     error,
     activeView,
     setActiveView,
+    startedEmpty,
     activeFloorId,
     setActiveFloorId,
     activeFloor,

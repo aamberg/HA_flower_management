@@ -14,6 +14,14 @@ export const de: Record<TranslationKey, string> = {
   "topbar.duePill": "{count} fällig",
   "topbar.duePillAria": "{count} zu gießende Pflanzen anzeigen",
 
+  "nav.bottomAria": "Hauptnavigation",
+
+  "starter.title": "Schnellstart",
+  "starter.dismiss": "Schnellstart schließen",
+  "starter.stepRoom": "Raum zeichnen",
+  "starter.stepOpening": "Fenster oder Tür hinzufügen",
+  "starter.stepPlant": "Erste Pflanze platzieren",
+
   "care.placeholderTitle": "Pflegeliste",
   "care.placeholderSubtitle":
     "Pflanzen auf allen Etagen, die gegossen werden müssen.",

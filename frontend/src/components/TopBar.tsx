@@ -87,7 +87,7 @@ export function TopBar({
             <Menu size={20} aria-hidden="true" />
           </button>
         )}
-        <div className="fm-brand">
+        <div className="fm-brand fm-desktop-only">
           <span className="fm-brand-icon" aria-hidden="true">
             <Flower2 size={20} />
           </span>
@@ -97,7 +97,11 @@ export function TopBar({
           )}
         </div>
 
-        <nav className="fm-tabs" role="tablist" aria-label={t("app.title")}>
+        <nav
+          className="fm-tabs fm-desktop-only"
+          role="tablist"
+          aria-label={t("app.title")}
+        >
           <button
             type="button"
             role="tab"
@@ -170,14 +174,17 @@ export function TopBar({
             title={t("topbar.duePillAria", { count: dueCount })}
           >
             <Droplets size={13} aria-hidden="true" />
-            <span>{t("topbar.duePill", { count: dueCount })}</span>
+            <span className="fm-due-pill-text">
+              {t("topbar.duePill", { count: dueCount })}
+            </span>
+            <span className="fm-due-pill-count">{dueCount}</span>
           </button>
         )}
 
         {isDevMode && onToggleTheme && (
           <button
             type="button"
-            className="fm-btn fm-btn-icon"
+            className="fm-btn fm-btn-icon fm-desktop-only"
             onClick={onToggleTheme}
             aria-label={t("theme.toggleAria")}
             title={theme === "dark" ? t("theme.light") : t("theme.dark")}
@@ -193,7 +200,7 @@ export function TopBar({
         {isDevMode && onToggleLanguage && (
           <button
             type="button"
-            className="fm-btn fm-btn-icon fm-lang-btn"
+            className="fm-btn fm-btn-icon fm-lang-btn fm-desktop-only"
             onClick={onToggleLanguage}
             aria-label={t("lang.toggleAria")}
             title={t("lang.toggleAria")}
