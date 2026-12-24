@@ -3,6 +3,7 @@ export const en = {
   "app.loading": "Loading floorplan…",
   "app.errorPrefix": "Error:",
   "app.devBadge": "Dev Mode",
+  "app.openMenu": "Open menu",
 
   "views.editor": "Editor",
   "views.3d": "3D View",

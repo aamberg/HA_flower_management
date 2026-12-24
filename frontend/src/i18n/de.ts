@@ -5,6 +5,7 @@ export const de: Record<TranslationKey, string> = {
   "app.loading": "Grundriss wird geladen…",
   "app.errorPrefix": "Fehler:",
   "app.devBadge": "Dev-Modus",
+  "app.openMenu": "Menü öffnen",
 
   "views.editor": "Editor",
   "views.3d": "3D-Ansicht",
