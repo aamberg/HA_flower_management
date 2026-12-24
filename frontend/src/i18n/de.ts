@@ -7,8 +7,20 @@ export const de: Record<TranslationKey, string> = {
   "app.devBadge": "Dev-Modus",
   "app.openMenu": "Menü öffnen",
 
-  "views.editor": "Editor",
-  "views.3d": "3D-Ansicht",
+  "views.editor": "Bearbeiten",
+  "views.3d": "3D-Zuhause",
+  "views.care": "Pflege",
+
+  "topbar.duePill": "{count} fällig",
+  "topbar.duePillAria": "{count} zu gießende Pflanzen anzeigen",
+
+  "care.placeholderTitle": "Pflegeliste",
+  "care.placeholderSubtitle":
+    "Pflanzen auf allen Etagen, die gegossen werden müssen.",
+  "care.allCaughtUp": "Alles erledigt",
+  "care.allCaughtUpHint": "Aktuell müssen keine Pflanzen gegossen werden.",
+  "care.waterNow": "Gießen",
+  "care.openDetails": "Details",
 
   "floors.label": "Etage",
   "floors.add": "Etage hinzufügen",

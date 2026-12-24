@@ -1,6 +1,7 @@
 import {
   Box,
   Check,
+  Droplets,
   Flower2,
   Languages,
   Layers,
@@ -34,7 +35,7 @@ export interface TopBarProps {
   onAddFloor: () => void;
   onRenameFloor: (floorId: string, name: string) => void;
   onDeleteFloor: (floorId: string) => void;
-  activeFloorFlowers: Flower[];
+  allFlowers: Flower[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   isDevMode: boolean;
   narrow?: boolean;
@@ -55,7 +56,7 @@ export function TopBar({
   onAddFloor,
   onRenameFloor,
   onDeleteFloor,
-  activeFloorFlowers,
+  allFlowers,
   flowerStatuses,
   isDevMode,
   narrow = false,
@@ -70,15 +71,14 @@ export function TopBar({
 
   const activeFloor = floors.find((f) => f.id === activeFloorId) ?? null;
 
-  let overdue = 0;
-  let dueSoon = 0;
-  let ok = 0;
-  for (const flower of activeFloorFlowers) {
+  let overdueCount = 0;
+  let dueSoonCount = 0;
+  for (const flower of allFlowers) {
     const state = flowerStatuses[flower.id]?.state ?? "unknown";
-    if (state === "overdue") overdue += 1;
-    else if (state === "due_soon") dueSoon += 1;
-    else if (state === "ok") ok += 1;
+    if (state === "overdue") overdueCount += 1;
+    else if (state === "due_soon") dueSoonCount += 1;
   }
+  const dueCount = overdueCount + dueSoonCount;
 
   const startRename = () => {
     if (!activeFloor) return;
@@ -95,7 +95,7 @@ export function TopBar({
 
   return (
     <header className="fm-topbar">
-      <div className="fm-topbar-group">
+      <div className="fm-topbar-left">
         {narrow && onToggleMenu && (
           <button
             type="button"
@@ -111,21 +111,13 @@ export function TopBar({
           <span className="fm-brand-icon" aria-hidden="true">
             <Flower2 size={20} />
           </span>
-          <span>{t("app.title")}</span>
-          {isDevMode && <span className="fm-dev-badge">{t("app.devBadge")}</span>}
+          <span className="fm-brand-title">{t("app.title")}</span>
+          {isDevMode && (
+            <span className="fm-dev-badge">{t("app.devBadge")}</span>
+          )}
         </div>
 
         <nav className="fm-tabs" role="tablist" aria-label={t("app.title")}>
-          <button
-            type="button"
-            role="tab"
-            className="fm-tab"
-            aria-selected={activeView === "editor"}
-            onClick={() => onSelectView("editor")}
-          >
-            <PenTool size={14} aria-hidden="true" />
-            <span>{t("views.editor")}</span>
-          </button>
           <button
             type="button"
             role="tab"
@@ -136,12 +128,44 @@ export function TopBar({
             <Box size={14} aria-hidden="true" />
             <span>{t("views.3d")}</span>
           </button>
+          <button
+            type="button"
+            role="tab"
+            className="fm-tab"
+            aria-selected={activeView === "care"}
+            onClick={() => onSelectView("care")}
+          >
+            <Droplets size={14} aria-hidden="true" />
+            <span>{t("views.care")}</span>
+            {dueCount > 0 && (
+              <span
+                className={
+                  overdueCount > 0
+                    ? "fm-tab-badge fm-tab-badge-overdue"
+                    : "fm-tab-badge"
+                }
+                aria-label={t("topbar.duePill", { count: dueCount })}
+              >
+                {dueCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="fm-tab"
+            aria-selected={activeView === "editor"}
+            onClick={() => onSelectView("editor")}
+          >
+            <PenTool size={14} aria-hidden="true" />
+            <span>{t("views.editor")}</span>
+          </button>
         </nav>
       </div>
 
-      <div className="fm-topbar-group">
+      <div className="fm-topbar-right">
         <div className="fm-floor-picker">
-          <Layers size={15} aria-hidden="true" />
+          <Layers size={14} className="fm-floor-icon" aria-hidden="true" />
           {renamingFloor && activeFloor ? (
             <form
               className="fm-inline-form"
@@ -179,7 +203,7 @@ export function TopBar({
           ) : (
             <>
               <select
-                className="fm-select"
+                className="fm-select fm-floor-select"
                 aria-label={t("floors.label")}
                 value={activeFloorId ?? ""}
                 onChange={(e) => onSelectFloor(e.target.value)}
@@ -216,57 +240,59 @@ export function TopBar({
               </button>
               <button
                 type="button"
-                className="fm-btn"
+                className="fm-btn fm-btn-icon"
                 onClick={onAddFloor}
                 title={t("floors.add")}
+                aria-label={t("floors.add")}
               >
                 <Plus size={14} aria-hidden="true" />
-                <span>{t("floors.add")}</span>
               </button>
             </>
           )}
         </div>
 
-        {overdue > 0 && (
-          <span className="fm-pill fm-pill-overdue">
-            {overdue} {t("status.overdue")}
-          </span>
-        )}
-        {dueSoon > 0 && (
-          <span className="fm-pill fm-pill-due_soon">
-            {dueSoon} {t("status.due_soon")}
-          </span>
-        )}
-        {ok > 0 && (
-          <span className="fm-pill fm-pill-ok">
-            {ok} {t("status.ok")}
-          </span>
+        {dueCount > 0 && (
+          <button
+            type="button"
+            className={
+              overdueCount > 0
+                ? "fm-due-pill fm-due-pill-overdue"
+                : "fm-due-pill fm-due-pill-due_soon"
+            }
+            onClick={() => onSelectView("care")}
+            aria-label={t("topbar.duePillAria", { count: dueCount })}
+            title={t("topbar.duePillAria", { count: dueCount })}
+          >
+            <Droplets size={13} aria-hidden="true" />
+            <span>{t("topbar.duePill", { count: dueCount })}</span>
+          </button>
         )}
 
         {isDevMode && onToggleTheme && (
           <button
             type="button"
-            className="fm-btn"
+            className="fm-btn fm-btn-icon"
             onClick={onToggleTheme}
             aria-label={t("theme.toggleAria")}
+            title={theme === "dark" ? t("theme.light") : t("theme.dark")}
           >
             {theme === "dark" ? (
               <Sun size={14} aria-hidden="true" />
             ) : (
               <Moon size={14} aria-hidden="true" />
             )}
-            <span>{theme === "dark" ? t("theme.light") : t("theme.dark")}</span>
           </button>
         )}
 
         {isDevMode && onToggleLanguage && (
           <button
             type="button"
-            className="fm-btn"
+            className="fm-btn fm-btn-icon fm-lang-btn"
             onClick={onToggleLanguage}
             aria-label={t("lang.toggleAria")}
+            title={t("lang.toggleAria")}
           >
-            <Languages size={14} aria-hidden="true" />
+            <Languages size={13} aria-hidden="true" />
             <span>{language.toUpperCase()}</span>
           </button>
         )}

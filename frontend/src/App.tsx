@@ -10,6 +10,7 @@ import type {
   UpsertPlaceableInput,
 } from "./api/types";
 import { TopBar } from "./components/TopBar";
+import { CarePlaceholderView } from "./components/care/CarePlaceholderView";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { FlowerDetailsDrawer } from "./components/plant/FlowerDetailsDrawer";
 import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
@@ -355,7 +356,7 @@ export function App({
         onAddFloor={handleAddFloor}
         onRenameFloor={handleRenameFloor}
         onDeleteFloor={handleDeleteFloor}
-        activeFloorFlowers={store.activeFloorFlowers}
+        allFlowers={Object.values(store.state?.data.flowers ?? {})}
         flowerStatuses={store.state?.flower_statuses ?? {}}
         isDevMode={isDevMode}
         narrow={narrow}
@@ -376,6 +377,20 @@ export function App({
         <main className="fm-main">
           <div className="fm-empty">{t("app.loading")}</div>
         </main>
+      ) : store.activeView === "care" ? (
+        <CarePlaceholderView
+          t={t}
+          floors={store.state.data.floors}
+          flowers={Object.values(store.state.data.flowers)}
+          flowerStatuses={store.state.flower_statuses}
+          onWaterFlower={(flowerId) =>
+            store.waterFlower({ flower_id: flowerId })
+          }
+          onOpenFlowerDetails={(flowerId) => {
+            setQuickMenu(null);
+            setDetailsFlowerId(flowerId);
+          }}
+        />
       ) : store.activeView === "editor" ? (
         <FloorplanEditor2D
           t={t}

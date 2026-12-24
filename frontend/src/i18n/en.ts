@@ -5,8 +5,20 @@ export const en = {
   "app.devBadge": "Dev Mode",
   "app.openMenu": "Open menu",
 
-  "views.editor": "Editor",
-  "views.3d": "3D View",
+  "views.editor": "Edit",
+  "views.3d": "3D Home",
+  "views.care": "Care",
+
+  "topbar.duePill": "{count} Due",
+  "topbar.duePillAria": "View {count} plants due for watering",
+
+  "care.placeholderTitle": "Care Queue",
+  "care.placeholderSubtitle":
+    "Plants that need watering across all floors.",
+  "care.allCaughtUp": "All caught up",
+  "care.allCaughtUpHint": "No plants are currently due for watering.",
+  "care.waterNow": "Water",
+  "care.openDetails": "Details",
 
   "floors.label": "Floor",
   "floors.add": "Add Floor",
