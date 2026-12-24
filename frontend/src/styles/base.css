@@ -1,0 +1,249 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: var(
+    --paper-font-body1_-_font-family,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
+  box-sizing: border-box;
+}
+
+.fm-root {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  font-family: var(
+    --paper-font-body1_-_font-family,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
+  box-sizing: border-box;
+}
+
+.fm-root *,
+.fm-root *::before,
+.fm-root *::after {
+  box-sizing: border-box;
+}
+
+/* Light theme defaults (HA-native surfaces + Botanical Emerald accent) */
+.fm-root[data-theme="light"] {
+  --fm-bg: var(--primary-background-color, #f4f6f4);
+  --fm-surface: var(--card-background-color, #ffffff);
+  --fm-surface-elevated: var(--secondary-background-color, #eef2ee);
+  --fm-text: var(--primary-text-color, #1b241d);
+  --fm-text-muted: var(--secondary-text-color, #5c6b5f);
+  --fm-emerald: #2e7d4f;
+  --fm-emerald-soft: rgba(46, 125, 79, 0.12);
+  --fm-emerald-contrast: #ffffff;
+  --fm-primary: var(--fm-emerald);
+  --fm-primary-contrast: var(--fm-emerald-contrast);
+  --fm-divider: var(--divider-color, rgba(27, 36, 29, 0.12));
+  --fm-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --fm-status-ok: #2e7d4f;
+  --fm-status-ok-bg: rgba(46, 125, 79, 0.12);
+  --fm-status-due: #b86e00;
+  --fm-status-due-bg: rgba(184, 110, 0, 0.14);
+  --fm-status-overdue: #c62828;
+  --fm-status-overdue-bg: rgba(198, 40, 40, 0.12);
+  --fm-status-unknown: #6b7280;
+  --fm-status-unknown-bg: rgba(107, 114, 128, 0.12);
+}
+
+/* Dark theme defaults (HA-native surfaces + Botanical Emerald accent) */
+.fm-root[data-theme="dark"] {
+  --fm-bg: var(--primary-background-color, #111614);
+  --fm-surface: var(--card-background-color, #1a211e);
+  --fm-surface-elevated: var(--secondary-background-color, #232d28);
+  --fm-text: var(--primary-text-color, #ebf2ec);
+  --fm-text-muted: var(--secondary-text-color, #9fb0a3);
+  --fm-emerald: #4caf76;
+  --fm-emerald-soft: rgba(76, 175, 118, 0.16);
+  --fm-emerald-contrast: #0d1510;
+  --fm-primary: var(--fm-emerald);
+  --fm-primary-contrast: var(--fm-emerald-contrast);
+  --fm-divider: var(--divider-color, rgba(235, 242, 236, 0.14));
+  --fm-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --fm-status-ok: #4caf76;
+  --fm-status-ok-bg: rgba(76, 175, 118, 0.16);
+  --fm-status-due: #fbbf24;
+  --fm-status-due-bg: rgba(251, 191, 36, 0.16);
+  --fm-status-overdue: #f87171;
+  --fm-status-overdue-bg: rgba(248, 113, 113, 0.18);
+  --fm-status-unknown: #9ca3af;
+  --fm-status-unknown-bg: rgba(156, 163, 175, 0.16);
+}
+
+.fm-root {
+  background: var(--fm-bg);
+  color: var(--fm-text);
+}
+
+/* Status Pills */
+.fm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.fm-pill-ok {
+  color: var(--fm-status-ok);
+  background: var(--fm-status-ok-bg);
+}
+
+.fm-pill-due_soon {
+  color: var(--fm-status-due);
+  background: var(--fm-status-due-bg);
+}
+
+.fm-pill-overdue {
+  color: var(--fm-status-overdue);
+  background: var(--fm-status-overdue-bg);
+}
+
+.fm-pill-unknown,
+.fm-pill-empty {
+  color: var(--fm-status-unknown);
+  background: var(--fm-status-unknown-bg);
+}
+
+/* Workspace Content */
+.fm-main {
+  flex: 1;
+  overflow: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.fm-error {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--fm-status-overdue-bg);
+  color: var(--fm-status-overdue);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.fm-empty {
+  color: var(--fm-text-muted);
+  font-size: 14px;
+  padding: 24px;
+  text-align: center;
+  background: var(--fm-surface);
+  border: 1px dashed var(--fm-divider);
+  border-radius: 12px;
+}
+
+/* Inline forms, icon buttons & danger buttons */
+
+.fm-input {
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.fm-input:focus {
+  outline: 2px solid var(--fm-primary);
+  outline-offset: -1px;
+}
+
+.fm-input-num {
+  width: 74px;
+  flex-shrink: 0;
+}
+
+.fm-btn-icon {
+  padding: 6px 7px;
+}
+
+.fm-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.fm-btn-active {
+  border-color: var(--fm-primary);
+  color: var(--fm-primary);
+}
+
+.fm-btn-danger {
+  color: var(--fm-status-overdue);
+  border-color: var(--fm-status-overdue-bg);
+}
+
+.fm-btn-danger:hover {
+  border-color: var(--fm-status-overdue);
+  background: var(--fm-status-overdue-bg);
+}
+
+.fm-error-bar {
+  padding: 8px 16px;
+  background: var(--fm-status-overdue-bg);
+  color: var(--fm-status-overdue);
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--fm-divider);
+}
+
+/* Theme-aware scrollbars for all scrollable panels & strips */
+.fm-root * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fm-text-muted) 40%, transparent)
+    transparent;
+}
+
+.fm-root *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.fm-root *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fm-root *::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--fm-text-muted) 38%, transparent);
+  border-radius: 999px;
+}
+
+.fm-root *::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--fm-emerald) 65%, var(--fm-text-muted));
+}
+
+.fm-root *::-webkit-scrollbar-corner,
+.fm-root *::-webkit-scrollbar-button {
+  display: none;
+  background: transparent;
+}
