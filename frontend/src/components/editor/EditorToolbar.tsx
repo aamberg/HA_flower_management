@@ -18,6 +18,7 @@ import {
   Pentagon,
   Plus,
   Redo2,
+  RotateCcw,
   Ruler,
   Square,
   Undo2,
@@ -61,6 +62,8 @@ export interface EditorToolbarProps {
   onUndo?: () => void;
   onRedo?: () => void;
   typedLengthBuffer: string;
+  isDevMode?: boolean;
+  onResetDemo?: () => void;
 }
 
 const stopPointer = (e: ReactPointerEvent) => {
@@ -93,6 +96,8 @@ export const EditorToolbar = memo(function EditorToolbar({
   onUndo,
   onRedo,
   typedLengthBuffer,
+  isDevMode = false,
+  onResetDemo,
 }: EditorToolbarProps) {
   const [exactRoomOpen, setExactRoomOpen] = useState(false);
   const [exactWidth, setExactWidth] = useState("4.0");
@@ -530,6 +535,21 @@ export const EditorToolbar = memo(function EditorToolbar({
         >
           <Maximize2 size={15} aria-hidden="true" />
         </button>
+
+        {isDevMode && onResetDemo && (
+          <>
+            <span className="fm-canvas-pill-divider" aria-hidden="true" />
+            <button
+              type="button"
+              className="fm-canvas-pill-btn fm-canvas-pill-icon"
+              onClick={onResetDemo}
+              title={t("summary.resetDemo")}
+              aria-label={t("summary.resetDemo")}
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+            </button>
+          </>
+        )}
       </div>
     </>
   );

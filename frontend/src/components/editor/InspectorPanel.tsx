@@ -3,10 +3,10 @@ import {
   Droplets,
   FlipHorizontal2,
   Info,
-  Plus,
   RotateCcw,
   Thermometer,
   Trash2,
+  X,
 } from "lucide-react";
 import { memo, useEffect, useState } from "react";
 import type {
@@ -45,7 +45,6 @@ import {
   FLOOR_COLOR_PRESETS,
   WALL_COLOR_PRESETS,
 } from "./ColorPickerField";
-import type { EditorTool } from "./EditorToolbar";
 import { FurnitureInspectorSection } from "./FurnitureInspectorSection";
 
 export type EditorSelection =
@@ -64,7 +63,7 @@ export interface InspectorPanelProps {
   placeables?: PlaceableItem[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   selection: EditorSelection;
-  activeTool: EditorTool;
+  onClose: () => void;
   onResizeWall: (
     wallId: string,
     lengthM: number,
@@ -91,7 +90,6 @@ export interface InspectorPanelProps {
   onUpdateZone: (zone: Zone) => boolean;
   onDeleteZone: (zoneId: string) => void;
   zoneError?: string | null;
-  onAddExactRoom: (widthM: number, depthM: number, name: string) => void;
   onUpdateFlower: (
     flower: Flower,
     patch: { name?: string; diameter_m?: number; height_m?: number; z?: number },
@@ -101,8 +99,6 @@ export interface InspectorPanelProps {
   onOpenFlowerDetails?: (flowerId: string) => void;
   onUpsertPlaceable?: (input: UpsertPlaceableInput) => void;
   onDeletePlaceable?: (placeableId: string) => void;
-  isDevMode: boolean;
-  onResetDemo?: () => void;
 }
 
 function InspectorPanelInner({
@@ -112,7 +108,7 @@ function InspectorPanelInner({
   placeables = [],
   flowerStatuses,
   selection,
-  activeTool,
+  onClose,
   onResizeWall,
   onDeleteWall,
   onSetWallColor,
@@ -131,15 +127,12 @@ function InspectorPanelInner({
   onUpdateZone,
   onDeleteZone,
   zoneError,
-  onAddExactRoom,
   onUpdateFlower,
   onWaterFlower,
   onDeleteFlower,
   onOpenFlowerDetails,
   onUpsertPlaceable,
   onDeletePlaceable,
-  isDevMode,
-  onResetDemo,
 }: InspectorPanelProps) {
   const selectedWall =
     selection?.kind === "wall" ? floor.walls[selection.id] : undefined;
@@ -181,10 +174,6 @@ function InspectorPanelInner({
   const [flowerDiamDraft, setFlowerDiamDraft] = useState("0.35");
   const [flowerHeightDraft, setFlowerHeightDraft] = useState("0.50");
   const [flowerZDraft, setFlowerZDraft] = useState("0.00");
-
-  const [exactWidth, setExactWidth] = useState("4.0");
-  const [exactDepth, setExactDepth] = useState("3.5");
-  const [exactRoomName, setExactRoomName] = useState("");
 
   useEffect(() => {
     if (currentWallLength !== null) {
@@ -242,33 +231,45 @@ function InspectorPanelInner({
     selectedFlower?.z,
   ]);
 
-  const roomCount = Object.keys(floor.rooms).length;
-  const wallCount = Object.keys(floor.walls).length;
-  const zoneCount = Object.keys(floor.zones ?? {}).length;
+  const headerTitle = selectedWall
+    ? t("inspector.wallTitle")
+    : selectedOpening
+      ? t("inspector.openingTitle")
+      : selectedRoom
+        ? t("inspector.roomTitle")
+        : selectedZone
+          ? t("inspector.zoneTitle")
+          : selectedFlower
+            ? t("inspector.flowerTitle")
+            : selectedFurniture
+              ? t("inspector.furnitureTitle")
+              : null;
+
+  if (!headerTitle) {
+    return null;
+  }
 
   return (
-    <aside className="fm-inspector" aria-label={t("inspector.title")}>
-      <div className="fm-inspector-section">
-        <div className="fm-inspector-heading">{t("inspector.floorStats")}</div>
-        <div className="fm-inspector-stats">
-          <div>
-            <strong>{roomCount}</strong>
-            <span>{t("summary.rooms")}</span>
-          </div>
-          <div>
-            <strong>{zoneCount}</strong>
-            <span>{t("summary.zones")}</span>
-          </div>
-          <div>
-            <strong>{wallCount}</strong>
-            <span>{t("summary.walls")}</span>
-          </div>
-          <div>
-            <strong>{flowers.length}</strong>
-            <span>{t("summary.plants")}</span>
-          </div>
-        </div>
+    <aside
+      className="fm-inspector"
+      aria-label={t("inspector.title")}
+      onPointerDown={(e) => e.stopPropagation()}
+      onWheel={(e) => e.stopPropagation()}
+    >
+      <div className="fm-inspector-topbar">
+        <span className="fm-inspector-topbar-title">{headerTitle}</span>
+        <button
+          type="button"
+          className="fm-inspector-close"
+          onClick={onClose}
+          aria-label={t("inspector.close")}
+          title={t("inspector.close")}
+        >
+          <X size={16} aria-hidden="true" />
+        </button>
       </div>
+
+      <div className="fm-inspector-body">
 
       {selectedWall && (
         <div className="fm-inspector-section">
@@ -1106,16 +1107,16 @@ function InspectorPanelInner({
             {onOpenFlowerDetails && (
               <button
                 type="button"
-                className="fm-btn"
+                className="fm-btn fm-btn-primary"
                 onClick={() => onOpenFlowerDetails(selectedFlower.id)}
               >
                 <Info size={14} aria-hidden="true" />
-                <span>{t("plant.showDetails")}</span>
+                <span>{t("inspector.openPlantDetails")}</span>
               </button>
             )}
             <button
               type="button"
-              className="fm-btn fm-btn-primary"
+              className="fm-btn"
               onClick={() => onWaterFlower(selectedFlower.id)}
             >
               <Droplets size={14} aria-hidden="true" />
@@ -1133,71 +1134,6 @@ function InspectorPanelInner({
         </div>
       )}
 
-      {(!selection || activeTool === "room") && (
-        <div className="fm-inspector-section">
-          <div className="fm-inspector-heading">
-            {t("inspector.quickRoomTitle")}
-          </div>
-          {!selection && (
-            <p className="fm-inspector-muted">
-              {t("inspector.nothingSelected")}
-            </p>
-          )}
-          <form
-            className="fm-inspector-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const w = Number.parseFloat(exactWidth);
-              const d = Number.parseFloat(exactDepth);
-              if (Number.isFinite(w) && Number.isFinite(d) && w >= 0.2 && d >= 0.2) {
-                onAddExactRoom(w, d, exactRoomName.trim());
-                setExactRoomName("");
-              }
-            }}
-          >
-            <div className="fm-field-row">
-              <label className="fm-field">
-                <span>{t("inspector.widthM")}</span>
-                <input
-                  type="number"
-                  className="fm-input"
-                  min="0.2"
-                  max="50"
-                  step="0.1"
-                  value={exactWidth}
-                  onChange={(e) => setExactWidth(e.target.value)}
-                />
-              </label>
-              <label className="fm-field">
-                <span>{t("inspector.depthM")}</span>
-                <input
-                  type="number"
-                  className="fm-input"
-                  min="0.2"
-                  max="50"
-                  step="0.1"
-                  value={exactDepth}
-                  onChange={(e) => setExactDepth(e.target.value)}
-                />
-              </label>
-            </div>
-            <label className="fm-field">
-              <span>{t("inspector.optionalName")}</span>
-              <input
-                type="text"
-                className="fm-input"
-                value={exactRoomName}
-                onChange={(e) => setExactRoomName(e.target.value)}
-              />
-            </label>
-            <button type="submit" className="fm-btn fm-btn-primary">
-              <Plus size={14} aria-hidden="true" />
-              <span>{t("inspector.placeRoom")}</span>
-            </button>
-          </form>
-        </div>
-      )}
-
       {selectedFurniture && onUpsertPlaceable && onDeletePlaceable && (
         <FurnitureInspectorSection
           t={t}
@@ -1206,15 +1142,7 @@ function InspectorPanelInner({
           onDelete={onDeletePlaceable}
         />
       )}
-
-      {isDevMode && onResetDemo && (
-        <div className="fm-inspector-section fm-inspector-footer">
-          <button type="button" className="fm-btn" onClick={onResetDemo}>
-            <RotateCcw size={14} aria-hidden="true" />
-            <span>{t("summary.resetDemo")}</span>
-          </button>
-        </div>
-      )}
+      </div>
     </aside>
   );
 }

@@ -55,10 +55,6 @@ export interface FloorplanEditor2DProps {
   onUndo?: () => void;
   onRedo?: () => void;
   onWaterFlower: (flowerId: string) => Promise<void>;
-  onOpenFlowerMenu: (
-    flowerId: string,
-    anchor: { x: number; y: number },
-  ) => void;
   onOpenFlowerDetails: (flowerId: string) => void;
   isDevMode: boolean;
   onResetDemo?: () => void;
@@ -86,7 +82,6 @@ export function FloorplanEditor2D({
   onUndo,
   onRedo,
   onWaterFlower,
-  onOpenFlowerMenu,
   onOpenFlowerDetails,
   isDevMode,
   onResetDemo,
@@ -154,7 +149,6 @@ export function FloorplanEditor2D({
     onDeleteFlower,
     onUpsertPlaceable,
     onDeletePlaceable,
-    onOpenFlowerMenu,
     canUndo,
     canRedo,
     onUndo,
@@ -239,6 +233,34 @@ export function FloorplanEditor2D({
     [onDeletePlaceable],
   );
 
+  const handleCloseInspector = useCallback(() => {
+    setSelection(null);
+  }, []);
+
+  const isInspectorOpen = useMemo(() => {
+    if (!selection) return false;
+    switch (selection.kind) {
+      case "wall":
+        return Boolean(floor.walls[selection.id]);
+      case "opening":
+        return Boolean(
+          floor.walls[selection.wallId]?.openings?.some(
+            (op) => op.id === selection.id,
+          ),
+        );
+      case "room":
+        return Boolean(floor.rooms[selection.id]);
+      case "zone":
+        return Boolean(floor.zones?.[selection.id]);
+      case "flower":
+        return flowers.some((f) => f.id === selection.id);
+      case "furniture":
+        return placeables.some((p) => p.id === selection.id);
+      default:
+        return false;
+    }
+  }, [floor, flowers, placeables, selection]);
+
   // Re-fit view and clear transient tool state when switching floors
   const lastFittedFloorRef = useRef<string | null>(null);
   useEffect(() => {
@@ -253,7 +275,9 @@ export function FloorplanEditor2D({
   return (
     <div className="fm-editor-shell">
       <div className="fm-editor-workspace">
-        <div className="fm-canvas-wrap">
+        <div
+          className={`fm-canvas-wrap ${isInspectorOpen ? "is-inspector-open" : ""}`}
+        >
           <svg
             ref={viewportState.svgRef}
             className={`fm-canvas fm-cursor-${activeTool}`}
@@ -371,6 +395,8 @@ export function FloorplanEditor2D({
             canRedo={canRedo}
             onUndo={onUndo}
             onRedo={onRedo}
+            isDevMode={isDevMode}
+            onResetDemo={onResetDemo}
           />
 
           <CompassWidget
@@ -383,44 +409,43 @@ export function FloorplanEditor2D({
               {zoneError}
             </div>
           )}
-        </div>
 
-        <InspectorPanel
-          t={t}
-          floor={floor}
-          flowers={flowers}
-          placeables={placeables}
-          flowerStatuses={flowerStatuses}
-          selection={selection}
-          activeTool={activeTool}
-          onResizeWall={mutations.handleResizeWall}
-          onDeleteWall={mutations.handleDeleteWall}
-          onSetWallColor={mutations.handleSetWallColor}
-          onSelectOpening={handleSelectOpening}
-          onUpdateOpening={mutations.handleUpdateOpening}
-          onDeleteOpening={mutations.handleDeleteOpening}
-          onRenameRoom={mutations.handleRenameRoom}
-          onSetRoomColor={mutations.handleSetRoomColor}
-          onSetRoomClimate={mutations.handleSetRoomClimate}
-          roomClimate={roomClimate}
-          zoneClimate={zoneClimate}
-          openingStates={openingStates}
-          temperatureSensors={temperatureSensors}
-          humiditySensors={humiditySensors}
-          openingSensors={openingSensors}
-          onUpdateZone={mutations.handleUpdateZone}
-          onDeleteZone={mutations.handleDeleteZone}
-          zoneError={zoneError}
-          onAddExactRoom={mutations.handleAddExactRoom}
-          onUpdateFlower={mutations.handleUpdateFlower}
-          onWaterFlower={handleWaterFlower}
-          onDeleteFlower={handleDeleteFlower}
-          onOpenFlowerDetails={onOpenFlowerDetails}
-          onUpsertPlaceable={handleUpsertPlaceable}
-          onDeletePlaceable={handleDeletePlaceable}
-          isDevMode={isDevMode}
-          onResetDemo={onResetDemo}
-        />
+          {isInspectorOpen && (
+            <InspectorPanel
+              t={t}
+              floor={floor}
+              flowers={flowers}
+              placeables={placeables}
+              flowerStatuses={flowerStatuses}
+              selection={selection}
+              onClose={handleCloseInspector}
+              onResizeWall={mutations.handleResizeWall}
+              onDeleteWall={mutations.handleDeleteWall}
+              onSetWallColor={mutations.handleSetWallColor}
+              onSelectOpening={handleSelectOpening}
+              onUpdateOpening={mutations.handleUpdateOpening}
+              onDeleteOpening={mutations.handleDeleteOpening}
+              onRenameRoom={mutations.handleRenameRoom}
+              onSetRoomColor={mutations.handleSetRoomColor}
+              onSetRoomClimate={mutations.handleSetRoomClimate}
+              roomClimate={roomClimate}
+              zoneClimate={zoneClimate}
+              openingStates={openingStates}
+              temperatureSensors={temperatureSensors}
+              humiditySensors={humiditySensors}
+              openingSensors={openingSensors}
+              onUpdateZone={mutations.handleUpdateZone}
+              onDeleteZone={mutations.handleDeleteZone}
+              zoneError={zoneError}
+              onUpdateFlower={mutations.handleUpdateFlower}
+              onWaterFlower={handleWaterFlower}
+              onDeleteFlower={handleDeleteFlower}
+              onOpenFlowerDetails={onOpenFlowerDetails}
+              onUpsertPlaceable={handleUpsertPlaceable}
+              onDeletePlaceable={handleDeletePlaceable}
+            />
+          )}
+        </div>
       </div>
     </div>
   );
