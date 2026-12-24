@@ -11,7 +11,7 @@ import type {
 } from "./api/types";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { TopBar } from "./components/TopBar";
-import { CarePlaceholderView } from "./components/care/CarePlaceholderView";
+import { CareView } from "./components/care/CareView";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { StarterChecklistCard } from "./components/editor/StarterChecklistCard";
 import { FlowerDetailsDrawer } from "./components/plant/FlowerDetailsDrawer";
@@ -428,7 +428,7 @@ export function App({
           <div className="fm-empty">{t("app.loading")}</div>
         </main>
       ) : store.activeView === "care" ? (
-        <CarePlaceholderView
+        <CareView
           t={t}
           floors={store.state.data.floors}
           selectedFloorId={activeCareFloorFilterId}
@@ -438,6 +438,7 @@ export function App({
             store.waterFlower({ flower_id: flowerId })
           }
           onOpenFlowerDetails={openFlowerDetails}
+          getPhotoUrl={store.getPhotoUrl}
         />
       ) : store.activeView === "editor" ? (
         <div className="fm-editor-host">
