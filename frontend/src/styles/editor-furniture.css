@@ -1,0 +1,188 @@
+/* Floating Furniture catalog panel (contextual sub-pill for Furniture tool) */
+.fm-furniture-catalog-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 14px;
+  width: var(--fm-catalog-width, 540px);
+  max-width: 100%;
+  border-radius: 12px;
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.fm-furniture-catalog-bar.is-resizing {
+  user-select: none;
+  border-color: var(--fm-emerald);
+}
+
+.fm-furniture-catalog-cats {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+.fm-furniture-catalog-cats .fm-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.fm-furniture-catalog-items {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+}
+
+.fm-furniture-catalog-items.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  align-content: start;
+  gap: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: calc(100vh - 210px);
+  padding-right: 4px;
+  padding-bottom: 14px;
+}
+
+.fm-catalog-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 82px;
+  height: 86px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.fm-catalog-resize-footer {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.fm-catalog-size-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fm-emerald);
+  color: var(--fm-emerald-contrast);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.fm-catalog-resize-handle {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fm-text-muted);
+  cursor: nwse-resize;
+  touch-action: none;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.fm-catalog-resize-handle:hover,
+.fm-furniture-catalog-bar.is-resizing .fm-catalog-resize-handle {
+  color: var(--fm-emerald);
+  background: var(--fm-surface-elevated);
+}
+
+.fm-catalog-chip:hover {
+  border-color: var(--fm-primary);
+}
+
+.fm-catalog-chip.is-selected {
+  border-color: var(--fm-primary);
+  box-shadow: 0 0 0 1px var(--fm-primary);
+  background: color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated));
+}
+
+.fm-catalog-chip-icon {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+
+.fm-catalog-chip-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fm-catalog-chip-dim {
+  font-size: 10px;
+  color: var(--fm-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.fm-furniture-node {
+  cursor: grab;
+}
+
+.fm-furniture-node:active {
+  cursor: grabbing;
+}
+
+.fm-furniture-rotate-handle {
+  fill: var(--fm-surface);
+  stroke: var(--fm-primary);
+  cursor: grab;
+}
+
+.fm-dim-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fm-rotation-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fm-rotation-input {
+  width: 64px;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.fm-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--fm-text);
+  cursor: pointer;
+}
