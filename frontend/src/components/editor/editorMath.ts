@@ -15,6 +15,30 @@ export const MIN_ZOOM = 0.25;
 export const MAX_ZOOM = 4.0;
 export const VERTEX_SNAP_PX = 12;
 
+export const SHOW_DIM_PILLS_MIN_ZOOM = 0.55;
+export const SHOW_ELEVATION_BADGES_MIN_ZOOM = 0.55;
+export const SHOW_FLOWER_LABELS_MIN_ZOOM = 0.45;
+
+export interface EditorLod {
+  showDimPills: boolean;
+  showElevationBadges: boolean;
+  showFlowerLabels: boolean;
+}
+
+export interface AxisRulerLabels {
+  stepM: number;
+  verticals: Array<{ x: number; screenX: number }>;
+  horizontals: Array<{ y: number; screenY: number }>;
+}
+
+export interface PinchTransformResult {
+  zoom: number;
+  pan: Point2D;
+  gestureRatio: number;
+  gestureTx: number;
+  gestureTy: number;
+}
+
 export interface ViewportSize {
   width: number;
   height: number;
@@ -36,6 +60,82 @@ export interface NearestWallOpeningHit {
 
 export function clampZoom(z: number): number {
   return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
+}
+
+export function computeEditorLod(zoom: number): EditorLod {
+  return {
+    showDimPills: zoom >= SHOW_DIM_PILLS_MIN_ZOOM,
+    showElevationBadges: zoom >= SHOW_ELEVATION_BADGES_MIN_ZOOM,
+    showFlowerLabels: zoom >= SHOW_FLOWER_LABELS_MIN_ZOOM,
+  };
+}
+
+export function computePinchTransform(
+  startP1: Point2D,
+  startP2: Point2D,
+  currP1: Point2D,
+  currP2: Point2D,
+  startPan: Point2D,
+  startZoom: number,
+): PinchTransformResult {
+  const startDist = Math.hypot(startP2.x - startP1.x, startP2.y - startP1.y);
+  const currDist = Math.hypot(currP2.x - currP1.x, currP2.y - currP1.y);
+  const safeStartZoom = Math.max(MIN_ZOOM, startZoom);
+  const rawZoom =
+    startDist > 1e-4 ? safeStartZoom * (currDist / startDist) : safeStartZoom;
+  const zoom = clampZoom(rawZoom);
+  const gestureRatio = zoom / safeStartZoom;
+
+  const startMidX = (startP1.x + startP2.x) / 2;
+  const startMidY = (startP1.y + startP2.y) / 2;
+  const currMidX = (currP1.x + currP2.x) / 2;
+  const currMidY = (currP1.y + currP2.y) / 2;
+
+  const panX = currMidX - (startMidX - startPan.x) * gestureRatio;
+  const panY = currMidY - (startMidY - startPan.y) * gestureRatio;
+
+  return {
+    zoom,
+    pan: { x: panX, y: panY },
+    gestureRatio,
+    gestureTx: panX,
+    gestureTy: panY,
+  };
+}
+
+export function computeAxisRulerLabels(
+  viewport: ViewportSize,
+  scale: number,
+  pan: Point2D,
+): AxisRulerLabels {
+  const stepM = scale >= 40 ? 1 : scale >= 22 ? 2 : 5;
+  const minWorldX = -pan.x / scale;
+  const maxWorldX = (viewport.width - pan.x) / scale;
+  const minWorldY = -pan.y / scale;
+  const maxWorldY = (viewport.height - pan.y) / scale;
+
+  const startX = Math.floor(minWorldX / stepM) * stepM;
+  const endX = Math.ceil(maxWorldX / stepM) * stepM;
+  const startY = Math.floor(minWorldY / stepM) * stepM;
+  const endY = Math.ceil(maxWorldY / stepM) * stepM;
+
+  const verticals: AxisRulerLabels["verticals"] = [];
+  const horizontals: AxisRulerLabels["horizontals"] = [];
+
+  for (let x = startX; x <= endX; x += stepM) {
+    const screenX = x * scale + pan.x;
+    if (screenX >= -20 && screenX <= viewport.width + 20) {
+      verticals.push({ x, screenX });
+    }
+  }
+  for (let y = startY; y <= endY; y += stepM) {
+    const screenY = y * scale + pan.y;
+    if (screenY >= -20 && screenY <= viewport.height + 20) {
+      horizontals.push({ y, screenY });
+    }
+  }
+
+  return { stepM, verticals, horizontals };
 }
 
 export function snapCoord(value: number, gridSnap: boolean, fine: boolean): number {

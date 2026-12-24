@@ -5,8 +5,11 @@ import {
   MAX_ZOOM,
   MIN_ZOOM,
   clampZoom,
+  computeAxisRulerLabels,
+  computeEditorLod,
   computeFitViewport,
   computeGridLines,
+  computePinchTransform,
   findNearestWallForOpening,
   resolveSnappedPointOnFloor,
   snapCoord,
@@ -164,5 +167,89 @@ describe("editorMath helpers", () => {
       screenToWorld,
     });
     expect(miss).toBeNull();
+  });
+
+  it("computes zoom-based LOD visibility thresholds", () => {
+    expect(computeEditorLod(0.3)).toEqual({
+      showDimPills: false,
+      showElevationBadges: false,
+      showFlowerLabels: false,
+    });
+    expect(computeEditorLod(0.45)).toEqual({
+      showDimPills: false,
+      showElevationBadges: false,
+      showFlowerLabels: true,
+    });
+    expect(computeEditorLod(0.55)).toEqual({
+      showDimPills: true,
+      showElevationBadges: true,
+      showFlowerLabels: true,
+    });
+    expect(computeEditorLod(1.2)).toEqual({
+      showDimPills: true,
+      showElevationBadges: true,
+      showFlowerLabels: true,
+    });
+  });
+
+  it("computes pinch-to-zoom transforms preserving focal point and clamping zoom", () => {
+    const startP1 = { x: 100, y: 100 };
+    const startP2 = { x: 200, y: 100 };
+    // Double finger distance with same midpoint (150, 100) -> 2x zoom
+    const zoomed = computePinchTransform(
+      startP1,
+      startP2,
+      { x: 50, y: 100 },
+      { x: 250, y: 100 },
+      { x: 50, y: 20 },
+      1.0,
+    );
+    expect(zoomed.zoom).toBeCloseTo(2.0, 4);
+    expect(zoomed.gestureRatio).toBeCloseTo(2.0, 4);
+    // World point under midpoint (150, 100) before = (100/80, 80/80) = (1.25, 1.0)
+    // After 2x zoom (scale=160), it should still map to (150, 100)
+    expect(1.25 * 160 + zoomed.pan.x).toBeCloseTo(150, 4);
+    expect(1.0 * 160 + zoomed.pan.y).toBeCloseTo(100, 4);
+
+    // Simultaneous 2-finger pan without zoom change
+    const panned = computePinchTransform(
+      startP1,
+      startP2,
+      { x: 130, y: 120 },
+      { x: 230, y: 120 },
+      { x: 50, y: 20 },
+      1.0,
+    );
+    expect(panned.zoom).toBeCloseTo(1.0, 4);
+    expect(panned.pan).toEqual({ x: 80, y: 40 });
+
+    // Clamping at MAX_ZOOM
+    const clampedHigh = computePinchTransform(
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 0, y: 0 },
+      { x: 1000, y: 0 },
+      { x: 0, y: 0 },
+      1.0,
+    );
+    expect(clampedHigh.zoom).toBe(MAX_ZOOM);
+  });
+
+  it("computes lightweight axis ruler labels with adaptive meter step", () => {
+    const zoomedIn = computeAxisRulerLabels(
+      { width: 400, height: 300 },
+      80,
+      { x: 0, y: 0 },
+    );
+    expect(zoomedIn.stepM).toBe(1);
+    expect(zoomedIn.verticals.length).toBeGreaterThanOrEqual(5);
+    expect(zoomedIn.verticals.length).toBeLessThanOrEqual(10);
+
+    const zoomedOut = computeAxisRulerLabels(
+      { width: 400, height: 300 },
+      18,
+      { x: 0, y: 0 },
+    );
+    expect(zoomedOut.stepM).toBe(5);
   });
 });

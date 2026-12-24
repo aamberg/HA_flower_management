@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react";
 import type { Furniture2DPart, FurnitureCatalogItem } from "../../furniture/types";
 import { deriveFurniturePalette } from "../../furniture/materials";
 
@@ -73,20 +74,24 @@ function renderPart(part: Furniture2DPart, index: number) {
  * centered at `(0, 0)`. Callers wrap this in an SVG `<g transform="...">` scaled
  * by pixels-per-meter and rotated by `rotation_rad`.
  */
-export function FurnitureSymbol2D({
+export const FurnitureSymbol2D = memo(function FurnitureSymbol2D({
   item,
   width_m,
   depth_m,
   color,
 }: FurnitureSymbol2DProps) {
-  const palette = deriveFurniturePalette(color, item.defaultColor);
-  const parts = item.render2D({
-    width_m,
-    depth_m,
-    primaryColor: palette.primary,
-    accentColor: palette.accent,
-    highlightColor: palette.highlight,
-    strokeColor: palette.stroke,
-  });
-  return <g className="fm-furniture-symbol">{parts.map(renderPart)}</g>;
-}
+  const renderedParts = useMemo(() => {
+    const palette = deriveFurniturePalette(color, item.defaultColor);
+    const parts = item.render2D({
+      width_m,
+      depth_m,
+      primaryColor: palette.primary,
+      accentColor: palette.accent,
+      highlightColor: palette.highlight,
+      strokeColor: palette.stroke,
+    });
+    return parts.map(renderPart);
+  }, [item, width_m, depth_m, color]);
+
+  return <g className="fm-furniture-symbol">{renderedParts}</g>;
+});

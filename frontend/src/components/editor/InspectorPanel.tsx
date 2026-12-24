@@ -8,7 +8,7 @@ import {
   Thermometer,
   Trash2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import type {
   BinarySensorOption,
   ClimateReading,
@@ -105,7 +105,7 @@ export interface InspectorPanelProps {
   onResetDemo?: () => void;
 }
 
-export function InspectorPanel({
+function InspectorPanelInner({
   t,
   floor,
   flowers,
@@ -1346,3 +1346,5 @@ function ClimateSensorFields({
     </div>
   );
 }
+
+export const InspectorPanel = memo(InspectorPanelInner);

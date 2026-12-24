@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { DEFAULT_FLOWER_DIAMETER_M } from "../../../api/status";
 import type { Floor } from "../../../api/types";
 import { getFurnitureItem } from "../../../furniture/catalog";
@@ -21,14 +22,14 @@ export interface EditorPreviewLayerProps {
   roomDrag: RectDragState | null;
   zoneRectDrag: RectDragState | null;
   zonePolyDraft: Point2D[];
-  worldToScreen: (wx: number, wy: number) => Point2D;
+  worldToCanvas: (wx: number, wy: number) => Point2D;
   validateZonePoints: (
     points: Point2D[],
     excludeZoneId?: string,
   ) => ZoneValidationResult;
 }
 
-export function EditorPreviewLayer({
+export const EditorPreviewLayer = memo(function EditorPreviewLayer({
   floor,
   scale,
   activeTool,
@@ -40,15 +41,19 @@ export function EditorPreviewLayer({
   roomDrag,
   zoneRectDrag,
   zonePolyDraft,
-  worldToScreen,
+  worldToCanvas,
   validateZonePoints,
 }: EditorPreviewLayerProps) {
+  if (activeTool === "select") {
+    return null;
+  }
+
   return (
     <>
       {activeTool === "wall" && wallAnchor && cursorWorld && (
         <g pointerEvents="none">
           {(() => {
-            const sa = worldToScreen(wallAnchor.x, wallAnchor.y);
+            const sa = worldToCanvas(wallAnchor.x, wallAnchor.y);
             const typedVal = Number.parseFloat(typedLength);
             const previewEnd =
               typedLength && Number.isFinite(typedVal) && typedVal > 0
@@ -58,7 +63,7 @@ export function EditorPreviewLayer({
                     typedVal,
                   )
                 : cursorWorld;
-            const sb = worldToScreen(previewEnd.x, previewEnd.y);
+            const sb = worldToCanvas(previewEnd.x, previewEnd.y);
             const lenM = distance2D(wallAnchor, previewEnd);
             return (
               <>
@@ -92,7 +97,7 @@ export function EditorPreviewLayer({
             const y0 = Math.min(roomDrag.start.y, roomDrag.current.y);
             const w = Math.abs(roomDrag.current.x - roomDrag.start.x);
             const d = Math.abs(roomDrag.current.y - roomDrag.start.y);
-            const topLeft = worldToScreen(x0, y0);
+            const topLeft = worldToCanvas(x0, y0);
             return (
               <>
                 <rect
@@ -131,7 +136,7 @@ export function EditorPreviewLayer({
             ];
             const invalid =
               w >= 0.2 && d >= 0.2 && validateZonePoints(rectPts) !== "ok";
-            const topLeft = worldToScreen(x0, y0);
+            const topLeft = worldToCanvas(x0, y0);
             return (
               <>
                 <rect
@@ -168,7 +173,7 @@ export function EditorPreviewLayer({
                 validateZonePoints(previewPts) !== "ok";
               const ptsAttr = previewPts
                 .map((p) => {
-                  const s = worldToScreen(p.x, p.y);
+                  const s = worldToCanvas(p.x, p.y);
                   return `${s.x},${s.y}`;
                 })
                 .join(" ");
@@ -187,7 +192,7 @@ export function EditorPreviewLayer({
                     />
                   )}
                   {zonePolyDraft.map((p, i) => {
-                    const s = worldToScreen(p.x, p.y);
+                    const s = worldToCanvas(p.x, p.y);
                     return (
                       <circle
                         key={`zpd-${i}`}
@@ -217,7 +222,7 @@ export function EditorPreviewLayer({
                 floor,
               })
             : { snapped: false, x: cursorWorld.x, y: cursorWorld.y };
-          const sc = worldToScreen(wallSnap.x, wallSnap.y);
+          const sc = worldToCanvas(wallSnap.x, wallSnap.y);
           const rotDeg = wallSnap.snapped
             ? ((wallSnap.rotation_rad ?? 0) * 180) / Math.PI
             : 0;
@@ -240,7 +245,7 @@ export function EditorPreviewLayer({
       {activeTool === "flower" && cursorWorld && (
         <g pointerEvents="none">
           {(() => {
-            const sc = worldToScreen(cursorWorld.x, cursorWorld.y);
+            const sc = worldToCanvas(cursorWorld.x, cursorWorld.y);
             return (
               <circle
                 cx={sc.x}
@@ -254,4 +259,4 @@ export function EditorPreviewLayer({
       )}
     </>
   );
-}
+});

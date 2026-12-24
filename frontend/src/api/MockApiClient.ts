@@ -1,4 +1,5 @@
 import type { ApiClient } from "./ApiClient";
+import { createLargeDemoFloor } from "./mockLargeFloor";
 import {
   DEFAULT_DUE_SOON_HOURS,
   DEFAULT_NORTH_ANGLE_DEG,
@@ -631,11 +632,13 @@ export function createSeededMockData(
     },
   };
 
+  const largeDemo = createLargeDemoFloor(now);
+
   return {
     schema_version: 1,
-    floors: [groundFloor],
-    flowers,
-    placeables,
+    floors: [groundFloor, largeDemo.floor],
+    flowers: { ...flowers, ...largeDemo.flowers },
+    placeables: { ...placeables, ...largeDemo.placeables },
   };
 }
 

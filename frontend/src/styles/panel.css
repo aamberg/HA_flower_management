@@ -992,7 +992,20 @@
 
 .fm-flower-selected {
   stroke-width: 4;
-  filter: drop-shadow(0 0 6px var(--fm-primary));
+}
+
+.fm-flower-selected-ring {
+  fill: none;
+  stroke: var(--fm-primary);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  opacity: 0.9;
+}
+
+.fm-touch-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
 }
 
 .fm-flower-core {

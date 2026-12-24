@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   BinarySensorOption,
   ClimateSensorOption,
@@ -100,6 +100,13 @@ export function FloorplanEditor2D({
   const [gridSnap, setGridSnap] = useState(true);
   const [selection, setSelection] = useState<EditorSelection>(null);
 
+  const isCoarsePointer = useMemo(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(pointer: coarse)").matches === true,
+    [],
+  );
+
   const viewportState = useEditorViewport({ floor, gridSnap });
 
   const mutations = useFloorplanMutations({
@@ -118,8 +125,12 @@ export function FloorplanEditor2D({
     flowers,
     placeables,
     svgRef: viewportState.svgRef,
-    pan: viewportState.pan,
-    setPan: viewportState.setPan,
+    liveViewportRef: viewportState.liveViewportRef,
+    refreshSvgRect: viewportState.refreshSvgRect,
+    getSvgRect: viewportState.getSvgRect,
+    applyImperativePan: viewportState.applyImperativePan,
+    applyImperativeGesture: viewportState.applyImperativeGesture,
+    commitViewport: viewportState.commitViewport,
     worldToScreen: viewportState.worldToScreen,
     screenToWorld: viewportState.screenToWorld,
     resolveSnappedPoint: viewportState.resolveSnappedPoint,
@@ -151,6 +162,84 @@ export function FloorplanEditor2D({
     onRedo,
   });
 
+  // Stabilized callbacks for memoized child components
+  const handleSelectTool = useCallback(
+    (tool: EditorTool) => {
+      setActiveTool(tool);
+      interactions.clearTransientState();
+    },
+    [interactions.clearTransientState],
+  );
+
+  const handleSelectOpeningKind = useCallback(
+    (kind: WallOpeningKind) => {
+      setOpeningKind(kind);
+      interactions.clearHoverOpeningPreview();
+    },
+    [interactions.clearHoverOpeningPreview],
+  );
+
+  const handleSelectZoneDrawMode = useCallback(
+    (mode: ZoneDrawMode) => {
+      setZoneDrawMode(mode);
+      interactions.clearZoneDraft();
+    },
+    [interactions.clearZoneDraft],
+  );
+
+  const handleToggleGridSnap = useCallback(() => {
+    setGridSnap((prev) => !prev);
+  }, []);
+
+  const handleSelectRoom = useCallback((roomId: string) => {
+    setSelection({ kind: "room", id: roomId });
+  }, []);
+
+  const handleSelectWall = useCallback((wallId: string) => {
+    setSelection({ kind: "wall", id: wallId });
+  }, []);
+
+  const handleSelectOpening = useCallback(
+    (wallId: string, openingId: string) => {
+      setSelection({ kind: "opening", wallId, id: openingId });
+    },
+    [],
+  );
+
+  const handleWaterFlower = useCallback(
+    (flowerId: string) => {
+      void onWaterFlower(flowerId);
+    },
+    [onWaterFlower],
+  );
+
+  const handleDeleteFlower = useCallback(
+    (flowerId: string) => {
+      void onDeleteFlower(flowerId);
+      setSelection(null);
+    },
+    [onDeleteFlower],
+  );
+
+  const handleUpsertPlaceable = useCallback(
+    (input: UpsertPlaceableInput) => {
+      if (onUpsertPlaceable) {
+        void onUpsertPlaceable(input);
+      }
+    },
+    [onUpsertPlaceable],
+  );
+
+  const handleDeletePlaceable = useCallback(
+    (placeableId: string) => {
+      if (onDeletePlaceable) {
+        void onDeletePlaceable(placeableId);
+      }
+      setSelection(null);
+    },
+    [onDeletePlaceable],
+  );
+
   // Re-fit view and clear transient tool state when switching floors
   const lastFittedFloorRef = useRef<string | null>(null);
   useEffect(() => {
@@ -167,22 +256,13 @@ export function FloorplanEditor2D({
       <EditorToolbar
         t={t}
         activeTool={activeTool}
-        onSelectTool={(tool) => {
-          setActiveTool(tool);
-          interactions.clearTransientState();
-        }}
+        onSelectTool={handleSelectTool}
         openingKind={openingKind}
-        onSelectOpeningKind={(kind) => {
-          setOpeningKind(kind);
-          interactions.clearHoverOpeningPreview();
-        }}
+        onSelectOpeningKind={handleSelectOpeningKind}
         zoneDrawMode={zoneDrawMode}
-        onSelectZoneDrawMode={(mode) => {
-          setZoneDrawMode(mode);
-          interactions.clearZoneDraft();
-        }}
+        onSelectZoneDrawMode={handleSelectZoneDrawMode}
         gridSnap={gridSnap}
-        onToggleGridSnap={() => setGridSnap((prev) => !prev)}
+        onToggleGridSnap={handleToggleGridSnap}
         zoom={viewportState.zoom}
         onZoomIn={viewportState.zoomIn}
         onZoomOut={viewportState.zoomOut}
@@ -212,78 +292,91 @@ export function FloorplanEditor2D({
             onPointerDown={interactions.handleCanvasPointerDown}
             onPointerMove={interactions.handleCanvasPointerMove}
             onPointerUp={interactions.handleCanvasPointerUp}
+            onPointerCancel={interactions.handleCanvasPointerUp}
             onDoubleClick={interactions.handleCanvasDoubleClick}
             onPointerLeave={interactions.handleCanvasPointerLeave}
           >
             <EditorGridLayer
-              gridLines={viewportState.gridLines}
               viewport={viewportState.viewport}
-            />
-
-            <EditorRoomsZonesLayer
-              floor={floor}
-              effectiveVertices={interactions.effectiveVertices}
-              activeTool={activeTool}
-              selection={selection}
-              draggingZoneVertex={interactions.draggingZoneVertex}
-              draggingZoneBody={interactions.draggingZoneBody}
-              worldToScreen={viewportState.worldToScreen}
-              validateZonePoints={mutations.validateZonePoints}
-              onSelectRoom={(roomId) =>
-                setSelection({ kind: "room", id: roomId })
-              }
-              onStartZoneBodyDrag={interactions.startZoneBodyDrag}
-              onStartZoneVertexDrag={interactions.startZoneVertexDrag}
-              onUpdateZone={mutations.handleUpdateZone}
-            />
-
-            <EditorWallsLayer
-              floor={floor}
-              effectiveVertices={interactions.effectiveVertices}
+              zoom={viewportState.zoom}
               scale={viewportState.scale}
-              activeTool={activeTool}
-              selection={selection}
-              draggingOpening={interactions.draggingOpening}
-              hoverOpeningPreview={interactions.hoverOpeningPreview}
-              worldToScreen={viewportState.worldToScreen}
-              onSelectWall={(wallId) =>
-                setSelection({ kind: "wall", id: wallId })
-              }
-              onStartOpeningDrag={interactions.startOpeningDrag}
-              onStartVertexDrag={interactions.startVertexDrag}
+              pan={viewportState.pan}
+              axisRulers={viewportState.axisRulers}
+              minorPatternRef={viewportState.minorPatternRef}
+              majorPatternRef={viewportState.majorPatternRef}
             />
 
-            <EditorItemsLayer
-              placeables={placeables}
-              flowers={flowers}
-              flowerStatuses={flowerStatuses}
-              scale={viewportState.scale}
-              activeTool={activeTool}
-              selection={selection}
-              draggingFurniture={interactions.draggingFurniture}
-              rotatingFurniture={interactions.rotatingFurniture}
-              draggingFlower={interactions.draggingFlower}
-              worldToScreen={viewportState.worldToScreen}
-              onStartFurnitureDrag={interactions.startFurnitureDrag}
-              onStartFurnitureRotate={interactions.startFurnitureRotate}
-              onStartFlowerDrag={interactions.startFlowerDrag}
-            />
+            <g
+              ref={viewportState.cameraGroupRef}
+              transform={`translate(${viewportState.pan.x}, ${viewportState.pan.y})`}
+            >
+              <EditorRoomsZonesLayer
+                floor={floor}
+                effectiveVertices={interactions.effectiveVertices}
+                scale={viewportState.scale}
+                activeTool={activeTool}
+                selection={selection}
+                isCoarsePointer={isCoarsePointer}
+                draggingZoneVertex={interactions.draggingZoneVertex}
+                draggingZoneBody={interactions.draggingZoneBody}
+                worldToCanvas={viewportState.worldToCanvas}
+                validateZonePoints={mutations.validateZonePoints}
+                onSelectRoom={handleSelectRoom}
+                onStartZoneBodyDrag={interactions.startZoneBodyDrag}
+                onStartZoneVertexDrag={interactions.startZoneVertexDrag}
+                onUpdateZone={mutations.handleUpdateZone}
+              />
 
-            <EditorPreviewLayer
-              floor={floor}
-              scale={viewportState.scale}
-              activeTool={activeTool}
-              zoneDrawMode={zoneDrawMode}
-              selectedCatalogId={selectedCatalogId}
-              wallAnchor={interactions.wallAnchor}
-              cursorWorld={interactions.cursorWorld}
-              typedLength={interactions.typedLength}
-              roomDrag={interactions.roomDrag}
-              zoneRectDrag={interactions.zoneRectDrag}
-              zonePolyDraft={interactions.zonePolyDraft}
-              worldToScreen={viewportState.worldToScreen}
-              validateZonePoints={mutations.validateZonePoints}
-            />
+              <EditorWallsLayer
+                floor={floor}
+                effectiveVertices={interactions.effectiveVertices}
+                scale={viewportState.scale}
+                lod={viewportState.lod}
+                isCoarsePointer={isCoarsePointer}
+                activeTool={activeTool}
+                selection={selection}
+                draggingOpening={interactions.draggingOpening}
+                hoverOpeningPreview={interactions.hoverOpeningPreview}
+                worldToCanvas={viewportState.worldToCanvas}
+                onSelectWall={handleSelectWall}
+                onStartOpeningDrag={interactions.startOpeningDrag}
+                onStartVertexDrag={interactions.startVertexDrag}
+              />
+
+              <EditorItemsLayer
+                placeables={placeables}
+                flowers={flowers}
+                flowerStatuses={flowerStatuses}
+                scale={viewportState.scale}
+                lod={viewportState.lod}
+                isCoarsePointer={isCoarsePointer}
+                activeTool={activeTool}
+                selection={selection}
+                draggingFurniture={interactions.draggingFurniture}
+                rotatingFurniture={interactions.rotatingFurniture}
+                draggingFlower={interactions.draggingFlower}
+                worldToCanvas={viewportState.worldToCanvas}
+                onStartFurnitureDrag={interactions.startFurnitureDrag}
+                onStartFurnitureRotate={interactions.startFurnitureRotate}
+                onStartFlowerDrag={interactions.startFlowerDrag}
+              />
+
+              <EditorPreviewLayer
+                floor={floor}
+                scale={viewportState.scale}
+                activeTool={activeTool}
+                zoneDrawMode={zoneDrawMode}
+                selectedCatalogId={selectedCatalogId}
+                wallAnchor={interactions.wallAnchor}
+                cursorWorld={interactions.cursorWorld}
+                typedLength={interactions.typedLength}
+                roomDrag={interactions.roomDrag}
+                zoneRectDrag={interactions.zoneRectDrag}
+                zonePolyDraft={interactions.zonePolyDraft}
+                worldToCanvas={viewportState.worldToCanvas}
+                validateZonePoints={mutations.validateZonePoints}
+              />
+            </g>
           </svg>
 
           <CompassWidget
@@ -309,9 +402,7 @@ export function FloorplanEditor2D({
           onResizeWall={mutations.handleResizeWall}
           onDeleteWall={mutations.handleDeleteWall}
           onSetWallColor={mutations.handleSetWallColor}
-          onSelectOpening={(wallId, openingId) => {
-            setSelection({ kind: "opening", wallId, id: openingId });
-          }}
+          onSelectOpening={handleSelectOpening}
           onUpdateOpening={mutations.handleUpdateOpening}
           onDeleteOpening={mutations.handleDeleteOpening}
           onRenameRoom={mutations.handleRenameRoom}
@@ -328,23 +419,11 @@ export function FloorplanEditor2D({
           zoneError={zoneError}
           onAddExactRoom={mutations.handleAddExactRoom}
           onUpdateFlower={mutations.handleUpdateFlower}
-          onWaterFlower={(flowerId) => void onWaterFlower(flowerId)}
-          onDeleteFlower={(flowerId) => {
-            void onDeleteFlower(flowerId);
-            setSelection(null);
-          }}
+          onWaterFlower={handleWaterFlower}
+          onDeleteFlower={handleDeleteFlower}
           onOpenFlowerDetails={onOpenFlowerDetails}
-          onUpsertPlaceable={(input) => {
-            if (onUpsertPlaceable) {
-              void onUpsertPlaceable(input);
-            }
-          }}
-          onDeletePlaceable={(placeableId) => {
-            if (onDeletePlaceable) {
-              void onDeletePlaceable(placeableId);
-            }
-            setSelection(null);
-          }}
+          onUpsertPlaceable={handleUpsertPlaceable}
+          onDeletePlaceable={handleDeletePlaceable}
           isDevMode={isDevMode}
           onResetDemo={onResetDemo}
         />

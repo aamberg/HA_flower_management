@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   Armchair,
   DoorOpen,
@@ -47,7 +48,7 @@ export interface EditorToolbarProps {
   typedLengthBuffer: string;
 }
 
-export function EditorToolbar({
+export const EditorToolbar = memo(function EditorToolbar({
   t,
   activeTool,
   onSelectTool,
@@ -286,4 +287,4 @@ export function EditorToolbar({
       </div>
     </div>
   );
-}
+});
