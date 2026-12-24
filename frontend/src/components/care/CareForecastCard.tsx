@@ -89,6 +89,10 @@ export function CareForecastCard({
                 day: fullDateFormatter.format(day.date),
                 count,
               })}
+              aria-label={t("care.forecastDayTooltip", {
+                day: fullDateFormatter.format(day.date),
+                count,
+              })}
               className={`fm-care-forecast-day ${day.isToday ? "is-today" : ""} ${isSelected ? "is-selected" : ""}`}
               onClick={() =>
                 setSelectedDayKey((prev) =>
@@ -105,11 +109,10 @@ export function CareForecastCard({
                   <span className="fm-care-forecast-empty-dot" />
                 ) : (
                   Array.from({ length: droplets }).map((_, idx) => (
-                    <Droplet key={idx} size={10} fill="currentColor" />
+                    <Droplet key={idx} size={9} fill="currentColor" />
                   ))
                 )}
               </span>
-              <span className="fm-care-forecast-count">{count}</span>
             </button>
           );
         })}
