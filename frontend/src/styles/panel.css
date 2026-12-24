@@ -118,6 +118,30 @@
   letter-spacing: -0.01em;
 }
 
+.fm-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin-left: -6px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fm-text);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.fm-menu-btn:hover {
+  background: var(--fm-surface-elevated);
+}
+
+.fm-menu-btn:active {
+  background: var(--fm-divider);
+}
+
 .fm-brand-icon {
   color: var(--fm-primary);
   display: inline-flex;

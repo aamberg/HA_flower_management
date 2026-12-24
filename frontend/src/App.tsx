@@ -36,6 +36,8 @@ export interface AppProps {
   theme: ThemeMode;
   language: Language;
   isDevMode: boolean;
+  narrow?: boolean;
+  onToggleMenu?: () => void;
   onToggleTheme?: () => void;
   onToggleLanguage?: () => void;
   onResetDemo?: () => void;
@@ -46,6 +48,8 @@ export function App({
   theme,
   language,
   isDevMode,
+  narrow = false,
+  onToggleMenu,
   onToggleTheme,
   onToggleLanguage,
   onResetDemo,
@@ -354,6 +358,8 @@ export function App({
         activeFloorFlowers={store.activeFloorFlowers}
         flowerStatuses={store.state?.flower_statuses ?? {}}
         isDevMode={isDevMode}
+        narrow={narrow}
+        onToggleMenu={onToggleMenu}
         theme={theme}
         onToggleTheme={onToggleTheme}
         language={language}

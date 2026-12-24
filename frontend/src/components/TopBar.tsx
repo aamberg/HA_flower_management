@@ -4,6 +4,7 @@ import {
   Flower2,
   Languages,
   Layers,
+  Menu,
   Moon,
   PenTool,
   Pencil,
@@ -36,6 +37,8 @@ export interface TopBarProps {
   activeFloorFlowers: Flower[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   isDevMode: boolean;
+  narrow?: boolean;
+  onToggleMenu?: () => void;
   theme: ThemeMode;
   onToggleTheme?: () => void;
   language: Language;
@@ -55,6 +58,8 @@ export function TopBar({
   activeFloorFlowers,
   flowerStatuses,
   isDevMode,
+  narrow = false,
+  onToggleMenu,
   theme,
   onToggleTheme,
   language,
@@ -91,6 +96,17 @@ export function TopBar({
   return (
     <header className="fm-topbar">
       <div className="fm-topbar-group">
+        {narrow && onToggleMenu && (
+          <button
+            type="button"
+            className="fm-menu-btn"
+            aria-label={t("app.openMenu")}
+            title={t("app.openMenu")}
+            onClick={onToggleMenu}
+          >
+            <Menu size={20} aria-hidden="true" />
+          </button>
+        )}
         <div className="fm-brand">
           <span className="fm-brand-icon" aria-hidden="true">
             <Flower2 size={20} />

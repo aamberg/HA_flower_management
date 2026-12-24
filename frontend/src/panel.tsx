@@ -15,7 +15,27 @@ class FlowerManagementPanelElement extends HTMLElement {
   private _client: HaApiClient | null = null;
   private _lastTheme: ThemeMode | null = null;
   private _lastLanguage: Language | null = null;
+  private _narrow = false;
+  private _lastNarrow: boolean | null = null;
   private _hasRendered = false;
+
+  private _handleToggleMenu = (): void => {
+    this.dispatchEvent(
+      new Event("hass-toggle-menu", { bubbles: true, composed: true }),
+    );
+  };
+
+  public set narrow(value: boolean) {
+    const nextNarrow = Boolean(value);
+    this._narrow = nextNarrow;
+    if (this._hasRendered && nextNarrow !== this._lastNarrow) {
+      this.render();
+    }
+  }
+
+  public get narrow(): boolean {
+    return this._narrow;
+  }
 
   public set hass(value: HomeAssistant) {
     this._hass = value;
@@ -73,6 +93,7 @@ class FlowerManagementPanelElement extends HTMLElement {
     this._hasRendered = false;
     this._lastTheme = null;
     this._lastLanguage = null;
+    this._lastNarrow = null;
   }
 
   private render(): void {
@@ -85,6 +106,7 @@ class FlowerManagementPanelElement extends HTMLElement {
     );
     this._lastTheme = theme;
     this._lastLanguage = language;
+    this._lastNarrow = this._narrow;
     this._hasRendered = true;
 
     this._root.render(
@@ -94,6 +116,8 @@ class FlowerManagementPanelElement extends HTMLElement {
           theme={theme}
           language={language}
           isDevMode={false}
+          narrow={this._narrow}
+          onToggleMenu={this._handleToggleMenu}
         />
       </StrictMode>,
     );
