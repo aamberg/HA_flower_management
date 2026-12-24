@@ -41,40 +41,46 @@
   box-sizing: border-box;
 }
 
-/* Light theme defaults (overridden automatically by Home Assistant CSS variables) */
+/* Light theme defaults (HA-native surfaces + Botanical Emerald accent) */
 .fm-root[data-theme="light"] {
   --fm-bg: var(--primary-background-color, #f4f6f4);
   --fm-surface: var(--card-background-color, #ffffff);
   --fm-surface-elevated: var(--secondary-background-color, #eef2ee);
   --fm-text: var(--primary-text-color, #1b241d);
   --fm-text-muted: var(--secondary-text-color, #5c6b5f);
-  --fm-primary: var(--primary-color, #2f7d4e);
-  --fm-primary-contrast: #ffffff;
+  --fm-emerald: #2e7d4f;
+  --fm-emerald-soft: rgba(46, 125, 79, 0.12);
+  --fm-emerald-contrast: #ffffff;
+  --fm-primary: var(--fm-emerald);
+  --fm-primary-contrast: var(--fm-emerald-contrast);
   --fm-divider: var(--divider-color, rgba(27, 36, 29, 0.12));
   --fm-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --fm-status-ok: #2e8b57;
-  --fm-status-ok-bg: rgba(46, 139, 87, 0.12);
-  --fm-status-due: #c97a00;
-  --fm-status-due-bg: rgba(201, 122, 0, 0.14);
+  --fm-status-ok: #2e7d4f;
+  --fm-status-ok-bg: rgba(46, 125, 79, 0.12);
+  --fm-status-due: #b86e00;
+  --fm-status-due-bg: rgba(184, 110, 0, 0.14);
   --fm-status-overdue: #c62828;
   --fm-status-overdue-bg: rgba(198, 40, 40, 0.12);
   --fm-status-unknown: #6b7280;
   --fm-status-unknown-bg: rgba(107, 114, 128, 0.12);
 }
 
-/* Dark theme defaults (overridden automatically by Home Assistant CSS variables) */
+/* Dark theme defaults (HA-native surfaces + Botanical Emerald accent) */
 .fm-root[data-theme="dark"] {
   --fm-bg: var(--primary-background-color, #111614);
   --fm-surface: var(--card-background-color, #1a211e);
   --fm-surface-elevated: var(--secondary-background-color, #232d28);
   --fm-text: var(--primary-text-color, #ebf2ec);
   --fm-text-muted: var(--secondary-text-color, #9fb0a3);
-  --fm-primary: var(--primary-color, #52b77a);
-  --fm-primary-contrast: #0d1510;
+  --fm-emerald: #4caf76;
+  --fm-emerald-soft: rgba(76, 175, 118, 0.16);
+  --fm-emerald-contrast: #0d1510;
+  --fm-primary: var(--fm-emerald);
+  --fm-primary-contrast: var(--fm-emerald-contrast);
   --fm-divider: var(--divider-color, rgba(235, 242, 236, 0.14));
   --fm-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  --fm-status-ok: #4ade80;
-  --fm-status-ok-bg: rgba(74, 222, 128, 0.16);
+  --fm-status-ok: #4caf76;
+  --fm-status-ok-bg: rgba(76, 175, 118, 0.16);
   --fm-status-due: #fbbf24;
   --fm-status-due-bg: rgba(251, 191, 36, 0.16);
   --fm-status-overdue: #f87171;
@@ -88,49 +94,74 @@
   color: var(--fm-text);
 }
 
-/* Top Bar */
+/* Top Bar — Single-row non-wrapping desktop shell */
 .fm-topbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 14px;
   background: var(--fm-surface);
   border-bottom: 1px solid var(--fm-divider);
   box-shadow: var(--fm-shadow);
   z-index: 10;
+  overflow: hidden;
 }
 
-.fm-topbar-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.fm-brand {
+.fm-topbar-left,
+.fm-topbar-right {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.fm-topbar-left {
+  flex: 1 1 auto;
+}
+
+.fm-topbar-right {
+  flex: 0 0 auto;
+}
+
+.fm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-weight: 650;
-  font-size: 15px;
+  font-size: 14px;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fm-brand-title {
+  white-space: nowrap;
+}
+
+@media (max-width: 1020px) {
+  .fm-brand-title {
+    display: none;
+  }
 }
 
 .fm-menu-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  margin-left: -6px;
+  margin-left: -4px;
   border: none;
   border-radius: 999px;
   background: transparent;
   color: var(--fm-text);
   cursor: pointer;
+  flex-shrink: 0;
   transition: background 0.15s ease;
 }
 
@@ -143,19 +174,64 @@
 }
 
 .fm-brand-icon {
-  color: var(--fm-primary);
+  color: var(--fm-emerald);
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .fm-dev-badge {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: 999px;
   background: var(--fm-surface-elevated);
   color: var(--fm-text-muted);
   border: 1px solid var(--fm-divider);
+  white-space: nowrap;
+}
+
+@media (max-width: 1120px) {
+  .fm-dev-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .fm-topbar {
+    gap: 6px;
+    padding: 6px 10px;
+  }
+
+  .fm-topbar-left,
+  .fm-topbar-right {
+    gap: 5px;
+  }
+
+  .fm-tab {
+    padding: 5px 7px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .fm-floor-icon {
+    display: none;
+  }
+
+  .fm-floor-select {
+    max-width: 108px;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
+  .fm-floor-picker .fm-btn-icon {
+    padding: 5px;
+  }
+
+  .fm-due-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
 }
 
 /* Segmented View Tabs */
@@ -167,19 +243,21 @@
   background: var(--fm-surface-elevated);
   border: 1px solid var(--fm-divider);
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .fm-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 5px;
+  padding: 5px 10px;
   border: none;
   border-radius: 7px;
   background: transparent;
   color: var(--fm-text-muted);
   font-size: 13px;
   font-weight: 550;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
@@ -189,15 +267,88 @@
 }
 
 .fm-tab[aria-selected="true"] {
-  background: var(--fm-primary);
-  color: var(--fm-primary-contrast);
+  background: var(--fm-emerald);
+  color: var(--fm-emerald-contrast);
+}
+
+.fm-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--fm-status-due-bg);
+  color: var(--fm-status-due);
+}
+
+.fm-tab-badge-overdue {
+  background: var(--fm-status-overdue-bg);
+  color: var(--fm-status-overdue);
+}
+
+.fm-tab[aria-selected="true"] .fm-tab-badge {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+/* Actionable Due Plants Pill */
+.fm-due-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.fm-due-pill:hover {
+  opacity: 0.9;
+}
+
+.fm-due-pill-overdue {
+  background: var(--fm-status-overdue-bg);
+  color: var(--fm-status-overdue);
+  border-color: var(--fm-status-overdue-bg);
+}
+
+.fm-due-pill-due_soon {
+  background: var(--fm-status-due-bg);
+  color: var(--fm-status-due);
+  border-color: var(--fm-status-due-bg);
 }
 
 /* Floor Switcher */
 .fm-floor-picker {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.fm-floor-icon {
+  color: var(--fm-text-muted);
+  flex-shrink: 0;
+}
+
+.fm-floor-select {
+  max-width: 148px;
+}
+
+.fm-lang-btn {
+  font-size: 11px;
+  font-weight: 650;
+  padding: 5px 7px;
+  white-space: nowrap;
 }
 
 .fm-select {
@@ -205,7 +356,7 @@
   color: var(--fm-text);
   border: 1px solid var(--fm-divider);
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 5px 8px;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -222,22 +373,136 @@
   color: var(--fm-text);
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .fm-btn:hover {
-  border-color: var(--fm-primary);
+  border-color: var(--fm-emerald);
 }
 
 .fm-btn-primary {
-  background: var(--fm-primary);
-  color: var(--fm-primary-contrast);
+  background: var(--fm-emerald);
+  color: var(--fm-emerald-contrast);
   border-color: transparent;
 }
 
 .fm-btn-primary:hover {
   opacity: 0.92;
+}
+
+/* Care Placeholder View (Phase 3 replaces with full Care View) */
+.fm-care-placeholder {
+  align-items: center;
+}
+
+.fm-care-placeholder-inner {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fm-care-placeholder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fm-care-placeholder-header h1 {
+  margin: 0 0 2px 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.fm-care-placeholder-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fm-text-muted);
+}
+
+.fm-care-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 24px;
+  border-radius: 14px;
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+  text-align: center;
+}
+
+.fm-care-empty-icon {
+  color: var(--fm-emerald);
+}
+
+.fm-care-empty-card h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.fm-care-empty-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fm-text-muted);
+}
+
+.fm-care-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fm-care-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+  box-shadow: var(--fm-shadow);
+}
+
+.fm-care-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fm-care-row-title {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--fm-text);
+}
+
+.fm-care-row-sub {
+  font-size: 12px;
+  color: var(--fm-text-muted);
+}
+
+.fm-care-water-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* Status Pills */
