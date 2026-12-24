@@ -12,6 +12,14 @@ export const en = {
   "topbar.duePill": "{count} Due",
   "topbar.duePillAria": "View {count} plants due for watering",
 
+  "nav.bottomAria": "Primary navigation",
+
+  "starter.title": "Quick Start",
+  "starter.dismiss": "Dismiss quick start",
+  "starter.stepRoom": "Draw a room",
+  "starter.stepOpening": "Add a window or door",
+  "starter.stepPlant": "Place your first plant",
+
   "care.placeholderTitle": "Care Queue",
   "care.placeholderSubtitle":
     "Plants that need watering across all floors.",

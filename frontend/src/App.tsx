@@ -9,9 +9,11 @@ import type {
   UpsertFlowerInput,
   UpsertPlaceableInput,
 } from "./api/types";
+import { MobileBottomNav } from "./components/MobileBottomNav";
 import { TopBar } from "./components/TopBar";
 import { CarePlaceholderView } from "./components/care/CarePlaceholderView";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
+import { StarterChecklistCard } from "./components/editor/StarterChecklistCard";
 import { FlowerDetailsDrawer } from "./components/plant/FlowerDetailsDrawer";
 import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
 import { SceneView3D } from "./components/three/SceneView3D";
@@ -65,6 +67,7 @@ export function App({
   const [careFloorFilterId, setCareFloorFilterId] = useState<string | null>(
     null,
   );
+  const [starterDismissed, setStarterDismissed] = useState(false);
   const [editorHistory, setEditorHistory] = useState<EditorHistoryState>(() =>
     createEmptyEditorHistory(),
   );
@@ -347,6 +350,34 @@ export function App({
     void store.deleteFloor(floorId);
   };
 
+  const allFlowers = useMemo(
+    () => Object.values(store.state?.data.flowers ?? {}),
+    [store.state?.data.flowers],
+  );
+
+  const starterHasRoom = useMemo(
+    () =>
+      (store.state?.data.floors ?? []).some(
+        (floor) => Object.keys(floor.rooms ?? {}).length > 0,
+      ),
+    [store.state?.data.floors],
+  );
+  const starterHasOpening = useMemo(
+    () =>
+      (store.state?.data.floors ?? []).some((floor) =>
+        Object.values(floor.walls ?? {}).some(
+          (wall) => (wall.openings?.length ?? 0) > 0,
+        ),
+      ),
+    [store.state?.data.floors],
+  );
+  const starterHasPlant = allFlowers.length > 0;
+  const showStarterCard =
+    store.activeView === "editor" &&
+    store.startedEmpty &&
+    !starterDismissed &&
+    !(starterHasRoom && starterHasOpening && starterHasPlant);
+
   const activeCareFloorFilterId =
     careFloorFilterId &&
     (store.state?.data.floors.some((f) => f.id === careFloorFilterId) ?? false)
@@ -367,7 +398,7 @@ export function App({
         onAddFloor={handleAddFloor}
         onRenameFloor={handleRenameFloor}
         onDeleteFloor={handleDeleteFloor}
-        allFlowers={Object.values(store.state?.data.flowers ?? {})}
+        allFlowers={allFlowers}
         flowerStatuses={store.state?.flower_statuses ?? {}}
         isDevMode={isDevMode}
         narrow={narrow}
@@ -404,48 +435,59 @@ export function App({
           }}
         />
       ) : store.activeView === "editor" ? (
-        <FloorplanEditor2D
-          t={t}
-          floor={store.activeFloor}
-          flowers={store.activeFloorFlowers}
-          placeables={store.activeFloorPlaceables}
-          flowerStatuses={store.state.flower_statuses}
-          roomClimate={store.state.room_climate ?? {}}
-          zoneClimate={store.state.zone_climate ?? {}}
-          openingStates={store.state.opening_states ?? {}}
-          temperatureSensors={store.listClimateSensors("temperature")}
-          humiditySensors={store.listClimateSensors("humidity")}
-          openingSensors={store.listOpeningSensors()}
-          onSaveFloorplan={handleSaveFloorplanWithHistory}
-          onUpsertFlower={handleUpsertFlowerWithHistory}
-          onDeleteFlower={handleDeleteFlowerWithHistory}
-          onUpsertPlaceable={handleUpsertPlaceableWithHistory}
-          onDeletePlaceable={handleDeletePlaceableWithHistory}
-          canUndo={
-            store.activeFloorId
-              ? canUndoFloor(editorHistory, store.activeFloorId)
-              : false
-          }
-          canRedo={
-            store.activeFloorId
-              ? canRedoFloor(editorHistory, store.activeFloorId)
-              : false
-          }
-          onUndo={handleUndo}
-          onRedo={handleRedo}
-          onWaterFlower={(flowerId) =>
-            store.waterFlower({ flower_id: flowerId })
-          }
-          onOpenFlowerMenu={(flowerId, anchor) =>
-            setQuickMenu({ flowerId, anchor })
-          }
-          onOpenFlowerDetails={(flowerId) => {
-            setQuickMenu(null);
-            setDetailsFlowerId(flowerId);
-          }}
-          isDevMode={isDevMode}
-          onResetDemo={onResetDemo}
-        />
+        <div className="fm-editor-host">
+          <FloorplanEditor2D
+            t={t}
+            floor={store.activeFloor}
+            flowers={store.activeFloorFlowers}
+            placeables={store.activeFloorPlaceables}
+            flowerStatuses={store.state.flower_statuses}
+            roomClimate={store.state.room_climate ?? {}}
+            zoneClimate={store.state.zone_climate ?? {}}
+            openingStates={store.state.opening_states ?? {}}
+            temperatureSensors={store.listClimateSensors("temperature")}
+            humiditySensors={store.listClimateSensors("humidity")}
+            openingSensors={store.listOpeningSensors()}
+            onSaveFloorplan={handleSaveFloorplanWithHistory}
+            onUpsertFlower={handleUpsertFlowerWithHistory}
+            onDeleteFlower={handleDeleteFlowerWithHistory}
+            onUpsertPlaceable={handleUpsertPlaceableWithHistory}
+            onDeletePlaceable={handleDeletePlaceableWithHistory}
+            canUndo={
+              store.activeFloorId
+                ? canUndoFloor(editorHistory, store.activeFloorId)
+                : false
+            }
+            canRedo={
+              store.activeFloorId
+                ? canRedoFloor(editorHistory, store.activeFloorId)
+                : false
+            }
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            onWaterFlower={(flowerId) =>
+              store.waterFlower({ flower_id: flowerId })
+            }
+            onOpenFlowerMenu={(flowerId, anchor) =>
+              setQuickMenu({ flowerId, anchor })
+            }
+            onOpenFlowerDetails={(flowerId) => {
+              setQuickMenu(null);
+              setDetailsFlowerId(flowerId);
+            }}
+            isDevMode={isDevMode}
+            onResetDemo={onResetDemo}
+          />
+          {showStarterCard && (
+            <StarterChecklistCard
+              t={t}
+              hasRoom={starterHasRoom}
+              hasOpening={starterHasOpening}
+              hasPlant={starterHasPlant}
+              onDismiss={() => setStarterDismissed(true)}
+            />
+          )}
+        </div>
       ) : (
         <SceneView3D
           t={t}
@@ -528,6 +570,13 @@ export function App({
           onAskAi={store.askAi}
         />
       )}
+      <MobileBottomNav
+        t={t}
+        activeView={store.activeView}
+        onSelectView={store.setActiveView}
+        allFlowers={allFlowers}
+        flowerStatuses={store.state?.flower_statuses ?? {}}
+      />
     </div>
   );
 }
