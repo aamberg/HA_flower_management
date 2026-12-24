@@ -1,6 +1,7 @@
 import {
   Compass,
   Droplets,
+  Home,
   Layers,
   Moon,
   Sparkles,
@@ -36,6 +37,8 @@ const FALLBACK_LOCATION: HomeLocation = {
   time_zone: "UTC",
   configured: false,
 };
+
+export type SceneLens = "overview" | "sun";
 
 export interface SceneView3DProps {
   t: Translator;
@@ -120,7 +123,8 @@ export function SceneView3D({
   onOpenFlowerMenuRef.current = onOpenFlowerMenu;
 
   const [wallMode, setWallMode] = useState<WallCutawayMode>("auto");
-  const [sunMode, setSunMode] = useState(false);
+  const [activeLens, setActiveLens] = useState<SceneLens>("overview");
+  const sunMode = activeLens === "sun";
   const [sunDateIso, setSunDateIso] = useState(
     () => getCurrentDateAndMinutes(effectiveLocation.time_zone).dateIso,
   );
@@ -358,21 +362,8 @@ export function SceneView3D({
         })}
       </div>
 
-      {/* Compact 3D HUD (top-right) */}
+      {/* Compact 3D Utility Pill (top-right) */}
       <div className="fm-3d-hud">
-        <button
-          type="button"
-          className={`fm-3d-hud-btn ${sunMode ? "fm-3d-hud-btn-active" : ""}`}
-          aria-pressed={sunMode}
-          onClick={() => setSunMode((prev) => !prev)}
-        >
-          {sunMode && !solarPos.isDaylight ? (
-            <Moon size={14} aria-hidden="true" />
-          ) : (
-            <Sun size={14} aria-hidden="true" />
-          )}
-          <span>{t("scene3d.sunMode")}</span>
-        </button>
         <button
           type="button"
           className={`fm-3d-hud-btn ${wallMode === "all_low" ? "fm-3d-hud-btn-active" : ""}`}
@@ -387,6 +378,7 @@ export function SceneView3D({
               : t("scene3d.wallsAllLow")}
           </span>
         </button>
+        <span className="fm-3d-hud-divider" aria-hidden="true" />
         <button
           type="button"
           className="fm-3d-hud-btn"
@@ -397,91 +389,124 @@ export function SceneView3D({
         </button>
       </div>
 
-      {/* Compact Sun Mode Date & Time Scrubber */}
-      {sunMode && (
-        <div
-          className="fm-sun-bar"
-          role="region"
-          aria-label={t("scene3d.sunControlsAria")}
-        >
-          <input
-            type="date"
-            className="fm-sun-date"
-            value={sunDateIso}
-            aria-label={t("scene3d.sunDateAria")}
-            onChange={(e) => {
-              if (e.target.value) setSunDateIso(e.target.value);
-            }}
-          />
-          <div className="fm-sun-slider-wrap">
-            <input
-              type="range"
-              className="fm-sun-slider"
-              min={0}
-              max={1435}
-              step={5}
-              value={sunMinutes}
-              aria-label={t("scene3d.sunTimeAria")}
-              onPointerDown={() => controllerRef.current?.setSunScrubbing(true)}
-              onPointerUp={() => controllerRef.current?.setSunScrubbing(false)}
-              onPointerCancel={() =>
-                controllerRef.current?.setSunScrubbing(false)
-              }
-              onBlur={() => controllerRef.current?.setSunScrubbing(false)}
-              onChange={(e) => setSunMinutes(Number(e.target.value))}
-            />
-            <span className="fm-sun-time">{formatTimeMinutes(sunMinutes)}</span>
-          </div>
-          <button
-            type="button"
-            className="fm-sun-now-btn"
-            onClick={handleResetSunNow}
+      {/* Bottom-Center Dock: Single Active Lens Overlay + Floating Lens Switcher */}
+      <div className="fm-3d-bottom-dock">
+        {sunMode && (
+          <div
+            className="fm-sun-bar"
+            role="region"
+            aria-label={t("scene3d.sunControlsAria")}
           >
-            {t("scene3d.sunNow")}
-          </button>
-          {!isTouchDevice && (
+            <input
+              type="date"
+              className="fm-sun-date"
+              value={sunDateIso}
+              aria-label={t("scene3d.sunDateAria")}
+              onChange={(e) => {
+                if (e.target.value) setSunDateIso(e.target.value);
+              }}
+            />
+            <div className="fm-sun-slider-wrap">
+              <input
+                type="range"
+                className="fm-sun-slider"
+                min={0}
+                max={1435}
+                step={5}
+                value={sunMinutes}
+                aria-label={t("scene3d.sunTimeAria")}
+                onPointerDown={() => controllerRef.current?.setSunScrubbing(true)}
+                onPointerUp={() => controllerRef.current?.setSunScrubbing(false)}
+                onPointerCancel={() =>
+                  controllerRef.current?.setSunScrubbing(false)
+                }
+                onBlur={() => controllerRef.current?.setSunScrubbing(false)}
+                onChange={(e) => setSunMinutes(Number(e.target.value))}
+              />
+              <span className="fm-sun-time">{formatTimeMinutes(sunMinutes)}</span>
+            </div>
             <button
               type="button"
-              className={`fm-sun-now-btn ${realisticLight ? "fm-sun-btn-active" : ""}`}
-              aria-pressed={realisticLight}
-              title={t("scene3d.realisticLightTooltip")}
-              onClick={() => setRealisticLight((prev) => !prev)}
+              className="fm-sun-now-btn"
+              onClick={handleResetSunNow}
             >
-              <Sparkles size={12} aria-hidden="true" />
-              <span>{t("scene3d.realisticLight")}</span>
+              {t("scene3d.sunNow")}
             </button>
-          )}
-          <span
-            className={`fm-sun-readout ${!solarPos.isDaylight ? "is-night" : ""}`}
-          >
-            {solarPos.isDaylight ? (
-              <>
-                <Sun size={12} aria-hidden="true" />
-                <span>
-                  {Math.round(solarPos.elevationDeg)}° ·{" "}
-                  {Math.round(solarPos.azimuthDeg)}°
-                </span>
-              </>
-            ) : (
-              <>
-                <Moon size={12} aria-hidden="true" />
-                <span>{t("scene3d.sunNight")}</span>
-              </>
+            {!isTouchDevice && (
+              <button
+                type="button"
+                className={`fm-sun-now-btn ${realisticLight ? "fm-sun-btn-active" : ""}`}
+                aria-pressed={realisticLight}
+                title={t("scene3d.realisticLightTooltip")}
+                onClick={() => setRealisticLight((prev) => !prev)}
+              >
+                <Sparkles size={12} aria-hidden="true" />
+                <span>{t("scene3d.realisticLight")}</span>
+              </button>
             )}
-          </span>
-          {!effectiveLocation.configured && (
             <span
-              className="fm-sun-fallback-badge"
-              title={t("scene3d.sunLocationFallback")}
+              className={`fm-sun-readout ${!solarPos.isDaylight ? "is-night" : ""}`}
             >
-              {t("scene3d.sunLocationFallbackShort")}
+              {solarPos.isDaylight ? (
+                <>
+                  <Sun size={12} aria-hidden="true" />
+                  <span>
+                    {Math.round(solarPos.elevationDeg)}° ·{" "}
+                    {Math.round(solarPos.azimuthDeg)}°
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Moon size={12} aria-hidden="true" />
+                  <span>{t("scene3d.sunNight")}</span>
+                </>
+              )}
             </span>
-          )}
-        </div>
-      )}
+            {!effectiveLocation.configured && (
+              <span
+                className="fm-sun-fallback-badge"
+                title={t("scene3d.sunLocationFallback")}
+              >
+                {t("scene3d.sunLocationFallbackShort")}
+              </span>
+            )}
+          </div>
+        )}
 
-      {/* Subtle Bottom-Left Interaction Hint */}
-      {hasGeometry && !sunMode && (
+        <div
+          className="fm-3d-lens-switcher"
+          role="tablist"
+          aria-label={t("scene3d.lensSwitcherAria")}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeLens === "overview"}
+            className={`fm-3d-lens-btn ${activeLens === "overview" ? "fm-3d-lens-btn-active" : ""}`}
+            onClick={() => setActiveLens("overview")}
+          >
+            <Home size={14} aria-hidden="true" />
+            <span>{t("scene3d.lensOverview")}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeLens === "sun"}
+            className={`fm-3d-lens-btn ${activeLens === "sun" ? "fm-3d-lens-btn-active" : ""}`}
+            onClick={() => setActiveLens("sun")}
+          >
+            {activeLens === "sun" && !solarPos.isDaylight ? (
+              <Moon size={14} aria-hidden="true" />
+            ) : (
+              <Sun size={14} aria-hidden="true" />
+            )}
+            <span>{t("scene3d.lensSun")}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Subtle Bottom-Left Interaction Hint (hidden on mobile < 768px and during Sun lens) */}
+      {hasGeometry && activeLens === "overview" && (
         <div className="fm-3d-hint">
           {isTouchDevice ? t("scene3d.hintTouch") : t("scene3d.hintDesktop")}
         </div>
