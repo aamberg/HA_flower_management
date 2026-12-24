@@ -62,6 +62,9 @@ export function App({
     anchor: { x: number; y: number };
   } | null>(null);
   const [detailsFlowerId, setDetailsFlowerId] = useState<string | null>(null);
+  const [careFloorFilterId, setCareFloorFilterId] = useState<string | null>(
+    null,
+  );
   const [editorHistory, setEditorHistory] = useState<EditorHistoryState>(() =>
     createEmptyEditorHistory(),
   );
@@ -344,6 +347,12 @@ export function App({
     void store.deleteFloor(floorId);
   };
 
+  const activeCareFloorFilterId =
+    careFloorFilterId &&
+    (store.state?.data.floors.some((f) => f.id === careFloorFilterId) ?? false)
+      ? careFloorFilterId
+      : null;
+
   return (
     <div className="fm-root" data-theme={theme} data-view={store.activeView}>
       <TopBar
@@ -352,7 +361,9 @@ export function App({
         onSelectView={store.setActiveView}
         floors={store.state?.data.floors ?? []}
         activeFloorId={store.activeFloorId}
+        careFloorFilterId={activeCareFloorFilterId}
         onSelectFloor={store.setActiveFloorId}
+        onSelectCareFloor={setCareFloorFilterId}
         onAddFloor={handleAddFloor}
         onRenameFloor={handleRenameFloor}
         onDeleteFloor={handleDeleteFloor}
@@ -381,6 +392,7 @@ export function App({
         <CarePlaceholderView
           t={t}
           floors={store.state.data.floors}
+          selectedFloorId={activeCareFloorFilterId}
           flowers={Object.values(store.state.data.flowers)}
           flowerStatuses={store.state.flower_statuses}
           onWaterFlower={(flowerId) =>

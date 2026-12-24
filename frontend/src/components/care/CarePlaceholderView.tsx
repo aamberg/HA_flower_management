@@ -9,6 +9,7 @@ import type { Translator } from "../../i18n";
 export interface CarePlaceholderViewProps {
   t: Translator;
   floors: Floor[];
+  selectedFloorId: string | null;
   flowers: Flower[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   onWaterFlower: (flowerId: string) => Promise<void>;
@@ -18,14 +19,22 @@ export interface CarePlaceholderViewProps {
 export function CarePlaceholderView({
   t,
   floors,
+  selectedFloorId,
   flowers,
   flowerStatuses,
   onWaterFlower,
   onOpenFlowerDetails,
 }: CarePlaceholderViewProps) {
   const floorById = new Map(floors.map((floor) => [floor.id, floor]));
+  const selectedFloor = selectedFloorId
+    ? floorById.get(selectedFloorId) ?? null
+    : null;
 
-  const dueFlowers = flowers
+  const scopedFlowers = selectedFloorId
+    ? flowers.filter((flower) => flower.floor_id === selectedFloorId)
+    : flowers;
+
+  const dueFlowers = scopedFlowers
     .map((flower) => ({
       flower,
       status: flowerStatuses[flower.id],
@@ -59,7 +68,13 @@ export function CarePlaceholderView({
         <header className="fm-care-placeholder-header">
           <div>
             <h1>{t("care.placeholderTitle")}</h1>
-            <p>{t("care.placeholderSubtitle")}</p>
+            <p>
+              {selectedFloor
+                ? t("care.placeholderSubtitleFloor", {
+                    floor: selectedFloor.name,
+                  })
+                : t("care.placeholderSubtitle")}
+            </p>
           </div>
           {dueFlowers.length > 0 && (
             <span className="fm-pill fm-pill-overdue">

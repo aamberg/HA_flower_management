@@ -17,15 +17,21 @@ export const de: Record<TranslationKey, string> = {
   "care.placeholderTitle": "Pflegeliste",
   "care.placeholderSubtitle":
     "Pflanzen auf allen Etagen, die gegossen werden müssen.",
+  "care.placeholderSubtitleFloor":
+    "Pflanzen auf {floor}, die gegossen werden müssen.",
   "care.allCaughtUp": "Alles erledigt",
   "care.allCaughtUpHint": "Aktuell müssen keine Pflanzen gegossen werden.",
   "care.waterNow": "Gießen",
   "care.openDetails": "Details",
 
   "floors.label": "Etage",
+  "floors.allFloors": "Alle Etagen",
+  "floors.manage": "Etage wechseln oder verwalten",
   "floors.add": "Etage hinzufügen",
   "floors.rename": "Etage umbenennen",
   "floors.delete": "Etage löschen",
+  "floors.confirmDelete": "Etage löschen?",
+  "floors.confirmDeleteAction": "Löschen",
   "floors.saveName": "Speichern",
   "floors.cancel": "Abbrechen",
   "floors.newNamePrompt": "Name der neuen Etage",
