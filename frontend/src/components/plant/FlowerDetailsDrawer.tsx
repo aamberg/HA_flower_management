@@ -1,16 +1,19 @@
 import {
+  Camera,
   Check,
   CloudSun,
   Droplets,
   Loader2,
+  Maximize2,
   Pencil,
   RotateCcw,
   Sparkles,
-  Sun,
   Sprout,
+  Sun,
+  Thermometer,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   AiPlantResult,
   AskAiInput,
@@ -22,6 +25,7 @@ import type {
   MoistureSensorOption,
   OpeningStateReading,
   PlaceableItem,
+  RoomClimateReadings,
   UpsertFlowerInput,
 } from "../../api/types";
 import {
@@ -35,7 +39,16 @@ import {
   MAX_PLANT_HEIGHT_M,
   MIN_PLANT_HEIGHT_M,
 } from "../three/ProceduralPlantBuilder";
+import {
+  computeSunlightBarPercents,
+  formatClimateReading,
+  formatDrawerStatusPill,
+  resolveFlowerLocationSubtitle,
+} from "./flowerDetailsHelpers";
+import { PhotoLightbox } from "./PhotoLightbox";
 import { PhotoTimeline } from "./PhotoTimeline";
+
+export type DrawerTab = "overview" | "photos" | "setup";
 
 export interface FlowerDetailsDrawerProps {
   t: Translator;
@@ -46,6 +59,7 @@ export interface FlowerDetailsDrawerProps {
   openingStates?: Record<string, OpeningStateReading>;
   location?: HomeLocation;
   roomName: string;
+  climate?: RoomClimateReadings | null;
   status: ComputedFlowerStatus | undefined;
   aiAvailable: boolean;
   moistureSensors: MoistureSensorOption[];
@@ -58,6 +72,9 @@ export interface FlowerDetailsDrawerProps {
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
   onAskAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
 }
+
+const MIN_DIAMETER_M = 0.05;
+const MAX_DIAMETER_M = 3.0;
 
 function formatDateTime(iso: string, language: Language): string {
   const date = new Date(iso);
@@ -77,6 +94,7 @@ export function FlowerDetailsDrawer({
   openingStates,
   location,
   roomName,
+  climate,
   status,
   aiAvailable,
   moistureSensors,
@@ -89,6 +107,7 @@ export function FlowerDetailsDrawer({
   getPhotoUrl,
   onAskAi,
 }: FlowerDetailsDrawerProps) {
+  const [activeTab, setActiveTab] = useState<DrawerTab>("overview");
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(flower.name);
   const [speciesDraft, setSpeciesDraft] = useState(flower.species ?? "");
@@ -98,7 +117,9 @@ export function FlowerDetailsDrawer({
       ? String(flower.watering_interval_days)
       : "",
   );
-  const [dueSoonDraft, setDueSoonDraft] = useState(String(flower.due_soon_hours));
+  const [dueSoonDraft, setDueSoonDraft] = useState(
+    String(flower.due_soon_hours),
+  );
   const [moistureEntityDraft, setMoistureEntityDraft] = useState(
     flower.moisture_entity_id ?? "",
   );
@@ -107,16 +128,41 @@ export function FlowerDetailsDrawer({
       ? String(flower.moisture_low_threshold)
       : "",
   );
-  const [zDraft, setZDraft] = useState((flower.z ?? 0).toFixed(2));
+  const [diameterDraft, setDiameterDraft] = useState(
+    flower.diameter_m.toFixed(2),
+  );
   const [heightDraft, setHeightDraft] = useState(
     getEffectivePlantHeightM(flower).toFixed(2),
   );
+  const [zDraft, setZDraft] = useState((flower.z ?? 0).toFixed(2));
   const [waterNote, setWaterNote] = useState("");
 
+  const [watering, setWatering] = useState(false);
+  const [savingSetup, setSavingSetup] = useState(false);
   const [askingAi, setAskingAi] = useState(false);
   const [calculatingSun, setCalculatingSun] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [lastAiResult, setLastAiResult] = useState<AiPlantResult | null>(null);
+
+  // Hero photo + lightbox state
+  const heroFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploadingHero, setUploadingHero] = useState(false);
+  const [heroUrl, setHeroUrl] = useState("");
+  const [heroLightboxOpen, setHeroLightboxOpen] = useState(false);
+  const [heroLightboxId, setHeroLightboxId] = useState<string | null>(null);
+  const [heroLightboxUrl, setHeroLightboxUrl] = useState("");
+  const [heroThumbUrls, setHeroThumbUrls] = useState<Record<string, string>>(
+    {},
+  );
+
+  const latestPhoto =
+    flower.photos.length > 0
+      ? flower.photos[flower.photos.length - 1]
+      : undefined;
+  const photosNewestFirst = useMemo(
+    () => [...flower.photos].reverse(),
+    [flower.photos],
+  );
 
   useEffect(() => {
     setNameDraft(flower.name);
@@ -133,8 +179,9 @@ export function FlowerDetailsDrawer({
         ? String(flower.moisture_low_threshold)
         : "",
     );
-    setZDraft((flower.z ?? 0).toFixed(2));
+    setDiameterDraft(flower.diameter_m.toFixed(2));
     setHeightDraft(getEffectivePlantHeightM(flower).toFixed(2));
+    setZDraft((flower.z ?? 0).toFixed(2));
   }, [
     flower.id,
     flower.name,
@@ -143,25 +190,79 @@ export function FlowerDetailsDrawer({
     flower.due_soon_hours,
     flower.moisture_entity_id,
     flower.moisture_low_threshold,
-    flower.z,
+    flower.diameter_m,
     flower.height_m,
+    flower.z,
   ]);
 
+  // Reset tab, AI transient state, inline rename, and hero lightbox when switching plants
   useEffect(() => {
+    setActiveTab("overview");
     setLastAiResult(null);
     setAiError(null);
     setEditingName(false);
+    setHeroLightboxOpen(false);
+    setHeroLightboxId(null);
+    setHeroThumbUrls({});
   }, [flower.id]);
+
+  // Load latest photo for Sticky Hero Header
+  useEffect(() => {
+    let cancelled = false;
+    if (!latestPhoto) {
+      setHeroUrl("");
+      setHeroLightboxOpen(false);
+      return;
+    }
+    void getPhotoUrl(latestPhoto.id, "full").then((url) => {
+      if (!cancelled) {
+        setHeroUrl(url);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [latestPhoto?.id, getPhotoUrl]);
+
+  // Load active full image & thumbnails when hero lightbox is open
+  useEffect(() => {
+    if (!heroLightboxOpen) return;
+    let cancelled = false;
+    const targetId = heroLightboxId ?? latestPhoto?.id ?? null;
+    if (targetId) {
+      void getPhotoUrl(targetId, "full").then((url) => {
+        if (!cancelled) setHeroLightboxUrl(url);
+      });
+    }
+    for (const photo of flower.photos) {
+      if (heroThumbUrls[photo.id]) continue;
+      void getPhotoUrl(photo.id, "thumb").then((url) => {
+        if (!cancelled && url) {
+          setHeroThumbUrls((prev) => ({ ...prev, [photo.id]: url }));
+        }
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    heroLightboxOpen,
+    heroLightboxId,
+    latestPhoto?.id,
+    flower.photos,
+    getPhotoUrl,
+    heroThumbUrls,
+  ]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !heroLightboxOpen) {
         onClose();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  }, [onClose, heroLightboxOpen]);
 
   const buildUpsertPayload = (
     overrides: Partial<UpsertFlowerInput>,
@@ -195,44 +296,59 @@ export function FlowerDetailsDrawer({
     setEditingName(false);
   };
 
-  const handleSaveSchedule = async () => {
-    const parsedInterval = intervalDraft.trim()
-      ? Number.parseFloat(intervalDraft)
-      : null;
-    const parsedDueSoon = Number.parseFloat(dueSoonDraft);
-    const parsedThreshold = moistureThresholdDraft.trim()
-      ? Number.parseFloat(moistureThresholdDraft)
-      : null;
-    const parsedZ = Number.parseFloat(zDraft);
-    const parsedHeight = Number.parseFloat(heightDraft);
+  const handleSaveSetup = async () => {
+    setSavingSetup(true);
+    try {
+      const parsedInterval = intervalDraft.trim()
+        ? Number.parseFloat(intervalDraft)
+        : null;
+      const parsedDueSoon = Number.parseFloat(dueSoonDraft);
+      const parsedThreshold = moistureThresholdDraft.trim()
+        ? Number.parseFloat(moistureThresholdDraft)
+        : null;
+      const parsedDiameter = Number.parseFloat(diameterDraft);
+      const parsedHeight = Number.parseFloat(heightDraft);
+      const parsedZ = Number.parseFloat(zDraft);
 
-    await onUpsertFlower(
-      buildUpsertPayload({
-        z:
-          Number.isFinite(parsedZ) && parsedZ >= 0
-            ? Math.min(20, parsedZ)
-            : flower.z,
-        height_m:
-          Number.isFinite(parsedHeight) &&
-          parsedHeight >= MIN_PLANT_HEIGHT_M &&
-          parsedHeight <= MAX_PLANT_HEIGHT_M
-            ? clampPlantHeight(parsedHeight)
-            : (flower.height_m ?? null),
-        watering_interval_days:
-          parsedInterval !== null && Number.isFinite(parsedInterval) && parsedInterval > 0
-            ? parsedInterval
-            : null,
-        due_soon_hours:
-          Number.isFinite(parsedDueSoon) && parsedDueSoon >= 0
-            ? parsedDueSoon
-            : flower.due_soon_hours,
-        moisture_entity_id: moistureEntityDraft || null,
-        moisture_low_threshold:
-          parsedThreshold !== null && Number.isFinite(parsedThreshold)
-            ? Math.max(0, Math.min(100, parsedThreshold))
-            : null,
-      }),
-    );
+      await onUpsertFlower(
+        buildUpsertPayload({
+          diameter_m:
+            Number.isFinite(parsedDiameter) && parsedDiameter >= MIN_DIAMETER_M
+              ? Math.min(
+                  MAX_DIAMETER_M,
+                  Math.round(parsedDiameter * 1000) / 1000,
+                )
+              : flower.diameter_m,
+          height_m:
+            Number.isFinite(parsedHeight) &&
+            parsedHeight >= MIN_PLANT_HEIGHT_M &&
+            parsedHeight <= MAX_PLANT_HEIGHT_M
+              ? clampPlantHeight(parsedHeight)
+              : (flower.height_m ?? null),
+          z:
+            Number.isFinite(parsedZ) && parsedZ >= 0
+              ? Math.min(20, parsedZ)
+              : flower.z,
+          watering_interval_days:
+            parsedInterval !== null &&
+            Number.isFinite(parsedInterval) &&
+            parsedInterval > 0
+              ? parsedInterval
+              : null,
+          due_soon_hours:
+            Number.isFinite(parsedDueSoon) && parsedDueSoon >= 0
+              ? parsedDueSoon
+              : flower.due_soon_hours,
+          moisture_entity_id: moistureEntityDraft || null,
+          moisture_low_threshold:
+            parsedThreshold !== null && Number.isFinite(parsedThreshold)
+              ? Math.max(0, Math.min(100, parsedThreshold))
+              : null,
+        }),
+      );
+    } finally {
+      setSavingSetup(false);
+    }
   };
 
   const handleAskAi = async () => {
@@ -273,9 +389,40 @@ export function FlowerDetailsDrawer({
     );
   };
 
-  const handleWaterNow = async () => {
-    await onWaterFlower(flower.id, waterNote.trim() || undefined);
-    setWaterNote("");
+  const handleWaterNow = async (includeNote = false) => {
+    setWatering(true);
+    try {
+      await onWaterFlower(
+        flower.id,
+        includeNote ? waterNote.trim() || undefined : undefined,
+      );
+      if (includeNote) {
+        setWaterNote("");
+      }
+    } finally {
+      setWatering(false);
+    }
+  };
+
+  const handleHeroFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadingHero(true);
+    try {
+      await onUploadPhoto(flower.id, file);
+    } finally {
+      setUploadingHero(false);
+    }
+  };
+
+  const handleOpenHeroLightbox = () => {
+    if (!latestPhoto) return;
+    setHeroLightboxId(latestPhoto.id);
+    setHeroLightboxUrl(heroUrl);
+    setHeroLightboxOpen(true);
   };
 
   const handleCalculateSunlight = async () => {
@@ -305,6 +452,13 @@ export function FlowerDetailsDrawer({
   };
 
   const stateKey = status?.state ?? "unknown";
+  const statusPillText = formatDrawerStatusPill(t, status);
+  const locationSubtitle = resolveFlowerLocationSubtitle(
+    flower,
+    floor,
+    roomName || t("summary.unassigned"),
+  );
+
   const suggestedInterval =
     lastAiResult?.suggested_watering_interval_days ??
     flower.care_info?.suggested_watering_interval_days;
@@ -320,6 +474,16 @@ export function FlowerDetailsDrawer({
 
   const historyNewestFirst = [...flower.watering_history].reverse();
 
+  const activeTemp =
+    climate?.temperature?.available && climate.temperature.value !== null
+      ? climate.temperature
+      : null;
+  const activeHumidity =
+    climate?.humidity?.available && climate.humidity.value !== null
+      ? climate.humidity
+      : null;
+  const hasClimate = Boolean(activeTemp || activeHumidity);
+
   return (
     <div
       className="fm-drawer-backdrop"
@@ -333,9 +497,79 @@ export function FlowerDetailsDrawer({
         aria-modal="true"
         aria-label={flower.name}
       >
-        {/* Header: Name + inline edit + AskAI right next to the name */}
-        <header className="fm-drawer-header">
-          <div style={{ flex: 1, minWidth: 0 }}>
+        {/* Sticky Hero Header (always visible above scrolling tab body) */}
+        <header className="fm-drawer-sticky-header">
+          {/* Compact Rounded Hero Photo Banner */}
+          <div className="fm-drawer-hero">
+            {latestPhoto && heroUrl ? (
+              <>
+                <button
+                  type="button"
+                  className="fm-drawer-hero-photo-btn"
+                  title={t("plant.photoOpenFullscreen")}
+                  aria-label={t("plant.photoOpenFullscreen")}
+                  onClick={handleOpenHeroLightbox}
+                >
+                  <img src={heroUrl} alt={flower.name} />
+                  <span className="fm-drawer-hero-expand" aria-hidden="true">
+                    <Maximize2 size={13} />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="fm-drawer-hero-camera-btn"
+                  disabled={uploadingHero}
+                  title={t("plant.uploadPhoto")}
+                  aria-label={t("plant.uploadPhoto")}
+                  onClick={() => heroFileInputRef.current?.click()}
+                >
+                  {uploadingHero ? (
+                    <Loader2 size={14} className="fm-spin" aria-hidden="true" />
+                  ) : (
+                    <Camera size={14} aria-hidden="true" />
+                  )}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="fm-drawer-hero-empty"
+                disabled={uploadingHero}
+                onClick={() => heroFileInputRef.current?.click()}
+              >
+                {uploadingHero ? (
+                  <Loader2 size={20} className="fm-spin" aria-hidden="true" />
+                ) : (
+                  <Camera size={20} aria-hidden="true" />
+                )}
+                <span>
+                  {uploadingHero
+                    ? t("plant.uploadingPhoto")
+                    : t("plant.addHeroPhoto")}
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              className={`fm-drawer-close-btn ${latestPhoto && heroUrl ? "is-over-photo" : ""}`}
+              aria-label={t("plant.closeDetails")}
+              onClick={onClose}
+            >
+              <X size={16} />
+            </button>
+
+            <input
+              ref={heroFileInputRef}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => void handleHeroFileChange(e)}
+            />
+          </div>
+
+          {/* Plant Identity: Name + inline Rename/Species + Zone · Room + Live Status Pill */}
+          <div className="fm-drawer-identity">
             {editingName ? (
               <div className="fm-quickmenu-rename">
                 <input
@@ -384,58 +618,116 @@ export function FlowerDetailsDrawer({
               </div>
             ) : (
               <>
-                <div className="fm-drawer-title-row">
-                  <h2 className="fm-drawer-title">{flower.name}</h2>
-                  <button
-                    type="button"
-                    className="fm-icon-btn"
-                    title={t("plant.rename")}
-                    aria-label={t("plant.rename")}
-                    onClick={() => setEditingName(true)}
-                  >
-                    <Pencil size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    className="fm-btn-ai"
-                    disabled={askingAi || !aiAvailable}
-                    title={
-                      aiAvailable ? t("plant.askAi") : t("plant.aiUnavailable")
-                    }
-                    onClick={() => void handleAskAi()}
-                  >
-                    {askingAi ? (
-                      <Loader2 size={14} className="fm-spin" aria-hidden="true" />
-                    ) : (
-                      <Sparkles size={14} aria-hidden="true" />
-                    )}
-                    <span>
-                      {askingAi ? t("plant.askingAi") : t("plant.askAi")}
-                    </span>
-                  </button>
+                <div className="fm-drawer-identity-top">
+                  <div className="fm-drawer-name-group">
+                    <h2 className="fm-drawer-title">{flower.name}</h2>
+                    <button
+                      type="button"
+                      className="fm-icon-btn fm-drawer-edit-btn"
+                      title={t("plant.rename")}
+                      aria-label={t("plant.rename")}
+                      onClick={() => setEditingName(true)}
+                    >
+                      <Pencil size={13} />
+                    </button>
+                  </div>
+                  <span className={`fm-pill fm-pill-${stateKey}`}>
+                    {statusPillText}
+                  </span>
                 </div>
                 <div className="fm-drawer-sub">
-                  {flower.species && <span>{flower.species}</span>}
-                  <span>· {roomName}</span>
-                  <span className={`fm-pill fm-pill-${stateKey}`}>
-                    {t(`status.${stateKey}`)}
-                  </span>
+                  <span>{locationSubtitle}</span>
+                  {flower.species && (
+                    <span className="fm-drawer-species">· {flower.species}</span>
+                  )}
                 </div>
               </>
             )}
           </div>
 
-          <button
-            type="button"
-            className="fm-icon-btn"
-            aria-label={t("plant.closeDetails")}
-            onClick={onClose}
+          {/* Primary Action Row: Water Now + AskAI */}
+          <div className="fm-drawer-actions">
+            <button
+              type="button"
+              className="fm-btn fm-btn-primary fm-drawer-action-water"
+              disabled={watering}
+              onClick={() => void handleWaterNow(false)}
+            >
+              {watering ? (
+                <Loader2 size={15} className="fm-spin" aria-hidden="true" />
+              ) : (
+                <Droplets size={15} aria-hidden="true" />
+              )}
+              <span>
+                {watering ? t("care.watering") : t("plant.waterNowAction")}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="fm-btn-ai fm-drawer-action-ai"
+              disabled={askingAi || !aiAvailable}
+              title={aiAvailable ? t("plant.askAi") : t("plant.aiUnavailable")}
+              onClick={() => void handleAskAi()}
+            >
+              {askingAi ? (
+                <Loader2 size={14} className="fm-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles size={14} aria-hidden="true" />
+              )}
+              <span>{askingAi ? t("plant.askingAi") : t("plant.askAi")}</span>
+            </button>
+          </div>
+
+          {/* 3-Tab Underline Switcher */}
+          <div
+            className="fm-drawer-tabs"
+            role="tablist"
+            aria-label={t("plant.tabsAria")}
           >
-            <X size={18} />
-          </button>
+            <button
+              type="button"
+              role="tab"
+              id="fm-drawer-tab-overview"
+              aria-selected={activeTab === "overview"}
+              aria-controls="fm-drawer-panel-overview"
+              className={`fm-drawer-tab ${activeTab === "overview" ? "fm-drawer-tab-active" : ""}`}
+              onClick={() => setActiveTab("overview")}
+            >
+              {t("plant.tabOverview")}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="fm-drawer-tab-photos"
+              aria-selected={activeTab === "photos"}
+              aria-controls="fm-drawer-panel-photos"
+              className={`fm-drawer-tab ${activeTab === "photos" ? "fm-drawer-tab-active" : ""}`}
+              onClick={() => setActiveTab("photos")}
+            >
+              {t("plant.tabPhotos", { count: flower.photos.length })}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="fm-drawer-tab-setup"
+              aria-selected={activeTab === "setup"}
+              aria-controls="fm-drawer-panel-setup"
+              className={`fm-drawer-tab ${activeTab === "setup" ? "fm-drawer-tab-active" : ""}`}
+              onClick={() => setActiveTab("setup")}
+            >
+              {t("plant.tabSetup")}
+            </button>
+          </div>
         </header>
 
-        <div className="fm-drawer-body">
+        {/* Scrolling Tab Body */}
+        <div
+          className="fm-drawer-body"
+          role="tabpanel"
+          id={`fm-drawer-panel-${activeTab}`}
+          aria-labelledby={`fm-drawer-tab-${activeTab}`}
+        >
           {aiError && (
             <div className="fm-error-bar" role="alert">
               {aiError}
@@ -459,451 +751,558 @@ export function FlowerDetailsDrawer({
             </button>
           )}
 
-          {/* 1. Status Photo Hero & Timeline */}
-          <PhotoTimeline
-            t={t}
-            language={language}
-            flowerId={flower.id}
-            photos={flower.photos}
-            getPhotoUrl={getPhotoUrl}
-            onUploadPhoto={onUploadPhoto}
-            onDeletePhoto={onDeletePhoto}
-          />
-
-          {/* 2. Floating Care Info Card */}
-          <section className="fm-care-card" aria-label={t("plant.careCardTitle")}>
-            <div className="fm-drawer-section-header">
-              <h3 className="fm-drawer-section-title">
-                {t("plant.careCardTitle")}
-              </h3>
-              {flower.care_info && (
-                <span className="fm-dev-badge">
-                  {flower.care_info.source === "ai"
-                    ? t("plant.careSourceAi")
-                    : t("plant.careSourceManual")}
-                </span>
-              )}
-            </div>
-
-            {flower.care_info ? (
-              <>
-                <p className="fm-care-summary">{flower.care_info.summary}</p>
-                <div className="fm-care-grid">
-                  {flower.care_info.light_needs && (
-                    <div className="fm-care-row">
-                      <Sun size={15} aria-hidden="true" />
-                      <span className="fm-care-row-label">
-                        {t("plant.careLight")}
-                      </span>
-                      <span>{flower.care_info.light_needs}</span>
-                    </div>
-                  )}
-                  {flower.care_info.watering_notes && (
-                    <div className="fm-care-row">
-                      <Droplets size={15} aria-hidden="true" />
-                      <span className="fm-care-row-label">
-                        {t("plant.careWatering")}
-                      </span>
-                      <span>{flower.care_info.watering_notes}</span>
-                    </div>
-                  )}
-                  {flower.care_info.soil_needs && (
-                    <div className="fm-care-row">
-                      <Sprout size={15} aria-hidden="true" />
-                      <span className="fm-care-row-label">
-                        {t("plant.careSoil")}
-                      </span>
-                      <span>{flower.care_info.soil_needs}</span>
-                    </div>
-                  )}
-                </div>
-
-                {showIntervalSuggestion && (
-                  <button
-                    type="button"
-                    className="fm-suggestion-chip"
-                    onClick={() =>
-                      void handleApplySuggestedInterval(suggestedInterval)
-                    }
-                  >
-                    <Sparkles size={14} aria-hidden="true" />
-                    <span>
-                      {t("plant.careSuggestedInterval")}:{" "}
-                      {t("plant.applySuggestedInterval", {
-                        days: suggestedInterval,
-                      })}
-                    </span>
-                  </button>
-                )}
-              </>
-            ) : (
-              <div className="fm-care-empty">
-                <h4>{t("plant.careEmptyTitle")}</h4>
-                <p>{t("plant.careEmptySubtitle")}</p>
-                <button
-                  type="button"
-                  className="fm-btn-ai"
-                  disabled={askingAi || !aiAvailable}
-                  onClick={() => void handleAskAi()}
+          {/* TAB 1: OVERVIEW */}
+          {activeTab === "overview" && (
+            <>
+              {/* Sunlight & Microclimate Card */}
+              {(floor || hasClimate) && (
+                <section
+                  className="fm-drawer-section fm-sunlight-card"
+                  aria-label={t("plant.sunlightMicroclimateTitle")}
                 >
-                  {askingAi ? (
-                    <Loader2 size={14} className="fm-spin" aria-hidden="true" />
-                  ) : (
-                    <Sparkles size={14} aria-hidden="true" />
-                  )}
-                  <span>
-                    {askingAi ? t("plant.askingAi") : t("plant.careAskCta")}
-                  </span>
-                </button>
-              </div>
-            )}
-          </section>
-
-          {/* 2b. Daily Sunlight (4 seasons) */}
-          {floor && (
-            <section
-              className="fm-drawer-section fm-sunlight-card"
-              aria-label={t("plant.sunlightTitle")}
-            >
-              <div className="fm-drawer-section-header">
-                <div className="fm-sunlight-title-group">
-                  <h3 className="fm-drawer-section-title">
-                    {t("plant.sunlightTitle")}
-                  </h3>
-                  {flower.sunlight_estimate?.light_level && (
-                    <span
-                      className={`fm-light-level-badge fm-light-level-${flower.sunlight_estimate.light_level}`}
-                    >
-                      {t(`plant.lightLevel.${flower.sunlight_estimate.light_level}`)}
-                    </span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="fm-btn fm-btn-compact"
-                  disabled={calculatingSun}
-                  onClick={() => void handleCalculateSunlight()}
-                >
-                  {calculatingSun ? (
-                    <Loader2 size={13} className="fm-spin" aria-hidden="true" />
-                  ) : (
-                    <Sun size={13} aria-hidden="true" />
-                  )}
-                  <span>
-                    {flower.sunlight_estimate
-                      ? t("plant.sunlightRecalculate")
-                      : t("plant.sunlightCalculate")}
-                  </span>
-                </button>
-              </div>
-
-              {flower.sunlight_estimate ? (
-                <>
-                  <div className="fm-sunlight-grid">
-                    {(
-                      [
-                        [
-                          "plant.sunlightSpring",
-                          flower.sunlight_estimate.spring_min,
-                          flower.sunlight_estimate.spring_indirect_min,
-                        ],
-                        [
-                          "plant.sunlightSummer",
-                          flower.sunlight_estimate.summer_min,
-                          flower.sunlight_estimate.summer_indirect_min,
-                        ],
-                        [
-                          "plant.sunlightAutumn",
-                          flower.sunlight_estimate.autumn_min,
-                          flower.sunlight_estimate.autumn_indirect_min,
-                        ],
-                        [
-                          "plant.sunlightWinter",
-                          flower.sunlight_estimate.winter_min,
-                          flower.sunlight_estimate.winter_indirect_min,
-                        ],
-                      ] as const
-                    ).map(([labelKey, directMin, indirectMin]) => {
-                      const directHours = formatSunlightHours(directMin);
-                      const hasIndirect = typeof indirectMin === "number";
-                      const indirectHours = hasIndirect
-                        ? formatSunlightHours(indirectMin)
-                        : null;
-                      const tooltip = hasIndirect
-                        ? t("plant.sunlightDirectIndirectTooltip", {
-                            direct: directMin,
-                            indirect: indirectMin,
-                          })
-                        : t("plant.sunlightMinutesTooltip", {
-                            minutes: directMin,
-                          });
-                      return (
-                        <div
-                          key={labelKey}
-                          className="fm-sunlight-cell"
-                          title={tooltip}
+                  <div className="fm-drawer-section-header">
+                    <div className="fm-sunlight-title-group">
+                      <h3 className="fm-drawer-section-title">
+                        {t("plant.sunlightMicroclimateTitle")}
+                      </h3>
+                      {flower.sunlight_estimate?.light_level && (
+                        <span
+                          className={`fm-light-level-badge fm-light-level-${flower.sunlight_estimate.light_level}`}
                         >
-                          <span className="fm-sunlight-season">
-                            {t(labelKey)}
-                          </span>
-                          <div className="fm-sunlight-metric-row">
-                            <Sun
-                              size={11}
-                              className="fm-sunlight-icon-direct"
-                              aria-hidden="true"
-                            />
-                            <strong className="fm-sunlight-hours">
-                              {t("plant.sunlightHoursValue", {
-                                hours: directHours,
-                              })}
-                            </strong>
-                          </div>
-                          {indirectHours !== null && (
-                            <div className="fm-sunlight-metric-row fm-sunlight-metric-indirect">
+                          {t(
+                            `plant.lightLevel.${flower.sunlight_estimate.light_level}`,
+                          )}
+                        </span>
+                      )}
+                    </div>
+                    {floor && (
+                      <button
+                        type="button"
+                        className="fm-btn fm-btn-compact"
+                        disabled={calculatingSun}
+                        onClick={() => void handleCalculateSunlight()}
+                      >
+                        {calculatingSun ? (
+                          <Loader2
+                            size={13}
+                            className="fm-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Sun size={13} aria-hidden="true" />
+                        )}
+                        <span>
+                          {flower.sunlight_estimate
+                            ? t("plant.sunlightRecalculate")
+                            : t("plant.sunlightCalculate")}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+
+                  {floor &&
+                    (flower.sunlight_estimate ? (
+                      <>
+                        <div className="fm-sunlight-bars-grid">
+                          {(
+                            [
+                              [
+                                "plant.sunlightSpring",
+                                flower.sunlight_estimate.spring_min,
+                                flower.sunlight_estimate.spring_indirect_min,
+                              ],
+                              [
+                                "plant.sunlightSummer",
+                                flower.sunlight_estimate.summer_min,
+                                flower.sunlight_estimate.summer_indirect_min,
+                              ],
+                              [
+                                "plant.sunlightAutumn",
+                                flower.sunlight_estimate.autumn_min,
+                                flower.sunlight_estimate.autumn_indirect_min,
+                              ],
+                              [
+                                "plant.sunlightWinter",
+                                flower.sunlight_estimate.winter_min,
+                                flower.sunlight_estimate.winter_indirect_min,
+                              ],
+                            ] as const
+                          ).map(([labelKey, directMin, indirectMin]) => {
+                            const directHours = formatSunlightHours(directMin);
+                            const hasIndirect = typeof indirectMin === "number";
+                            const indirectHours = hasIndirect
+                              ? formatSunlightHours(indirectMin)
+                              : null;
+                            const { directPct, indirectPct } =
+                              computeSunlightBarPercents(
+                                directMin,
+                                indirectMin,
+                              );
+                            const tooltip = hasIndirect
+                              ? t("plant.sunlightDirectIndirectTooltip", {
+                                  direct: directMin,
+                                  indirect: indirectMin,
+                                })
+                              : t("plant.sunlightMinutesTooltip", {
+                                  minutes: directMin,
+                                });
+                            return (
+                              <div
+                                key={labelKey}
+                                className="fm-sunlight-bar-item"
+                                title={tooltip}
+                              >
+                                <div className="fm-sunlight-bar-head">
+                                  <span className="fm-sunlight-season">
+                                    {t(labelKey)}
+                                  </span>
+                                  <span className="fm-sunlight-bar-values">
+                                    <strong className="fm-sunlight-hours">
+                                      {t("plant.sunlightHoursValue", {
+                                        hours: directHours,
+                                      })}
+                                    </strong>
+                                    {indirectHours !== null && (
+                                      <span className="fm-sunlight-indirect-hours">
+                                        +{indirectHours}h
+                                      </span>
+                                    )}
+                                  </span>
+                                </div>
+                                <div
+                                  className="fm-sunlight-bar-track"
+                                  aria-hidden="true"
+                                >
+                                  {directPct > 0 && (
+                                    <span
+                                      className="fm-sunlight-bar-direct"
+                                      style={{ width: `${directPct}%` }}
+                                    />
+                                  )}
+                                  {indirectPct > 0 && (
+                                    <span
+                                      className="fm-sunlight-bar-indirect"
+                                      style={{ width: `${indirectPct}%` }}
+                                    />
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {flower.sunlight_estimate.spring_indirect_min !==
+                        undefined ? (
+                          <div className="fm-sunlight-legend">
+                            <span className="fm-sunlight-legend-item">
+                              <Sun
+                                size={11}
+                                className="fm-sunlight-icon-direct"
+                                aria-hidden="true"
+                              />
+                              <span>{t("plant.sunlightDirectShort")}</span>
+                            </span>
+                            <span className="fm-sunlight-legend-item">
                               <CloudSun
                                 size={11}
                                 className="fm-sunlight-icon-indirect"
                                 aria-hidden="true"
                               />
-                              <span className="fm-sunlight-indirect-hours">
-                                {t("plant.sunlightHoursValue", {
-                                  hours: indirectHours,
-                                })}
-                              </span>
-                            </div>
+                              <span>{t("plant.sunlightIndirectShort")}</span>
+                            </span>
+                          </div>
+                        ) : (
+                          <p className="fm-sunlight-hint">
+                            {t("plant.sunlightRecalcIndirectHint")}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="fm-sunlight-hint">
+                        {t("plant.sunlightEmpty")}
+                        {location && !location.configured
+                          ? ` ${t("plant.sunlightFallbackLocation")}`
+                          : ""}
+                      </p>
+                    ))}
+
+                  {hasClimate && (
+                    <div
+                      className="fm-drawer-climate-chip"
+                      aria-label={t("inspector.climateTitle")}
+                    >
+                      {activeTemp && (
+                        <span className="fm-drawer-climate-item">
+                          <Thermometer size={13} aria-hidden="true" />
+                          <span>{formatClimateReading(activeTemp)}</span>
+                        </span>
+                      )}
+                      {activeTemp && activeHumidity && (
+                        <span aria-hidden="true">·</span>
+                      )}
+                      {activeHumidity && (
+                        <span className="fm-drawer-climate-item">
+                          <Droplets size={13} aria-hidden="true" />
+                          <span>{formatClimateReading(activeHumidity)}</span>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* Care Guide Card */}
+              <section
+                className="fm-care-card"
+                aria-label={t("plant.careCardTitle")}
+              >
+                <div className="fm-drawer-section-header">
+                  <h3 className="fm-drawer-section-title">
+                    {t("plant.careCardTitle")}
+                  </h3>
+                  {flower.care_info && (
+                    <span className="fm-dev-badge">
+                      {flower.care_info.source === "ai"
+                        ? t("plant.careSourceAi")
+                        : t("plant.careSourceManual")}
+                    </span>
+                  )}
+                </div>
+
+                {flower.care_info ? (
+                  <>
+                    <p className="fm-care-summary">
+                      {flower.care_info.summary}
+                    </p>
+                    <div className="fm-care-grid">
+                      {flower.care_info.light_needs && (
+                        <div className="fm-care-row">
+                          <Sun size={15} aria-hidden="true" />
+                          <span className="fm-care-row-label">
+                            {t("plant.careLight")}
+                          </span>
+                          <span>{flower.care_info.light_needs}</span>
+                        </div>
+                      )}
+                      {flower.care_info.watering_notes && (
+                        <div className="fm-care-row">
+                          <Droplets size={15} aria-hidden="true" />
+                          <span className="fm-care-row-label">
+                            {t("plant.careWatering")}
+                          </span>
+                          <span>{flower.care_info.watering_notes}</span>
+                        </div>
+                      )}
+                      {flower.care_info.soil_needs && (
+                        <div className="fm-care-row">
+                          <Sprout size={15} aria-hidden="true" />
+                          <span className="fm-care-row-label">
+                            {t("plant.careSoil")}
+                          </span>
+                          <span>{flower.care_info.soil_needs}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {showIntervalSuggestion && (
+                      <button
+                        type="button"
+                        className="fm-suggestion-chip"
+                        onClick={() =>
+                          void handleApplySuggestedInterval(suggestedInterval)
+                        }
+                      >
+                        <Sparkles size={14} aria-hidden="true" />
+                        <span>
+                          {t("plant.careSuggestedInterval")}:{" "}
+                          {t("plant.applySuggestedInterval", {
+                            days: suggestedInterval,
+                          })}
+                        </span>
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <div className="fm-care-empty">
+                    <h4>{t("plant.careEmptyTitle")}</h4>
+                    <p>{t("plant.careEmptySubtitle")}</p>
+                    <button
+                      type="button"
+                      className="fm-btn-ai"
+                      disabled={askingAi || !aiAvailable}
+                      onClick={() => void handleAskAi()}
+                    >
+                      {askingAi ? (
+                        <Loader2
+                          size={14}
+                          className="fm-spin"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Sparkles size={14} aria-hidden="true" />
+                      )}
+                      <span>
+                        {askingAi ? t("plant.askingAi") : t("plant.careAskCta")}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </section>
+
+              {/* Recent Watering Card */}
+              <section className="fm-drawer-section">
+                <h3 className="fm-drawer-section-title">
+                  {t("plant.historyTitle")}
+                </h3>
+
+                <div className="fm-water-row">
+                  <input
+                    type="text"
+                    className="fm-input"
+                    placeholder={t("plant.waterNotePlaceholder")}
+                    value={waterNote}
+                    onChange={(e) => setWaterNote(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") void handleWaterNow(true);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="fm-btn"
+                    disabled={watering}
+                    onClick={() => void handleWaterNow(true)}
+                  >
+                    <Droplets size={14} aria-hidden="true" />
+                    <span>{t("plant.logWatering")}</span>
+                  </button>
+                </div>
+
+                {historyNewestFirst.length === 0 ? (
+                  <p className="fm-quickmenu-sub">{t("plant.historyEmpty")}</p>
+                ) : (
+                  <ul className="fm-history-list">
+                    {historyNewestFirst.map((ev) => (
+                      <li key={ev.id} className="fm-history-item">
+                        <div>
+                          <span>{formatDateTime(ev.timestamp, language)}</span>
+                          {ev.note && (
+                            <span className="fm-history-note">{ev.note}</span>
                           )}
                         </div>
+                        <button
+                          type="button"
+                          className="fm-btn fm-btn-compact"
+                          onClick={() => void onUnwaterFlower(flower.id, ev.id)}
+                        >
+                          <RotateCcw size={13} aria-hidden="true" />
+                          <span>{t("plant.undoWatering")}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </>
+          )}
+
+          {/* TAB 2: PHOTOS (N) */}
+          {activeTab === "photos" && (
+            <PhotoTimeline
+              t={t}
+              language={language}
+              flowerId={flower.id}
+              photos={flower.photos}
+              getPhotoUrl={getPhotoUrl}
+              onUploadPhoto={onUploadPhoto}
+              onDeletePhoto={onDeletePhoto}
+            />
+          )}
+
+          {/* TAB 3: SETUP */}
+          {activeTab === "setup" && (
+            <section className="fm-drawer-section">
+              <h3 className="fm-drawer-section-title">
+                {t("plant.scheduleTitle")}
+              </h3>
+
+              <div className="fm-form-grid">
+                <label className="fm-form-field">
+                  <span>{t("plant.intervalDays")}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={365}
+                    step={1}
+                    className="fm-input"
+                    placeholder={t("plant.intervalPlaceholder")}
+                    value={intervalDraft}
+                    onChange={(e) => setIntervalDraft(e.target.value)}
+                  />
+                </label>
+
+                <label className="fm-form-field">
+                  <span>{t("plant.dueSoonHours")}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={168}
+                    step={1}
+                    className="fm-input"
+                    value={dueSoonDraft}
+                    onChange={(e) => setDueSoonDraft(e.target.value)}
+                  />
+                </label>
+
+                <label className="fm-form-field fm-form-field-full">
+                  <span>{t("plant.moistureSensor")}</span>
+                  <select
+                    className="fm-select"
+                    value={moistureEntityDraft}
+                    onChange={(e) => setMoistureEntityDraft(e.target.value)}
+                  >
+                    <option value="">{t("plant.moistureNone")}</option>
+                    {moistureSensors.map((sensor) => (
+                      <option key={sensor.entity_id} value={sensor.entity_id}>
+                        {sensor.friendly_name} ({sensor.state}
+                        {sensor.unit_of_measurement ?? ""})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                {moistureEntityDraft && (
+                  <label className="fm-form-field fm-form-field-full">
+                    <span>
+                      {t("plant.moistureThreshold")}
+                      {status?.moisture_value !== null &&
+                      status?.moisture_value !== undefined
+                        ? ` · ${t("summary.moisture")}: ${status.moisture_value}%`
+                        : ""}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      step={1}
+                      className="fm-input"
+                      value={moistureThresholdDraft}
+                      onChange={(e) =>
+                        setMoistureThresholdDraft(e.target.value)
+                      }
+                    />
+                  </label>
+                )}
+              </div>
+
+              <div className="fm-drawer-setup-divider" />
+
+              <h3 className="fm-drawer-section-title">
+                {t("plant.dimensionsTitle")}
+              </h3>
+
+              <div className="fm-form-grid">
+                <label className="fm-form-field">
+                  <span>{t("inspector.flowerDiameter")}</span>
+                  <input
+                    type="number"
+                    min={MIN_DIAMETER_M}
+                    max={MAX_DIAMETER_M}
+                    step={0.05}
+                    className="fm-input"
+                    value={diameterDraft}
+                    onChange={(e) => setDiameterDraft(e.target.value)}
+                  />
+                </label>
+
+                <label className="fm-form-field">
+                  <span>{t("inspector.flowerHeight")}</span>
+                  <input
+                    type="number"
+                    min={MIN_PLANT_HEIGHT_M}
+                    max={MAX_PLANT_HEIGHT_M}
+                    step={0.05}
+                    className="fm-input"
+                    value={heightDraft}
+                    onChange={(e) => setHeightDraft(e.target.value)}
+                  />
+                </label>
+
+                <div className="fm-form-field fm-form-field-full">
+                  <label className="fm-form-field">
+                    <span>{t("plant.elevationLabel")}</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={2.5}
+                      step={0.05}
+                      className="fm-input"
+                      value={zDraft}
+                      onChange={(e) => setZDraft(e.target.value)}
+                    />
+                  </label>
+                  <div className="fm-preset-row">
+                    {(
+                      [
+                        [0, "plant.elevationPresetFloor"],
+                        [0.75, "plant.elevationPresetTable"],
+                        [0.9, "plant.elevationPresetSill"],
+                        [1.5, "plant.elevationPresetShelf"],
+                      ] as const
+                    ).map(([presetM, labelKey]) => {
+                      const isActive =
+                        Math.abs((flower.z ?? 0) - presetM) < 0.01;
+                      return (
+                        <button
+                          key={presetM}
+                          type="button"
+                          className={`fm-preset-chip ${isActive ? "fm-preset-chip-active" : ""}`}
+                          onClick={() => {
+                            setZDraft(presetM.toFixed(2));
+                            void onUpsertFlower(
+                              buildUpsertPayload({ z: presetM }),
+                            );
+                          }}
+                        >
+                          {t(labelKey)}
+                        </button>
                       );
                     })}
                   </div>
-                  {flower.sunlight_estimate.spring_indirect_min !== undefined ? (
-                    <div className="fm-sunlight-legend">
-                      <span className="fm-sunlight-legend-item">
-                        <Sun size={11} className="fm-sunlight-icon-direct" aria-hidden="true" />
-                        <span>{t("plant.sunlightDirectShort")}</span>
-                      </span>
-                      <span className="fm-sunlight-legend-item">
-                        <CloudSun size={11} className="fm-sunlight-icon-indirect" aria-hidden="true" />
-                        <span>{t("plant.sunlightIndirectShort")}</span>
-                      </span>
-                    </div>
-                  ) : (
-                    <p className="fm-sunlight-hint">
-                      {t("plant.sunlightRecalcIndirectHint")}
-                    </p>
-                  )}
-                  <p className="fm-sunlight-hint">
-                    {t("plant.sunlightResetHint")}
-                    {location && !location.configured
-                      ? ` ${t("plant.sunlightFallbackLocation")}`
-                      : ""}
-                  </p>
-                </>
-              ) : (
-                <p className="fm-sunlight-hint">
-                  {t("plant.sunlightEmpty")}
-                  {location && !location.configured
-                    ? ` ${t("plant.sunlightFallbackLocation")}`
-                    : ""}
-                </p>
-              )}
-            </section>
-          )}
-
-          {/* 3. Watering Schedule & Soil Moisture Sensor */}
-          <section className="fm-drawer-section">
-            <h3 className="fm-drawer-section-title">
-              {t("plant.scheduleTitle")}
-            </h3>
-
-            <div className="fm-form-grid">
-              <label className="fm-form-field">
-                <span>{t("plant.intervalDays")}</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={365}
-                  step={1}
-                  className="fm-input"
-                  placeholder={t("plant.intervalPlaceholder")}
-                  value={intervalDraft}
-                  onChange={(e) => setIntervalDraft(e.target.value)}
-                />
-              </label>
-
-              <label className="fm-form-field">
-                <span>{t("plant.dueSoonHours")}</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={168}
-                  step={1}
-                  className="fm-input"
-                  value={dueSoonDraft}
-                  onChange={(e) => setDueSoonDraft(e.target.value)}
-                />
-              </label>
-
-              <label className="fm-form-field fm-form-field-full">
-                <span>{t("plant.moistureSensor")}</span>
-                <select
-                  className="fm-select"
-                  value={moistureEntityDraft}
-                  onChange={(e) => setMoistureEntityDraft(e.target.value)}
-                >
-                  <option value="">{t("plant.moistureNone")}</option>
-                  {moistureSensors.map((sensor) => (
-                    <option key={sensor.entity_id} value={sensor.entity_id}>
-                      {sensor.friendly_name} ({sensor.state}
-                      {sensor.unit_of_measurement ?? ""})
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              {moistureEntityDraft && (
-                <label className="fm-form-field fm-form-field-full">
-                  <span>
-                    {t("plant.moistureThreshold")}
-                    {status?.moisture_value !== null &&
-                    status?.moisture_value !== undefined
-                      ? ` · ${t("summary.moisture")}: ${status.moisture_value}%`
-                      : ""}
-                  </span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={1}
-                    className="fm-input"
-                    value={moistureThresholdDraft}
-                    onChange={(e) => setMoistureThresholdDraft(e.target.value)}
-                  />
-                </label>
-              )}
-
-              <label className="fm-form-field">
-                <span>{t("inspector.flowerHeight")}</span>
-                <input
-                  type="number"
-                  min={MIN_PLANT_HEIGHT_M}
-                  max={MAX_PLANT_HEIGHT_M}
-                  step={0.05}
-                  className="fm-input"
-                  value={heightDraft}
-                  onChange={(e) => setHeightDraft(e.target.value)}
-                />
-              </label>
-
-              <div className="fm-form-field fm-form-field-full">
-                <label className="fm-form-field">
-                  <span>{t("plant.elevationLabel")}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={2.5}
-                    step={0.05}
-                    className="fm-input"
-                    value={zDraft}
-                    onChange={(e) => setZDraft(e.target.value)}
-                  />
-                </label>
-                <div className="fm-preset-row">
-                  {(
-                    [
-                      [0, "plant.elevationPresetFloor"],
-                      [0.75, "plant.elevationPresetTable"],
-                      [0.9, "plant.elevationPresetSill"],
-                      [1.5, "plant.elevationPresetShelf"],
-                    ] as const
-                  ).map(([presetM, labelKey]) => {
-                    const isActive = Math.abs((flower.z ?? 0) - presetM) < 0.01;
-                    return (
-                      <button
-                        key={presetM}
-                        type="button"
-                        className={`fm-preset-chip ${isActive ? "fm-preset-chip-active" : ""}`}
-                        onClick={() => {
-                          setZDraft(presetM.toFixed(2));
-                          void onUpsertFlower(
-                            buildUpsertPayload({ z: presetM }),
-                          );
-                        }}
-                      >
-                        {t(labelKey)}
-                      </button>
-                    );
-                  })}
                 </div>
               </div>
-            </div>
 
-            <div>
-              <button
-                type="button"
-                className="fm-btn"
-                onClick={() => void handleSaveSchedule()}
-              >
-                <Check size={14} aria-hidden="true" />
-                <span>{t("plant.saveSchedule")}</span>
-              </button>
-            </div>
-          </section>
-
-          {/* 4. Log Watering & History with Undo */}
-          <section className="fm-drawer-section">
-            <h3 className="fm-drawer-section-title">
-              {t("plant.historyTitle")}
-            </h3>
-
-            <div className="fm-water-row">
-              <input
-                type="text"
-                className="fm-input"
-                placeholder={t("plant.waterNotePlaceholder")}
-                value={waterNote}
-                onChange={(e) => setWaterNote(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") void handleWaterNow();
-                }}
-              />
-              <button
-                type="button"
-                className="fm-btn fm-btn-primary"
-                onClick={() => void handleWaterNow()}
-              >
-                <Droplets size={14} aria-hidden="true" />
-                <span>{t("summary.waterNow")}</span>
-              </button>
-            </div>
-
-            {historyNewestFirst.length === 0 ? (
-              <p className="fm-quickmenu-sub">{t("plant.historyEmpty")}</p>
-            ) : (
-              <ul className="fm-history-list">
-                {historyNewestFirst.map((ev) => (
-                  <li key={ev.id} className="fm-history-item">
-                    <div>
-                      <span>{formatDateTime(ev.timestamp, language)}</span>
-                      {ev.note && (
-                        <span className="fm-history-note">{ev.note}</span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      className="fm-btn"
-                      onClick={() => void onUnwaterFlower(flower.id, ev.id)}
-                    >
-                      <RotateCcw size={13} aria-hidden="true" />
-                      <span>{t("plant.undoWatering")}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+              <div className="fm-drawer-setup-actions">
+                <button
+                  type="button"
+                  className="fm-btn fm-btn-primary"
+                  disabled={savingSetup}
+                  onClick={() => void handleSaveSetup()}
+                >
+                  {savingSetup ? (
+                    <Loader2 size={14} className="fm-spin" aria-hidden="true" />
+                  ) : (
+                    <Check size={14} aria-hidden="true" />
+                  )}
+                  <span>{t("plant.saveSchedule")}</span>
+                </button>
+              </div>
+            </section>
+          )}
         </div>
       </aside>
+
+      {heroLightboxOpen && latestPhoto && (
+        <PhotoLightbox
+          t={t}
+          language={language}
+          photos={photosNewestFirst}
+          activePhotoId={heroLightboxId ?? latestPhoto.id}
+          fullImageUrl={heroLightboxUrl || heroUrl}
+          thumbUrls={heroThumbUrls}
+          onSelectPhoto={setHeroLightboxId}
+          onClose={() => setHeroLightboxOpen(false)}
+        />
+      )}
     </div>
   );
 }

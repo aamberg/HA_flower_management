@@ -31351,15 +31351,50 @@ function Kg(e, t, n, r, i, a) {
 	};
 	return _.light_level = Wg(_), _;
 }
+// src/components/plant/flowerDetailsHelpers.ts
+function qg(e, t, n) {
+	let r = e.zone_id && t?.zones ? t.zones[e.zone_id] : void 0, i = e.room_id && t?.rooms ? t.rooms[e.room_id] : void 0;
+	return r && i ? `${r.name} · ${i.name}` : r ? r.name : i ? i.name : n;
+}
+function Jg(e, t, n) {
+	let r = e.zone_id ? n?.[e.zone_id] : void 0, i = e.room_id ? t?.[e.room_id] : void 0, a = (e, t) => e && e.available && e.value !== null ? e : t && t.available && t.value !== null ? t : null, o = a(r?.temperature, i?.temperature), s = a(r?.humidity, i?.humidity);
+	return !o && !s ? null : {
+		temperature: o,
+		humidity: s
+	};
+}
+function Yg(e) {
+	let t = e.value === null ? "" : Number.isInteger(e.value) ? String(e.value) : e.value.toFixed(1);
+	return e.unit ? e.unit === "%" ? `${t}%` : `${t} ${e.unit}` : t;
+}
+function Xg(e, t) {
+	let n = t?.state ?? "unknown";
+	if (n === "overdue") {
+		if (t?.reason === "low_moisture") return e("status.lowMoisture");
+		if (t?.hours_until_water !== null && t?.hours_until_water !== void 0) {
+			let n = Math.max(1, Math.round(Math.abs(t.hours_until_water)));
+			return n >= 24 ? e("care.overdueDays", { days: Math.round(n / 24) }) : e("care.overdueHours", { hours: n });
+		}
+		return e("status.overdue");
+	}
+	return n === "due_soon" ? t?.hours_until_water !== null && t?.hours_until_water !== void 0 ? e("plant.statusDueSoonHours", { hours: Math.max(1, Math.round(t.hours_until_water)) }) : e("status.due_soon") : n === "ok" ? t?.hours_until_water !== null && t?.hours_until_water !== void 0 ? t.hours_until_water >= 24 ? e("plant.statusOkDays", { days: Math.round(t.hours_until_water / 24) }) : e("plant.statusOkHours", { hours: Math.max(1, Math.round(t.hours_until_water)) }) : e("status.ok") : e("status.unknown");
+}
+function Zg(e, t, n = 480) {
+	let r = Math.max(1, n), i = Math.max(0, Number.isFinite(e) ? e : 0), a = typeof t == "number" && Number.isFinite(t) ? Math.max(0, t) : 0, o = Math.min(100, i / r * 100), s = Math.min(Math.max(0, 100 - o), a / r * 100);
+	return {
+		directPct: Math.round(o * 10) / 10,
+		indirectPct: Math.round(s * 10) / 10
+	};
+}
 // src/components/plant/PhotoLightbox.tsx
-function qg(e, t) {
+function Qg(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short"
 	}).format(n);
 }
-function Jg(e, t) {
+function $g(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		month: "short",
@@ -31368,12 +31403,12 @@ function Jg(e, t) {
 		minute: "2-digit"
 	}).format(n);
 }
-function Yg(e, t, n) {
+function e_(e, t, n) {
 	if (e.length <= 1) return null;
 	let r = e.findIndex((e) => e.id === t);
 	return r < 0 ? e[0]?.id ?? null : e[(r + n + e.length) % e.length]?.id ?? null;
 }
-function Xg({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
+function t_({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
 	let c = (0, y.useRef)(null), l = (0, y.useRef)(null), u = Math.max(0, n.findIndex((e) => e.id === r)), d = n[u], f = n.length > 1;
 	if ((0, y.useEffect)(() => {
 		l.current?.focus();
@@ -31382,10 +31417,10 @@ function Xg({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			if (e.key === "Escape") e.stopPropagation(), e.preventDefault(), s();
 			else if (f) {
 				if (e.key === "ArrowLeft") {
-					let t = Yg(n, r, -1);
+					let t = e_(n, r, -1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				} else if (e.key === "ArrowRight") {
-					let t = Yg(n, r, 1);
+					let t = e_(n, r, 1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				}
 			}
@@ -31404,8 +31439,8 @@ function Xg({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			inline: "center"
 		});
 	}, [r, f]), !d) return null;
-	let p = qg(d.timestamp, t), m = (e) => {
-		let t = Yg(n, r, e);
+	let p = Qg(d.timestamp, t), m = (e) => {
+		let t = e_(n, r, e);
 		t && o(t);
 	};
 	return /* @__PURE__ */ (0, J.jsxs)("div", {
@@ -31491,7 +31526,7 @@ function Xg({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 				role: "list",
 				"aria-label": e("plant.photoTimelineAria"),
 				children: n.map((n) => {
-					let r = n.id === d.id, i = a[n.id], s = qg(n.timestamp, t), l = Jg(n.timestamp, t);
+					let r = n.id === d.id, i = a[n.id], s = Qg(n.timestamp, t), l = $g(n.timestamp, t);
 					return /* @__PURE__ */ (0, J.jsxs)("button", {
 						ref: r ? c : null,
 						type: "button",
@@ -31520,7 +31555,7 @@ function Xg({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 	});
 }
 // src/components/plant/PhotoTimeline.tsx
-function Zg({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onDeletePhoto: o }) {
+function n_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onDeletePhoto: o }) {
 	let s = (0, y.useRef)(null), [c, l] = (0, y.useState)(r.length > 0 ? r[r.length - 1]?.id ?? null : null), [u, d] = (0, y.useState)(""), [f, p] = (0, y.useState)({}), [m, h] = (0, y.useState)(!1), [g, _] = (0, y.useState)(!1);
 	(0, y.useEffect)(() => {
 		r.length === 0 ? (l(null), _(!1)) : l((e) => e && r.some((t) => t.id === e) ? e : r[r.length - 1]?.id ?? null);
@@ -31590,7 +31625,7 @@ function Zg({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					onClick: () => _(!0),
 					children: [/* @__PURE__ */ (0, J.jsx)("img", {
 						src: u,
-						alt: qg(v.timestamp, t)
+						alt: Qg(v.timestamp, t)
 					}), /* @__PURE__ */ (0, J.jsx)("span", {
 						className: "fm-photo-expand-badge",
 						"aria-hidden": "true",
@@ -31600,7 +31635,7 @@ function Zg({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					className: "fm-photo-hero-overlay",
 					children: [/* @__PURE__ */ (0, J.jsx)("span", {
 						className: "fm-photo-date-badge",
-						children: qg(v.timestamp, t)
+						children: Qg(v.timestamp, t)
 					}), /* @__PURE__ */ (0, J.jsx)("button", {
 						type: "button",
 						className: "fm-icon-btn",
@@ -31633,11 +31668,11 @@ function Zg({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 						type: "button",
 						role: "listitem",
 						className: `fm-photo-thumb ${r ? "fm-photo-thumb-active" : ""}`,
-						title: qg(n.timestamp, t),
+						title: Qg(n.timestamp, t),
 						onClick: () => l(n.id),
 						children: [i && /* @__PURE__ */ (0, J.jsx)("img", {
 							src: i,
-							alt: qg(n.timestamp, t)
+							alt: Qg(n.timestamp, t)
 						}), n.ai_health_note && /* @__PURE__ */ (0, J.jsx)("span", {
 							className: "fm-photo-thumb-dot",
 							title: e("plant.photoHealthNote")
@@ -31652,7 +31687,7 @@ function Zg({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				hidden: !0,
 				onChange: (e) => void b(e)
 			}),
-			g && v && /* @__PURE__ */ (0, J.jsx)(Xg, {
+			g && v && /* @__PURE__ */ (0, J.jsx)(t_, {
 				t: e,
 				language: t,
 				photos: x,
@@ -31666,17 +31701,18 @@ function Zg({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 	});
 }
 // src/components/plant/FlowerDetailsDrawer.tsx
-function Qg(e, t) {
+var r_ = .05, i_ = 3;
+function a_(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short"
 	}).format(n);
 }
-function $g({ t: e, language: t, flower: n, floor: r, placeables: i = [], openingStates: a, location: o, roomName: s, status: c, aiAvailable: l, moistureSensors: u, onClose: d, onUpsertFlower: f, onWaterFlower: p, onUnwaterFlower: m, onUploadPhoto: h, onDeletePhoto: g, getPhotoUrl: _, onAskAi: v }) {
-	let [b, x] = (0, y.useState)(!1), [S, C] = (0, y.useState)(n.name), [w, T] = (0, y.useState)(n.species ?? ""), [E, D] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [O, k] = (0, y.useState)(String(n.due_soon_hours)), [A, j] = (0, y.useState)(n.moisture_entity_id ?? ""), [M, N] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [P, F] = (0, y.useState)((n.z ?? 0).toFixed(2)), [I, R] = (0, y.useState)(kh(n).toFixed(2)), [z, B] = (0, y.useState)(""), [V, H] = (0, y.useState)(!1), [ee, te] = (0, y.useState)(!1), [ne, re] = (0, y.useState)(null), [ie, ae] = (0, y.useState)(null);
+function o_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openingStates: a, location: o, roomName: s, climate: c, status: l, aiAvailable: u, moistureSensors: d, onClose: f, onUpsertFlower: p, onWaterFlower: m, onUnwaterFlower: h, onUploadPhoto: g, onDeletePhoto: _, getPhotoUrl: v, onAskAi: b }) {
+	let [x, S] = (0, y.useState)("overview"), [C, w] = (0, y.useState)(!1), [T, E] = (0, y.useState)(n.name), [D, O] = (0, y.useState)(n.species ?? ""), [k, A] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [j, M] = (0, y.useState)(String(n.due_soon_hours)), [P, F] = (0, y.useState)(n.moisture_entity_id ?? ""), [I, R] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [z, B] = (0, y.useState)(n.diameter_m.toFixed(2)), [V, H] = (0, y.useState)(kh(n).toFixed(2)), [ee, te] = (0, y.useState)((n.z ?? 0).toFixed(2)), [ne, re] = (0, y.useState)(""), [ie, ae] = (0, y.useState)(!1), [se, U] = (0, y.useState)(!1), [W, ce] = (0, y.useState)(!1), [le, ue] = (0, y.useState)(!1), [de, pe] = (0, y.useState)(null), [G, me] = (0, y.useState)(null), he = (0, y.useRef)(null), [ge, K] = (0, y.useState)(!1), [_e, ve] = (0, y.useState)(""), [q, ye] = (0, y.useState)(!1), [be, Se] = (0, y.useState)(null), [Ce, we] = (0, y.useState)(""), [Te, Ee] = (0, y.useState)({}), Oe = n.photos.length > 0 ? n.photos[n.photos.length - 1] : void 0, ke = (0, y.useMemo)(() => [...n.photos].reverse(), [n.photos]);
 	(0, y.useEffect)(() => {
-		C(n.name), T(n.species ?? ""), D(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), k(String(n.due_soon_hours)), j(n.moisture_entity_id ?? ""), N(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), F((n.z ?? 0).toFixed(2)), R(kh(n).toFixed(2));
+		E(n.name), O(n.species ?? ""), A(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), M(String(n.due_soon_hours)), F(n.moisture_entity_id ?? ""), R(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), B(n.diameter_m.toFixed(2)), H(kh(n).toFixed(2)), te((n.z ?? 0).toFixed(2));
 	}, [
 		n.id,
 		n.name,
@@ -31685,17 +31721,48 @@ function $g({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		n.due_soon_hours,
 		n.moisture_entity_id,
 		n.moisture_low_threshold,
-		n.z,
-		n.height_m
+		n.diameter_m,
+		n.height_m,
+		n.z
 	]), (0, y.useEffect)(() => {
-		ae(null), re(null), x(!1);
+		S("overview"), me(null), pe(null), w(!1), ye(!1), Se(null), Ee({});
 	}, [n.id]), (0, y.useEffect)(() => {
+		let e = !1;
+		if (!Oe) ve(""), ye(!1);
+		else return v(Oe.id, "full").then((t) => {
+			e || ve(t);
+		}), () => {
+			e = !0;
+		};
+	}, [Oe?.id, v]), (0, y.useEffect)(() => {
+		if (!q) return;
+		let e = !1, t = be ?? Oe?.id ?? null;
+		t && v(t, "full").then((t) => {
+			e || we(t);
+		});
+		for (let t of n.photos) Te[t.id] || v(t.id, "thumb").then((n) => {
+			!e && n && Ee((e) => ({
+				...e,
+				[t.id]: n
+			}));
+		});
+		return () => {
+			e = !0;
+		};
+	}, [
+		q,
+		be,
+		Oe?.id,
+		n.photos,
+		v,
+		Te
+	]), (0, y.useEffect)(() => {
 		let e = (e) => {
-			e.key === "Escape" && d();
+			e.key === "Escape" && !q && f();
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
-	}, [d]);
-	let se = (e) => ({
+	}, [f, q]);
+	let Ae = (e) => ({
 		flower_id: n.id,
 		floor_id: n.floor_id,
 		name: n.name,
@@ -31711,51 +31778,74 @@ function $g({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		moisture_low_threshold: n.moisture_low_threshold,
 		care_info: n.care_info,
 		...e
-	}), U = async () => {
-		let e = S.trim();
-		e && (await f(se({
+	}), je = async () => {
+		let e = T.trim();
+		e && (await p(Ae({
 			name: e,
-			species: w.trim() || null
-		})), x(!1));
-	}, W = async () => {
-		let e = E.trim() ? Number.parseFloat(E) : null, t = Number.parseFloat(O), r = M.trim() ? Number.parseFloat(M) : null, i = Number.parseFloat(P), a = Number.parseFloat(I);
-		await f(se({
-			z: Number.isFinite(i) && i >= 0 ? Math.min(20, i) : n.z,
-			height_m: Number.isFinite(a) && a >= .05 && a <= 4 ? Eh(a) : n.height_m ?? null,
-			watering_interval_days: e !== null && Number.isFinite(e) && e > 0 ? e : null,
-			due_soon_hours: Number.isFinite(t) && t >= 0 ? t : n.due_soon_hours,
-			moisture_entity_id: A || null,
-			moisture_low_threshold: r !== null && Number.isFinite(r) ? Math.max(0, Math.min(100, r)) : null
-		}));
-	}, ce = async () => {
-		H(!0), re(null);
+			species: D.trim() || null
+		})), w(!1));
+	}, Me = async () => {
+		U(!0);
 		try {
-			let e = await v({
+			let e = k.trim() ? Number.parseFloat(k) : null, t = Number.parseFloat(j), r = I.trim() ? Number.parseFloat(I) : null, i = Number.parseFloat(z), a = Number.parseFloat(V), o = Number.parseFloat(ee);
+			await p(Ae({
+				diameter_m: Number.isFinite(i) && i >= r_ ? Math.min(i_, Math.round(i * 1e3) / 1e3) : n.diameter_m,
+				height_m: Number.isFinite(a) && a >= .05 && a <= 4 ? Eh(a) : n.height_m ?? null,
+				z: Number.isFinite(o) && o >= 0 ? Math.min(20, o) : n.z,
+				watering_interval_days: e !== null && Number.isFinite(e) && e > 0 ? e : null,
+				due_soon_hours: Number.isFinite(t) && t >= 0 ? t : n.due_soon_hours,
+				moisture_entity_id: P || null,
+				moisture_low_threshold: r !== null && Number.isFinite(r) ? Math.max(0, Math.min(100, r)) : null
+			}));
+		} finally {
+			U(!1);
+		}
+	}, Ne = async () => {
+		ce(!0), pe(null);
+		try {
+			let e = await b({
 				flower_id: n.id,
 				language: t,
 				apply_care_info: !0
 			});
-			ae(e);
+			me(e);
 		} catch (e) {
-			re(e instanceof Error ? e.message : String(e));
+			pe(e instanceof Error ? e.message : String(e));
 		} finally {
-			H(!1);
+			ce(!1);
 		}
-	}, le = async (e) => {
-		await f(se({
+	}, Pe = async (e) => {
+		await p(Ae({
 			name: e,
-			species: ie?.identified_species ?? n.species ?? null
-		})), ae((e) => e ? {
+			species: G?.identified_species ?? n.species ?? null
+		})), me((e) => e ? {
 			...e,
 			suggested_name: void 0
 		} : null);
-	}, ue = async (e) => {
-		D(String(e)), await f(se({ watering_interval_days: e }));
-	}, de = async () => {
-		await p(n.id, z.trim() || void 0), B("");
-	}, pe = async () => {
+	}, Fe = async (e) => {
+		A(String(e)), await p(Ae({ watering_interval_days: e }));
+	}, Ie = async (e = !1) => {
+		ae(!0);
+		try {
+			await m(n.id, e && ne.trim() || void 0), e && re("");
+		} finally {
+			ae(!1);
+		}
+	}, Le = async (e) => {
+		let t = e.target.files?.[0];
+		if (e.target.value = "", t) {
+			K(!0);
+			try {
+				await g(n.id, t);
+			} finally {
+				K(!1);
+			}
+		}
+	}, Re = () => {
+		Oe && (Se(Oe.id), we(_e), ye(!0));
+	}, Be = async () => {
 		if (r) {
-			te(!0);
+			ue(!0);
 			try {
 				let e = Kg(n, r, i, o ?? {
 					latitude: 52.52,
@@ -31763,371 +31853,557 @@ function $g({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 					time_zone: "UTC",
 					configured: !1
 				}, a, { effectiveHeightM: kh(n) });
-				await f(se({ sunlight_estimate: e }));
+				await p(Ae({ sunlight_estimate: e }));
 			} finally {
-				te(!1);
+				ue(!1);
 			}
 		}
-	}, G = c?.state ?? "unknown", me = ie?.suggested_watering_interval_days ?? n.care_info?.suggested_watering_interval_days, he = typeof me == "number" && me > 0 && me !== n.watering_interval_days, ge = !!ie?.suggested_name && ie?.suggested_name?.trim().toLowerCase() !== n.name.trim().toLowerCase(), K = [...n.watering_history].reverse();
-	return /* @__PURE__ */ (0, J.jsx)("div", {
+	}, Ve = l?.state ?? "unknown", He = Xg(e, l), Ue = qg(n, r, s || e("summary.unassigned")), We = G?.suggested_watering_interval_days ?? n.care_info?.suggested_watering_interval_days, Ge = typeof We == "number" && We > 0 && We !== n.watering_interval_days, Ke = !!G?.suggested_name && G?.suggested_name?.trim().toLowerCase() !== n.name.trim().toLowerCase(), Je = [...n.watering_history].reverse(), Ye = c?.temperature?.available && c.temperature.value !== null ? c.temperature : null, Xe = c?.humidity?.available && c.humidity.value !== null ? c.humidity : null, Ze = !!(Ye || Xe);
+	return /* @__PURE__ */ (0, J.jsxs)("div", {
 		className: "fm-drawer-backdrop",
 		onClick: (e) => {
-			e.target === e.currentTarget && d();
+			e.target === e.currentTarget && f();
 		},
-		children: /* @__PURE__ */ (0, J.jsxs)("aside", {
+		children: [/* @__PURE__ */ (0, J.jsxs)("aside", {
 			className: "fm-drawer",
 			role: "dialog",
 			"aria-modal": "true",
 			"aria-label": n.name,
 			children: [/* @__PURE__ */ (0, J.jsxs)("header", {
-				className: "fm-drawer-header",
-				children: [/* @__PURE__ */ (0, J.jsx)("div", {
-					style: {
-						flex: 1,
-						minWidth: 0
-					},
-					children: b ? /* @__PURE__ */ (0, J.jsxs)("div", {
-						className: "fm-quickmenu-rename",
+				className: "fm-drawer-sticky-header",
+				children: [
+					/* @__PURE__ */ (0, J.jsxs)("div", {
+						className: "fm-drawer-hero",
 						children: [
-							/* @__PURE__ */ (0, J.jsx)("input", {
-								type: "text",
-								className: "fm-input",
-								value: S,
-								autoFocus: !0,
-								"aria-label": e("inspector.flowerName"),
-								onChange: (e) => C(e.target.value),
-								onKeyDown: (e) => {
-									e.key === "Enter" && U();
-								}
-							}),
-							/* @__PURE__ */ (0, J.jsx)("input", {
-								type: "text",
-								className: "fm-input",
-								value: w,
-								placeholder: e("plant.speciesPlaceholder"),
-								"aria-label": e("inspector.flowerSpecies"),
-								onChange: (e) => T(e.target.value),
-								onKeyDown: (e) => {
-									e.key === "Enter" && U();
-								}
-							}),
-							/* @__PURE__ */ (0, J.jsxs)("div", {
-								className: "fm-quickmenu-rename-actions",
-								children: [/* @__PURE__ */ (0, J.jsxs)("button", {
-									type: "button",
-									className: "fm-btn fm-btn-primary",
-									onClick: () => void U(),
-									children: [/* @__PURE__ */ (0, J.jsx)(L, {
-										size: 14,
-										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("floors.saveName") })]
-								}), /* @__PURE__ */ (0, J.jsx)("button", {
-									type: "button",
-									className: "fm-btn",
-									onClick: () => {
-										x(!1), C(n.name), T(n.species ?? "");
-									},
-									children: e("floors.cancel")
+							Oe && _e ? /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsxs)("button", {
+								type: "button",
+								className: "fm-drawer-hero-photo-btn",
+								title: e("plant.photoOpenFullscreen"),
+								"aria-label": e("plant.photoOpenFullscreen"),
+								onClick: Re,
+								children: [/* @__PURE__ */ (0, J.jsx)("img", {
+									src: _e,
+									alt: n.name
+								}), /* @__PURE__ */ (0, J.jsx)("span", {
+									className: "fm-drawer-hero-expand",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, J.jsx)(De, { size: 13 })
 								})]
-							})
-						]
-					}) : /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsxs)("div", {
-						className: "fm-drawer-title-row",
-						children: [
-							/* @__PURE__ */ (0, J.jsx)("h2", {
-								className: "fm-drawer-title",
-								children: n.name
-							}),
-							/* @__PURE__ */ (0, J.jsx)("button", {
+							}), /* @__PURE__ */ (0, J.jsx)("button", {
 								type: "button",
-								className: "fm-icon-btn",
-								title: e("plant.rename"),
-								"aria-label": e("plant.rename"),
-								onClick: () => x(!0),
-								children: /* @__PURE__ */ (0, J.jsx)(ze, { size: 14 })
-							}),
-							/* @__PURE__ */ (0, J.jsxs)("button", {
-								type: "button",
-								className: "fm-btn-ai",
-								disabled: V || !l,
-								title: e(l ? "plant.askAi" : "plant.aiUnavailable"),
-								onClick: () => void ce(),
-								children: [V ? /* @__PURE__ */ (0, J.jsx)(xe, {
+								className: "fm-drawer-hero-camera-btn",
+								disabled: ge,
+								title: e("plant.uploadPhoto"),
+								"aria-label": e("plant.uploadPhoto"),
+								onClick: () => he.current?.click(),
+								children: ge ? /* @__PURE__ */ (0, J.jsx)(xe, {
 									size: 14,
 									className: "fm-spin",
 									"aria-hidden": "true"
-								}) : /* @__PURE__ */ (0, J.jsx)($e, {
+								}) : /* @__PURE__ */ (0, J.jsx)(N, {
 									size: 14,
 									"aria-hidden": "true"
-								}), /* @__PURE__ */ (0, J.jsx)("span", { children: e(V ? "plant.askingAi" : "plant.askAi") })]
+								})
+							})] }) : /* @__PURE__ */ (0, J.jsxs)("button", {
+								type: "button",
+								className: "fm-drawer-hero-empty",
+								disabled: ge,
+								onClick: () => he.current?.click(),
+								children: [ge ? /* @__PURE__ */ (0, J.jsx)(xe, {
+									size: 20,
+									className: "fm-spin",
+									"aria-hidden": "true"
+								}) : /* @__PURE__ */ (0, J.jsx)(N, {
+									size: 20,
+									"aria-hidden": "true"
+								}), /* @__PURE__ */ (0, J.jsx)("span", { children: e(ge ? "plant.uploadingPhoto" : "plant.addHeroPhoto") })]
+							}),
+							/* @__PURE__ */ (0, J.jsx)("button", {
+								type: "button",
+								className: `fm-drawer-close-btn ${Oe && _e ? "is-over-photo" : ""}`,
+								"aria-label": e("plant.closeDetails"),
+								onClick: f,
+								children: /* @__PURE__ */ (0, J.jsx)(ht, { size: 16 })
+							}),
+							/* @__PURE__ */ (0, J.jsx)("input", {
+								ref: he,
+								type: "file",
+								accept: "image/*",
+								hidden: !0,
+								onChange: (e) => void Le(e)
 							})
 						]
-					}), /* @__PURE__ */ (0, J.jsxs)("div", {
-						className: "fm-drawer-sub",
+					}),
+					/* @__PURE__ */ (0, J.jsx)("div", {
+						className: "fm-drawer-identity",
+						children: C ? /* @__PURE__ */ (0, J.jsxs)("div", {
+							className: "fm-quickmenu-rename",
+							children: [
+								/* @__PURE__ */ (0, J.jsx)("input", {
+									type: "text",
+									className: "fm-input",
+									value: T,
+									autoFocus: !0,
+									"aria-label": e("inspector.flowerName"),
+									onChange: (e) => E(e.target.value),
+									onKeyDown: (e) => {
+										e.key === "Enter" && je();
+									}
+								}),
+								/* @__PURE__ */ (0, J.jsx)("input", {
+									type: "text",
+									className: "fm-input",
+									value: D,
+									placeholder: e("plant.speciesPlaceholder"),
+									"aria-label": e("inspector.flowerSpecies"),
+									onChange: (e) => O(e.target.value),
+									onKeyDown: (e) => {
+										e.key === "Enter" && je();
+									}
+								}),
+								/* @__PURE__ */ (0, J.jsxs)("div", {
+									className: "fm-quickmenu-rename-actions",
+									children: [/* @__PURE__ */ (0, J.jsxs)("button", {
+										type: "button",
+										className: "fm-btn fm-btn-primary",
+										onClick: () => void je(),
+										children: [/* @__PURE__ */ (0, J.jsx)(L, {
+											size: 14,
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("floors.saveName") })]
+									}), /* @__PURE__ */ (0, J.jsx)("button", {
+										type: "button",
+										className: "fm-btn",
+										onClick: () => {
+											w(!1), E(n.name), O(n.species ?? "");
+										},
+										children: e("floors.cancel")
+									})]
+								})
+							]
+						}) : /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsxs)("div", {
+							className: "fm-drawer-identity-top",
+							children: [/* @__PURE__ */ (0, J.jsxs)("div", {
+								className: "fm-drawer-name-group",
+								children: [/* @__PURE__ */ (0, J.jsx)("h2", {
+									className: "fm-drawer-title",
+									children: n.name
+								}), /* @__PURE__ */ (0, J.jsx)("button", {
+									type: "button",
+									className: "fm-icon-btn fm-drawer-edit-btn",
+									title: e("plant.rename"),
+									"aria-label": e("plant.rename"),
+									onClick: () => w(!0),
+									children: /* @__PURE__ */ (0, J.jsx)(ze, { size: 13 })
+								})]
+							}), /* @__PURE__ */ (0, J.jsx)("span", {
+								className: `fm-pill fm-pill-${Ve}`,
+								children: He
+							})]
+						}), /* @__PURE__ */ (0, J.jsxs)("div", {
+							className: "fm-drawer-sub",
+							children: [/* @__PURE__ */ (0, J.jsx)("span", { children: Ue }), n.species && /* @__PURE__ */ (0, J.jsxs)("span", {
+								className: "fm-drawer-species",
+								children: ["· ", n.species]
+							})]
+						})] })
+					}),
+					/* @__PURE__ */ (0, J.jsxs)("div", {
+						className: "fm-drawer-actions",
+						children: [/* @__PURE__ */ (0, J.jsxs)("button", {
+							type: "button",
+							className: "fm-btn fm-btn-primary fm-drawer-action-water",
+							disabled: ie,
+							onClick: () => void Ie(!1),
+							children: [ie ? /* @__PURE__ */ (0, J.jsx)(xe, {
+								size: 15,
+								className: "fm-spin",
+								"aria-hidden": "true"
+							}) : /* @__PURE__ */ (0, J.jsx)(fe, {
+								size: 15,
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ (0, J.jsx)("span", { children: e(ie ? "care.watering" : "plant.waterNowAction") })]
+						}), /* @__PURE__ */ (0, J.jsxs)("button", {
+							type: "button",
+							className: "fm-btn-ai fm-drawer-action-ai",
+							disabled: W || !u,
+							title: e(u ? "plant.askAi" : "plant.aiUnavailable"),
+							onClick: () => void Ne(),
+							children: [W ? /* @__PURE__ */ (0, J.jsx)(xe, {
+								size: 14,
+								className: "fm-spin",
+								"aria-hidden": "true"
+							}) : /* @__PURE__ */ (0, J.jsx)($e, {
+								size: 14,
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ (0, J.jsx)("span", { children: e(W ? "plant.askingAi" : "plant.askAi") })]
+						})]
+					}),
+					/* @__PURE__ */ (0, J.jsxs)("div", {
+						className: "fm-drawer-tabs",
+						role: "tablist",
+						"aria-label": e("plant.tabsAria"),
 						children: [
-							n.species && /* @__PURE__ */ (0, J.jsx)("span", { children: n.species }),
-							/* @__PURE__ */ (0, J.jsxs)("span", { children: ["· ", s] }),
-							/* @__PURE__ */ (0, J.jsx)("span", {
-								className: `fm-pill fm-pill-${G}`,
-								children: e(`status.${G}`)
+							/* @__PURE__ */ (0, J.jsx)("button", {
+								type: "button",
+								role: "tab",
+								id: "fm-drawer-tab-overview",
+								"aria-selected": x === "overview",
+								"aria-controls": "fm-drawer-panel-overview",
+								className: `fm-drawer-tab ${x === "overview" ? "fm-drawer-tab-active" : ""}`,
+								onClick: () => S("overview"),
+								children: e("plant.tabOverview")
+							}),
+							/* @__PURE__ */ (0, J.jsx)("button", {
+								type: "button",
+								role: "tab",
+								id: "fm-drawer-tab-photos",
+								"aria-selected": x === "photos",
+								"aria-controls": "fm-drawer-panel-photos",
+								className: `fm-drawer-tab ${x === "photos" ? "fm-drawer-tab-active" : ""}`,
+								onClick: () => S("photos"),
+								children: e("plant.tabPhotos", { count: n.photos.length })
+							}),
+							/* @__PURE__ */ (0, J.jsx)("button", {
+								type: "button",
+								role: "tab",
+								id: "fm-drawer-tab-setup",
+								"aria-selected": x === "setup",
+								"aria-controls": "fm-drawer-panel-setup",
+								className: `fm-drawer-tab ${x === "setup" ? "fm-drawer-tab-active" : ""}`,
+								onClick: () => S("setup"),
+								children: e("plant.tabSetup")
 							})
 						]
-					})] })
-				}), /* @__PURE__ */ (0, J.jsx)("button", {
-					type: "button",
-					className: "fm-icon-btn",
-					"aria-label": e("plant.closeDetails"),
-					onClick: d,
-					children: /* @__PURE__ */ (0, J.jsx)(ht, { size: 18 })
-				})]
+					})
+				]
 			}), /* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-drawer-body",
+				role: "tabpanel",
+				id: `fm-drawer-panel-${x}`,
+				"aria-labelledby": `fm-drawer-tab-${x}`,
 				children: [
-					ne && /* @__PURE__ */ (0, J.jsx)("div", {
+					de && /* @__PURE__ */ (0, J.jsx)("div", {
 						className: "fm-error-bar",
 						role: "alert",
-						children: ne
+						children: de
 					}),
-					ge && ie?.suggested_name && /* @__PURE__ */ (0, J.jsxs)("button", {
+					Ke && G?.suggested_name && /* @__PURE__ */ (0, J.jsxs)("button", {
 						type: "button",
 						className: "fm-suggestion-chip",
-						onClick: () => void le(ie.suggested_name),
+						onClick: () => void Pe(G.suggested_name),
 						children: [/* @__PURE__ */ (0, J.jsx)($e, {
 							size: 14,
 							"aria-hidden": "true"
-						}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.applySuggestedName", { name: ie.suggested_name }) })]
+						}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.applySuggestedName", { name: G.suggested_name }) })]
 					}),
-					/* @__PURE__ */ (0, J.jsx)(Zg, {
+					x === "overview" && /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [
+						(r || Ze) && /* @__PURE__ */ (0, J.jsxs)("section", {
+							className: "fm-drawer-section fm-sunlight-card",
+							"aria-label": e("plant.sunlightMicroclimateTitle"),
+							children: [
+								/* @__PURE__ */ (0, J.jsxs)("div", {
+									className: "fm-drawer-section-header",
+									children: [/* @__PURE__ */ (0, J.jsxs)("div", {
+										className: "fm-sunlight-title-group",
+										children: [/* @__PURE__ */ (0, J.jsx)("h3", {
+											className: "fm-drawer-section-title",
+											children: e("plant.sunlightMicroclimateTitle")
+										}), n.sunlight_estimate?.light_level && /* @__PURE__ */ (0, J.jsx)("span", {
+											className: `fm-light-level-badge fm-light-level-${n.sunlight_estimate.light_level}`,
+											children: e(`plant.lightLevel.${n.sunlight_estimate.light_level}`)
+										})]
+									}), r && /* @__PURE__ */ (0, J.jsxs)("button", {
+										type: "button",
+										className: "fm-btn fm-btn-compact",
+										disabled: le,
+										onClick: () => void Be(),
+										children: [le ? /* @__PURE__ */ (0, J.jsx)(xe, {
+											size: 13,
+											className: "fm-spin",
+											"aria-hidden": "true"
+										}) : /* @__PURE__ */ (0, J.jsx)(st, {
+											size: 13,
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, J.jsx)("span", { children: n.sunlight_estimate ? e("plant.sunlightRecalculate") : e("plant.sunlightCalculate") })]
+									})]
+								}),
+								r && (n.sunlight_estimate ? /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsx)("div", {
+									className: "fm-sunlight-bars-grid",
+									children: [
+										[
+											"plant.sunlightSpring",
+											n.sunlight_estimate.spring_min,
+											n.sunlight_estimate.spring_indirect_min
+										],
+										[
+											"plant.sunlightSummer",
+											n.sunlight_estimate.summer_min,
+											n.sunlight_estimate.summer_indirect_min
+										],
+										[
+											"plant.sunlightAutumn",
+											n.sunlight_estimate.autumn_min,
+											n.sunlight_estimate.autumn_indirect_min
+										],
+										[
+											"plant.sunlightWinter",
+											n.sunlight_estimate.winter_min,
+											n.sunlight_estimate.winter_indirect_min
+										]
+									].map(([t, n, r]) => {
+										let i = Pg(n), a = typeof r == "number", o = a ? Pg(r) : null, { directPct: s, indirectPct: c } = Zg(n, r), l = a ? e("plant.sunlightDirectIndirectTooltip", {
+											direct: n,
+											indirect: r
+										}) : e("plant.sunlightMinutesTooltip", { minutes: n });
+										return /* @__PURE__ */ (0, J.jsxs)("div", {
+											className: "fm-sunlight-bar-item",
+											title: l,
+											children: [/* @__PURE__ */ (0, J.jsxs)("div", {
+												className: "fm-sunlight-bar-head",
+												children: [/* @__PURE__ */ (0, J.jsx)("span", {
+													className: "fm-sunlight-season",
+													children: e(t)
+												}), /* @__PURE__ */ (0, J.jsxs)("span", {
+													className: "fm-sunlight-bar-values",
+													children: [/* @__PURE__ */ (0, J.jsx)("strong", {
+														className: "fm-sunlight-hours",
+														children: e("plant.sunlightHoursValue", { hours: i })
+													}), o !== null && /* @__PURE__ */ (0, J.jsxs)("span", {
+														className: "fm-sunlight-indirect-hours",
+														children: [
+															"+",
+															o,
+															"h"
+														]
+													})]
+												})]
+											}), /* @__PURE__ */ (0, J.jsxs)("div", {
+												className: "fm-sunlight-bar-track",
+												"aria-hidden": "true",
+												children: [s > 0 && /* @__PURE__ */ (0, J.jsx)("span", {
+													className: "fm-sunlight-bar-direct",
+													style: { width: `${s}%` }
+												}), c > 0 && /* @__PURE__ */ (0, J.jsx)("span", {
+													className: "fm-sunlight-bar-indirect",
+													style: { width: `${c}%` }
+												})]
+											})]
+										}, t);
+									})
+								}), n.sunlight_estimate.spring_indirect_min === void 0 ? /* @__PURE__ */ (0, J.jsx)("p", {
+									className: "fm-sunlight-hint",
+									children: e("plant.sunlightRecalcIndirectHint")
+								}) : /* @__PURE__ */ (0, J.jsxs)("div", {
+									className: "fm-sunlight-legend",
+									children: [/* @__PURE__ */ (0, J.jsxs)("span", {
+										className: "fm-sunlight-legend-item",
+										children: [/* @__PURE__ */ (0, J.jsx)(st, {
+											size: 11,
+											className: "fm-sunlight-icon-direct",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.sunlightDirectShort") })]
+									}), /* @__PURE__ */ (0, J.jsxs)("span", {
+										className: "fm-sunlight-legend-item",
+										children: [/* @__PURE__ */ (0, J.jsx)(oe, {
+											size: 11,
+											className: "fm-sunlight-icon-indirect",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.sunlightIndirectShort") })]
+									})]
+								})] }) : /* @__PURE__ */ (0, J.jsxs)("p", {
+									className: "fm-sunlight-hint",
+									children: [e("plant.sunlightEmpty"), o && !o.configured ? ` ${e("plant.sunlightFallbackLocation")}` : ""]
+								})),
+								Ze && /* @__PURE__ */ (0, J.jsxs)("div", {
+									className: "fm-drawer-climate-chip",
+									"aria-label": e("inspector.climateTitle"),
+									children: [
+										Ye && /* @__PURE__ */ (0, J.jsxs)("span", {
+											className: "fm-drawer-climate-item",
+											children: [/* @__PURE__ */ (0, J.jsx)(lt, {
+												size: 13,
+												"aria-hidden": "true"
+											}), /* @__PURE__ */ (0, J.jsx)("span", { children: Yg(Ye) })]
+										}),
+										Ye && Xe && /* @__PURE__ */ (0, J.jsx)("span", {
+											"aria-hidden": "true",
+											children: "·"
+										}),
+										Xe && /* @__PURE__ */ (0, J.jsxs)("span", {
+											className: "fm-drawer-climate-item",
+											children: [/* @__PURE__ */ (0, J.jsx)(fe, {
+												size: 13,
+												"aria-hidden": "true"
+											}), /* @__PURE__ */ (0, J.jsx)("span", { children: Yg(Xe) })]
+										})
+									]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, J.jsxs)("section", {
+							className: "fm-care-card",
+							"aria-label": e("plant.careCardTitle"),
+							children: [/* @__PURE__ */ (0, J.jsxs)("div", {
+								className: "fm-drawer-section-header",
+								children: [/* @__PURE__ */ (0, J.jsx)("h3", {
+									className: "fm-drawer-section-title",
+									children: e("plant.careCardTitle")
+								}), n.care_info && /* @__PURE__ */ (0, J.jsx)("span", {
+									className: "fm-dev-badge",
+									children: n.care_info.source === "ai" ? e("plant.careSourceAi") : e("plant.careSourceManual")
+								})]
+							}), n.care_info ? /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [
+								/* @__PURE__ */ (0, J.jsx)("p", {
+									className: "fm-care-summary",
+									children: n.care_info.summary
+								}),
+								/* @__PURE__ */ (0, J.jsxs)("div", {
+									className: "fm-care-grid",
+									children: [
+										n.care_info.light_needs && /* @__PURE__ */ (0, J.jsxs)("div", {
+											className: "fm-care-row",
+											children: [
+												/* @__PURE__ */ (0, J.jsx)(st, {
+													size: 15,
+													"aria-hidden": "true"
+												}),
+												/* @__PURE__ */ (0, J.jsx)("span", {
+													className: "fm-care-row-label",
+													children: e("plant.careLight")
+												}),
+												/* @__PURE__ */ (0, J.jsx)("span", { children: n.care_info.light_needs })
+											]
+										}),
+										n.care_info.watering_notes && /* @__PURE__ */ (0, J.jsxs)("div", {
+											className: "fm-care-row",
+											children: [
+												/* @__PURE__ */ (0, J.jsx)(fe, {
+													size: 15,
+													"aria-hidden": "true"
+												}),
+												/* @__PURE__ */ (0, J.jsx)("span", {
+													className: "fm-care-row-label",
+													children: e("plant.careWatering")
+												}),
+												/* @__PURE__ */ (0, J.jsx)("span", { children: n.care_info.watering_notes })
+											]
+										}),
+										n.care_info.soil_needs && /* @__PURE__ */ (0, J.jsxs)("div", {
+											className: "fm-care-row",
+											children: [
+												/* @__PURE__ */ (0, J.jsx)(tt, {
+													size: 15,
+													"aria-hidden": "true"
+												}),
+												/* @__PURE__ */ (0, J.jsx)("span", {
+													className: "fm-care-row-label",
+													children: e("plant.careSoil")
+												}),
+												/* @__PURE__ */ (0, J.jsx)("span", { children: n.care_info.soil_needs })
+											]
+										})
+									]
+								}),
+								Ge && /* @__PURE__ */ (0, J.jsxs)("button", {
+									type: "button",
+									className: "fm-suggestion-chip",
+									onClick: () => void Fe(We),
+									children: [/* @__PURE__ */ (0, J.jsx)($e, {
+										size: 14,
+										"aria-hidden": "true"
+									}), /* @__PURE__ */ (0, J.jsxs)("span", { children: [
+										e("plant.careSuggestedInterval"),
+										":",
+										" ",
+										e("plant.applySuggestedInterval", { days: We })
+									] })]
+								})
+							] }) : /* @__PURE__ */ (0, J.jsxs)("div", {
+								className: "fm-care-empty",
+								children: [
+									/* @__PURE__ */ (0, J.jsx)("h4", { children: e("plant.careEmptyTitle") }),
+									/* @__PURE__ */ (0, J.jsx)("p", { children: e("plant.careEmptySubtitle") }),
+									/* @__PURE__ */ (0, J.jsxs)("button", {
+										type: "button",
+										className: "fm-btn-ai",
+										disabled: W || !u,
+										onClick: () => void Ne(),
+										children: [W ? /* @__PURE__ */ (0, J.jsx)(xe, {
+											size: 14,
+											className: "fm-spin",
+											"aria-hidden": "true"
+										}) : /* @__PURE__ */ (0, J.jsx)($e, {
+											size: 14,
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, J.jsx)("span", { children: e(W ? "plant.askingAi" : "plant.careAskCta") })]
+									})
+								]
+							})]
+						}),
+						/* @__PURE__ */ (0, J.jsxs)("section", {
+							className: "fm-drawer-section",
+							children: [
+								/* @__PURE__ */ (0, J.jsx)("h3", {
+									className: "fm-drawer-section-title",
+									children: e("plant.historyTitle")
+								}),
+								/* @__PURE__ */ (0, J.jsxs)("div", {
+									className: "fm-water-row",
+									children: [/* @__PURE__ */ (0, J.jsx)("input", {
+										type: "text",
+										className: "fm-input",
+										placeholder: e("plant.waterNotePlaceholder"),
+										value: ne,
+										onChange: (e) => re(e.target.value),
+										onKeyDown: (e) => {
+											e.key === "Enter" && Ie(!0);
+										}
+									}), /* @__PURE__ */ (0, J.jsxs)("button", {
+										type: "button",
+										className: "fm-btn",
+										disabled: ie,
+										onClick: () => void Ie(!0),
+										children: [/* @__PURE__ */ (0, J.jsx)(fe, {
+											size: 14,
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.logWatering") })]
+									})]
+								}),
+								Je.length === 0 ? /* @__PURE__ */ (0, J.jsx)("p", {
+									className: "fm-quickmenu-sub",
+									children: e("plant.historyEmpty")
+								}) : /* @__PURE__ */ (0, J.jsx)("ul", {
+									className: "fm-history-list",
+									children: Je.map((r) => /* @__PURE__ */ (0, J.jsxs)("li", {
+										className: "fm-history-item",
+										children: [/* @__PURE__ */ (0, J.jsxs)("div", { children: [/* @__PURE__ */ (0, J.jsx)("span", { children: a_(r.timestamp, t) }), r.note && /* @__PURE__ */ (0, J.jsx)("span", {
+											className: "fm-history-note",
+											children: r.note
+										})] }), /* @__PURE__ */ (0, J.jsxs)("button", {
+											type: "button",
+											className: "fm-btn fm-btn-compact",
+											onClick: () => void h(n.id, r.id),
+											children: [/* @__PURE__ */ (0, J.jsx)(qe, {
+												size: 13,
+												"aria-hidden": "true"
+											}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.undoWatering") })]
+										})]
+									}, r.id))
+								})
+							]
+						})
+					] }),
+					x === "photos" && /* @__PURE__ */ (0, J.jsx)(n_, {
 						t: e,
 						language: t,
 						flowerId: n.id,
 						photos: n.photos,
-						getPhotoUrl: _,
-						onUploadPhoto: h,
-						onDeletePhoto: g
+						getPhotoUrl: v,
+						onUploadPhoto: g,
+						onDeletePhoto: _
 					}),
-					/* @__PURE__ */ (0, J.jsxs)("section", {
-						className: "fm-care-card",
-						"aria-label": e("plant.careCardTitle"),
-						children: [/* @__PURE__ */ (0, J.jsxs)("div", {
-							className: "fm-drawer-section-header",
-							children: [/* @__PURE__ */ (0, J.jsx)("h3", {
-								className: "fm-drawer-section-title",
-								children: e("plant.careCardTitle")
-							}), n.care_info && /* @__PURE__ */ (0, J.jsx)("span", {
-								className: "fm-dev-badge",
-								children: n.care_info.source === "ai" ? e("plant.careSourceAi") : e("plant.careSourceManual")
-							})]
-						}), n.care_info ? /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [
-							/* @__PURE__ */ (0, J.jsx)("p", {
-								className: "fm-care-summary",
-								children: n.care_info.summary
-							}),
-							/* @__PURE__ */ (0, J.jsxs)("div", {
-								className: "fm-care-grid",
-								children: [
-									n.care_info.light_needs && /* @__PURE__ */ (0, J.jsxs)("div", {
-										className: "fm-care-row",
-										children: [
-											/* @__PURE__ */ (0, J.jsx)(st, {
-												size: 15,
-												"aria-hidden": "true"
-											}),
-											/* @__PURE__ */ (0, J.jsx)("span", {
-												className: "fm-care-row-label",
-												children: e("plant.careLight")
-											}),
-											/* @__PURE__ */ (0, J.jsx)("span", { children: n.care_info.light_needs })
-										]
-									}),
-									n.care_info.watering_notes && /* @__PURE__ */ (0, J.jsxs)("div", {
-										className: "fm-care-row",
-										children: [
-											/* @__PURE__ */ (0, J.jsx)(fe, {
-												size: 15,
-												"aria-hidden": "true"
-											}),
-											/* @__PURE__ */ (0, J.jsx)("span", {
-												className: "fm-care-row-label",
-												children: e("plant.careWatering")
-											}),
-											/* @__PURE__ */ (0, J.jsx)("span", { children: n.care_info.watering_notes })
-										]
-									}),
-									n.care_info.soil_needs && /* @__PURE__ */ (0, J.jsxs)("div", {
-										className: "fm-care-row",
-										children: [
-											/* @__PURE__ */ (0, J.jsx)(tt, {
-												size: 15,
-												"aria-hidden": "true"
-											}),
-											/* @__PURE__ */ (0, J.jsx)("span", {
-												className: "fm-care-row-label",
-												children: e("plant.careSoil")
-											}),
-											/* @__PURE__ */ (0, J.jsx)("span", { children: n.care_info.soil_needs })
-										]
-									})
-								]
-							}),
-							he && /* @__PURE__ */ (0, J.jsxs)("button", {
-								type: "button",
-								className: "fm-suggestion-chip",
-								onClick: () => void ue(me),
-								children: [/* @__PURE__ */ (0, J.jsx)($e, {
-									size: 14,
-									"aria-hidden": "true"
-								}), /* @__PURE__ */ (0, J.jsxs)("span", { children: [
-									e("plant.careSuggestedInterval"),
-									":",
-									" ",
-									e("plant.applySuggestedInterval", { days: me })
-								] })]
-							})
-						] }) : /* @__PURE__ */ (0, J.jsxs)("div", {
-							className: "fm-care-empty",
-							children: [
-								/* @__PURE__ */ (0, J.jsx)("h4", { children: e("plant.careEmptyTitle") }),
-								/* @__PURE__ */ (0, J.jsx)("p", { children: e("plant.careEmptySubtitle") }),
-								/* @__PURE__ */ (0, J.jsxs)("button", {
-									type: "button",
-									className: "fm-btn-ai",
-									disabled: V || !l,
-									onClick: () => void ce(),
-									children: [V ? /* @__PURE__ */ (0, J.jsx)(xe, {
-										size: 14,
-										className: "fm-spin",
-										"aria-hidden": "true"
-									}) : /* @__PURE__ */ (0, J.jsx)($e, {
-										size: 14,
-										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, J.jsx)("span", { children: e(V ? "plant.askingAi" : "plant.careAskCta") })]
-								})
-							]
-						})]
-					}),
-					r && /* @__PURE__ */ (0, J.jsxs)("section", {
-						className: "fm-drawer-section fm-sunlight-card",
-						"aria-label": e("plant.sunlightTitle"),
-						children: [/* @__PURE__ */ (0, J.jsxs)("div", {
-							className: "fm-drawer-section-header",
-							children: [/* @__PURE__ */ (0, J.jsxs)("div", {
-								className: "fm-sunlight-title-group",
-								children: [/* @__PURE__ */ (0, J.jsx)("h3", {
-									className: "fm-drawer-section-title",
-									children: e("plant.sunlightTitle")
-								}), n.sunlight_estimate?.light_level && /* @__PURE__ */ (0, J.jsx)("span", {
-									className: `fm-light-level-badge fm-light-level-${n.sunlight_estimate.light_level}`,
-									children: e(`plant.lightLevel.${n.sunlight_estimate.light_level}`)
-								})]
-							}), /* @__PURE__ */ (0, J.jsxs)("button", {
-								type: "button",
-								className: "fm-btn fm-btn-compact",
-								disabled: ee,
-								onClick: () => void pe(),
-								children: [ee ? /* @__PURE__ */ (0, J.jsx)(xe, {
-									size: 13,
-									className: "fm-spin",
-									"aria-hidden": "true"
-								}) : /* @__PURE__ */ (0, J.jsx)(st, {
-									size: 13,
-									"aria-hidden": "true"
-								}), /* @__PURE__ */ (0, J.jsx)("span", { children: n.sunlight_estimate ? e("plant.sunlightRecalculate") : e("plant.sunlightCalculate") })]
-							})]
-						}), n.sunlight_estimate ? /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [
-							/* @__PURE__ */ (0, J.jsx)("div", {
-								className: "fm-sunlight-grid",
-								children: [
-									[
-										"plant.sunlightSpring",
-										n.sunlight_estimate.spring_min,
-										n.sunlight_estimate.spring_indirect_min
-									],
-									[
-										"plant.sunlightSummer",
-										n.sunlight_estimate.summer_min,
-										n.sunlight_estimate.summer_indirect_min
-									],
-									[
-										"plant.sunlightAutumn",
-										n.sunlight_estimate.autumn_min,
-										n.sunlight_estimate.autumn_indirect_min
-									],
-									[
-										"plant.sunlightWinter",
-										n.sunlight_estimate.winter_min,
-										n.sunlight_estimate.winter_indirect_min
-									]
-								].map(([t, n, r]) => {
-									let i = Pg(n), a = typeof r == "number", o = a ? Pg(r) : null, s = a ? e("plant.sunlightDirectIndirectTooltip", {
-										direct: n,
-										indirect: r
-									}) : e("plant.sunlightMinutesTooltip", { minutes: n });
-									return /* @__PURE__ */ (0, J.jsxs)("div", {
-										className: "fm-sunlight-cell",
-										title: s,
-										children: [
-											/* @__PURE__ */ (0, J.jsx)("span", {
-												className: "fm-sunlight-season",
-												children: e(t)
-											}),
-											/* @__PURE__ */ (0, J.jsxs)("div", {
-												className: "fm-sunlight-metric-row",
-												children: [/* @__PURE__ */ (0, J.jsx)(st, {
-													size: 11,
-													className: "fm-sunlight-icon-direct",
-													"aria-hidden": "true"
-												}), /* @__PURE__ */ (0, J.jsx)("strong", {
-													className: "fm-sunlight-hours",
-													children: e("plant.sunlightHoursValue", { hours: i })
-												})]
-											}),
-											o !== null && /* @__PURE__ */ (0, J.jsxs)("div", {
-												className: "fm-sunlight-metric-row fm-sunlight-metric-indirect",
-												children: [/* @__PURE__ */ (0, J.jsx)(oe, {
-													size: 11,
-													className: "fm-sunlight-icon-indirect",
-													"aria-hidden": "true"
-												}), /* @__PURE__ */ (0, J.jsx)("span", {
-													className: "fm-sunlight-indirect-hours",
-													children: e("plant.sunlightHoursValue", { hours: o })
-												})]
-											})
-										]
-									}, t);
-								})
-							}),
-							n.sunlight_estimate.spring_indirect_min === void 0 ? /* @__PURE__ */ (0, J.jsx)("p", {
-								className: "fm-sunlight-hint",
-								children: e("plant.sunlightRecalcIndirectHint")
-							}) : /* @__PURE__ */ (0, J.jsxs)("div", {
-								className: "fm-sunlight-legend",
-								children: [/* @__PURE__ */ (0, J.jsxs)("span", {
-									className: "fm-sunlight-legend-item",
-									children: [/* @__PURE__ */ (0, J.jsx)(st, {
-										size: 11,
-										className: "fm-sunlight-icon-direct",
-										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.sunlightDirectShort") })]
-								}), /* @__PURE__ */ (0, J.jsxs)("span", {
-									className: "fm-sunlight-legend-item",
-									children: [/* @__PURE__ */ (0, J.jsx)(oe, {
-										size: 11,
-										className: "fm-sunlight-icon-indirect",
-										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.sunlightIndirectShort") })]
-								})]
-							}),
-							/* @__PURE__ */ (0, J.jsxs)("p", {
-								className: "fm-sunlight-hint",
-								children: [e("plant.sunlightResetHint"), o && !o.configured ? ` ${e("plant.sunlightFallbackLocation")}` : ""]
-							})
-						] }) : /* @__PURE__ */ (0, J.jsxs)("p", {
-							className: "fm-sunlight-hint",
-							children: [e("plant.sunlightEmpty"), o && !o.configured ? ` ${e("plant.sunlightFallbackLocation")}` : ""]
-						})]
-					}),
-					/* @__PURE__ */ (0, J.jsxs)("section", {
+					x === "setup" && /* @__PURE__ */ (0, J.jsxs)("section", {
 						className: "fm-drawer-section",
 						children: [
 							/* @__PURE__ */ (0, J.jsx)("h3", {
@@ -32146,8 +32422,8 @@ function $g({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 											step: 1,
 											className: "fm-input",
 											placeholder: e("plant.intervalPlaceholder"),
-											value: E,
-											onChange: (e) => D(e.target.value)
+											value: k,
+											onChange: (e) => A(e.target.value)
 										})]
 									}),
 									/* @__PURE__ */ (0, J.jsxs)("label", {
@@ -32158,20 +32434,20 @@ function $g({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 											max: 168,
 											step: 1,
 											className: "fm-input",
-											value: O,
-											onChange: (e) => k(e.target.value)
+											value: j,
+											onChange: (e) => M(e.target.value)
 										})]
 									}),
 									/* @__PURE__ */ (0, J.jsxs)("label", {
 										className: "fm-form-field fm-form-field-full",
 										children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.moistureSensor") }), /* @__PURE__ */ (0, J.jsxs)("select", {
 											className: "fm-select",
-											value: A,
-											onChange: (e) => j(e.target.value),
+											value: P,
+											onChange: (e) => F(e.target.value),
 											children: [/* @__PURE__ */ (0, J.jsx)("option", {
 												value: "",
 												children: e("plant.moistureNone")
-											}), u.map((e) => /* @__PURE__ */ (0, J.jsxs)("option", {
+											}), d.map((e) => /* @__PURE__ */ (0, J.jsxs)("option", {
 												value: e.entity_id,
 												children: [
 													e.friendly_name,
@@ -32183,28 +32459,50 @@ function $g({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 											}, e.entity_id))]
 										})]
 									}),
-									A && /* @__PURE__ */ (0, J.jsxs)("label", {
+									P && /* @__PURE__ */ (0, J.jsxs)("label", {
 										className: "fm-form-field fm-form-field-full",
-										children: [/* @__PURE__ */ (0, J.jsxs)("span", { children: [e("plant.moistureThreshold"), c?.moisture_value !== null && c?.moisture_value !== void 0 ? ` · ${e("summary.moisture")}: ${c.moisture_value}%` : ""] }), /* @__PURE__ */ (0, J.jsx)("input", {
+										children: [/* @__PURE__ */ (0, J.jsxs)("span", { children: [e("plant.moistureThreshold"), l?.moisture_value !== null && l?.moisture_value !== void 0 ? ` · ${e("summary.moisture")}: ${l.moisture_value}%` : ""] }), /* @__PURE__ */ (0, J.jsx)("input", {
 											type: "number",
 											min: 0,
 											max: 100,
 											step: 1,
 											className: "fm-input",
-											value: M,
-											onChange: (e) => N(e.target.value)
+											value: I,
+											onChange: (e) => R(e.target.value)
+										})]
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, J.jsx)("div", { className: "fm-drawer-setup-divider" }),
+							/* @__PURE__ */ (0, J.jsx)("h3", {
+								className: "fm-drawer-section-title",
+								children: e("plant.dimensionsTitle")
+							}),
+							/* @__PURE__ */ (0, J.jsxs)("div", {
+								className: "fm-form-grid",
+								children: [
+									/* @__PURE__ */ (0, J.jsxs)("label", {
+										className: "fm-form-field",
+										children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.flowerDiameter") }), /* @__PURE__ */ (0, J.jsx)("input", {
+											type: "number",
+											min: r_,
+											max: i_,
+											step: .05,
+											className: "fm-input",
+											value: z,
+											onChange: (e) => B(e.target.value)
 										})]
 									}),
 									/* @__PURE__ */ (0, J.jsxs)("label", {
 										className: "fm-form-field",
 										children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.flowerHeight") }), /* @__PURE__ */ (0, J.jsx)("input", {
 											type: "number",
-											min: Th,
+											min: .05,
 											max: 4,
 											step: .05,
 											className: "fm-input",
-											value: I,
-											onChange: (e) => R(e.target.value)
+											value: V,
+											onChange: (e) => H(e.target.value)
 										})]
 									}),
 									/* @__PURE__ */ (0, J.jsxs)("div", {
@@ -32217,8 +32515,8 @@ function $g({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 												max: 2.5,
 												step: .05,
 												className: "fm-input",
-												value: P,
-												onChange: (e) => F(e.target.value)
+												value: ee,
+												onChange: (e) => te(e.target.value)
 											})]
 										}), /* @__PURE__ */ (0, J.jsx)("div", {
 											className: "fm-preset-row",
@@ -32233,7 +32531,7 @@ function $g({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 													type: "button",
 													className: `fm-preset-chip ${i ? "fm-preset-chip-active" : ""}`,
 													onClick: () => {
-														F(t.toFixed(2)), f(se({ z: t }));
+														te(t.toFixed(2)), p(Ae({ z: t }));
 													},
 													children: e(r)
 												}, t);
@@ -32242,76 +32540,42 @@ function $g({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, J.jsx)("div", { children: /* @__PURE__ */ (0, J.jsxs)("button", {
-								type: "button",
-								className: "fm-btn",
-								onClick: () => void W(),
-								children: [/* @__PURE__ */ (0, J.jsx)(L, {
-									size: 14,
-									"aria-hidden": "true"
-								}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.saveSchedule") })]
-							}) })
-						]
-					}),
-					/* @__PURE__ */ (0, J.jsxs)("section", {
-						className: "fm-drawer-section",
-						children: [
-							/* @__PURE__ */ (0, J.jsx)("h3", {
-								className: "fm-drawer-section-title",
-								children: e("plant.historyTitle")
-							}),
-							/* @__PURE__ */ (0, J.jsxs)("div", {
-								className: "fm-water-row",
-								children: [/* @__PURE__ */ (0, J.jsx)("input", {
-									type: "text",
-									className: "fm-input",
-									placeholder: e("plant.waterNotePlaceholder"),
-									value: z,
-									onChange: (e) => B(e.target.value),
-									onKeyDown: (e) => {
-										e.key === "Enter" && de();
-									}
-								}), /* @__PURE__ */ (0, J.jsxs)("button", {
+							/* @__PURE__ */ (0, J.jsx)("div", {
+								className: "fm-drawer-setup-actions",
+								children: /* @__PURE__ */ (0, J.jsxs)("button", {
 									type: "button",
 									className: "fm-btn fm-btn-primary",
-									onClick: () => void de(),
-									children: [/* @__PURE__ */ (0, J.jsx)(fe, {
+									disabled: se,
+									onClick: () => void Me(),
+									children: [se ? /* @__PURE__ */ (0, J.jsx)(xe, {
+										size: 14,
+										className: "fm-spin",
+										"aria-hidden": "true"
+									}) : /* @__PURE__ */ (0, J.jsx)(L, {
 										size: 14,
 										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("summary.waterNow") })]
-								})]
-							}),
-							K.length === 0 ? /* @__PURE__ */ (0, J.jsx)("p", {
-								className: "fm-quickmenu-sub",
-								children: e("plant.historyEmpty")
-							}) : /* @__PURE__ */ (0, J.jsx)("ul", {
-								className: "fm-history-list",
-								children: K.map((r) => /* @__PURE__ */ (0, J.jsxs)("li", {
-									className: "fm-history-item",
-									children: [/* @__PURE__ */ (0, J.jsxs)("div", { children: [/* @__PURE__ */ (0, J.jsx)("span", { children: Qg(r.timestamp, t) }), r.note && /* @__PURE__ */ (0, J.jsx)("span", {
-										className: "fm-history-note",
-										children: r.note
-									})] }), /* @__PURE__ */ (0, J.jsxs)("button", {
-										type: "button",
-										className: "fm-btn",
-										onClick: () => void m(n.id, r.id),
-										children: [/* @__PURE__ */ (0, J.jsx)(qe, {
-											size: 13,
-											"aria-hidden": "true"
-										}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.undoWatering") })]
-									})]
-								}, r.id))
+									}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.saveSchedule") })]
+								})
 							})
 						]
 					})
 				]
 			})]
-		})
+		}), q && Oe && /* @__PURE__ */ (0, J.jsx)(t_, {
+			t: e,
+			language: t,
+			photos: ke,
+			activePhotoId: be ?? Oe.id,
+			fullImageUrl: Ce || _e,
+			thumbUrls: Te,
+			onSelectPhoto: Se,
+			onClose: () => ye(!1)
+		})]
 	});
 }
 // src/components/plant/FlowerQuickMenu.tsx
-var e_ = 268, t_ = 320;
-function n_({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
+var s_ = 268, c_ = 320;
+function l_({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
 	let m = (0, y.useRef)(null), [h, g] = (0, y.useState)(!1), [_, v] = (0, y.useState)(t.name), [b, x] = (0, y.useState)(!1);
 	(0, y.useEffect)(() => {
 		v(t.name);
@@ -32321,7 +32585,7 @@ function n_({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [o]);
-	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - e_ - 12)), T = Math.max(12, Math.min(a.y + 8, C - t_ - 12)), E = r?.state ?? "unknown", D = async () => {
+	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - s_ - 12)), T = Math.max(12, Math.min(a.y + 8, C - c_ - 12)), E = r?.state ?? "unknown", D = async () => {
 		let e = _.trim();
 		e && (await l(t, e), g(!1));
 	}, O = async (e) => {
@@ -32510,7 +32774,7 @@ function n_({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 	})] });
 }
 // node_modules/.pnpm/three@0.187.0/node_modules/three/examples/jsm/controls/OrbitControls.js
-var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = new Uo(), s_ = new Io(), c_ = Math.cos(70 * Ai.DEG2RAD), l_ = new X(), u_ = 2 * Math.PI, d_ = {
+var u_ = { type: "change" }, d_ = { type: "start" }, f_ = { type: "end" }, p_ = new Uo(), m_ = new Io(), h_ = Math.cos(70 * Ai.DEG2RAD), g_ = new X(), __ = 2 * Math.PI, v_ = {
 	NONE: -1,
 	ROTATE: 0,
 	DOLLY: 1,
@@ -32519,9 +32783,9 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 	TOUCH_PAN: 4,
 	TOUCH_DOLLY_PAN: 5,
 	TOUCH_DOLLY_ROTATE: 6
-}, f_ = 1e-6, p_ = class extends su {
+}, y_ = 1e-6, b_ = class extends su {
 	constructor(e, t = null) {
-		super(e, t), this.state = d_.NONE, this.target = new X(), this.cursor = new X(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
+		super(e, t), this.state = v_.NONE, this.target = new X(), this.cursor = new X(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
 			LEFT: "ArrowLeft",
 			UP: "ArrowUp",
 			RIGHT: "ArrowRight",
@@ -32533,7 +32797,7 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 		}, this.touches = {
 			ONE: mn.ROTATE,
 			TWO: mn.DOLLY_PAN
-		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new X(), this._lastQuaternion = new ji(), this._lastTargetPosition = new X(), this._quat = new ji().setFromUnitVectors(e.up, new X(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new ou(), this._sphericalDelta = new ou(), this._scale = 1, this._panOffset = new X(), this._rotateStart = new Y(), this._rotateEnd = new Y(), this._rotateDelta = new Y(), this._panStart = new Y(), this._panEnd = new Y(), this._panDelta = new Y(), this._dollyStart = new Y(), this._dollyEnd = new Y(), this._dollyDelta = new Y(), this._dollyDirection = new X(), this._mouse = new Y(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = h_.bind(this), this._onPointerDown = m_.bind(this), this._onPointerUp = g_.bind(this), this._onContextMenu = C_.bind(this), this._onMouseWheel = y_.bind(this), this._onKeyDown = b_.bind(this), this._onTouchStart = x_.bind(this), this._onTouchMove = S_.bind(this), this._onMouseDown = __.bind(this), this._onMouseMove = v_.bind(this), this._interceptControlDown = w_.bind(this), this._interceptControlUp = T_.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
+		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new X(), this._lastQuaternion = new ji(), this._lastTargetPosition = new X(), this._quat = new ji().setFromUnitVectors(e.up, new X(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new ou(), this._sphericalDelta = new ou(), this._scale = 1, this._panOffset = new X(), this._rotateStart = new Y(), this._rotateEnd = new Y(), this._rotateDelta = new Y(), this._panStart = new Y(), this._panEnd = new Y(), this._panDelta = new Y(), this._dollyStart = new Y(), this._dollyEnd = new Y(), this._dollyDelta = new Y(), this._dollyDirection = new X(), this._mouse = new Y(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = S_.bind(this), this._onPointerDown = x_.bind(this), this._onPointerUp = C_.bind(this), this._onContextMenu = A_.bind(this), this._onMouseWheel = E_.bind(this), this._onKeyDown = D_.bind(this), this._onTouchStart = O_.bind(this), this._onTouchMove = k_.bind(this), this._onMouseDown = w_.bind(this), this._onMouseMove = T_.bind(this), this._interceptControlDown = j_.bind(this), this._interceptControlUp = M_.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
 	}
 	set cursorStyle(e) {
 		this._cursorStyle = e, e === "grab" ? this.domElement.style.cursor = "grab" : this.domElement.style.cursor = "auto";
@@ -32548,7 +32812,7 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 		}), this.domElement.style.touchAction = "none";
 	}
 	disconnect() {
-		this.state = d_.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
+		this.state = v_.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
 	}
 	dispose() {
 		this.disconnect();
@@ -32572,7 +32836,7 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 		this.target0.copy(this.target), this.position0.copy(this.object.position), this.zoom0 = this.object.zoom;
 	}
 	reset() {
-		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(r_), this.update(), this.state = d_.NONE;
+		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(u_), this.update(), this.state = v_.NONE;
 	}
 	pan(e, t) {
 		this._pan(e, t), this.update();
@@ -32591,19 +32855,19 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 	}
 	update(e = null) {
 		let t = this.object.position;
-		l_.copy(t).sub(this.target), l_.applyQuaternion(this._quat), this._spherical.setFromVector3(l_), this.autoRotate && this.state === d_.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
+		g_.copy(t).sub(this.target), g_.applyQuaternion(this._quat), this._spherical.setFromVector3(g_), this.autoRotate && this.state === v_.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
 		let n = this.minAzimuthAngle, r = this.maxAzimuthAngle;
-		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += u_ : n > Math.PI && (n -= u_), r < -Math.PI ? r += u_ : r > Math.PI && (r -= u_), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
+		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += __ : n > Math.PI && (n -= __), r < -Math.PI ? r += __ : r > Math.PI && (r -= __), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
 		let i = !1;
 		if (this.zoomToCursor && this._performCursorZoom || this.object.isOrthographicCamera) this._spherical.radius = this._clampDistance(this._spherical.radius);
 		else {
 			let e = this._spherical.radius;
 			this._spherical.radius = this._clampDistance(this._spherical.radius * this._scale), i = e != this._spherical.radius;
 		}
-		if (l_.setFromSpherical(this._spherical), l_.applyQuaternion(this._quatInverse), t.copy(this.target).add(l_), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
+		if (g_.setFromSpherical(this._spherical), g_.applyQuaternion(this._quatInverse), t.copy(this.target).add(g_), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
 			let e = null;
 			if (this.object.isPerspectiveCamera) {
-				let t = l_.length();
+				let t = g_.length();
 				e = this._clampDistance(t * this._scale);
 				let n = t - e;
 				this.object.position.addScaledVector(this._dollyDirection, n), this.object.updateMatrixWorld(), i = !!n;
@@ -32613,17 +32877,17 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 				let n = this.object.zoom;
 				this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), this.object.updateProjectionMatrix(), i = n !== this.object.zoom;
 				let r = new X(this._mouse.x, this._mouse.y, 0);
-				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = l_.length();
+				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = g_.length();
 			} else console.warn("WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled."), this.zoomToCursor = !1;
-			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (o_.origin.copy(this.object.position), o_.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(o_.direction)) < c_ ? this.object.lookAt(this.target) : (s_.setFromNormalAndCoplanarPoint(this.object.up, this.target), o_.intersectPlane(s_, this.target))));
+			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (p_.origin.copy(this.object.position), p_.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(p_.direction)) < h_ ? this.object.lookAt(this.target) : (m_.setFromNormalAndCoplanarPoint(this.object.up, this.target), p_.intersectPlane(m_, this.target))));
 		} else if (this.object.isOrthographicCamera) {
 			let e = this.object.zoom;
 			this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), e !== this.object.zoom && (this.object.updateProjectionMatrix(), i = !0);
 		}
-		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > f_ || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > f_ || this._lastTargetPosition.distanceToSquared(this.target) > f_ ? (this.dispatchEvent(r_), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
+		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > y_ || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > y_ || this._lastTargetPosition.distanceToSquared(this.target) > y_ ? (this.dispatchEvent(u_), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
 	}
 	_getAutoRotationAngle(e) {
-		return e === null ? u_ / 60 / 60 * this.autoRotateSpeed : u_ / 60 * this.autoRotateSpeed * e;
+		return e === null ? __ / 60 / 60 * this.autoRotateSpeed : __ / 60 * this.autoRotateSpeed * e;
 	}
 	_getZoomScale(e) {
 		let t = Math.abs(e * .01);
@@ -32636,17 +32900,17 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 		this._sphericalDelta.phi -= e;
 	}
 	_panLeft(e, t) {
-		l_.setFromMatrixColumn(t, 0), l_.multiplyScalar(-e), this._panOffset.add(l_);
+		g_.setFromMatrixColumn(t, 0), g_.multiplyScalar(-e), this._panOffset.add(g_);
 	}
 	_panUp(e, t) {
-		this.screenSpacePanning === !0 ? l_.setFromMatrixColumn(t, 1) : (l_.setFromMatrixColumn(t, 0), l_.crossVectors(this.object.up, l_)), l_.multiplyScalar(e), this._panOffset.add(l_);
+		this.screenSpacePanning === !0 ? g_.setFromMatrixColumn(t, 1) : (g_.setFromMatrixColumn(t, 0), g_.crossVectors(this.object.up, g_)), g_.multiplyScalar(e), this._panOffset.add(g_);
 	}
 	_pan(e, t) {
 		let n = this.domElement;
 		if (this.object.isPerspectiveCamera) {
 			let r = this.object.position;
-			l_.copy(r).sub(this.target);
-			let i = l_.length();
+			g_.copy(r).sub(this.target);
+			let i = g_.length();
 			i *= Math.tan(this.object.fov / 2 * Math.PI / 180), this._panLeft(2 * e * i / n.clientHeight, this.object.matrix), this._panUp(2 * t * i / n.clientHeight, this.object.matrix);
 		} else this.object.isOrthographicCamera ? (this._panLeft(e * (this.object.right - this.object.left) / this.object.zoom / n.clientWidth, this.object.matrix), this._panUp(t * (this.object.top - this.object.bottom) / this.object.zoom / n.clientHeight, this.object.matrix)) : (console.warn("WARNING: OrbitControls.js encountered an unknown camera type - pan disabled."), this.enablePan = !1);
 	}
@@ -32677,7 +32941,7 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 	_handleMouseMoveRotate(e) {
 		this._rotateEnd.set(e.clientX, e.clientY), this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(u_ * this._rotateDelta.x / t.clientHeight), this._rotateUp(u_ * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
+		this._rotateLeft(__ * this._rotateDelta.x / t.clientHeight), this._rotateUp(__ * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
 	}
 	_handleMouseMoveDolly(e) {
 		this._dollyEnd.set(e.clientX, e.clientY), this._dollyDelta.subVectors(this._dollyEnd, this._dollyStart), this._dollyDelta.y > 0 ? this._dollyOut(this._getZoomScale(this._dollyDelta.y)) : this._dollyDelta.y < 0 && this._dollyIn(this._getZoomScale(this._dollyDelta.y)), this._dollyStart.copy(this._dollyEnd), this.zoomToCursor && (this._performCursorZoom = !0, this._dollyDirection.set(this._mouse.x, this._mouse.y, 1).unproject(this.object).sub(this.object.position).normalize()), this.update();
@@ -32692,15 +32956,15 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 		let t = !1;
 		switch (e.code) {
 			case this.keys.UP:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(u_ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(__ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.BOTTOM:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-u_ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-__ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.LEFT:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(u_ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(__ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
 				break;
-			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-u_ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
+			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-__ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
 		}
 		t && (e.preventDefault(), this.update());
 	}
@@ -32736,7 +33000,7 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 		}
 		this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(u_ * this._rotateDelta.x / t.clientHeight), this._rotateUp(u_ * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
+		this._rotateLeft(__ * this._rotateDelta.x / t.clientHeight), this._rotateUp(__ * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
 	}
 	_handleTouchMovePan(e) {
 		if (this._pointers.length === 1) this._panEnd.set(e.pageX, e.pageY);
@@ -32795,16 +33059,16 @@ var r_ = { type: "change" }, i_ = { type: "start" }, a_ = { type: "end" }, o_ = 
 		return e.ctrlKey && !this._controlActive && (n.deltaY *= 10), n;
 	}
 };
-function m_(e) {
+function x_(e) {
 	this.enabled !== !1 && (this._pointers.length === 0 && (this.domElement.setPointerCapture(e.pointerId), this.domElement.ownerDocument.addEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.addEventListener("pointerup", this._onPointerUp)), this._isTrackingPointer(e) || (this._addPointer(e), e.pointerType === "touch" ? this._onTouchStart(e) : this._onMouseDown(e), this._cursorStyle === "grab" && (this.domElement.style.cursor = "grabbing")));
 }
-function h_(e) {
+function S_(e) {
 	this.enabled !== !1 && (e.pointerType === "touch" ? this._onTouchMove(e) : this._onMouseMove(e));
 }
-function g_(e) {
+function C_(e) {
 	switch (this._removePointer(e), this._pointers.length) {
 		case 0:
-			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(a_), this.state = d_.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
+			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(f_), this.state = v_.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
 			break;
 		case 1:
 			let t = this._pointers[0], n = this._pointerPositions[t];
@@ -32815,7 +33079,7 @@ function g_(e) {
 			});
 	}
 }
-function __(e) {
+function w_(e) {
 	let t;
 	switch (e.button) {
 		case 0:
@@ -32832,131 +33096,131 @@ function __(e) {
 	switch (t) {
 		case pn.DOLLY:
 			if (this.enableZoom === !1) return;
-			this._handleMouseDownDolly(e), this.state = d_.DOLLY;
+			this._handleMouseDownDolly(e), this.state = v_.DOLLY;
 			break;
 		case pn.ROTATE:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = d_.PAN;
+				this._handleMouseDownPan(e), this.state = v_.PAN;
 			} else {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = d_.ROTATE;
+				this._handleMouseDownRotate(e), this.state = v_.ROTATE;
 			}
 			break;
 		case pn.PAN:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = d_.ROTATE;
+				this._handleMouseDownRotate(e), this.state = v_.ROTATE;
 			} else {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = d_.PAN;
+				this._handleMouseDownPan(e), this.state = v_.PAN;
 			}
 			break;
-		default: this.state = d_.NONE;
+		default: this.state = v_.NONE;
 	}
-	this.state !== d_.NONE && this.dispatchEvent(i_);
+	this.state !== v_.NONE && this.dispatchEvent(d_);
 }
-function v_(e) {
+function T_(e) {
 	switch (this.state) {
-		case d_.ROTATE:
+		case v_.ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleMouseMoveRotate(e);
 			break;
-		case d_.DOLLY:
+		case v_.DOLLY:
 			if (this.enableZoom === !1) return;
 			this._handleMouseMoveDolly(e);
 			break;
-		case d_.PAN:
+		case v_.PAN:
 			if (this.enablePan === !1) return;
 			this._handleMouseMovePan(e);
 	}
 }
-function y_(e) {
-	this.enabled !== !1 && this.enableZoom !== !1 && this.state === d_.NONE && (e.preventDefault(), this.dispatchEvent(i_), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(a_));
+function E_(e) {
+	this.enabled !== !1 && this.enableZoom !== !1 && this.state === v_.NONE && (e.preventDefault(), this.dispatchEvent(d_), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(f_));
 }
-function b_(e) {
+function D_(e) {
 	this.enabled !== !1 && this._handleKeyDown(e);
 }
-function x_(e) {
+function O_(e) {
 	switch (this._trackPointer(e), this._pointers.length) {
 		case 1:
 			switch (this.touches.ONE) {
 				case mn.ROTATE:
 					if (this.enableRotate === !1) {
-						this.state = d_.NONE;
+						this.state = v_.NONE;
 						break;
 					}
-					this._handleTouchStartRotate(e), this.state = d_.TOUCH_ROTATE;
+					this._handleTouchStartRotate(e), this.state = v_.TOUCH_ROTATE;
 					break;
 				case mn.PAN:
 					if (this.enablePan === !1) {
-						this.state = d_.NONE;
+						this.state = v_.NONE;
 						break;
 					}
-					this._handleTouchStartPan(e), this.state = d_.TOUCH_PAN;
+					this._handleTouchStartPan(e), this.state = v_.TOUCH_PAN;
 					break;
-				default: this.state = d_.NONE;
+				default: this.state = v_.NONE;
 			}
 			break;
 		case 2:
 			switch (this.touches.TWO) {
 				case mn.DOLLY_PAN:
 					if (this.enableZoom === !1 && this.enablePan === !1) return;
-					this._handleTouchStartDollyPan(e), this.state = d_.TOUCH_DOLLY_PAN;
+					this._handleTouchStartDollyPan(e), this.state = v_.TOUCH_DOLLY_PAN;
 					break;
 				case mn.DOLLY_ROTATE:
 					if (this.enableZoom === !1 && this.enableRotate === !1) return;
-					this._handleTouchStartDollyRotate(e), this.state = d_.TOUCH_DOLLY_ROTATE;
+					this._handleTouchStartDollyRotate(e), this.state = v_.TOUCH_DOLLY_ROTATE;
 					break;
-				default: this.state = d_.NONE;
+				default: this.state = v_.NONE;
 			}
 			break;
-		default: this.state = d_.NONE;
+		default: this.state = v_.NONE;
 	}
-	this.state !== d_.NONE && this.dispatchEvent(i_);
+	this.state !== v_.NONE && this.dispatchEvent(d_);
 }
-function S_(e) {
+function k_(e) {
 	switch (this._trackPointer(e), this.state) {
-		case d_.TOUCH_ROTATE:
+		case v_.TOUCH_ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleTouchMoveRotate(e), this.update();
 			break;
-		case d_.TOUCH_PAN:
+		case v_.TOUCH_PAN:
 			if (this.enablePan === !1) return;
 			this._handleTouchMovePan(e), this.update();
 			break;
-		case d_.TOUCH_DOLLY_PAN:
+		case v_.TOUCH_DOLLY_PAN:
 			if (this.enableZoom === !1 && this.enablePan === !1) return;
 			this._handleTouchMoveDollyPan(e), this.update();
 			break;
-		case d_.TOUCH_DOLLY_ROTATE:
+		case v_.TOUCH_DOLLY_ROTATE:
 			if (this.enableZoom === !1 && this.enableRotate === !1) return;
 			this._handleTouchMoveDollyRotate(e), this.update();
 			break;
-		default: this.state = d_.NONE;
+		default: this.state = v_.NONE;
 	}
 }
-function C_(e) {
+function A_(e) {
 	this.enabled !== !1 && e.preventDefault();
 }
-function w_(e) {
+function j_(e) {
 	e.key === "Control" && (this._controlActive = !0, this.domElement.ownerDocument.addEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
-function T_(e) {
+function M_(e) {
 	e.key === "Control" && (this._controlActive = !1, this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
 // src/geometry/wallCutaway.ts
-var E_ = .8, D_ = .3, O_ = .15;
-function k_(e) {
+var N_ = .8, P_ = .3, F_ = .15;
+function I_(e) {
 	return e === 0 ? 0 : e;
 }
-function A_(e, t, n) {
+function L_(e, t, n) {
 	let r = e.walls[n];
 	if (!r) return null;
 	let i = e.vertices[r.start_vertex_id], a = e.vertices[r.end_vertex_id];
@@ -32966,11 +33230,11 @@ function A_(e, t, n) {
 	let l = Xt(t, e.vertices);
 	if (l.length < 3) return null;
 	let u = {
-		x: k_(s / c),
-		y: k_(-o / c)
+		x: I_(s / c),
+		y: I_(-o / c)
 	}, d = {
-		x: k_(-s / c),
-		y: k_(o / c)
+		x: I_(-s / c),
+		y: I_(o / c)
 	}, f = (i.x + a.x) / 2, p = (i.y + a.y) / 2, m = Math.min(.01, c * .1), h = Gt({
 		x: f + u.x * m,
 		y: p + u.y * m
@@ -32994,7 +33258,7 @@ function A_(e, t, n) {
 	}
 	return u;
 }
-function j_(e) {
+function R_(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of Object.values(e.rooms)) for (let e of n.wall_ids) {
 		let r = t.get(e);
@@ -33007,14 +33271,14 @@ function j_(e) {
 		let s = o.x - a.x, c = o.y - a.y, l = Math.hypot(s, c);
 		if (l < 1e-6) continue;
 		let u = {
-			x: k_(c / l),
-			y: k_(-s / l)
+			x: I_(c / l),
+			y: I_(-s / l)
 		}, d = {
-			x: k_(-c / l),
-			y: k_(s / l)
+			x: I_(-c / l),
+			y: I_(s / l)
 		}, f = t.get(i.id), p;
 		if (f && f.length === 1) {
-			let t = A_(e, f[0], i.id);
+			let t = L_(e, f[0], i.id);
 			p = t ? [t] : [u, d];
 		} else p = [u, d];
 		n.push({
@@ -33031,12 +33295,12 @@ function j_(e) {
 		vertexIds: Array.from(r)
 	};
 }
-function M_(e, t, n, r, i, a = O_) {
+function z_(e, t, n, r, i, a = F_) {
 	if (r.clear(), i.clear(), n === "all_low") {
-		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, D_);
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], D_);
+		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, P_);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], P_);
 	} else {
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], E_);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], N_);
 		for (let n = 0; n < e.walls.length; n++) {
 			let o = e.walls[n], s = t.x - o.midX, c = t.y - o.midY, l = Math.hypot(s, c), u = !1;
 			if (l >= 1e-6) {
@@ -33049,17 +33313,17 @@ function M_(e, t, n, r, i, a = O_) {
 					}
 				}
 			}
-			let d = u ? D_ : E_;
+			let d = u ? P_ : N_;
 			r.set(o.id, d), d < (i.get(o.startVertexId) ?? .8) && i.set(o.startVertexId, d), d < (i.get(o.endVertexId) ?? .8) && i.set(o.endVertexId, d);
 		}
 	}
 }
-function N_(e, t, n, r = 14) {
+function B_(e, t, n, r = 14) {
 	let i = Math.max(0, Math.min(n, .1)), a = e + (t - e) * (1 - Math.exp(-r * i));
 	return Math.abs(t - a) < .002 ? t : a;
 }
 // src/components/three/lightmapUvAtlas.ts
-function P_(e, t = 2, n = 512) {
+function V_(e, t = 2, n = 512) {
 	let r = /* @__PURE__ */ new Map();
 	if (e.length === 0) return r;
 	let i = [...e].sort((e, t) => {
@@ -33091,7 +33355,7 @@ function P_(e, t = 2, n = 512) {
 	});
 	return r;
 }
-function F_(e, t, n = 512) {
+function H_(e, t, n = 512) {
 	let r = [], i = [];
 	for (let t of e) {
 		let e = t.geometry.getAttribute("position");
@@ -33145,7 +33409,7 @@ function F_(e, t, n = 512) {
 			});
 		}
 	}
-	let o = P_(r, 2, n);
+	let o = V_(r, 2, n);
 	for (let e of i) {
 		let t = o.get(`f_${e.target.id}`);
 		if (!t) continue;
@@ -33171,7 +33435,7 @@ function F_(e, t, n = 512) {
 	}
 }
 // src/components/three/FloorplanMeshBuilder.ts
-var I_ = {
+var U_ = {
 	wallColor: 0xf1ede5,
 	pillarColor: 0xeae4da,
 	groundColor: 0xe6e2da,
@@ -33181,7 +33445,7 @@ var I_ = {
 	doorLeafColor: 0xd9cbb8,
 	thresholdColor: 0xc2bab0,
 	glassColor: 0x9fd0f0
-}, L_ = {
+}, W_ = {
 	wallColor: 3883855,
 	pillarColor: 3423303,
 	groundColor: 1711652,
@@ -33192,7 +33456,7 @@ var I_ = {
 	thresholdColor: 4542043,
 	glassColor: 6064821
 };
-function R_(e, t, n = .52) {
+function G_(e, t, n = .52) {
 	let r = new Z(e), i = {
 		h: 0,
 		s: 0,
@@ -33205,14 +33469,14 @@ function R_(e, t, n = .52) {
 		dark: new Z(t).lerp(a, n)
 	};
 }
-function z_(e) {
+function K_(e) {
 	let t = sn(e.floor_color);
-	return t ? R_(t, L_.defaultRoomFloor, .58) : {
-		light: new Z(I_.defaultRoomFloor),
-		dark: new Z(L_.defaultRoomFloor)
+	return t ? G_(t, W_.defaultRoomFloor, .58) : {
+		light: new Z(U_.defaultRoomFloor),
+		dark: new Z(W_.defaultRoomFloor)
 	};
 }
-function B_(e) {
+function q_(e) {
 	let t = Object.values(e.vertices);
 	if (t.length === 0) return {
 		minX: -3,
@@ -33236,7 +33500,7 @@ function B_(e) {
 		radius: u
 	};
 }
-function V_(e, t, n) {
+function J_(e, t, n) {
 	if (e.currentRatio = t, e.singleMesh) {
 		e.singleMesh.scale.y = t;
 		return;
@@ -33249,7 +33513,7 @@ function V_(e, t, n) {
 		t.yBottom >= i - 1e-4 ? t.mesh.visible = !1 : t.yTop <= i ? (t.mesh.visible = !0, t.mesh.scale.y = 1) : (t.mesh.visible = !0, t.mesh.scale.y = Math.max(.001, (i - t.yBottom) / (t.yTop - t.yBottom)));
 	}
 }
-function H_(e, t, n) {
+function Y_(e, t, n) {
 	let r = new ka();
 	r.name = `floorplan_${e.id}`;
 	let i = new ka();
@@ -33261,7 +33525,7 @@ function H_(e, t, n) {
 		shadowSide: 2
 	});
 	o.push(d);
-	let f = t === "dark" ? L_ : I_, p = new Zc({ color: f.wallColor }), m = new Zc({ color: f.pillarColor }), h = new Zc({ color: f.groundColor }), g = new Zc({ color: f.frameColor }), _ = new Zc({ color: f.doorLeafColor }), v = new Zc({ color: f.thresholdColor }), y = new Zc({
+	let f = t === "dark" ? W_ : U_, p = new Zc({ color: f.wallColor }), m = new Zc({ color: f.pillarColor }), h = new Zc({ color: f.groundColor }), g = new Zc({ color: f.frameColor }), _ = new Zc({ color: f.doorLeafColor }), v = new Zc({ color: f.thresholdColor }), y = new Zc({
 		color: f.glassColor,
 		transparent: !0,
 		opacity: .42,
@@ -33271,7 +33535,7 @@ function H_(e, t, n) {
 	let b = e.wall_height_m > 0 ? e.wall_height_m : 2.5, x = e.wall_thickness_m > 0 ? e.wall_thickness_m : .15, S = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map(), w = /* @__PURE__ */ new Map(), T = /* @__PURE__ */ new Map(), E = /* @__PURE__ */ new Map(), D = /* @__PURE__ */ new Map(), O = /* @__PURE__ */ new Map(), k = /* @__PURE__ */ new Map(), A = (e) => {
 		let n = E.get(e);
 		if (!n) {
-			let { light: r, dark: i } = R_(e, L_.wallColor, .68), a = new Zc({ color: t === "dark" ? i : r });
+			let { light: r, dark: i } = G_(e, W_.wallColor, .68), a = new Zc({ color: t === "dark" ? i : r });
 			o.push(a), n = {
 				mat: a,
 				light: r,
@@ -33305,9 +33569,9 @@ function H_(e, t, n) {
 			let e = new _s(m, b, h);
 			e.translate(0, b / 2, 0), a.push(e);
 			let n = new ns(e, T);
-			n.name = `wall_${t.id}`, n.position.set((o.x + s.x) / 2, 0, (o.y + s.y) / 2), n.rotation.y = -Math.atan2(f, l), n.scale.y = E_, n.userData.wallId = t.id, r.add(n), S.set(t.id, n), C.set(t.id, {
+			n.name = `wall_${t.id}`, n.position.set((o.x + s.x) / 2, 0, (o.y + s.y) / 2), n.rotation.y = -Math.atan2(f, l), n.scale.y = N_, n.userData.wallId = t.id, r.add(n), S.set(t.id, n), C.set(t.id, {
 				id: t.id,
-				currentRatio: E_,
+				currentRatio: N_,
 				singleMesh: n,
 				masonryMeshes: [n]
 			});
@@ -33432,11 +33696,11 @@ function H_(e, t, n) {
 		z < m - .005 && F(z, m, 0, b, h, T, !0);
 		let B = {
 			id: t.id,
-			currentRatio: E_,
+			currentRatio: N_,
 			slices: N,
 			masonryMeshes: P
 		};
-		V_(B, E_, b), C.set(t.id, B), P[0] && S.set(t.id, P[0]);
+		J_(B, N_, b), C.set(t.id, B), P[0] && S.set(t.id, P[0]);
 	}
 	let M = new ys(.5, .5, b, 10), N = M.attributes.uv;
 	if (N) {
@@ -33452,7 +33716,7 @@ function H_(e, t, n) {
 		let c = new ns(M, s);
 		c.name = `pillar_${t}`, c.position.set(i.x, 0, i.y);
 		let l = n + .002;
-		c.scale.set(l, E_, l), c.userData.vertexId = t, r.add(c), w.set(t, c);
+		c.scale.set(l, N_, l), c.userData.vertexId = t, r.add(c), w.set(t, c);
 	}
 	for (let n of Object.values(e.rooms)) {
 		let s = Xt(n, e.vertices);
@@ -33463,7 +33727,7 @@ function H_(e, t, n) {
 		c.closePath();
 		let u = new zc(c);
 		a.push(u);
-		let { light: f, dark: p } = z_(n), m = new Zc({ color: t === "dark" ? p : f });
+		let { light: f, dark: p } = K_(n), m = new Zc({ color: t === "dark" ? p : f });
 		o.push(m);
 		let h = new ns(u, m);
 		h.name = `room_${n.id}`, h.rotation.x = -Math.PI / 2, h.position.y = .002, h.userData.roomId = n.id, r.add(h);
@@ -33491,7 +33755,7 @@ function H_(e, t, n) {
 		i.closePath();
 		let s = new zc(i);
 		a.push(s);
-		let { light: c, dark: l } = R_(e, L_.defaultRoomFloor, .62), u = new Zc({
+		let { light: c, dark: l } = G_(e, W_.defaultRoomFloor, .62), u = new Zc({
 			color: t === "dark" ? l : c,
 			transparent: !0,
 			opacity: t === "dark" ? .58 : .65,
@@ -33506,18 +33770,18 @@ function H_(e, t, n) {
 			dark: l
 		});
 	}
-	let F = B_(e), I = Math.max(3, F.radius * .65), L = new Lc(Math.max(8, F.maxX - F.minX + I * 2), Math.max(8, F.maxZ - F.minZ + I * 2));
+	let F = q_(e), I = Math.max(3, F.radius * .65), L = new Lc(Math.max(8, F.maxX - F.minX + I * 2), Math.max(8, F.maxZ - F.minZ + I * 2));
 	a.push(L);
 	let R = new ns(L, h);
 	R.name = "floorplan_ground", R.rotation.x = -Math.PI / 2, R.position.set(F.centerX, 0, F.centerZ), r.add(R);
 	let z = t, B = null, V = new Z(), H = () => {
-		V.setHex(z === "dark" ? L_.activeRoomTint : I_.activeRoomTint);
+		V.setHex(z === "dark" ? W_.activeRoomTint : U_.activeRoomTint);
 		for (let e of T.values()) {
 			let t = z === "dark" ? e.baseColorDark : e.baseColorLight;
 			e.id === B ? e.plainMat.color.copy(t).lerp(V, .55) : e.plainMat.color.copy(t);
 		}
 	}, ee = () => {
-		let e = z === "dark" ? L_ : I_;
+		let e = z === "dark" ? W_ : U_;
 		g.color.setHex(e.frameColor), _.color.setHex(e.doorLeafColor), v.color.setHex(e.thresholdColor), y.color.setHex(e.glassColor);
 	}, te = () => {
 		for (let e of E.values()) e.mat.color.copy(z === "dark" ? e.dark : e.light);
@@ -33537,7 +33801,7 @@ function H_(e, t, n) {
 		id: e.id,
 		geometry: e.geometry
 	});
-	F_(re, ae, 512);
+	H_(re, ae, 512);
 	let oe = {
 		floorMeshes: ne,
 		wallReceivers: ie,
@@ -33563,7 +33827,7 @@ function H_(e, t, n) {
 		lightmapReceivers: oe,
 		setWallHeightRatio(e, t) {
 			let n = C.get(e);
-			n && V_(n, t, b);
+			n && J_(n, t, b);
 		},
 		setActiveRoomHighlight(e) {
 			B !== e && (B = e, H());
@@ -33578,7 +33842,7 @@ function H_(e, t, n) {
 		},
 		applyTheme(e) {
 			z = e;
-			let t = e === "dark" ? L_ : I_;
+			let t = e === "dark" ? W_ : U_;
 			p.color.setHex(t.wallColor), m.color.setHex(t.pillarColor), h.color.setHex(t.groundColor), ee(), te(), H(), se && W(se, U);
 		},
 		dispose() {
@@ -33590,7 +33854,7 @@ function H_(e, t, n) {
 	};
 }
 // src/components/three/FurnitureSceneBuilder.ts
-function U_(e, t) {
+function X_(e, t) {
 	let n = new ka();
 	n.name = "furniture_root";
 	let r = [];
@@ -33623,7 +33887,7 @@ function U_(e, t) {
 		}
 	};
 }
-var W_ = Math.PI / 180, G_ = (() => {
+var Z_ = Math.PI / 180, Q_ = (() => {
 	let e = Math.PI * (3 - Math.sqrt(5)), t = [];
 	for (let n = 0; n < 32; n++) {
 		let r = .24 + (n + .5) / 32 * .74, i = Math.sqrt(Math.max(0, 1 - r * r)), a = n * e;
@@ -33634,7 +33898,7 @@ var W_ = Math.PI / 180, G_ = (() => {
 		});
 	}
 	return t;
-})(), K_ = [
+})(), $_ = [
 	[0, 0],
 	[.032, .014],
 	[-.028, .024],
@@ -33647,7 +33911,7 @@ var W_ = Math.PI / 180, G_ = (() => {
 	[.008, .022],
 	[-.018, .006],
 	[.02, -.018]
-], q_ = class {
+], e1 = class {
 	renderer;
 	res;
 	rtA;
@@ -33805,12 +34069,12 @@ var W_ = Math.PI / 180, G_ = (() => {
 		let i = Math.max(18, this.bounds.radius * 2.8);
 		if (this.bakeDirLight.target.position.set(this.bounds.centerX, 0, this.bounds.centerZ), this.bakeDirLight.target.updateMatrixWorld(), !this.solarPos.isDaylight) this.bakeDirLight.intensity = 0, this.bakeDirLight.castShadow = !1, this.bakeBounceLight.intensity = 0, this.bakeBounceLight.castShadow = !1, this.bakeAmbient.intensity = r;
 		else {
-			let t = Math.max(0, Math.min(1, this.solarPos.elevationDeg / 22)), n = Math.max(.05, Math.sin(this.solarPos.elevationDeg * W_));
+			let t = Math.max(0, Math.min(1, this.solarPos.elevationDeg / 22)), n = Math.max(.05, Math.sin(this.solarPos.elevationDeg * Z_));
 			if (this.bakeAmbient.intensity = r * .7, e % 5 < 2) {
-				let [n, r] = K_[e % K_.length], a = this.sunDir.x + n, o = Math.max(.05, this.sunDir.y + r * .4), s = this.sunDir.z + r, c = 1 / Math.hypot(a, o, s);
+				let [n, r] = $_[e % $_.length], a = this.sunDir.x + n, o = Math.max(.05, this.sunDir.y + r * .4), s = this.sunDir.z + r, c = 1 / Math.hypot(a, o, s);
 				this.bakeDirLight.position.set(this.bounds.centerX + a * c * i, o * c * i, this.bounds.centerZ + s * c * i), this.bakeDirLight.color.copy(this.sunLowColor).lerp(this.sunHighColor, t), this.bakeDirLight.intensity = 2.2 + t * 2, this.bakeDirLight.castShadow = !0;
 			} else {
-				let t = G_[e % G_.length];
+				let t = Q_[e % Q_.length];
 				this.bakeDirLight.position.set(this.bounds.centerX + t.x * i, t.y * i, this.bounds.centerZ + t.z * i), this.bakeDirLight.color.copy(this.skyColor), this.bakeDirLight.intensity = 1.1 + 1.1 * Math.sqrt(n), this.bakeDirLight.castShadow = !0;
 			}
 			if (this.exteriorPortals.length > 0) {
@@ -33825,14 +34089,14 @@ var W_ = Math.PI / 180, G_ = (() => {
 	dispose() {
 		this.disposed || (this.disposed = !0, this.clearGeometry(), this.rtA.dispose(), this.rtB.dispose(), this.bakeMat.dispose(), this.occluderMat.dispose(), this.dilateMat.dispose(), this.dilateQuadGeom.dispose());
 	}
-}, J_ = 1.5, Y_ = 1, X_ = 8, Z_ = 14, Q_ = 380;
-function $_() {
+}, t1 = 1.5, n1 = 1, r1 = 8, i1 = 14, a1 = 380;
+function o1() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(pointer: coarse)").matches;
 }
-function e1() {
+function s1() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-var t1 = class {
+var c1 = class {
 	container;
 	callbacks;
 	isTouchDevice;
@@ -33903,13 +34167,13 @@ var t1 = class {
 	width = 1;
 	height = 1;
 	constructor(e, t, n) {
-		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = $_(), this.realisticSunLighting = !this.isTouchDevice, this.maxPixelRatio = this.isTouchDevice ? Y_ : J_, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new xp({
+		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = o1(), this.realisticSunLighting = !this.isTouchDevice, this.maxPixelRatio = this.isTouchDevice ? n1 : t1, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new xp({
 			antialias: !this.isTouchDevice,
 			alpha: !1,
 			powerPreference: "high-performance"
 		}), this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio)), this.renderer.setSize(this.width, this.height, !1), this.renderer.shadowMap.enabled = !1, this.renderer.toneMapping = 4, this.renderer.toneMappingExposure = 1.04;
 		let r = this.renderer.domElement;
-		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new La(), this.camera = new Nl(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new p_(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new xl(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new Rl(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new zl(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
+		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new La(), this.camera = new Nl(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new b_(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new xl(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new Rl(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new zl(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
 	}
 	registerRoomLabelElement(e, t) {
 		t ? (this.roomLabelEls.set(e, t), this.overlaysDirty = !0, this.requestRender()) : this.roomLabelEls.delete(e);
@@ -33992,7 +34256,7 @@ var t1 = class {
 		}
 	}
 	ensureSunlightBaker() {
-		!this.isTouchDevice && this.realisticSunLighting && (this.sunlightBaker || (this.sunlightBaker = new q_(this.renderer), this.bakerGeometryDirty = !0));
+		!this.isTouchDevice && this.realisticSunLighting && (this.sunlightBaker || (this.sunlightBaker = new e1(this.renderer), this.bakerGeometryDirty = !0));
 	}
 	syncBakerGeometry() {
 		if (!this.floor || !this.floorplanHandles) return;
@@ -34036,14 +34300,14 @@ var t1 = class {
 		return n.sort(), n.join("|");
 	}
 	rebuildFloorplanMeshes() {
-		this.floor && (this.sunlightBaker &&= (this.sunlightBaker.dispose(), null), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.floorplanHandles = H_(this.floor, this.theme, this.openingStates), this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates), this.scene.add(this.floorplanHandles.root), this.cutawayDirty = !0, this.bakerGeometryDirty = !0, this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0);
+		this.floor && (this.sunlightBaker &&= (this.sunlightBaker.dispose(), null), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.floorplanHandles = Y_(this.floor, this.theme, this.openingStates), this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates), this.scene.add(this.floorplanHandles.root), this.cutawayDirty = !0, this.bakerGeometryDirty = !0, this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0);
 	}
 	setOpeningStates(e) {
 		this.openingStates = e, this.floor && this.computeOpeningStatesKey(this.floor, e) !== this.openingStatesKey && (this.rebuildFloorplanMeshes(), this.requestRender());
 	}
 	setFloorplan(e) {
 		let t = !this.floor || this.floor.id !== e.id;
-		this.floor = e, this.cutawayCache = j_(e), this.hiddenRoomLabelIds = nn(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
+		this.floor = e, this.cutawayCache = R_(e), this.hiddenRoomLabelIds = nn(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
 			let t = Jt(e.points);
 			return {
 				id: e.id,
@@ -34053,7 +34317,7 @@ var t1 = class {
 		}), this.cutawayDirty = !0, this.overlaysDirty = !0, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.rebuildFloorplanMeshes(), t ? this.resetCamera() : this.requestRender();
 	}
 	setPlaceables(e) {
-		this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = U_(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.bakerGeometryDirty = !0, this.sunMode && this.realisticSunLighting && !this.isTouchDevice && this.syncBakerGeometry(), this.requestRender();
+		this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = X_(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.bakerGeometryDirty = !0, this.sunMode && this.realisticSunLighting && !this.isTouchDevice && this.syncBakerGeometry(), this.requestRender();
 	}
 	rebuildPlants() {
 		this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.plantsHandles = Fh(this.flowers, this.flowerStatuses, this.theme, this.placeables), this.plantsHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.plantsHandles.root);
@@ -34119,7 +34383,7 @@ var t1 = class {
 		let t = this.pointerDownInfo;
 		if (this.pointerDownInfo = null, !t) return;
 		let n = Math.hypot(e.clientX - t.x, e.clientY - t.y), r = performance.now() - t.time;
-		if (n > (t.pointerType === "mouse" ? X_ : Z_) || r > Q_) return;
+		if (n > (t.pointerType === "mouse" ? r1 : i1) || r > a1) return;
 		let i = this.raycastFlower(e.clientX, e.clientY);
 		i && this.callbacks.onSelectFlower(i, {
 			x: e.clientX,
@@ -34188,17 +34452,17 @@ var t1 = class {
 			}
 			if (this.cutawayCache && this.floorplanHandles) {
 				let e = this.camera.position.x, t = this.camera.position.z;
-				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, M_(this.cutawayCache, {
+				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, z_(this.cutawayCache, {
 					x: e,
 					y: t
 				}, this.wallMode, this.wallTargetMap, this.pillarTargetMap));
-				let r = e1();
+				let r = s1();
 				for (let [e, t] of this.floorplanHandles.wallHandles.entries()) {
-					let a = this.wallTargetMap.get(e) ?? .8, o = r ? a : N_(t.currentRatio, a, i);
+					let a = this.wallTargetMap.get(e) ?? .8, o = r ? a : B_(t.currentRatio, a, i);
 					this.floorplanHandles.setWallHeightRatio(e, o), Math.abs(a - o) >= .002 && (n = !0);
 				}
 				for (let [e, t] of this.floorplanHandles.pillarMeshes.entries()) {
-					let a = this.pillarTargetMap.get(e) ?? .8, o = r ? a : N_(t.scale.y, a, i);
+					let a = this.pillarTargetMap.get(e) ?? .8, o = r ? a : B_(t.scale.y, a, i);
 					t.scale.y = o, Math.abs(a - o) >= .002 && (n = !0);
 				}
 			}
@@ -34215,17 +34479,17 @@ var t1 = class {
 		for (let e of this.portalBounceLights) this.scene.remove(e), this.scene.remove(e.target), e.dispose();
 		this.portalBounceLights.length = 0, this.sunlightBaker &&= (this.sunlightBaker.dispose(), null), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.renderer.dispose(), e.parentElement === this.container && this.container.removeChild(e);
 	}
-}, n1 = {
+}, l1 = {
 	latitude: 52.52,
 	longitude: 13.405,
 	time_zone: "UTC",
 	configured: !1
 };
-function r1(e) {
+function u1(e) {
 	let t = Number.isInteger(e.value) || e.value === null ? String(e.value) : e.value.toFixed(1);
 	return e.unit ? `${t} ${e.unit}` : t;
 }
-function i1({ climate: e }) {
+function d1({ climate: e }) {
 	let t = e?.temperature?.available && e.temperature.value !== null ? e.temperature : null, n = e?.humidity?.available && e.humidity.value !== null ? e.humidity : null;
 	return !t && !n ? null : /* @__PURE__ */ (0, J.jsxs)("span", {
 		className: "fm-3d-label-climate",
@@ -34235,7 +34499,7 @@ function i1({ climate: e }) {
 				children: [/* @__PURE__ */ (0, J.jsx)(lt, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, J.jsx)("span", { children: r1(t) })]
+				}), /* @__PURE__ */ (0, J.jsx)("span", { children: u1(t) })]
 			}),
 			t && n && /* @__PURE__ */ (0, J.jsx)("span", {
 				className: "fm-3d-label-sep",
@@ -34247,13 +34511,13 @@ function i1({ climate: e }) {
 				children: [/* @__PURE__ */ (0, J.jsx)(fe, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, J.jsx)("span", { children: r1(n) })]
+				}), /* @__PURE__ */ (0, J.jsx)("span", { children: u1(n) })]
 			})
 		]
 	});
 }
-function a1({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a = {}, zoneClimate: o = {}, openingStates: s = {}, location: c, theme: l, onOpenFlowerDetails: u }) {
-	let d = c ?? n1, f = (0, y.useRef)(null), p = (0, y.useRef)(null), m = (0, y.useRef)(/* @__PURE__ */ new Map()), h = (0, y.useRef)(/* @__PURE__ */ new Map()), g = (0, y.useRef)(/* @__PURE__ */ new Map()), _ = (0, y.useRef)(u);
+function f1({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a = {}, zoneClimate: o = {}, openingStates: s = {}, location: c, theme: l, onOpenFlowerDetails: u }) {
+	let d = c ?? l1, f = (0, y.useRef)(null), p = (0, y.useRef)(null), m = (0, y.useRef)(/* @__PURE__ */ new Map()), h = (0, y.useRef)(/* @__PURE__ */ new Map()), g = (0, y.useRef)(/* @__PURE__ */ new Map()), _ = (0, y.useRef)(u);
 	_.current = u;
 	let [v, b] = (0, y.useState)("auto"), [x, S] = (0, y.useState)("overview"), C = x === "sun", [w, T] = (0, y.useState)(() => Eg(d.time_zone).dateIso), [E, D] = (0, y.useState)(() => Eg(d.time_zone).minutes), [O, k] = (0, y.useState)(null), [A, j] = (0, y.useState)(!1), M = (0, y.useMemo)(() => Dg(w, E, d.time_zone), [
 		w,
@@ -34278,7 +34542,7 @@ function a1({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	(0, y.useEffect)(() => {
 		let e = f.current;
 		if (!e) return;
-		let t = new t1(e, l, {
+		let t = new c1(e, l, {
 			onSelectFlower: (e) => {
 				_.current(e);
 			},
@@ -34350,7 +34614,7 @@ function a1({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					children: [/* @__PURE__ */ (0, J.jsx)("span", {
 						className: "fm-3d-label-name",
 						children: e.name
-					}), /* @__PURE__ */ (0, J.jsx)(i1, { climate: a[e.id] })]
+					}), /* @__PURE__ */ (0, J.jsx)(d1, { climate: a[e.id] })]
 				}, e.id)), R.map((e) => /* @__PURE__ */ (0, J.jsxs)("div", {
 					ref: (t) => {
 						t ? h.current.set(e.id, t) : h.current.delete(e.id), p.current?.registerZoneLabelElement(e.id, t);
@@ -34360,7 +34624,7 @@ function a1({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 					children: [/* @__PURE__ */ (0, J.jsx)("span", {
 						className: "fm-3d-label-name",
 						children: e.name
-					}), /* @__PURE__ */ (0, J.jsx)(i1, { climate: o[e.id] })]
+					}), /* @__PURE__ */ (0, J.jsx)(d1, { climate: o[e.id] })]
 				}, e.id))]
 			}),
 			/* @__PURE__ */ (0, J.jsx)("div", {
@@ -34544,7 +34808,7 @@ function a1({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	});
 }
 // src/i18n/index.ts
-var o1 = {
+var p1 = {
 	en: {
 		"app.title": "Flower Management",
 		"app.loading": "Loading floorplan…",
@@ -34756,6 +35020,18 @@ var o1 = {
 		"plant.rename": "Rename",
 		"plant.showDetails": "Show Details",
 		"plant.closeDetails": "Close Details",
+		"plant.tabsAria": "Plant details sections",
+		"plant.tabOverview": "Overview",
+		"plant.tabPhotos": "Photos ({count})",
+		"plant.tabSetup": "Setup",
+		"plant.addHeroPhoto": "Add Photo",
+		"plant.waterNowAction": "Water Now",
+		"plant.logWatering": "Log",
+		"plant.statusOkDays": "Healthy · {days}d left",
+		"plant.statusOkHours": "Healthy · {hours}h left",
+		"plant.statusDueSoonHours": "Due Soon · {hours}h left",
+		"plant.sunlightMicroclimateTitle": "Sunlight & Microclimate",
+		"plant.dimensionsTitle": "Physical Dimensions",
 		"plant.askAi": "AskAI",
 		"plant.askingAi": "Analyzing…",
 		"plant.aiUnavailable": "AskAI is not configured in Home Assistant.",
@@ -35117,6 +35393,18 @@ var o1 = {
 		"plant.rename": "Umbenennen",
 		"plant.showDetails": "Details anzeigen",
 		"plant.closeDetails": "Details schließen",
+		"plant.tabsAria": "Bereiche der Pflanzendetails",
+		"plant.tabOverview": "Übersicht",
+		"plant.tabPhotos": "Fotos ({count})",
+		"plant.tabSetup": "Einrichtung",
+		"plant.addHeroPhoto": "Foto hinzufügen",
+		"plant.waterNowAction": "Jetzt gießen",
+		"plant.logWatering": "Eintragen",
+		"plant.statusOkDays": "Versorgt · noch {days} T.",
+		"plant.statusOkHours": "Versorgt · noch {hours} Std.",
+		"plant.statusDueSoonHours": "Bald fällig · noch {hours} Std.",
+		"plant.sunlightMicroclimateTitle": "Sonnenlicht & Mikroklima",
+		"plant.dimensionsTitle": "Abmessungen",
 		"plant.askAi": "AskAI",
 		"plant.askingAi": "Analysiere…",
 		"plant.aiUnavailable": "AskAI ist in Home Assistant nicht konfiguriert.",
@@ -35268,22 +35556,22 @@ var o1 = {
 		"furniture.item.washing_machine": "Waschmaschine"
 	}
 };
-function s1(e) {
+function m1(e) {
 	return e && e.toLowerCase().startsWith("de") ? "de" : "en";
 }
-function c1(e, t, n) {
-	let r = (o1[e] ?? o1.en)[t] ?? o1.en[t] ?? t;
+function h1(e, t, n) {
+	let r = (p1[e] ?? p1.en)[t] ?? p1.en[t] ?? t;
 	if (n) for (let [e, t] of Object.entries(n)) r = r.replaceAll(`{${e}}`, String(t));
 	return r;
 }
-function l1(e) {
-	return (t, n) => c1(e, t, n);
+function g1(e) {
+	return (t, n) => h1(e, t, n);
 }
-function u1(e) {
+function _1(e) {
 	return JSON.parse(JSON.stringify(e));
 }
-function d1(e) {
-	return u1({
+function v1(e) {
+	return _1({
 		floor_id: e.id,
 		vertices: e.vertices,
 		walls: e.walls,
@@ -35292,8 +35580,8 @@ function d1(e) {
 		north_angle_deg: e.north_angle_deg ?? 0
 	});
 }
-function f1(e) {
-	return u1({
+function y1(e) {
+	return _1({
 		flower_id: e.id,
 		floor_id: e.floor_id,
 		name: e.name,
@@ -35310,8 +35598,8 @@ function f1(e) {
 		care_info: e.care_info
 	});
 }
-function p1(e) {
-	return u1({
+function b1(e) {
+	return _1({
 		placeable_id: e.id,
 		kind: e.kind,
 		floor_id: e.floor_id,
@@ -35330,17 +35618,17 @@ function p1(e) {
 		metadata: e.metadata ?? {}
 	});
 }
-function m1() {
+function x1() {
 	return {};
 }
-function h1(e, t) {
+function S1(e, t) {
 	return e[t] ?? {
 		past: [],
 		future: []
 	};
 }
-function g1(e, t, n = 10, r = 600) {
-	let i = h1(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
+function C1(e, t, n = 10, r = 600) {
+	let i = S1(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
 	if (o && a) {
 		let e = t.kind === "floorplan" && a.kind === "floorplan" || t.kind === "flower_upsert" && a.kind === "flower_upsert" || t.kind === "placeable_upsert" && a.kind === "placeable_upsert" ? {
 			...a,
@@ -35357,8 +35645,8 @@ function g1(e, t, n = 10, r = 600) {
 		}
 	};
 }
-function _1(e, t) {
-	let n = h1(e, t);
+function w1(e, t) {
+	let n = S1(e, t);
 	if (n.past.length === 0) return {
 		nextState: e,
 		entry: null
@@ -35375,8 +35663,8 @@ function _1(e, t) {
 		}
 	};
 }
-function v1(e, t) {
-	let n = h1(e, t);
+function T1(e, t) {
+	let n = S1(e, t);
 	if (n.future.length === 0) return {
 		nextState: e,
 		entry: null
@@ -35393,14 +35681,14 @@ function v1(e, t) {
 		}
 	};
 }
-function y1(e, t) {
+function E1(e, t) {
 	return (e[t]?.past.length ?? 0) > 0;
 }
-function b1(e, t) {
+function D1(e, t) {
 	return (e[t]?.future.length ?? 0) > 0;
 }
 // src/state/useFlowerStore.ts
-function x1(e) {
+function O1(e) {
 	let [t, n] = (0, y.useState)(null), [r, i] = (0, y.useState)(!0), [a, o] = (0, y.useState)(null), [s, c] = (0, y.useState)("3d"), [l, u] = (0, y.useState)(!1), d = (0, y.useRef)(!1), [f, p] = (0, y.useState)(null), m = (0, y.useCallback)((e) => {
 		if (n(e), !d.current) {
 			d.current = !0;
@@ -35574,42 +35862,42 @@ function x1(e) {
 	};
 }
 // src/App.tsx
-function S1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, onToggleMenu: a, onToggleTheme: o, onToggleLanguage: s, onResetDemo: c }) {
-	let l = (0, y.useMemo)(() => l1(n), [n]), u = x1(e), [d, f] = (0, y.useState)(null), [p, m] = (0, y.useState)(null), h = (0, y.useCallback)((e) => {
+function k1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, onToggleMenu: a, onToggleTheme: o, onToggleLanguage: s, onResetDemo: c }) {
+	let l = (0, y.useMemo)(() => g1(n), [n]), u = O1(e), [d, f] = (0, y.useState)(null), [p, m] = (0, y.useState)(null), h = (0, y.useCallback)((e) => {
 		f(null), m(e);
 	}, []);
 	(0, y.useEffect)(() => {
 		f(null);
 	}, [u.activeView]);
-	let [g, _] = (0, y.useState)(null), [v, b] = (0, y.useState)(!1), [x, S] = (0, y.useState)(() => m1()), C = (0, y.useRef)(x);
+	let [g, _] = (0, y.useState)(null), [v, b] = (0, y.useState)(!1), [x, S] = (0, y.useState)(() => x1()), C = (0, y.useRef)(x);
 	C.current = x;
 	let w = (0, y.useRef)(!1), T = (0, y.useCallback)((e) => {
 		C.current = e, S(e);
 	}, []), E = (0, y.useCallback)((e) => {
-		w.current || T(g1(C.current, e));
+		w.current || T(C1(C.current, e));
 	}, [T]), D = (0, y.useCallback)(async (e) => {
-		let t = u.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? d1(t) : null;
+		let t = u.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? v1(t) : null;
 		await u.saveFloorplan(e), n && E({
 			kind: "floorplan",
 			floorId: e.floor_id,
 			before: n,
-			after: u1(e),
+			after: _1(e),
 			coalesceKey: `floorplan:${e.floor_id}`,
 			timestamp: Date.now()
 		});
 	}, [E, u]), O = (0, y.useCallback)(async (e) => {
-		let t = e.flower_id ? u.state?.data.flowers[e.flower_id] : void 0, n = t ? f1(t) : null, r = await u.upsertFlower(e);
+		let t = e.flower_id ? u.state?.data.flowers[e.flower_id] : void 0, n = t ? y1(t) : null, r = await u.upsertFlower(e);
 		return r && E({
 			kind: "flower_upsert",
 			floorId: r.floor_id,
 			flowerId: r.id,
 			before: n,
-			after: f1(r),
+			after: y1(r),
 			coalesceKey: `flower:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [E, u]), k = (0, y.useCallback)(async (e) => {
-		let t = u.state?.data.flowers[e], n = t ? f1(t) : null;
+		let t = u.state?.data.flowers[e], n = t ? y1(t) : null;
 		await u.deleteFlower(e), t && n && E({
 			kind: "flower_delete",
 			floorId: t.floor_id,
@@ -35619,18 +35907,18 @@ function S1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			timestamp: Date.now()
 		});
 	}, [E, u]), A = (0, y.useCallback)(async (e) => {
-		let t = e.placeable_id ? u.state?.data.placeables[e.placeable_id] : void 0, n = t ? p1(t) : null, r = await u.upsertPlaceable(e);
+		let t = e.placeable_id ? u.state?.data.placeables[e.placeable_id] : void 0, n = t ? b1(t) : null, r = await u.upsertPlaceable(e);
 		return r && E({
 			kind: "placeable_upsert",
 			floorId: r.floor_id,
 			placeableId: r.id,
 			before: n,
-			after: p1(r),
+			after: b1(r),
 			coalesceKey: `placeable:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [E, u]), j = (0, y.useCallback)(async (e) => {
-		let t = u.state?.data.placeables[e], n = t ? p1(t) : null;
+		let t = u.state?.data.placeables[e], n = t ? b1(t) : null;
 		await u.deletePlaceable(e), t && n && E({
 			kind: "placeable_delete",
 			floorId: t.floor_id,
@@ -35649,7 +35937,7 @@ function S1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	}, [u]), N = (0, y.useCallback)(() => {
 		let e = u.activeFloorId;
 		if (!e || w.current) return;
-		let { nextState: t, entry: n } = _1(C.current, e);
+		let { nextState: t, entry: n } = w1(C.current, e);
 		n && (T(t), M(n, "undo"));
 	}, [
 		M,
@@ -35658,7 +35946,7 @@ function S1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	]), P = (0, y.useCallback)(() => {
 		let e = u.activeFloorId;
 		if (!e || w.current) return;
-		let { nextState: t, entry: n } = v1(C.current, e);
+		let { nextState: t, entry: n } = T1(C.current, e);
 		n && (T(t), M(n, "redo"));
 	}, [
 		M,
@@ -35800,8 +36088,8 @@ function S1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					onDeleteFlower: k,
 					onUpsertPlaceable: A,
 					onDeletePlaceable: j,
-					canUndo: u.activeFloorId ? y1(x, u.activeFloorId) : !1,
-					canRedo: u.activeFloorId ? b1(x, u.activeFloorId) : !1,
+					canUndo: u.activeFloorId ? E1(x, u.activeFloorId) : !1,
+					canRedo: u.activeFloorId ? D1(x, u.activeFloorId) : !1,
 					onUndo: N,
 					onRedo: P,
 					onWaterFlower: (e) => u.waterFlower({ flower_id: e }),
@@ -35815,7 +36103,7 @@ function S1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					hasPlant: ie,
 					onDismiss: () => b(!0)
 				})]
-			}) : /* @__PURE__ */ (0, J.jsx)(a1, {
+			}) : /* @__PURE__ */ (0, J.jsx)(f1, {
 				t: l,
 				floor: u.activeFloor,
 				flowers: u.activeFloorFlowers,
@@ -35828,7 +36116,7 @@ function S1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				theme: t,
 				onOpenFlowerDetails: h
 			}),
-			d && z && /* @__PURE__ */ (0, J.jsx)(n_, {
+			d && z && /* @__PURE__ */ (0, J.jsx)(l_, {
 				t: l,
 				flower: z,
 				roomName: F(z),
@@ -35850,7 +36138,7 @@ function S1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					await u.deleteFlower(e), p === e && m(null);
 				}
 			}),
-			B && /* @__PURE__ */ (0, J.jsx)($g, {
+			B && /* @__PURE__ */ (0, J.jsx)(o_, {
 				t: l,
 				language: n,
 				flower: B,
@@ -35859,6 +36147,7 @@ function S1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				openingStates: u.state?.opening_states ?? {},
 				location: u.state?.location,
 				roomName: F(B),
+				climate: Jg(B, u.state?.room_climate, u.state?.zone_climate),
 				status: u.state?.flower_statuses[B.id],
 				aiAvailable: u.state?.ai_available ?? !1,
 				moistureSensors: u.listMoistureSensors(),
@@ -35889,7 +36178,7 @@ function S1({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	});
 }
 // src/api/HaApiClient.ts
-var C1 = "flower_management", w1 = class {
+var A1 = "flower_management", j1 = class {
 	hass;
 	photoObjectUrls = /* @__PURE__ */ new Map();
 	constructor(e) {
@@ -35903,14 +36192,14 @@ var C1 = "flower_management", w1 = class {
 		this.photoObjectUrls.clear();
 	}
 	async getState() {
-		return this.hass.callWS({ type: `${C1}/get_state` });
+		return this.hass.callWS({ type: `${A1}/get_state` });
 	}
 	async subscribe(e) {
-		return this.hass.connection?.subscribeMessage ? this.hass.connection.subscribeMessage((t) => e(t), { type: `${C1}/subscribe` }) : () => void 0;
+		return this.hass.connection?.subscribeMessage ? this.hass.connection.subscribeMessage((t) => e(t), { type: `${A1}/subscribe` }) : () => void 0;
 	}
 	async saveFloorplan(e) {
 		let t = {
-			type: `${C1}/save_floorplan`,
+			type: `${A1}/save_floorplan`,
 			floor_id: e.floor_id,
 			vertices: e.vertices,
 			walls: e.walls,
@@ -35920,20 +36209,20 @@ var C1 = "flower_management", w1 = class {
 	}
 	async upsertFloor(e) {
 		let t = {
-			type: `${C1}/floor/upsert`,
+			type: `${A1}/floor/upsert`,
 			name: e.name
 		};
 		return e.floor_id !== void 0 && (t.floor_id = e.floor_id), e.order !== void 0 && (t.order = e.order), e.wall_height_m !== void 0 && (t.wall_height_m = e.wall_height_m), e.wall_thickness_m !== void 0 && (t.wall_thickness_m = e.wall_thickness_m), e.north_angle_deg !== void 0 && (t.north_angle_deg = e.north_angle_deg), this.hass.callWS(t);
 	}
 	async deleteFloor(e) {
 		return this.hass.callWS({
-			type: `${C1}/floor/delete`,
+			type: `${A1}/floor/delete`,
 			floor_id: e
 		});
 	}
 	async upsertFlower(e) {
 		let t = {
-			type: `${C1}/flower/upsert`,
+			type: `${A1}/flower/upsert`,
 			floor_id: e.floor_id,
 			name: e.name,
 			x: e.x,
@@ -35944,13 +36233,13 @@ var C1 = "flower_management", w1 = class {
 	}
 	async deleteFlower(e) {
 		return this.hass.callWS({
-			type: `${C1}/flower/delete`,
+			type: `${A1}/flower/delete`,
 			flower_id: e
 		});
 	}
 	async upsertPlaceable(e) {
 		let t = {
-			type: `${C1}/placeable/upsert`,
+			type: `${A1}/placeable/upsert`,
 			floor_id: e.floor_id,
 			x: e.x,
 			y: e.y
@@ -35959,20 +36248,20 @@ var C1 = "flower_management", w1 = class {
 	}
 	async deletePlaceable(e) {
 		return this.hass.callWS({
-			type: `${C1}/placeable/delete`,
+			type: `${A1}/placeable/delete`,
 			placeable_id: e
 		});
 	}
 	async waterFlower(e) {
 		let t = {
-			type: `${C1}/flower/water`,
+			type: `${A1}/flower/water`,
 			flower_id: e.flower_id
 		};
 		return e.timestamp !== void 0 && (t.timestamp = e.timestamp), e.note !== void 0 && (t.note = e.note), this.hass.callWS(t);
 	}
 	async unwaterFlower(e, t) {
 		return this.hass.callWS({
-			type: `${C1}/flower/unwater`,
+			type: `${A1}/flower/unwater`,
 			flower_id: e,
 			event_id: t
 		});
@@ -35988,7 +36277,7 @@ var C1 = "flower_management", w1 = class {
 	async uploadPhoto(e, t) {
 		let n = new FormData();
 		n.append("file", t);
-		let r = await this.authenticatedFetch(`/api/${C1}/flowers/${encodeURIComponent(e)}/photos`, {
+		let r = await this.authenticatedFetch(`/api/${A1}/flowers/${encodeURIComponent(e)}/photos`, {
 			method: "POST",
 			body: n
 		});
@@ -35996,7 +36285,7 @@ var C1 = "flower_management", w1 = class {
 		return await r.json();
 	}
 	async deletePhoto(e) {
-		let t = await this.authenticatedFetch(`/api/${C1}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
+		let t = await this.authenticatedFetch(`/api/${A1}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
 		if (!t.ok) throw Error(`Photo delete failed (${t.status})`);
 		for (let t of ["full", "thumb"]) {
 			let n = `${e}:${t}`, r = this.photoObjectUrls.get(n);
@@ -36006,14 +36295,14 @@ var C1 = "flower_management", w1 = class {
 	async getPhotoUrl(e, t = "full") {
 		let n = `${e}:${t}`, r = this.photoObjectUrls.get(n);
 		if (r) return r;
-		let i = await this.authenticatedFetch(`/api/${C1}/photos/${encodeURIComponent(e)}?size=${t}`);
+		let i = await this.authenticatedFetch(`/api/${A1}/photos/${encodeURIComponent(e)}?size=${t}`);
 		if (!i.ok) throw Error(`Failed to fetch photo (${i.status})`);
 		let a = await i.blob(), o = URL.createObjectURL(a);
 		return this.photoObjectUrls.set(n, o), o;
 	}
 	async askAi(e) {
 		return this.hass.callWS({
-			type: `${C1}/flower/ask_ai`,
+			type: `${A1}/flower/ask_ai`,
 			flower_id: e.flower_id,
 			language: e.language,
 			apply_care_info: e.apply_care_info ?? !0
@@ -36073,7 +36362,7 @@ var C1 = "flower_management", w1 = class {
 			return r === i ? t.friendly_name.localeCompare(n.friendly_name) : r - i;
 		});
 	}
-}, T1 = ":host{width:100%;height:100dvh;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-emerald:#2e7d4f;--fm-emerald-soft:#2e7d4f1f;--fm-emerald-contrast:#fff;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e7d4f;--fm-status-ok-bg:#2e7d4f1f;--fm-status-due:#b86e00;--fm-status-due-bg:#b86e0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-emerald:#4caf76;--fm-emerald-soft:#4caf7629;--fm-emerald-contrast:#0d1510;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4caf76;--fm-status-ok-bg:#4caf7629;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);min-height:52px;box-shadow:var(--fm-shadow);z-index:40;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;display:flex;position:relative;overflow:visible}.fm-topbar-left,.fm-topbar-right{flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;display:flex}.fm-topbar-left{flex:auto}.fm-topbar-right{flex:none}.fm-brand{letter-spacing:-.01em;white-space:nowrap;flex-shrink:0;align-items:center;gap:7px;font-size:14px;font-weight:650;display:inline-flex}.fm-brand-title{white-space:nowrap}@media (width<=1020px){.fm-brand-title{display:none}}.fm-menu-btn{width:34px;height:34px;color:var(--fm-text);cursor:pointer;background:0 0;border:none;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;margin-left:-4px;padding:0;transition:background .15s;display:inline-flex}.fm-menu-btn:hover{background:var(--fm-surface-elevated)}.fm-menu-btn:active{background:var(--fm-divider)}.fm-brand-icon{color:var(--fm-emerald);flex-shrink:0;align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:600}@media (width<=1120px){.fm-dev-badge{display:none}}@media (width<=900px){.fm-topbar{gap:6px;padding:6px 10px}.fm-topbar-left,.fm-topbar-right{gap:5px}.fm-tab{gap:4px;padding:5px 7px;font-size:12px}.fm-floor-trigger{max-width:150px;padding:5px 8px;font-size:12px}.fm-due-pill{padding:4px 8px;font-size:11px}}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-shrink:0;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:5px;padding:5px 10px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-tab-badge{background:var(--fm-status-due-bg);min-width:18px;height:18px;color:var(--fm-status-due);border-radius:999px;justify-content:center;align-items:center;padding:0 5px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-tab-badge-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-tab[aria-selected=true] .fm-tab-badge{color:#fff;background:#ffffff3d}.fm-due-pill{white-space:nowrap;cursor:pointer;border:1px solid #0000;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:650;transition:opacity .15s,border-color .15s;display:inline-flex}.fm-due-pill:hover{opacity:.9}.fm-due-pill-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-due-pill-due_soon{background:var(--fm-status-due-bg);color:var(--fm-status-due);border-color:var(--fm-status-due-bg)}.fm-due-pill-count,.fm-bottom-nav{display:none}.fm-editor-host{flex-direction:column;flex:auto;min-height:0;display:flex;position:relative;overflow:hidden}.fm-starter-card{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:25;border-radius:12px;flex-direction:column;gap:8px;width:248px;max-width:calc(100% - 32px);padding:12px 14px;display:flex;position:absolute;bottom:70px;left:16px;box-shadow:0 10px 24px #00000024,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-starter-card{box-shadow:0 12px 28px #00000073,0 2px 6px #0000004d}.fm-starter-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-starter-heading{align-items:center;gap:8px;display:inline-flex}.fm-starter-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-starter-progress{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}.fm-starter-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-starter-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-starter-list{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}.fm-starter-step{color:var(--fm-text);align-items:center;gap:8px;font-size:12.5px;display:flex}.fm-starter-step-icon{width:18px;height:18px;color:var(--fm-text-muted);background:var(--fm-surface-elevated);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-starter-step-done .fm-starter-step-icon{color:var(--fm-emerald-contrast);background:var(--fm-emerald)}.fm-starter-step-done .fm-starter-step-label{color:var(--fm-text-muted);text-decoration:line-through}@media (width<=767px){.fm-desktop-only{display:none!important}.fm-topbar{grid-template-columns:minmax(36px,1fr) auto minmax(36px,1fr);align-items:center;gap:8px;min-height:48px;padding:6px 10px;display:grid}.fm-topbar-left{flex:initial;justify-content:flex-start}.fm-topbar-right{display:contents}.fm-floor-switcher{grid-column:2;justify-self:center}.fm-floor-trigger{max-width:180px;padding:5px 10px;font-size:13px}.fm-due-pill{grid-column:3;justify-self:end;padding:5px 9px;font-size:12px}.fm-due-pill-text{display:none}.fm-due-pill-count{display:inline}.fm-bottom-nav{background:var(--fm-surface);border-top:1px solid var(--fm-divider);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:35;flex-shrink:0;grid-template-columns:repeat(3,1fr);display:grid}.fm-bottom-tab{min-height:44px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:10px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px 8px;font-size:11px;font-weight:600;transition:color .15s,background .15s;display:flex}.fm-bottom-tab[aria-selected=true]{color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-bottom-tab-icon{justify-content:center;align-items:center;display:inline-flex;position:relative}.fm-bottom-badge{text-align:center;background:var(--fm-status-due);color:#111614;border-radius:999px;min-width:16px;height:16px;padding:0 4px;font-size:10px;font-weight:700;line-height:16px;position:absolute;top:-4px;right:-10px}.fm-bottom-badge-overdue{background:var(--fm-status-overdue);color:#fff}.fm-starter-card{width:auto;max-width:none;bottom:62px;left:10px;right:10px}}.fm-floor-switcher{flex-shrink:0;align-items:center;display:inline-flex;position:relative}.fm-floor-trigger{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);max-width:210px;color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:5px 10px;font-size:13px;font-weight:550;transition:border-color .15s,background .15s;display:inline-flex}.fm-floor-trigger:hover,.fm-floor-trigger[aria-expanded=true]{border-color:var(--fm-emerald)}.fm-floor-trigger-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-floor-trigger-label{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .15s}.fm-floor-chevron-open{transform:rotate(180deg)}.fm-floor-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:60;border-radius:12px;flex-direction:column;gap:2px;min-width:256px;max-width:min(320px,100vw - 24px);padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 12px 28px #0000002e,0 2px 6px #00000014}.fm-root[data-theme=dark] .fm-floor-popover{box-shadow:0 14px 32px #00000080,0 2px 8px #00000059}.fm-floor-list{flex-direction:column;gap:2px;max-height:280px;display:flex;overflow-y:auto}.fm-floor-item{border-radius:8px;align-items:center;gap:2px;padding-right:4px;display:flex}.fm-floor-item:hover{background:var(--fm-surface-elevated)}.fm-floor-item-active{background:var(--fm-emerald-soft)}.fm-floor-option{min-width:0;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:8px;flex:auto;align-items:center;gap:8px;padding:7px 8px;font-size:13px;font-weight:500;display:flex}.fm-floor-option:hover{background:var(--fm-surface-elevated)}.fm-floor-item .fm-floor-option:hover{background:0 0}.fm-floor-option-active,.fm-floor-item-active .fm-floor-option{color:var(--fm-emerald);font-weight:600}.fm-floor-option-active{background:var(--fm-emerald-soft)}.fm-floor-check{width:16px;height:16px;color:var(--fm-emerald);flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-floor-option-name{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-item-actions{flex-shrink:0;align-items:center;gap:2px;display:inline-flex}.fm-floor-action-btn{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:background .12s,color .12s;display:inline-flex}.fm-floor-action-btn:hover:not(:disabled){background:var(--fm-divider);color:var(--fm-text)}.fm-floor-action-danger:hover:not(:disabled){background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-floor-action-btn:disabled{opacity:.35;cursor:not-allowed}.fm-floor-inline-edit{align-items:center;gap:4px;padding:4px;display:flex}.fm-floor-rename-input{flex:auto;min-width:0;padding:5px 8px;font-size:13px}.fm-floor-confirm-delete{background:var(--fm-status-overdue-bg);border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-floor-confirm-text{color:var(--fm-status-overdue);white-space:nowrap;font-size:12px;font-weight:600}.fm-floor-confirm-actions{flex-shrink:0;align-items:center;gap:4px;display:inline-flex}.fm-floor-confirm-btn{padding:4px 8px;font-size:11px;font-weight:600}.fm-floor-popover-divider{background:var(--fm-divider);height:1px;margin:4px}.fm-floor-add-btn{width:100%;color:var(--fm-emerald);cursor:pointer;background:0 0;border:none;border-radius:8px;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:600;transition:background .12s;display:flex}.fm-floor-add-btn:hover{background:var(--fm-emerald-soft)}@media (width<=767px){.fm-floor-popover{min-width:0;max-width:none;position:fixed;top:52px;left:12px;right:12px}}.fm-lang-btn{white-space:nowrap;padding:5px 7px;font-size:11px;font-weight:650}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-emerald)}.fm-btn-primary{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-careview{align-items:center;padding:20px 20px 32px;overflow-y:auto}.fm-careview-shell{grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:20px;width:100%;max-width:1120px;display:grid}.fm-careview-sidebar{flex-direction:column;gap:16px;display:flex;position:sticky;top:0}.fm-care-forecast-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-forecast-header{align-items:center;gap:8px;display:flex}.fm-care-forecast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-forecast-header h2{color:var(--fm-text);margin:0;font-size:14.5px;font-weight:700}.fm-care-forecast-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;display:grid}.fm-care-forecast-day{color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;transition:background .14s,border-color .14s;display:flex}.fm-care-forecast-day:hover{background:var(--fm-surface-elevated)}.fm-care-forecast-day.is-today{background:var(--fm-emerald-soft);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-care-forecast-day.is-selected{border-color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-care-forecast-label{color:var(--fm-text-muted);white-space:nowrap;font-size:11px;font-weight:600}.fm-care-forecast-day.is-today .fm-care-forecast-label,.fm-care-forecast-day.is-selected .fm-care-forecast-label{color:var(--fm-emerald)}.fm-care-forecast-dots{min-height:14px;color:var(--fm-emerald);flex-direction:row;justify-content:center;align-items:center;gap:2px;display:inline-flex}.fm-care-forecast-dots.is-empty{color:var(--fm-text-muted)}.fm-care-forecast-empty-dot{background:var(--fm-divider);border-radius:50%;width:5px;height:5px}.fm-care-forecast-preview{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:10px;display:flex}.fm-care-forecast-preview-head{color:var(--fm-text);justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;display:flex}.fm-care-forecast-preview-count{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-care-forecast-preview-empty{color:var(--fm-text-muted);margin:0;font-size:12px}.fm-care-forecast-preview-list{flex-direction:column;gap:4px;max-height:220px;margin:0;padding:0;list-style:none;display:flex;overflow-y:auto}.fm-care-forecast-preview-item{background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;border-radius:8px;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;display:flex}.fm-care-forecast-preview-item:hover{background:var(--fm-emerald-soft)}.fm-care-forecast-preview-name{font-size:12.5px;font-weight:650}.fm-care-forecast-preview-species{color:var(--fm-text-muted);font-size:11px}.fm-careview-main{flex-direction:column;gap:16px;min-width:0;display:flex}.fm-careview-header{justify-content:space-between;align-items:flex-end;gap:12px;display:flex}.fm-careview-header h1{color:var(--fm-text);margin:0 0 2px;font-size:22px;font-weight:700}.fm-careview-header p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-chips{flex-wrap:wrap;gap:8px;display:flex}.fm-careview-chip{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:6px;padding:6px 12px;font-size:12.5px;font-weight:600;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-careview-chip:hover{border-color:var(--fm-emerald);color:var(--fm-text)}.fm-careview-chip-active{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-careview-chip-active:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-careview-chip-count{font-variant-numeric:tabular-nums;opacity:.9}.fm-careview-empty{background:var(--fm-surface);border:1px solid var(--fm-divider);text-align:center;border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:44px 24px;display:flex}.fm-careview-empty-icon{color:var(--fm-emerald)}.fm-careview-empty h2{color:var(--fm-text);margin:0;font-size:17px;font-weight:650}.fm-careview-empty p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-groups{flex-direction:column;gap:14px;display:flex}.fm-careview-group{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;overflow:hidden}.fm-careview-group-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;display:flex}.fm-careview-group-title-wrap{align-items:center;gap:7px;min-width:0;display:flex}.fm-careview-group-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-careview-group-title{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;margin:0;font-size:14.5px;font-weight:700;overflow:hidden}.fm-careview-group-sub{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;overflow:hidden}.fm-careview-group-floor{color:var(--fm-text-muted);background:var(--fm-surface-elevated);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 8px;font-size:11.5px;font-weight:600}.fm-careview-list{margin:0;padding:0;list-style:none}.fm-careview-row{border-bottom:1px solid var(--fm-divider);align-items:center;gap:12px;padding:12px 16px;display:flex}.fm-careview-row:last-child{border-bottom:none}.fm-careview-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex:auto;align-items:center;gap:12px;padding:0;display:flex}.fm-careview-row-main:hover .fm-careview-row-title{color:var(--fm-emerald)}.fm-careview-thumb{background:var(--fm-emerald-soft);width:44px;height:44px;color:var(--fm-emerald);border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-careview-thumb-img{object-fit:cover;width:100%;height:100%;display:block}.fm-careview-row-body{flex-direction:column;gap:4px;min-width:0;display:flex}.fm-careview-row-title-line{flex-wrap:wrap;align-items:baseline;gap:5px;min-width:0;display:flex}.fm-careview-row-title{color:var(--fm-text);font-size:14px;font-weight:650;transition:color .14s}.fm-careview-row-species{color:var(--fm-text-muted);font-size:12px}.fm-careview-row-meta{flex-wrap:wrap;align-items:center;gap:6px 8px;display:flex}.fm-careview-row-hint{color:var(--fm-text-muted);font-size:12px}.fm-careview-water-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 13px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-careview-water-btn:disabled{opacity:.65;cursor:wait}@media (width<=767px){.fm-careview{padding:14px 12px 24px}.fm-careview-shell{grid-template-columns:minmax(0,1fr);gap:16px}.fm-careview-sidebar{position:static}.fm-careview-header h1{font-size:20px}.fm-careview-group-header{padding:10px 12px}.fm-careview-row{gap:10px;padding:10px 12px}.fm-careview-thumb{width:40px;height:40px}.fm-careview-water-btn{padding:7px 11px;font-size:12px}}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-banner{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;display:flex}.fm-banner h1{margin:0 0 4px;font-size:18px;font-weight:650}.fm-banner p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-metrics{flex-wrap:wrap;gap:12px;display:flex}.fm-metric{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;min-width:92px;padding:8px 14px}.fm-metric-value{font-size:18px;font-weight:700}.fm-metric-label{color:var(--fm-text-muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:12px;flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-card-header{justify-content:space-between;align-items:flex-start;gap:8px;display:flex}.fm-card-title{margin:0;font-size:15px;font-weight:650}.fm-card-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-card-meta{color:var(--fm-text-muted);flex-wrap:wrap;gap:10px;font-size:12px;display:flex}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-inline-form{align-items:center;gap:4px;display:inline-flex}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-compact{width:140px;padding:5px 8px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-rail{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;align-items:center;gap:6px;width:64px;max-height:calc(100% - 88px);padding:8px 6px;display:flex;position:absolute;top:16px;left:16px;overflow:hidden auto;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-editor-rail,.fm-root[data-theme=dark] .fm-editor-subpill,.fm-root[data-theme=dark] .fm-exact-room-popover,.fm-root[data-theme=dark] .fm-canvas-pill,.fm-root[data-theme=dark] .fm-furniture-catalog-bar{box-shadow:0 10px 28px #00000070,0 2px 6px #00000047}.fm-rail-group{flex-direction:column;align-items:center;gap:4px;width:100%;display:flex}.fm-rail-group-label{letter-spacing:.01em;color:var(--fm-text-muted);text-overflow:ellipsis;white-space:nowrap;-webkit-user-select:none;user-select:none;max-width:100%;padding:1px 0 2px;font-size:9.5px;font-weight:600;line-height:1.2;overflow:hidden}.fm-rail-divider{background:var(--fm-divider);flex-shrink:0;width:28px;height:1px}.fm-rail-btn{width:38px;height:38px;color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-rail-btn:hover{background:var(--fm-surface-elevated)}.fm-rail-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:var(--fm-emerald)}.fm-rail-btn-label{display:none}.fm-editor-subpill-anchor{z-index:21;pointer-events:none;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 108px);display:flex;position:absolute;top:16px;left:92px}.fm-editor-subpill-anchor>*{pointer-events:auto}.fm-room-subpill-wrap{flex-direction:column;align-items:flex-start;gap:8px;display:flex;position:relative}.fm-editor-subpill{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:4px;max-width:100%;padding:4px;display:inline-flex;overflow-x:auto;box-shadow:0 8px 22px #0000001f,0 2px 6px #0000000f}.fm-subpill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:18px;margin:0 2px}.fm-subpill-btn{height:30px;color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:8px;flex-shrink:0;align-items:center;gap:5px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-subpill-btn:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-subpill-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-exact-room-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:248px;max-width:calc(100vw - 32px);padding:12px;display:flex;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-exact-room-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-exact-room-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-exact-room-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-exact-room-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-live-length-floating{z-index:22;pointer-events:none;position:absolute;top:14px;left:50%;transform:translate(-50%)}.fm-live-length-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;display:inline-block;box-shadow:0 6px 18px #0000002e}.fm-canvas-pill{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:3px;padding:4px 6px;display:inline-flex;position:absolute;bottom:16px;left:16px;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-canvas-pill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:20px;margin:0 3px}.fm-canvas-pill-zoom{align-items:center;gap:2px;display:inline-flex}.fm-canvas-pill-btn{height:32px;color:var(--fm-text);cursor:pointer;white-space:nowrap;background:0 0;border:1px solid #0000;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-canvas-pill-icon{width:32px;padding:0}.fm-canvas-pill-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-canvas-pill-btn:disabled{opacity:.38;cursor:default}.fm-canvas-pill-snap.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;font-variant-numeric:tabular-nums;min-width:40px;font-size:12px;font-weight:600}@media (width<=767px){.fm-editor-rail{scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-direction:row;align-items:center;gap:4px;width:auto;max-width:calc(100% - 16px);max-height:none;padding:5px 6px;inset:auto 8px 8px;overflow:auto hidden}.fm-editor-rail::-webkit-scrollbar{display:none}.fm-rail-group{flex-direction:row;flex-shrink:0;gap:4px;width:auto}.fm-rail-group-label{display:none}.fm-rail-divider{width:1px;height:22px;margin:0 2px}.fm-rail-btn{border-radius:9px;gap:5px;width:auto;height:34px;padding:0 10px}.fm-rail-btn svg{width:15px;height:15px}.fm-rail-btn-label{white-space:nowrap;font-size:12px;display:inline}.fm-editor-subpill-anchor{max-width:calc(100% - 16px);inset:auto 8px 64px}.fm-room-subpill-wrap{flex-direction:column-reverse;width:100%}.fm-exact-room-popover{width:100%;max-width:280px}.fm-canvas-pill{border-radius:10px;gap:2px;padding:3px 4px;top:10px;bottom:auto;left:10px}.fm-canvas-pill-btn{height:30px;padding:0 7px}.fm-canvas-pill-icon{width:30px;padding:0}.fm-canvas-pill-snap-label,.fm-canvas-pill-zoom{display:none}.fm-live-length-floating{top:52px}}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-segmented{align-items:center;gap:2px;display:inline-flex}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px}.fm-flower-selected-ring{fill:none;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:4 3;opacity:.9}.fm-touch-hit{fill:#0000;stroke:none;pointer-events:all}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-inspector{z-index:25;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;width:300px;max-width:calc(100% - 28px);display:flex;position:absolute;top:14px;bottom:14px;right:14px;overflow:hidden;box-shadow:0 12px 30px #00000029,0 2px 8px #00000014}.fm-root[data-theme=dark] .fm-inspector{box-shadow:0 14px 36px #00000080,0 2px 8px #00000052}.fm-inspector-topbar{border-bottom:1px solid var(--fm-divider);background:var(--fm-surface);flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 16px;display:flex}.fm-inspector-topbar-title{color:var(--fm-text);letter-spacing:.01em;font-size:13px;font-weight:700}.fm-inspector-close{width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .14s,color .14s;display:inline-flex}.fm-inspector-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-inspector-body{flex-direction:column;flex:auto;min-height:0;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-section:last-child{border-bottom:none}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-stats{grid-template-columns:repeat(3,1fr);gap:8px;display:grid}.fm-inspector-stats>div{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:8px;flex-direction:column;align-items:center;padding:8px;display:flex}.fm-inspector-stats strong{font-size:16px}.fm-inspector-stats span{color:var(--fm-text-muted);font-size:11px}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}.fm-inspector-footer{border-bottom:none;margin-top:auto}@media (width<=767px){.fm-inspector{z-index:28;border-bottom:none;border-left:none;border-right:none;border-radius:16px 16px 0 0;width:100%;max-width:none;height:50%;max-height:calc(100% - 56px);inset:auto 0 0;box-shadow:0 -10px 28px #00000038}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-drawer-backdrop{z-index:50;background:#0000005c;justify-content:flex-end;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-bg);width:440px;max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000040}.fm-drawer-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px 14px;display:flex}.fm-drawer-title-row{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.fm-drawer-title{margin:0;font-size:18px;font-weight:700;line-height:1.2}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 0;font-size:12.5px;display:flex}.fm-drawer-body{flex-direction:column;flex:1;gap:16px;padding:16px 18px 28px;display:flex;overflow-y:auto}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-muted);margin:0;font-size:13px;font-weight:700}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-suggestion-chip{border:1px dashed var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-text);cursor:pointer;border-radius:10px;align-self:flex-start;align-items:center;gap:6px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex}.fm-suggestion-chip:hover{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;gap:6px;max-height:264px;margin:0;padding:0 4px 0 0;list-style:none;display:flex;overflow-y:auto}.fm-history-list::-webkit-scrollbar{width:6px}.fm-history-list::-webkit-scrollbar-track{background:0 0}.fm-history-list::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-item .fm-btn{flex-shrink:0}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}.fm-spin{animation:.9s linear infinite fm-spin-kf}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-card-clickable{cursor:pointer;transition:border-color .14s,transform .12s}.fm-card-clickable:hover{border-color:var(--fm-primary)}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-room-label-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:2px;padding:3px;display:inline-flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}.fm-3d-hud-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:16px;margin:0 2px}.fm-3d-hud-btn{color:var(--fm-text);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;align-items:center;gap:6px;padding:5px 11px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-hud-btn:hover{background:var(--fm-surface-elevated)}.fm-3d-hud-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-hud-btn-active:hover{background:var(--fm-emerald);filter:brightness(1.06)}.fm-3d-bottom-dock{z-index:6;pointer-events:none;flex-direction:column;align-items:center;gap:8px;width:calc(100% - 24px);max-width:720px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%)}.fm-3d-lens-switcher{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:4px;padding:4px;display:inline-flex;box-shadow:0 4px 14px #00000029}.fm-3d-lens-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;gap:6px;padding:7px 14px;font-size:12.5px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-lens-btn:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}.fm-3d-lens-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-lens-btn-active:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=767px){.fm-3d-hint{display:none}.fm-3d-bottom-dock{width:calc(100% - 16px);bottom:10px}}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:5px 9px;font-size:11.5px}.fm-3d-lens-btn{padding:7px 12px;font-size:12px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-root *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--fm-text-muted) 40%, transparent) transparent}.fm-root ::-webkit-scrollbar{width:6px;height:6px}.fm-root ::-webkit-scrollbar-track{background:0 0}.fm-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--fm-text-muted) 38%, transparent);border-radius:999px}.fm-root ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--fm-emerald) 65%, var(--fm-text-muted))}.fm-root ::-webkit-scrollbar-corner{background:0 0;display:none}.fm-root ::-webkit-scrollbar-button{background:0 0;display:none}.fm-furniture-catalog-bar{width:var(--fm-catalog-width,540px);background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:6px;max-width:100%;padding:8px 10px 14px;display:flex;position:relative;box-shadow:0 10px 26px #00000024,0 2px 6px #0000000f}.fm-furniture-catalog-bar.is-resizing{-webkit-user-select:none;user-select:none;border-color:var(--fm-emerald)}.fm-furniture-catalog-cats{flex-wrap:nowrap;gap:4px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-cats .fm-btn{white-space:nowrap;flex-shrink:0}.fm-furniture-catalog-items{gap:8px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-items.is-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));align-content:start;gap:8px;max-height:calc(100vh - 210px);padding-bottom:14px;padding-right:4px;display:grid;overflow:hidden auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;height:86px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;justify-content:center;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-resize-footer{pointer-events:none;align-items:center;gap:5px;display:inline-flex;position:absolute;bottom:3px;right:3px}.fm-catalog-size-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;line-height:1.4;box-shadow:0 2px 8px #0003}.fm-catalog-resize-handle{pointer-events:auto;width:22px;height:22px;color:var(--fm-text-muted);cursor:nwse-resize;touch-action:none;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:color .14s,background .14s;display:inline-flex}.fm-catalog-resize-handle:hover,.fm-furniture-catalog-bar.is-resizing .fm-catalog-resize-handle{color:var(--fm-emerald);background:var(--fm-surface-elevated)}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-compass-widget{z-index:19;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;transition:right .2s;display:flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}@media (width>=768px){.fm-canvas-wrap.is-inspector-open .fm-compass-widget{right:326px}}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=767px){.fm-compass-widget{gap:6px;padding:4px 6px;top:10px;right:10px}.fm-compass-dial{width:40px;height:40px}.fm-furniture-catalog-bar{padding:6px 8px;width:100%!important}.fm-furniture-catalog-items.is-grid{max-height:none;padding-bottom:4px;padding-right:0;display:flex;overflow:auto hidden;height:auto!important}.fm-catalog-resize-footer{display:none}}.fm-sun-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;width:40px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:4px;padding:3px 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-sun-btn-active:hover{color:#fff;filter:brightness(1.06)}.fm-sun-readout{width:98px;color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px}.fm-sun-slider{width:110px}}.fm-opening-status-wrap{align-items:center;gap:6px;display:inline-flex}.fm-opening-state-source{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-card{flex-direction:column;gap:10px;display:flex}.fm-sunlight-title-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-light-level-badge{border:1px solid #0000;border-radius:999px;align-items:center;padding:2px 7px;font-size:10.5px;font-weight:600;line-height:1.4;display:inline-flex}.fm-light-level-full_sun{color:#b45309;background:#f59e0b29;border-color:#f59e0b59}.fm-light-level-bright_indirect{color:#047857;background:#10b98124;border-color:#10b98152}.fm-light-level-medium_indirect{color:#1d4ed8;background:#3b82f624;border-color:#3b82f64d}.fm-light-level-low_light{color:var(--fm-text-secondary);border-color:var(--fm-divider);background:#6b728024}[data-theme=dark] .fm-light-level-full_sun{color:#fbbf24}[data-theme=dark] .fm-light-level-bright_indirect{color:#34d399}[data-theme=dark] .fm-light-level-medium_indirect{color:#60a5fa}.fm-sunlight-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;display:grid}.fm-sunlight-cell{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;display:flex}.fm-sunlight-season{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-metric-row{align-items:center;gap:3px;display:inline-flex}.fm-sunlight-icon-direct{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-direct{color:#fbbf24}.fm-sunlight-icon-indirect{color:#0284c7;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-indirect{color:#38bdf8}.fm-sunlight-hours{font-variant-numeric:tabular-nums;color:var(--fm-text);font-size:14px}.fm-sunlight-indirect-hours{font-variant-numeric:tabular-nums;color:var(--fm-text-secondary);font-size:12px;font-weight:500}.fm-sunlight-legend{color:var(--fm-text-secondary);align-items:center;gap:12px;font-size:11px;display:flex}.fm-sunlight-legend-item{align-items:center;gap:4px;display:inline-flex}.fm-sunlight-hint{color:var(--fm-text-secondary);margin:0;font-size:11.5px}", E1 = "flower-management-panel", D1 = class extends HTMLElement {
+}, M1 = ":host{width:100%;height:100dvh;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-emerald:#2e7d4f;--fm-emerald-soft:#2e7d4f1f;--fm-emerald-contrast:#fff;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e7d4f;--fm-status-ok-bg:#2e7d4f1f;--fm-status-due:#b86e00;--fm-status-due-bg:#b86e0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-emerald:#4caf76;--fm-emerald-soft:#4caf7629;--fm-emerald-contrast:#0d1510;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4caf76;--fm-status-ok-bg:#4caf7629;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);min-height:52px;box-shadow:var(--fm-shadow);z-index:40;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;display:flex;position:relative;overflow:visible}.fm-topbar-left,.fm-topbar-right{flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;display:flex}.fm-topbar-left{flex:auto}.fm-topbar-right{flex:none}.fm-brand{letter-spacing:-.01em;white-space:nowrap;flex-shrink:0;align-items:center;gap:7px;font-size:14px;font-weight:650;display:inline-flex}.fm-brand-title{white-space:nowrap}@media (width<=1020px){.fm-brand-title{display:none}}.fm-menu-btn{width:34px;height:34px;color:var(--fm-text);cursor:pointer;background:0 0;border:none;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;margin-left:-4px;padding:0;transition:background .15s;display:inline-flex}.fm-menu-btn:hover{background:var(--fm-surface-elevated)}.fm-menu-btn:active{background:var(--fm-divider)}.fm-brand-icon{color:var(--fm-emerald);flex-shrink:0;align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:600}@media (width<=1120px){.fm-dev-badge{display:none}}@media (width<=900px){.fm-topbar{gap:6px;padding:6px 10px}.fm-topbar-left,.fm-topbar-right{gap:5px}.fm-tab{gap:4px;padding:5px 7px;font-size:12px}.fm-floor-trigger{max-width:150px;padding:5px 8px;font-size:12px}.fm-due-pill{padding:4px 8px;font-size:11px}}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-shrink:0;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:5px;padding:5px 10px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-tab-badge{background:var(--fm-status-due-bg);min-width:18px;height:18px;color:var(--fm-status-due);border-radius:999px;justify-content:center;align-items:center;padding:0 5px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-tab-badge-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-tab[aria-selected=true] .fm-tab-badge{color:#fff;background:#ffffff3d}.fm-due-pill{white-space:nowrap;cursor:pointer;border:1px solid #0000;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:650;transition:opacity .15s,border-color .15s;display:inline-flex}.fm-due-pill:hover{opacity:.9}.fm-due-pill-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-due-pill-due_soon{background:var(--fm-status-due-bg);color:var(--fm-status-due);border-color:var(--fm-status-due-bg)}.fm-due-pill-count,.fm-bottom-nav{display:none}.fm-editor-host{flex-direction:column;flex:auto;min-height:0;display:flex;position:relative;overflow:hidden}.fm-starter-card{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:25;border-radius:12px;flex-direction:column;gap:8px;width:248px;max-width:calc(100% - 32px);padding:12px 14px;display:flex;position:absolute;bottom:70px;left:16px;box-shadow:0 10px 24px #00000024,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-starter-card{box-shadow:0 12px 28px #00000073,0 2px 6px #0000004d}.fm-starter-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-starter-heading{align-items:center;gap:8px;display:inline-flex}.fm-starter-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-starter-progress{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}.fm-starter-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-starter-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-starter-list{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}.fm-starter-step{color:var(--fm-text);align-items:center;gap:8px;font-size:12.5px;display:flex}.fm-starter-step-icon{width:18px;height:18px;color:var(--fm-text-muted);background:var(--fm-surface-elevated);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-starter-step-done .fm-starter-step-icon{color:var(--fm-emerald-contrast);background:var(--fm-emerald)}.fm-starter-step-done .fm-starter-step-label{color:var(--fm-text-muted);text-decoration:line-through}@media (width<=767px){.fm-desktop-only{display:none!important}.fm-topbar{grid-template-columns:minmax(36px,1fr) auto minmax(36px,1fr);align-items:center;gap:8px;min-height:48px;padding:6px 10px;display:grid}.fm-topbar-left{flex:initial;justify-content:flex-start}.fm-topbar-right{display:contents}.fm-floor-switcher{grid-column:2;justify-self:center}.fm-floor-trigger{max-width:180px;padding:5px 10px;font-size:13px}.fm-due-pill{grid-column:3;justify-self:end;padding:5px 9px;font-size:12px}.fm-due-pill-text{display:none}.fm-due-pill-count{display:inline}.fm-bottom-nav{background:var(--fm-surface);border-top:1px solid var(--fm-divider);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:35;flex-shrink:0;grid-template-columns:repeat(3,1fr);display:grid}.fm-bottom-tab{min-height:44px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:10px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px 8px;font-size:11px;font-weight:600;transition:color .15s,background .15s;display:flex}.fm-bottom-tab[aria-selected=true]{color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-bottom-tab-icon{justify-content:center;align-items:center;display:inline-flex;position:relative}.fm-bottom-badge{text-align:center;background:var(--fm-status-due);color:#111614;border-radius:999px;min-width:16px;height:16px;padding:0 4px;font-size:10px;font-weight:700;line-height:16px;position:absolute;top:-4px;right:-10px}.fm-bottom-badge-overdue{background:var(--fm-status-overdue);color:#fff}.fm-starter-card{width:auto;max-width:none;bottom:62px;left:10px;right:10px}}.fm-floor-switcher{flex-shrink:0;align-items:center;display:inline-flex;position:relative}.fm-floor-trigger{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);max-width:210px;color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:5px 10px;font-size:13px;font-weight:550;transition:border-color .15s,background .15s;display:inline-flex}.fm-floor-trigger:hover,.fm-floor-trigger[aria-expanded=true]{border-color:var(--fm-emerald)}.fm-floor-trigger-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-floor-trigger-label{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .15s}.fm-floor-chevron-open{transform:rotate(180deg)}.fm-floor-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:60;border-radius:12px;flex-direction:column;gap:2px;min-width:256px;max-width:min(320px,100vw - 24px);padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 12px 28px #0000002e,0 2px 6px #00000014}.fm-root[data-theme=dark] .fm-floor-popover{box-shadow:0 14px 32px #00000080,0 2px 8px #00000059}.fm-floor-list{flex-direction:column;gap:2px;max-height:280px;display:flex;overflow-y:auto}.fm-floor-item{border-radius:8px;align-items:center;gap:2px;padding-right:4px;display:flex}.fm-floor-item:hover{background:var(--fm-surface-elevated)}.fm-floor-item-active{background:var(--fm-emerald-soft)}.fm-floor-option{min-width:0;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:8px;flex:auto;align-items:center;gap:8px;padding:7px 8px;font-size:13px;font-weight:500;display:flex}.fm-floor-option:hover{background:var(--fm-surface-elevated)}.fm-floor-item .fm-floor-option:hover{background:0 0}.fm-floor-option-active,.fm-floor-item-active .fm-floor-option{color:var(--fm-emerald);font-weight:600}.fm-floor-option-active{background:var(--fm-emerald-soft)}.fm-floor-check{width:16px;height:16px;color:var(--fm-emerald);flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-floor-option-name{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-item-actions{flex-shrink:0;align-items:center;gap:2px;display:inline-flex}.fm-floor-action-btn{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:background .12s,color .12s;display:inline-flex}.fm-floor-action-btn:hover:not(:disabled){background:var(--fm-divider);color:var(--fm-text)}.fm-floor-action-danger:hover:not(:disabled){background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-floor-action-btn:disabled{opacity:.35;cursor:not-allowed}.fm-floor-inline-edit{align-items:center;gap:4px;padding:4px;display:flex}.fm-floor-rename-input{flex:auto;min-width:0;padding:5px 8px;font-size:13px}.fm-floor-confirm-delete{background:var(--fm-status-overdue-bg);border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-floor-confirm-text{color:var(--fm-status-overdue);white-space:nowrap;font-size:12px;font-weight:600}.fm-floor-confirm-actions{flex-shrink:0;align-items:center;gap:4px;display:inline-flex}.fm-floor-confirm-btn{padding:4px 8px;font-size:11px;font-weight:600}.fm-floor-popover-divider{background:var(--fm-divider);height:1px;margin:4px}.fm-floor-add-btn{width:100%;color:var(--fm-emerald);cursor:pointer;background:0 0;border:none;border-radius:8px;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:600;transition:background .12s;display:flex}.fm-floor-add-btn:hover{background:var(--fm-emerald-soft)}@media (width<=767px){.fm-floor-popover{min-width:0;max-width:none;position:fixed;top:52px;left:12px;right:12px}}.fm-lang-btn{white-space:nowrap;padding:5px 7px;font-size:11px;font-weight:650}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-emerald)}.fm-btn-primary{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-careview{align-items:center;padding:20px 20px 32px;overflow-y:auto}.fm-careview-shell{grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:20px;width:100%;max-width:1120px;display:grid}.fm-careview-sidebar{flex-direction:column;gap:16px;display:flex;position:sticky;top:0}.fm-care-forecast-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-forecast-header{align-items:center;gap:8px;display:flex}.fm-care-forecast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-forecast-header h2{color:var(--fm-text);margin:0;font-size:14.5px;font-weight:700}.fm-care-forecast-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;display:grid}.fm-care-forecast-day{color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;transition:background .14s,border-color .14s;display:flex}.fm-care-forecast-day:hover{background:var(--fm-surface-elevated)}.fm-care-forecast-day.is-today{background:var(--fm-emerald-soft);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-care-forecast-day.is-selected{border-color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-care-forecast-label{color:var(--fm-text-muted);white-space:nowrap;font-size:11px;font-weight:600}.fm-care-forecast-day.is-today .fm-care-forecast-label,.fm-care-forecast-day.is-selected .fm-care-forecast-label{color:var(--fm-emerald)}.fm-care-forecast-dots{min-height:14px;color:var(--fm-emerald);flex-direction:row;justify-content:center;align-items:center;gap:2px;display:inline-flex}.fm-care-forecast-dots.is-empty{color:var(--fm-text-muted)}.fm-care-forecast-empty-dot{background:var(--fm-divider);border-radius:50%;width:5px;height:5px}.fm-care-forecast-preview{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:10px;display:flex}.fm-care-forecast-preview-head{color:var(--fm-text);justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;display:flex}.fm-care-forecast-preview-count{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-care-forecast-preview-empty{color:var(--fm-text-muted);margin:0;font-size:12px}.fm-care-forecast-preview-list{flex-direction:column;gap:4px;max-height:220px;margin:0;padding:0;list-style:none;display:flex;overflow-y:auto}.fm-care-forecast-preview-item{background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;border-radius:8px;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;display:flex}.fm-care-forecast-preview-item:hover{background:var(--fm-emerald-soft)}.fm-care-forecast-preview-name{font-size:12.5px;font-weight:650}.fm-care-forecast-preview-species{color:var(--fm-text-muted);font-size:11px}.fm-careview-main{flex-direction:column;gap:16px;min-width:0;display:flex}.fm-careview-header{justify-content:space-between;align-items:flex-end;gap:12px;display:flex}.fm-careview-header h1{color:var(--fm-text);margin:0 0 2px;font-size:22px;font-weight:700}.fm-careview-header p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-chips{flex-wrap:wrap;gap:8px;display:flex}.fm-careview-chip{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:6px;padding:6px 12px;font-size:12.5px;font-weight:600;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-careview-chip:hover{border-color:var(--fm-emerald);color:var(--fm-text)}.fm-careview-chip-active{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-careview-chip-active:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-careview-chip-count{font-variant-numeric:tabular-nums;opacity:.9}.fm-careview-empty{background:var(--fm-surface);border:1px solid var(--fm-divider);text-align:center;border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:44px 24px;display:flex}.fm-careview-empty-icon{color:var(--fm-emerald)}.fm-careview-empty h2{color:var(--fm-text);margin:0;font-size:17px;font-weight:650}.fm-careview-empty p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-groups{flex-direction:column;gap:14px;display:flex}.fm-careview-group{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;overflow:hidden}.fm-careview-group-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;display:flex}.fm-careview-group-title-wrap{align-items:center;gap:7px;min-width:0;display:flex}.fm-careview-group-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-careview-group-title{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;margin:0;font-size:14.5px;font-weight:700;overflow:hidden}.fm-careview-group-sub{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;overflow:hidden}.fm-careview-group-floor{color:var(--fm-text-muted);background:var(--fm-surface-elevated);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 8px;font-size:11.5px;font-weight:600}.fm-careview-list{margin:0;padding:0;list-style:none}.fm-careview-row{border-bottom:1px solid var(--fm-divider);align-items:center;gap:12px;padding:12px 16px;display:flex}.fm-careview-row:last-child{border-bottom:none}.fm-careview-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex:auto;align-items:center;gap:12px;padding:0;display:flex}.fm-careview-row-main:hover .fm-careview-row-title{color:var(--fm-emerald)}.fm-careview-thumb{background:var(--fm-emerald-soft);width:44px;height:44px;color:var(--fm-emerald);border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-careview-thumb-img{object-fit:cover;width:100%;height:100%;display:block}.fm-careview-row-body{flex-direction:column;gap:4px;min-width:0;display:flex}.fm-careview-row-title-line{flex-wrap:wrap;align-items:baseline;gap:5px;min-width:0;display:flex}.fm-careview-row-title{color:var(--fm-text);font-size:14px;font-weight:650;transition:color .14s}.fm-careview-row-species{color:var(--fm-text-muted);font-size:12px}.fm-careview-row-meta{flex-wrap:wrap;align-items:center;gap:6px 8px;display:flex}.fm-careview-row-hint{color:var(--fm-text-muted);font-size:12px}.fm-careview-water-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 13px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-careview-water-btn:disabled{opacity:.65;cursor:wait}@media (width<=767px){.fm-careview{padding:14px 12px 24px}.fm-careview-shell{grid-template-columns:minmax(0,1fr);gap:16px}.fm-careview-sidebar{position:static}.fm-careview-header h1{font-size:20px}.fm-careview-group-header{padding:10px 12px}.fm-careview-row{gap:10px;padding:10px 12px}.fm-careview-thumb{width:40px;height:40px}.fm-careview-water-btn{padding:7px 11px;font-size:12px}}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-banner{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;display:flex}.fm-banner h1{margin:0 0 4px;font-size:18px;font-weight:650}.fm-banner p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-metrics{flex-wrap:wrap;gap:12px;display:flex}.fm-metric{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;min-width:92px;padding:8px 14px}.fm-metric-value{font-size:18px;font-weight:700}.fm-metric-label{color:var(--fm-text-muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:12px;flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-card-header{justify-content:space-between;align-items:flex-start;gap:8px;display:flex}.fm-card-title{margin:0;font-size:15px;font-weight:650}.fm-card-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-card-meta{color:var(--fm-text-muted);flex-wrap:wrap;gap:10px;font-size:12px;display:flex}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-inline-form{align-items:center;gap:4px;display:inline-flex}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-compact{width:140px;padding:5px 8px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-rail{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;align-items:center;gap:6px;width:64px;max-height:calc(100% - 88px);padding:8px 6px;display:flex;position:absolute;top:16px;left:16px;overflow:hidden auto;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-editor-rail,.fm-root[data-theme=dark] .fm-editor-subpill,.fm-root[data-theme=dark] .fm-exact-room-popover,.fm-root[data-theme=dark] .fm-canvas-pill,.fm-root[data-theme=dark] .fm-furniture-catalog-bar{box-shadow:0 10px 28px #00000070,0 2px 6px #00000047}.fm-rail-group{flex-direction:column;align-items:center;gap:4px;width:100%;display:flex}.fm-rail-group-label{letter-spacing:.01em;color:var(--fm-text-muted);text-overflow:ellipsis;white-space:nowrap;-webkit-user-select:none;user-select:none;max-width:100%;padding:1px 0 2px;font-size:9.5px;font-weight:600;line-height:1.2;overflow:hidden}.fm-rail-divider{background:var(--fm-divider);flex-shrink:0;width:28px;height:1px}.fm-rail-btn{width:38px;height:38px;color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-rail-btn:hover{background:var(--fm-surface-elevated)}.fm-rail-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:var(--fm-emerald)}.fm-rail-btn-label{display:none}.fm-editor-subpill-anchor{z-index:21;pointer-events:none;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 108px);display:flex;position:absolute;top:16px;left:92px}.fm-editor-subpill-anchor>*{pointer-events:auto}.fm-room-subpill-wrap{flex-direction:column;align-items:flex-start;gap:8px;display:flex;position:relative}.fm-editor-subpill{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:4px;max-width:100%;padding:4px;display:inline-flex;overflow-x:auto;box-shadow:0 8px 22px #0000001f,0 2px 6px #0000000f}.fm-subpill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:18px;margin:0 2px}.fm-subpill-btn{height:30px;color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:8px;flex-shrink:0;align-items:center;gap:5px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-subpill-btn:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-subpill-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-exact-room-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:248px;max-width:calc(100vw - 32px);padding:12px;display:flex;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-exact-room-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-exact-room-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-exact-room-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-exact-room-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-live-length-floating{z-index:22;pointer-events:none;position:absolute;top:14px;left:50%;transform:translate(-50%)}.fm-live-length-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;display:inline-block;box-shadow:0 6px 18px #0000002e}.fm-canvas-pill{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:3px;padding:4px 6px;display:inline-flex;position:absolute;bottom:16px;left:16px;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-canvas-pill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:20px;margin:0 3px}.fm-canvas-pill-zoom{align-items:center;gap:2px;display:inline-flex}.fm-canvas-pill-btn{height:32px;color:var(--fm-text);cursor:pointer;white-space:nowrap;background:0 0;border:1px solid #0000;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-canvas-pill-icon{width:32px;padding:0}.fm-canvas-pill-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-canvas-pill-btn:disabled{opacity:.38;cursor:default}.fm-canvas-pill-snap.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;font-variant-numeric:tabular-nums;min-width:40px;font-size:12px;font-weight:600}@media (width<=767px){.fm-editor-rail{scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-direction:row;align-items:center;gap:4px;width:auto;max-width:calc(100% - 16px);max-height:none;padding:5px 6px;inset:auto 8px 8px;overflow:auto hidden}.fm-editor-rail::-webkit-scrollbar{display:none}.fm-rail-group{flex-direction:row;flex-shrink:0;gap:4px;width:auto}.fm-rail-group-label{display:none}.fm-rail-divider{width:1px;height:22px;margin:0 2px}.fm-rail-btn{border-radius:9px;gap:5px;width:auto;height:34px;padding:0 10px}.fm-rail-btn svg{width:15px;height:15px}.fm-rail-btn-label{white-space:nowrap;font-size:12px;display:inline}.fm-editor-subpill-anchor{max-width:calc(100% - 16px);inset:auto 8px 64px}.fm-room-subpill-wrap{flex-direction:column-reverse;width:100%}.fm-exact-room-popover{width:100%;max-width:280px}.fm-canvas-pill{border-radius:10px;gap:2px;padding:3px 4px;top:10px;bottom:auto;left:10px}.fm-canvas-pill-btn{height:30px;padding:0 7px}.fm-canvas-pill-icon{width:30px;padding:0}.fm-canvas-pill-snap-label,.fm-canvas-pill-zoom{display:none}.fm-live-length-floating{top:52px}}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-segmented{align-items:center;gap:2px;display:inline-flex}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px}.fm-flower-selected-ring{fill:none;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:4 3;opacity:.9}.fm-touch-hit{fill:#0000;stroke:none;pointer-events:all}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-inspector{z-index:25;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;width:300px;max-width:calc(100% - 28px);display:flex;position:absolute;top:14px;bottom:14px;right:14px;overflow:hidden;box-shadow:0 12px 30px #00000029,0 2px 8px #00000014}.fm-root[data-theme=dark] .fm-inspector{box-shadow:0 14px 36px #00000080,0 2px 8px #00000052}.fm-inspector-topbar{border-bottom:1px solid var(--fm-divider);background:var(--fm-surface);flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 16px;display:flex}.fm-inspector-topbar-title{color:var(--fm-text);letter-spacing:.01em;font-size:13px;font-weight:700}.fm-inspector-close{width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .14s,color .14s;display:inline-flex}.fm-inspector-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-inspector-body{flex-direction:column;flex:auto;min-height:0;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-section:last-child{border-bottom:none}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-stats{grid-template-columns:repeat(3,1fr);gap:8px;display:grid}.fm-inspector-stats>div{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:8px;flex-direction:column;align-items:center;padding:8px;display:flex}.fm-inspector-stats strong{font-size:16px}.fm-inspector-stats span{color:var(--fm-text-muted);font-size:11px}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}.fm-inspector-footer{border-bottom:none;margin-top:auto}@media (width<=767px){.fm-inspector{z-index:28;border-bottom:none;border-left:none;border-right:none;border-radius:16px 16px 0 0;width:100%;max-width:none;height:50%;max-height:calc(100% - 56px);inset:auto 0 0;box-shadow:0 -10px 28px #00000038}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-drawer-backdrop{z-index:50;background:#0000005c;justify-content:flex-end;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-bg);width:440px;max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000040}.fm-drawer-sticky-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;gap:12px;padding:14px 16px 0;display:flex}.fm-drawer-hero{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-shrink:0;width:100%;height:150px;position:relative;overflow:hidden}.fm-drawer-hero-photo-btn{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-drawer-hero-photo-btn:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-drawer-hero-photo-btn img{object-fit:cover;width:100%;height:100%;display:block}.fm-drawer-hero-expand{color:#fff;opacity:0;background:#0f14119e;border-radius:8px;justify-content:center;align-items:center;width:26px;height:26px;transition:opacity .15s;display:inline-flex;position:absolute;bottom:8px;left:8px}.fm-drawer-hero-photo-btn:hover .fm-drawer-hero-expand,.fm-drawer-hero-photo-btn:focus-visible .fm-drawer-hero-expand{opacity:1}.fm-drawer-hero-camera-btn{color:#fff;cursor:pointer;background:#0f1411ad;border:1px solid #ffffff47;border-radius:999px;justify-content:center;align-items:center;width:30px;height:30px;transition:background .15s;display:inline-flex;position:absolute;bottom:8px;right:8px}.fm-drawer-hero-camera-btn:hover:not(:disabled),.fm-drawer-hero-camera-btn:focus-visible{background:#0f1411e0;outline:none}.fm-drawer-hero-empty{border:1px dashed var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:12px;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:13px;font-weight:600;transition:border-color .15s,color .15s,background .15s;display:flex}.fm-drawer-hero-empty:hover:not(:disabled),.fm-drawer-hero-empty:focus-visible{border-color:var(--fm-primary);color:var(--fm-primary);background:var(--fm-emerald-soft);outline:none}.fm-drawer-close-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);width:30px;height:30px;color:var(--fm-text);cursor:pointer;z-index:2;border-radius:999px;justify-content:center;align-items:center;transition:background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-drawer-close-btn:hover,.fm-drawer-close-btn:focus-visible{background:var(--fm-surface-elevated);outline:none}.fm-drawer-close-btn.is-over-photo{color:#fff;background:#0f1411ad;border-color:#ffffff47}.fm-drawer-close-btn.is-over-photo:hover,.fm-drawer-close-btn.is-over-photo:focus-visible{background:#0f1411e0}.fm-drawer-identity{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-drawer-identity-top{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-name-group{flex:auto;align-items:center;gap:4px;min-width:0;display:flex}.fm-drawer-title{text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow:hidden}.fm-drawer-edit-btn{opacity:.72;flex-shrink:0;width:26px;height:26px}.fm-drawer-edit-btn:hover,.fm-drawer-edit-btn:focus-visible{opacity:1}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;margin:0;font-size:12.5px;display:flex}.fm-drawer-species{font-style:italic}.fm-drawer-actions{align-items:center;gap:8px;display:flex}.fm-drawer-action-water{border-radius:10px;flex:auto;justify-content:center;padding:8px 14px;font-weight:650}.fm-drawer-action-ai{border-radius:10px;flex:none;padding:8px 14px}.fm-drawer-tabs{align-items:stretch;gap:4px;margin-top:2px;display:flex}.fm-drawer-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:0;border-bottom:2px solid #0000;flex:none;padding:8px 12px 10px;font-size:13px;font-weight:600;transition:color .15s,border-color .15s;position:relative}.fm-drawer-tab:hover{color:var(--fm-text)}.fm-drawer-tab:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px;border-radius:6px 6px 0 0}.fm-drawer-tab-active{color:var(--fm-primary);border-bottom-color:var(--fm-primary)}.fm-drawer-body{flex-direction:column;flex:1;gap:14px;min-height:0;padding:14px 16px 28px;display:flex;overflow-y:auto}.fm-drawer-climate-chip{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);color:var(--fm-text);font-variant-numeric:tabular-nums;border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-drawer-climate-item{align-items:center;gap:4px;display:inline-flex}.fm-drawer-setup-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-drawer-setup-actions{justify-content:flex-end;padding-top:4px;display:flex}@media (width<=767px){.fm-drawer-hero{height:136px}}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-muted);margin:0;font-size:13px;font-weight:700}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-suggestion-chip{border:1px dashed var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-text);cursor:pointer;border-radius:10px;align-self:flex-start;align-items:center;gap:6px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex}.fm-suggestion-chip:hover{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;gap:6px;max-height:264px;margin:0;padding:0 4px 0 0;list-style:none;display:flex;overflow-y:auto}.fm-history-list::-webkit-scrollbar{width:6px}.fm-history-list::-webkit-scrollbar-track{background:0 0}.fm-history-list::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-item .fm-btn{flex-shrink:0}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}.fm-spin{animation:.9s linear infinite fm-spin-kf}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-card-clickable{cursor:pointer;transition:border-color .14s,transform .12s}.fm-card-clickable:hover{border-color:var(--fm-primary)}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-room-label-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:2px;padding:3px;display:inline-flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}.fm-3d-hud-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:16px;margin:0 2px}.fm-3d-hud-btn{color:var(--fm-text);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;align-items:center;gap:6px;padding:5px 11px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-hud-btn:hover{background:var(--fm-surface-elevated)}.fm-3d-hud-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-hud-btn-active:hover{background:var(--fm-emerald);filter:brightness(1.06)}.fm-3d-bottom-dock{z-index:6;pointer-events:none;flex-direction:column;align-items:center;gap:8px;width:calc(100% - 24px);max-width:720px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%)}.fm-3d-lens-switcher{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:4px;padding:4px;display:inline-flex;box-shadow:0 4px 14px #00000029}.fm-3d-lens-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;gap:6px;padding:7px 14px;font-size:12.5px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-lens-btn:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}.fm-3d-lens-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-lens-btn-active:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=767px){.fm-3d-hint{display:none}.fm-3d-bottom-dock{width:calc(100% - 16px);bottom:10px}}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:5px 9px;font-size:11.5px}.fm-3d-lens-btn{padding:7px 12px;font-size:12px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-root *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--fm-text-muted) 40%, transparent) transparent}.fm-root ::-webkit-scrollbar{width:6px;height:6px}.fm-root ::-webkit-scrollbar-track{background:0 0}.fm-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--fm-text-muted) 38%, transparent);border-radius:999px}.fm-root ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--fm-emerald) 65%, var(--fm-text-muted))}.fm-root ::-webkit-scrollbar-corner{background:0 0;display:none}.fm-root ::-webkit-scrollbar-button{background:0 0;display:none}.fm-furniture-catalog-bar{width:var(--fm-catalog-width,540px);background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:6px;max-width:100%;padding:8px 10px 14px;display:flex;position:relative;box-shadow:0 10px 26px #00000024,0 2px 6px #0000000f}.fm-furniture-catalog-bar.is-resizing{-webkit-user-select:none;user-select:none;border-color:var(--fm-emerald)}.fm-furniture-catalog-cats{flex-wrap:nowrap;gap:4px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-cats .fm-btn{white-space:nowrap;flex-shrink:0}.fm-furniture-catalog-items{gap:8px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-items.is-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));align-content:start;gap:8px;max-height:calc(100vh - 210px);padding-bottom:14px;padding-right:4px;display:grid;overflow:hidden auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;height:86px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;justify-content:center;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-resize-footer{pointer-events:none;align-items:center;gap:5px;display:inline-flex;position:absolute;bottom:3px;right:3px}.fm-catalog-size-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;line-height:1.4;box-shadow:0 2px 8px #0003}.fm-catalog-resize-handle{pointer-events:auto;width:22px;height:22px;color:var(--fm-text-muted);cursor:nwse-resize;touch-action:none;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:color .14s,background .14s;display:inline-flex}.fm-catalog-resize-handle:hover,.fm-furniture-catalog-bar.is-resizing .fm-catalog-resize-handle{color:var(--fm-emerald);background:var(--fm-surface-elevated)}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-compass-widget{z-index:19;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;transition:right .2s;display:flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}@media (width>=768px){.fm-canvas-wrap.is-inspector-open .fm-compass-widget{right:326px}}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=767px){.fm-compass-widget{gap:6px;padding:4px 6px;top:10px;right:10px}.fm-compass-dial{width:40px;height:40px}.fm-furniture-catalog-bar{padding:6px 8px;width:100%!important}.fm-furniture-catalog-items.is-grid{max-height:none;padding-bottom:4px;padding-right:0;display:flex;overflow:auto hidden;height:auto!important}.fm-catalog-resize-footer{display:none}}.fm-sun-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;width:40px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:4px;padding:3px 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-sun-btn-active:hover{color:#fff;filter:brightness(1.06)}.fm-sun-readout{width:98px;color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px}.fm-sun-slider{width:110px}}.fm-opening-status-wrap{align-items:center;gap:6px;display:inline-flex}.fm-opening-state-source{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-card{flex-direction:column;gap:10px;display:flex}.fm-sunlight-title-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-light-level-badge{border:1px solid #0000;border-radius:999px;align-items:center;padding:2px 7px;font-size:10.5px;font-weight:600;line-height:1.4;display:inline-flex}.fm-light-level-full_sun{color:#b45309;background:#f59e0b29;border-color:#f59e0b59}.fm-light-level-bright_indirect{color:#047857;background:#10b98124;border-color:#10b98152}.fm-light-level-medium_indirect{color:#1d4ed8;background:#3b82f624;border-color:#3b82f64d}.fm-light-level-low_light{color:var(--fm-text-secondary);border-color:var(--fm-divider);background:#6b728024}[data-theme=dark] .fm-light-level-full_sun{color:#fbbf24}[data-theme=dark] .fm-light-level-bright_indirect{color:#34d399}[data-theme=dark] .fm-light-level-medium_indirect{color:#60a5fa}.fm-sunlight-bars-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;display:grid}.fm-sunlight-bar-item{flex-direction:column;gap:5px;min-width:0;display:flex}.fm-sunlight-bar-head{justify-content:space-between;align-items:baseline;gap:6px;display:flex}.fm-sunlight-bar-values{font-variant-numeric:tabular-nums;align-items:baseline;gap:4px;display:inline-flex}.fm-sunlight-bar-track{background:var(--fm-surface-elevated);border-radius:999px;width:100%;height:7px;display:flex;position:relative;overflow:hidden}.fm-sunlight-bar-direct{background:var(--fm-primary);border-radius:999px 0 0 999px;height:100%}.fm-sunlight-bar-direct:last-child{border-radius:999px}.fm-sunlight-bar-indirect{opacity:.72;background:#38bdf8;height:100%}.fm-sunlight-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;display:grid}.fm-sunlight-cell{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;display:flex}.fm-sunlight-season{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-metric-row{align-items:center;gap:3px;display:inline-flex}.fm-sunlight-icon-direct{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-direct{color:#fbbf24}.fm-sunlight-icon-indirect{color:#0284c7;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-indirect{color:#38bdf8}.fm-sunlight-hours{font-variant-numeric:tabular-nums;color:var(--fm-text);font-size:14px}.fm-sunlight-indirect-hours{font-variant-numeric:tabular-nums;color:var(--fm-text-secondary);font-size:12px;font-weight:500}.fm-sunlight-legend{color:var(--fm-text-secondary);align-items:center;gap:12px;font-size:11px;display:flex}.fm-sunlight-legend-item{align-items:center;gap:4px;display:inline-flex}.fm-sunlight-hint{color:var(--fm-text-secondary);margin:0;font-size:11.5px}", N1 = "flower-management-panel", P1 = class extends HTMLElement {
 	_hass;
 	_root = null;
 	_mountPoint = null;
@@ -36097,8 +36386,8 @@ var C1 = "flower_management", w1 = class {
 		return this._narrow;
 	}
 	set hass(e) {
-		this._hass = e, this._client ? this._client.setHass(e) : this._client = new w1(e);
-		let t = e.themes?.darkMode ? "dark" : "light", n = s1(e.locale?.language ?? e.language);
+		this._hass = e, this._client ? this._client.setHass(e) : this._client = new j1(e);
+		let t = e.themes?.darkMode ? "dark" : "light", n = m1(e.locale?.language ?? e.language);
 		this._hasRendered && t === this._lastTheme && n === this._lastLanguage || this.render();
 	}
 	get hass() {
@@ -36107,7 +36396,7 @@ var C1 = "flower_management", w1 = class {
 	connectedCallback() {
 		if (!this.shadowRoot) {
 			let e = this.attachShadow({ mode: "open" }), t = document.createElement("style");
-			t.textContent = T1, e.appendChild(t);
+			t.textContent = M1, e.appendChild(t);
 			let n = document.createElement("div");
 			n.style.display = "flex", n.style.flexDirection = "column", n.style.flex = "1 1 auto", n.style.width = "100%", n.style.height = "100%", n.style.minHeight = "0", e.appendChild(n), this._mountPoint = n;
 		}
@@ -36118,8 +36407,8 @@ var C1 = "flower_management", w1 = class {
 	}
 	render() {
 		if (!this._root || !this._hass || !this._client) return;
-		let e = this._hass.themes?.darkMode ? "dark" : "light", t = s1(this._hass.locale?.language ?? this._hass.language);
-		this._lastTheme = e, this._lastLanguage = t, this._lastNarrow = this._narrow, this._hasRendered = !0, this._root.render(/* @__PURE__ */ (0, J.jsx)(y.StrictMode, { children: /* @__PURE__ */ (0, J.jsx)(S1, {
+		let e = this._hass.themes?.darkMode ? "dark" : "light", t = m1(this._hass.locale?.language ?? this._hass.language);
+		this._lastTheme = e, this._lastLanguage = t, this._lastNarrow = this._narrow, this._hasRendered = !0, this._root.render(/* @__PURE__ */ (0, J.jsx)(y.StrictMode, { children: /* @__PURE__ */ (0, J.jsx)(k1, {
 			client: this._client,
 			theme: e,
 			language: t,
@@ -36129,5 +36418,5 @@ var C1 = "flower_management", w1 = class {
 		}) }));
 	}
 };
-customElements.get(E1) || customElements.define(E1, D1);
-export { D1 as FlowerManagementPanelElement };
+customElements.get(N1) || customElements.define(N1, P1);
+export { P1 as FlowerManagementPanelElement };

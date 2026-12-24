@@ -15,6 +15,7 @@ import { CareView } from "./components/care/CareView";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { StarterChecklistCard } from "./components/editor/StarterChecklistCard";
 import { FlowerDetailsDrawer } from "./components/plant/FlowerDetailsDrawer";
+import { resolveFlowerClimate } from "./components/plant/flowerDetailsHelpers";
 import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
 import { SceneView3D } from "./components/three/SceneView3D";
 import { createTranslator } from "./i18n";
@@ -549,6 +550,11 @@ export function App({
           openingStates={store.state?.opening_states ?? {}}
           location={store.state?.location}
           roomName={getRoomNameForFlower(detailsFlower)}
+          climate={resolveFlowerClimate(
+            detailsFlower,
+            store.state?.room_climate,
+            store.state?.zone_climate,
+          )}
           status={store.state?.flower_statuses[detailsFlower.id]}
           aiAvailable={store.state?.ai_available ?? false}
           moistureSensors={store.listMoistureSensors()}
