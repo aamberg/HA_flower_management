@@ -5097,8 +5097,12 @@
 
 .fm-sunlight-bar-direct {
   height: 100%;
-  background: var(--fm-primary);
+  background: #d97706;
   border-radius: 999px 0 0 999px;
+}
+
+[data-theme="dark"] .fm-sunlight-bar-direct {
+  background: #fbbf24;
 }
 
 .fm-sunlight-bar-direct:last-child {
@@ -5107,8 +5111,12 @@
 
 .fm-sunlight-bar-indirect {
   height: 100%;
+  background: #0284c7;
+  opacity: 0.78;
+}
+
+[data-theme="dark"] .fm-sunlight-bar-indirect {
   background: #38bdf8;
-  opacity: 0.72;
 }
 
 .fm-sunlight-grid {
