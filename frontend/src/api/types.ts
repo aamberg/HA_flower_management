@@ -173,11 +173,22 @@ export interface PlantCareInfo {
   source: "ai" | "manual";
 }
 
+export type PlantLightLevel =
+  | "full_sun"
+  | "bright_indirect"
+  | "medium_indirect"
+  | "low_light";
+
 export interface PlantSunlightEstimate {
   spring_min: number;
   summer_min: number;
   autumn_min: number;
   winter_min: number;
+  spring_indirect_min?: number;
+  summer_indirect_min?: number;
+  autumn_indirect_min?: number;
+  winter_indirect_min?: number;
+  light_level?: PlantLightLevel;
   computed_at: string;
 }
 

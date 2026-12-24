@@ -235,12 +235,22 @@ def build_plant_prompt(
     }
     sunlight = flower.get("sunlight_estimate")
     if isinstance(sunlight, dict):
-        context_obj["estimated_daily_sunlight"] = {
+        sunlight_ctx: dict[str, Any] = {
             "spring_minutes": int(sunlight.get("spring_min", 0)),
             "summer_minutes": int(sunlight.get("summer_min", 0)),
             "autumn_minutes": int(sunlight.get("autumn_min", 0)),
             "winter_minutes": int(sunlight.get("winter_min", 0)),
         }
+        if "spring_indirect_min" in sunlight:
+            sunlight_ctx["indirect_daylight"] = {
+                "spring_minutes": int(sunlight.get("spring_indirect_min", 0)),
+                "summer_minutes": int(sunlight.get("summer_indirect_min", 0)),
+                "autumn_minutes": int(sunlight.get("autumn_indirect_min", 0)),
+                "winter_minutes": int(sunlight.get("winter_indirect_min", 0)),
+            }
+        if isinstance(sunlight.get("light_level"), str):
+            sunlight_ctx["light_level"] = sunlight["light_level"]
+        context_obj["estimated_daily_sunlight"] = sunlight_ctx
     context_json = json.dumps(context_obj, ensure_ascii=False)
 
     return (

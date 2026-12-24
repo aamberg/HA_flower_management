@@ -3,6 +3,7 @@ import {
   Droplets,
   Layers,
   Moon,
+  Sparkles,
   Sun,
   Thermometer,
 } from "lucide-react";
@@ -154,6 +155,16 @@ export function SceneView3D({
     typeof window.matchMedia === "function" &&
     window.matchMedia("(pointer: coarse)").matches;
 
+  const [realisticLight, setRealisticLight] = useState<boolean>(() => {
+    if (isTouchDevice) return false;
+    try {
+      const stored = window.localStorage.getItem("fm_realistic_sun_light");
+      return stored === null ? true : stored === "1";
+    } catch {
+      return true;
+    }
+  });
+
   const rooms = useMemo(() => Object.values(floor.rooms), [floor.rooms]);
   const zones = useMemo(
     () => Object.values(floor.zones ?? {}),
@@ -245,6 +256,19 @@ export function SceneView3D({
   useEffect(() => {
     controllerRef.current?.setSunMode(sunMode);
   }, [sunMode]);
+
+  useEffect(() => {
+    if (isTouchDevice) return;
+    controllerRef.current?.setRealisticSunLighting(realisticLight);
+    try {
+      window.localStorage.setItem(
+        "fm_realistic_sun_light",
+        realisticLight ? "1" : "0",
+      );
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }, [realisticLight, isTouchDevice]);
 
   const handleResetSunNow = () => {
     const now = getCurrentDateAndMinutes(effectiveLocation.time_zone);
@@ -398,6 +422,12 @@ export function SceneView3D({
               step={5}
               value={sunMinutes}
               aria-label={t("scene3d.sunTimeAria")}
+              onPointerDown={() => controllerRef.current?.setSunScrubbing(true)}
+              onPointerUp={() => controllerRef.current?.setSunScrubbing(false)}
+              onPointerCancel={() =>
+                controllerRef.current?.setSunScrubbing(false)
+              }
+              onBlur={() => controllerRef.current?.setSunScrubbing(false)}
               onChange={(e) => setSunMinutes(Number(e.target.value))}
             />
             <span className="fm-sun-time">{formatTimeMinutes(sunMinutes)}</span>
@@ -409,6 +439,18 @@ export function SceneView3D({
           >
             {t("scene3d.sunNow")}
           </button>
+          {!isTouchDevice && (
+            <button
+              type="button"
+              className={`fm-sun-now-btn ${realisticLight ? "fm-sun-btn-active" : ""}`}
+              aria-pressed={realisticLight}
+              title={t("scene3d.realisticLightTooltip")}
+              onClick={() => setRealisticLight((prev) => !prev)}
+            >
+              <Sparkles size={12} aria-hidden="true" />
+              <span>{t("scene3d.realisticLight")}</span>
+            </button>
+          )}
           <span
             className={`fm-sun-readout ${!solarPos.isDaylight ? "is-night" : ""}`}
           >

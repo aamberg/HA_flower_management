@@ -1,5 +1,6 @@
 import {
   Check,
+  CloudSun,
   Droplets,
   Loader2,
   Pencil,
@@ -565,9 +566,18 @@ export function FlowerDetailsDrawer({
               aria-label={t("plant.sunlightTitle")}
             >
               <div className="fm-drawer-section-header">
-                <h3 className="fm-drawer-section-title">
-                  {t("plant.sunlightTitle")}
-                </h3>
+                <div className="fm-sunlight-title-group">
+                  <h3 className="fm-drawer-section-title">
+                    {t("plant.sunlightTitle")}
+                  </h3>
+                  {flower.sunlight_estimate?.light_level && (
+                    <span
+                      className={`fm-light-level-badge fm-light-level-${flower.sunlight_estimate.light_level}`}
+                    >
+                      {t(`plant.lightLevel.${flower.sunlight_estimate.light_level}`)}
+                    </span>
+                  )}
+                </div>
                 <button
                   type="button"
                   className="fm-btn fm-btn-compact"
@@ -592,29 +602,96 @@ export function FlowerDetailsDrawer({
                   <div className="fm-sunlight-grid">
                     {(
                       [
-                        ["plant.sunlightSpring", flower.sunlight_estimate.spring_min],
-                        ["plant.sunlightSummer", flower.sunlight_estimate.summer_min],
-                        ["plant.sunlightAutumn", flower.sunlight_estimate.autumn_min],
-                        ["plant.sunlightWinter", flower.sunlight_estimate.winter_min],
+                        [
+                          "plant.sunlightSpring",
+                          flower.sunlight_estimate.spring_min,
+                          flower.sunlight_estimate.spring_indirect_min,
+                        ],
+                        [
+                          "plant.sunlightSummer",
+                          flower.sunlight_estimate.summer_min,
+                          flower.sunlight_estimate.summer_indirect_min,
+                        ],
+                        [
+                          "plant.sunlightAutumn",
+                          flower.sunlight_estimate.autumn_min,
+                          flower.sunlight_estimate.autumn_indirect_min,
+                        ],
+                        [
+                          "plant.sunlightWinter",
+                          flower.sunlight_estimate.winter_min,
+                          flower.sunlight_estimate.winter_indirect_min,
+                        ],
                       ] as const
-                    ).map(([labelKey, minutes]) => {
-                      const hours = formatSunlightHours(minutes);
+                    ).map(([labelKey, directMin, indirectMin]) => {
+                      const directHours = formatSunlightHours(directMin);
+                      const hasIndirect = typeof indirectMin === "number";
+                      const indirectHours = hasIndirect
+                        ? formatSunlightHours(indirectMin)
+                        : null;
+                      const tooltip = hasIndirect
+                        ? t("plant.sunlightDirectIndirectTooltip", {
+                            direct: directMin,
+                            indirect: indirectMin,
+                          })
+                        : t("plant.sunlightMinutesTooltip", {
+                            minutes: directMin,
+                          });
                       return (
                         <div
                           key={labelKey}
                           className="fm-sunlight-cell"
-                          title={t("plant.sunlightMinutesTooltip", { minutes })}
+                          title={tooltip}
                         >
                           <span className="fm-sunlight-season">
                             {t(labelKey)}
                           </span>
-                          <strong className="fm-sunlight-hours">
-                            {t("plant.sunlightHoursValue", { hours })}
-                          </strong>
+                          <div className="fm-sunlight-metric-row">
+                            <Sun
+                              size={11}
+                              className="fm-sunlight-icon-direct"
+                              aria-hidden="true"
+                            />
+                            <strong className="fm-sunlight-hours">
+                              {t("plant.sunlightHoursValue", {
+                                hours: directHours,
+                              })}
+                            </strong>
+                          </div>
+                          {indirectHours !== null && (
+                            <div className="fm-sunlight-metric-row fm-sunlight-metric-indirect">
+                              <CloudSun
+                                size={11}
+                                className="fm-sunlight-icon-indirect"
+                                aria-hidden="true"
+                              />
+                              <span className="fm-sunlight-indirect-hours">
+                                {t("plant.sunlightHoursValue", {
+                                  hours: indirectHours,
+                                })}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       );
                     })}
                   </div>
+                  {flower.sunlight_estimate.spring_indirect_min !== undefined ? (
+                    <div className="fm-sunlight-legend">
+                      <span className="fm-sunlight-legend-item">
+                        <Sun size={11} className="fm-sunlight-icon-direct" aria-hidden="true" />
+                        <span>{t("plant.sunlightDirectShort")}</span>
+                      </span>
+                      <span className="fm-sunlight-legend-item">
+                        <CloudSun size={11} className="fm-sunlight-icon-indirect" aria-hidden="true" />
+                        <span>{t("plant.sunlightIndirectShort")}</span>
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="fm-sunlight-hint">
+                      {t("plant.sunlightRecalcIndirectHint")}
+                    </p>
+                  )}
                   <p className="fm-sunlight-hint">
                     {t("plant.sunlightResetHint")}
                     {location && !location.configured

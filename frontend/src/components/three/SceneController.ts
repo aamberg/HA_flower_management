@@ -30,6 +30,10 @@ import {
   solarPositionToLightDirection,
 } from "../../geometry/sunPosition";
 import {
+  buildSunlightOcclusionScene,
+  type SunlightPortal,
+} from "../../geometry/sunlightEstimate";
+import {
   getRoomsContainingZones,
   polygonCentroid,
 } from "../../geometry/pointInPolygon";
@@ -54,6 +58,7 @@ import {
   buildPlantsMeshes,
   type PlantsSceneHandles,
 } from "./ProceduralPlantBuilder";
+import { ProgressiveSunlightBaker } from "./ProgressiveSunlightBaker";
 
 export interface HoverTooltipState {
   kind: "flower";
@@ -138,6 +143,14 @@ export class SceneController {
   private readonly shadowMapSize: number;
   private readonly sunLowColor = new THREE.Color(0xffa95c);
   private readonly sunHighColor = new THREE.Color(0xfff6e5);
+  private readonly bounceSkyColor = new THREE.Color(0xdbe8ff);
+  private readonly bounceWarmColor = new THREE.Color(0xffe6bd);
+  private realisticSunLighting: boolean;
+  private sunScrubbing = false;
+  private sunlightBaker: ProgressiveSunlightBaker | null = null;
+  private bakerGeometryDirty = true;
+  private exteriorPortals: SunlightPortal[] = [];
+  private readonly portalBounceLights: THREE.SpotLight[] = [];
 
   private floorplanHandles: FloorplanSceneHandles | null = null;
   private furnitureHandles: FurnitureSceneHandles | null = null;
@@ -191,6 +204,7 @@ export class SceneController {
     this.theme = initialTheme;
     this.callbacks = callbacks;
     this.isTouchDevice = detectCoarsePointer();
+    this.realisticSunLighting = !this.isTouchDevice;
     this.maxPixelRatio = this.isTouchDevice
       ? MAX_PIXEL_RATIO_MOBILE
       : MAX_PIXEL_RATIO_DESKTOP;
@@ -344,6 +358,8 @@ export class SceneController {
       this.renderer.shadowMap.enabled = false;
       this.dirLight.castShadow = false;
       this.floorplanHandles?.setShadowCastingEnabled(false);
+      this.floorplanHandles?.setLightmap(null, 1.0);
+      this.disablePortalBounceLights();
       this.furnitureHandles?.setShadowsEnabled(false);
       this.plantsHandles?.setShadowsEnabled(false);
       this.applyThemeLighting(this.theme);
@@ -369,10 +385,17 @@ export class SceneController {
     this.plantsHandles?.setShadowsEnabled(true);
     this.fitShadowCameraToBounds();
 
+    const useBaker = !this.isTouchDevice && this.realisticSunLighting;
+    if (!useBaker) {
+      this.floorplanHandles?.setLightmap(null, 1.0);
+      this.disablePortalBounceLights();
+    }
+
     if (!pos.isDaylight) {
       // Dim, readable twilight state when sun is below horizon.
       this.dirLight.castShadow = false;
       this.dirLight.intensity = 0;
+      this.disablePortalBounceLights();
       this.scene.background = new THREE.Color(
         this.theme === "dark" ? 0x0f141d : 0x2a3446,
       );
@@ -380,6 +403,13 @@ export class SceneController {
       this.hemiLight.groundColor.setHex(0x28303d);
       this.hemiLight.intensity = 0.52;
       this.ambientLight.intensity = 0.28;
+      if (useBaker && this.sunlightBaker) {
+        this.sunlightBaker.setLightingState(
+          pos,
+          { x: 0, y: -1, z: 0 },
+          this.theme,
+        );
+      }
       return;
     }
 
@@ -395,6 +425,7 @@ export class SceneController {
     this.dirLight.castShadow = true;
 
     // Smooth color & intensity transition from golden hour (0–18°) to full sun.
+    // Keep direct sun vivid even when Room Light is ON so sunlit areas never darken.
     const tElev = Math.max(0, Math.min(1, pos.elevationDeg / 18));
     this.dirLight.color.copy(this.sunLowColor).lerp(this.sunHighColor, tElev);
     this.dirLight.intensity = 0.65 + tElev * 1.15;
@@ -403,8 +434,10 @@ export class SceneController {
       this.scene.background = new THREE.Color(0x161c26);
       this.hemiLight.color.setHex(0xcbd8ec);
       this.hemiLight.groundColor.setHex(0x232830);
-      this.hemiLight.intensity = 0.48 + tElev * 0.16;
-      this.ambientLight.intensity = 0.2;
+      this.hemiLight.intensity = useBaker
+        ? 0.32 + tElev * 0.14
+        : 0.48 + tElev * 0.16;
+      this.ambientLight.intensity = useBaker ? 0.14 : 0.2;
     } else {
       const skyLow = 0xd9d2c9;
       const skyHigh = 0xe9eef4;
@@ -414,17 +447,184 @@ export class SceneController {
       );
       this.hemiLight.color.setHex(0xf4f7fc);
       this.hemiLight.groundColor.setHex(0xc5bdb1);
-      this.hemiLight.intensity = 0.5 + tElev * 0.22;
-      this.ambientLight.intensity = 0.18;
+      this.hemiLight.intensity = useBaker
+        ? 0.34 + tElev * 0.14
+        : 0.5 + tElev * 0.22;
+      this.ambientLight.intensity = useBaker ? 0.12 : 0.18;
     }
+
+    if (useBaker) {
+      this.ensureSunlightBaker();
+      if (this.sunlightBaker) {
+        if (this.bakerGeometryDirty) {
+          this.syncBakerGeometry();
+        }
+        this.sunlightBaker.setLightingState(pos, dir, this.theme);
+      }
+      this.updatePortalBounceLights(pos.elevationDeg, dir);
+    }
+  }
+
+  private ensurePortalBounceLights(): void {
+    if (this.isTouchDevice || this.portalBounceLights.length > 0) return;
+    const MAX_PORTAL_LIGHTS = 4;
+    for (let i = 0; i < MAX_PORTAL_LIGHTS; i++) {
+      const spot = new THREE.SpotLight(
+        0xffe6bd,
+        0,
+        11.5,
+        Math.PI * 0.46,
+        0.92,
+        1.0,
+      );
+      spot.castShadow = true;
+      spot.shadow.mapSize.set(512, 512);
+      spot.shadow.bias = -0.001;
+      spot.shadow.normalBias = 0.035;
+      spot.shadow.camera.near = 0.25;
+      spot.shadow.camera.far = 12.0;
+      spot.visible = false;
+      this.scene.add(spot);
+      this.scene.add(spot.target);
+      this.portalBounceLights.push(spot);
+    }
+  }
+
+  private disablePortalBounceLights(): void {
+    for (const spot of this.portalBounceLights) {
+      spot.intensity = 0;
+      spot.visible = false;
+      spot.castShadow = false;
+    }
+  }
+
+  private updatePortalBounceLights(
+    elevationDeg: number,
+    sunDir: { x: number; y: number; z: number },
+  ): void {
+    this.ensurePortalBounceLights();
+    if (this.portalBounceLights.length === 0) return;
+
+    const sinElev = Math.max(0.05, Math.sin((elevationDeg * Math.PI) / 180));
+    const scored = this.exteriorPortals
+      .map((portal) => {
+        const rawDot = portal.nx * sunDir.x + portal.nz * sunDir.z;
+        const sunIncidence =
+          portal.outwardSign === 0
+            ? Math.abs(rawDot)
+            : Math.max(0, rawDot * portal.outwardSign);
+        const score = portal.areaM2 * (0.25 + 1.15 * sunIncidence);
+        return { portal, sunIncidence, score };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    for (let i = 0; i < this.portalBounceLights.length; i++) {
+      const spot = this.portalBounceLights[i]!;
+      const entry = scored[i];
+      if (!entry) {
+        spot.intensity = 0;
+        spot.visible = false;
+        spot.castShadow = false;
+        continue;
+      }
+
+      const { portal, sunIncidence } = entry;
+      const inSign = portal.outwardSign !== 0 ? -portal.outwardSign : 1;
+      const inNx = portal.nx * inSign;
+      const inNz = portal.nz * inSign;
+
+      // Place the portal spotlight slightly outside the opening so plants right
+      // next to the glass never get a close-range hotspot while light still
+      // streams cleanly through the opening into the room.
+      const px = portal.cx - inNx * 0.45;
+      const py = Math.max(1.55, portal.cy + 0.3);
+      const pz = portal.cz - inNz * 0.45;
+
+      spot.position.set(px, py, pz);
+      spot.target.position.set(
+        portal.cx + inNx * 3.8,
+        Math.max(0.3, py - 1.05),
+        portal.cz + inNz * 3.8,
+      );
+      spot.target.updateMatrixWorld();
+
+      const areaFactor = Math.min(2.1, Math.sqrt(Math.max(0.4, portal.areaM2)));
+      const intensity =
+        areaFactor * Math.sqrt(sinElev) * (4.2 + 10.5 * sunIncidence);
+
+      spot.color
+        .copy(this.bounceSkyColor)
+        .lerp(this.bounceWarmColor, Math.min(1, 0.4 + sunIncidence * 0.6));
+      spot.intensity = intensity;
+      spot.castShadow = true;
+      spot.visible = true;
+    }
+  }
+
+  private ensureSunlightBaker(): void {
+    if (this.isTouchDevice || !this.realisticSunLighting) return;
+    if (!this.sunlightBaker) {
+      this.sunlightBaker = new ProgressiveSunlightBaker(this.renderer);
+      this.bakerGeometryDirty = true;
+    }
+  }
+
+  private syncBakerGeometry(): void {
+    if (!this.floor || !this.floorplanHandles) return;
+    const occlusion = buildSunlightOcclusionScene(
+      this.floor,
+      this.placeables,
+      this.openingStates,
+    );
+    this.exteriorPortals = occlusion.portals.filter((p) => p.isExterior);
+    if (this.sunlightBaker) {
+      this.sunlightBaker.setGeometry({
+        floor: this.floor,
+        bounds: this.floorplanHandles.bounds,
+        receivers: this.floorplanHandles.lightmapReceivers,
+        placeables: this.placeables,
+        openingStates: this.openingStates,
+      });
+    }
+    this.bakerGeometryDirty = false;
   }
 
   setSunMode(enabled: boolean): void {
     if (this.sunMode === enabled) return;
     this.sunMode = enabled;
+    if (!enabled && this.sunlightBaker) {
+      this.sunlightBaker.dispose();
+      this.sunlightBaker = null;
+      this.bakerGeometryDirty = true;
+    }
     this.applySunLighting();
     this.renderer.shadowMap.needsUpdate = true;
     this.requestRender();
+  }
+
+  setRealisticSunLighting(enabled: boolean): void {
+    if (this.isTouchDevice) return;
+    if (this.realisticSunLighting === enabled) return;
+    this.realisticSunLighting = enabled;
+    if (!enabled && this.sunlightBaker) {
+      this.sunlightBaker.dispose();
+      this.sunlightBaker = null;
+      this.bakerGeometryDirty = true;
+    }
+    if (this.sunMode) {
+      this.applySunLighting();
+      this.renderer.shadowMap.needsUpdate = true;
+      this.requestRender();
+    }
+  }
+
+  setSunScrubbing(scrubbing: boolean): void {
+    if (this.sunScrubbing === scrubbing) return;
+    this.sunScrubbing = scrubbing;
+    if (!scrubbing && this.sunMode && this.realisticSunLighting && !this.isTouchDevice) {
+      this.sunlightBaker?.reset();
+      this.requestRender();
+    }
   }
 
   setSunState(date: Date, location: HomeLocation): void {
@@ -476,6 +676,11 @@ export class SceneController {
 
   private rebuildFloorplanMeshes(): void {
     if (!this.floor) return;
+    if (this.sunlightBaker) {
+      this.sunlightBaker.dispose();
+      this.sunlightBaker = null;
+    }
+
     if (this.floorplanHandles) {
       this.scene.remove(this.floorplanHandles.root);
       this.floorplanHandles.dispose();
@@ -492,6 +697,7 @@ export class SceneController {
     );
     this.scene.add(this.floorplanHandles.root);
     this.cutawayDirty = true;
+    this.bakerGeometryDirty = true;
     this.applySunLighting();
     this.renderer.shadowMap.needsUpdate = true;
   }
@@ -547,6 +753,10 @@ export class SceneController {
 
     // Re-sync plant shadows & vertical guide lines against updated furniture surfaces
     this.rebuildPlants();
+    this.bakerGeometryDirty = true;
+    if (this.sunMode && this.realisticSunLighting && !this.isTouchDevice) {
+      this.syncBakerGeometry();
+    }
     this.requestRender();
   }
 
@@ -764,6 +974,11 @@ export class SceneController {
     this.lastOverlayCamPos.copy(this.camera.position);
     this.lastOverlayTarget.copy(this.controls.target);
 
+    if (this.sunlightBaker) {
+      this.sunlightBaker.dispose();
+      this.sunlightBaker = null;
+    }
+
     if (this.floorplanHandles) {
       const camDist = this.camera.position.distanceTo(this.controls.target);
       const showRoomLabels = camDist < 28;
@@ -862,11 +1077,36 @@ export class SceneController {
 
     let controlsMoved = false;
     let anyWallAnimating = false;
+    let bakerActive = false;
     try {
       const dt = Math.min(Math.max((nowMs - this.lastFrameMs) / 1000, 0), 0.1);
       this.lastFrameMs = nowMs;
 
       controlsMoved = this.controls.update();
+
+      // Desktop progressive GPU lightmap baking (sleeps completely once converged)
+      if (
+        this.sunMode &&
+        this.realisticSunLighting &&
+        !this.isTouchDevice &&
+        !this.sunScrubbing &&
+        this.sunlightBaker &&
+        this.floorplanHandles &&
+        !this.sunlightBaker.isComplete()
+      ) {
+        if (this.bakerGeometryDirty) {
+          this.syncBakerGeometry();
+        }
+        const stepped = this.sunlightBaker.step();
+        if (stepped) {
+          const lmIntensity = this.theme === "dark" ? 1.55 : 1.45;
+          this.floorplanHandles.setLightmap(
+            this.sunlightBaker.getTexture(),
+            lmIntensity,
+          );
+        }
+        bakerActive = !this.sunlightBaker.isComplete();
+      }
 
       if (this.cutawayCache && this.floorplanHandles) {
         const camX = this.camera.position.x;
@@ -922,9 +1162,9 @@ export class SceneController {
       this.inTick = false;
     }
 
-    // Sleep cleanly when idle; schedule strictly ONE next RAF while orbiting/damping or animating walls.
+    // Sleep cleanly when idle; schedule strictly ONE next RAF while orbiting/damping, animating walls, or baking lightmap.
     if (
-      (controlsMoved || anyWallAnimating || this.renderRequestedInTick) &&
+      (controlsMoved || anyWallAnimating || bakerActive || this.renderRequestedInTick) &&
       this.rafId === null &&
       !this.disposed &&
       !this.contextLost
@@ -958,6 +1198,18 @@ export class SceneController {
 
     this.controls.removeEventListener("change", this.handleControlsChange);
     this.controls.dispose();
+
+    for (const spot of this.portalBounceLights) {
+      this.scene.remove(spot);
+      this.scene.remove(spot.target);
+      spot.dispose();
+    }
+    this.portalBounceLights.length = 0;
+
+    if (this.sunlightBaker) {
+      this.sunlightBaker.dispose();
+      this.sunlightBaker = null;
+    }
 
     if (this.floorplanHandles) {
       this.scene.remove(this.floorplanHandles.root);

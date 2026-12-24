@@ -880,6 +880,11 @@ async def test_storage_and_coordinator_sunlight_estimate_reset_on_move(
         "summer_min": 240,
         "autumn_min": 150,
         "winter_min": 45,
+        "spring_indirect_min": 360,
+        "summer_indirect_min": 420,
+        "autumn_indirect_min": 300,
+        "winter_indirect_min": 180,
+        "light_level": "bright_indirect",
         "computed_at": "2026-06-21T12:00:00.000Z",
     }
     flower = await coord.async_upsert_flower(

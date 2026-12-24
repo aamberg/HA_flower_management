@@ -237,14 +237,24 @@ export const de: Record<TranslationKey, string> = {
   "plant.sunlightCalculate": "Sonne berechnen",
   "plant.sunlightRecalculate": "Neu berechnen",
   "plant.sunlightEmpty":
-    "Schätzt die direkte tägliche Sonneneinstrahlung pro Jahreszeit anhand von Räumen, Öffnungen und Möbeln.",
+    "Schätzt direkte Sonne und helles indirektes Tageslicht pro Jahreszeit anhand von Räumen, Öffnungen und Möbeln.",
   "plant.sunlightResetHint": "Wird beim Verschieben der Pflanze automatisch zurückgesetzt.",
   "plant.sunlightSpring": "Frühling",
   "plant.sunlightSummer": "Sommer",
   "plant.sunlightAutumn": "Herbst",
   "plant.sunlightWinter": "Winter",
   "plant.sunlightHoursValue": "{hours} h",
+  "plant.sunlightDirectShort": "Direkt",
+  "plant.sunlightIndirectShort": "Indirekt",
   "plant.sunlightMinutesTooltip": "{minutes} Min./Tag direkte Sonne",
+  "plant.sunlightDirectIndirectTooltip":
+    "{direct} Min./Tag direkte Sonne · {indirect} Min./Tag helles indirektes Licht",
+  "plant.sunlightRecalcIndirectHint":
+    "Klicke auf „Neu berechnen“, um indirektes Tageslicht einzubeziehen.",
+  "plant.lightLevel.full_sun": "Volle Sonne",
+  "plant.lightLevel.bright_indirect": "Helles indirektes Licht",
+  "plant.lightLevel.medium_indirect": "Halbschatten",
+  "plant.lightLevel.low_light": "Schattig",
   "plant.sunlightFallbackLocation": "Standardort wird verwendet (52,52°, 13,41°).",
   "scene3d.resetCamera": "Ansicht zurücksetzen",
   "scene3d.wallsAuto": "Wände: Auto",
@@ -255,6 +265,9 @@ export const de: Record<TranslationKey, string> = {
   "scene3d.sunTimeAria": "Uhrzeit für Sonnensimulation",
   "scene3d.sunNow": "Jetzt",
   "scene3d.sunNight": "Nacht",
+  "scene3d.realisticLight": "Raumlicht",
+  "scene3d.realisticLightTooltip":
+    "Progressives raumfüllendes Himmels- & Streulicht (nur Desktop)",
   "scene3d.sunLocationFallbackShort": "Standardort",
   "scene3d.sunLocationFallback":
     "Home-Assistant-Standort ist nicht konfiguriert; Standardkoordinaten (52,52°, 13,41°) werden verwendet.",

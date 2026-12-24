@@ -16,6 +16,7 @@ import type {
   HomeLocation,
   OpeningStateReading,
   PlaceableItem,
+  PlantLightLevel,
   PlantSunlightEstimate,
 } from "../api/types";
 import {
@@ -34,6 +35,9 @@ import { resolveOpeningDimensions, resolveOpeningIsOpen } from "./wallOpenings";
 export const SUNLIGHT_SAMPLE_STEP_MIN = 10;
 const RAY_ORIGIN_EPS = 1e-3;
 const DEFAULT_CANOPY_HEIGHT_FACTOR = 0.55;
+const SKY_HEMISPHERE_SAMPLES = 32;
+const INDIRECT_BRIGHT_THRESHOLD = 0.16;
+const DEG_TO_RAD = Math.PI / 180;
 
 export type SeasonKey = "spring" | "summer" | "autumn" | "winter";
 
@@ -59,13 +63,30 @@ interface OrientedBox3D {
 }
 
 interface CeilingPolygon {
+  roomId: string;
   y: number;
   points: Point2D[];
+}
+
+export interface SunlightPortal {
+  wallId: string;
+  cx: number;
+  cy: number;
+  cz: number;
+  /** Unit normal in XZ perpendicular to wall segment. */
+  nx: number;
+  nz: number;
+  /** +1 or -1 pointing outward from room; 0 for freestanding walls. */
+  outwardSign: number;
+  areaM2: number;
+  isExterior: boolean;
+  adjacentRoomIds: string[];
 }
 
 export interface SunlightOcclusionScene {
   boxes: OrientedBox3D[];
   ceilings: CeilingPolygon[];
+  portals: SunlightPortal[];
 }
 
 export interface EstimateSunlightOptions {
@@ -134,10 +155,30 @@ export function buildSunlightOcclusionScene(
 ): SunlightOcclusionScene {
   const boxes: OrientedBox3D[] = [];
   const ceilings: CeilingPolygon[] = [];
+  const portals: SunlightPortal[] = [];
 
   const wallHeight = floor.wall_height_m > 0 ? floor.wall_height_m : 2.5;
   const defaultThickness =
     floor.wall_thickness_m > 0 ? floor.wall_thickness_m : 0.15;
+
+  // Precompute room polygons and wall-to-room adjacency for exterior portal detection
+  const roomPolys: Array<{ roomId: string; points: Point2D[] }> = [];
+  const wallAdjacentRooms = new Map<string, string[]>();
+  for (const room of Object.values(floor.rooms)) {
+    const poly = getRoomPolygon(room, floor.vertices);
+    if (poly.length >= 3) {
+      roomPolys.push({ roomId: room.id, points: poly });
+      ceilings.push({ roomId: room.id, y: wallHeight, points: poly });
+    }
+    for (const wid of room.wall_ids) {
+      const list = wallAdjacentRooms.get(wid);
+      if (list) {
+        list.push(room.id);
+      } else {
+        wallAdjacentRooms.set(wid, [room.id]);
+      }
+    }
+  }
 
   // 1. Walls with hollow cutouts for windows, terrace doors, and open doors
   for (const wall of Object.values(floor.walls)) {
@@ -234,7 +275,9 @@ export function buildSunlightOcclusionScene(
       }
 
       // Closed solid doors block sunlight; open doors, windows, and terrace doors pass light.
-      if (op.kind === "door" && !resolveOpeningIsOpen(op, openingStates)) {
+      const isClosedDoor =
+        op.kind === "door" && !resolveOpeningIsOpen(op, openingStates);
+      if (isClosedDoor) {
         const doorBox = makeWallObb(
           a.x,
           a.y,
@@ -247,6 +290,55 @@ export function buildSunlightOcclusionScene(
           Math.min(thickness, 0.05),
         );
         if (doorBox) boxes.push(doorBox);
+      } else {
+        const openW = endM - clampedStart;
+        const openH = Math.max(0, headY - sillY);
+        if (openW > 0.05 && openH > 0.05) {
+          const midM = (clampedStart + endM) / 2;
+          const pcx = a.x + midM * cosA;
+          const pcz = a.y + midM * sinA;
+          const nx = -sinA;
+          const nz = cosA;
+          const adjRooms = wallAdjacentRooms.get(wall.id) ?? [];
+          const isExterior = adjRooms.length < 2;
+          let outwardSign = 0;
+          if (adjRooms.length === 1) {
+            const probeDist = Math.max(0.18, thickness * 0.75);
+            const plusInRoom = roomPolys.some(
+              (r) =>
+                r.roomId === adjRooms[0] &&
+                pointInPolygonPoints(
+                  { x: pcx + nx * probeDist, y: pcz + nz * probeDist },
+                  r.points,
+                ),
+            );
+            const minusInRoom = roomPolys.some(
+              (r) =>
+                r.roomId === adjRooms[0] &&
+                pointInPolygonPoints(
+                  { x: pcx - nx * probeDist, y: pcz - nz * probeDist },
+                  r.points,
+                ),
+            );
+            if (plusInRoom && !minusInRoom) {
+              outwardSign = -1;
+            } else if (minusInRoom && !plusInRoom) {
+              outwardSign = 1;
+            }
+          }
+          portals.push({
+            wallId: wall.id,
+            cx: pcx,
+            cy: (sillY + headY) / 2,
+            cz: pcz,
+            nx,
+            nz,
+            outwardSign,
+            areaM2: openW * openH,
+            isExterior,
+            adjacentRoomIds: adjRooms,
+          });
+        }
       }
 
       cursor = endM;
@@ -268,15 +360,7 @@ export function buildSunlightOcclusionScene(
     }
   }
 
-  // 2. Room ceilings at y = wallHeight
-  for (const room of Object.values(floor.rooms)) {
-    const poly = getRoomPolygon(room, floor.vertices);
-    if (poly.length >= 3) {
-      ceilings.push({ y: wallHeight, points: poly });
-    }
-  }
-
-  // 3. Furniture oriented bounding boxes
+  // 2. Furniture oriented bounding boxes
   for (const item of placeables) {
     if (item.floor_id !== floor.id) continue;
     const widthM = Math.max(0.01, item.width_m);
@@ -299,14 +383,14 @@ export function buildSunlightOcclusionScene(
     });
   }
 
-  return { boxes, ceilings };
+  return { boxes, ceilings, portals };
 }
 
 /**
- * Ray-vs-OBB slab test returning true when the ray intersects the box in front
- * of the origin.
+ * Ray-vs-OBB slab test returning the entry hit distance `t >= RAY_ORIGIN_EPS`,
+ * or `null` when there is no intersection in front of the origin.
  */
-function rayIntersectsObb(
+function rayObbHitDistance(
   ox: number,
   oy: number,
   oz: number,
@@ -314,7 +398,7 @@ function rayIntersectsObb(
   dy: number,
   dz: number,
   box: OrientedBox3D,
-): boolean {
+): number | null {
   const rx = ox - box.cx;
   const ry = oy - box.cy;
   const rz = oz - box.cz;
@@ -330,7 +414,7 @@ function rayIntersectsObb(
 
   // X slab
   if (Math.abs(ldx) < 1e-8) {
-    if (lox < -box.hx || lox > box.hx) return false;
+    if (lox < -box.hx || lox > box.hx) return null;
   } else {
     let t1 = (-box.hx - lox) / ldx;
     let t2 = (box.hx - lox) / ldx;
@@ -341,12 +425,12 @@ function rayIntersectsObb(
     }
     if (t1 > tMin) tMin = t1;
     if (t2 < tMax) tMax = t2;
-    if (tMin > tMax) return false;
+    if (tMin > tMax) return null;
   }
 
   // Y slab (world Y = local Y)
   if (Math.abs(dy) < 1e-8) {
-    if (ry < -box.hy || ry > box.hy) return false;
+    if (ry < -box.hy || ry > box.hy) return null;
   } else {
     let t1 = (-box.hy - ry) / dy;
     let t2 = (box.hy - ry) / dy;
@@ -357,12 +441,12 @@ function rayIntersectsObb(
     }
     if (t1 > tMin) tMin = t1;
     if (t2 < tMax) tMax = t2;
-    if (tMin > tMax) return false;
+    if (tMin > tMax) return null;
   }
 
   // Z slab
   if (Math.abs(ldz) < 1e-8) {
-    if (loz < -box.hz || loz > box.hz) return false;
+    if (loz < -box.hz || loz > box.hz) return null;
   } else {
     let t1 = (-box.hz - loz) / ldz;
     let t2 = (box.hz - loz) / ldz;
@@ -373,13 +457,208 @@ function rayIntersectsObb(
     }
     if (t1 > tMin) tMin = t1;
     if (t2 < tMax) tMax = t2;
-    if (tMin > tMax) return false;
+    if (tMin > tMax) return null;
   }
 
   if (box.skipIfInside) {
-    return tMin > RAY_ORIGIN_EPS && tMax >= tMin;
+    return tMin > RAY_ORIGIN_EPS && tMax >= tMin ? tMin : null;
   }
-  return tMax >= Math.max(RAY_ORIGIN_EPS, tMin);
+  const hitT = Math.max(RAY_ORIGIN_EPS, tMin);
+  return tMax >= hitT ? hitT : null;
+}
+
+/**
+ * Ray-vs-OBB slab test returning true when the ray intersects the box in front
+ * of the origin.
+ */
+function rayIntersectsObb(
+  ox: number,
+  oy: number,
+  oz: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  box: OrientedBox3D,
+): boolean {
+  return rayObbHitDistance(ox, oy, oz, dx, dy, dz, box) !== null;
+}
+
+/** Test whether any occluder blocks the segment from `origin` to `target`. */
+function isSegmentOccluded(
+  origin: Vec3,
+  target: Vec3,
+  scene: SunlightOcclusionScene,
+): boolean {
+  const vx = target.x - origin.x;
+  const vy = target.y - origin.y;
+  const vz = target.z - origin.z;
+  const dist = Math.hypot(vx, vy, vz);
+  if (dist < 0.05) return false;
+  const dx = vx / dist;
+  const dy = vy / dist;
+  const dz = vz / dist;
+  const maxT = dist - 0.04;
+
+  for (let i = 0; i < scene.boxes.length; i++) {
+    const hitT = rayObbHitDistance(
+      origin.x,
+      origin.y,
+      origin.z,
+      dx,
+      dy,
+      dz,
+      scene.boxes[i]!,
+    );
+    if (hitT !== null && hitT < maxT) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Deterministic Fibonacci hemisphere directions for sky-view factor sampling. */
+const SKY_HEMISPHERE_DIRS: ReadonlyArray<{ dir: Vec3; weight: number }> = (() => {
+  const dirs: Array<{ dir: Vec3; weight: number }> = [];
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < SKY_HEMISPHERE_SAMPLES; i++) {
+    const u = (i + 0.5) / SKY_HEMISPHERE_SAMPLES;
+    // Elevation between ~8° and ~84°
+    const sinElev = 0.14 + u * 0.85;
+    const cosElev = Math.sqrt(Math.max(0, 1 - sinElev * sinElev));
+    const phi = i * goldenAngle;
+    dirs.push({
+      dir: {
+        x: cosElev * Math.cos(phi),
+        y: sinElev,
+        z: cosElev * Math.sin(phi),
+      },
+      weight: sinElev,
+    });
+  }
+  return dirs;
+})();
+
+/** Compute cosine-weighted hemispherical sky-view factor in [0, 1]. */
+export function computeSkyViewFactor(
+  origin: Vec3,
+  scene: SunlightOcclusionScene,
+): number {
+  let visibleWeight = 0;
+  let totalWeight = 0;
+  for (let i = 0; i < SKY_HEMISPHERE_DIRS.length; i++) {
+    const sample = SKY_HEMISPHERE_DIRS[i]!;
+    totalWeight += sample.weight;
+    if (!isSunlightRayOccluded(origin, sample.dir, scene)) {
+      visibleWeight += sample.weight;
+    }
+  }
+  return totalWeight > 0 ? visibleWeight / totalWeight : 0;
+}
+
+interface CoupledPortal {
+  portal: SunlightPortal;
+  geoFactor: number;
+}
+
+function findPlantRoomIds(
+  x: number,
+  z: number,
+  scene: SunlightOcclusionScene,
+): Set<string> {
+  const ids = new Set<string>();
+  for (let i = 0; i < scene.ceilings.length; i++) {
+    const c = scene.ceilings[i]!;
+    if (pointInPolygonPoints({ x, y: z }, c.points)) {
+      ids.add(c.roomId);
+    }
+  }
+  return ids;
+}
+
+function precomputeCoupledPortals(
+  origin: Vec3,
+  plantRoomIds: Set<string>,
+  scene: SunlightOcclusionScene,
+): CoupledPortal[] {
+  const coupled: CoupledPortal[] = [];
+  for (let i = 0; i < scene.portals.length; i++) {
+    const portal = scene.portals[i]!;
+    if (!portal.isExterior) continue;
+
+    const dx = portal.cx - origin.x;
+    const dy = portal.cy - origin.y;
+    const dz = portal.cz - origin.z;
+    const dist = Math.max(0.5, Math.hypot(dx, dy, dz));
+
+    // Probe point slightly inside the room from the portal center to avoid hitting the opening frame
+    const inset = portal.outwardSign !== 0 ? -0.18 * portal.outwardSign : 0;
+    const target: Vec3 = {
+      x: portal.cx + portal.nx * inset,
+      y: portal.cy,
+      z: portal.cz + portal.nz * inset,
+    };
+
+    const hasLineOfSight = !isSegmentOccluded(origin, target, scene);
+    let visibility = 0;
+    if (hasLineOfSight) {
+      visibility = 1.0;
+    } else if (
+      portal.adjacentRoomIds.some((rid) => plantRoomIds.has(rid))
+    ) {
+      // 1-bounce indirect light off sunlit walls/floor within the same room
+      visibility = 0.45;
+    }
+
+    if (visibility <= 0) continue;
+    const geoFactor = visibility * (portal.areaM2 / (1.0 + 0.35 * dist * dist));
+    if (geoFactor > 0.005) {
+      coupled.push({ portal, geoFactor });
+    }
+  }
+  return coupled;
+}
+
+/**
+ * Classify a plant's overall seasonal light exposure into a horticultural
+ * light-level category.
+ */
+export function classifyPlantLightLevel(
+  estimate: Pick<
+    PlantSunlightEstimate,
+    | "spring_min"
+    | "summer_min"
+    | "autumn_min"
+    | "winter_min"
+    | "spring_indirect_min"
+    | "summer_indirect_min"
+    | "autumn_indirect_min"
+    | "winter_indirect_min"
+  >,
+): PlantLightLevel {
+  const avgDirect =
+    (estimate.spring_min +
+      estimate.summer_min +
+      estimate.autumn_min +
+      estimate.winter_min) /
+    4;
+  const avgIndirect =
+    ((estimate.spring_indirect_min ?? 0) +
+      (estimate.summer_indirect_min ?? 0) +
+      (estimate.autumn_indirect_min ?? 0) +
+      (estimate.winter_indirect_min ?? 0)) /
+    4;
+  const avgTotal = avgDirect + avgIndirect;
+
+  if (avgDirect >= 240) {
+    return "full_sun";
+  }
+  if (avgDirect >= 90 || avgTotal >= 300) {
+    return "bright_indirect";
+  }
+  if (avgTotal >= 120) {
+    return "medium_indirect";
+  }
+  return "low_light";
 }
 
 /** Test whether a ray from `origin` toward `direction` hits any occluder. */
@@ -454,7 +733,17 @@ export function estimatePlantSeasonalSunlight(
   };
 
   const scene = buildSunlightOcclusionScene(floor, placeables, openingStates);
-  const results: Record<SeasonKey, number> = {
+  const skyViewFactor = computeSkyViewFactor(origin, scene);
+  const plantRoomIds = findPlantRoomIds(origin.x, origin.z, scene);
+  const coupledPortals = precomputeCoupledPortals(origin, plantRoomIds, scene);
+
+  const directResults: Record<SeasonKey, number> = {
+    spring: 0,
+    summer: 0,
+    autumn: 0,
+    winter: 0,
+  };
+  const indirectResults: Record<SeasonKey, number> = {
     spring: 0,
     summer: 0,
     autumn: 0,
@@ -464,6 +753,7 @@ export function estimatePlantSeasonalSunlight(
   for (const { key, monthDay } of SEASON_DATES) {
     const dateIso = `${String(year).padStart(4, "0")}-${monthDay}`;
     let sunlitMinutes = 0;
+    let indirectMinutes = 0;
 
     for (let minutes = 0; minutes < 1440; minutes += stepMin) {
       const date = buildDateAtLocalMinutes(
@@ -481,17 +771,48 @@ export function estimatePlantSeasonalSunlight(
       const lightDir = solarPositionToLightDirection(solarPos, northAngleDeg);
       if (!isSunlightRayOccluded(origin, lightDir, scene)) {
         sunlitMinutes += stepMin;
+        continue;
+      }
+
+      // Shaded from direct sunbeam: estimate bright indirect daylight from
+      // sky-view factor + window/terrace portal bounce irradiance.
+      const sinElev = Math.max(0, Math.sin(solarPos.elevationDeg * DEG_TO_RAD));
+      const skyScore = skyViewFactor * Math.pow(sinElev, 0.55) * 1.4;
+      let bounceScore = 0;
+      const elevPow = Math.pow(sinElev, 0.5);
+      for (let p = 0; p < coupledPortals.length; p++) {
+        const { portal, geoFactor } = coupledPortals[p]!;
+        const rawDot = portal.nx * lightDir.x + portal.nz * lightDir.z;
+        const sunIncidence =
+          portal.outwardSign === 0
+            ? Math.abs(rawDot)
+            : Math.max(0, rawDot * portal.outwardSign);
+        bounceScore += geoFactor * elevPow * (0.3 + 0.7 * sunIncidence);
+      }
+
+      if (skyScore + bounceScore >= INDIRECT_BRIGHT_THRESHOLD) {
+        indirectMinutes += stepMin;
       }
     }
 
-    results[key] = Math.max(0, Math.min(1440, Math.round(sunlitMinutes)));
+    directResults[key] = Math.max(0, Math.min(1440, Math.round(sunlitMinutes)));
+    indirectResults[key] = Math.max(
+      0,
+      Math.min(1440, Math.round(indirectMinutes)),
+    );
   }
 
-  return {
-    spring_min: results.spring,
-    summer_min: results.summer,
-    autumn_min: results.autumn,
-    winter_min: results.winter,
+  const estimate: PlantSunlightEstimate = {
+    spring_min: directResults.spring,
+    summer_min: directResults.summer,
+    autumn_min: directResults.autumn,
+    winter_min: directResults.winter,
+    spring_indirect_min: indirectResults.spring,
+    summer_indirect_min: indirectResults.summer,
+    autumn_indirect_min: indirectResults.autumn,
+    winter_indirect_min: indirectResults.winter,
     computed_at: options?.computedAt ?? new Date().toISOString(),
   };
+  estimate.light_level = classifyPlantLightLevel(estimate);
+  return estimate;
 }
