@@ -445,6 +445,11 @@ def test_build_plant_prompt_includes_seasonal_sunlight_context() -> None:
                 "summer_min": 240,
                 "autumn_min": 150,
                 "winter_min": 45,
+                "spring_indirect_min": 360,
+                "summer_indirect_min": 420,
+                "autumn_indirect_min": 300,
+                "winter_indirect_min": 180,
+                "light_level": "bright_indirect",
                 "computed_at": "2026-06-21T12:00:00.000Z",
             },
         },
@@ -455,3 +460,6 @@ def test_build_plant_prompt_includes_seasonal_sunlight_context() -> None:
     assert "estimated_daily_sunlight" in prompt
     assert '"summer_minutes": 240' in prompt
     assert '"winter_minutes": 45' in prompt
+    assert '"indirect_daylight"' in prompt
+    assert '"summer_minutes": 420' in prompt
+    assert '"light_level": "bright_indirect"' in prompt

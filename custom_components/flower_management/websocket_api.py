@@ -215,6 +215,21 @@ SUNLIGHT_ESTIMATE_SCHEMA = vol.Schema(
         vol.Required("summer_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
         vol.Required("autumn_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
         vol.Required("winter_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+        vol.Optional("spring_indirect_min"): vol.All(
+            vol.Coerce(int), vol.Range(min=0, max=1440)
+        ),
+        vol.Optional("summer_indirect_min"): vol.All(
+            vol.Coerce(int), vol.Range(min=0, max=1440)
+        ),
+        vol.Optional("autumn_indirect_min"): vol.All(
+            vol.Coerce(int), vol.Range(min=0, max=1440)
+        ),
+        vol.Optional("winter_indirect_min"): vol.All(
+            vol.Coerce(int), vol.Range(min=0, max=1440)
+        ),
+        vol.Optional("light_level"): vol.In(
+            ["full_sun", "bright_indirect", "medium_indirect", "low_light"]
+        ),
         vol.Required("computed_at"): _bounded_str(64, allow_empty=True),
     }
 )

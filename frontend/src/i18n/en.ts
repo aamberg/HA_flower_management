@@ -234,14 +234,24 @@ export const en = {
   "plant.sunlightCalculate": "Calculate Sunlight",
   "plant.sunlightRecalculate": "Recalculate",
   "plant.sunlightEmpty":
-    "Estimate direct daily sunlight for each season using your rooms, openings, and furniture.",
+    "Estimate direct sunlight and bright indirect daylight for each season using your rooms, openings, and furniture.",
   "plant.sunlightResetHint": "Resets automatically when the plant is moved.",
   "plant.sunlightSpring": "Spring",
   "plant.sunlightSummer": "Summer",
   "plant.sunlightAutumn": "Autumn",
   "plant.sunlightWinter": "Winter",
   "plant.sunlightHoursValue": "{hours} h",
+  "plant.sunlightDirectShort": "Direct",
+  "plant.sunlightIndirectShort": "Indirect",
   "plant.sunlightMinutesTooltip": "{minutes} min/day direct sunlight",
+  "plant.sunlightDirectIndirectTooltip":
+    "{direct} min/day direct sun · {indirect} min/day bright indirect daylight",
+  "plant.sunlightRecalcIndirectHint":
+    "Click Recalculate to include indirect daylight.",
+  "plant.lightLevel.full_sun": "Full sun",
+  "plant.lightLevel.bright_indirect": "Bright indirect",
+  "plant.lightLevel.medium_indirect": "Medium indirect",
+  "plant.lightLevel.low_light": "Low light",
   "plant.sunlightFallbackLocation": "Using default location (52.52°, 13.41°).",
   "scene3d.resetCamera": "Reset View",
   "scene3d.wallsAuto": "Walls: Auto",
@@ -252,6 +262,9 @@ export const en = {
   "scene3d.sunTimeAria": "Sunlight simulation time of day",
   "scene3d.sunNow": "Now",
   "scene3d.sunNight": "Night",
+  "scene3d.realisticLight": "Room Light",
+  "scene3d.realisticLightTooltip":
+    "Progressive room-filling sky and bounce light (desktop only)",
   "scene3d.sunLocationFallbackShort": "Default location",
   "scene3d.sunLocationFallback":
     "Home Assistant location is not configured; using default coordinates (52.52°, 13.41°).",

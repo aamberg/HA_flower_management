@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Floor, HomeLocation, PlaceableItem } from "../api/types";
 import {
   buildSunlightOcclusionScene,
+  classifyPlantLightLevel,
   estimatePlantSeasonalSunlight,
   formatSunlightHours,
   isSunlightRayOccluded,
@@ -81,6 +82,11 @@ describe("sunlightEstimate — rounding & pure 3D raycasting", () => {
     expect(est.summer_min).toBe(0);
     expect(est.autumn_min).toBe(0);
     expect(est.winter_min).toBe(0);
+    expect(est.spring_indirect_min).toBe(0);
+    expect(est.summer_indirect_min).toBe(0);
+    expect(est.autumn_indirect_min).toBe(0);
+    expect(est.winter_indirect_min).toBe(0);
+    expect(est.light_level).toBe("low_light");
     expect(est.computed_at).toBe("2026-06-21T12:00:00.000Z");
   });
 
@@ -229,5 +235,90 @@ describe("sunlightEstimate — rounding & pure 3D raycasting", () => {
     );
 
     expect(shadedEst.winter_min).toBeLessThan(bareEst.winter_min);
+  });
+
+  it("reports substantial indirect daylight for a plant deep inside a bright windowed room", () => {
+    // 5m x 5m living room with a large south terrace double door
+    const livingRoom = makeBoxRoom(5, 5, {
+      northAngleDeg: 0,
+      southOpening: [
+        {
+          id: "terrace_s",
+          kind: "terrace_double",
+          offset_m: 2.5,
+          width_m: 2.6,
+          height_m: 2.1,
+          sill_height_m: 0.0,
+        },
+      ],
+    });
+    // Plant 3.5 m deep inside the room: low winter sun may reach it directly,
+    // while high summer sun is blocked by the lintel/ceiling -> bright indirect daylight!
+    const est = estimatePlantSeasonalSunlight(
+      { x: 2.5, y: 1.5, z: 0, diameter_m: 0.45, height_m: 1.2 },
+      livingRoom,
+      [],
+      BERLIN,
+      {},
+      { year: 2026 },
+    );
+
+    expect(est.summer_indirect_min).toBeGreaterThan(300);
+    expect(est.spring_indirect_min).toBeGreaterThan(240);
+    expect(est.light_level).toBe("bright_indirect");
+  });
+
+  it("classifies light levels across full_sun, bright_indirect, medium_indirect, and low_light", () => {
+    expect(
+      classifyPlantLightLevel({
+        spring_min: 300,
+        summer_min: 420,
+        autumn_min: 240,
+        winter_min: 120,
+        spring_indirect_min: 180,
+        summer_indirect_min: 180,
+        autumn_indirect_min: 180,
+        winter_indirect_min: 120,
+      }),
+    ).toBe("full_sun");
+
+    expect(
+      classifyPlantLightLevel({
+        spring_min: 0,
+        summer_min: 60,
+        autumn_min: 0,
+        winter_min: 180,
+        spring_indirect_min: 420,
+        summer_indirect_min: 540,
+        autumn_indirect_min: 400,
+        winter_indirect_min: 180,
+      }),
+    ).toBe("bright_indirect");
+
+    expect(
+      classifyPlantLightLevel({
+        spring_min: 0,
+        summer_min: 0,
+        autumn_min: 0,
+        winter_min: 0,
+        spring_indirect_min: 180,
+        summer_indirect_min: 240,
+        autumn_indirect_min: 180,
+        winter_indirect_min: 60,
+      }),
+    ).toBe("medium_indirect");
+
+    expect(
+      classifyPlantLightLevel({
+        spring_min: 0,
+        summer_min: 0,
+        autumn_min: 0,
+        winter_min: 0,
+        spring_indirect_min: 0,
+        summer_indirect_min: 30,
+        autumn_indirect_min: 0,
+        winter_indirect_min: 0,
+      }),
+    ).toBe("low_light");
   });
 });

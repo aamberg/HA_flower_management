@@ -81,6 +81,11 @@ def _normalize_optional_entity_id(value: Any) -> str | None:
     return stripped if stripped else None
 
 
+_VALID_LIGHT_LEVELS = frozenset(
+    {"full_sun", "bright_indirect", "medium_indirect", "low_light"}
+)
+
+
 def _normalize_sunlight_estimate(value: Any) -> dict[str, Any] | None:
     """Normalize optional per-season daily sunlight estimate (minutes in [0, 1440])."""
     if not isinstance(value, dict):
@@ -97,6 +102,24 @@ def _normalize_sunlight_estimate(value: Any) -> dict[str, Any] | None:
         if not math.isfinite(num):
             return None
         result[key] = max(0, min(1440, round(num)))
+    for key in (
+        "spring_indirect_min",
+        "summer_indirect_min",
+        "autumn_indirect_min",
+        "winter_indirect_min",
+    ):
+        raw = value.get(key)
+        if raw is None or isinstance(raw, bool):
+            continue
+        try:
+            num = float(raw)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(num):
+            result[key] = max(0, min(1440, round(num)))
+    light_level = value.get("light_level")
+    if isinstance(light_level, str) and light_level in _VALID_LIGHT_LEVELS:
+        result["light_level"] = light_level
     computed_at = value.get("computed_at")
     result["computed_at"] = str(computed_at).strip()[:64] if computed_at else ""
     return result

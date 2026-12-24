@@ -21,6 +21,7 @@ import {
   resolveOpeningDimensions,
   resolveOpeningIsOpen,
 } from "../../geometry/wallOpenings";
+import { assignFloorplanLightmapUv1 } from "./lightmapUvAtlas";
 
 export interface FloorBounds3D {
   minX: number;
@@ -57,6 +58,17 @@ export interface WallRenderHandle {
   masonryMeshes: THREE.Mesh[];
 }
 
+export interface WallLightmapReceiver {
+  geometry: THREE.BufferGeometry;
+  fullHeightMatrixWorld: THREE.Matrix4;
+}
+
+export interface FloorplanLightmapReceivers {
+  floorMeshes: THREE.Mesh[];
+  wallReceivers: WallLightmapReceiver[];
+  occluderMeshes: THREE.Mesh[];
+}
+
 export interface FloorplanSceneHandles {
   root: THREE.Group;
   wallHeight: number;
@@ -65,9 +77,11 @@ export interface FloorplanSceneHandles {
   pillarMeshes: Map<string, THREE.Mesh>;
   roomInfos: Map<string, RoomRenderInfo>;
   bounds: FloorBounds3D;
+  lightmapReceivers: FloorplanLightmapReceivers;
   setWallHeightRatio: (wallId: string, ratio: number) => void;
   setActiveRoomHighlight: (roomId: string | null) => void;
   setShadowCastingEnabled: (enabled: boolean) => void;
+  setLightmap: (texture: THREE.Texture | null, intensity?: number) => void;
   applyTheme: (theme: ThemeMode) => void;
   dispose: () => void;
 }
@@ -229,6 +243,13 @@ export function buildFloorplanMeshes(
   const geometries: THREE.BufferGeometry[] = [];
   const materials: THREE.Material[] = [];
   const textures: THREE.Texture[] = [];
+  const wallShadowRefs: Array<{
+    id: string;
+    geometry: THREE.BufferGeometry;
+    shadowMesh: THREE.Mesh;
+  }> = [];
+  const occluderMeshes: THREE.Mesh[] = [];
+  let wallReceiverSeq = 0;
 
   const shadowCasterMaterial = new THREE.MeshBasicMaterial({
     colorWrite: false,
@@ -378,6 +399,11 @@ export function buildFloorplanMeshes(
       shadowMesh.rotation.y = -Math.atan2(dy, dx);
       shadowMesh.castShadow = true;
       shadowCasterGroup.add(shadowMesh);
+      wallShadowRefs.push({
+        id: `${wall.id}_${wallReceiverSeq++}`,
+        geometry: geom,
+        shadowMesh,
+      });
       continue;
     }
 
@@ -424,6 +450,11 @@ export function buildFloorplanMeshes(
         shadowMesh.position.set((startM + endM) / 2 - length / 2, yBottom, 0);
         shadowMesh.castShadow = true;
         wallShadowGroup.add(shadowMesh);
+        wallShadowRefs.push({
+          id: `${wall.id}_${wallReceiverSeq++}`,
+          geometry: geom,
+          shadowMesh,
+        });
       }
     };
 
@@ -776,6 +807,7 @@ export function buildFloorplanMeshes(
     ceilingMesh.position.y = wallHeight;
     ceilingMesh.castShadow = true;
     shadowCasterGroup.add(ceilingMesh);
+    occluderMeshes.push(ceilingMesh);
 
     const centroid = polygonCentroid(poly);
     roomInfos.set(room.id, {
@@ -889,6 +921,58 @@ export function buildFloorplanMeshes(
 
   refreshRoomColors();
 
+  // Assign non-overlapping UV1 lightmap coordinates across room floors & masonry walls
+  root.updateMatrixWorld(true);
+  const floorMeshesForLightmap: THREE.Mesh[] = [];
+  const floorUvTargets: Array<{ id: string; geometry: THREE.BufferGeometry }> = [];
+  for (const info of roomInfos.values()) {
+    floorMeshesForLightmap.push(info.mesh);
+    floorUvTargets.push({ id: info.id, geometry: info.mesh.geometry });
+  }
+  const wallReceivers: WallLightmapReceiver[] = [];
+  const wallUvTargets: Array<{ id: string; geometry: THREE.BufferGeometry }> = [];
+  for (const ref of wallShadowRefs) {
+    ref.shadowMesh.updateWorldMatrix(true, false);
+    wallReceivers.push({
+      geometry: ref.geometry,
+      fullHeightMatrixWorld: ref.shadowMesh.matrixWorld.clone(),
+    });
+    wallUvTargets.push({ id: ref.id, geometry: ref.geometry });
+  }
+  assignFloorplanLightmapUv1(floorUvTargets, wallUvTargets, 512);
+
+  const lightmapReceivers: FloorplanLightmapReceivers = {
+    floorMeshes: floorMeshesForLightmap,
+    wallReceivers,
+    occluderMeshes,
+  };
+
+  let activeLightmap: THREE.Texture | null = null;
+  let activeLightmapIntensity = 1.0;
+
+  const applyLightmapToMaterials = (
+    texture: THREE.Texture | null,
+    intensity: number,
+  ) => {
+    const texChanged = activeLightmap !== texture;
+    activeLightmap = texture;
+    activeLightmapIntensity = intensity;
+    const applyToMat = (mat: THREE.MeshLambertMaterial) => {
+      mat.lightMap = texture;
+      mat.lightMapIntensity = intensity;
+      if (texChanged) {
+        mat.needsUpdate = true;
+      }
+    };
+    applyToMat(wallMaterial);
+    for (const entry of customWallMaterials.values()) {
+      applyToMat(entry.mat);
+    }
+    for (const info of roomInfos.values()) {
+      applyToMat(info.plainMat);
+    }
+  };
+
   return {
     root,
     wallHeight,
@@ -897,6 +981,7 @@ export function buildFloorplanMeshes(
     pillarMeshes,
     roomInfos,
     bounds,
+    lightmapReceivers,
     setWallHeightRatio(wallId: string, ratio: number) {
       const handle = wallHandles.get(wallId);
       if (handle) {
@@ -918,6 +1003,9 @@ export function buildFloorplanMeshes(
         info.mesh.receiveShadow = enabled;
       }
     },
+    setLightmap(texture: THREE.Texture | null, intensity: number = 1.0) {
+      applyLightmapToMaterials(texture, intensity);
+    },
     applyTheme(theme: ThemeMode) {
       currentTheme = theme;
       const p = theme === "dark" ? DARK_PALETTE : LIGHT_PALETTE;
@@ -927,6 +1015,9 @@ export function buildFloorplanMeshes(
       refreshOpeningMaterials();
       refreshCustomColors();
       refreshRoomColors();
+      if (activeLightmap) {
+        applyLightmapToMaterials(activeLightmap, activeLightmapIntensity);
+      }
     },
     dispose() {
       for (const geom of geometries) {
