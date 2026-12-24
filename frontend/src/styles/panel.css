@@ -890,9 +890,191 @@
 .fm-careview-shell {
   width: 100%;
   max-width: 1120px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 20px;
+}
+
+.fm-careview-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+}
+
+.fm-care-forecast-card {
+  border-radius: 14px;
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+  box-shadow: var(--fm-shadow);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fm-care-forecast-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fm-care-forecast-icon {
+  color: var(--fm-emerald);
+  flex-shrink: 0;
+}
+
+.fm-care-forecast-header h2 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--fm-text);
+}
+
+.fm-care-forecast-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fm-care-forecast-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 2px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fm-text);
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.fm-care-forecast-day:hover {
+  background: var(--fm-surface-elevated);
+}
+
+.fm-care-forecast-day.is-today {
+  background: var(--fm-emerald-soft);
+  border-color: color-mix(in srgb, var(--fm-emerald) 35%, transparent);
+}
+
+.fm-care-forecast-day.is-selected {
+  border-color: var(--fm-emerald);
+  background: var(--fm-emerald-soft);
+}
+
+.fm-care-forecast-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fm-text-muted);
+  white-space: nowrap;
+}
+
+.fm-care-forecast-day.is-today .fm-care-forecast-label,
+.fm-care-forecast-day.is-selected .fm-care-forecast-label {
+  color: var(--fm-emerald);
+}
+
+.fm-care-forecast-dots {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 36px;
+  color: var(--fm-emerald);
+}
+
+.fm-care-forecast-dots.is-empty {
+  color: var(--fm-text-muted);
+}
+
+.fm-care-forecast-empty-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--fm-divider);
+}
+
+.fm-care-forecast-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--fm-text);
+}
+
+.fm-care-forecast-preview {
+  border-top: 1px solid var(--fm-divider);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fm-care-forecast-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fm-text);
+}
+
+.fm-care-forecast-preview-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fm-text-muted);
+}
+
+.fm-care-forecast-preview-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fm-text-muted);
+}
+
+.fm-care-forecast-preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.fm-care-forecast-preview-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: none;
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fm-care-forecast-preview-item:hover {
+  background: var(--fm-emerald-soft);
+}
+
+.fm-care-forecast-preview-name {
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.fm-care-forecast-preview-species {
+  font-size: 11px;
+  color: var(--fm-text-muted);
 }
 
 .fm-careview-main {
@@ -1174,6 +1356,15 @@
 @media (max-width: 767px) {
   .fm-careview {
     padding: 14px 12px 24px;
+  }
+
+  .fm-careview-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .fm-careview-sidebar {
+    position: static;
   }
 
   .fm-careview-header h1 {
