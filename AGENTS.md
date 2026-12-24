@@ -1,6 +1,6 @@
 # AGENTS.md — Home Assistant Flower Management
 
-This file is the authoritative engineering guide for AI coding agents (primarily **Antigravity + Gemini Neon**) working on **HA Flower Management**. Read this file, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DECISIONS.md](docs/DECISIONS.md), and the workspace skill [.agents/skills/project-workflow/SKILL.md](.agents/skills/project-workflow/SKILL.md) before writing code. Active phases and tasks are tracked in **GitHub Milestones & Issues** via the `gh` CLI.
+This file is the authoritative engineering guide for AI coding agents (primarily **Antigravity + Gemini Neon**) working on **HA Flower Management**. Read this file, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/UI_DESIGN.md](docs/UI_DESIGN.md), [docs/DECISIONS.md](docs/DECISIONS.md), and the workspace skill [.agents/skills/project-workflow/SKILL.md](.agents/skills/project-workflow/SKILL.md) before writing code. Active phases and tasks are tracked in **GitHub Milestones & Issues** via the `gh` CLI.
 
 ---
 
@@ -40,6 +40,7 @@ HA_flower_management/
 ├── README.md                                  # User & developer documentation
 ├── docs/
 │   ├── ARCHITECTURE.md                        # Living technical spec (schemas, APIs, algorithms)
+│   ├── UI_DESIGN.md                           # Authoritative UI/UX design spec & reference mockups
 │   └── DECISIONS.md                           # Architecture Decision Records (ADRs)
 ├── custom_components/
 │   └── flower_management/
