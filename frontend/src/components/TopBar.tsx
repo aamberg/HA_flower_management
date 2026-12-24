@@ -1,20 +1,13 @@
 import {
   Box,
-  Check,
   Droplets,
   Flower2,
   Languages,
-  Layers,
   Menu,
   Moon,
   PenTool,
-  Pencil,
-  Plus,
   Sun,
-  Trash2,
-  X,
 } from "lucide-react";
-import { useState } from "react";
 import type {
   ComputedFlowerStatus,
   Floor,
@@ -24,6 +17,7 @@ import type {
   ViewMode,
 } from "../api/types";
 import type { Translator } from "../i18n";
+import { FloorSwitcherPopover } from "./FloorSwitcherPopover";
 
 export interface TopBarProps {
   t: Translator;
@@ -31,7 +25,9 @@ export interface TopBarProps {
   onSelectView: (view: ViewMode) => void;
   floors: Floor[];
   activeFloorId: string | null;
+  careFloorFilterId: string | null;
   onSelectFloor: (floorId: string) => void;
+  onSelectCareFloor: (floorId: string | null) => void;
   onAddFloor: () => void;
   onRenameFloor: (floorId: string, name: string) => void;
   onDeleteFloor: (floorId: string) => void;
@@ -52,7 +48,9 @@ export function TopBar({
   onSelectView,
   floors,
   activeFloorId,
+  careFloorFilterId,
   onSelectFloor,
+  onSelectCareFloor,
   onAddFloor,
   onRenameFloor,
   onDeleteFloor,
@@ -66,11 +64,6 @@ export function TopBar({
   language,
   onToggleLanguage,
 }: TopBarProps) {
-  const [renamingFloor, setRenamingFloor] = useState(false);
-  const [renameDraft, setRenameDraft] = useState("");
-
-  const activeFloor = floors.find((f) => f.id === activeFloorId) ?? null;
-
   let overdueCount = 0;
   let dueSoonCount = 0;
   for (const flower of allFlowers) {
@@ -79,19 +72,6 @@ export function TopBar({
     else if (state === "due_soon") dueSoonCount += 1;
   }
   const dueCount = overdueCount + dueSoonCount;
-
-  const startRename = () => {
-    if (!activeFloor) return;
-    setRenameDraft(activeFloor.name);
-    setRenamingFloor(true);
-  };
-
-  const commitRename = () => {
-    if (activeFloor && renameDraft.trim()) {
-      onRenameFloor(activeFloor.id, renameDraft.trim());
-    }
-    setRenamingFloor(false);
-  };
 
   return (
     <header className="fm-topbar">
@@ -164,92 +144,18 @@ export function TopBar({
       </div>
 
       <div className="fm-topbar-right">
-        <div className="fm-floor-picker">
-          <Layers size={14} className="fm-floor-icon" aria-hidden="true" />
-          {renamingFloor && activeFloor ? (
-            <form
-              className="fm-inline-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                commitRename();
-              }}
-            >
-              <input
-                type="text"
-                className="fm-input fm-input-compact"
-                value={renameDraft}
-                onChange={(e) => setRenameDraft(e.target.value)}
-                aria-label={t("floors.rename")}
-                autoFocus
-              />
-              <button
-                type="submit"
-                className="fm-btn fm-btn-icon"
-                title={t("floors.saveName")}
-                aria-label={t("floors.saveName")}
-              >
-                <Check size={14} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="fm-btn fm-btn-icon"
-                onClick={() => setRenamingFloor(false)}
-                title={t("floors.cancel")}
-                aria-label={t("floors.cancel")}
-              >
-                <X size={14} aria-hidden="true" />
-              </button>
-            </form>
-          ) : (
-            <>
-              <select
-                className="fm-select fm-floor-select"
-                aria-label={t("floors.label")}
-                value={activeFloorId ?? ""}
-                onChange={(e) => onSelectFloor(e.target.value)}
-              >
-                {floors.map((floor) => (
-                  <option key={floor.id} value={floor.id}>
-                    {floor.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className="fm-btn fm-btn-icon"
-                onClick={startRename}
-                disabled={!activeFloor}
-                title={t("floors.rename")}
-                aria-label={t("floors.rename")}
-              >
-                <Pencil size={13} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="fm-btn fm-btn-icon"
-                onClick={() => {
-                  if (activeFloor && floors.length > 1) {
-                    onDeleteFloor(activeFloor.id);
-                  }
-                }}
-                disabled={!activeFloor || floors.length <= 1}
-                title={t("floors.delete")}
-                aria-label={t("floors.delete")}
-              >
-                <Trash2 size={13} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="fm-btn fm-btn-icon"
-                onClick={onAddFloor}
-                title={t("floors.add")}
-                aria-label={t("floors.add")}
-              >
-                <Plus size={14} aria-hidden="true" />
-              </button>
-            </>
-          )}
-        </div>
+        <FloorSwitcherPopover
+          t={t}
+          floors={floors}
+          activeFloorId={activeFloorId}
+          showAllFloorsOption={activeView === "care"}
+          selectedCareFloorId={careFloorFilterId}
+          onSelectFloor={onSelectFloor}
+          onSelectCareFloor={onSelectCareFloor}
+          onAddFloor={onAddFloor}
+          onRenameFloor={onRenameFloor}
+          onDeleteFloor={onDeleteFloor}
+        />
 
         {dueCount > 0 && (
           <button
