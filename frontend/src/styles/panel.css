@@ -1,6 +1,8 @@
 /*
  * HA Flower Management — Modular Stylesheet Manifest
  *
+ * DO NOT add CSS rules directly to this file. Place rules in the matching domain
+ * partial below (keep every partial <= 800 lines; split if one grows larger).
  * Imported via `panel.css?inline` in panel.tsx (Shadow DOM) and main.tsx (Dev Mode).
  * Vite resolves and inlines every @import below into a single bundled CSS string
  * at build time while preserving exact cascade order.
