@@ -1,4 +1,12 @@
-import { memo } from "react";
+import {
+  memo,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent as ReactPointerEvent,
+  type WheelEvent as ReactWheelEvent,
+} from "react";
 import {
   Armchair,
   DoorOpen,
@@ -8,14 +16,18 @@ import {
   MousePointer2,
   PenTool,
   Pentagon,
+  Plus,
   Redo2,
+  Ruler,
   Square,
   Undo2,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import type { WallOpeningKind } from "../../api/types";
 import type { Translator } from "../../i18n";
+import { FurnitureCatalogBar } from "./FurnitureCatalogBar";
 
 export type EditorTool =
   | "select"
@@ -35,6 +47,9 @@ export interface EditorToolbarProps {
   onSelectOpeningKind?: (kind: WallOpeningKind) => void;
   zoneDrawMode?: ZoneDrawMode;
   onSelectZoneDrawMode?: (mode: ZoneDrawMode) => void;
+  selectedCatalogId?: string;
+  onSelectCatalogId?: (catalogId: string) => void;
+  onAddExactRoom?: (widthM: number, depthM: number, name: string) => void;
   gridSnap: boolean;
   onToggleGridSnap: () => void;
   zoom: number;
@@ -48,6 +63,14 @@ export interface EditorToolbarProps {
   typedLengthBuffer: string;
 }
 
+const stopPointer = (e: ReactPointerEvent) => {
+  e.stopPropagation();
+};
+
+const stopWheel = (e: ReactWheelEvent) => {
+  e.stopPropagation();
+};
+
 export const EditorToolbar = memo(function EditorToolbar({
   t,
   activeTool,
@@ -56,6 +79,9 @@ export const EditorToolbar = memo(function EditorToolbar({
   onSelectOpeningKind,
   zoneDrawMode = "rect",
   onSelectZoneDrawMode,
+  selectedCatalogId = "dining_table",
+  onSelectCatalogId,
+  onAddExactRoom,
   gridSnap,
   onToggleGridSnap,
   zoom,
@@ -68,95 +94,289 @@ export const EditorToolbar = memo(function EditorToolbar({
   onRedo,
   typedLengthBuffer,
 }: EditorToolbarProps) {
-  const hintKey =
-    activeTool === "room"
-      ? "editor.hintRoom"
-      : activeTool === "wall"
-        ? "editor.hintWall"
-        : activeTool === "opening"
-          ? "editor.hintOpening"
-          : activeTool === "zone"
-            ? zoneDrawMode === "polygon"
-              ? "editor.hintZonePolygon"
-              : "editor.hintZoneRect"
-            : activeTool === "furniture"
-              ? "editor.hintFurniture"
-              : activeTool === "flower"
-                ? "editor.hintFlower"
-                : "editor.hintSelect";
+  const [exactRoomOpen, setExactRoomOpen] = useState(false);
+  const [exactWidth, setExactWidth] = useState("4.0");
+  const [exactDepth, setExactDepth] = useState("3.5");
+  const [exactRoomName, setExactRoomName] = useState("");
+  const exactRoomContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Close the exact-room popover when switching away from the Room tool
+  useEffect(() => {
+    if (activeTool !== "room") {
+      setExactRoomOpen(false);
+    }
+  }, [activeTool]);
+
+  // Dismiss exact-room popover on outside click or Escape
+  useEffect(() => {
+    if (!exactRoomOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const container = exactRoomContainerRef.current;
+      if (!container) return;
+      const path =
+        typeof event.composedPath === "function" ? event.composedPath() : [];
+      if (
+        path.includes(container) ||
+        (event.target instanceof Node && container.contains(event.target))
+      ) {
+        return;
+      }
+      setExactRoomOpen(false);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setExactRoomOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [exactRoomOpen]);
+
+  const handleExactRoomSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!onAddExactRoom) return;
+    const w = Number.parseFloat(exactWidth);
+    const d = Number.parseFloat(exactDepth);
+    if (Number.isFinite(w) && Number.isFinite(d) && w >= 0.2 && d >= 0.2) {
+      onAddExactRoom(w, d, exactRoomName.trim());
+      setExactRoomName("");
+      setExactRoomOpen(false);
+    }
+  };
+
+  const hasSubpill =
+    activeTool === "room" ||
+    (activeTool === "opening" && Boolean(onSelectOpeningKind)) ||
+    (activeTool === "zone" && Boolean(onSelectZoneDrawMode)) ||
+    (activeTool === "furniture" && Boolean(onSelectCatalogId));
 
   return (
-    <div className="fm-editor-toolbar">
-      <div className="fm-toolbar-group" role="toolbar" aria-label={t("views.editor")}>
-        <button
-          type="button"
-          className={`fm-btn ${activeTool === "select" ? "fm-btn-primary" : ""}`}
-          aria-pressed={activeTool === "select"}
-          onClick={() => onSelectTool("select")}
-        >
-          <MousePointer2 size={14} aria-hidden="true" />
-          <span>{t("editor.toolSelect")}</span>
-        </button>
-        <button
-          type="button"
-          className={`fm-btn ${activeTool === "room" ? "fm-btn-primary" : ""}`}
-          aria-pressed={activeTool === "room"}
-          onClick={() => onSelectTool("room")}
-        >
-          <Square size={14} aria-hidden="true" />
-          <span>{t("editor.toolRoom")}</span>
-        </button>
-        <button
-          type="button"
-          className={`fm-btn ${activeTool === "wall" ? "fm-btn-primary" : ""}`}
-          aria-pressed={activeTool === "wall"}
-          onClick={() => onSelectTool("wall")}
-        >
-          <PenTool size={14} aria-hidden="true" />
-          <span>{t("editor.toolWall")}</span>
-        </button>
-        <button
-          type="button"
-          className={`fm-btn ${activeTool === "opening" ? "fm-btn-primary" : ""}`}
-          aria-pressed={activeTool === "opening"}
-          onClick={() => onSelectTool("opening")}
-        >
-          <DoorOpen size={14} aria-hidden="true" />
-          <span>{t("editor.toolOpening")}</span>
-        </button>
-        <button
-          type="button"
-          className={`fm-btn ${activeTool === "zone" ? "fm-btn-primary" : ""}`}
-          aria-pressed={activeTool === "zone"}
-          onClick={() => onSelectTool("zone")}
-        >
-          <Pentagon size={14} aria-hidden="true" />
-          <span>{t("editor.toolZone")}</span>
-        </button>
-        <button
-          type="button"
-          className={`fm-btn ${activeTool === "furniture" ? "fm-btn-primary" : ""}`}
-          aria-pressed={activeTool === "furniture"}
-          onClick={() => onSelectTool("furniture")}
-        >
-          <Armchair size={14} aria-hidden="true" />
-          <span>{t("editor.toolFurniture")}</span>
-        </button>
-        <button
-          type="button"
-          className={`fm-btn ${activeTool === "flower" ? "fm-btn-primary" : ""}`}
-          aria-pressed={activeTool === "flower"}
-          onClick={() => onSelectTool("flower")}
-        >
-          <Flower2 size={14} aria-hidden="true" />
-          <span>{t("editor.toolFlower")}</span>
-        </button>
+    <>
+      {/* Desktop: Left floating vertical tool rail | Mobile: Scrollable bottom tool strip */}
+      <div
+        className="fm-editor-rail"
+        role="toolbar"
+        aria-label={t("views.editor")}
+        onPointerDown={stopPointer}
+        onWheel={stopWheel}
+      >
+        <div className="fm-rail-group">
+          <button
+            type="button"
+            className={`fm-rail-btn ${activeTool === "select" ? "is-active" : ""}`}
+            aria-pressed={activeTool === "select"}
+            aria-label={t("editor.toolSelect")}
+            title={t("editor.toolSelect")}
+            onClick={() => onSelectTool("select")}
+          >
+            <MousePointer2 size={18} aria-hidden="true" />
+            <span className="fm-rail-btn-label">{t("editor.toolSelect")}</span>
+          </button>
+        </div>
 
-        {activeTool === "opening" && onSelectOpeningKind && (
-          <>
-            <span className="fm-toolbar-divider" aria-hidden="true" />
+        <span className="fm-rail-divider" aria-hidden="true" />
+
+        <div className="fm-rail-group" aria-label={t("editor.groupBuild")}>
+          <span className="fm-rail-group-label" aria-hidden="true">
+            {t("editor.groupBuild")}
+          </span>
+          <button
+            type="button"
+            className={`fm-rail-btn ${activeTool === "room" ? "is-active" : ""}`}
+            aria-pressed={activeTool === "room"}
+            aria-label={t("editor.toolRoom")}
+            title={t("editor.toolRoom")}
+            onClick={() => onSelectTool("room")}
+          >
+            <Square size={18} aria-hidden="true" />
+            <span className="fm-rail-btn-label">{t("editor.toolRoom")}</span>
+          </button>
+          <button
+            type="button"
+            className={`fm-rail-btn ${activeTool === "wall" ? "is-active" : ""}`}
+            aria-pressed={activeTool === "wall"}
+            aria-label={t("editor.toolWall")}
+            title={t("editor.toolWall")}
+            onClick={() => onSelectTool("wall")}
+          >
+            <PenTool size={18} aria-hidden="true" />
+            <span className="fm-rail-btn-label">{t("editor.toolWall")}</span>
+          </button>
+          <button
+            type="button"
+            className={`fm-rail-btn ${activeTool === "opening" ? "is-active" : ""}`}
+            aria-pressed={activeTool === "opening"}
+            aria-label={t("editor.toolOpening")}
+            title={t("editor.toolOpening")}
+            onClick={() => onSelectTool("opening")}
+          >
+            <DoorOpen size={18} aria-hidden="true" />
+            <span className="fm-rail-btn-label">{t("editor.toolOpening")}</span>
+          </button>
+          <button
+            type="button"
+            className={`fm-rail-btn ${activeTool === "zone" ? "is-active" : ""}`}
+            aria-pressed={activeTool === "zone"}
+            aria-label={t("editor.toolZone")}
+            title={t("editor.toolZone")}
+            onClick={() => onSelectTool("zone")}
+          >
+            <Pentagon size={18} aria-hidden="true" />
+            <span className="fm-rail-btn-label">{t("editor.toolZone")}</span>
+          </button>
+        </div>
+
+        <span className="fm-rail-divider" aria-hidden="true" />
+
+        <div className="fm-rail-group" aria-label={t("editor.groupPlace")}>
+          <span className="fm-rail-group-label" aria-hidden="true">
+            {t("editor.groupPlace")}
+          </span>
+          <button
+            type="button"
+            className={`fm-rail-btn ${activeTool === "furniture" ? "is-active" : ""}`}
+            aria-pressed={activeTool === "furniture"}
+            aria-label={t("editor.toolFurniture")}
+            title={t("editor.toolFurniture")}
+            onClick={() => onSelectTool("furniture")}
+          >
+            <Armchair size={18} aria-hidden="true" />
+            <span className="fm-rail-btn-label">{t("editor.toolFurniture")}</span>
+          </button>
+          <button
+            type="button"
+            className={`fm-rail-btn ${activeTool === "flower" ? "is-active" : ""}`}
+            aria-pressed={activeTool === "flower"}
+            aria-label={t("editor.toolFlower")}
+            title={t("editor.toolFlower")}
+            onClick={() => onSelectTool("flower")}
+          >
+            <Flower2 size={18} aria-hidden="true" />
+            <span className="fm-rail-btn-label">{t("editor.toolFlower")}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Contextual sub-pills for active tool */}
+      {hasSubpill && (
+        <div
+          className="fm-editor-subpill-anchor"
+          onPointerDown={stopPointer}
+          onWheel={stopWheel}
+        >
+          {activeTool === "room" && (
+            <div ref={exactRoomContainerRef} className="fm-room-subpill-wrap">
+              <div
+                className="fm-editor-subpill"
+                role="group"
+                aria-label={t("editor.toolRoom")}
+              >
+                <button
+                  type="button"
+                  className={`fm-subpill-btn ${!exactRoomOpen ? "is-active" : ""}`}
+                  aria-pressed={!exactRoomOpen}
+                  onClick={() => setExactRoomOpen(false)}
+                >
+                  <Square size={13} aria-hidden="true" />
+                  <span>{t("editor.roomDrawMode")}</span>
+                </button>
+                {onAddExactRoom && (
+                  <>
+                    <span className="fm-subpill-divider" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className={`fm-subpill-btn ${exactRoomOpen ? "is-active" : ""}`}
+                      aria-expanded={exactRoomOpen}
+                      aria-controls="fm-exact-room-popover"
+                      onClick={() => setExactRoomOpen((prev) => !prev)}
+                    >
+                      <Ruler size={13} aria-hidden="true" />
+                      <span>{t("editor.exactRoomToggle")}</span>
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {exactRoomOpen && onAddExactRoom && (
+                <div
+                  id="fm-exact-room-popover"
+                  className="fm-exact-room-popover"
+                  role="dialog"
+                  aria-label={t("inspector.quickRoomTitle")}
+                >
+                  <div className="fm-exact-room-header">
+                    <span className="fm-exact-room-title">
+                      {t("inspector.quickRoomTitle")}
+                    </span>
+                    <button
+                      type="button"
+                      className="fm-exact-room-close"
+                      aria-label={t("editor.exactRoomClose")}
+                      title={t("editor.exactRoomClose")}
+                      onClick={() => setExactRoomOpen(false)}
+                    >
+                      <X size={14} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <form
+                    className="fm-inspector-form"
+                    onSubmit={handleExactRoomSubmit}
+                  >
+                    <div className="fm-field-row">
+                      <label className="fm-field">
+                        <span>{t("inspector.widthM")}</span>
+                        <input
+                          type="number"
+                          className="fm-input"
+                          min="0.2"
+                          max="50"
+                          step="0.1"
+                          value={exactWidth}
+                          onChange={(e) => setExactWidth(e.target.value)}
+                        />
+                      </label>
+                      <label className="fm-field">
+                        <span>{t("inspector.depthM")}</span>
+                        <input
+                          type="number"
+                          className="fm-input"
+                          min="0.2"
+                          max="50"
+                          step="0.1"
+                          value={exactDepth}
+                          onChange={(e) => setExactDepth(e.target.value)}
+                        />
+                      </label>
+                    </div>
+                    <label className="fm-field">
+                      <span>{t("inspector.optionalName")}</span>
+                      <input
+                        type="text"
+                        className="fm-input"
+                        value={exactRoomName}
+                        onChange={(e) => setExactRoomName(e.target.value)}
+                      />
+                    </label>
+                    <button type="submit" className="fm-btn fm-btn-primary">
+                      <Plus size={14} aria-hidden="true" />
+                      <span>{t("inspector.placeRoom")}</span>
+                    </button>
+                  </form>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTool === "opening" && onSelectOpeningKind && (
             <div
-              className="fm-segmented"
+              className="fm-editor-subpill"
               role="group"
               aria-label={t("editor.toolOpening")}
             >
@@ -171,7 +391,7 @@ export const EditorToolbar = memo(function EditorToolbar({
                 <button
                   key={kind}
                   type="button"
-                  className={`fm-btn fm-btn-compact ${openingKind === kind ? "fm-btn-active" : ""}`}
+                  className={`fm-subpill-btn ${openingKind === kind ? "is-active" : ""}`}
                   aria-pressed={openingKind === kind}
                   onClick={() => onSelectOpeningKind(kind)}
                 >
@@ -179,16 +399,17 @@ export const EditorToolbar = memo(function EditorToolbar({
                 </button>
               ))}
             </div>
-          </>
-        )}
+          )}
 
-        {activeTool === "zone" && onSelectZoneDrawMode && (
-          <>
-            <span className="fm-toolbar-divider" aria-hidden="true" />
-            <div className="fm-segmented" role="group" aria-label={t("editor.toolZone")}>
+          {activeTool === "zone" && onSelectZoneDrawMode && (
+            <div
+              className="fm-editor-subpill"
+              role="group"
+              aria-label={t("editor.toolZone")}
+            >
               <button
                 type="button"
-                className={`fm-btn fm-btn-compact ${zoneDrawMode === "rect" ? "fm-btn-active" : ""}`}
+                className={`fm-subpill-btn ${zoneDrawMode === "rect" ? "is-active" : ""}`}
                 aria-pressed={zoneDrawMode === "rect"}
                 onClick={() => onSelectZoneDrawMode("rect")}
               >
@@ -196,95 +417,120 @@ export const EditorToolbar = memo(function EditorToolbar({
               </button>
               <button
                 type="button"
-                className={`fm-btn fm-btn-compact ${zoneDrawMode === "polygon" ? "fm-btn-active" : ""}`}
+                className={`fm-subpill-btn ${zoneDrawMode === "polygon" ? "is-active" : ""}`}
                 aria-pressed={zoneDrawMode === "polygon"}
                 onClick={() => onSelectZoneDrawMode("polygon")}
               >
                 {t("editor.zonePolygon")}
               </button>
             </div>
-          </>
-        )}
+          )}
 
-        <span className="fm-toolbar-divider" aria-hidden="true" />
+          {activeTool === "furniture" && onSelectCatalogId && (
+            <FurnitureCatalogBar
+              t={t}
+              selectedCatalogId={selectedCatalogId}
+              onSelectCatalogId={onSelectCatalogId}
+            />
+          )}
+        </div>
+      )}
 
-        <button
-          type="button"
-          className={`fm-btn ${gridSnap ? "fm-btn-active" : ""}`}
-          aria-pressed={gridSnap}
-          onClick={onToggleGridSnap}
-          title={t("editor.gridSnap")}
+      {/* Live typed wall-length badge (top-center when typing meters with Wall tool) */}
+      {typedLengthBuffer && (
+        <div
+          className="fm-live-length-floating"
+          role="status"
+          aria-live="polite"
         >
-          <Magnet size={14} aria-hidden="true" />
-          <span>{t("editor.gridSnap")}</span>
-        </button>
-      </div>
-
-      <div className="fm-toolbar-hint">
-        {typedLengthBuffer ? (
           <span className="fm-live-length-badge">
             {t("editor.liveLength", { value: typedLengthBuffer })}
           </span>
-        ) : (
-          <span>{t(hintKey)}</span>
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="fm-toolbar-group">
+      {/* Desktop: Bottom-left floating canvas pill | Mobile: Slim top-left Undo/Snap/Fit pill */}
+      <div
+        className="fm-canvas-pill"
+        role="toolbar"
+        aria-label={t("editor.canvasControlsAria")}
+        onPointerDown={stopPointer}
+        onWheel={stopWheel}
+      >
         {onUndo && onRedo && (
           <>
             <button
               type="button"
-              className="fm-btn fm-btn-icon"
+              className="fm-canvas-pill-btn fm-canvas-pill-icon"
               disabled={!canUndo}
               onClick={onUndo}
               title={t("editor.undoTooltip")}
               aria-label={t("editor.undo")}
             >
-              <Undo2 size={14} aria-hidden="true" />
+              <Undo2 size={15} aria-hidden="true" />
             </button>
             <button
               type="button"
-              className="fm-btn fm-btn-icon"
+              className="fm-canvas-pill-btn fm-canvas-pill-icon"
               disabled={!canRedo}
               onClick={onRedo}
               title={t("editor.redoTooltip")}
               aria-label={t("editor.redo")}
             >
-              <Redo2 size={14} aria-hidden="true" />
+              <Redo2 size={15} aria-hidden="true" />
             </button>
-            <span className="fm-toolbar-divider" aria-hidden="true" />
+            <span className="fm-canvas-pill-divider" aria-hidden="true" />
           </>
         )}
+
         <button
           type="button"
-          className="fm-btn fm-btn-icon"
-          onClick={onZoomOut}
-          title={t("editor.zoomOut")}
-          aria-label={t("editor.zoomOut")}
+          className={`fm-canvas-pill-btn fm-canvas-pill-snap ${gridSnap ? "is-active" : ""}`}
+          aria-pressed={gridSnap}
+          onClick={onToggleGridSnap}
+          title={t("editor.gridSnap")}
+          aria-label={t("editor.gridSnap")}
         >
-          <ZoomOut size={14} aria-hidden="true" />
+          <Magnet size={15} aria-hidden="true" />
+          <span className="fm-canvas-pill-snap-label">
+            {t("editor.gridSnap")}
+          </span>
         </button>
-        <span className="fm-zoom-label">{Math.round(zoom * 100)}%</span>
+
+        <span className="fm-canvas-pill-divider" aria-hidden="true" />
+
+        <div className="fm-canvas-pill-zoom">
+          <button
+            type="button"
+            className="fm-canvas-pill-btn fm-canvas-pill-icon"
+            onClick={onZoomOut}
+            title={t("editor.zoomOut")}
+            aria-label={t("editor.zoomOut")}
+          >
+            <ZoomOut size={15} aria-hidden="true" />
+          </button>
+          <span className="fm-zoom-label">{Math.round(zoom * 100)}%</span>
+          <button
+            type="button"
+            className="fm-canvas-pill-btn fm-canvas-pill-icon"
+            onClick={onZoomIn}
+            title={t("editor.zoomIn")}
+            aria-label={t("editor.zoomIn")}
+          >
+            <ZoomIn size={15} aria-hidden="true" />
+          </button>
+        </div>
+
         <button
           type="button"
-          className="fm-btn fm-btn-icon"
-          onClick={onZoomIn}
-          title={t("editor.zoomIn")}
-          aria-label={t("editor.zoomIn")}
-        >
-          <ZoomIn size={14} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="fm-btn fm-btn-icon"
+          className="fm-canvas-pill-btn fm-canvas-pill-icon"
           onClick={onFitView}
           title={t("editor.resetView")}
           aria-label={t("editor.resetView")}
         >
-          <Maximize2 size={14} aria-hidden="true" />
+          <Maximize2 size={15} aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </>
   );
 });

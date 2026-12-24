@@ -21,7 +21,6 @@ import {
   type EditorTool,
   type ZoneDrawMode,
 } from "./EditorToolbar";
-import { FurnitureCatalogBar } from "./FurnitureCatalogBar";
 import { InspectorPanel, type EditorSelection } from "./InspectorPanel";
 import { EditorGridLayer } from "./layers/EditorGridLayer";
 import { EditorItemsLayer } from "./layers/EditorItemsLayer";
@@ -253,35 +252,6 @@ export function FloorplanEditor2D({
 
   return (
     <div className="fm-editor-shell">
-      <EditorToolbar
-        t={t}
-        activeTool={activeTool}
-        onSelectTool={handleSelectTool}
-        openingKind={openingKind}
-        onSelectOpeningKind={handleSelectOpeningKind}
-        zoneDrawMode={zoneDrawMode}
-        onSelectZoneDrawMode={handleSelectZoneDrawMode}
-        gridSnap={gridSnap}
-        onToggleGridSnap={handleToggleGridSnap}
-        zoom={viewportState.zoom}
-        onZoomIn={viewportState.zoomIn}
-        onZoomOut={viewportState.zoomOut}
-        onFitView={viewportState.fitView}
-        typedLengthBuffer={interactions.typedLength}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        onUndo={onUndo}
-        onRedo={onRedo}
-      />
-
-      {activeTool === "furniture" && (
-        <FurnitureCatalogBar
-          t={t}
-          selectedCatalogId={selectedCatalogId}
-          onSelectCatalogId={setSelectedCatalogId}
-        />
-      )}
-
       <div className="fm-editor-workspace">
         <div className="fm-canvas-wrap">
           <svg
@@ -378,6 +348,30 @@ export function FloorplanEditor2D({
               />
             </g>
           </svg>
+
+          <EditorToolbar
+            t={t}
+            activeTool={activeTool}
+            onSelectTool={handleSelectTool}
+            openingKind={openingKind}
+            onSelectOpeningKind={handleSelectOpeningKind}
+            zoneDrawMode={zoneDrawMode}
+            onSelectZoneDrawMode={handleSelectZoneDrawMode}
+            selectedCatalogId={selectedCatalogId}
+            onSelectCatalogId={setSelectedCatalogId}
+            onAddExactRoom={mutations.handleAddExactRoom}
+            gridSnap={gridSnap}
+            onToggleGridSnap={handleToggleGridSnap}
+            zoom={viewportState.zoom}
+            onZoomIn={viewportState.zoomIn}
+            onZoomOut={viewportState.zoomOut}
+            onFitView={viewportState.fitView}
+            typedLengthBuffer={interactions.typedLength}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            onUndo={onUndo}
+            onRedo={onRedo}
+          />
 
           <CompassWidget
             t={t}

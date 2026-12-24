@@ -343,7 +343,7 @@
 .fm-starter-card {
   position: absolute;
   left: 16px;
-  bottom: 16px;
+  bottom: 70px;
   width: 248px;
   max-width: calc(100% - 32px);
   padding: 12px 14px;
@@ -561,7 +561,7 @@
   .fm-starter-card {
     left: 10px;
     right: 10px;
-    bottom: 10px;
+    bottom: 62px;
     width: auto;
     max-width: none;
   }
@@ -1615,54 +1615,426 @@
   overflow: hidden;
 }
 
-.fm-editor-toolbar {
+/* Figma-style Floating Left Tool Rail (Desktop >= 768px) */
+.fm-editor-rail {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 20;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 16px;
-  background: var(--fm-surface);
-  border-bottom: 1px solid var(--fm-divider);
-}
-
-.fm-toolbar-group {
-  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  width: 64px;
+  max-height: calc(100% - 88px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
-.fm-toolbar-divider {
+.fm-root[data-theme="dark"] .fm-editor-rail,
+.fm-root[data-theme="dark"] .fm-editor-subpill,
+.fm-root[data-theme="dark"] .fm-exact-room-popover,
+.fm-root[data-theme="dark"] .fm-canvas-pill,
+.fm-root[data-theme="dark"] .fm-furniture-catalog-bar {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44), 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.fm-rail-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.fm-rail-group-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--fm-text-muted);
+  line-height: 1.2;
+  padding: 1px 0 2px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.fm-rail-divider {
+  width: 28px;
+  height: 1px;
+  background: var(--fm-divider);
+  flex-shrink: 0;
+}
+
+.fm-rail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fm-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.fm-rail-btn:hover {
+  background: var(--fm-surface-elevated);
+}
+
+.fm-rail-btn.is-active {
+  background: var(--fm-emerald);
+  color: var(--fm-emerald-contrast);
+  border-color: var(--fm-emerald);
+}
+
+.fm-rail-btn-label {
+  display: none;
+}
+
+/* Contextual Sub-Pills (floats alongside rail on desktop) */
+.fm-editor-subpill-anchor {
+  position: absolute;
+  top: 16px;
+  left: 92px;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(100% - 280px);
+  pointer-events: none;
+}
+
+.fm-editor-subpill-anchor > * {
+  pointer-events: auto;
+}
+
+.fm-room-subpill-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.fm-editor-subpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.fm-subpill-divider {
   width: 1px;
-  height: 20px;
+  height: 18px;
   background: var(--fm-divider);
   margin: 0 2px;
+  flex-shrink: 0;
 }
 
-.fm-toolbar-hint {
-  flex: 1;
-  min-width: 180px;
-  font-size: 12px;
+.fm-subpill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
   color: var(--fm-text-muted);
-  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.fm-subpill-btn:hover {
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+}
+
+.fm-subpill-btn.is-active {
+  background: var(--fm-emerald);
+  color: var(--fm-emerald-contrast);
+}
+
+.fm-exact-room-popover {
+  width: 248px;
+  max-width: calc(100vw - 32px);
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fm-exact-room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fm-exact-room-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fm-text);
+}
+
+.fm-exact-room-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fm-text-muted);
+  cursor: pointer;
+}
+
+.fm-exact-room-close:hover {
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+}
+
+/* Live typed wall-length badge (top-center) */
+.fm-live-length-floating {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  pointer-events: none;
 }
 
 .fm-live-length-badge {
   display: inline-block;
-  padding: 3px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: var(--fm-primary);
-  color: var(--fm-primary-contrast);
+  background: var(--fm-emerald);
+  color: var(--fm-emerald-contrast);
+  font-size: 12px;
   font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+}
+
+/* Bottom-Left Floating Canvas Pill (Desktop >= 768px) */
+.fm-canvas-pill {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.fm-canvas-pill-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--fm-divider);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+.fm-canvas-pill-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.fm-canvas-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fm-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.fm-canvas-pill-icon {
+  width: 32px;
+  padding: 0;
+}
+
+.fm-canvas-pill-btn:hover:not(:disabled) {
+  background: var(--fm-surface-elevated);
+}
+
+.fm-canvas-pill-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.fm-canvas-pill-snap.is-active {
+  background: var(--fm-emerald-soft);
+  color: var(--fm-emerald);
+  border-color: color-mix(in srgb, var(--fm-emerald) 35%, transparent);
 }
 
 .fm-zoom-label {
   font-size: 12px;
   font-weight: 600;
   color: var(--fm-text-muted);
-  min-width: 42px;
+  min-width: 40px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  /* Mobile: single compact horizontally scrollable bottom tool strip */
+  .fm-editor-rail {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-width: calc(100% - 16px);
+    max-height: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .fm-editor-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fm-rail-group {
+    flex-direction: row;
+    width: auto;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .fm-rail-group-label {
+    display: none;
+  }
+
+  .fm-rail-divider {
+    width: 1px;
+    height: 22px;
+    margin: 0 2px;
+  }
+
+  .fm-rail-btn {
+    width: auto;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    gap: 5px;
+  }
+
+  .fm-rail-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .fm-rail-btn-label {
+    display: inline;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* Mobile: contextual sub-pills float cleanly above the bottom tool strip */
+  .fm-editor-subpill-anchor {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 64px;
+    max-width: calc(100% - 16px);
+  }
+
+  .fm-room-subpill-wrap {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+
+  .fm-exact-room-popover {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  /* Mobile: slim top-left Undo/Redo + Grid Snap + Fit pill */
+  .fm-canvas-pill {
+    top: 10px;
+    left: 10px;
+    bottom: auto;
+    padding: 3px 4px;
+    gap: 2px;
+    border-radius: 10px;
+  }
+
+  .fm-canvas-pill-btn {
+    height: 30px;
+    padding: 0 7px;
+  }
+
+  .fm-canvas-pill-icon {
+    width: 30px;
+    padding: 0;
+  }
+
+  .fm-canvas-pill-snap-label {
+    display: none;
+  }
+
+  .fm-canvas-pill-zoom {
+    display: none;
+  }
+
+  .fm-live-length-floating {
+    top: 52px;
+  }
 }
 
 .fm-editor-workspace {
@@ -3653,20 +4025,31 @@
   padding: 5px 8px;
 }
 
-/* Furniture catalog bar & 2D editor controls */
+/* Floating Furniture catalog panel (contextual sub-pill for Furniture tool) */
 .fm-furniture-catalog-bar {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px 12px;
+  padding: 8px 10px;
+  width: 540px;
+  max-width: 100%;
+  border-radius: 12px;
   background: var(--fm-surface);
-  border-bottom: 1px solid var(--fm-divider);
+  border: 1px solid var(--fm-divider);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .fm-furniture-catalog-cats {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: 4px;
+  padding-bottom: 2px;
+}
+
+.fm-furniture-catalog-cats .fm-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .fm-furniture-catalog-items {
@@ -3764,12 +4147,12 @@
   cursor: pointer;
 }
 
-/* 2D Editor draggable North compass widget */
+/* 2D Editor draggable North compass widget (top-right canvas corner) */
 .fm-compass-widget {
   position: absolute;
-  left: 12px;
-  bottom: 12px;
-  z-index: 5;
+  top: 12px;
+  right: 12px;
+  z-index: 19;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3907,16 +4290,20 @@
   cursor: default;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .fm-compass-widget {
-    left: 8px;
-    bottom: 8px;
-    padding: 5px 6px;
+    top: 10px;
+    right: 10px;
+    padding: 4px 6px;
     gap: 6px;
   }
   .fm-compass-dial {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
+  }
+  .fm-furniture-catalog-bar {
+    width: 100%;
+    padding: 6px 8px;
   }
 }
 
