@@ -1,0 +1,229 @@
+import { describe, expect, it } from "vitest";
+import type { ComputedFlowerStatus, Floor, Flower } from "../api/types";
+import {
+  computeCareFilterCounts,
+  groupFlowersForCare,
+} from "../components/care/careGrouping";
+
+function makeFloor(
+  id: string,
+  name: string,
+  rooms: Record<string, string>,
+  zones: Record<string, string> = {},
+): Floor {
+  return {
+    id,
+    name,
+    order: 0,
+    wall_height_m: 2.5,
+    wall_thickness_m: 0.15,
+    vertices: {},
+    walls: {},
+    rooms: Object.fromEntries(
+      Object.entries(rooms).map(([roomId, roomName]) => [
+        roomId,
+        { id: roomId, name: roomName, vertex_ids: [], wall_ids: [] },
+      ]),
+    ),
+    zones: Object.fromEntries(
+      Object.entries(zones).map(([zoneId, zoneName]) => [
+        zoneId,
+        { id: zoneId, name: zoneName, points: [] },
+      ]),
+    ),
+  };
+}
+
+function makeFlower(
+  id: string,
+  name: string,
+  floor_id: string,
+  room_id: string | null,
+  zone_id: string | null,
+): Flower {
+  return {
+    id,
+    floor_id,
+    room_id,
+    zone_id,
+    name,
+    x: 0,
+    y: 0,
+    z: 0,
+    diameter_m: 0.3,
+    watering_interval_days: 7,
+    due_soon_hours: 24,
+    moisture_entity_id: null,
+    moisture_low_threshold: null,
+    watering_history: [],
+    photos: [],
+    care_info: null,
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
+  };
+}
+
+function makeStatus(
+  state: ComputedFlowerStatus["state"],
+  hours_until_water: number | null = null,
+): ComputedFlowerStatus {
+  return {
+    state,
+    reason: state === "unknown" ? "unconfigured" : "schedule",
+    last_watered_at: null,
+    next_water_at: null,
+    hours_until_water,
+    moisture_value: null,
+  };
+}
+
+describe("careGrouping", () => {
+  const ground = makeFloor(
+    "f1",
+    "Ground Floor",
+    { r_living: "Living Room", r_kitchen: "Kitchen" },
+    { z_window: "Window Nook", z_balcony: "Balcony" },
+  );
+  const upper = makeFloor(
+    "f2",
+    "Upper Floor",
+    { r_bedroom: "Bedroom" },
+    {},
+  );
+
+  const flowers = [
+    makeFlower("p1", "Monstera", "f1", "r_living", "z_window"),
+    makeFlower("p2", "Fiddle Leaf", "f1", "r_living", null),
+    makeFlower("p3", "Rosemary", "f1", null, "z_balcony"),
+    makeFlower("p4", "Basil", "f1", "r_kitchen", null),
+    makeFlower("p5", "Patio Olive", "f1", null, null),
+    makeFlower("p6", "Calathea", "f2", "r_bedroom", null),
+  ];
+
+  const statuses: Record<string, ComputedFlowerStatus> = {
+    p1: makeStatus("due_soon", 6),
+    p2: makeStatus("overdue", -12),
+    p3: makeStatus("ok", 72),
+    p4: makeStatus("overdue", -30),
+    p5: makeStatus("unknown", null),
+    p6: makeStatus("due_soon", 18),
+  };
+
+  it("computes accurate filter counts", () => {
+    const counts = computeCareFilterCounts(flowers, statuses);
+    expect(counts).toEqual({
+      all_due: 4,
+      overdue: 2,
+      due_soon: 2,
+      ok: 1,
+      unknown: 1,
+    });
+  });
+
+  it("groups flowers mutually exclusively under Zone -> Room -> Unassigned", () => {
+    const groups = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: null,
+      flowers,
+      flowerStatuses: statuses,
+      filter: "all_due",
+      unassignedLabel: "Unassigned",
+    });
+
+    const allIds = groups.flatMap((g) => g.items.map((item) => item.flower.id));
+    expect(allIds.sort()).toEqual(["p1", "p2", "p4", "p6"]);
+
+    const windowGroup = groups.find((g) => g.key === "zone:f1:z_window");
+    expect(windowGroup?.kind).toBe("zone");
+    expect(windowGroup?.title).toBe("Window Nook");
+    expect(windowGroup?.subtitle).toBe("Living Room");
+    expect(windowGroup?.items.map((i) => i.flower.id)).toEqual(["p1"]);
+
+    const livingGroup = groups.find((g) => g.key === "room:f1:r_living");
+    expect(livingGroup?.items.map((i) => i.flower.id)).toEqual(["p2"]);
+  });
+
+  it("sorts groups by urgency first, then Zones -> Rooms -> Unassigned alphabetically", () => {
+    const groups = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: null,
+      flowers,
+      flowerStatuses: statuses,
+      filter: "all_due",
+      unassignedLabel: "Unassigned",
+    });
+
+    // Overdue rooms: Kitchen, Living Room (both overdue, room kind, alphabetical)
+    // Due soon: Window Nook (zone) before Bedroom (room)
+    expect(groups.map((g) => g.title)).toEqual([
+      "Kitchen",
+      "Living Room",
+      "Window Nook",
+      "Bedroom",
+    ]);
+  });
+
+  it("shows floorName subtitle only when All Floors is active and multiple floors exist", () => {
+    const allFloorsGroups = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: null,
+      flowers,
+      flowerStatuses: statuses,
+      filter: "all_due",
+      unassignedLabel: "Unassigned",
+    });
+    expect(allFloorsGroups.every((g) => g.floorName !== null)).toBe(true);
+
+    const singleFloorFilter = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: "f1",
+      flowers,
+      flowerStatuses: statuses,
+      filter: "all_due",
+      unassignedLabel: "Unassigned",
+    });
+    expect(singleFloorFilter.every((g) => g.floorName === null)).toBe(true);
+    expect(singleFloorFilter.flatMap((g) => g.items.map((i) => i.flower.id)).sort()).toEqual([
+      "p1",
+      "p2",
+      "p4",
+    ]);
+
+    const onlyOneFloor = groupFlowersForCare({
+      floors: [ground],
+      selectedFloorId: null,
+      flowers: flowers.filter((f) => f.floor_id === "f1"),
+      flowerStatuses: statuses,
+      filter: "all_due",
+      unassignedLabel: "Unassigned",
+    });
+    expect(onlyOneFloor.every((g) => g.floorName === null)).toBe(true);
+  });
+
+  it("keeps outdoor zone subtitle null and places unroomed plants in Unassigned", () => {
+    const okGroups = groupFlowersForCare({
+      floors: [ground],
+      selectedFloorId: "f1",
+      flowers,
+      flowerStatuses: statuses,
+      filter: "ok",
+      unassignedLabel: "Unassigned",
+    });
+    expect(okGroups).toHaveLength(1);
+    expect(okGroups[0]?.kind).toBe("zone");
+    expect(okGroups[0]?.title).toBe("Balcony");
+    expect(okGroups[0]?.subtitle).toBeNull();
+
+    const unknownGroups = groupFlowersForCare({
+      floors: [ground],
+      selectedFloorId: "f1",
+      flowers,
+      flowerStatuses: statuses,
+      filter: "unknown",
+      unassignedLabel: "Unassigned",
+    });
+    expect(unknownGroups).toHaveLength(1);
+    expect(unknownGroups[0]?.kind).toBe("unassigned");
+    expect(unknownGroups[0]?.title).toBe("Unassigned");
+  });
+});

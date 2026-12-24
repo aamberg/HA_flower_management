@@ -1,0 +1,371 @@
+import {
+  CheckCircle2,
+  Droplets,
+  Home,
+  MapPin,
+  Sprout,
+  SquareDashed,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import type {
+  ComputedFlowerStatus,
+  Floor,
+  Flower,
+} from "../../api/types";
+import type { Translator } from "../../i18n";
+import {
+  computeCareFilterCounts,
+  groupFlowersForCare,
+  type CareFilter,
+  type CareGroup,
+} from "./careGrouping";
+
+export interface CareViewProps {
+  t: Translator;
+  floors: Floor[];
+  selectedFloorId: string | null;
+  flowers: Flower[];
+  flowerStatuses: Record<string, ComputedFlowerStatus>;
+  onWaterFlower: (flowerId: string) => Promise<void>;
+  onOpenFlowerDetails: (flowerId: string) => void;
+  getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
+}
+
+function formatStatusBadge(
+  t: Translator,
+  status: ComputedFlowerStatus | undefined,
+): string {
+  const state = status?.state ?? "unknown";
+  if (state === "overdue") {
+    if (status?.reason === "low_moisture") {
+      return t("status.lowMoisture");
+    }
+    if (status?.hours_until_water !== null && status?.hours_until_water !== undefined) {
+      const overdueHours = Math.max(1, Math.round(Math.abs(status.hours_until_water)));
+      if (overdueHours >= 24) {
+        return t("care.overdueDays", { days: Math.round(overdueHours / 24) });
+      }
+      return t("care.overdueHours", { hours: overdueHours });
+    }
+    return t("status.overdue");
+  }
+  if (state === "due_soon") {
+    if (status?.hours_until_water !== null && status?.hours_until_water !== undefined) {
+      const hours = Math.max(1, Math.round(status.hours_until_water));
+      return t("care.dueInHours", { hours });
+    }
+    return t("status.due_soon");
+  }
+  return t(`status.${state}`);
+}
+
+function formatCareHint(
+  t: Translator,
+  flower: Flower,
+  status: ComputedFlowerStatus | undefined,
+): string | null {
+  const parts: string[] = [];
+  if (status?.moisture_value !== null && status?.moisture_value !== undefined) {
+    parts.push(
+      t("care.soilMoistureHint", {
+        value: Math.round(status.moisture_value),
+      }),
+    );
+  }
+  if (flower.watering_interval_days !== null) {
+    parts.push(
+      t("care.everyDaysHint", { days: flower.watering_interval_days }),
+    );
+  }
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
+function GroupIcon({ kind }: { kind: CareGroup["kind"] }) {
+  if (kind === "zone") {
+    return <SquareDashed size={15} className="fm-careview-group-icon" aria-hidden="true" />;
+  }
+  if (kind === "room") {
+    return <Home size={15} className="fm-careview-group-icon" aria-hidden="true" />;
+  }
+  return <MapPin size={15} className="fm-careview-group-icon" aria-hidden="true" />;
+}
+
+export function CareView({
+  t,
+  floors,
+  selectedFloorId,
+  flowers,
+  flowerStatuses,
+  onWaterFlower,
+  onOpenFlowerDetails,
+  getPhotoUrl,
+}: CareViewProps) {
+  const [filter, setFilter] = useState<CareFilter>("all_due");
+  const [wateringIds, setWateringIds] = useState<Record<string, boolean>>({});
+  const [thumbUrls, setThumbUrls] = useState<Record<string, string>>({});
+
+  const selectedFloor = useMemo(
+    () =>
+      selectedFloorId
+        ? floors.find((floor) => floor.id === selectedFloorId) ?? null
+        : null,
+    [floors, selectedFloorId],
+  );
+
+  const scopedFlowers = useMemo(
+    () =>
+      selectedFloorId
+        ? flowers.filter((flower) => flower.floor_id === selectedFloorId)
+        : flowers,
+    [flowers, selectedFloorId],
+  );
+
+  const counts = useMemo(
+    () => computeCareFilterCounts(scopedFlowers, flowerStatuses),
+    [scopedFlowers, flowerStatuses],
+  );
+
+  // If the user was viewing Unconfigured and all items became configured, fall back cleanly.
+  useEffect(() => {
+    if (filter === "unknown" && counts.unknown === 0) {
+      setFilter("all_due");
+    }
+  }, [filter, counts.unknown]);
+
+  const groups = useMemo(
+    () =>
+      groupFlowersForCare({
+        floors,
+        selectedFloorId,
+        flowers,
+        flowerStatuses,
+        filter,
+        unassignedLabel: t("care.unassignedGroup"),
+      }),
+    [floors, selectedFloorId, flowers, flowerStatuses, filter, t],
+  );
+
+  // Load latest status-photo thumbnails for visible flowers.
+  useEffect(() => {
+    let cancelled = false;
+    const missing: string[] = [];
+    for (const group of groups) {
+      for (const item of group.items) {
+        const latestPhoto =
+          item.flower.photos.length > 0
+            ? item.flower.photos[item.flower.photos.length - 1]
+            : null;
+        if (latestPhoto && !thumbUrls[latestPhoto.id]) {
+          missing.push(latestPhoto.id);
+        }
+      }
+    }
+    if (missing.length === 0) return;
+
+    for (const photoId of missing) {
+      void getPhotoUrl(photoId, "thumb")
+        .then((url) => {
+          if (cancelled || !url) return;
+          setThumbUrls((prev) =>
+            prev[photoId] === url ? prev : { ...prev, [photoId]: url },
+          );
+        })
+        .catch(() => {
+          // Fallback to botanical placeholder icon silently.
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [groups, getPhotoUrl, thumbUrls]);
+
+  const handleWater = async (flowerId: string) => {
+    if (wateringIds[flowerId]) return;
+    setWateringIds((prev) => ({ ...prev, [flowerId]: true }));
+    try {
+      await onWaterFlower(flowerId);
+    } finally {
+      setWateringIds((prev) => {
+        const next = { ...prev };
+        delete next[flowerId];
+        return next;
+      });
+    }
+  };
+
+  const chips: Array<{ id: CareFilter; label: string; count: number }> = [
+    { id: "all_due", label: t("care.filterAllDue"), count: counts.all_due },
+    { id: "overdue", label: t("care.filterOverdue"), count: counts.overdue },
+    { id: "due_soon", label: t("care.filterDueSoon"), count: counts.due_soon },
+    { id: "ok", label: t("care.filterHealthy"), count: counts.ok },
+  ];
+  if (counts.unknown > 0) {
+    chips.push({
+      id: "unknown",
+      label: t("care.filterUnconfigured"),
+      count: counts.unknown,
+    });
+  }
+
+  const isDueFilter =
+    filter === "all_due" || filter === "overdue" || filter === "due_soon";
+
+  return (
+    <main className="fm-main fm-careview">
+      <div className="fm-careview-shell">
+        <div className="fm-careview-main">
+          <header className="fm-careview-header">
+            <div>
+              <h1>{t("care.title")}</h1>
+              <p>
+                {selectedFloor
+                  ? t("care.subtitleFloor", { floor: selectedFloor.name })
+                  : t("care.subtitleAllFloors")}
+              </p>
+            </div>
+          </header>
+
+          <div
+            className="fm-careview-chips"
+            role="tablist"
+            aria-label={t("care.filtersAria")}
+          >
+            {chips.map((chip) => {
+              const active = filter === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`fm-careview-chip ${active ? "fm-careview-chip-active" : ""}`}
+                  onClick={() => setFilter(chip.id)}
+                >
+                  <span>{chip.label}</span>
+                  <span className="fm-careview-chip-count">{chip.count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {groups.length === 0 ? (
+            <section className="fm-careview-empty">
+              <CheckCircle2
+                size={32}
+                className="fm-careview-empty-icon"
+                aria-hidden="true"
+              />
+              <h2>
+                {isDueFilter ? t("care.allCaughtUp") : t("care.emptyFilterTitle")}
+              </h2>
+              <p>
+                {isDueFilter
+                  ? t("care.allCaughtUpHint")
+                  : t("care.emptyFilterHint")}
+              </p>
+            </section>
+          ) : (
+            <div className="fm-careview-groups">
+              {groups.map((group) => (
+                <section
+                  key={group.key}
+                  className="fm-careview-group"
+                  aria-label={group.title}
+                >
+                  <header className="fm-careview-group-header">
+                    <div className="fm-careview-group-title-wrap">
+                      <GroupIcon kind={group.kind} />
+                      <h2 className="fm-careview-group-title">{group.title}</h2>
+                      {group.subtitle && (
+                        <span className="fm-careview-group-sub">
+                          · {group.subtitle}
+                        </span>
+                      )}
+                    </div>
+                    {group.floorName && (
+                      <span className="fm-careview-group-floor">
+                        {group.floorName}
+                      </span>
+                    )}
+                  </header>
+
+                  <ul className="fm-careview-list">
+                    {group.items.map(({ flower, status, state }) => {
+                      const latestPhoto =
+                        flower.photos.length > 0
+                          ? flower.photos[flower.photos.length - 1]
+                          : null;
+                      const thumbUrl = latestPhoto
+                        ? thumbUrls[latestPhoto.id]
+                        : undefined;
+                      const hint = formatCareHint(t, flower, status);
+                      const isWatering = Boolean(wateringIds[flower.id]);
+
+                      return (
+                        <li key={flower.id} className="fm-careview-row">
+                          <button
+                            type="button"
+                            className="fm-careview-row-main"
+                            onClick={() => onOpenFlowerDetails(flower.id)}
+                          >
+                            <span className="fm-careview-thumb" aria-hidden="true">
+                              {thumbUrl ? (
+                                <img
+                                  src={thumbUrl}
+                                  alt=""
+                                  className="fm-careview-thumb-img"
+                                />
+                              ) : (
+                                <Sprout size={18} />
+                              )}
+                            </span>
+
+                            <span className="fm-careview-row-body">
+                              <span className="fm-careview-row-title-line">
+                                <span className="fm-careview-row-title">
+                                  {flower.name}
+                                </span>
+                                {flower.species && (
+                                  <span className="fm-careview-row-species">
+                                    · {flower.species}
+                                  </span>
+                                )}
+                              </span>
+                              <span className="fm-careview-row-meta">
+                                <span className={`fm-pill fm-pill-${state}`}>
+                                  {formatStatusBadge(t, status)}
+                                </span>
+                                {hint && (
+                                  <span className="fm-careview-row-hint">
+                                    {hint}
+                                  </span>
+                                )}
+                              </span>
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            className="fm-btn fm-btn-primary fm-careview-water-btn"
+                            disabled={isWatering}
+                            aria-busy={isWatering}
+                            onClick={() => void handleWater(flower.id)}
+                          >
+                            <Droplets size={14} aria-hidden="true" />
+                            <span>
+                              {isWatering ? t("care.watering") : t("care.waterNow")}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
