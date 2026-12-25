@@ -32,6 +32,7 @@ export interface PlantRenderHandle {
   worldX: number;
   worldZ: number;
   badgeWorldY: number;
+  isDue: boolean;
 }
 
 export interface PlantsSceneHandles {
@@ -40,6 +41,8 @@ export interface PlantsSceneHandles {
   hitMeshes: THREE.Mesh[];
   setShadowsEnabled: (enabled: boolean) => void;
   applyTheme: (theme: ThemeMode) => void;
+  setWateringRunMode: (enabled: boolean) => void;
+  updatePulse: (timeSec: number, reducedMotion: boolean) => boolean;
   dispose: () => void;
 }
 
@@ -203,6 +206,12 @@ class PlantResourceCache {
   readonly guideMatDark: THREE.MeshBasicMaterial;
   readonly ringGeom: THREE.RingGeometry;
   readonly ringMaterials: Record<FlowerStatusState, THREE.MeshBasicMaterial>;
+  readonly pulseRingGeom: THREE.RingGeometry;
+  readonly pulseRingMaterials: {
+    overdue: THREE.MeshBasicMaterial;
+    due_soon: THREE.MeshBasicMaterial;
+  };
+  readonly dimmedRingMat: THREE.MeshBasicMaterial;
   readonly hitGeom: THREE.CylinderGeometry;
   readonly hitMat: THREE.MeshBasicMaterial;
 
@@ -218,6 +227,10 @@ class PlantResourceCache {
   readonly stemMat: THREE.MeshLambertMaterial;
   readonly foliageHealthyMats: THREE.MeshLambertMaterial[];
   readonly foliageOverdueMat: THREE.MeshLambertMaterial;
+  readonly dimmedPotMat: THREE.MeshLambertMaterial;
+  readonly dimmedSoilMat: THREE.MeshLambertMaterial;
+  readonly dimmedStemMat: THREE.MeshLambertMaterial;
+  readonly dimmedFoliageMat: THREE.MeshLambertMaterial;
 
   constructor() {
     this.shadowTexture = createContactShadowTexture();
@@ -273,6 +286,32 @@ class PlantResourceCache {
       }),
     };
 
+    this.pulseRingGeom = new THREE.RingGeometry(0.56, 0.7, 24);
+    this.pulseRingGeom.rotateX(-Math.PI / 2);
+    this.pulseRingMaterials = {
+      overdue: new THREE.MeshBasicMaterial({
+        color: STATUS_RING_COLORS.overdue,
+        side: THREE.FrontSide,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+      }),
+      due_soon: new THREE.MeshBasicMaterial({
+        color: STATUS_RING_COLORS.due_soon,
+        side: THREE.FrontSide,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+      }),
+    };
+    this.dimmedRingMat = new THREE.MeshBasicMaterial({
+      color: 0x8b95a5,
+      side: THREE.FrontSide,
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+    });
+
     // Invisible hit cylinder: material.visible = false skips GPU draw while Raycaster still hits it!
     this.hitGeom = new THREE.CylinderGeometry(1, 1, 1, 8);
     this.hitGeom.translate(0, 0.5, 0);
@@ -305,6 +344,30 @@ class PlantResourceCache {
     this.foliageOverdueMat = new THREE.MeshLambertMaterial({
       color: FOLIAGE_OVERDUE_COLOR,
     });
+    this.dimmedPotMat = new THREE.MeshLambertMaterial({
+      color: 0x9aa2a8,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    });
+    this.dimmedSoilMat = new THREE.MeshLambertMaterial({
+      color: 0x6f7378,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+    });
+    this.dimmedStemMat = new THREE.MeshLambertMaterial({
+      color: 0x7e858a,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false,
+    });
+    this.dimmedFoliageMat = new THREE.MeshLambertMaterial({
+      color: 0x8b9690,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    });
   }
 
   dispose(): void {
@@ -319,6 +382,10 @@ class PlantResourceCache {
     for (const mat of Object.values(this.ringMaterials)) {
       mat.dispose();
     }
+    this.pulseRingGeom.dispose();
+    this.pulseRingMaterials.overdue.dispose();
+    this.pulseRingMaterials.due_soon.dispose();
+    this.dimmedRingMat.dispose();
     this.hitGeom.dispose();
     this.hitMat.dispose();
     this.potGeom.dispose();
@@ -336,6 +403,10 @@ class PlantResourceCache {
       mat.dispose();
     }
     this.foliageOverdueMat.dispose();
+    this.dimmedPotMat.dispose();
+    this.dimmedSoilMat.dispose();
+    this.dimmedStemMat.dispose();
+    this.dimmedFoliageMat.dispose();
   }
 }
 
@@ -468,11 +539,30 @@ export function buildPlantsMeshes(
   const hitMeshes: THREE.Mesh[] = [];
   const shadowMeshes: THREE.Mesh[] = [];
   const guideMeshes: THREE.Mesh[] = [];
+  const pulseRingEntries: Array<{
+    mesh: THREE.Mesh;
+    baseScale: number;
+    state: "overdue" | "due_soon";
+  }> = [];
+  const dimmablePlants: Array<{
+    meshes: Array<{
+      mesh: THREE.Mesh;
+      originalMat: THREE.Material;
+      dimmedMat: THREE.Material;
+    }>;
+    shadowMesh: THREE.Mesh;
+    guideMesh: THREE.Mesh | null;
+  }> = [];
+  let wateringRunActive = false;
 
   for (const flower of flowers) {
-    const statusState: FlowerStatusState =
-      statuses[flower.id]?.state ?? "unknown";
+    const status = statuses[flower.id];
+    const statusState: FlowerStatusState = status?.state ?? "unknown";
     const isOverdue = statusState === "overdue";
+    const isDue =
+      !status?.is_snoozed &&
+      !status?.snoozed_until &&
+      (statusState === "overdue" || statusState === "due_soon");
     const diameter = Math.max(0.16, Math.min(2.0, flower.diameter_m));
     const elevationZ = Math.max(0, flower.z ?? 0);
     const hash = hashString(flower.id);
@@ -502,6 +592,7 @@ export function buildPlantsMeshes(
     shadowMeshes.push(shadowMesh);
 
     // 2. Subtle vertical elevation guide line only for free-floating/hanging flowers
+    let guideMesh: THREE.Mesh | null = null;
     if (elevationZ > 0.01 && !restingOn) {
       const guide = new THREE.Mesh(
         cache.guideGeom,
@@ -511,6 +602,7 @@ export function buildPlantsMeshes(
       guide.scale.set(1, elevationZ, 1);
       plantRoot.add(guide);
       guideMeshes.push(guide);
+      guideMesh = guide;
     }
 
     // 3. Elevated pot + status ring + foliage group at y = elevationZ
@@ -528,6 +620,23 @@ export function buildPlantsMeshes(
     const ringScale = diameter * 1.15;
     ringMesh.scale.set(ringScale, 1, ringScale);
     bodyGroup.add(ringMesh);
+
+    if (isDue) {
+      const pulseState = statusState === "overdue" ? "overdue" : "due_soon";
+      const pulseMesh = new THREE.Mesh(
+        cache.pulseRingGeom,
+        cache.pulseRingMaterials[pulseState],
+      );
+      pulseMesh.position.y = 0.009;
+      pulseMesh.scale.set(ringScale, 1, ringScale);
+      pulseMesh.visible = false;
+      bodyGroup.add(pulseMesh);
+      pulseRingEntries.push({
+        mesh: pulseMesh,
+        baseScale: ringScale,
+        state: pulseState,
+      });
+    }
 
     // Pot + rim + soil anchored at y = 0 (sized from diameter, capped at 55% of
     // targetHeight on very short plants — never stretched vertically on tall plants).
@@ -584,6 +693,39 @@ export function buildPlantsMeshes(
     foliageGroup.scale.set(1, foliageScaleY, 1);
     const canopyTopLocalY = potHeight + desiredFoliageHeight;
 
+    // Track non-due plants so Watering Run mode can swap them to shared dimmed materials
+    if (!isDue) {
+      const meshes: Array<{
+        mesh: THREE.Mesh;
+        originalMat: THREE.Material;
+        dimmedMat: THREE.Material;
+      }> = [
+        {
+          mesh: ringMesh,
+          originalMat: cache.ringMaterials[statusState],
+          dimmedMat: cache.dimmedRingMat,
+        },
+        { mesh: potMesh, originalMat: potMat, dimmedMat: cache.dimmedPotMat },
+        { mesh: rimMesh, originalMat: potMat, dimmedMat: cache.dimmedPotMat },
+        {
+          mesh: soilMesh,
+          originalMat: cache.soilMat,
+          dimmedMat: cache.dimmedSoilMat,
+        },
+      ];
+      foliageGroup.traverse((obj) => {
+        if (!(obj as THREE.Mesh).isMesh) return;
+        const m = obj as THREE.Mesh;
+        const isStem = m.material === cache.stemMat;
+        meshes.push({
+          mesh: m,
+          originalMat: m.material as THREE.Material,
+          dimmedMat: isStem ? cache.dimmedStemMat : cache.dimmedFoliageMat,
+        });
+      });
+      dimmablePlants.push({ meshes, shadowMesh, guideMesh });
+    }
+
     // 4. Touch-friendly invisible hit cylinder (min radius 0.35 m)
     const hitRadius = Math.max(diameter * 0.55, MIN_HIT_RADIUS_M);
     const hitHeight = Math.max(0.45, canopyTopLocalY + 0.08);
@@ -603,6 +745,7 @@ export function buildPlantsMeshes(
       worldX: flower.x,
       worldZ: flower.y,
       badgeWorldY: elevationZ + canopyTopLocalY + 0.14,
+      isDue,
     });
   }
 
@@ -610,6 +753,7 @@ export function buildPlantsMeshes(
     ...shadowMeshes,
     ...guideMeshes,
     ...hitMeshes,
+    ...pulseRingEntries.map((entry) => entry.mesh),
   ]);
 
   return {
@@ -631,6 +775,47 @@ export function buildPlantsMeshes(
         theme === "dark" ? cache.guideMatDark : cache.guideMatLight;
       for (const m of shadowMeshes) m.material = shadowMat;
       for (const m of guideMeshes) m.material = guideMat;
+    },
+    setWateringRunMode(enabled: boolean) {
+      wateringRunActive = enabled;
+      for (const plant of dimmablePlants) {
+        for (const entry of plant.meshes) {
+          entry.mesh.material = enabled ? entry.dimmedMat : entry.originalMat;
+        }
+        plant.shadowMesh.visible = !enabled;
+        if (plant.guideMesh) {
+          plant.guideMesh.visible = !enabled;
+        }
+      }
+      for (const entry of pulseRingEntries) {
+        entry.mesh.visible = enabled;
+        if (!enabled) {
+          entry.mesh.scale.set(entry.baseScale, 1, entry.baseScale);
+        }
+      }
+    },
+    updatePulse(timeSec: number, reducedMotion: boolean): boolean {
+      if (!wateringRunActive || pulseRingEntries.length === 0) {
+        return false;
+      }
+      if (reducedMotion) {
+        cache.pulseRingMaterials.overdue.opacity = 0.55;
+        cache.pulseRingMaterials.due_soon.opacity = 0.5;
+        for (const entry of pulseRingEntries) {
+          const s = entry.baseScale * 1.04;
+          entry.mesh.scale.set(s, 1, s);
+        }
+        return false;
+      }
+      const phase = 0.5 + 0.5 * Math.sin(timeSec * 3.2);
+      const scaleFactor = 1.0 + 0.14 * phase;
+      cache.pulseRingMaterials.overdue.opacity = 0.68 - 0.44 * phase;
+      cache.pulseRingMaterials.due_soon.opacity = 0.6 - 0.38 * phase;
+      for (const entry of pulseRingEntries) {
+        const s = entry.baseScale * scaleFactor;
+        entry.mesh.scale.set(s, 1, s);
+      }
+      return true;
     },
     dispose() {
       cache.dispose();
