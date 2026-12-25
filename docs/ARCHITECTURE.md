@@ -302,6 +302,12 @@ Execution order:
 
 ### 3.4 Native Home Assistant Entities & Services
 
+- Hub-Level Summary, To-Do & Calendar Entities (attached to the integration hub device):
+  - `sensor.flower_management_overdue_count`: numeric `MEASUREMENT` sensor reporting total overdue plants (`flower_ids`, `flower_names`).
+  - `sensor.flower_management_due_soon_count`: numeric `MEASUREMENT` sensor reporting total due-soon plants (`flower_ids`, `flower_names`).
+  - `sensor.flower_management_total_plants`: numeric `MEASUREMENT` sensor reporting total tracked plants (`overdue_count`, `due_soon_count`, `ok_count`, `unknown_count`, `snoozed_count`, `flower_ids`).
+  - `todo.flower_management_care`: native HA `TodoListEntity` (`UPDATE_TODO_ITEM`) exposing all currently `overdue` and `due_soon` plants as `NEEDS_ACTION` items; marking an item `COMPLETED` logs a watering event via `coordinator.async_water_flower(flower_id)`.
+  - `calendar.flower_management`: native HA `CalendarEntity` projecting all-day watering events across `[start_date, end_date]` from `next_water_at` and `watering_interval_days` (clamping overdue plants to today for their first occurrence).
 - Per Flower (grouped under a HA Device or integration hub):
   - `sensor.<flower_slug>_status`: state `ok | due_soon | overdue | unknown`, attributes: `flower_id`, `room_id`, `room_name`, `zone_id`, `zone_name`, `floor_id`, `species`, `last_watered_at`, `next_water_at`, `hours_until_water`, `watering_interval_days`, `moisture_entity_id`, `moisture_value`, `is_snoozed`, `snoozed_until`, `ai_health_note`.
   - `button.<flower_slug>_water`: pressing logs a watering event immediately.

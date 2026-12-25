@@ -29,6 +29,8 @@ PLATFORMS: list[Platform] = [
     Platform.SENSOR,
     Platform.BUTTON,
     Platform.IMAGE,
+    Platform.TODO,
+    Platform.CALENDAR,
 ]
 
 SERVICE_WATER_FLOWER = "water_flower"

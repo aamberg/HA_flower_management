@@ -1,10 +1,10 @@
-"""Sensor entities for Flower Management (per-flower status + per-room summary)."""
+"""Sensor entities for Flower Management (per-flower, per-room, per-zone & global summary)."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
@@ -18,6 +18,7 @@ from .const import (
     ROOM_STATUS_EMPTY,
     SIGNAL_STATE_UPDATED,
     STATUS_DUE_SOON,
+    STATUS_OK,
     STATUS_OVERDUE,
     STATUS_UNKNOWN,
 )
@@ -247,13 +248,122 @@ class ZoneFlowerStatusSensor(SensorEntity):
         }
 
 
+GlobalMetric = Literal["overdue_count", "due_soon_count", "total_plants"]
+
+_GLOBAL_SENSOR_SPECS: dict[GlobalMetric, tuple[str, str]] = {
+    "overdue_count": ("Flower Management Overdue Count", "mdi:water-alert"),
+    "due_soon_count": ("Flower Management Due Soon Count", "mdi:water-outline"),
+    "total_plants": ("Flower Management Total Plants", "mdi:flower"),
+}
+
+
+class FlowerGlobalSummarySensor(SensorEntity):
+    """Hub-level numeric summary sensor for overdue, due-soon, or total plants."""
+
+    _attr_should_poll = False
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = "plants"
+
+    def __init__(
+        self,
+        coordinator: FlowerManagementCoordinator,
+        entry_id: str,
+        metric: GlobalMetric,
+    ) -> None:
+        """Initialize a global summary sensor."""
+        self._coordinator = coordinator
+        self._metric = metric
+        name, icon = _GLOBAL_SENSOR_SPECS[metric]
+        self._attr_name = name
+        self._attr_icon = icon
+        self._attr_unique_id = f"{DOMAIN}_{metric}"
+        self._attr_device_info = _hub_device_info(entry_id)
+
+    def _collect_sorted_flowers(
+        self, target_state: str | None = None
+    ) -> list[tuple[str, str]]:
+        """Return sorted (flower_id, name) pairs, optionally filtered by status state."""
+        flowers = self._coordinator.data.get("flowers", {})
+        statuses = self._coordinator.get_flower_statuses()
+        matches: list[tuple[str, str]] = []
+        for flower_id, flower in flowers.items():
+            if target_state is not None:
+                state = statuses.get(flower_id, {}).get("state", STATUS_UNKNOWN)
+                if state != target_state:
+                    continue
+            matches.append((flower_id, str(flower.get("name") or flower_id)))
+        matches.sort(key=lambda item: (item[1].lower(), item[0]))
+        return matches
+
+    @property
+    def native_value(self) -> int:
+        if self._metric == "overdue_count":
+            return len(self._collect_sorted_flowers(STATUS_OVERDUE))
+        if self._metric == "due_soon_count":
+            return len(self._collect_sorted_flowers(STATUS_DUE_SOON))
+        return len(self._coordinator.data.get("flowers", {}))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        if self._metric == "overdue_count":
+            matches = self._collect_sorted_flowers(STATUS_OVERDUE)
+            return {
+                "flower_ids": [fid for fid, _ in matches],
+                "flower_names": [name for _, name in matches],
+            }
+        if self._metric == "due_soon_count":
+            matches = self._collect_sorted_flowers(STATUS_DUE_SOON)
+            return {
+                "flower_ids": [fid for fid, _ in matches],
+                "flower_names": [name for _, name in matches],
+            }
+
+        flowers = self._coordinator.data.get("flowers", {})
+        statuses = self._coordinator.get_flower_statuses()
+        overdue_count = 0
+        due_soon_count = 0
+        ok_count = 0
+        unknown_count = 0
+        snoozed_count = 0
+        for flower_id in flowers:
+            st = statuses.get(flower_id, {})
+            state = st.get("state", STATUS_UNKNOWN)
+            if state == STATUS_OVERDUE:
+                overdue_count += 1
+            elif state == STATUS_DUE_SOON:
+                due_soon_count += 1
+            elif state == STATUS_OK:
+                ok_count += 1
+            else:
+                unknown_count += 1
+            if st.get("is_snoozed"):
+                snoozed_count += 1
+
+        all_flowers = self._collect_sorted_flowers()
+        return {
+            "overdue_count": overdue_count,
+            "due_soon_count": due_soon_count,
+            "ok_count": ok_count,
+            "unknown_count": unknown_count,
+            "snoozed_count": snoozed_count,
+            "flower_ids": [fid for fid, _ in all_flowers],
+        }
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up dynamic Flower, Room, and Zone status sensors."""
+    """Set up global summary sensors and dynamic Flower, Room, and Zone status sensors."""
     coordinator: FlowerManagementCoordinator = hass.data[DOMAIN][entry.entry_id]
+    global_sensors: list[FlowerGlobalSummarySensor] = [
+        FlowerGlobalSummarySensor(coordinator, entry.entry_id, "overdue_count"),
+        FlowerGlobalSummarySensor(coordinator, entry.entry_id, "due_soon_count"),
+        FlowerGlobalSummarySensor(coordinator, entry.entry_id, "total_plants"),
+    ]
+    async_add_entities(global_sensors)
+
     tracked_flowers: dict[str, FlowerStatusSensor] = {}
     tracked_rooms: dict[str, RoomFlowerStatusSensor] = {}
     tracked_zones: dict[str, ZoneFlowerStatusSensor] = {}
@@ -262,6 +372,10 @@ async def async_setup_entry(
     def _sync_entities() -> None:
         new_entities: list[SensorEntity] = []
         ent_reg = er.async_get(hass)
+
+        for summary_sensor in global_sensors:
+            if summary_sensor.hass is not None:
+                summary_sensor.async_write_ha_state()
 
         current_flower_ids = set(coordinator.data.get("flowers", {}).keys())
         for flower_id in sorted(current_flower_ids - set(tracked_flowers.keys())):
