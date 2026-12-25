@@ -346,10 +346,17 @@ async def test_coordinator_floorplan_flowers_watering_and_moisture(
     assert payload["room_statuses"]["room_1"]["state"] == "ok"
     assert payload["zone_statuses"]["zone_1"]["state"] == "ok"
 
-    # Drop moisture below threshold -> live state listener fires and status becomes overdue
+    # Drop moisture below threshold -> live state listener fires, suppressed during 1h grace window
     before_count = len(notifications)
     hass.states.async_set("sensor.monstera_moisture", "18")
     assert len(notifications) == before_count + 1
+    payload = coordinator.get_state_payload()
+    assert payload["flower_statuses"][flower["id"]]["state"] == "ok"
+
+    # Backdate watering beyond the 1-hour grace window -> status becomes overdue
+    coordinator.data["flowers"][flower["id"]]["watering_history"][-1]["timestamp"] = (
+        "2020-01-01T00:00:00Z"
+    )
     payload = coordinator.get_state_payload()
     assert payload["flower_statuses"][flower["id"]]["state"] == "overdue"
     assert payload["flower_statuses"][flower["id"]]["reason"] == "low_moisture"

@@ -113,6 +113,33 @@ def test_status_low_moisture_overrides_ok_schedule() -> None:
     assert status["hours_until_water"] == 144.0
 
 
+def test_status_low_moisture_suppressed_during_post_watering_grace_window() -> None:
+    base_flower = {
+        "id": "f1",
+        "watering_interval_days": 7,
+        "due_soon_hours": 24,
+        "moisture_entity_id": "sensor.basil_moisture",
+        "moisture_low_threshold": 25.0,
+    }
+    # Watered 30 minutes ago -> low_moisture suppressed (ok from schedule)
+    recent = {
+        **base_flower,
+        "watering_history": [{"id": "w1", "timestamp": "2026-12-21T11:30:00Z"}],
+    }
+    status_recent = compute_flower_status(recent, moisture_value=18.0, now=NOW)
+    assert status_recent["state"] == "ok"
+    assert status_recent["reason"] == "schedule"
+
+    # Watered exactly 1 hour ago -> grace window expired, low_moisture active again
+    expired = {
+        **base_flower,
+        "watering_history": [{"id": "w1", "timestamp": "2026-12-21T11:00:00Z"}],
+    }
+    status_expired = compute_flower_status(expired, moisture_value=18.0, now=NOW)
+    assert status_expired["state"] == "overdue"
+    assert status_expired["reason"] == "low_moisture"
+
+
 def test_status_moisture_above_threshold_falls_back_to_schedule() -> None:
     flower = {
         "id": "f1",

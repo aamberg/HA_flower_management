@@ -11,6 +11,7 @@ from typing import Any
 
 from .const import (
     DEFAULT_DUE_SOON_HOURS,
+    MOISTURE_GRACE_HOURS,
     REASON_LOW_MOISTURE,
     REASON_SCHEDULE,
     REASON_SNOOZED,
@@ -76,7 +77,9 @@ def compute_flower_status(
     Priority rules (must match MockApiClient.ts):
     1. Active snoozed_until > now -> ok (snoozed), suppressing low_moisture
        and shifting effective next_water_at/hours_until_water to at least snoozed_until.
-    2. Else if linked moisture sensor numeric value < moisture_low_threshold -> overdue (low_moisture).
+    2. Else if linked moisture sensor numeric value < moisture_low_threshold
+       AND not within the post-watering grace window (MOISTURE_GRACE_HOURS)
+       -> overdue (low_moisture).
     3. Else if watering_interval_days > 0 and last_watered_at exists:
        - hours_until_water <= 0 -> overdue (schedule)
        - hours_until_water <= due_soon_hours -> due_soon (schedule)
@@ -129,6 +132,11 @@ def compute_flower_status(
         except (TypeError, ValueError):
             due_soon_hours = float(DEFAULT_DUE_SOON_HOURS)
 
+    in_moisture_grace = (
+        last_watered_dt is not None
+        and timedelta(0) <= (now_utc - last_watered_dt) < timedelta(hours=MOISTURE_GRACE_HOURS)
+    )
+
     if is_snoozed and snoozed_dt is not None:
         state = STATUS_OK
         reason = REASON_SNOOZED
@@ -137,7 +145,8 @@ def compute_flower_status(
             next_water_at = format_iso_utc(next_dt)
             hours_until_water = round((next_dt - now_utc).total_seconds() / 3600.0, 2)
     elif (
-        moisture_value is not None
+        not in_moisture_grace
+        and moisture_value is not None
         and moisture_threshold is not None
         and float(moisture_value) < moisture_threshold
     ):

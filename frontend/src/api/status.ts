@@ -24,6 +24,7 @@ import type {
 export { findRoomForPoint, findZoneForPoint, pointInPolygon };
 
 export const DEFAULT_DUE_SOON_HOURS = 24;
+export const MOISTURE_GRACE_HOURS = 1;
 export const DEFAULT_WALL_HEIGHT_M = 2.5;
 export const DEFAULT_WALL_THICKNESS_M = 0.15;
 export const DEFAULT_NORTH_ANGLE_DEG = 0;
@@ -119,7 +120,9 @@ export function getLastWatered(
  * Priority rules (must match custom_components/flower_management/status.py):
  * 1. Active snoozed_until > now -> ok (snoozed), suppressing low_moisture
  *    and shifting effective next_water_at/hours_until_water to at least snoozed_until.
- * 2. Else if linked moisture sensor numeric value < moisture_low_threshold -> overdue (low_moisture).
+ * 2. Else if linked moisture sensor numeric value < moisture_low_threshold
+ *    AND not within the post-watering grace window (MOISTURE_GRACE_HOURS)
+ *    -> overdue (low_moisture).
  * 3. Else if watering_interval_days > 0 and last_watered_at exists:
  *    - hours_until_water <= 0 -> overdue (schedule)
  *    - hours_until_water <= due_soon_hours -> due_soon (schedule)
@@ -175,6 +178,13 @@ export function computeFlowerStatus(
       ? moistureValue
       : null;
 
+  const msSinceWatered =
+    lastWateredDate !== null ? now.getTime() - lastWateredDate.getTime() : null;
+  const inMoistureGrace =
+    msSinceWatered !== null &&
+    msSinceWatered >= 0 &&
+    msSinceWatered < MOISTURE_GRACE_HOURS * 3_600_000;
+
   let state: FlowerStatusState;
   let reason: FlowerStatusReason;
 
@@ -188,6 +198,7 @@ export function computeFlowerStatus(
         Math.round(((nextMs - now.getTime()) / 3_600_000) * 100) / 100;
     }
   } else if (
+    !inMoistureGrace &&
     validMoisture !== null &&
     moistureThreshold !== null &&
     validMoisture < moistureThreshold

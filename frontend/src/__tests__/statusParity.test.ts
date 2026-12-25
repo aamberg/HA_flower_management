@@ -91,6 +91,30 @@ describe("status parity with custom_components/flower_management/status.py", () 
     expect(status.moisture_value).toBe(20);
   });
 
+  it("suppresses low_moisture for 1 hour after watering", () => {
+    const recent = makeFlower({
+      moisture_entity_id: "sensor.soil",
+      moisture_low_threshold: 25,
+      watering_history: [
+        { id: "evt_recent", timestamp: "2026-06-15T11:30:00.000Z" },
+      ],
+    });
+    const statusRecent = computeFlowerStatus(recent, 18, BASE_NOW);
+    expect(statusRecent.state).toBe("ok");
+    expect(statusRecent.reason).toBe("schedule");
+
+    const expired = makeFlower({
+      moisture_entity_id: "sensor.soil",
+      moisture_low_threshold: 25,
+      watering_history: [
+        { id: "evt_expired", timestamp: "2026-06-15T11:00:00.000Z" },
+      ],
+    });
+    const statusExpired = computeFlowerStatus(expired, 18, BASE_NOW);
+    expect(statusExpired.state).toBe("overdue");
+    expect(statusExpired.reason).toBe("low_moisture");
+  });
+
   it("falls back to schedule when moisture is at or above threshold", () => {
     const flower = makeFlower({
       moisture_entity_id: "sensor.soil",
