@@ -23,6 +23,7 @@ export interface TopBarProps {
   t: Translator;
   activeView: ViewMode;
   onSelectView: (view: ViewMode) => void;
+  onStartWateringRun: () => void;
   floors: Floor[];
   activeFloorId: string | null;
   careFloorFilterId: string | null;
@@ -46,6 +47,7 @@ export function TopBar({
   t,
   activeView,
   onSelectView,
+  onStartWateringRun,
   floors,
   activeFloorId,
   careFloorFilterId,
@@ -169,13 +171,13 @@ export function TopBar({
                 ? "fm-due-pill fm-due-pill-overdue"
                 : "fm-due-pill fm-due-pill-due_soon"
             }
-            onClick={() => onSelectView("care")}
-            aria-label={t("topbar.duePillAria", { count: dueCount })}
-            title={t("topbar.duePillAria", { count: dueCount })}
+            onClick={onStartWateringRun}
+            aria-label={t("topbar.startWateringRunAria", { count: dueCount })}
+            title={t("topbar.startWateringRunAria", { count: dueCount })}
           >
             <Droplets size={13} aria-hidden="true" />
             <span className="fm-due-pill-text">
-              {t("topbar.duePill", { count: dueCount })}
+              {t("topbar.startWateringRun", { count: dueCount })}
             </span>
             <span className="fm-due-pill-count">{dueCount}</span>
           </button>

@@ -17,7 +17,14 @@ import { StarterChecklistCard } from "./components/editor/StarterChecklistCard";
 import { FlowerDetailsDrawer } from "./components/plant/FlowerDetailsDrawer";
 import { resolveFlowerClimate } from "./components/plant/flowerDetailsHelpers";
 import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
-import { SceneView3D } from "./components/three/SceneView3D";
+import {
+  SceneView3D,
+  type SceneLens,
+} from "./components/three/SceneView3D";
+import {
+  findNextFloorWithDuePlants,
+  getDueFlowersOnFloor,
+} from "./geometry/wateringRun";
 import { createTranslator } from "./i18n";
 import {
   canRedoFloor,
@@ -65,6 +72,7 @@ export function App({
     anchor: { x: number; y: number };
   } | null>(null);
   const [detailsFlowerId, setDetailsFlowerId] = useState<string | null>(null);
+  const [sceneLens, setSceneLens] = useState<SceneLens>("overview");
   const openFlowerDetails = useCallback((flowerId: string) => {
     setQuickMenu(null);
     setDetailsFlowerId(flowerId);
@@ -364,6 +372,28 @@ export function App({
     [store.state?.data.flowers],
   );
 
+  const handleStartWateringRun = useCallback(() => {
+    const statuses = store.state?.flower_statuses ?? {};
+    const floors = store.state?.data.floors ?? [];
+    const currentFloorDue = getDueFlowersOnFloor(
+      store.activeFloorFlowers,
+      statuses,
+    );
+    if (currentFloorDue.length === 0) {
+      const next = findNextFloorWithDuePlants(
+        floors,
+        allFlowers,
+        statuses,
+        store.activeFloorId,
+      );
+      if (next) {
+        store.setActiveFloorId(next.floor.id);
+      }
+    }
+    setSceneLens("watering");
+    store.setActiveView("3d");
+  }, [allFlowers, store]);
+
   const starterHasRoom = useMemo(
     () =>
       (store.state?.data.floors ?? []).some(
@@ -399,6 +429,7 @@ export function App({
         t={t}
         activeView={store.activeView}
         onSelectView={store.setActiveView}
+        onStartWateringRun={handleStartWateringRun}
         floors={store.state?.data.floors ?? []}
         activeFloorId={store.activeFloorId}
         careFloorFilterId={activeCareFloorFilterId}
@@ -514,6 +545,8 @@ export function App({
           openingStates={store.state.opening_states ?? {}}
           location={store.state.location}
           theme={theme}
+          activeLens={sceneLens}
+          onLensChange={setSceneLens}
           allFloors={store.state.data.floors}
           allFlowers={allFlowers}
           onOpenFlowerDetails={openFlowerDetails}

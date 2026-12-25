@@ -13,6 +13,8 @@ export const de: Record<TranslationKey, string> = {
 
   "topbar.duePill": "{count} fällig",
   "topbar.duePillAria": "{count} zu gießende Pflanzen anzeigen",
+  "topbar.startWateringRun": "Gießrunde starten ({count})",
+  "topbar.startWateringRunAria": "Gießrunde für {count} fällige Pflanzen starten",
 
   "nav.bottomAria": "Hauptnavigation",
 
