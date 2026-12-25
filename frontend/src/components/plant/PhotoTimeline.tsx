@@ -1,5 +1,6 @@
 import {
   Camera,
+  Images,
   Maximize2,
   Pin,
   PinOff,
@@ -11,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   MAX_MILESTONE_LABEL_LENGTH,
   MAX_MILESTONE_PHOTOS_PER_FLOWER,
+  MAX_PHOTOS_PER_FLOWER,
 } from "../../api/MockApiClient";
 import type { Language, PlantPhoto, UpdatePhotoInput } from "../../api/types";
 import type { Translator } from "../../i18n";
@@ -58,6 +60,7 @@ export function PhotoTimeline({
   const [labelDraft, setLabelDraft] = useState("");
 
   const milestones = useMemo(() => getMilestonePhotos(photos), [photos]);
+  const unpinnedCount = photos.length - milestones.length;
   const atMilestoneCap = milestones.length >= MAX_MILESTONE_PHOTOS_PER_FLOWER;
 
   // Keep selectedId pointing to latest photo when a new one is uploaded or current deleted
@@ -220,37 +223,50 @@ export function PhotoTimeline({
 
   return (
     <section className="fm-drawer-section">
-      <div className="fm-drawer-section-header">
-        <h3 className="fm-drawer-section-title">
-          {t("plant.photosTitle")}
-          {photos.length > 0
-            ? ` · ${t("plant.photoCount", { count: photos.length })}`
-            : ""}
-        </h3>
-        <div className="fm-photo-header-actions">
-          {canCompare && (
+      <div className="fm-photo-toolbar">
+        {canCompare ? (
+          <div
+            className="fm-photo-mode-switch"
+            role="group"
+            aria-label={t("plant.photosTitle")}
+          >
             <button
               type="button"
-              className={`fm-btn fm-btn-compact ${compareMode ? "fm-btn-active-pill" : ""}`}
-              aria-pressed={compareMode}
-              onClick={handleToggleCompareMode}
+              className={`fm-photo-mode-btn ${!compareMode ? "is-active" : ""}`}
+              aria-pressed={!compareMode}
+              onClick={() => setCompareMode(false)}
             >
-              <SplitSquareHorizontal size={14} aria-hidden="true" />
-              <span>{t("plant.compareGrowth")}</span>
+              <Images size={13} aria-hidden="true" />
+              <span>{t("plant.photoModeTimeline")}</span>
             </button>
-          )}
-          <button
-            type="button"
-            className="fm-btn fm-btn-compact"
-            disabled={uploading}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Camera size={14} aria-hidden="true" />
-            <span>
-              {uploading ? t("plant.uploadingPhoto") : t("plant.uploadPhoto")}
-            </span>
-          </button>
-        </div>
+            <button
+              type="button"
+              className={`fm-photo-mode-btn ${compareMode ? "is-active" : ""}`}
+              aria-pressed={compareMode}
+              onClick={() => {
+                if (!compareMode) {
+                  handleToggleCompareMode();
+                }
+              }}
+            >
+              <SplitSquareHorizontal size={13} aria-hidden="true" />
+              <span>{t("plant.photoModeCompare")}</span>
+            </button>
+          </div>
+        ) : (
+          <span className="fm-photo-toolbar-spacer" />
+        )}
+        <button
+          type="button"
+          className="fm-btn fm-btn-compact fm-photo-upload-btn"
+          disabled={uploading}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <Camera size={14} aria-hidden="true" />
+          <span>
+            {uploading ? t("plant.uploadingPhoto") : t("plant.uploadShort")}
+          </span>
+        </button>
       </div>
 
       {compareMode && canCompare && compareBeforeId && compareAfterId ? (
@@ -421,44 +437,55 @@ export function PhotoTimeline({
         </div>
       )}
 
-      {newestFirst.length > 1 && (
-        <div className="fm-photo-strip" role="list">
-          {newestFirst.map((photo) => {
-            const isActive = !compareMode && photo.id === activePhoto?.id;
-            const src = thumbUrls[photo.id];
-            return (
-              <button
-                key={photo.id}
-                type="button"
-                role="listitem"
-                className={`fm-photo-thumb ${isActive ? "fm-photo-thumb-active" : ""}`}
-                title={formatPhotoOptionLabel(photo, language)}
-                onClick={() => handleSelectPhoto(photo.id)}
-              >
-                {src && (
-                  <img
-                    src={src}
-                    alt={formatPhotoDateTime(photo.timestamp, language)}
-                  />
-                )}
-                {photo.is_milestone && (
-                  <span
-                    className="fm-photo-pin-badge"
-                    title={t("plant.milestoneBadge")}
-                    aria-hidden="true"
-                  >
-                    <Pin size={10} />
-                  </span>
-                )}
-                {photo.ai_health_note && (
-                  <span
-                    className="fm-photo-thumb-dot"
-                    title={t("plant.photoHealthNote")}
-                  />
-                )}
-              </button>
-            );
-          })}
+      {newestFirst.length > 0 && (
+        <div className="fm-milestones-section">
+          <div className="fm-photo-group-header">
+            <Images size={13} aria-hidden="true" />
+            <span>
+              {t("plant.recentPhotosTitle", {
+                count: unpinnedCount,
+                max: MAX_PHOTOS_PER_FLOWER,
+              })}
+            </span>
+          </div>
+          <div className="fm-photo-strip" role="list">
+            {newestFirst.map((photo) => {
+              const isActive = !compareMode && photo.id === activePhoto?.id;
+              const src = thumbUrls[photo.id];
+              return (
+                <button
+                  key={photo.id}
+                  type="button"
+                  role="listitem"
+                  className={`fm-photo-thumb ${isActive ? "fm-photo-thumb-active" : ""}`}
+                  title={formatPhotoOptionLabel(photo, language)}
+                  onClick={() => handleSelectPhoto(photo.id)}
+                >
+                  {src && (
+                    <img
+                      src={src}
+                      alt={formatPhotoDateTime(photo.timestamp, language)}
+                    />
+                  )}
+                  {photo.is_milestone && (
+                    <span
+                      className="fm-photo-pin-badge"
+                      title={t("plant.milestoneBadge")}
+                      aria-hidden="true"
+                    >
+                      <Pin size={10} />
+                    </span>
+                  )}
+                  {photo.ai_health_note && (
+                    <span
+                      className="fm-photo-thumb-dot"
+                      title={t("plant.photoHealthNote")}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 

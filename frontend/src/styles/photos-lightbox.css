@@ -100,17 +100,56 @@
   color: #f6c453;
 }
 
-.fm-photo-header-actions {
-  display: inline-flex;
+.fm-photo-toolbar {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.fm-btn-active-pill {
-  background: var(--fm-status-ok-bg);
-  color: var(--fm-primary);
-  border-color: var(--fm-primary);
+.fm-photo-toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.fm-photo-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--fm-surface-elevated);
+  border: 1px solid var(--fm-divider);
+  gap: 2px;
+}
+
+.fm-photo-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--fm-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fm-photo-mode-btn:hover {
+  color: var(--fm-text);
+}
+
+.fm-photo-mode-btn.is-active {
+  background: var(--fm-surface);
+  color: var(--fm-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.fm-photo-upload-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .fm-photo-hero-btns {
@@ -159,15 +198,14 @@
   gap: 6px;
 }
 
-.fm-milestones-header {
+.fm-milestones-header,
+.fm-photo-group-header {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
+  gap: 6px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--fm-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .fm-photo-thumb-milestone {
@@ -205,12 +243,18 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   border-radius: 12px;
-  overflow: hidden;
   background: var(--fm-surface-elevated);
-  border: 1px solid var(--fm-divider);
   touch-action: none;
   user-select: none;
   cursor: ew-resize;
+}
+
+.fm-compare-media {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--fm-divider);
 }
 
 .fm-compare-img {

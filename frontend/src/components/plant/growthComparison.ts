@@ -54,7 +54,8 @@ export function formatShortPhotoDate(iso: string, language: Language): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", {
-    dateStyle: "medium",
+    month: "short",
+    day: "numeric",
   }).format(date);
 }
 

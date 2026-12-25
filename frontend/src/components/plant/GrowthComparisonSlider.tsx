@@ -132,23 +132,36 @@ export function GrowthComparisonSlider({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
       >
-        {beforeUrl && (
-          <img
-            src={beforeUrl}
-            alt={t("plant.compareBefore")}
-            className="fm-compare-img fm-compare-img-before"
-            draggable={false}
-          />
-        )}
-        {afterUrl && (
-          <img
-            src={afterUrl}
-            alt={t("plant.compareAfter")}
-            className="fm-compare-img fm-compare-img-after"
-            style={{ clipPath: `inset(0 0 0 ${splitPct}%)` }}
-            draggable={false}
-          />
-        )}
+        <div className="fm-compare-media">
+          {beforeUrl && (
+            <img
+              src={beforeUrl}
+              alt={t("plant.compareBefore")}
+              className="fm-compare-img fm-compare-img-before"
+              draggable={false}
+            />
+          )}
+          {afterUrl && (
+            <img
+              src={afterUrl}
+              alt={t("plant.compareAfter")}
+              className="fm-compare-img fm-compare-img-after"
+              style={{ clipPath: `inset(0 0 0 ${splitPct}%)` }}
+              draggable={false}
+            />
+          )}
+
+          <span className="fm-compare-badge fm-compare-badge-before">
+            {beforePhoto?.is_milestone && <Pin size={10} aria-hidden="true" />}
+            <strong>{t("plant.compareBefore")}</strong>
+            {beforeBadgeLabel ? ` · ${beforeBadgeLabel}` : ""}
+          </span>
+          <span className="fm-compare-badge fm-compare-badge-after">
+            {afterPhoto?.is_milestone && <Pin size={10} aria-hidden="true" />}
+            <strong>{t("plant.compareAfter")}</strong>
+            {afterBadgeLabel ? ` · ${afterBadgeLabel}` : ""}
+          </span>
+        </div>
 
         <div
           className="fm-compare-divider"
@@ -167,17 +180,6 @@ export function GrowthComparisonSlider({
             <ArrowLeftRight size={14} aria-hidden="true" />
           </div>
         </div>
-
-        <span className="fm-compare-badge fm-compare-badge-before">
-          {beforePhoto?.is_milestone && <Pin size={10} aria-hidden="true" />}
-          <strong>{t("plant.compareBefore")}</strong>
-          {beforeBadgeLabel ? ` · ${beforeBadgeLabel}` : ""}
-        </span>
-        <span className="fm-compare-badge fm-compare-badge-after">
-          {afterPhoto?.is_milestone && <Pin size={10} aria-hidden="true" />}
-          <strong>{t("plant.compareAfter")}</strong>
-          {afterBadgeLabel ? ` · ${afterBadgeLabel}` : ""}
-        </span>
       </div>
 
       <div className="fm-compare-pickers">

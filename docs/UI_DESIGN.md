@@ -136,6 +136,8 @@ HA Flower Management serves both **Day-1 beginners** (3–5 plants, first floorp
   - Semantic alert colors: soft coral-red for `overdue`, warm amber for `due_soon` and placement warnings.
 - **WebGL & Compositor Safety**:
   - **Never** apply `backdrop-filter: blur(...)` to floating pills, cards, drawers, or sheets positioned over the live Three.js `<canvas>`. Use opaque or subtle solid elevated surfaces (`--card-background-color`) with crisp 1px borders and soft drop shadows.
+- **Typography & Casing**:
+  - **Never use ALL CAPS (`text-transform: uppercase`)** for section headings, group headers, or card titles. Use natural sentence case or title case (e.g., `Milestones (1/12)`, `Recent photos (1/5)`, `Care guide`) for a calm, modern, human feel.
 - **Localization**:
   - Every new UI label, tab title, lens name, and empty-state string MUST be added to both `frontend/src/i18n/en.ts` and `frontend/src/i18n/de.ts`.
 
