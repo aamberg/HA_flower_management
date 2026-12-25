@@ -133,6 +133,8 @@ export class SceneController {
   private theme: ThemeMode;
   private wallMode: WallCutawayMode = "auto";
   private sunMode = false;
+  private wateringRunMode = false;
+  private wateringRunWateredIds: ReadonlySet<string> = new Set();
   private sunDate: Date = new Date();
   private sunLocation: HomeLocation = {
     latitude: 52.52,
@@ -602,6 +604,22 @@ export class SceneController {
     this.requestRender();
   }
 
+  setWateringRunMode(enabled: boolean): void {
+    if (this.wateringRunMode === enabled) return;
+    this.wateringRunMode = enabled;
+    this.plantsHandles?.setWateringRunMode(enabled);
+    this.plantsHandles?.setWateringRunWateredIds(this.wateringRunWateredIds);
+    this.overlaysDirty = true;
+    this.requestRender();
+  }
+
+  setWateringRunWateredIds(ids: ReadonlySet<string>): void {
+    this.wateringRunWateredIds = ids;
+    this.plantsHandles?.setWateringRunWateredIds(ids);
+    this.overlaysDirty = true;
+    this.requestRender();
+  }
+
   setRealisticSunLighting(enabled: boolean): void {
     if (this.isTouchDevice) return;
     if (this.realisticSunLighting === enabled) return;
@@ -774,6 +792,8 @@ export class SceneController {
       this.placeables,
     );
     this.plantsHandles.setShadowsEnabled(this.sunMode);
+    this.plantsHandles.setWateringRunMode(this.wateringRunMode);
+    this.plantsHandles.setWateringRunWateredIds(this.wateringRunWateredIds);
     this.scene.add(this.plantsHandles.root);
   }
 
@@ -1078,6 +1098,7 @@ export class SceneController {
     let controlsMoved = false;
     let anyWallAnimating = false;
     let bakerActive = false;
+    let anyPulseAnimating = false;
     try {
       const dt = Math.min(Math.max((nowMs - this.lastFrameMs) / 1000, 0), 0.1);
       this.lastFrameMs = nowMs;
@@ -1156,15 +1177,26 @@ export class SceneController {
         }
       }
 
+      if (this.wateringRunMode && this.plantsHandles) {
+        anyPulseAnimating = this.plantsHandles.updatePulse(
+          nowMs / 1000,
+          detectReducedMotion(),
+        );
+      }
+
       this.renderer.render(this.scene, this.camera);
       this.syncOverlayPositions();
     } finally {
       this.inTick = false;
     }
 
-    // Sleep cleanly when idle; schedule strictly ONE next RAF while orbiting/damping, animating walls, or baking lightmap.
+    // Sleep cleanly when idle; schedule strictly ONE next RAF while orbiting/damping, animating walls, pulsing Watering Run rings, or baking lightmap.
     if (
-      (controlsMoved || anyWallAnimating || bakerActive || this.renderRequestedInTick) &&
+      (controlsMoved ||
+        anyWallAnimating ||
+        bakerActive ||
+        anyPulseAnimating ||
+        this.renderRequestedInTick) &&
       this.rafId === null &&
       !this.disposed &&
       !this.contextLost

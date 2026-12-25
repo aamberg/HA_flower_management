@@ -514,7 +514,14 @@ export function App({
           openingStates={store.state.opening_states ?? {}}
           location={store.state.location}
           theme={theme}
+          allFloors={store.state.data.floors}
+          allFlowers={allFlowers}
           onOpenFlowerDetails={openFlowerDetails}
+          onSwitchFloor={store.setActiveFloorId}
+          onWaterFlowersBatch={(flowerIds) =>
+            store.waterFlowersBatch({ flower_ids: flowerIds })
+          }
+          onUnwaterFlower={store.unwaterFlower}
         />
       )}
 

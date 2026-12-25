@@ -507,3 +507,201 @@
     width: 110px;
   }
 }
+
+/* 3D Watering Run Lens Badge, Progress Pill & Undo Toast */
+.fm-3d-lens-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc4c46;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.fm-3d-lens-btn-active .fm-3d-lens-badge {
+  background: rgba(255, 255, 255, 0.25);
+  color: var(--fm-emerald-contrast);
+}
+
+.fm-3d-tooltip-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--fm-emerald);
+}
+
+.fm-watering-bar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 10px 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface);
+  color: var(--fm-text);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font-size: 12.5px;
+}
+
+.fm-watering-bar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fm-emerald) 16%, transparent);
+  color: var(--fm-emerald);
+  flex-shrink: 0;
+}
+
+.fm-watering-bar-icon-done {
+  background: var(--fm-emerald);
+  color: var(--fm-emerald-contrast);
+}
+
+.fm-watering-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+}
+
+.fm-watering-progress-label {
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fm-watering-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--fm-surface-elevated);
+  border: 1px solid var(--fm-divider);
+  overflow: hidden;
+}
+
+.fm-watering-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fm-emerald);
+  transition: width 0.22s ease;
+}
+
+.fm-watering-caught-up {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.fm-watering-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.12s ease, border-color 0.12s ease;
+}
+
+.fm-watering-bar-btn:hover {
+  border-color: var(--fm-emerald);
+  color: var(--fm-emerald);
+}
+
+.fm-watering-bar-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.fm-watering-bar-next {
+  background: var(--fm-emerald);
+  border-color: var(--fm-emerald);
+  color: var(--fm-emerald-contrast);
+}
+
+.fm-watering-bar-next:hover {
+  color: var(--fm-emerald-contrast);
+  filter: brightness(1.06);
+}
+
+.fm-watering-toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface);
+  color: var(--fm-text);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+
+.fm-watering-toast-text {
+  white-space: nowrap;
+}
+
+.fm-watering-toast-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--fm-emerald);
+  background: color-mix(in srgb, var(--fm-emerald) 14%, transparent);
+  color: var(--fm-emerald);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fm-watering-toast-undo:hover {
+  background: var(--fm-emerald);
+  color: var(--fm-emerald-contrast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fm-3d-droplet-overdue {
+    animation: none;
+  }
+  .fm-watering-progress-fill {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .fm-watering-bar {
+    gap: 8px;
+    padding: 7px 8px 7px 10px;
+  }
+  .fm-watering-progress-wrap {
+    min-width: 112px;
+  }
+  .fm-watering-bar-btn {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+}
