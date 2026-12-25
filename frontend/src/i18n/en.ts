@@ -11,6 +11,8 @@ export const en = {
 
   "topbar.duePill": "{count} Due",
   "topbar.duePillAria": "View {count} plants due for watering",
+  "topbar.startWateringRun": "Start Watering Run ({count})",
+  "topbar.startWateringRunAria": "Start Watering Run for {count} due plants",
 
   "nav.bottomAria": "Primary navigation",
 

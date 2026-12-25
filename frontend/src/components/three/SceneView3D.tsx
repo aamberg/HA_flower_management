@@ -66,6 +66,8 @@ export interface SceneView3DProps {
   openingStates?: Record<string, OpeningStateReading>;
   location?: HomeLocation;
   theme: ThemeMode;
+  activeLens?: SceneLens;
+  onLensChange?: (lens: SceneLens) => void;
   onOpenFlowerDetails: (flowerId: string) => void;
   onSwitchFloor?: (floorId: string) => void;
   onWaterFlowersBatch?: (flowerIds: string[]) => Promise<WaterBatchEventRef[]>;
@@ -131,6 +133,8 @@ export function SceneView3D({
   openingStates = {},
   location,
   theme,
+  activeLens: controlledLens,
+  onLensChange,
   onOpenFlowerDetails,
   onSwitchFloor,
   onWaterFlowersBatch,
@@ -147,7 +151,18 @@ export function SceneView3D({
   const inFlightWaterIdsRef = useRef<Set<string>>(new Set());
 
   const [wallMode, setWallMode] = useState<WallCutawayMode>("auto");
-  const [activeLens, setActiveLens] = useState<SceneLens>("overview");
+  const [internalLens, setInternalLens] = useState<SceneLens>("overview");
+  const activeLens = controlledLens ?? internalLens;
+  const setActiveLens = useCallback(
+    (lens: SceneLens) => {
+      if (onLensChange) {
+        onLensChange(lens);
+      } else {
+        setInternalLens(lens);
+      }
+    },
+    [onLensChange],
+  );
   const sunMode = activeLens === "sun";
   const wateringMode = activeLens === "watering";
   const [runSession, setRunSession] = useState<{
