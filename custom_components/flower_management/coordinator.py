@@ -6,7 +6,7 @@ import asyncio
 import math
 from collections.abc import Callable
 from copy import deepcopy
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -36,6 +36,7 @@ from .const import (
     MAX_FLOWER_HEIGHT_M,
     MAX_PHOTOS_PER_FLOWER,
     MAX_PLACEABLES,
+    MAX_SNOOZE_DAYS,
     MAX_WATERING_HISTORY_PER_FLOWER,
     MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
@@ -907,9 +908,113 @@ class FlowerManagementCoordinator:
             history.append(event)
             if len(history) > MAX_WATERING_HISTORY_PER_FLOWER:
                 del history[: len(history) - MAX_WATERING_HISTORY_PER_FLOWER]
+            flower.pop("snoozed_until", None)
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
             return event
+
+    async def async_snooze_flower(
+        self,
+        flower_id: str,
+        days: int | None = None,
+        clear: bool = False,
+    ) -> dict[str, Any]:
+        """Set or clear snoozed_until for a flower and persist."""
+        async with self._lock:
+            flower = self.data.get("flowers", {}).get(flower_id)
+            if flower is None:
+                raise KeyError(f"Unknown flower_id: {flower_id}")
+
+            now_utc = datetime.now(UTC)
+            if clear:
+                flower.pop("snoozed_until", None)
+            else:
+                if days is None or isinstance(days, bool) or days < 1 or days > MAX_SNOOZE_DAYS:
+                    raise ValueError(
+                        f"days must be an integer between 1 and {MAX_SNOOZE_DAYS}"
+                    )
+                flower["snoozed_until"] = format_iso_utc(
+                    now_utc + timedelta(days=int(days))
+                )
+            flower["updated_at"] = format_iso_utc(now_utc)
+            await self._async_persist_and_notify()
+            return deepcopy(self.data["flowers"][flower_id])
+
+    async def async_water_flowers_batch(
+        self,
+        flower_ids: list[str],
+        timestamp: str | None = None,
+        note: str | None = None,
+    ) -> list[dict[str, str]]:
+        """Water multiple flowers in one persist/notify cycle.
+
+        Returns list of {"flower_id", "event_id"} pairs for atomic batch Undo.
+        """
+        async with self._lock:
+            flowers = self.data.get("flowers", {})
+            parsed = parse_iso_datetime(timestamp) if timestamp else None
+            now_utc = datetime.now(UTC)
+            ts_iso = format_iso_utc(parsed or now_utc)
+            updated_iso = format_iso_utc(now_utc)
+
+            seen: set[str] = set()
+            watered: list[dict[str, str]] = []
+            for flower_id in flower_ids:
+                if flower_id in seen:
+                    continue
+                seen.add(flower_id)
+                flower = flowers.get(flower_id)
+                if flower is None:
+                    continue
+                event: dict[str, Any] = {
+                    "id": f"water_{uuid4().hex[:8]}",
+                    "timestamp": ts_iso,
+                }
+                if note:
+                    event["note"] = str(note)
+                history = flower.setdefault("watering_history", [])
+                history.append(event)
+                if len(history) > MAX_WATERING_HISTORY_PER_FLOWER:
+                    del history[: len(history) - MAX_WATERING_HISTORY_PER_FLOWER]
+                flower.pop("snoozed_until", None)
+                flower["updated_at"] = updated_iso
+                watered.append({"flower_id": flower_id, "event_id": event["id"]})
+
+            if watered:
+                await self._async_persist_and_notify()
+            return watered
+
+    async def async_unwater_flowers_batch(
+        self,
+        events: list[dict[str, str]],
+    ) -> int:
+        """Remove multiple watering events in one persist/notify cycle."""
+        async with self._lock:
+            flowers = self.data.get("flowers", {})
+            events_by_flower: dict[str, set[str]] = {}
+            for item in events:
+                fid = item.get("flower_id")
+                eid = item.get("event_id")
+                if fid and eid:
+                    events_by_flower.setdefault(fid, set()).add(eid)
+
+            removed_count = 0
+            updated_iso = format_iso_utc(datetime.now(UTC))
+            for flower_id, event_ids in events_by_flower.items():
+                flower = flowers.get(flower_id)
+                if flower is None:
+                    continue
+                history = flower.get("watering_history", [])
+                new_history = [ev for ev in history if ev.get("id") not in event_ids]
+                delta = len(history) - len(new_history)
+                if delta > 0:
+                    flower["watering_history"] = new_history
+                    flower["updated_at"] = updated_iso
+                    removed_count += delta
+
+            if removed_count > 0:
+                await self._async_persist_and_notify()
+            return removed_count
 
     async def async_unwater_flower(
         self,

@@ -45,6 +45,8 @@ function makeStatus(
     next_water_at,
     hours_until_water: null,
     moisture_value: null,
+    is_snoozed: false,
+    snoozed_until: null,
   };
 }
 

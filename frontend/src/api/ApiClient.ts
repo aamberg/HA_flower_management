@@ -10,10 +10,13 @@ import type {
   PlaceableItem,
   PlantPhoto,
   SaveFloorplanInput,
+  SnoozeFlowerInput,
   UpsertFloorInput,
   UpsertFlowerInput,
   UpsertPlaceableInput,
+  WaterBatchEventRef,
   WaterFlowerInput,
+  WaterFlowersBatchInput,
   WateringEvent,
 } from "./types";
 
@@ -42,6 +45,15 @@ export interface ApiClient {
     flowerId: string,
     eventId: string,
   ): Promise<FlowerManagementStatePayload>;
+  snoozeFlower(
+    input: SnoozeFlowerInput,
+  ): Promise<{ flower: Flower } & FlowerManagementStatePayload>;
+  waterFlowersBatch(
+    input: WaterFlowersBatchInput,
+  ): Promise<{ watered: WaterBatchEventRef[] } & FlowerManagementStatePayload>;
+  unwaterFlowersBatch(
+    events: WaterBatchEventRef[],
+  ): Promise<{ removed_count: number } & FlowerManagementStatePayload>;
   uploadPhoto(flowerId: string, file: File): Promise<PlantPhoto>;
   deletePhoto(photoId: string): Promise<void>;
   getPhotoUrl(photoId: string, size?: "full" | "thumb"): Promise<string>;

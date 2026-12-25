@@ -146,6 +146,7 @@ export interface Flower {
   photos: PlantPhoto[];   // chronological; capped at latest 5 photos; last element = latest status photo
   care_info: PlantCareInfo | null;
   sunlight_estimate?: PlantSunlightEstimate | null; // per-season daily direct sunlight in minutes (resets on move)
+  snoozed_until?: string | null; // optional ISO 8601 UTC timestamp until which due/low-moisture alerts are snoozed
   created_at: string;     // ISO 8601 UTC
   updated_at: string;     // ISO 8601 UTC
 }
@@ -213,11 +214,13 @@ export type FlowerStatusState = "ok" | "due_soon" | "overdue" | "unknown";
 
 export interface ComputedFlowerStatus {
   state: FlowerStatusState;
-  reason: "schedule" | "low_moisture" | "unconfigured";
+  reason: "schedule" | "low_moisture" | "snoozed" | "unconfigured";
   last_watered_at: string | null;
   next_water_at: string | null;
   hours_until_water: number | null;
   moisture_value: number | null;
+  is_snoozed: boolean;
+  snoozed_until: string | null;
 }
 
 export interface ComputedRoomStatus {
@@ -250,8 +253,11 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 | `flower_management/flower/delete` | `{ flower_id }` | Deletes flower, its photos, and removes HA entities |
 | `flower_management/placeable/upsert` | `{ placeable_id?, kind?, floor_id, catalog_id?, x, y, z?, rotation_rad?, width_m?, depth_m?, height_m?, color?, can_place_flowers?, can_wall_mount?, label?, metadata? }` | Creates/updates a placeable item (furniture/decoration/HA entity), auto-assigns `room_id`, broadcasts updated state |
 | `flower_management/placeable/delete` | `{ placeable_id }` | Deletes a placeable item and broadcasts updated state |
-| `flower_management/flower/water` | `{ flower_id, timestamp?, note? }` | Appends `WateringEvent`, updates status & HA entities |
+| `flower_management/flower/water` | `{ flower_id, timestamp?, note? }` | Appends `WateringEvent`, clears `snoozed_until`, updates status & HA entities |
 | `flower_management/flower/unwater` | `{ flower_id, event_id }` | Removes a watering event (undo accidental click) |
+| `flower_management/flower/snooze` | `{ flower_id, days?: 1..30, clear?: boolean }` | Sets `snoozed_until = now + days` or clears it; broadcasts updated state |
+| `flower_management/flower/water_batch` | `{ flower_ids: string[], timestamp?, note? }` | Atomically waters multiple flowers (clearing `snoozed_until`) in a single persist/notify cycle; returns `{ watered: [{ flower_id, event_id }], ...state }` |
+| `flower_management/flower/unwater_batch` | `{ events: [{ flower_id, event_id }] }` | Atomically removes multiple watering events in a single persist/notify cycle (batch Undo) |
 | `flower_management/flower/ask_ai` | `{ flower_id, language?: "en" \| "de", apply_care_info?: boolean }` | Invokes `ai_service.py` with name, room, watering history, and latest photo; returns structured `AiPlantResult` |
 
 ### 3.2 Authenticated HTTP Photo Endpoints (`http_api.py`)
@@ -294,7 +300,7 @@ Execution order:
 ### 3.4 Native Home Assistant Entities & Services
 
 - Per Flower (grouped under a HA Device or integration hub):
-  - `sensor.<flower_slug>_status`: state `ok | due_soon | overdue | unknown`, attributes: `flower_id`, `room_id`, `room_name`, `zone_id`, `zone_name`, `floor_id`, `species`, `last_watered_at`, `next_water_at`, `hours_until_water`, `watering_interval_days`, `moisture_entity_id`, `moisture_value`, `ai_health_note`.
+  - `sensor.<flower_slug>_status`: state `ok | due_soon | overdue | unknown`, attributes: `flower_id`, `room_id`, `room_name`, `zone_id`, `zone_name`, `floor_id`, `species`, `last_watered_at`, `next_water_at`, `hours_until_water`, `watering_interval_days`, `moisture_entity_id`, `moisture_value`, `is_snoozed`, `snoozed_until`, `ai_health_note`.
   - `button.<flower_slug>_water`: pressing logs a watering event immediately.
   - `image.<flower_slug>_latest`: serves the latest uploaded status photo (`content_type = "image/webp"`).
 - Per Room:

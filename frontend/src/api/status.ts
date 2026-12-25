@@ -117,12 +117,14 @@ export function getLastWatered(
  * Compute runtime status for a single flower.
  *
  * Priority rules (must match custom_components/flower_management/status.py):
- * 1. Linked moisture sensor numeric value < moisture_low_threshold -> overdue (low_moisture).
- * 2. Else if watering_interval_days > 0 and last_watered_at exists:
+ * 1. Active snoozed_until > now -> ok (snoozed), suppressing low_moisture
+ *    and shifting effective next_water_at/hours_until_water to at least snoozed_until.
+ * 2. Else if linked moisture sensor numeric value < moisture_low_threshold -> overdue (low_moisture).
+ * 3. Else if watering_interval_days > 0 and last_watered_at exists:
  *    - hours_until_water <= 0 -> overdue (schedule)
  *    - hours_until_water <= due_soon_hours -> due_soon (schedule)
  *    - else -> ok (schedule)
- * 3. Else -> unknown (unconfigured).
+ * 4. Else -> unknown (unconfigured).
  */
 export function computeFlowerStatus(
   flower: Flower,
@@ -140,15 +142,21 @@ export function computeFlowerStatus(
       ? flower.watering_interval_days
       : null;
 
+  let nextMs: number | null = null;
   let nextWaterAt: string | null = null;
   let hoursUntilWater: number | null = null;
   if (intervalDays !== null && lastWateredDate !== null) {
-    const nextMs = lastWateredDate.getTime() + intervalDays * 86_400_000;
+    nextMs = lastWateredDate.getTime() + intervalDays * 86_400_000;
     const nextDate = new Date(nextMs);
     nextWaterAt = formatIsoUtc(nextDate);
     hoursUntilWater =
       Math.round(((nextMs - now.getTime()) / 3_600_000) * 100) / 100;
   }
+
+  const snoozedDate = parseIsoDate(flower.snoozed_until);
+  const isSnoozed =
+    snoozedDate !== null && snoozedDate.getTime() > now.getTime();
+  const snoozedUntil = isSnoozed && snoozedDate ? formatIsoUtc(snoozedDate) : null;
 
   const moistureThreshold =
     typeof flower.moisture_low_threshold === "number" &&
@@ -170,7 +178,16 @@ export function computeFlowerStatus(
   let state: FlowerStatusState;
   let reason: FlowerStatusReason;
 
-  if (
+  if (isSnoozed && snoozedDate !== null) {
+    state = "ok";
+    reason = "snoozed";
+    if (nextMs === null || snoozedDate.getTime() > nextMs) {
+      nextMs = snoozedDate.getTime();
+      nextWaterAt = formatIsoUtc(snoozedDate);
+      hoursUntilWater =
+        Math.round(((nextMs - now.getTime()) / 3_600_000) * 100) / 100;
+    }
+  } else if (
     validMoisture !== null &&
     moistureThreshold !== null &&
     validMoisture < moistureThreshold
@@ -198,6 +215,8 @@ export function computeFlowerStatus(
     next_water_at: nextWaterAt,
     hours_until_water: hoursUntilWater,
     moisture_value: validMoisture,
+    is_snoozed: isSnoozed,
+    snoozed_until: snoozedUntil,
   };
 }
 

@@ -12,10 +12,13 @@ import type {
   PlaceableItem,
   PlantPhoto,
   SaveFloorplanInput,
+  SnoozeFlowerInput,
   UpsertFloorInput,
   UpsertFlowerInput,
   UpsertPlaceableInput,
+  WaterBatchEventRef,
   WaterFlowerInput,
+  WaterFlowersBatchInput,
   WateringEvent,
 } from "./types";
 
@@ -216,6 +219,45 @@ export class HaApiClient implements ApiClient {
       type: `${DOMAIN}/flower/unwater`,
       flower_id: flowerId,
       event_id: eventId,
+    });
+  }
+
+  async snoozeFlower(
+    input: SnoozeFlowerInput,
+  ): Promise<{ flower: Flower } & FlowerManagementStatePayload> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/flower/snooze`,
+      flower_id: input.flower_id,
+    };
+    if (input.days !== undefined) payload.days = input.days;
+    if (input.clear !== undefined) payload.clear = input.clear;
+    return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(
+      payload,
+    );
+  }
+
+  async waterFlowersBatch(
+    input: WaterFlowersBatchInput,
+  ): Promise<{ watered: WaterBatchEventRef[] } & FlowerManagementStatePayload> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/flower/water_batch`,
+      flower_ids: input.flower_ids,
+    };
+    if (input.timestamp !== undefined) payload.timestamp = input.timestamp;
+    if (input.note !== undefined) payload.note = input.note;
+    return this.hass.callWS<
+      { watered: WaterBatchEventRef[] } & FlowerManagementStatePayload
+    >(payload);
+  }
+
+  async unwaterFlowersBatch(
+    events: WaterBatchEventRef[],
+  ): Promise<{ removed_count: number } & FlowerManagementStatePayload> {
+    return this.hass.callWS<
+      { removed_count: number } & FlowerManagementStatePayload
+    >({
+      type: `${DOMAIN}/flower/unwater_batch`,
+      events,
     });
   }
 

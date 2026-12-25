@@ -35807,7 +35807,31 @@ function O1(e) {
 		} catch (e) {
 			o(e instanceof Error ? e.message : String(e));
 		}
-	}, [e, m]), E = (0, y.useCallback)(async (t, n) => {
+	}, [e, m]), E = (0, y.useCallback)(async (t) => {
+		o(null);
+		try {
+			let n = await e.snoozeFlower(t);
+			return m(n), n.flower;
+		} catch (e) {
+			return o(e instanceof Error ? e.message : String(e)), null;
+		}
+	}, [e, m]), D = (0, y.useCallback)(async (t) => {
+		o(null);
+		try {
+			let n = await e.waterFlowersBatch(t);
+			return m(n), n.watered;
+		} catch (e) {
+			return o(e instanceof Error ? e.message : String(e)), [];
+		}
+	}, [e, m]), O = (0, y.useCallback)(async (t) => {
+		o(null);
+		try {
+			let n = await e.unwaterFlowersBatch(t);
+			return m(n), n.removed_count;
+		} catch (e) {
+			return o(e instanceof Error ? e.message : String(e)), 0;
+		}
+	}, [e, m]), k = (0, y.useCallback)(async (t, n) => {
 		o(null);
 		try {
 			let r = await e.uploadPhoto(t, n), i = await e.getState();
@@ -35815,7 +35839,7 @@ function O1(e) {
 		} catch (e) {
 			return o(e instanceof Error ? e.message : String(e)), null;
 		}
-	}, [e, m]), D = (0, y.useCallback)(async (t) => {
+	}, [e, m]), A = (0, y.useCallback)(async (t) => {
 		o(null);
 		try {
 			await e.deletePhoto(t);
@@ -35824,7 +35848,7 @@ function O1(e) {
 		} catch (e) {
 			o(e instanceof Error ? e.message : String(e));
 		}
-	}, [e, m]), O = (0, y.useCallback)(async (t, n = "full") => e.getPhotoUrl(t, n), [e]), k = (0, y.useCallback)(async (t) => {
+	}, [e, m]), j = (0, y.useCallback)(async (t, n = "full") => e.getPhotoUrl(t, n), [e]), M = (0, y.useCallback)(async (t) => {
 		o(null);
 		try {
 			let n = await e.askAi(t), r = await e.getState();
@@ -35833,7 +35857,7 @@ function O1(e) {
 			let t = e instanceof Error ? e.message : String(e);
 			throw o(t), Error(t);
 		}
-	}, [e, m]), A = (0, y.useCallback)(() => e.listMoistureSensors(), [e]), j = (0, y.useCallback)((t) => e.listClimateSensors(t), [e]), M = (0, y.useCallback)(() => e.listOpeningSensors(), [e]);
+	}, [e, m]), N = (0, y.useCallback)(() => e.listMoistureSensors(), [e]), P = (0, y.useCallback)((t) => e.listClimateSensors(t), [e]), F = (0, y.useCallback)(() => e.listOpeningSensors(), [e]);
 	return {
 		state: t,
 		loading: r,
@@ -35856,13 +35880,16 @@ function O1(e) {
 		deletePlaceable: C,
 		waterFlower: w,
 		unwaterFlower: T,
-		uploadPhoto: E,
-		deletePhoto: D,
-		getPhotoUrl: O,
-		askAi: k,
-		listMoistureSensors: A,
-		listClimateSensors: j,
-		listOpeningSensors: M
+		snoozeFlower: E,
+		waterFlowersBatch: D,
+		unwaterFlowersBatch: O,
+		uploadPhoto: k,
+		deletePhoto: A,
+		getPhotoUrl: j,
+		askAi: M,
+		listMoistureSensors: N,
+		listClimateSensors: P,
+		listOpeningSensors: F
 	};
 }
 // src/App.tsx
@@ -36268,6 +36295,26 @@ var A1 = "flower_management", j1 = class {
 			type: `${A1}/flower/unwater`,
 			flower_id: e,
 			event_id: t
+		});
+	}
+	async snoozeFlower(e) {
+		let t = {
+			type: `${A1}/flower/snooze`,
+			flower_id: e.flower_id
+		};
+		return e.days !== void 0 && (t.days = e.days), e.clear !== void 0 && (t.clear = e.clear), this.hass.callWS(t);
+	}
+	async waterFlowersBatch(e) {
+		let t = {
+			type: `${A1}/flower/water_batch`,
+			flower_ids: e.flower_ids
+		};
+		return e.timestamp !== void 0 && (t.timestamp = e.timestamp), e.note !== void 0 && (t.note = e.note), this.hass.callWS(t);
+	}
+	async unwaterFlowersBatch(e) {
+		return this.hass.callWS({
+			type: `${A1}/flower/unwater_batch`,
+			events: e
 		});
 	}
 	async authenticatedFetch(e, t) {

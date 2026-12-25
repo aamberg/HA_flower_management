@@ -135,6 +135,8 @@ class FlowerStatusSensor(SensorEntity):
             "watering_interval_days": flower.get("watering_interval_days"),
             "moisture_entity_id": flower.get("moisture_entity_id"),
             "moisture_value": status.get("moisture_value"),
+            "is_snoozed": bool(status.get("is_snoozed", False)),
+            "snoozed_until": status.get("snoozed_until"),
             "ai_health_note": latest_ai_note,
         }
 

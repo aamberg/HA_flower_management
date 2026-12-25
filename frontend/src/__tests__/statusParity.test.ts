@@ -497,4 +497,72 @@ describe("MockApiClient", () => {
     });
     expect(moved.flower.sunlight_estimate).toBeUndefined();
   });
+
+  it("handles snooze status parity, moisture suppression, clear on water, and batch watering", async () => {
+    const snoozedFlower = makeFlower({
+      moisture_entity_id: "sensor.soil",
+      moisture_low_threshold: 25,
+      watering_history: [
+        { id: "evt_old", timestamp: "2026-06-01T12:00:00.000Z" },
+      ],
+      snoozed_until: "2026-06-17T12:00:00.000Z", // +48h from BASE_NOW
+    });
+    const snoozedStatus = computeFlowerStatus(snoozedFlower, 10, BASE_NOW);
+    expect(snoozedStatus).toMatchObject({
+      state: "ok",
+      reason: "snoozed",
+      is_snoozed: true,
+      snoozed_until: "2026-06-17T12:00:00.000Z",
+      next_water_at: "2026-06-17T12:00:00.000Z",
+      hours_until_water: 48,
+      moisture_value: 10,
+    });
+
+    const expiredStatus = computeFlowerStatus(
+      makeFlower({
+        moisture_entity_id: "sensor.soil",
+        moisture_low_threshold: 25,
+        snoozed_until: "2026-06-15T11:59:59.000Z",
+      }),
+      10,
+      BASE_NOW,
+    );
+    expect(expiredStatus).toMatchObject({
+      state: "overdue",
+      reason: "low_moisture",
+      is_snoozed: false,
+      snoozed_until: null,
+    });
+
+    const client = new MockApiClient({ persist: false });
+    const sn = await client.snoozeFlower({
+      flower_id: "flower_fern",
+      days: 2,
+    });
+    expect(sn.flower_statuses.flower_fern?.state).toBe("ok");
+    expect(sn.flower_statuses.flower_fern?.is_snoozed).toBe(true);
+    expect(sn.flower_statuses.flower_fern?.reason).toBe("snoozed");
+
+    const cleared = await client.snoozeFlower({
+      flower_id: "flower_fern",
+      clear: true,
+    });
+    expect(cleared.flower_statuses.flower_fern?.is_snoozed).toBe(false);
+    expect(cleared.flower_statuses.flower_fern?.state).toBe("overdue");
+
+    // Batch watering clears snooze and supports atomic undo
+    await client.snoozeFlower({ flower_id: "flower_fern", days: 3 });
+    const batched = await client.waterFlowersBatch({
+      flower_ids: ["flower_fern", "flower_fiddle", "flower_fern"],
+    });
+    expect(batched.watered).toHaveLength(2);
+    expect(batched.flower_statuses.flower_fern?.is_snoozed).toBe(false);
+    expect(batched.flower_statuses.flower_fern?.reason).toBe("schedule");
+    expect(batched.flower_statuses.flower_fiddle?.state).toBe("ok");
+
+    const undone = await client.unwaterFlowersBatch(batched.watered);
+    expect(undone.removed_count).toBe(2);
+    expect(undone.flower_statuses.flower_fern?.state).toBe("overdue");
+    expect(undone.flower_statuses.flower_fiddle?.state).toBe("due_soon");
+  });
 });
