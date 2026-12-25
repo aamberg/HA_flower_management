@@ -11,6 +11,7 @@ import type {
   PlantPhoto,
   SaveFloorplanInput,
   SnoozeFlowerInput,
+  UpdatePhotoInput,
   UpsertFloorInput,
   UpsertFlowerInput,
   UpsertPlaceableInput,
@@ -55,6 +56,9 @@ export interface ApiClient {
     events: WaterBatchEventRef[],
   ): Promise<{ removed_count: number } & FlowerManagementStatePayload>;
   uploadPhoto(flowerId: string, file: File): Promise<PlantPhoto>;
+  updatePhoto(
+    input: UpdatePhotoInput,
+  ): Promise<{ photo: PlantPhoto } & FlowerManagementStatePayload>;
   deletePhoto(photoId: string): Promise<void>;
   getPhotoUrl(photoId: string, size?: "full" | "thumb"): Promise<string>;
   askAi(input: AskAiInput): Promise<AiPlantResult>;

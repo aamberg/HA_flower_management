@@ -14,6 +14,7 @@ import type {
   PlantPhoto,
   SaveFloorplanInput,
   SnoozeFlowerInput,
+  UpdatePhotoInput,
   UpsertFloorInput,
   UpsertFlowerInput,
   UpsertPlaceableInput,
@@ -53,6 +54,7 @@ export interface FlowerStore {
   ) => Promise<WaterBatchEventRef[]>;
   unwaterFlowersBatch: (events: WaterBatchEventRef[]) => Promise<number>;
   uploadPhoto: (flowerId: string, file: File) => Promise<PlantPhoto | null>;
+  updatePhoto: (input: UpdatePhotoInput) => Promise<PlantPhoto | null>;
   deletePhoto: (photoId: string) => Promise<void>;
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
   askAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
@@ -324,6 +326,21 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     [client, applyPayload],
   );
 
+  const updatePhoto = useCallback(
+    async (input: UpdatePhotoInput): Promise<PlantPhoto | null> => {
+      setError(null);
+      try {
+        const result = await client.updatePhoto(input);
+        applyPayload(result);
+        return result.photo;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        return null;
+      }
+    },
+    [client, applyPayload],
+  );
+
   const deletePhoto = useCallback(
     async (photoId: string) => {
       setError(null);
@@ -422,6 +439,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     waterFlowersBatch,
     unwaterFlowersBatch,
     uploadPhoto,
+    updatePhoto,
     deletePhoto,
     getPhotoUrl,
     askAi,

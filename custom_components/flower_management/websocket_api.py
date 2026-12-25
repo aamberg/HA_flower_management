@@ -15,6 +15,7 @@ from .const import (
     DOMAIN,
     MAX_BATCH_WATER_SIZE,
     MAX_FLOWER_HEIGHT_M,
+    MAX_MILESTONE_LABEL_LENGTH,
     MAX_OPENINGS_PER_WALL,
     MAX_SNOOZE_DAYS,
     MIN_FLOWER_HEIGHT_M,
@@ -755,6 +756,52 @@ async def ws_placeable_delete(
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/photo/update",
+        vol.Required("photo_id"): _valid_id,
+        vol.Optional("is_milestone"): bool,
+        vol.Optional("milestone_label"): vol.Any(
+            None, _bounded_str(MAX_MILESTONE_LABEL_LENGTH, allow_empty=True)
+        ),
+    }
+)
+@websocket_api.async_response
+async def ws_photo_update(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Update a photo's milestone pin flag and optional label."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    kwargs: dict[str, Any] = {}
+    if "is_milestone" in msg:
+        kwargs["is_milestone"] = msg["is_milestone"]
+    if "milestone_label" in msg:
+        kwargs["milestone_label"] = msg["milestone_label"]
+
+    try:
+        photo = await coordinator.async_update_photo(
+            photo_id=msg["photo_id"],
+            **kwargs,
+        )
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid_request", str(err))
+        return
+
+    connection.send_result(
+        msg["id"],
+        {"photo": photo, **coordinator.get_state_payload()},
+    )
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/flower/ask_ai",
         vol.Required("flower_id"): _valid_id,
         vol.Optional("language", default="en"): vol.In(["en", "de"]),
@@ -812,6 +859,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_flower_snooze)
     websocket_api.async_register_command(hass, ws_flower_water_batch)
     websocket_api.async_register_command(hass, ws_flower_unwater_batch)
+    websocket_api.async_register_command(hass, ws_photo_update)
     websocket_api.async_register_command(hass, ws_flower_ask_ai)
 
     hass.data[_WS_REGISTERED_KEY] = True

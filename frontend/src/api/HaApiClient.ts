@@ -13,6 +13,7 @@ import type {
   PlantPhoto,
   SaveFloorplanInput,
   SnoozeFlowerInput,
+  UpdatePhotoInput,
   UpsertFloorInput,
   UpsertFlowerInput,
   UpsertPlaceableInput,
@@ -290,6 +291,24 @@ export class HaApiClient implements ApiClient {
       throw new Error(`Photo upload failed (${response.status})`);
     }
     return (await response.json()) as PlantPhoto;
+  }
+
+  async updatePhoto(
+    input: UpdatePhotoInput,
+  ): Promise<{ photo: PlantPhoto } & FlowerManagementStatePayload> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/photo/update`,
+      photo_id: input.photo_id,
+    };
+    if (input.is_milestone !== undefined) {
+      payload.is_milestone = input.is_milestone;
+    }
+    if (input.milestone_label !== undefined) {
+      payload.milestone_label = input.milestone_label;
+    }
+    return this.hass.callWS<
+      { photo: PlantPhoto } & FlowerManagementStatePayload
+    >(payload);
   }
 
   async deletePhoto(photoId: string): Promise<void> {

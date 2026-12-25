@@ -37,6 +37,7 @@ import type {
   RoomClimateReadings,
   SaveFloorplanInput,
   SnoozeFlowerInput,
+  UpdatePhotoInput,
   UpsertFloorInput,
   UpsertFlowerInput,
   UpsertPlaceableInput,
@@ -51,6 +52,8 @@ const STORAGE_KEY = "ha_flower_management_mock_v1";
 const PHOTO_STORAGE_KEY = "ha_flower_management_mock_photos_v1";
 export const MAX_WATERING_HISTORY_PER_FLOWER = 10;
 export const MAX_PHOTOS_PER_FLOWER = 5;
+export const MAX_MILESTONE_PHOTOS_PER_FLOWER = 12;
+export const MAX_MILESTONE_LABEL_LENGTH = 60;
 const DEFAULT_MOCK_LOCATION: HomeLocation = {
   latitude: 52.52,
   longitude: 13.405,
@@ -745,6 +748,24 @@ export class MockApiClient implements ApiClient {
           }
           if (flower.zone_id === undefined) {
             flower.zone_id = null;
+          }
+          if (Array.isArray(flower.photos)) {
+            for (const photo of flower.photos) {
+              const isMilestone = Boolean(photo.is_milestone);
+              photo.is_milestone = isMilestone;
+              if (isMilestone && typeof photo.milestone_label === "string") {
+                const trimmed = photo.milestone_label
+                  .trim()
+                  .slice(0, MAX_MILESTONE_LABEL_LENGTH);
+                if (trimmed) {
+                  photo.milestone_label = trimmed;
+                } else {
+                  delete photo.milestone_label;
+                }
+              } else {
+                delete photo.milestone_label;
+              }
+            }
           }
         }
         if (!parsed.placeables || typeof parsed.placeables !== "object") {
@@ -1494,20 +1515,86 @@ export class MockApiClient implements ApiClient {
       timestamp: nowIso,
       filename: `${photoId}.webp`,
       thumb_filename: `${photoId}_thumb.webp`,
+      is_milestone: false,
     };
     this.photoDataUrls[photoId] = dataUrl;
     flower.photos.push(photo);
-    if (flower.photos.length > MAX_PHOTOS_PER_FLOWER) {
-      const overflow = flower.photos.length - MAX_PHOTOS_PER_FLOWER;
-      const evicted = flower.photos.splice(0, overflow);
-      for (const oldPhoto of evicted) {
-        delete this.photoDataUrls[oldPhoto.id];
+    const unpinnedIndices: number[] = [];
+    for (let i = 0; i < flower.photos.length; i++) {
+      if (!flower.photos[i]!.is_milestone) {
+        unpinnedIndices.push(i);
       }
+    }
+    const overflow = unpinnedIndices.length - MAX_PHOTOS_PER_FLOWER;
+    if (overflow > 0) {
+      const evictSet = new Set(unpinnedIndices.slice(0, overflow));
+      const kept: PlantPhoto[] = [];
+      for (let i = 0; i < flower.photos.length; i++) {
+        const candidate = flower.photos[i]!;
+        if (evictSet.has(i)) {
+          delete this.photoDataUrls[candidate.id];
+        } else {
+          kept.push(candidate);
+        }
+      }
+      flower.photos = kept;
     }
     flower.updated_at = nowIso;
     this.saveToStorage();
     this.notify(this.buildPayload());
-    return photo;
+    return structuredClone(photo);
+  }
+
+  async updatePhoto(
+    input: UpdatePhotoInput,
+  ): Promise<{ photo: PlantPhoto } & FlowerManagementStatePayload> {
+    for (const flower of Object.values(this.data.flowers)) {
+      const photo = flower.photos.find((p) => p.id === input.photo_id);
+      if (!photo) {
+        continue;
+      }
+      const currentlyPinned = Boolean(photo.is_milestone);
+      const targetPinned =
+        input.is_milestone !== undefined
+          ? Boolean(input.is_milestone)
+          : currentlyPinned;
+      if (targetPinned && !currentlyPinned) {
+        const milestoneCount = flower.photos.filter(
+          (p) => p.is_milestone,
+        ).length;
+        if (milestoneCount >= MAX_MILESTONE_PHOTOS_PER_FLOWER) {
+          throw new Error(
+            `Maximum of ${MAX_MILESTONE_PHOTOS_PER_FLOWER} milestone photos reached.`,
+          );
+        }
+      }
+      photo.is_milestone = targetPinned;
+      if (!targetPinned) {
+        delete photo.milestone_label;
+      } else if (input.milestone_label !== undefined) {
+        if (input.milestone_label === null) {
+          delete photo.milestone_label;
+        } else {
+          const trimmed = input.milestone_label.trim();
+          if (trimmed.length > MAX_MILESTONE_LABEL_LENGTH) {
+            throw new Error(
+              `milestone_label must be at most ${MAX_MILESTONE_LABEL_LENGTH} characters.`,
+            );
+          }
+          if (trimmed) {
+            photo.milestone_label = trimmed;
+          } else {
+            delete photo.milestone_label;
+          }
+        }
+      }
+      flower.updated_at = formatIsoUtc(new Date());
+      this.saveToStorage();
+      const payload = this.buildPayload();
+      this.notify(payload);
+      return { photo: structuredClone(photo), ...payload };
+    }
+    throw new Error(`Unknown photo_id: ${input.photo_id}`);
   }
 
   async deletePhoto(photoId: string): Promise<void> {

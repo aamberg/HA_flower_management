@@ -36572,13 +36572,21 @@ function R1(e) {
 	}, [e, m]), A = (0, y.useCallback)(async (t) => {
 		o(null);
 		try {
+			let n = await e.updatePhoto(t);
+			return m(n), n.photo;
+		} catch (e) {
+			return o(e instanceof Error ? e.message : String(e)), null;
+		}
+	}, [e, m]), j = (0, y.useCallback)(async (t) => {
+		o(null);
+		try {
 			await e.deletePhoto(t);
 			let n = await e.getState();
 			m(n);
 		} catch (e) {
 			o(e instanceof Error ? e.message : String(e));
 		}
-	}, [e, m]), j = (0, y.useCallback)(async (t, n = "full") => e.getPhotoUrl(t, n), [e]), M = (0, y.useCallback)(async (t) => {
+	}, [e, m]), M = (0, y.useCallback)(async (t, n = "full") => e.getPhotoUrl(t, n), [e]), N = (0, y.useCallback)(async (t) => {
 		o(null);
 		try {
 			let n = await e.askAi(t), r = await e.getState();
@@ -36587,7 +36595,7 @@ function R1(e) {
 			let t = e instanceof Error ? e.message : String(e);
 			throw o(t), Error(t);
 		}
-	}, [e, m]), N = (0, y.useCallback)(() => e.listMoistureSensors(), [e]), P = (0, y.useCallback)((t) => e.listClimateSensors(t), [e]), F = (0, y.useCallback)(() => e.listOpeningSensors(), [e]);
+	}, [e, m]), P = (0, y.useCallback)(() => e.listMoistureSensors(), [e]), F = (0, y.useCallback)((t) => e.listClimateSensors(t), [e]), I = (0, y.useCallback)(() => e.listOpeningSensors(), [e]);
 	return {
 		state: t,
 		loading: r,
@@ -36614,12 +36622,13 @@ function R1(e) {
 		waterFlowersBatch: D,
 		unwaterFlowersBatch: O,
 		uploadPhoto: k,
-		deletePhoto: A,
-		getPhotoUrl: j,
-		askAi: M,
-		listMoistureSensors: N,
-		listClimateSensors: P,
-		listOpeningSensors: F
+		updatePhoto: A,
+		deletePhoto: j,
+		getPhotoUrl: M,
+		askAi: N,
+		listMoistureSensors: P,
+		listClimateSensors: F,
+		listOpeningSensors: I
 	};
 }
 // src/App.tsx
@@ -37105,6 +37114,13 @@ var B1 = "flower_management", V1 = class {
 		});
 		if (!r.ok) throw Error(`Photo upload failed (${r.status})`);
 		return await r.json();
+	}
+	async updatePhoto(e) {
+		let t = {
+			type: `${B1}/photo/update`,
+			photo_id: e.photo_id
+		};
+		return e.is_milestone !== void 0 && (t.is_milestone = e.is_milestone), e.milestone_label !== void 0 && (t.milestone_label = e.milestone_label), this.hass.callWS(t);
 	}
 	async deletePhoto(e) {
 		let t = await this.authenticatedFetch(`/api/${B1}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
