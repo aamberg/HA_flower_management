@@ -625,6 +625,9 @@ export function App({
           onUploadPhoto={async (flowerId, file) => {
             await store.uploadPhoto(flowerId, file);
           }}
+          onUpdatePhoto={async (input) => {
+            await store.updatePhoto(input);
+          }}
           onDeletePhoto={store.deletePhoto}
           getPhotoUrl={store.getPhotoUrl}
           onAskAi={store.askAi}
