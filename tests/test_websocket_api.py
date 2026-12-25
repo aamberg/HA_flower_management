@@ -989,3 +989,124 @@ async def test_ws_opening_contact_entity_validation_and_live_states(
     assert res["result"]["opening_states"]["op_win"]["source"] == "default"
 
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_snooze_and_batch_watering(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+
+    # Create two overdue flowers
+    f1_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 801,
+            "type": f"{DOMAIN}/flower/upsert",
+            "flower_id": "f_one",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Fern One",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.35,
+            "watering_interval_days": 5,
+        },
+    )
+    assert f1_res["success"] is True
+
+    f2_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 802,
+            "type": f"{DOMAIN}/flower/upsert",
+            "flower_id": "f_two",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Fern Two",
+            "x": 2.0,
+            "y": 1.0,
+            "diameter_m": 0.35,
+            "watering_interval_days": 5,
+        },
+    )
+    assert f2_res["success"] is True
+
+    # Snooze f_one for 2 days -> state becomes ok with reason snoozed
+    sn_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 803,
+            "type": f"{DOMAIN}/flower/snooze",
+            "flower_id": "f_one",
+            "days": 2,
+        },
+    )
+    assert sn_res["success"] is True
+    f1_status = sn_res["result"]["flower_statuses"]["f_one"]
+    assert f1_status["state"] == "ok"
+    assert f1_status["reason"] == "snoozed"
+    assert f1_status["is_snoozed"] is True
+    assert f1_status["snoozed_until"] is not None
+
+    # Clear snooze -> returns to unknown (no watering history yet)
+    clr_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 804,
+            "type": f"{DOMAIN}/flower/snooze",
+            "flower_id": "f_one",
+            "clear": True,
+        },
+    )
+    assert clr_res["success"] is True
+    assert clr_res["result"]["flower_statuses"]["f_one"]["is_snoozed"] is False
+    assert clr_res["result"]["flower_statuses"]["f_one"]["state"] == "unknown"
+
+    # Re-snooze f_one, then batch water both -> clears snooze automatically
+    await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 805,
+            "type": f"{DOMAIN}/flower/snooze",
+            "flower_id": "f_one",
+            "days": 3,
+        },
+    )
+    batch_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 806,
+            "type": f"{DOMAIN}/flower/water_batch",
+            "flower_ids": ["f_one", "f_two", "f_one", "nonexistent"],
+        },
+    )
+    assert batch_res["success"] is True
+    watered = batch_res["result"]["watered"]
+    assert len(watered) == 2
+    assert {w["flower_id"] for w in watered} == {"f_one", "f_two"}
+    assert batch_res["result"]["flower_statuses"]["f_one"]["is_snoozed"] is False
+    assert batch_res["result"]["flower_statuses"]["f_one"]["reason"] == "schedule"
+    assert batch_res["result"]["flower_statuses"]["f_two"]["state"] == "ok"
+
+    # Batch unwater (Undo) reverts both events atomically
+    undo_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 807,
+            "type": f"{DOMAIN}/flower/unwater_batch",
+            "events": watered,
+        },
+    )
+    assert undo_res["success"] is True
+    assert undo_res["result"]["removed_count"] == 2
+    assert undo_res["result"]["flower_statuses"]["f_one"]["state"] == "unknown"
+    assert undo_res["result"]["flower_statuses"]["f_two"]["state"] == "unknown"
+
+    assert await async_unload_entry(hass, config_entry) is True

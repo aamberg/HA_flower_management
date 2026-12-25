@@ -229,3 +229,62 @@ def test_find_zone_and_compute_zone_status() -> None:
     assert z_status["overdue_count"] == 1
     assert z_status["ok_count"] == 1
     assert compute_zone_status("zone_empty", flowers, statuses)["state"] == "empty"
+
+
+def test_status_snoozed_keeps_ok_and_suppresses_low_moisture() -> None:
+    flower = {
+        "id": "f1",
+        "watering_interval_days": 5,
+        "due_soon_hours": 24,
+        "moisture_entity_id": "sensor.soil",
+        "moisture_low_threshold": 25.0,
+        "watering_history": [
+            {"id": "w1", "timestamp": "2026-12-10T12:00:00Z"},  # long overdue
+        ],
+        "snoozed_until": "2026-12-23T12:00:00Z",  # +48h from NOW
+    }
+    status = compute_flower_status(flower, moisture_value=12.0, now=NOW)
+    assert status["state"] == "ok"
+    assert status["reason"] == "snoozed"
+    assert status["is_snoozed"] is True
+    assert status["snoozed_until"] == "2026-12-23T12:00:00Z"
+    assert status["next_water_at"] == "2026-12-23T12:00:00Z"
+    assert status["hours_until_water"] == 48.0
+    assert status["moisture_value"] == 12.0
+
+
+def test_status_expired_snooze_restores_overdue_and_low_moisture() -> None:
+    flower = {
+        "id": "f1",
+        "watering_interval_days": 5,
+        "due_soon_hours": 24,
+        "moisture_entity_id": "sensor.soil",
+        "moisture_low_threshold": 25.0,
+        "watering_history": [
+            {"id": "w1", "timestamp": "2026-12-18T12:00:00Z"},
+        ],
+        "snoozed_until": "2026-12-21T11:59:59Z",  # expired 1s ago
+    }
+    status = compute_flower_status(flower, moisture_value=12.0, now=NOW)
+    assert status["state"] == "overdue"
+    assert status["reason"] == "low_moisture"
+    assert status["is_snoozed"] is False
+    assert status["snoozed_until"] is None
+
+
+def test_status_snooze_preserves_later_scheduled_next_water() -> None:
+    flower = {
+        "id": "f1",
+        "watering_interval_days": 7,
+        "due_soon_hours": 24,
+        "watering_history": [
+            {"id": "w1", "timestamp": "2026-12-20T12:00:00Z"},  # next = Dec 27 (+144h)
+        ],
+        "snoozed_until": "2026-12-22T12:00:00Z",  # +24h < +144h
+    }
+    status = compute_flower_status(flower, moisture_value=None, now=NOW)
+    assert status["state"] == "ok"
+    assert status["reason"] == "snoozed"
+    assert status["is_snoozed"] is True
+    assert status["next_water_at"] == "2026-12-27T12:00:00Z"
+    assert status["hours_until_water"] == 144.0

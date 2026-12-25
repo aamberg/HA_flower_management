@@ -13,6 +13,7 @@ from .const import (
     DEFAULT_DUE_SOON_HOURS,
     REASON_LOW_MOISTURE,
     REASON_SCHEDULE,
+    REASON_SNOOZED,
     REASON_UNCONFIGURED,
     ROOM_STATUS_EMPTY,
     STATUS_DUE_SOON,
@@ -73,12 +74,14 @@ def compute_flower_status(
     """Compute runtime status for a single flower.
 
     Priority rules (must match MockApiClient.ts):
-    1. Linked moisture sensor numeric value < moisture_low_threshold -> overdue (low_moisture).
-    2. Else if watering_interval_days > 0 and last_watered_at exists:
+    1. Active snoozed_until > now -> ok (snoozed), suppressing low_moisture
+       and shifting effective next_water_at/hours_until_water to at least snoozed_until.
+    2. Else if linked moisture sensor numeric value < moisture_low_threshold -> overdue (low_moisture).
+    3. Else if watering_interval_days > 0 and last_watered_at exists:
        - hours_until_water <= 0 -> overdue (schedule)
        - hours_until_water <= due_soon_hours -> due_soon (schedule)
        - else -> ok (schedule)
-    3. Else -> unknown (unconfigured).
+    4. Else -> unknown (unconfigured).
     """
     now_utc = (
         datetime.now(UTC)
@@ -98,12 +101,17 @@ def compute_flower_status(
         except (TypeError, ValueError):
             interval_days = None
 
+    next_dt: datetime | None = None
     next_water_at: str | None = None
     hours_until_water: float | None = None
     if interval_days is not None and last_watered_dt is not None:
         next_dt = last_watered_dt + timedelta(days=interval_days)
         next_water_at = format_iso_utc(next_dt)
         hours_until_water = round((next_dt - now_utc).total_seconds() / 3600.0, 2)
+
+    snoozed_dt = parse_iso_datetime(flower.get("snoozed_until"))
+    is_snoozed = snoozed_dt is not None and snoozed_dt > now_utc
+    snoozed_until: str | None = format_iso_utc(snoozed_dt) if is_snoozed and snoozed_dt is not None else None
 
     threshold_raw = flower.get("moisture_low_threshold")
     moisture_threshold: float | None = None
@@ -121,7 +129,14 @@ def compute_flower_status(
         except (TypeError, ValueError):
             due_soon_hours = float(DEFAULT_DUE_SOON_HOURS)
 
-    if (
+    if is_snoozed and snoozed_dt is not None:
+        state = STATUS_OK
+        reason = REASON_SNOOZED
+        if next_dt is None or snoozed_dt > next_dt:
+            next_dt = snoozed_dt
+            next_water_at = format_iso_utc(next_dt)
+            hours_until_water = round((next_dt - now_utc).total_seconds() / 3600.0, 2)
+    elif (
         moisture_value is not None
         and moisture_threshold is not None
         and float(moisture_value) < moisture_threshold
@@ -147,6 +162,8 @@ def compute_flower_status(
         "next_water_at": next_water_at,
         "hours_until_water": hours_until_water,
         "moisture_value": float(moisture_value) if moisture_value is not None else None,
+        "is_snoozed": is_snoozed,
+        "snoozed_until": snoozed_until,
     }
 
 

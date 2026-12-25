@@ -44,7 +44,12 @@ ROOM_STATUS_EMPTY = "empty"
 # Flower status reasons
 REASON_SCHEDULE = "schedule"
 REASON_LOW_MOISTURE = "low_moisture"
+REASON_SNOOZED = "snoozed"
 REASON_UNCONFIGURED = "unconfigured"
+
+# Snooze & batch watering limits
+MAX_SNOOZE_DAYS = 30
+MAX_BATCH_WATER_SIZE = 200
 
 # Sidebar panel & static assets
 PANEL_URL_PATH = "flower-management"

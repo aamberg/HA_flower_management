@@ -13,11 +13,14 @@ import type {
   PlaceableItem,
   PlantPhoto,
   SaveFloorplanInput,
+  SnoozeFlowerInput,
   UpsertFloorInput,
   UpsertFlowerInput,
   UpsertPlaceableInput,
   ViewMode,
+  WaterBatchEventRef,
   WaterFlowerInput,
+  WaterFlowersBatchInput,
 } from "../api/types";
 
 export interface FlowerStore {
@@ -44,6 +47,11 @@ export interface FlowerStore {
   deletePlaceable: (placeableId: string) => Promise<void>;
   waterFlower: (input: WaterFlowerInput) => Promise<void>;
   unwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
+  snoozeFlower: (input: SnoozeFlowerInput) => Promise<Flower | null>;
+  waterFlowersBatch: (
+    input: WaterFlowersBatchInput,
+  ) => Promise<WaterBatchEventRef[]>;
+  unwaterFlowersBatch: (events: WaterBatchEventRef[]) => Promise<number>;
   uploadPhoto: (flowerId: string, file: File) => Promise<PlantPhoto | null>;
   deletePhoto: (photoId: string) => Promise<void>;
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
@@ -255,6 +263,51 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     [client, applyPayload],
   );
 
+  const snoozeFlower = useCallback(
+    async (input: SnoozeFlowerInput): Promise<Flower | null> => {
+      setError(null);
+      try {
+        const result = await client.snoozeFlower(input);
+        applyPayload(result);
+        return result.flower;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        return null;
+      }
+    },
+    [client, applyPayload],
+  );
+
+  const waterFlowersBatch = useCallback(
+    async (input: WaterFlowersBatchInput): Promise<WaterBatchEventRef[]> => {
+      setError(null);
+      try {
+        const result = await client.waterFlowersBatch(input);
+        applyPayload(result);
+        return result.watered;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        return [];
+      }
+    },
+    [client, applyPayload],
+  );
+
+  const unwaterFlowersBatch = useCallback(
+    async (events: WaterBatchEventRef[]): Promise<number> => {
+      setError(null);
+      try {
+        const result = await client.unwaterFlowersBatch(events);
+        applyPayload(result);
+        return result.removed_count;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        return 0;
+      }
+    },
+    [client, applyPayload],
+  );
+
   const uploadPhoto = useCallback(
     async (flowerId: string, file: File): Promise<PlantPhoto | null> => {
       setError(null);
@@ -365,6 +418,9 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     deletePlaceable,
     waterFlower,
     unwaterFlower,
+    snoozeFlower,
+    waterFlowersBatch,
+    unwaterFlowersBatch,
     uploadPhoto,
     deletePhoto,
     getPhotoUrl,

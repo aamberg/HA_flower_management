@@ -33,6 +33,7 @@ from .const import (
     WALL_OPENING_KINDS,
     WALL_OPENING_SWING_SIDES,
 )
+from .status import format_iso_utc, parse_iso_datetime
 
 _HEX_COLOR_RE = re.compile(r"^#(?:([0-9a-fA-F]{3})|([0-9a-fA-F]{6}))$")
 
@@ -369,6 +370,9 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
     sunlight = _normalize_sunlight_estimate(flower.get("sunlight_estimate"))
     if sunlight is not None:
         normalized["sunlight_estimate"] = sunlight
+    snoozed_dt = parse_iso_datetime(flower.get("snoozed_until"))
+    if snoozed_dt is not None:
+        normalized["snoozed_until"] = format_iso_utc(snoozed_dt)
     return normalized
 
 

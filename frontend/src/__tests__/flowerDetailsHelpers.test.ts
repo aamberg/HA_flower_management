@@ -156,6 +156,8 @@ describe("flowerDetailsHelpers", () => {
         next_water_at: null,
         hours_until_water: 96,
         moisture_value: null,
+        is_snoozed: false,
+        snoozed_until: null,
       };
       expect(formatDrawerStatusPill(tEn, status)).toBe("Healthy · 4d left");
       expect(formatDrawerStatusPill(tDe, status)).toBe("Versorgt · noch 4 T.");
@@ -169,6 +171,8 @@ describe("flowerDetailsHelpers", () => {
         next_water_at: null,
         hours_until_water: 8,
         moisture_value: null,
+        is_snoozed: false,
+        snoozed_until: null,
       };
       expect(formatDrawerStatusPill(tEn, status)).toBe("Due Soon · 8h left");
     });
@@ -182,6 +186,8 @@ describe("flowerDetailsHelpers", () => {
           next_water_at: null,
           hours_until_water: null,
           moisture_value: 18,
+          is_snoozed: false,
+          snoozed_until: null,
         }),
       ).toBe("Low soil moisture");
 
@@ -193,6 +199,8 @@ describe("flowerDetailsHelpers", () => {
           next_water_at: null,
           hours_until_water: -50,
           moisture_value: null,
+          is_snoozed: false,
+          snoozed_until: null,
         }),
       ).toBe("Overdue 2d");
     });

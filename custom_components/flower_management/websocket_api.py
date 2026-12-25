@@ -13,8 +13,10 @@ from homeassistant.core import HomeAssistant, callback
 from .ai_service import AiNotConfiguredError, AiServiceError
 from .const import (
     DOMAIN,
+    MAX_BATCH_WATER_SIZE,
     MAX_FLOWER_HEIGHT_M,
     MAX_OPENINGS_PER_WALL,
+    MAX_SNOOZE_DAYS,
     MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
     WALL_OPENING_HINGES,
@@ -559,6 +561,117 @@ async def ws_flower_unwater(
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/flower/snooze",
+        vol.Required("flower_id"): _valid_id,
+        vol.Optional("days"): vol.Any(
+            None, vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_SNOOZE_DAYS))
+        ),
+        vol.Optional("clear", default=False): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_flower_snooze(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Set or clear snoozed_until for a flower."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    try:
+        flower = await coordinator.async_snooze_flower(
+            flower_id=msg["flower_id"],
+            days=msg.get("days"),
+            clear=bool(msg.get("clear", False)),
+        )
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid_request", str(err))
+        return
+
+    connection.send_result(
+        msg["id"],
+        {"flower": flower, **coordinator.get_state_payload()},
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/flower/water_batch",
+        vol.Required("flower_ids"): vol.All(
+            [_valid_id], vol.Length(min=1, max=MAX_BATCH_WATER_SIZE)
+        ),
+        vol.Optional("timestamp"): vol.Any(None, _bounded_str(64)),
+        vol.Optional("note"): vol.Any(None, _bounded_str(500, allow_empty=True)),
+    }
+)
+@websocket_api.async_response
+async def ws_flower_water_batch(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Record watering events for multiple flowers atomically."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    watered = await coordinator.async_water_flowers_batch(
+        flower_ids=msg["flower_ids"],
+        timestamp=msg.get("timestamp"),
+        note=msg.get("note"),
+    )
+    connection.send_result(
+        msg["id"],
+        {"watered": watered, **coordinator.get_state_payload()},
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/flower/unwater_batch",
+        vol.Required("events"): vol.All(
+            [
+                vol.Schema(
+                    {
+                        vol.Required("flower_id"): _valid_id,
+                        vol.Required("event_id"): _valid_id,
+                    }
+                )
+            ],
+            vol.Length(min=1, max=MAX_BATCH_WATER_SIZE),
+        ),
+    }
+)
+@websocket_api.async_response
+async def ws_flower_unwater_batch(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Remove multiple watering events atomically (undo batch watering)."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    removed_count = await coordinator.async_unwater_flowers_batch(
+        events=msg["events"],
+    )
+    connection.send_result(
+        msg["id"],
+        {"removed_count": removed_count, **coordinator.get_state_payload()},
+    )
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/placeable/upsert",
         vol.Optional("placeable_id"): _valid_id,
         vol.Optional("kind", default="furniture"): vol.In(PLACEABLE_KINDS),
@@ -696,6 +809,9 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_placeable_delete)
     websocket_api.async_register_command(hass, ws_flower_water)
     websocket_api.async_register_command(hass, ws_flower_unwater)
+    websocket_api.async_register_command(hass, ws_flower_snooze)
+    websocket_api.async_register_command(hass, ws_flower_water_batch)
+    websocket_api.async_register_command(hass, ws_flower_unwater_batch)
     websocket_api.async_register_command(hass, ws_flower_ask_ai)
 
     hass.data[_WS_REGISTERED_KEY] = True

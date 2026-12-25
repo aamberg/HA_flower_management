@@ -144,6 +144,8 @@ export interface Flower {
   photos: PlantPhoto[];
   care_info: PlantCareInfo | null;
   sunlight_estimate?: PlantSunlightEstimate | null;
+  /** Optional ISO 8601 UTC timestamp until which due/low-moisture alerts are snoozed. */
+  snoozed_until?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -218,7 +220,11 @@ export interface PlaceableItem {
 }
 
 export type FlowerStatusState = "ok" | "due_soon" | "overdue" | "unknown";
-export type FlowerStatusReason = "schedule" | "low_moisture" | "unconfigured";
+export type FlowerStatusReason =
+  | "schedule"
+  | "low_moisture"
+  | "snoozed"
+  | "unconfigured";
 
 export interface ComputedFlowerStatus {
   state: FlowerStatusState;
@@ -227,6 +233,8 @@ export interface ComputedFlowerStatus {
   next_water_at: string | null;
   hours_until_water: number | null;
   moisture_value: number | null;
+  is_snoozed: boolean;
+  snoozed_until: string | null;
 }
 
 export type RoomStatusState = "ok" | "due_soon" | "overdue" | "empty";
@@ -333,6 +341,23 @@ export interface UpsertPlaceableInput {
 
 export interface WaterFlowerInput {
   flower_id: string;
+  timestamp?: string;
+  note?: string;
+}
+
+export interface SnoozeFlowerInput {
+  flower_id: string;
+  days?: number;
+  clear?: boolean;
+}
+
+export interface WaterBatchEventRef {
+  flower_id: string;
+  event_id: string;
+}
+
+export interface WaterFlowersBatchInput {
+  flower_ids: string[];
   timestamp?: string;
   note?: string;
 }

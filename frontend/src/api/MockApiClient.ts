@@ -36,10 +36,13 @@ import type {
   PlantPhoto,
   RoomClimateReadings,
   SaveFloorplanInput,
+  SnoozeFlowerInput,
   UpsertFloorInput,
   UpsertFlowerInput,
   UpsertPlaceableInput,
+  WaterBatchEventRef,
   WaterFlowerInput,
+  WaterFlowersBatchInput,
   WateringEvent,
   ZoneClimateReadings,
 } from "./types";
@@ -1336,6 +1339,7 @@ export class MockApiClient implements ApiClient {
         flower.watering_history.length - MAX_WATERING_HISTORY_PER_FLOWER,
       );
     }
+    delete flower.snoozed_until;
     flower.updated_at = nowIso;
     this.saveToStorage();
     const payload = this.buildPayload();
@@ -1361,6 +1365,115 @@ export class MockApiClient implements ApiClient {
     const payload = this.buildPayload();
     this.notify(payload);
     return payload;
+  }
+
+  async snoozeFlower(
+    input: SnoozeFlowerInput,
+  ): Promise<{ flower: Flower } & FlowerManagementStatePayload> {
+    const flower = this.data.flowers[input.flower_id];
+    if (!flower) {
+      throw new Error(`Unknown flower_id: ${input.flower_id}`);
+    }
+    const now = new Date();
+    if (input.clear) {
+      delete flower.snoozed_until;
+    } else {
+      const days = input.days;
+      if (
+        typeof days !== "number" ||
+        !Number.isInteger(days) ||
+        days < 1 ||
+        days > 30
+      ) {
+        throw new Error("days must be an integer between 1 and 30");
+      }
+      flower.snoozed_until = formatIsoUtc(
+        new Date(now.getTime() + days * 86_400_000),
+      );
+    }
+    flower.updated_at = formatIsoUtc(now);
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return { flower: structuredClone(flower), ...payload };
+  }
+
+  async waterFlowersBatch(
+    input: WaterFlowersBatchInput,
+  ): Promise<{ watered: WaterBatchEventRef[] } & FlowerManagementStatePayload> {
+    const now = new Date();
+    const tsIso = input.timestamp ?? formatIsoUtc(now);
+    const updatedIso = formatIsoUtc(now);
+    const seen = new Set<string>();
+    const watered: WaterBatchEventRef[] = [];
+
+    for (const flowerId of input.flower_ids) {
+      if (seen.has(flowerId)) continue;
+      seen.add(flowerId);
+      const flower = this.data.flowers[flowerId];
+      if (!flower) continue;
+      const event: WateringEvent = {
+        id: generateId("evt"),
+        timestamp: tsIso,
+        ...(input.note ? { note: input.note } : {}),
+      };
+      flower.watering_history.push(event);
+      if (flower.watering_history.length > MAX_WATERING_HISTORY_PER_FLOWER) {
+        flower.watering_history.splice(
+          0,
+          flower.watering_history.length - MAX_WATERING_HISTORY_PER_FLOWER,
+        );
+      }
+      delete flower.snoozed_until;
+      flower.updated_at = updatedIso;
+      watered.push({ flower_id: flowerId, event_id: event.id });
+    }
+
+    if (watered.length > 0) {
+      this.saveToStorage();
+      const payload = this.buildPayload();
+      this.notify(payload);
+      return { watered, ...payload };
+    }
+    return { watered, ...this.buildPayload() };
+  }
+
+  async unwaterFlowersBatch(
+    events: WaterBatchEventRef[],
+  ): Promise<{ removed_count: number } & FlowerManagementStatePayload> {
+    const byFlower = new Map<string, Set<string>>();
+    for (const ref of events) {
+      let set = byFlower.get(ref.flower_id);
+      if (!set) {
+        set = new Set<string>();
+        byFlower.set(ref.flower_id, set);
+      }
+      set.add(ref.event_id);
+    }
+
+    let removedCount = 0;
+    const updatedIso = formatIsoUtc(new Date());
+    for (const [flowerId, eventIds] of byFlower.entries()) {
+      const flower = this.data.flowers[flowerId];
+      if (!flower) continue;
+      const before = flower.watering_history.length;
+      flower.watering_history = flower.watering_history.filter(
+        (ev) => !eventIds.has(ev.id),
+      );
+      const delta = before - flower.watering_history.length;
+      if (delta > 0) {
+        flower.updated_at = updatedIso;
+        removedCount += delta;
+      }
+    }
+
+    if (removedCount > 0) {
+      this.saveToStorage();
+      const payload = this.buildPayload();
+      this.notify(payload);
+      return { removed_count: removedCount, ...payload };
+    }
+    return { removed_count: removedCount, ...this.buildPayload() };
   }
 
   async uploadPhoto(flowerId: string, file: File): Promise<PlantPhoto> {
