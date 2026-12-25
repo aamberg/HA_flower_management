@@ -961,3 +961,73 @@ async def test_storage_and_coordinator_sunlight_estimate_reset_on_move(
         }
     )
     assert "sunlight_estimate" not in lifted
+
+
+async def test_storage_normalizes_milestone_photo_fields(hass: Any) -> None:
+    storage = FlowerManagementStorage(hass)
+    data = await storage.async_load()
+    long_label = "  " + ("A" * 80) + "  "
+    data["flowers"]["f_photos"] = {
+        "id": "f_photos",
+        "floor_id": DEFAULT_FLOOR_ID,
+        "room_id": None,
+        "name": "Monstera",
+        "x": 1.0,
+        "y": 1.0,
+        "diameter_m": 0.4,
+        "watering_interval_days": 7,
+        "due_soon_hours": 24,
+        "moisture_entity_id": None,
+        "moisture_low_threshold": None,
+        "watering_history": [],
+        "photos": [
+            {
+                "id": "p_legacy",
+                "timestamp": "2026-12-01T10:00:00Z",
+                "filename": "p_legacy.webp",
+                "thumb_filename": "p_legacy_thumb.webp",
+            },
+            {
+                "id": "p_unpinned_with_label",
+                "timestamp": "2026-12-02T10:00:00Z",
+                "filename": "p_unpinned_with_label.webp",
+                "thumb_filename": "p_unpinned_with_label_thumb.webp",
+                "is_milestone": False,
+                "milestone_label": "Should be stripped",
+            },
+            {
+                "id": "p_pinned_long",
+                "timestamp": "2026-12-03T10:00:00Z",
+                "filename": "p_pinned_long.webp",
+                "thumb_filename": "p_pinned_long_thumb.webp",
+                "is_milestone": True,
+                "milestone_label": long_label,
+            },
+            {
+                "id": "p_pinned_blank",
+                "timestamp": "2026-12-04T10:00:00Z",
+                "filename": "p_pinned_blank.webp",
+                "thumb_filename": "p_pinned_blank_thumb.webp",
+                "is_milestone": True,
+                "milestone_label": "   ",
+            },
+        ],
+        "care_info": None,
+        "created_at": "2026-12-01T10:00:00Z",
+        "updated_at": "2026-12-04T10:00:00Z",
+    }
+
+    saved = await storage.async_save(data)
+    photos = saved["flowers"]["f_photos"]["photos"]
+
+    assert photos[0]["is_milestone"] is False
+    assert "milestone_label" not in photos[0]
+
+    assert photos[1]["is_milestone"] is False
+    assert "milestone_label" not in photos[1]
+
+    assert photos[2]["is_milestone"] is True
+    assert photos[2]["milestone_label"] == "A" * 60
+
+    assert photos[3]["is_milestone"] is True
+    assert "milestone_label" not in photos[3]

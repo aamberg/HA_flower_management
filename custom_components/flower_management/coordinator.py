@@ -34,6 +34,8 @@ from .const import (
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
     MAX_FLOWER_HEIGHT_M,
+    MAX_MILESTONE_LABEL_LENGTH,
+    MAX_MILESTONE_PHOTOS_PER_FLOWER,
     MAX_PHOTOS_PER_FLOWER,
     MAX_PLACEABLES,
     MAX_SNOOZE_DAYS,
@@ -59,6 +61,8 @@ from .storage import (
     normalize_north_angle_deg,
     round_m,
 )
+
+_UNSET = object()
 
 
 class FlowerManagementCoordinator:
@@ -1050,10 +1054,16 @@ class FlowerManagementCoordinator:
             photos = flower.setdefault("photos", [])
             photos.append(deepcopy(photo))
             evicted: list[dict[str, Any]] = []
-            if len(photos) > MAX_PHOTOS_PER_FLOWER:
-                overflow = len(photos) - MAX_PHOTOS_PER_FLOWER
-                evicted = photos[:overflow]
-                del photos[:overflow]
+            unpinned_indices = [
+                idx for idx, p in enumerate(photos) if not p.get("is_milestone")
+            ]
+            overflow = len(unpinned_indices) - MAX_PHOTOS_PER_FLOWER
+            if overflow > 0:
+                evict_set = set(unpinned_indices[:overflow])
+                evicted = [photos[idx] for idx in sorted(evict_set)]
+                flower["photos"] = [
+                    p for idx, p in enumerate(photos) if idx not in evict_set
+                ]
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
             for old_photo in evicted:
@@ -1061,6 +1071,55 @@ class FlowerManagementCoordinator:
                     self.hass, flower_id, old_photo
                 )
             return deepcopy(photo)
+
+    async def async_update_photo(
+        self,
+        photo_id: str,
+        *,
+        is_milestone: bool | None = None,
+        milestone_label: Any = _UNSET,
+    ) -> dict[str, Any]:
+        """Update a photo's milestone pin flag and/or optional label."""
+        async with self._lock:
+            for flower in self.data.get("flowers", {}).values():
+                photos = flower.get("photos", [])
+                for photo in photos:
+                    if photo.get("id") != photo_id:
+                        continue
+                    currently_pinned = bool(photo.get("is_milestone", False))
+                    target_pinned = (
+                        bool(is_milestone)
+                        if is_milestone is not None
+                        else currently_pinned
+                    )
+                    if target_pinned and not currently_pinned:
+                        milestone_count = sum(
+                            1 for p in photos if p.get("is_milestone")
+                        )
+                        if milestone_count >= MAX_MILESTONE_PHOTOS_PER_FLOWER:
+                            raise ValueError(
+                                f"Maximum of {MAX_MILESTONE_PHOTOS_PER_FLOWER} milestone photos reached."
+                            )
+                    photo["is_milestone"] = target_pinned
+                    if not target_pinned:
+                        photo.pop("milestone_label", None)
+                    elif milestone_label is not _UNSET:
+                        if milestone_label is None:
+                            photo.pop("milestone_label", None)
+                        else:
+                            trimmed = str(milestone_label).strip()
+                            if len(trimmed) > MAX_MILESTONE_LABEL_LENGTH:
+                                raise ValueError(
+                                    f"milestone_label must be at most {MAX_MILESTONE_LABEL_LENGTH} characters."
+                                )
+                            if trimmed:
+                                photo["milestone_label"] = trimmed
+                            else:
+                                photo.pop("milestone_label", None)
+                    flower["updated_at"] = format_iso_utc(datetime.now(UTC))
+                    await self._async_persist_and_notify()
+                    return deepcopy(photo)
+            raise KeyError(f"Unknown photo_id: {photo_id}")
 
     def find_photo(self, photo_id: str) -> tuple[str, dict[str, Any]] | None:
         """Look up (flower_id, photo_dict) by photo_id in persisted metadata."""

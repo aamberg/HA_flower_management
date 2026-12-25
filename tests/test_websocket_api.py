@@ -1110,3 +1110,144 @@ async def test_ws_snooze_and_batch_watering(
     assert undo_res["result"]["flower_statuses"]["f_two"]["state"] == "unknown"
 
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_photo_update_milestone_pin_label_cap_and_unpin(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 900,
+            "type": f"{DOMAIN}/flower/upsert",
+            "flower_id": "f_ms",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Monstera",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.4,
+        },
+    )
+
+    # Seed 13 photos directly via coordinator
+    for i in range(13):
+        pid = f"p_{i}"
+        photo = {
+            "id": pid,
+            "timestamp": f"2026-12-{i + 1:02d}T10:00:00Z",
+            "filename": f"{pid}.webp",
+            "thumb_filename": f"{pid}_thumb.webp",
+        }
+        coordinator.data["flowers"]["f_ms"]["photos"].append(photo)
+
+    # Pin first photo with whitespace-padded label
+    pin_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 901,
+            "type": f"{DOMAIN}/photo/update",
+            "photo_id": "p_0",
+            "is_milestone": True,
+            "milestone_label": "  First leaf  ",
+        },
+    )
+    assert pin_res["success"] is True
+    assert pin_res["result"]["photo"]["is_milestone"] is True
+    assert pin_res["result"]["photo"]["milestone_label"] == "First leaf"
+
+    # Reject label > 60 chars at WS schema level
+    with pytest.raises(vol.Invalid):
+        await dispatch_ws_command(
+            hass,
+            ws_connection,
+            {
+                "id": 902,
+                "type": f"{DOMAIN}/photo/update",
+                "photo_id": "p_0",
+                "milestone_label": "x" * 61,
+            },
+        )
+
+    # Clear label by passing empty string while keeping pinned
+    clr_label = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 903,
+            "type": f"{DOMAIN}/photo/update",
+            "photo_id": "p_0",
+            "milestone_label": "   ",
+        },
+    )
+    assert clr_label["success"] is True
+    assert clr_label["result"]["photo"]["is_milestone"] is True
+    assert "milestone_label" not in clr_label["result"]["photo"]
+
+    # Pin 11 more photos to reach cap of 12
+    for i in range(1, 12):
+        res = await dispatch_ws_command(
+            hass,
+            ws_connection,
+            {
+                "id": 910 + i,
+                "type": f"{DOMAIN}/photo/update",
+                "photo_id": f"p_{i}",
+                "is_milestone": True,
+            },
+        )
+        assert res["success"] is True
+
+    # 13th pin fails cleanly with invalid_request
+    over_cap = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 930,
+            "type": f"{DOMAIN}/photo/update",
+            "photo_id": "p_12",
+            "is_milestone": True,
+        },
+    )
+    assert over_cap["success"] is False
+    assert over_cap["error"]["code"] == "invalid_request"
+
+    # Unknown photo_id returns not_found
+    missing_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 931,
+            "type": f"{DOMAIN}/photo/update",
+            "photo_id": "does_not_exist",
+            "is_milestone": True,
+        },
+    )
+    assert missing_res["success"] is False
+    assert missing_res["error"]["code"] == "not_found"
+
+    # Unpinning does NOT immediately delete photos even if unpinned count > 5
+    for i in range(6):
+        unpin = await dispatch_ws_command(
+            hass,
+            ws_connection,
+            {
+                "id": 940 + i,
+                "type": f"{DOMAIN}/photo/update",
+                "photo_id": f"p_{i}",
+                "is_milestone": False,
+                "milestone_label": "Cleared",
+            },
+        )
+        assert unpin["success"] is True
+        assert unpin["result"]["photo"]["is_milestone"] is False
+        assert "milestone_label" not in unpin["result"]["photo"]
+
+    assert len(coordinator.data["flowers"]["f_ms"]["photos"]) == 13
+    assert await async_unload_entry(hass, config_entry) is True

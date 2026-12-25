@@ -162,6 +162,8 @@ export interface PlantPhoto {
   filename: string;
   thumb_filename: string;
   ai_health_note?: string;
+  is_milestone?: boolean;
+  milestone_label?: string;
 }
 
 export interface PlantCareInfo {
@@ -360,6 +362,12 @@ export interface WaterFlowersBatchInput {
   flower_ids: string[];
   timestamp?: string;
   note?: string;
+}
+
+export interface UpdatePhotoInput {
+  photo_id: string;
+  is_milestone?: boolean;
+  milestone_label?: string | null;
 }
 
 export interface AiPlantResult {

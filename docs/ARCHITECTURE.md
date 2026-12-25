@@ -143,7 +143,7 @@ export interface Flower {
   moisture_entity_id: string | null;
   moisture_low_threshold: number | null; // percentage e.g. 25
   watering_history: WateringEvent[]; // chronological; capped at latest 10 events
-  photos: PlantPhoto[];   // chronological; capped at latest 5 photos; last element = latest status photo
+  photos: PlantPhoto[];   // chronological; latest 5 unpinned rolling + up to 12 pinned milestones; last element = latest status photo
   care_info: PlantCareInfo | null;
   sunlight_estimate?: PlantSunlightEstimate | null; // per-season daily direct sunlight in minutes (resets on move)
   snoozed_until?: string | null; // optional ISO 8601 UTC timestamp until which due/low-moisture alerts are snoozed
@@ -171,6 +171,8 @@ export interface PlantPhoto {
   filename: string;       // "<photo_id>.webp"
   thumb_filename: string; // "<photo_id>_thumb.webp"
   ai_health_note?: string;
+  is_milestone?: boolean;   // default: false; exempt from the 5-photo rolling cap (separate cap: 12)
+  milestone_label?: string; // optional trimmed label (max 60 chars); omitted when empty or unpinned
 }
 
 export interface PlantCareInfo {
@@ -258,6 +260,7 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 | `flower_management/flower/snooze` | `{ flower_id, days?: 1..30, clear?: boolean }` | Sets `snoozed_until = now + days` or clears it; broadcasts updated state |
 | `flower_management/flower/water_batch` | `{ flower_ids: string[], timestamp?, note? }` | Atomically waters multiple flowers (clearing `snoozed_until`) in a single persist/notify cycle; returns `{ watered: [{ flower_id, event_id }], ...state }` |
 | `flower_management/flower/unwater_batch` | `{ events: [{ flower_id, event_id }] }` | Atomically removes multiple watering events in a single persist/notify cycle (batch Undo) |
+| `flower_management/photo/update` | `{ photo_id, is_milestone?: boolean, milestone_label?: string \| null }` | Updates a photo's milestone pin flag (enforcing max 12 milestones per flower) and optional label (trimmed, max 60 chars; cleared when empty or unpinned); returns `{ photo, ...state }` |
 | `flower_management/flower/ask_ai` | `{ flower_id, language?: "en" \| "de", apply_care_info?: boolean }` | Invokes `ai_service.py` with name, room, watering history, and latest photo; returns structured `AiPlantResult` |
 
 ### 3.2 Authenticated HTTP Photo Endpoints (`http_api.py`)
@@ -269,7 +272,7 @@ All endpoints set `requires_auth = True`.
   - Uses `Pillow` (`ImageOps.exif_transpose`), strips EXIF, saves:
     - `<ha_config>/flower_management/photos/<flower_id>/<photo_id>.webp` (max `1280 px` longest side, quality `84`)
     - `<ha_config>/flower_management/photos/<flower_id>/<photo_id>_thumb.webp` (max `320 px` longest side, quality `78`)
-  - Appends `PlantPhoto` to `flower.photos` (retaining only the latest 5 photos per flower and deleting evicted files on disk), updates `image.<flower>_latest`, broadcasts WS update, returns created `PlantPhoto`.
+  - Appends `PlantPhoto` to `flower.photos` (retaining latest 5 unpinned photos per flower while exempting pinned milestones up to 12 per flower, deleting evicted files on disk), updates `image.<flower>_latest`, broadcasts WS update, returns created `PlantPhoto`.
 - `GET /api/flower_management/photos/{photo_id}` (`?size=full|thumb`)
   - Validates `photo_id` exists in store (prevents path traversal), returns `image/webp` with `Cache-Control: private, max-age=31536000, immutable`.
 - `DELETE /api/flower_management/photos/{photo_id}`

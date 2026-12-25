@@ -589,4 +589,85 @@ describe("MockApiClient", () => {
     expect(undone.flower_statuses.flower_fern?.state).toBe("overdue");
     expect(undone.flower_statuses.flower_fiddle?.state).toBe("due_soon");
   });
+
+  it("supports milestone photo pinning, label sanitization, cap enforcement, and rolling eviction exemption", async () => {
+    const client = new MockApiClient({ persist: false });
+    const prevFileReader = globalThis.FileReader;
+    class FakeFileReader {
+      result: string | null = null;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      readAsDataURL(file: File) {
+        this.result = `data:image/webp;base64,${file.name}`;
+        this.onload?.();
+      }
+    }
+    globalThis.FileReader = FakeFileReader as unknown as typeof FileReader;
+    try {
+      const upload = (name: string) =>
+        client.uploadPhoto(
+          "flower_fern",
+          new File(["x"], name, { type: "image/webp" }),
+        );
+
+      const first = await upload("m1.webp");
+      const pinned = await client.updatePhoto({
+        photo_id: first.id,
+        is_milestone: true,
+        milestone_label: "  New leaf  ",
+      });
+      expect(pinned.photo.is_milestone).toBe(true);
+      expect(pinned.photo.milestone_label).toBe("New leaf");
+
+      // Upload 7 unpinned photos -> pinned milestone is preserved, oldest 2 unpinned evicted
+      const unpinnedIds: string[] = [];
+      for (let i = 1; i <= 7; i++) {
+        unpinnedIds.push((await upload(`u${i}.webp`)).id);
+      }
+
+      let photos = (await client.getState()).data.flowers.flower_fern!.photos;
+      expect(photos.map((p) => p.id)).toEqual([
+        first.id,
+        ...unpinnedIds.slice(-5),
+      ]);
+      expect(await client.getPhotoUrl(first.id)).toContain("m1.webp");
+      expect(await client.getPhotoUrl(unpinnedIds[0]!)).toBe("");
+
+      // Reject label > 60 chars
+      await expect(
+        client.updatePhoto({
+          photo_id: first.id,
+          milestone_label: "x".repeat(61),
+        }),
+      ).rejects.toThrow();
+
+      // Pin 11 more milestones (total 12) by uploading & pinning one by one
+      const extraPinnedIds: string[] = [];
+      for (let i = 2; i <= 12; i++) {
+        const p = await upload(`m${i}.webp`);
+        await client.updatePhoto({ photo_id: p.id, is_milestone: true });
+        extraPinnedIds.push(p.id);
+      }
+      const thirteenth = await upload("m13.webp");
+      await expect(
+        client.updatePhoto({ photo_id: thirteenth.id, is_milestone: true }),
+      ).rejects.toThrow();
+
+      // Unpinning does NOT immediately delete photos even if unpinned count exceeds 5
+      const countBeforeUnpin = (await client.getState()).data.flowers
+        .flower_fern!.photos.length;
+      for (const id of extraPinnedIds.slice(0, 6)) {
+        const res = await client.updatePhoto({
+          photo_id: id,
+          is_milestone: false,
+        });
+        expect(res.photo.is_milestone).toBe(false);
+        expect(res.photo.milestone_label).toBeUndefined();
+      }
+      photos = (await client.getState()).data.flowers.flower_fern!.photos;
+      expect(photos).toHaveLength(countBeforeUnpin);
+    } finally {
+      globalThis.FileReader = prevFileReader;
+    }
+  });
 });

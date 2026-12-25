@@ -24,6 +24,7 @@ from .const import (
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
     MAX_FLOWER_HEIGHT_M,
+    MAX_MILESTONE_LABEL_LENGTH,
     MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
     SCHEMA_VERSION,
@@ -310,6 +311,23 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
     }
 
 
+def _normalize_photo(photo: dict[str, Any]) -> dict[str, Any]:
+    """Normalize a plant photo record (backwards-compatible with legacy records)."""
+    normalized = deepcopy(photo)
+    is_milestone = bool(normalized.get("is_milestone", False))
+    normalized["is_milestone"] = is_milestone
+    raw_label = normalized.get("milestone_label")
+    if is_milestone and isinstance(raw_label, str):
+        trimmed = raw_label.strip()[:MAX_MILESTONE_LABEL_LENGTH]
+        if trimmed:
+            normalized["milestone_label"] = trimmed
+        else:
+            normalized.pop("milestone_label", None)
+    else:
+        normalized.pop("milestone_label", None)
+    return normalized
+
+
 def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
     """Normalize a flower record and round meter coordinates/diameter."""
     fid = str(flower.get("id") or flower_id)
@@ -353,7 +371,11 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
             else None
         ),
         "watering_history": deepcopy(flower.get("watering_history") or []),
-        "photos": deepcopy(flower.get("photos") or []),
+        "photos": [
+            _normalize_photo(photo)
+            for photo in (flower.get("photos") or [])
+            if isinstance(photo, dict)
+        ],
         "care_info": deepcopy(flower.get("care_info")),
         "created_at": str(flower.get("created_at") or ""),
         "updated_at": str(flower.get("updated_at") or ""),

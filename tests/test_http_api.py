@@ -300,3 +300,44 @@ async def test_http_photo_upload_retains_latest_five_and_deletes_oldest_files(
         assert (photo_dir / kept_photo["filename"]).is_file()
         assert (photo_dir / kept_photo["thumb_filename"]).is_file()
 
+
+async def test_http_photo_upload_exempts_pinned_milestones_from_rolling_cap(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    coordinator, upload_view, _item_view = await _setup_with_flower(hass, config_entry)
+    jpeg = _make_jpeg()
+
+    async def _upload() -> dict[str, Any]:
+        req = web.Request(
+            app={"hass": hass},
+            content_length=len(jpeg) + 128,
+            multipart_reader=_FakeMultipartReader([_FakeMultipartPart("file", jpeg)]),
+        )
+        resp = await upload_view.post(req, "f_ficus")
+        assert resp.status == 201
+        return resp.json_data()
+
+    first = await _upload()
+    await coordinator.async_update_photo(
+        first["id"],
+        is_milestone=True,
+        milestone_label="Arrival",
+    )
+
+    unpinned: list[dict[str, Any]] = []
+    for _ in range(7):
+        unpinned.append(await _upload())
+
+    photos = coordinator.data["flowers"]["f_ficus"]["photos"]
+    assert [p["id"] for p in photos] == [first["id"], *[p["id"] for p in unpinned[-5:]]]
+    assert photos[0]["is_milestone"] is True
+    assert photos[0]["milestone_label"] == "Arrival"
+
+    photo_dir = Path(hass.config.path(DOMAIN, "photos", "f_ficus"))
+    assert (photo_dir / first["filename"]).is_file()
+    assert (photo_dir / first["thumb_filename"]).is_file()
+    for old_photo in unpinned[:2]:
+        assert not (photo_dir / old_photo["filename"]).exists()
+        assert not (photo_dir / old_photo["thumb_filename"]).exists()
+
