@@ -282,15 +282,17 @@
 .fm-drawer-action-water {
   flex: 1 1 auto;
   justify-content: center;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 10px;
   font-weight: 650;
+  white-space: nowrap;
 }
 
 .fm-drawer-action-ai {
   flex: 0 0 auto;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 10px;
+  white-space: nowrap;
 }
 
 .fm-drawer-tabs {

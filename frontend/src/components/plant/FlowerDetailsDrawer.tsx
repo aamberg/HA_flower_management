@@ -1,6 +1,8 @@
 import {
   Camera,
   Check,
+  ChevronDown,
+  Clock,
   CloudSun,
   Droplets,
   Loader2,
@@ -67,6 +69,8 @@ export interface FlowerDetailsDrawerProps {
   onUpsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   onWaterFlower: (flowerId: string, note?: string) => Promise<void>;
   onUnwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
+  onSnoozeFlower: (flowerId: string, days: number) => Promise<void>;
+  onUnsnoozeFlower: (flowerId: string) => Promise<void>;
   onUploadPhoto: (flowerId: string, file: File) => Promise<void>;
   onDeletePhoto: (photoId: string) => Promise<void>;
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
@@ -102,6 +106,8 @@ export function FlowerDetailsDrawer({
   onUpsertFlower,
   onWaterFlower,
   onUnwaterFlower,
+  onSnoozeFlower,
+  onUnsnoozeFlower,
   onUploadPhoto,
   onDeletePhoto,
   getPhotoUrl,
@@ -138,6 +144,9 @@ export function FlowerDetailsDrawer({
   const [waterNote, setWaterNote] = useState("");
 
   const [watering, setWatering] = useState(false);
+  const [snoozing, setSnoozing] = useState(false);
+  const [snoozeMenuOpen, setSnoozeMenuOpen] = useState(false);
+  const snoozeMenuRef = useRef<HTMLDivElement | null>(null);
   const [savingSetup, setSavingSetup] = useState(false);
   const [askingAi, setAskingAi] = useState(false);
   const [calculatingSun, setCalculatingSun] = useState(false);
@@ -201,10 +210,59 @@ export function FlowerDetailsDrawer({
     setLastAiResult(null);
     setAiError(null);
     setEditingName(false);
+    setSnoozeMenuOpen(false);
     setHeroLightboxOpen(false);
     setHeroLightboxId(null);
     setHeroThumbUrls({});
   }, [flower.id]);
+
+  // Close Still Moist popover on outside click or Escape
+  useEffect(() => {
+    if (!snoozeMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node | null;
+      if (
+        snoozeMenuRef.current &&
+        target &&
+        !snoozeMenuRef.current.contains(target)
+      ) {
+        setSnoozeMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSnoozeMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [snoozeMenuOpen]);
+
+  const handleSnoozeOption = async (days: number) => {
+    setSnoozeMenuOpen(false);
+    if (snoozing) return;
+    setSnoozing(true);
+    try {
+      await onSnoozeFlower(flower.id, days);
+    } finally {
+      setSnoozing(false);
+    }
+  };
+
+  const handleClearSnooze = async () => {
+    setSnoozeMenuOpen(false);
+    if (snoozing) return;
+    setSnoozing(true);
+    try {
+      await onUnsnoozeFlower(flower.id);
+    } finally {
+      setSnoozing(false);
+    }
+  };
 
   // Load latest photo for Sticky Hero Header
   useEffect(() => {
@@ -452,7 +510,8 @@ export function FlowerDetailsDrawer({
   };
 
   const stateKey = status?.state ?? "unknown";
-  const statusPillText = formatDrawerStatusPill(t, status);
+  const isSnoozed = Boolean(status?.is_snoozed);
+  const statusPillText = formatDrawerStatusPill(t, status, language);
   const locationSubtitle = resolveFlowerLocationSubtitle(
     flower,
     floor,
@@ -634,7 +693,9 @@ export function FlowerDetailsDrawer({
                       <Pencil size={13} />
                     </button>
                   </div>
-                  <span className={`fm-pill fm-pill-${stateKey}`}>
+                  <span
+                    className={`fm-pill ${isSnoozed ? "fm-pill-snoozed" : `fm-pill-${stateKey}`}`}
+                  >
                     {statusPillText}
                   </span>
                 </div>
@@ -648,7 +709,7 @@ export function FlowerDetailsDrawer({
             )}
           </div>
 
-          {/* Primary Action Row: Water Now + AskAI */}
+          {/* Primary Action Row: Water Now + Still Moist ▾ + AskAI */}
           <div className="fm-drawer-actions">
             <button
               type="button"
@@ -665,6 +726,61 @@ export function FlowerDetailsDrawer({
                 {watering ? t("care.watering") : t("plant.waterNowAction")}
               </span>
             </button>
+
+            <div className="fm-drawer-snooze-wrap" ref={snoozeMenuRef}>
+              <button
+                type="button"
+                className={`fm-btn fm-btn-secondary fm-drawer-action-snooze ${isSnoozed ? "is-snoozed" : ""}`}
+                disabled={snoozing}
+                aria-haspopup="menu"
+                aria-expanded={snoozeMenuOpen}
+                onClick={() => setSnoozeMenuOpen((open) => !open)}
+              >
+                {snoozing ? (
+                  <Loader2 size={14} className="fm-spin" aria-hidden="true" />
+                ) : (
+                  <Clock size={14} aria-hidden="true" />
+                )}
+                <span>{t("plant.stillMoist")}</span>
+                <ChevronDown size={13} aria-hidden="true" />
+              </button>
+
+              {snoozeMenuOpen && (
+                <div
+                  className="fm-drawer-snooze-menu"
+                  role="menu"
+                  aria-label={t("plant.stillMoist")}
+                >
+                  {[1, 2, 3].map((days) => (
+                    <button
+                      key={days}
+                      type="button"
+                      role="menuitem"
+                      className="fm-drawer-snooze-item"
+                      onClick={() => void handleSnoozeOption(days)}
+                    >
+                      {days === 1
+                        ? t("plant.snoozeOneDay")
+                        : t("plant.snoozeDays", { days })}
+                    </button>
+                  ))}
+                  {isSnoozed && (
+                    <>
+                      <div className="fm-drawer-snooze-sep" role="separator" />
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="fm-drawer-snooze-item is-clear"
+                        onClick={() => void handleClearSnooze()}
+                      >
+                        <RotateCcw size={13} aria-hidden="true" />
+                        <span>{t("plant.clearSnooze")}</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
