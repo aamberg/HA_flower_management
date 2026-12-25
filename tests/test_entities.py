@@ -1,12 +1,19 @@
-"""Unit tests for dynamic HA sensor, button, image entities, panel & services."""
+"""Unit tests for dynamic HA sensor, button, image, todo, calendar entities, panel & services."""
 
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
+from homeassistant.components.sensor import SensorStateClass
+from homeassistant.components.todo import (
+    TodoItem,
+    TodoItemStatus,
+    TodoListEntityFeature,
+)
 from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.flower_management import (
@@ -15,6 +22,7 @@ from custom_components.flower_management import (
     async_setup_entry,
     async_unload_entry,
 )
+from custom_components.flower_management.calendar import FlowerWateringCalendarEntity
 from custom_components.flower_management.const import (
     DEFAULT_FLOOR_ID,
     DOMAIN,
@@ -23,10 +31,13 @@ from custom_components.flower_management.const import (
     PANEL_URL_PATH,
 )
 from custom_components.flower_management.sensor import (
+    FlowerGlobalSummarySensor,
     FlowerStatusSensor,
     RoomFlowerStatusSensor,
     ZoneFlowerStatusSensor,
 )
+from custom_components.flower_management.status import format_iso_utc
+from custom_components.flower_management.todo import FlowerCareTodoListEntity
 
 
 async def test_setup_registers_panel_services_and_dynamic_entities(
@@ -225,3 +236,355 @@ async def test_setup_registers_panel_services_and_dynamic_entities(
     assert PANEL_URL_PATH not in hass._panels
     assert not hass.services.has_service(DOMAIN, SERVICE_WATER_FLOWER)
     assert not hass.services.has_service(DOMAIN, SERVICE_ASK_AI)
+
+
+async def test_global_summary_sensors_update_live(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    sensors = hass.config_entries.entities["sensor"]
+    summary_by_uid = {
+        e.unique_id: e
+        for e in sensors
+        if isinstance(e, FlowerGlobalSummarySensor)
+    }
+    assert set(summary_by_uid.keys()) == {
+        f"{DOMAIN}_overdue_count",
+        f"{DOMAIN}_due_soon_count",
+        f"{DOMAIN}_total_plants",
+    }
+
+    overdue_sensor = summary_by_uid[f"{DOMAIN}_overdue_count"]
+    due_soon_sensor = summary_by_uid[f"{DOMAIN}_due_soon_count"]
+    total_sensor = summary_by_uid[f"{DOMAIN}_total_plants"]
+
+    for sensor in (overdue_sensor, due_soon_sensor, total_sensor):
+        assert sensor.state_class == SensorStateClass.MEASUREMENT
+        assert sensor.native_value == 0
+
+    now = datetime.now(UTC)
+
+    # Add 3 plants: 1 overdue, 1 due_soon, 1 ok
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_overdue",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Fern",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 5,
+        }
+    )
+    await coordinator.async_water_flower(
+        "f_overdue", timestamp=format_iso_utc(now - timedelta(days=7))
+    )
+
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_due_soon",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Pothos",
+            "x": 2.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 5,
+            "due_soon_hours": 24,
+        }
+    )
+    await coordinator.async_water_flower(
+        "f_due_soon", timestamp=format_iso_utc(now - timedelta(days=4, hours=12))
+    )
+
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_ok",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Snake Plant",
+            "x": 3.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 14,
+        }
+    )
+    await coordinator.async_water_flower(
+        "f_ok", timestamp=format_iso_utc(now - timedelta(days=1))
+    )
+
+    assert overdue_sensor.native_value == 1
+    assert overdue_sensor.extra_state_attributes == {
+        "flower_ids": ["f_overdue"],
+        "flower_names": ["Fern"],
+    }
+    assert due_soon_sensor.native_value == 1
+    assert due_soon_sensor.extra_state_attributes == {
+        "flower_ids": ["f_due_soon"],
+        "flower_names": ["Pothos"],
+    }
+    assert total_sensor.native_value == 3
+    assert total_sensor.extra_state_attributes["overdue_count"] == 1
+    assert total_sensor.extra_state_attributes["due_soon_count"] == 1
+    assert total_sensor.extra_state_attributes["ok_count"] == 1
+    assert total_sensor.extra_state_attributes["unknown_count"] == 0
+    assert total_sensor.extra_state_attributes["snoozed_count"] == 0
+    assert hass.states.get(overdue_sensor.entity_id).state == "1"
+    assert hass.states.get(due_soon_sensor.entity_id).state == "1"
+    assert hass.states.get(total_sensor.entity_id).state == "3"
+
+    # Snoozing overdue plant clears it from overdue_count and increments snoozed_count
+    await coordinator.async_snooze_flower("f_overdue", days=2)
+    assert overdue_sensor.native_value == 0
+    assert total_sensor.extra_state_attributes["snoozed_count"] == 1
+    assert hass.states.get(overdue_sensor.entity_id).state == "0"
+
+
+async def test_todo_care_list_and_checkoff_waters_plant(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    todo_entities = hass.config_entries.entities["todo"]
+    assert len(todo_entities) == 1
+    todo_entity = todo_entities[0]
+    assert isinstance(todo_entity, FlowerCareTodoListEntity)
+    assert todo_entity.unique_id == f"{DOMAIN}_care_todo"
+    assert todo_entity.name == "Flower Management Care"
+    assert todo_entity.supported_features == TodoListEntityFeature.UPDATE_TODO_ITEM
+    assert todo_entity.todo_items == []
+
+    # Add a room so location appears in summary
+    await coordinator.async_save_floorplan(
+        DEFAULT_FLOOR_ID,
+        vertices={
+            "v1": {"id": "v1", "x": 0.0, "y": 0.0},
+            "v2": {"id": "v2", "x": 4.0, "y": 0.0},
+            "v3": {"id": "v3", "x": 4.0, "y": 4.0},
+            "v4": {"id": "v4", "x": 0.0, "y": 4.0},
+        },
+        walls={
+            "w1": {"id": "w1", "start_vertex_id": "v1", "end_vertex_id": "v2"},
+            "w2": {"id": "w2", "start_vertex_id": "v2", "end_vertex_id": "v3"},
+            "w3": {"id": "w3", "start_vertex_id": "v3", "end_vertex_id": "v4"},
+            "w4": {"id": "w4", "start_vertex_id": "v4", "end_vertex_id": "v1"},
+        },
+        rooms={
+            "room_1": {
+                "id": "room_1",
+                "name": "Living Room",
+                "vertex_ids": ["v1", "v2", "v3", "v4"],
+                "wall_ids": ["w1", "w2", "w3", "w4"],
+            }
+        },
+    )
+
+    now = datetime.now(UTC)
+
+    # Overdue plant inside Living Room
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_monstera",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Monstera",
+            "x": 2.0,
+            "y": 2.0,
+            "diameter_m": 0.4,
+            "watering_interval_days": 7,
+        }
+    )
+    await coordinator.async_water_flower(
+        "f_monstera", timestamp=format_iso_utc(now - timedelta(days=9))
+    )
+
+    # Due soon plant outside room
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_basil",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Basil",
+            "x": 8.0,
+            "y": 8.0,
+            "diameter_m": 0.25,
+            "watering_interval_days": 3,
+            "due_soon_hours": 24,
+        }
+    )
+    await coordinator.async_water_flower(
+        "f_basil", timestamp=format_iso_utc(now - timedelta(days=2, hours=12))
+    )
+
+    # Healthy plant (should not appear)
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_cactus",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Cactus",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.2,
+            "watering_interval_days": 21,
+        }
+    )
+    await coordinator.async_water_flower(
+        "f_cactus", timestamp=format_iso_utc(now - timedelta(days=1))
+    )
+
+    items = todo_entity.todo_items
+    assert len(items) == 2
+    # Overdue item comes first
+    assert items[0].uid == "f_monstera"
+    assert items[0].summary == "Water Monstera (Living Room)"
+    assert items[0].status == TodoItemStatus.NEEDS_ACTION
+    assert items[0].due == (now - timedelta(days=2)).date()
+    assert items[0].description == "Overdue: watering schedule"
+
+    assert items[1].uid == "f_basil"
+    assert items[1].summary == "Water Basil"
+    assert items[1].status == TodoItemStatus.NEEDS_ACTION
+    assert items[1].due == (now + timedelta(hours=12)).date()
+    assert items[1].description == "Due soon: watering schedule"
+
+    # Checking off Monstera waters it and removes it from active items
+    await todo_entity.async_update_todo_item(
+        TodoItem(uid="f_monstera", status=TodoItemStatus.COMPLETED)
+    )
+    assert len(coordinator.data["flowers"]["f_monstera"]["watering_history"]) == 2
+    remaining = todo_entity.todo_items
+    assert [item.uid for item in remaining] == ["f_basil"]
+    assert hass.states.get(todo_entity.entity_id).state == "1"
+
+    # Unknown UID raises HomeAssistantError
+    with pytest.raises(HomeAssistantError):
+        await todo_entity.async_update_todo_item(
+            TodoItem(uid="does_not_exist", status=TodoItemStatus.COMPLETED)
+        )
+
+
+async def test_watering_calendar_projection(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    cal_entities = hass.config_entries.entities["calendar"]
+    assert len(cal_entities) == 1
+    calendar = cal_entities[0]
+    assert isinstance(calendar, FlowerWateringCalendarEntity)
+    assert calendar.unique_id == f"{DOMAIN}_watering_calendar"
+    assert calendar.name == "Flower Management"
+    assert calendar.event is None
+
+    now = datetime.now(UTC)
+    today = now.date()
+
+    # 1. Overdue plant (last watered 10 days ago, interval 7d) -> clamped to today, then +7d, +14d
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_overdue",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Fern",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 7,
+        }
+    )
+    await coordinator.async_water_flower(
+        "f_overdue", timestamp=format_iso_utc(now - timedelta(days=10))
+    )
+
+    # 2. Scheduled plant (watered 2 days ago, interval 5d) -> next in 3 days, then +5d, +10d
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_scheduled",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Calathea",
+            "x": 2.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 5,
+        }
+    )
+    await coordinator.async_water_flower(
+        "f_scheduled", timestamp=format_iso_utc(now - timedelta(days=2))
+    )
+
+    # 3. Snoozed plant (interval 4d, snoozed for 6d) -> first occurrence at +6d, then +10d
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_snoozed",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Ficus",
+            "x": 3.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 4,
+        }
+    )
+    await coordinator.async_water_flower(
+        "f_snoozed", timestamp=format_iso_utc(now - timedelta(days=5))
+    )
+    await coordinator.async_snooze_flower("f_snoozed", days=6)
+
+    # 4. Unconfigured plant (no interval, never watered) -> omitted
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_unconfigured",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Mystery",
+            "x": 4.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+        }
+    )
+
+    # Soonest event should be today's overdue Fern
+    soonest = calendar.event
+    assert soonest is not None
+    assert soonest.summary == "Water Fern"
+    assert soonest.start == today
+    assert soonest.end == today + timedelta(days=1)
+    assert soonest.description == "Overdue"
+
+    # Query 15-day window [today, today + 15d)
+    range_start = datetime(today.year, today.month, today.day, tzinfo=UTC)
+    range_end = range_start + timedelta(days=15)
+    events = await calendar.async_get_events(hass, range_start, range_end)
+
+    fern_dates = [ev.start for ev in events if ev.summary == "Water Fern"]
+    assert fern_dates == [
+        today,
+        today + timedelta(days=7),
+        today + timedelta(days=14),
+    ]
+
+    calathea_dates = [ev.start for ev in events if ev.summary == "Water Calathea"]
+    assert calathea_dates == [
+        today + timedelta(days=3),
+        today + timedelta(days=8),
+        today + timedelta(days=13),
+    ]
+
+    ficus_events = [ev for ev in events if ev.summary == "Water Ficus"]
+    assert [ev.start for ev in ficus_events] == [
+        today + timedelta(days=6),
+        today + timedelta(days=10),
+        today + timedelta(days=14),
+    ]
+    assert ficus_events[0].description == "Snoozed watering"
+    assert ficus_events[1].description == "Recurring watering (every 4d)"
+
+    # Mystery unconfigured plant produces no events
+    assert all(ev.summary != "Water Mystery" for ev in events)
+
+    # All events are valid all-day events (end == start + 1 day)
+    for ev in events:
+        assert ev.end == ev.start + timedelta(days=1)
+
+    # Empty/reversed range returns [] safely
+    assert await calendar.async_get_events(hass, range_end, range_start) == []

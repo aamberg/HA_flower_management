@@ -13,7 +13,8 @@ import sys
 import types
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import StrEnum
+from datetime import date, datetime
+from enum import IntFlag, StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +40,8 @@ def _install_ha_stubs() -> None:
     ha_sensor = types.ModuleType("homeassistant.components.sensor")
     ha_button = types.ModuleType("homeassistant.components.button")
     ha_image = types.ModuleType("homeassistant.components.image")
+    ha_todo = types.ModuleType("homeassistant.components.todo")
+    ha_calendar = types.ModuleType("homeassistant.components.calendar")
     ha_diagnostics = types.ModuleType("homeassistant.components.diagnostics")
     ha_helpers = types.ModuleType("homeassistant.helpers")
     ha_storage = types.ModuleType("homeassistant.helpers.storage")
@@ -55,6 +58,8 @@ def _install_ha_stubs() -> None:
         SENSOR = "sensor"
         BUTTON = "button"
         IMAGE = "image"
+        TODO = "todo"
+        CALENDAR = "calendar"
 
     ha_const.Platform = Platform
 
@@ -425,15 +430,20 @@ def _install_ha_stubs() -> None:
     ha_http.StaticPathConfig = StaticPathConfig
     ha_http.HomeAssistantView = HomeAssistantView
 
-    # Entity base classes (sensor, button, image)
+    # Entity base classes (sensor, button, image, todo, calendar)
     class Entity:
         hass: HomeAssistant | None = None
         entity_id: str | None = None
+        _attr_name: str | None = None
         _attr_unique_id: str | None = None
         _attr_device_info: Any = None
         _attr_icon: str | None = None
         _attr_should_poll: bool = False
         removed: bool = False
+
+        @property
+        def name(self) -> str | None:
+            return self._attr_name
 
         @property
         def unique_id(self) -> str | None:
@@ -466,8 +476,22 @@ def _install_ha_stubs() -> None:
         async def async_remove(self, *, force_remove: bool = False) -> None:
             self.removed = True
 
+    class SensorStateClass(StrEnum):
+        MEASUREMENT = "measurement"
+        TOTAL = "total"
+        TOTAL_INCREASING = "total_increasing"
+
     class SensorEntity(Entity):
-        pass
+        _attr_state_class: SensorStateClass | None = None
+        _attr_native_unit_of_measurement: str | None = None
+
+        @property
+        def state_class(self) -> SensorStateClass | None:
+            return self._attr_state_class
+
+        @property
+        def native_unit_of_measurement(self) -> str | None:
+            return self._attr_native_unit_of_measurement
 
     class ButtonEntity(Entity):
         async def async_press(self) -> None:
@@ -483,9 +507,79 @@ def _install_ha_stubs() -> None:
         def content_type(self) -> str:
             return self._attr_content_type
 
+    class TodoItemStatus(StrEnum):
+        NEEDS_ACTION = "needs_action"
+        COMPLETED = "completed"
+
+    class TodoListEntityFeature(IntFlag):
+        CREATE_TODO_ITEM = 1
+        DELETE_TODO_ITEM = 2
+        UPDATE_TODO_ITEM = 4
+        MOVE_TODO_ITEM = 8
+        SET_DUE_DATE_ON_ITEM = 16
+        SET_DUE_DATETIME_ON_ITEM = 32
+        SET_DESCRIPTION_ON_ITEM = 64
+
+    @dataclass
+    class TodoItem:
+        summary: str | None = None
+        uid: str | None = None
+        status: TodoItemStatus | None = None
+        due: date | datetime | None = None
+        description: str | None = None
+
+    class TodoListEntity(Entity):
+        _attr_supported_features: TodoListEntityFeature = TodoListEntityFeature(0)
+
+        @property
+        def supported_features(self) -> TodoListEntityFeature:
+            return self._attr_supported_features
+
+        @property
+        def todo_items(self) -> list[TodoItem] | None:
+            return None
+
+        @property
+        def native_value(self) -> int:
+            items = self.todo_items or []
+            return sum(1 for item in items if item.status == TodoItemStatus.NEEDS_ACTION)
+
+    @dataclass
+    class CalendarEvent:
+        start: date | datetime
+        end: date | datetime
+        summary: str
+        description: str | None = None
+        location: str | None = None
+        uid: str | None = None
+
+    class CalendarEntity(Entity):
+        @property
+        def event(self) -> CalendarEvent | None:
+            return None
+
+        async def async_get_events(
+            self,
+            hass: HomeAssistant,
+            start_date: datetime,
+            end_date: datetime,
+        ) -> list[CalendarEvent]:
+            raise NotImplementedError
+
+        @property
+        def native_value(self) -> str:
+            return "on" if self.event is not None else "off"
+
     ha_sensor.SensorEntity = SensorEntity
+    ha_sensor.SensorStateClass = SensorStateClass
     ha_button.ButtonEntity = ButtonEntity
     ha_image.ImageEntity = ImageEntity
+    ha_todo.TodoItem = TodoItem
+    ha_todo.TodoItemStatus = TodoItemStatus
+    ha_todo.TodoListEntity = TodoListEntity
+    ha_todo.TodoListEntityFeature = TodoListEntityFeature
+    ha_calendar.CalendarEntity = CalendarEntity
+    ha_calendar.CalendarEvent = CalendarEvent
 
     def async_redact_data(data: Any, to_redact: Any) -> Any:
         if isinstance(data, dict):
@@ -645,6 +739,8 @@ def _install_ha_stubs() -> None:
     ha_components.sensor = ha_sensor
     ha_components.button = ha_button
     ha_components.image = ha_image
+    ha_components.todo = ha_todo
+    ha_components.calendar = ha_calendar
     ha_components.diagnostics = ha_diagnostics
     ha.helpers = ha_helpers
     ha_helpers.storage = ha_storage
@@ -669,6 +765,8 @@ def _install_ha_stubs() -> None:
     sys.modules["homeassistant.components.sensor"] = ha_sensor
     sys.modules["homeassistant.components.button"] = ha_button
     sys.modules["homeassistant.components.image"] = ha_image
+    sys.modules["homeassistant.components.todo"] = ha_todo
+    sys.modules["homeassistant.components.calendar"] = ha_calendar
     sys.modules["homeassistant.components.diagnostics"] = ha_diagnostics
     sys.modules["homeassistant.helpers"] = ha_helpers
     sys.modules["homeassistant.helpers.storage"] = ha_storage
