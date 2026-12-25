@@ -156,8 +156,14 @@ async def test_setup_registers_panel_services_and_dynamic_entities(
         == "With fertilizer"
     )
 
-    # Low soil moisture flips flower & room sensors to overdue
+    # Low soil moisture is suppressed during the 1-hour post-watering grace window
     hass.states.async_set("sensor.soil_monstera", "15")
+    assert f_sensor.native_value == "ok"
+
+    # Once the 1-hour grace window expires, low soil moisture flips flower & room sensors to overdue
+    coordinator.data["flowers"]["f_monstera"]["watering_history"] = [
+        {"id": "w_old", "timestamp": "2020-01-01T00:00:00Z"}
+    ]
     assert f_sensor.native_value == "overdue"
     assert f_sensor.icon == "mdi:water-alert"
     assert f_sensor.extra_state_attributes["moisture_value"] == 15.0
