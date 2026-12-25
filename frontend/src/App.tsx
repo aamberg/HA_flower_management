@@ -576,6 +576,12 @@ export function App({
             await store.waterFlower({ flower_id: flowerId, note });
           }}
           onUnwaterFlower={store.unwaterFlower}
+          onSnoozeFlower={async (flowerId, days) => {
+            await store.snoozeFlower({ flower_id: flowerId, days });
+          }}
+          onUnsnoozeFlower={async (flowerId) => {
+            await store.snoozeFlower({ flower_id: flowerId, clear: true });
+          }}
           onUploadPhoto={async (flowerId, file) => {
             await store.uploadPhoto(flowerId, file);
           }}

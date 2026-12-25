@@ -204,6 +204,32 @@ describe("flowerDetailsHelpers", () => {
         }),
       ).toBe("Overdue 2d");
     });
+
+    it("formats active snooze indicator in EN and DE", () => {
+      const snoozedStatus: ComputedFlowerStatus = {
+        state: "ok",
+        reason: "snoozed",
+        last_watered_at: null,
+        next_water_at: "2026-12-27T12:00:00.000Z",
+        hours_until_water: 48,
+        moisture_value: null,
+        is_snoozed: true,
+        snoozed_until: "2026-12-27T12:00:00.000Z",
+      };
+      expect(formatDrawerStatusPill(tEn, snoozedStatus, "en")).toMatch(
+        /^Snoozed until /,
+      );
+      expect(formatDrawerStatusPill(tDe, snoozedStatus, "de")).toMatch(
+        /^Pausiert bis /,
+      );
+      expect(
+        formatDrawerStatusPill(
+          tEn,
+          { ...snoozedStatus, snoozed_until: null },
+          "en",
+        ),
+      ).toBe("Snoozed");
+    });
   });
 
   describe("computeSunlightBarPercents", () => {

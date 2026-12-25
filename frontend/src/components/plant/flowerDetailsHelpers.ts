@@ -87,7 +87,21 @@ export function formatClimateReading(reading: ClimateReading): string {
 export function formatDrawerStatusPill(
   t: Translator,
   status: ComputedFlowerStatus | undefined,
+  language: "en" | "de" = "en",
 ): string {
+  if (status?.is_snoozed) {
+    if (status.snoozed_until) {
+      const date = new Date(status.snoozed_until);
+      if (!Number.isNaN(date.getTime())) {
+        const formatted = new Intl.DateTimeFormat(
+          language === "de" ? "de-DE" : "en-US",
+          { month: "short", day: "numeric" },
+        ).format(date);
+        return t("plant.snoozedUntil", { date: formatted });
+      }
+    }
+    return t("care.snoozedBadge");
+  }
   const state = status?.state ?? "unknown";
   if (state === "overdue") {
     if (status?.reason === "low_moisture") {
