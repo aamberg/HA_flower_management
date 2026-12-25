@@ -42,6 +42,7 @@ export interface PlantsSceneHandles {
   setShadowsEnabled: (enabled: boolean) => void;
   applyTheme: (theme: ThemeMode) => void;
   setWateringRunMode: (enabled: boolean) => void;
+  setWateringRunWateredIds: (ids: ReadonlySet<string>) => void;
   updatePulse: (timeSec: number, reducedMotion: boolean) => boolean;
   dispose: () => void;
 }
@@ -540,11 +541,14 @@ export function buildPlantsMeshes(
   const shadowMeshes: THREE.Mesh[] = [];
   const guideMeshes: THREE.Mesh[] = [];
   const pulseRingEntries: Array<{
+    flowerId: string;
     mesh: THREE.Mesh;
     baseScale: number;
     state: "overdue" | "due_soon";
   }> = [];
-  const dimmablePlants: Array<{
+  const plantVisualEntries: Array<{
+    flowerId: string;
+    isDue: boolean;
     meshes: Array<{
       mesh: THREE.Mesh;
       originalMat: THREE.Material;
@@ -554,6 +558,30 @@ export function buildPlantsMeshes(
     guideMesh: THREE.Mesh | null;
   }> = [];
   let wateringRunActive = false;
+  let wateringRunWateredIds: ReadonlySet<string> = new Set();
+
+  function applyWateringRunVisuals(): void {
+    for (const plant of plantVisualEntries) {
+      const shouldDim =
+        wateringRunActive &&
+        (!plant.isDue || wateringRunWateredIds.has(plant.flowerId));
+      for (const entry of plant.meshes) {
+        entry.mesh.material = shouldDim ? entry.dimmedMat : entry.originalMat;
+      }
+      plant.shadowMesh.visible = !shouldDim;
+      if (plant.guideMesh) {
+        plant.guideMesh.visible = !shouldDim;
+      }
+    }
+    for (const entry of pulseRingEntries) {
+      const showPulse =
+        wateringRunActive && !wateringRunWateredIds.has(entry.flowerId);
+      entry.mesh.visible = showPulse;
+      if (!showPulse) {
+        entry.mesh.scale.set(entry.baseScale, 1, entry.baseScale);
+      }
+    }
+  }
 
   for (const flower of flowers) {
     const status = statuses[flower.id];
@@ -632,6 +660,7 @@ export function buildPlantsMeshes(
       pulseMesh.visible = false;
       bodyGroup.add(pulseMesh);
       pulseRingEntries.push({
+        flowerId: flower.id,
         mesh: pulseMesh,
         baseScale: ringScale,
         state: pulseState,
@@ -693,38 +722,42 @@ export function buildPlantsMeshes(
     foliageGroup.scale.set(1, foliageScaleY, 1);
     const canopyTopLocalY = potHeight + desiredFoliageHeight;
 
-    // Track non-due plants so Watering Run mode can swap them to shared dimmed materials
-    if (!isDue) {
-      const meshes: Array<{
-        mesh: THREE.Mesh;
-        originalMat: THREE.Material;
-        dimmedMat: THREE.Material;
-      }> = [
-        {
-          mesh: ringMesh,
-          originalMat: cache.ringMaterials[statusState],
-          dimmedMat: cache.dimmedRingMat,
-        },
-        { mesh: potMesh, originalMat: potMat, dimmedMat: cache.dimmedPotMat },
-        { mesh: rimMesh, originalMat: potMat, dimmedMat: cache.dimmedPotMat },
-        {
-          mesh: soilMesh,
-          originalMat: cache.soilMat,
-          dimmedMat: cache.dimmedSoilMat,
-        },
-      ];
-      foliageGroup.traverse((obj) => {
-        if (!(obj as THREE.Mesh).isMesh) return;
-        const m = obj as THREE.Mesh;
-        const isStem = m.material === cache.stemMat;
-        meshes.push({
-          mesh: m,
-          originalMat: m.material as THREE.Material,
-          dimmedMat: isStem ? cache.dimmedStemMat : cache.dimmedFoliageMat,
-        });
+    // Track plant materials so Watering Run mode can dim non-due or session-watered plants
+    const meshes: Array<{
+      mesh: THREE.Mesh;
+      originalMat: THREE.Material;
+      dimmedMat: THREE.Material;
+    }> = [
+      {
+        mesh: ringMesh,
+        originalMat: cache.ringMaterials[statusState],
+        dimmedMat: cache.dimmedRingMat,
+      },
+      { mesh: potMesh, originalMat: potMat, dimmedMat: cache.dimmedPotMat },
+      { mesh: rimMesh, originalMat: potMat, dimmedMat: cache.dimmedPotMat },
+      {
+        mesh: soilMesh,
+        originalMat: cache.soilMat,
+        dimmedMat: cache.dimmedSoilMat,
+      },
+    ];
+    foliageGroup.traverse((obj) => {
+      if (!(obj as THREE.Mesh).isMesh) return;
+      const m = obj as THREE.Mesh;
+      const isStem = m.material === cache.stemMat;
+      meshes.push({
+        mesh: m,
+        originalMat: m.material as THREE.Material,
+        dimmedMat: isStem ? cache.dimmedStemMat : cache.dimmedFoliageMat,
       });
-      dimmablePlants.push({ meshes, shadowMesh, guideMesh });
-    }
+    });
+    plantVisualEntries.push({
+      flowerId: flower.id,
+      isDue,
+      meshes,
+      shadowMesh,
+      guideMesh,
+    });
 
     // 4. Touch-friendly invisible hit cylinder (min radius 0.35 m)
     const hitRadius = Math.max(diameter * 0.55, MIN_HIT_RADIUS_M);
@@ -778,30 +811,23 @@ export function buildPlantsMeshes(
     },
     setWateringRunMode(enabled: boolean) {
       wateringRunActive = enabled;
-      for (const plant of dimmablePlants) {
-        for (const entry of plant.meshes) {
-          entry.mesh.material = enabled ? entry.dimmedMat : entry.originalMat;
-        }
-        plant.shadowMesh.visible = !enabled;
-        if (plant.guideMesh) {
-          plant.guideMesh.visible = !enabled;
-        }
-      }
-      for (const entry of pulseRingEntries) {
-        entry.mesh.visible = enabled;
-        if (!enabled) {
-          entry.mesh.scale.set(entry.baseScale, 1, entry.baseScale);
-        }
-      }
+      applyWateringRunVisuals();
+    },
+    setWateringRunWateredIds(ids: ReadonlySet<string>) {
+      wateringRunWateredIds = ids;
+      applyWateringRunVisuals();
     },
     updatePulse(timeSec: number, reducedMotion: boolean): boolean {
-      if (!wateringRunActive || pulseRingEntries.length === 0) {
+      const activePulses = pulseRingEntries.filter(
+        (entry) => !wateringRunWateredIds.has(entry.flowerId),
+      );
+      if (!wateringRunActive || activePulses.length === 0) {
         return false;
       }
       if (reducedMotion) {
         cache.pulseRingMaterials.overdue.opacity = 0.55;
         cache.pulseRingMaterials.due_soon.opacity = 0.5;
-        for (const entry of pulseRingEntries) {
+        for (const entry of activePulses) {
           const s = entry.baseScale * 1.04;
           entry.mesh.scale.set(s, 1, s);
         }
@@ -811,7 +837,7 @@ export function buildPlantsMeshes(
       const scaleFactor = 1.0 + 0.14 * phase;
       cache.pulseRingMaterials.overdue.opacity = 0.68 - 0.44 * phase;
       cache.pulseRingMaterials.due_soon.opacity = 0.6 - 0.38 * phase;
-      for (const entry of pulseRingEntries) {
+      for (const entry of activePulses) {
         const s = entry.baseScale * scaleFactor;
         entry.mesh.scale.set(s, 1, s);
       }

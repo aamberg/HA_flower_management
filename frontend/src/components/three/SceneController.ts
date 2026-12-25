@@ -134,6 +134,7 @@ export class SceneController {
   private wallMode: WallCutawayMode = "auto";
   private sunMode = false;
   private wateringRunMode = false;
+  private wateringRunWateredIds: ReadonlySet<string> = new Set();
   private sunDate: Date = new Date();
   private sunLocation: HomeLocation = {
     latitude: 52.52,
@@ -607,6 +608,14 @@ export class SceneController {
     if (this.wateringRunMode === enabled) return;
     this.wateringRunMode = enabled;
     this.plantsHandles?.setWateringRunMode(enabled);
+    this.plantsHandles?.setWateringRunWateredIds(this.wateringRunWateredIds);
+    this.overlaysDirty = true;
+    this.requestRender();
+  }
+
+  setWateringRunWateredIds(ids: ReadonlySet<string>): void {
+    this.wateringRunWateredIds = ids;
+    this.plantsHandles?.setWateringRunWateredIds(ids);
     this.overlaysDirty = true;
     this.requestRender();
   }
@@ -784,6 +793,7 @@ export class SceneController {
     );
     this.plantsHandles.setShadowsEnabled(this.sunMode);
     this.plantsHandles.setWateringRunMode(this.wateringRunMode);
+    this.plantsHandles.setWateringRunWateredIds(this.wateringRunWateredIds);
     this.scene.add(this.plantsHandles.root);
   }
 

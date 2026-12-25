@@ -217,6 +217,22 @@ export function SceneView3D({
   const alertFlowersRef = useRef(alertFlowers);
   alertFlowersRef.current = alertFlowers;
 
+  const sessionWateredIds = useMemo(
+    () =>
+      wateringMode && runSession?.floorId === floor.id
+        ? new Set(runSession.wateredIds)
+        : new Set<string>(),
+    [floor.id, runSession, wateringMode],
+  );
+
+  const visibleAlertFlowers = useMemo(
+    () =>
+      wateringMode
+        ? alertFlowers.filter((f) => !sessionWateredIds.has(f.id))
+        : alertFlowers,
+    [alertFlowers, sessionWateredIds, wateringMode],
+  );
+
   const flowerById = useMemo(() => {
     const map = new Map<string, Flower>();
     for (const f of flowers) map.set(f.id, f);
@@ -313,7 +329,11 @@ export function SceneView3D({
   }, [clearUndoToast, floor.id, onUnwaterFlower, undoToast]);
 
   onSelectPlantRef.current = (flowerId: string) => {
-    if (wateringMode && isDueForWateringRun(flowerStatuses[flowerId])) {
+    if (
+      wateringMode &&
+      !sessionWateredIds.has(flowerId) &&
+      isDueForWateringRun(flowerStatuses[flowerId])
+    ) {
       void handleWaterPlantImmediate(flowerId);
       return;
     }
@@ -403,6 +423,10 @@ export function SceneView3D({
   }, [wateringMode]);
 
   useEffect(() => {
+    controllerRef.current?.setWateringRunWateredIds(sessionWateredIds);
+  }, [sessionWateredIds]);
+
+  useEffect(() => {
     if (isTouchDevice) return;
     controllerRef.current?.setRealisticSunLighting(realisticLight);
     try {
@@ -429,9 +453,9 @@ export function SceneView3D({
       computeWateringRunProgress(
         runSession?.floorId === floor.id ? runSession.totalDue : alertFlowers.length,
         runSession?.floorId === floor.id ? runSession.wateredIds.length : 0,
-        alertFlowers.length,
+        visibleAlertFlowers.length,
       ),
-    [alertFlowers.length, floor.id, runSession],
+    [alertFlowers.length, floor.id, runSession, visibleAlertFlowers.length],
   );
 
   const nextDueFloor = useMemo(
@@ -490,7 +514,7 @@ export function SceneView3D({
 
       {/* Projected 2D HTML Clickable Water-Droplet Badges (positions updated imperatively) */}
       <div className="fm-scene3d-badges-layer">
-        {alertFlowers.map((flower) => {
+        {visibleAlertFlowers.map((flower) => {
           const state = flowerStatuses[flower.id]?.state ?? "overdue";
           return (
             <button
@@ -576,7 +600,7 @@ export function SceneView3D({
             role="region"
             aria-label={t("scene3d.wateringControlsAria")}
           >
-            {alertFlowers.length > 0 ? (
+            {visibleAlertFlowers.length > 0 ? (
               <>
                 <span className="fm-watering-bar-icon" aria-hidden="true">
                   <Droplets size={15} />
@@ -766,8 +790,10 @@ export function SceneView3D({
           >
             <Droplets size={14} aria-hidden="true" />
             <span>{t("scene3d.lensWatering")}</span>
-            {alertFlowers.length > 0 && (
-              <span className="fm-3d-lens-badge">{alertFlowers.length}</span>
+            {visibleAlertFlowers.length > 0 && (
+              <span className="fm-3d-lens-badge">
+                {visibleAlertFlowers.length}
+              </span>
             )}
           </button>
         </div>
@@ -795,7 +821,9 @@ export function SceneView3D({
               {t(`status.${hover.statusState}`)}
             </span>
           )}
-          {wateringMode && isDueForWateringRun(flowerStatuses[hover.id]) && (
+          {wateringMode &&
+            !sessionWateredIds.has(hover.id) &&
+            isDueForWateringRun(flowerStatuses[hover.id]) && (
             <span className="fm-3d-tooltip-hint">
               {t("scene3d.wateringTapToWater")}
             </span>
