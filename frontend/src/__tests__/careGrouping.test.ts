@@ -118,8 +118,71 @@ describe("careGrouping", () => {
       overdue: 2,
       due_soon: 2,
       ok: 1,
+      snoozed: 0,
       unknown: 1,
     });
+  });
+
+  it("separates snoozed plants cleanly with zero double-counting and sorts by expiry", () => {
+    const snoozedStatuses: Record<string, ComputedFlowerStatus> = {
+      ...statuses,
+      p2: {
+        ...makeStatus("ok", 48),
+        reason: "snoozed",
+        is_snoozed: true,
+        snoozed_until: "2026-12-27T12:00:00.000Z",
+      },
+      p4: {
+        ...makeStatus("ok", 24),
+        reason: "snoozed",
+        is_snoozed: true,
+        snoozed_until: "2026-12-26T12:00:00.000Z",
+      },
+    };
+    const counts = computeCareFilterCounts(flowers, snoozedStatuses);
+    expect(counts).toEqual({
+      all_due: 2,
+      overdue: 0,
+      due_soon: 2,
+      ok: 1,
+      snoozed: 2,
+      unknown: 1,
+    });
+
+    const dueGroups = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: null,
+      flowers,
+      flowerStatuses: snoozedStatuses,
+      filter: "all_due",
+      unassignedLabel: "Unassigned",
+    });
+    const dueIds = dueGroups.flatMap((g) => g.items.map((i) => i.flower.id));
+    expect(dueIds.sort()).toEqual(["p1", "p6"]);
+
+    const okGroups = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: null,
+      flowers,
+      flowerStatuses: snoozedStatuses,
+      filter: "ok",
+      unassignedLabel: "Unassigned",
+    });
+    const okIds = okGroups.flatMap((g) => g.items.map((i) => i.flower.id));
+    expect(okIds).toEqual(["p3"]);
+
+    const snoozedGroups = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: null,
+      flowers,
+      flowerStatuses: snoozedStatuses,
+      filter: "snoozed",
+      unassignedLabel: "Unassigned",
+    });
+    const snoozedIds = snoozedGroups.flatMap((g) =>
+      g.items.map((i) => i.flower.id),
+    );
+    expect(snoozedIds).toEqual(["p4", "p2"]);
   });
 
   it("groups flowers mutually exclusively under Zone -> Room -> Unassigned", () => {
