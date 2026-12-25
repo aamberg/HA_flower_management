@@ -28,6 +28,7 @@ import type {
   OpeningStateReading,
   PlaceableItem,
   RoomClimateReadings,
+  UpdatePhotoInput,
   UpsertFlowerInput,
 } from "../../api/types";
 import {
@@ -72,6 +73,7 @@ export interface FlowerDetailsDrawerProps {
   onSnoozeFlower: (flowerId: string, days: number) => Promise<void>;
   onUnsnoozeFlower: (flowerId: string) => Promise<void>;
   onUploadPhoto: (flowerId: string, file: File) => Promise<void>;
+  onUpdatePhoto: (input: UpdatePhotoInput) => Promise<void>;
   onDeletePhoto: (photoId: string) => Promise<void>;
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
   onAskAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
@@ -109,6 +111,7 @@ export function FlowerDetailsDrawer({
   onSnoozeFlower,
   onUnsnoozeFlower,
   onUploadPhoto,
+  onUpdatePhoto,
   onDeletePhoto,
   getPhotoUrl,
   onAskAi,
@@ -1233,6 +1236,7 @@ export function FlowerDetailsDrawer({
               photos={flower.photos}
               getPhotoUrl={getPhotoUrl}
               onUploadPhoto={onUploadPhoto}
+              onUpdatePhoto={onUpdatePhoto}
               onDeletePhoto={onDeletePhoto}
             />
           )}

@@ -285,6 +285,58 @@ function hoursAgoIso(hours: number, now: Date = new Date()): string {
   return formatIsoUtc(new Date(now.getTime() - hours * 3_600_000));
 }
 
+function makeSeedPhotoSvg(opts: {
+  bgTop: string;
+  bgBottom: string;
+  leafScale: number;
+  label: string;
+  leafCount: number;
+}): string {
+  const leaves: string[] = [];
+  for (let i = 0; i < opts.leafCount; i++) {
+    const angle = -42 + (i * 84) / Math.max(1, opts.leafCount - 1);
+    const len = Math.round((78 + (i % 2) * 18) * opts.leafScale);
+    leaves.push(
+      `<g transform="translate(320 265) rotate(${angle})">` +
+        `<path d="M0 0 C-18 -${Math.round(len * 0.4)} -34 -${Math.round(len * 0.85)} 0 -${len} ` +
+        `C34 -${Math.round(len * 0.85)} 18 -${Math.round(len * 0.4)} 0 0 Z" fill="#2e7d4f" opacity="${0.82 + (i % 2) * 0.14}"/>` +
+        `<line x1="0" y1="0" x2="0" y2="-${Math.round(len * 0.86)}" stroke="#a5d6b7" stroke-width="2" opacity="0.7"/>` +
+        `</g>`,
+    );
+  }
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0%" stop-color="${opts.bgTop}"/>` +
+    `<stop offset="100%" stop-color="${opts.bgBottom}"/>` +
+    `</linearGradient></defs>` +
+    `<rect width="640" height="400" fill="url(#g)"/>` +
+    `<ellipse cx="320" cy="342" rx="95" ry="16" fill="rgba(0,0,0,0.14)"/>` +
+    leaves.join("") +
+    `<path d="M262 260 L378 260 L362 340 L278 340 Z" fill="#c47a57"/>` +
+    `<rect x="254" y="248" width="132" height="16" rx="6" fill="#d38b68"/>` +
+    `<text x="28" y="42" font-family="system-ui,sans-serif" font-size="18" font-weight="600" fill="#244032" opacity="0.82">${opts.label}</text>` +
+    `</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+const SEED_MONSTERA_PHOTOS: Record<string, string> = {
+  photo_monstera_seed_1: makeSeedPhotoSvg({
+    bgTop: "#edf4ef",
+    bgBottom: "#d7e5db",
+    leafScale: 0.72,
+    leafCount: 3,
+    label: "Monstera · Day 1",
+  }),
+  photo_monstera_seed_2: makeSeedPhotoSvg({
+    bgTop: "#e6f2ea",
+    bgBottom: "#c8dfd0",
+    leafScale: 1.05,
+    leafCount: 5,
+    label: "Monstera · +6 Weeks",
+  }),
+};
+
 /**
  * Create a realistic seeded multi-room apartment floorplan in meters.
  *
@@ -476,7 +528,25 @@ export function createSeededMockData(
           note: "Thorough watering",
         },
       ],
-      photos: [],
+      photos: [
+        {
+          id: "photo_monstera_seed_1",
+          timestamp: hoursAgoIso(1080, now), // ~45 days ago
+          filename: "photo_monstera_seed_1.webp",
+          thumb_filename: "photo_monstera_seed_1_thumb.webp",
+          is_milestone: true,
+          milestone_label: "First fenestration",
+        },
+        {
+          id: "photo_monstera_seed_2",
+          timestamp: hoursAgoIso(48, now),
+          filename: "photo_monstera_seed_2.webp",
+          thumb_filename: "photo_monstera_seed_2_thumb.webp",
+          is_milestone: false,
+          ai_health_note:
+            "Noticeable new growth and deeper green foliage compared to earlier milestone.",
+        },
+      ],
       care_info: {
         summary:
           "Bright indirect light; let the top 2–3 cm of soil dry between waterings.",
@@ -806,17 +876,20 @@ export class MockApiClient implements ApiClient {
 
   private loadPhotosFromStorage(): Record<string, string> {
     if (!this.persistToStorage || !hasLocalStorage()) {
-      return {};
+      return { ...SEED_MONSTERA_PHOTOS };
     }
     try {
       const raw = globalThis.localStorage.getItem(PHOTO_STORAGE_KEY);
       if (raw) {
-        return JSON.parse(raw) as Record<string, string>;
+        return {
+          ...SEED_MONSTERA_PHOTOS,
+          ...(JSON.parse(raw) as Record<string, string>),
+        };
       }
     } catch {
       // Ignore corrupt dev storage.
     }
-    return {};
+    return { ...SEED_MONSTERA_PHOTOS };
   }
 
   private saveToStorage(): void {
@@ -836,7 +909,7 @@ export class MockApiClient implements ApiClient {
 
   public resetDemo(): FlowerManagementStatePayload {
     this.data = createSeededMockData();
-    this.photoDataUrls = {};
+    this.photoDataUrls = { ...SEED_MONSTERA_PHOTOS };
     this.saveToStorage();
     const payload = this.buildPayload();
     this.notify(payload);
