@@ -439,6 +439,18 @@ export function App({
           onWaterFlower={(flowerId) =>
             store.waterFlower({ flower_id: flowerId })
           }
+          onSnoozeFlower={async (flowerId, days) => {
+            await store.snoozeFlower({ flower_id: flowerId, days });
+          }}
+          onUnsnoozeFlower={async (flowerId) => {
+            await store.snoozeFlower({ flower_id: flowerId, clear: true });
+          }}
+          onWaterFlowersBatch={(flowerIds) =>
+            store.waterFlowersBatch({ flower_ids: flowerIds })
+          }
+          onUnwaterFlowersBatch={(events) =>
+            store.unwaterFlowersBatch(events)
+          }
           onOpenFlowerDetails={openFlowerDetails}
           getPhotoUrl={store.getPhotoUrl}
         />

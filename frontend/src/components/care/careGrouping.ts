@@ -5,7 +5,13 @@ import type {
   FlowerStatusState,
 } from "../../api/types";
 
-export type CareFilter = "all_due" | "overdue" | "due_soon" | "ok" | "unknown";
+export type CareFilter =
+  | "all_due"
+  | "overdue"
+  | "due_soon"
+  | "ok"
+  | "snoozed"
+  | "unknown";
 export type CareGroupKind = "zone" | "room" | "unassigned";
 
 export interface CareFilterCounts {
@@ -13,6 +19,7 @@ export interface CareFilterCounts {
   overdue: number;
   due_soon: number;
   ok: number;
+  snoozed: number;
   unknown: number;
 }
 
@@ -20,6 +27,7 @@ export interface CareFlowerItem {
   flower: Flower;
   status: ComputedFlowerStatus | undefined;
   state: FlowerStatusState;
+  isSnoozed: boolean;
   floor: Floor | null;
   roomName: string | null;
   zoneName: string | null;
@@ -52,6 +60,13 @@ export function getFlowerState(
   return flowerStatuses[flowerId]?.state ?? "unknown";
 }
 
+export function isFlowerSnoozed(
+  flowerId: string,
+  flowerStatuses: Record<string, ComputedFlowerStatus>,
+): boolean {
+  return Boolean(flowerStatuses[flowerId]?.is_snoozed);
+}
+
 export function computeCareFilterCounts(
   flowers: Flower[],
   flowerStatuses: Record<string, ComputedFlowerStatus>,
@@ -61,9 +76,14 @@ export function computeCareFilterCounts(
     overdue: 0,
     due_soon: 0,
     ok: 0,
+    snoozed: 0,
     unknown: 0,
   };
   for (const flower of flowers) {
+    if (isFlowerSnoozed(flower.id, flowerStatuses)) {
+      counts.snoozed += 1;
+      continue;
+    }
     const state = getFlowerState(flower.id, flowerStatuses);
     if (state === "overdue") {
       counts.overdue += 1;
@@ -83,7 +103,14 @@ export function computeCareFilterCounts(
 export function matchesCareFilter(
   state: FlowerStatusState,
   filter: CareFilter,
+  isSnoozed = false,
 ): boolean {
+  if (filter === "snoozed") {
+    return isSnoozed;
+  }
+  if (isSnoozed) {
+    return false;
+  }
   if (filter === "all_due") {
     return state === "overdue" || state === "due_soon";
   }
@@ -137,8 +164,10 @@ export function groupFlowersForCare({
     if (selectedFloorId !== null && flower.floor_id !== selectedFloorId) {
       continue;
     }
-    const state = getFlowerState(flower.id, flowerStatuses);
-    if (!matchesCareFilter(state, filter)) {
+    const status = flowerStatuses[flower.id];
+    const state = status?.state ?? "unknown";
+    const isSnoozed = Boolean(status?.is_snoozed);
+    if (!matchesCareFilter(state, filter, isSnoozed)) {
       continue;
     }
 
@@ -183,13 +212,14 @@ export function groupFlowersForCare({
       groupMap.set(key, group);
     }
 
-    if (state === "overdue") group.overdueCount += 1;
-    if (state === "due_soon") group.dueSoonCount += 1;
+    if (!isSnoozed && state === "overdue") group.overdueCount += 1;
+    if (!isSnoozed && state === "due_soon") group.dueSoonCount += 1;
 
     group.items.push({
       flower,
-      status: flowerStatuses[flower.id],
+      status,
       state,
+      isSnoozed,
       floor,
       roomName: room?.name ?? null,
       zoneName: zone?.name ?? null,
@@ -200,6 +230,15 @@ export function groupFlowersForCare({
 
   for (const group of groups) {
     group.items.sort((a, b) => {
+      if (a.isSnoozed !== b.isSnoozed) {
+        return a.isSnoozed ? 1 : -1;
+      }
+      if (a.isSnoozed && b.isSnoozed) {
+        const untilA = a.status?.snoozed_until ?? "";
+        const untilB = b.status?.snoozed_until ?? "";
+        if (untilA !== untilB) return untilA.localeCompare(untilB);
+        return a.flower.name.localeCompare(b.flower.name);
+      }
       const rankDiff = stateRank(a.state) - stateRank(b.state);
       if (rankDiff !== 0) return rankDiff;
       const hoursA = a.status?.hours_until_water ?? Number.POSITIVE_INFINITY;
