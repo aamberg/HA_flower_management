@@ -251,7 +251,7 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 | `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms, zones?, north_angle_deg? }` | Saves floor geometry (preserving existing `zones` / `north_angle_deg` when omitted), recomputes `flower.room_id` & `flower.zone_id`, syncs room/zone HA entities, returns updated state |
 | `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m?, north_angle_deg? }` | Creates/updates floor |
 | `flower_management/floor/delete` | `{ floor_id }` | Deletes floor (refuses if last remaining floor) |
-| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, height_m?, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info? }` | Creates/updates flower, computes `room_id`, dynamically registers/updates HA entities |
+| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, height_m?, watering_interval_days?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info?, nfc_tag_id? }` | Creates/updates flower, computes `room_id`, enforces unique `nfc_tag_id` (max 128 chars), dynamically registers/updates HA entities |
 | `flower_management/flower/delete` | `{ flower_id }` | Deletes flower, its photos, and removes HA entities |
 | `flower_management/placeable/upsert` | `{ placeable_id?, kind?, floor_id, catalog_id?, x, y, z?, rotation_rad?, width_m?, depth_m?, height_m?, color?, can_place_flowers?, can_wall_mount?, label?, metadata? }` | Creates/updates a placeable item (furniture/decoration/HA entity), auto-assigns `room_id`, broadcasts updated state |
 | `flower_management/placeable/delete` | `{ placeable_id }` | Deletes a placeable item and broadcasts updated state |
@@ -309,7 +309,7 @@ Execution order:
   - `todo.flower_management_care`: native HA `TodoListEntity` (`UPDATE_TODO_ITEM`) exposing all currently `overdue` and `due_soon` plants as `NEEDS_ACTION` items; marking an item `COMPLETED` logs a watering event via `coordinator.async_water_flower(flower_id)`.
   - `calendar.flower_management`: native HA `CalendarEntity` projecting all-day watering events across `[start_date, end_date]` from `next_water_at` and `watering_interval_days` (clamping overdue plants to today for their first occurrence).
 - Per Flower (grouped under a HA Device or integration hub):
-  - `sensor.<flower_slug>_status`: state `ok | due_soon | overdue | unknown`, attributes: `flower_id`, `room_id`, `room_name`, `zone_id`, `zone_name`, `floor_id`, `species`, `last_watered_at`, `next_water_at`, `hours_until_water`, `watering_interval_days`, `moisture_entity_id`, `moisture_value`, `is_snoozed`, `snoozed_until`, `ai_health_note`.
+  - `sensor.<flower_slug>_status`: state `ok | due_soon | overdue | unknown`, attributes: `flower_id`, `room_id`, `room_name`, `zone_id`, `zone_name`, `floor_id`, `species`, `last_watered_at`, `next_water_at`, `hours_until_water`, `watering_interval_days`, `moisture_entity_id`, `moisture_value`, `is_snoozed`, `snoozed_until`, `nfc_tag_id`, `ai_health_note`.
   - `button.<flower_slug>_water`: pressing logs a watering event immediately.
   - `image.<flower_slug>_latest`: serves the latest uploaded status photo (`content_type = "image/webp"`).
 - Per Room:
@@ -319,6 +319,9 @@ Execution order:
 - Services:
   - `flower_management.water_flower` (`flower_id`, optional `note`)
   - `flower_management.ask_ai` (`flower_id`, optional `language`)
+- Events:
+  - Listens to Home Assistant `tag_scanned` events (updating in-memory `last_scanned_tag` in state payload for UI capture).
+  - Fires `flower_management_tag_scanned` with `{ flower_id, flower_name, tag_id, panel_url, auto_watered }` when a scanned tag matches a flower's `nfc_tag_id` (auto-watering with note `"NFC tag scan"` when Options Flow `nfc_auto_water` is enabled).
 
 ---
 

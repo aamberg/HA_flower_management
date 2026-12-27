@@ -25,6 +25,7 @@ from .const import (
     DEFAULT_WALL_THICKNESS_M,
     MAX_FLOWER_HEIGHT_M,
     MAX_MILESTONE_LABEL_LENGTH,
+    MAX_NFC_TAG_ID_LENGTH,
     MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
     SCHEMA_VERSION,
@@ -395,6 +396,11 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
     snoozed_dt = parse_iso_datetime(flower.get("snoozed_until"))
     if snoozed_dt is not None:
         normalized["snoozed_until"] = format_iso_utc(snoozed_dt)
+    raw_nfc_tag_id = flower.get("nfc_tag_id")
+    if isinstance(raw_nfc_tag_id, str):
+        trimmed_tag = raw_nfc_tag_id.strip()[:MAX_NFC_TAG_ID_LENGTH]
+        if trimmed_tag:
+            normalized["nfc_tag_id"] = trimmed_tag
     return normalized
 
 

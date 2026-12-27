@@ -27,6 +27,7 @@ from .const import (
     CONF_DEFAULT_DUE_SOON_HOURS,
     CONF_DEFAULT_WALL_HEIGHT_M,
     CONF_DEFAULT_WALL_THICKNESS_M,
+    CONF_NFC_AUTO_WATER,
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_OPENAI_BASE_URL,
     DEFAULT_WALL_HEIGHT_M,
@@ -166,6 +167,10 @@ class FlowerManagementOptionsFlow(OptionsFlow):
                         )
                     ),
                 ): vol.All(vol.Coerce(float), vol.Range(min=0.05, max=0.5)),
+                vol.Optional(
+                    CONF_NFC_AUTO_WATER,
+                    default=bool(current.get(CONF_NFC_AUTO_WATER, False)),
+                ): bool,
             }
         )
 

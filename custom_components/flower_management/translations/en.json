@@ -23,7 +23,8 @@
           "ai_model": "Model name (optional)",
           "default_due_soon_hours": "Default 'due soon' threshold (hours)",
           "default_wall_height_m": "Default wall height (meters)",
-          "default_wall_thickness_m": "Default wall thickness (meters)"
+          "default_wall_thickness_m": "Default wall thickness (meters)",
+          "nfc_auto_water": "Automatically water plant when its NFC tag is scanned"
         }
       }
     },

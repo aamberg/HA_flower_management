@@ -1031,3 +1031,74 @@ async def test_storage_normalizes_milestone_photo_fields(hass: Any) -> None:
 
     assert photos[3]["is_milestone"] is True
     assert "milestone_label" not in photos[3]
+
+
+async def test_storage_normalizes_nfc_tag_id(hass: Any) -> None:
+    storage = FlowerManagementStorage(hass)
+    data = await storage.async_load()
+    long_tag = "T" * 160
+    data["flowers"] = {
+        "f_trimmed": {
+            "id": "f_trimmed",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "room_id": None,
+            "name": "Trimmed",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "nfc_tag_id": "  tag-abc-123  ",
+        },
+        "f_blank": {
+            "id": "f_blank",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "room_id": None,
+            "name": "Blank",
+            "x": 2.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "nfc_tag_id": "   ",
+        },
+        "f_long": {
+            "id": "f_long",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "room_id": None,
+            "name": "Long",
+            "x": 3.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "nfc_tag_id": long_tag,
+        },
+    }
+
+    saved = await storage.async_save(data)
+    assert saved["flowers"]["f_trimmed"]["nfc_tag_id"] == "tag-abc-123"
+    assert "nfc_tag_id" not in saved["flowers"]["f_blank"]
+    assert saved["flowers"]["f_long"]["nfc_tag_id"] == "T" * 128
+
+
+async def test_options_flow_includes_nfc_auto_water_toggle(
+    config_entry: Any,
+) -> None:
+    from custom_components.flower_management.config_flow import (
+        FlowerManagementOptionsFlow,
+    )
+    from custom_components.flower_management.const import (
+        AI_PROVIDER_HA_TASK,
+        CONF_AI_PROVIDER,
+        CONF_NFC_AUTO_WATER,
+    )
+
+    flow = FlowerManagementOptionsFlow(config_entry)
+    form = await flow.async_step_init()
+    assert form["type"] == "form"
+    validated_default = form["data_schema"]({CONF_AI_PROVIDER: AI_PROVIDER_HA_TASK})
+    assert validated_default[CONF_NFC_AUTO_WATER] is False
+
+    res = await flow.async_step_init(
+        {
+            CONF_AI_PROVIDER: AI_PROVIDER_HA_TASK,
+            CONF_NFC_AUTO_WATER: True,
+        }
+    )
+    assert res["type"] == "create_entry"
+    assert res["data"][CONF_NFC_AUTO_WATER] is True

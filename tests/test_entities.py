@@ -588,3 +588,88 @@ async def test_watering_calendar_projection(
 
     # Empty/reversed range returns [] safely
     assert await calendar.async_get_events(hass, range_end, range_start) == []
+
+
+async def test_nfc_tag_scanned_event_and_auto_water_option(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    from custom_components.flower_management.const import (
+        CONF_NFC_AUTO_WATER,
+        EVENT_FLOWER_TAG_SCANNED,
+        EVENT_TAG_SCANNED,
+    )
+
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_nfc",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Fern",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 5,
+            "nfc_tag_id": "nfc-fern-01",
+        }
+    )
+
+    # Sensor exposes nfc_tag_id attribute
+    flower_sensor = next(
+        e
+        for e in hass.config_entries.entities["sensor"]
+        if isinstance(e, FlowerStatusSensor) and e._flower_id == "f_nfc"
+    )
+    assert flower_sensor.extra_state_attributes["nfc_tag_id"] == "nfc-fern-01"
+
+    # Unbound tag updates last_scanned_tag without firing flower_management_tag_scanned
+    hass.bus.async_fire(EVENT_TAG_SCANNED, {"tag_id": "unknown-tag"})
+    assert coordinator.last_scanned_tag is not None
+    assert coordinator.last_scanned_tag["tag_id"] == "unknown-tag"
+    assert not any(
+        ev.event_type == EVENT_FLOWER_TAG_SCANNED for ev in hass.bus.fired_events
+    )
+
+    # Default option (nfc_auto_water=False): fires structured event, does NOT water
+    hass.bus.async_fire(EVENT_TAG_SCANNED, {"tag_id": "nfc-fern-01"})
+    matched_events = [
+        ev for ev in hass.bus.fired_events if ev.event_type == EVENT_FLOWER_TAG_SCANNED
+    ]
+    assert len(matched_events) == 1
+    assert matched_events[0].data == {
+        "flower_id": "f_nfc",
+        "flower_name": "Fern",
+        "tag_id": "nfc-fern-01",
+        "panel_url": f"/{PANEL_URL_PATH}?flower=f_nfc",
+        "auto_watered": False,
+    }
+    assert len(coordinator.data["flowers"]["f_nfc"]["watering_history"]) == 0
+
+    # Enable auto-water option: waters flower with note and fires auto_watered=True
+    config_entry.options = {CONF_NFC_AUTO_WATER: True}
+    hass.bus.async_fire(EVENT_TAG_SCANNED, {"tag_id": "nfc-fern-01"})
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+
+    matched_events = [
+        ev for ev in hass.bus.fired_events if ev.event_type == EVENT_FLOWER_TAG_SCANNED
+    ]
+    assert len(matched_events) == 2
+    assert matched_events[1].data == {
+        "flower_id": "f_nfc",
+        "flower_name": "Fern",
+        "tag_id": "nfc-fern-01",
+        "panel_url": f"/{PANEL_URL_PATH}?flower=f_nfc",
+        "auto_watered": True,
+    }
+    history = coordinator.data["flowers"]["f_nfc"]["watering_history"]
+    assert len(history) == 1
+    assert history[0]["note"] == "NFC tag scan"
+
+    # Unload detaches tag_scanned listener cleanly
+    assert await async_unload_entry(hass, config_entry) is True
+    hass.bus.async_fire(EVENT_TAG_SCANNED, {"tag_id": "nfc-fern-01"})
+    await asyncio.sleep(0)
+    assert len(coordinator.data["flowers"]["f_nfc"]["watering_history"]) == 1

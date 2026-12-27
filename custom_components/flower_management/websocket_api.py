@@ -16,6 +16,7 @@ from .const import (
     MAX_BATCH_WATER_SIZE,
     MAX_FLOWER_HEIGHT_M,
     MAX_MILESTONE_LABEL_LENGTH,
+    MAX_NFC_TAG_ID_LENGTH,
     MAX_OPENINGS_PER_WALL,
     MAX_SNOOZE_DAYS,
     MIN_FLOWER_HEIGHT_M,
@@ -431,6 +432,9 @@ async def ws_floor_delete(
         ),
         vol.Optional("care_info"): vol.Any(None, CARE_INFO_SCHEMA),
         vol.Optional("sunlight_estimate"): vol.Any(None, SUNLIGHT_ESTIMATE_SCHEMA),
+        vol.Optional("nfc_tag_id"): vol.Any(
+            None, _bounded_str(MAX_NFC_TAG_ID_LENGTH, allow_empty=True)
+        ),
     }
 )
 @websocket_api.async_response

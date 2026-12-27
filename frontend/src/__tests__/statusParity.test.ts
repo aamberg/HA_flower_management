@@ -670,4 +670,55 @@ describe("MockApiClient", () => {
       globalThis.FileReader = prevFileReader;
     }
   });
+
+  it("persists unique nfc_tag_id on flowers and supports simulated tag scans", async () => {
+    const client = new MockApiClient({ persist: false });
+    const initial = await client.getState();
+    const monstera = initial.data.flowers.flower_monstera!;
+    const fern = initial.data.flowers.flower_fern!;
+
+    expect(initial.last_scanned_tag).toBeNull();
+
+    // Bind trimmed tag ID to Monstera
+    const updated = await client.upsertFlower({
+      flower_id: monstera.id,
+      floor_id: monstera.floor_id,
+      name: monstera.name,
+      x: monstera.x,
+      y: monstera.y,
+      diameter_m: monstera.diameter_m,
+      nfc_tag_id: "  tag-monstera-01  ",
+    });
+    expect(updated.flower.nfc_tag_id).toBe("tag-monstera-01");
+
+    // Duplicate tag on another flower throws
+    await expect(
+      client.upsertFlower({
+        flower_id: fern.id,
+        floor_id: fern.floor_id,
+        name: fern.name,
+        x: fern.x,
+        y: fern.y,
+        diameter_m: fern.diameter_m,
+        nfc_tag_id: "tag-monstera-01",
+      }),
+    ).rejects.toThrow();
+
+    // Simulate a live scan capture
+    const scanned = client.simulateTagScan("  tag-fern-02  ");
+    expect(scanned.last_scanned_tag?.tag_id).toBe("tag-fern-02");
+    expect(scanned.last_scanned_tag?.scanned_at).toBeTruthy();
+
+    // Clear binding with empty string
+    const cleared = await client.upsertFlower({
+      flower_id: monstera.id,
+      floor_id: monstera.floor_id,
+      name: monstera.name,
+      x: monstera.x,
+      y: monstera.y,
+      diameter_m: monstera.diameter_m,
+      nfc_tag_id: "   ",
+    });
+    expect(cleared.flower.nfc_tag_id).toBeUndefined();
+  });
 });
