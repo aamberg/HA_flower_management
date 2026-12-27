@@ -5,8 +5,10 @@ import {
   Clock,
   CloudSun,
   Droplets,
+  Link2,
   Loader2,
   Maximize2,
+  Nfc,
   Pencil,
   RotateCcw,
   Sparkles,
@@ -24,6 +26,7 @@ import type {
   Flower,
   HomeLocation,
   Language,
+  LastScannedTag,
   MoistureSensorOption,
   OpeningStateReading,
   PlaceableItem,
@@ -50,6 +53,10 @@ import {
 } from "./flowerDetailsHelpers";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { PhotoTimeline } from "./PhotoTimeline";
+import {
+  buildPlantDeepLink,
+  findConflictingNfcTagFlower,
+} from "./plantDeepLink";
 
 export type DrawerTab = "overview" | "photos" | "setup";
 
@@ -66,6 +73,10 @@ export interface FlowerDetailsDrawerProps {
   status: ComputedFlowerStatus | undefined;
   aiAvailable: boolean;
   moistureSensors: MoistureSensorOption[];
+  initialTab?: DrawerTab;
+  allFlowers?: Flower[];
+  lastScannedTag?: LastScannedTag | null;
+  onSimulateTagScan?: (tagId: string) => void;
   onClose: () => void;
   onUpsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   onWaterFlower: (flowerId: string, note?: string) => Promise<void>;
@@ -104,6 +115,10 @@ export function FlowerDetailsDrawer({
   status,
   aiAvailable,
   moistureSensors,
+  initialTab = "overview",
+  allFlowers = [],
+  lastScannedTag = null,
+  onSimulateTagScan,
   onClose,
   onUpsertFlower,
   onWaterFlower,
@@ -116,7 +131,7 @@ export function FlowerDetailsDrawer({
   getPhotoUrl,
   onAskAi,
 }: FlowerDetailsDrawerProps) {
-  const [activeTab, setActiveTab] = useState<DrawerTab>("overview");
+  const [activeTab, setActiveTab] = useState<DrawerTab>(initialTab);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(flower.name);
   const [speciesDraft, setSpeciesDraft] = useState(flower.species ?? "");
@@ -144,6 +159,11 @@ export function FlowerDetailsDrawer({
     getEffectivePlantHeightM(flower).toFixed(2),
   );
   const [zDraft, setZDraft] = useState((flower.z ?? 0).toFixed(2));
+  const [nfcTagDraft, setNfcTagDraft] = useState(flower.nfc_tag_id ?? "");
+  const [scanningNfc, setScanningNfc] = useState(false);
+  const scanBaselineRef = useRef<string | null>(null);
+  const [nfcSaveError, setNfcSaveError] = useState<string | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [waterNote, setWaterNote] = useState("");
 
   const [watering, setWatering] = useState(false);
@@ -194,6 +214,8 @@ export function FlowerDetailsDrawer({
     setDiameterDraft(flower.diameter_m.toFixed(2));
     setHeightDraft(getEffectivePlantHeightM(flower).toFixed(2));
     setZDraft((flower.z ?? 0).toFixed(2));
+    setNfcTagDraft(flower.nfc_tag_id ?? "");
+    setNfcSaveError(null);
   }, [
     flower.id,
     flower.name,
@@ -205,19 +227,38 @@ export function FlowerDetailsDrawer({
     flower.diameter_m,
     flower.height_m,
     flower.z,
+    flower.nfc_tag_id,
   ]);
 
   // Reset tab, AI transient state, inline rename, and hero lightbox when switching plants
   useEffect(() => {
-    setActiveTab("overview");
+    setActiveTab(initialTab);
     setLastAiResult(null);
     setAiError(null);
     setEditingName(false);
     setSnoozeMenuOpen(false);
+    setScanningNfc(false);
+    setNfcSaveError(null);
+    setLinkCopied(false);
     setHeroLightboxOpen(false);
     setHeroLightboxId(null);
     setHeroThumbUrls({});
-  }, [flower.id]);
+  }, [flower.id, initialTab]);
+
+  // Capture incoming NFC tag scan when actively listening
+  useEffect(() => {
+    if (!scanningNfc || !lastScannedTag?.tag_id) return;
+    if (lastScannedTag.scanned_at !== scanBaselineRef.current) {
+      setNfcTagDraft(lastScannedTag.tag_id);
+      setNfcSaveError(null);
+      setScanningNfc(false);
+    }
+  }, [scanningNfc, lastScannedTag]);
+
+  const conflictingNfcFlower = useMemo(
+    () => findConflictingNfcTagFlower(allFlowers, flower.id, nfcTagDraft),
+    [allFlowers, flower.id, nfcTagDraft],
+  );
 
   // Close Still Moist popover on outside click or Escape
   useEffect(() => {
@@ -358,7 +399,14 @@ export function FlowerDetailsDrawer({
   };
 
   const handleSaveSetup = async () => {
+    if (conflictingNfcFlower) {
+      setNfcSaveError(
+        t("plant.nfcDuplicateError", { name: conflictingNfcFlower.name }),
+      );
+      return;
+    }
     setSavingSetup(true);
+    setNfcSaveError(null);
     try {
       const parsedInterval = intervalDraft.trim()
         ? Number.parseFloat(intervalDraft)
@@ -370,6 +418,7 @@ export function FlowerDetailsDrawer({
       const parsedDiameter = Number.parseFloat(diameterDraft);
       const parsedHeight = Number.parseFloat(heightDraft);
       const parsedZ = Number.parseFloat(zDraft);
+      const trimmedNfc = nfcTagDraft.trim();
 
       await onUpsertFlower(
         buildUpsertPayload({
@@ -405,10 +454,40 @@ export function FlowerDetailsDrawer({
             parsedThreshold !== null && Number.isFinite(parsedThreshold)
               ? Math.max(0, Math.min(100, parsedThreshold))
               : null,
+          nfc_tag_id: trimmedNfc || null,
         }),
       );
+    } catch (err) {
+      setNfcSaveError(err instanceof Error ? err.message : String(err));
     } finally {
       setSavingSetup(false);
+    }
+  };
+
+  const handleToggleScanNfc = () => {
+    if (scanningNfc) {
+      setScanningNfc(false);
+      return;
+    }
+    scanBaselineRef.current = lastScannedTag?.scanned_at ?? null;
+    setNfcSaveError(null);
+    setScanningNfc(true);
+  };
+
+  const handleCopyPlantLink = async () => {
+    const relativePath = buildPlantDeepLink(flower.id);
+    const fullUrl =
+      typeof window !== "undefined" && window.location?.origin
+        ? `${window.location.origin}${relativePath}`
+        : relativePath;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(fullUrl);
+      }
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      setLinkCopied(false);
     }
   };
 
@@ -1394,11 +1473,111 @@ export function FlowerDetailsDrawer({
                 </div>
               </div>
 
+              <div className="fm-drawer-setup-divider" />
+
+              <h3 className="fm-drawer-section-title">
+                {t("plant.nfcSectionTitle")}
+              </h3>
+
+              <div className="fm-form-grid">
+                <div className="fm-form-field fm-form-field-full">
+                  <label htmlFor={`fm-nfc-input-${flower.id}`}>
+                    {t("plant.nfcTagLabel")}
+                  </label>
+                  <div className="fm-nfc-input-row">
+                    <input
+                      id={`fm-nfc-input-${flower.id}`}
+                      type="text"
+                      maxLength={128}
+                      className="fm-input"
+                      placeholder={t("plant.nfcTagPlaceholder")}
+                      value={nfcTagDraft}
+                      onChange={(e) => {
+                        setNfcTagDraft(e.target.value);
+                        setNfcSaveError(null);
+                      }}
+                    />
+                    {nfcTagDraft && (
+                      <button
+                        type="button"
+                        className="fm-btn fm-btn-compact"
+                        onClick={() => {
+                          setNfcTagDraft("");
+                          setNfcSaveError(null);
+                        }}
+                      >
+                        {t("plant.nfcClear")}
+                      </button>
+                    )}
+                  </div>
+                  {(conflictingNfcFlower || nfcSaveError) && (
+                    <p className="fm-nfc-error" role="alert">
+                      {conflictingNfcFlower
+                        ? t("plant.nfcDuplicateError", {
+                            name: conflictingNfcFlower.name,
+                          })
+                        : nfcSaveError}
+                    </p>
+                  )}
+                  <div className="fm-nfc-actions">
+                    <button
+                      type="button"
+                      className={`fm-btn fm-btn-compact ${scanningNfc ? "fm-btn-primary" : ""}`}
+                      onClick={handleToggleScanNfc}
+                    >
+                      <Nfc size={13} aria-hidden="true" />
+                      <span>
+                        {scanningNfc
+                          ? t("plant.nfcScanCancel")
+                          : t("plant.nfcScan")}
+                      </span>
+                    </button>
+                    {scanningNfc && onSimulateTagScan && (
+                      <button
+                        type="button"
+                        className="fm-btn fm-btn-compact"
+                        onClick={() =>
+                          onSimulateTagScan(`nfc-${flower.id.slice(-6)}`)
+                        }
+                      >
+                        {t("plant.nfcSimulateScan")}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="fm-btn fm-btn-compact"
+                      onClick={() => void handleCopyPlantLink()}
+                    >
+                      {linkCopied ? (
+                        <Check size={13} aria-hidden="true" />
+                      ) : (
+                        <Link2 size={13} aria-hidden="true" />
+                      )}
+                      <span>
+                        {linkCopied
+                          ? t("plant.nfcLinkCopied")
+                          : t("plant.nfcCopyLink")}
+                      </span>
+                    </button>
+                  </div>
+                  {scanningNfc && (
+                    <div className="fm-nfc-listening" role="status">
+                      <Loader2
+                        size={13}
+                        className="fm-spin"
+                        aria-hidden="true"
+                      />
+                      <span>{t("plant.nfcScanningHint")}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div className="fm-drawer-setup-actions">
                 <button
                   type="button"
                   className="fm-btn fm-btn-primary"
-                  disabled={savingSetup}
+                  disabled={savingSetup || Boolean(conflictingNfcFlower)}
                   onClick={() => void handleSaveSetup()}
                 >
                   {savingSetup ? (
