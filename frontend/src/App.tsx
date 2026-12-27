@@ -14,9 +14,16 @@ import { TopBar } from "./components/TopBar";
 import { CareView } from "./components/care/CareView";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { StarterChecklistCard } from "./components/editor/StarterChecklistCard";
-import { FlowerDetailsDrawer } from "./components/plant/FlowerDetailsDrawer";
+import {
+  FlowerDetailsDrawer,
+  type DrawerTab,
+} from "./components/plant/FlowerDetailsDrawer";
 import { resolveFlowerClimate } from "./components/plant/flowerDetailsHelpers";
 import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
+import {
+  parsePlantDeepLink,
+  type PlantDeepLink,
+} from "./components/plant/plantDeepLink";
 import {
   SceneView3D,
   type SceneLens,
@@ -72,11 +79,49 @@ export function App({
     anchor: { x: number; y: number };
   } | null>(null);
   const [detailsFlowerId, setDetailsFlowerId] = useState<string | null>(null);
+  const [detailsInitialTab, setDetailsInitialTab] =
+    useState<DrawerTab>("overview");
+  const [pendingDeepLink, setPendingDeepLink] = useState<PlantDeepLink | null>(
+    () =>
+      typeof window !== "undefined"
+        ? parsePlantDeepLink(window.location.search)
+        : null,
+  );
   const [sceneLens, setSceneLens] = useState<SceneLens>("overview");
-  const openFlowerDetails = useCallback((flowerId: string) => {
-    setQuickMenu(null);
-    setDetailsFlowerId(flowerId);
+  const openFlowerDetails = useCallback(
+    (flowerId: string, tab: DrawerTab = "overview") => {
+      setQuickMenu(null);
+      setDetailsInitialTab(tab);
+      setDetailsFlowerId(flowerId);
+    },
+    [],
+  );
+
+  // Sync deep-link target when browser navigation changes query string
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePopState = () => {
+      const target = parsePlantDeepLink(window.location.search);
+      if (target) {
+        setPendingDeepLink(target);
+      }
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
   }, []);
+
+  // Resolve pending deep-link once state loads
+  useEffect(() => {
+    if (!pendingDeepLink || !store.state) return;
+    const targetFlower = store.state.data.flowers[pendingDeepLink.flowerId];
+    if (targetFlower) {
+      store.setActiveFloorId(targetFlower.floor_id);
+      setQuickMenu(null);
+      setDetailsInitialTab(pendingDeepLink.tab ?? "overview");
+      setDetailsFlowerId(targetFlower.id);
+    }
+    setPendingDeepLink(null);
+  }, [pendingDeepLink, store]);
 
   useEffect(() => {
     setQuickMenu(null);
@@ -394,6 +439,21 @@ export function App({
     store.setActiveView("3d");
   }, [allFlowers, store]);
 
+  const handleSimulateTagScan = useMemo(() => {
+    if (
+      "simulateTagScan" in client &&
+      typeof (client as { simulateTagScan?: unknown }).simulateTagScan ===
+        "function"
+    ) {
+      return (tagId: string) => {
+        (client as { simulateTagScan: (id: string) => unknown }).simulateTagScan(
+          tagId,
+        );
+      };
+    }
+    return undefined;
+  }, [client]);
+
   const starterHasRoom = useMemo(
     () =>
       (store.state?.data.floors ?? []).some(
@@ -610,6 +670,10 @@ export function App({
           status={store.state?.flower_statuses[detailsFlower.id]}
           aiAvailable={store.state?.ai_available ?? false}
           moistureSensors={store.listMoistureSensors()}
+          initialTab={detailsInitialTab}
+          allFlowers={allFlowers}
+          lastScannedTag={store.state?.last_scanned_tag ?? null}
+          onSimulateTagScan={handleSimulateTagScan}
           onClose={() => setDetailsFlowerId(null)}
           onUpsertFlower={store.upsertFlower}
           onWaterFlower={async (flowerId, note) => {

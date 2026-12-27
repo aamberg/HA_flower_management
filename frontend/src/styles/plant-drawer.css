@@ -741,3 +741,38 @@
   font-size: 9.5px;
   font-weight: 650;
 }
+
+/* NFC Tag & Deep Link controls (Setup tab) */
+.fm-nfc-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fm-nfc-input-row .fm-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fm-nfc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.fm-nfc-listening {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--fm-primary);
+}
+
+.fm-nfc-error {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--fm-danger, #c62828);
+}
