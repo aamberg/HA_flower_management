@@ -1251,3 +1251,101 @@ async def test_ws_photo_update_milestone_pin_label_cap_and_unpin(
 
     assert len(coordinator.data["flowers"]["f_ms"]["photos"]) == 13
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_nfc_tag_binding_uniqueness_and_scan_capture(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+
+    # Bind NFC tag to first flower (trimmed)
+    res1 = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 960,
+            "type": f"{DOMAIN}/flower/upsert",
+            "flower_id": "f_nfc_1",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Monstera",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.4,
+            "nfc_tag_id": "  tag-monstera-01  ",
+        },
+    )
+    assert res1["success"] is True
+    assert res1["result"]["flower"]["nfc_tag_id"] == "tag-monstera-01"
+    assert res1["result"]["last_scanned_tag"] is None
+
+    # Duplicate binding on a second flower fails with invalid_request
+    dup_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 961,
+            "type": f"{DOMAIN}/flower/upsert",
+            "flower_id": "f_nfc_2",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Pothos",
+            "x": 2.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "nfc_tag_id": "tag-monstera-01",
+        },
+    )
+    assert dup_res["success"] is False
+    assert dup_res["error"]["code"] == "invalid_request"
+
+    # Re-saving the same flower with its own tag succeeds
+    res_same = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 962,
+            "type": f"{DOMAIN}/flower/upsert",
+            "flower_id": "f_nfc_1",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Monstera Deliciosa",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.4,
+            "nfc_tag_id": "tag-monstera-01",
+        },
+    )
+    assert res_same["success"] is True
+    assert res_same["result"]["flower"]["nfc_tag_id"] == "tag-monstera-01"
+
+    # Simulating an HA tag_scanned event updates last_scanned_tag in state payload
+    hass.bus.async_fire("tag_scanned", {"tag_id": "tag-monstera-01"})
+    state_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {"id": 963, "type": f"{DOMAIN}/get_state"},
+    )
+    assert state_res["success"] is True
+    assert state_res["result"]["last_scanned_tag"]["tag_id"] == "tag-monstera-01"
+    assert state_res["result"]["last_scanned_tag"]["scanned_at"]
+
+    # Clearing tag with empty string removes nfc_tag_id
+    clear_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 964,
+            "type": f"{DOMAIN}/flower/upsert",
+            "flower_id": "f_nfc_1",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Monstera Deliciosa",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.4,
+            "nfc_tag_id": "   ",
+        },
+    )
+    assert clear_res["success"] is True
+    assert "nfc_tag_id" not in clear_res["result"]["flower"]
+
+    assert await async_unload_entry(hass, config_entry) is True

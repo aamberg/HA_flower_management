@@ -24,6 +24,7 @@ from .const import (
     CONF_DEFAULT_DUE_SOON_HOURS,
     CONF_DEFAULT_WALL_HEIGHT_M,
     CONF_DEFAULT_WALL_THICKNESS_M,
+    CONF_NFC_AUTO_WATER,
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_FLOWER_DIAMETER_M,
     DEFAULT_FLOWER_Z_M,
@@ -33,14 +34,18 @@ from .const import (
     DEFAULT_PLACEABLE_WIDTH_M,
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
+    EVENT_FLOWER_TAG_SCANNED,
+    EVENT_TAG_SCANNED,
     MAX_FLOWER_HEIGHT_M,
     MAX_MILESTONE_LABEL_LENGTH,
     MAX_MILESTONE_PHOTOS_PER_FLOWER,
+    MAX_NFC_TAG_ID_LENGTH,
     MAX_PHOTOS_PER_FLOWER,
     MAX_PLACEABLES,
     MAX_SNOOZE_DAYS,
     MAX_WATERING_HISTORY_PER_FLOWER,
     MIN_FLOWER_HEIGHT_M,
+    PANEL_URL_PATH,
     PLACEABLE_KINDS,
     SIGNAL_STATE_UPDATED,
 )
@@ -81,15 +86,21 @@ class FlowerManagementCoordinator:
         self.storage = storage or FlowerManagementStorage(hass)
         self.photo_store = photo_store or PhotoStore.from_hass(hass)
         self.data: dict[str, Any] = {}
+        self.last_scanned_tag: dict[str, str] | None = None
         self._lock = asyncio.Lock()
         self._listeners: set[Callable[[], None]] = set()
         self._unsub_moisture: Callable[[], None] | None = None
+        self._unsub_tag_scanned: Callable[[], None] | None = None
 
     async def async_load(self) -> dict[str, Any]:
-        """Load persisted data and attach moisture entity listeners."""
+        """Load persisted data and attach moisture & NFC tag listeners."""
         async with self._lock:
             self.data = await self.storage.async_load()
             self._refresh_moisture_listeners()
+            if self._unsub_tag_scanned is None:
+                self._unsub_tag_scanned = self.hass.bus.async_listen(
+                    EVENT_TAG_SCANNED, self._handle_tag_scanned
+                )
         return self.data
 
     async def async_unload(self) -> None:
@@ -97,6 +108,9 @@ class FlowerManagementCoordinator:
         if self._unsub_moisture is not None:
             self._unsub_moisture()
             self._unsub_moisture = None
+        if self._unsub_tag_scanned is not None:
+            self._unsub_tag_scanned()
+            self._unsub_tag_scanned = None
         self._listeners.clear()
 
     @callback
@@ -157,6 +171,81 @@ class FlowerManagementCoordinator:
     def _handle_moisture_event(self, _event: Event) -> None:
         """Broadcast updated statuses and climate readings when linked sensors update."""
         self._notify_listeners()
+
+    @callback
+    def _handle_tag_scanned(self, event: Event) -> None:
+        """Handle HA tag_scanned events: record capture and trigger matching flower."""
+        raw_tag_id = event.data.get("tag_id") if isinstance(event.data, dict) else None
+        if not isinstance(raw_tag_id, str):
+            return
+        tag_id = raw_tag_id.strip()[:MAX_NFC_TAG_ID_LENGTH]
+        if not tag_id:
+            return
+
+        now_iso = format_iso_utc(datetime.now(UTC))
+        self.last_scanned_tag = {
+            "tag_id": tag_id,
+            "scanned_at": now_iso,
+        }
+
+        matched_flower_id: str | None = None
+        matched_flower: dict[str, Any] | None = None
+        for flower_id, flower in self.data.get("flowers", {}).items():
+            if flower.get("nfc_tag_id") == tag_id:
+                matched_flower_id = flower_id
+                matched_flower = flower
+                break
+
+        if matched_flower_id is None or matched_flower is None:
+            self._notify_listeners()
+            return
+
+        auto_water = bool((self.entry.options or {}).get(CONF_NFC_AUTO_WATER, False))
+        flower_name = str(matched_flower.get("name") or matched_flower_id)
+        if auto_water:
+            self.hass.async_create_task(
+                self._async_handle_matched_tag_auto_water(
+                    matched_flower_id, flower_name, tag_id
+                )
+            )
+            return
+
+        self.hass.bus.async_fire(
+            EVENT_FLOWER_TAG_SCANNED,
+            {
+                "flower_id": matched_flower_id,
+                "flower_name": flower_name,
+                "tag_id": tag_id,
+                "panel_url": f"/{PANEL_URL_PATH}?flower={matched_flower_id}",
+                "auto_watered": False,
+            },
+        )
+        self._notify_listeners()
+
+    async def _async_handle_matched_tag_auto_water(
+        self,
+        flower_id: str,
+        flower_name: str,
+        tag_id: str,
+    ) -> None:
+        """Auto-water a matched flower and fire flower_management_tag_scanned."""
+        auto_watered = False
+        try:
+            await self.async_water_flower(flower_id, note="NFC tag scan")
+            auto_watered = True
+        except KeyError:
+            self._notify_listeners()
+
+        self.hass.bus.async_fire(
+            EVENT_FLOWER_TAG_SCANNED,
+            {
+                "flower_id": flower_id,
+                "flower_name": flower_name,
+                "tag_id": tag_id,
+                "panel_url": f"/{PANEL_URL_PATH}?flower={flower_id}",
+                "auto_watered": auto_watered,
+            },
+        )
 
     def get_moisture_value(self, entity_id: str | None) -> float | None:
         """Read numeric soil moisture value from Home Assistant state machine."""
@@ -423,6 +512,11 @@ class FlowerManagementCoordinator:
             "opening_states": self.get_opening_states(),
             "ai_available": self.is_ai_available(),
             "location": self.get_location(),
+            "last_scanned_tag": (
+                deepcopy(self.last_scanned_tag)
+                if self.last_scanned_tag is not None
+                else None
+            ),
         }
 
     async def _async_persist_and_notify(self) -> None:
@@ -606,6 +700,28 @@ class FlowerManagementCoordinator:
             room_id = find_room_for_point(x, y, floor)
             zone_id = find_zone_for_point(x, y, floor)
 
+            nfc_tag_provided = "nfc_tag_id" in payload
+            normalized_nfc_tag_id: str | None = None
+            if nfc_tag_provided:
+                raw_tag = payload.get("nfc_tag_id")
+                if raw_tag is not None:
+                    trimmed_tag = str(raw_tag).strip()
+                    if len(trimmed_tag) > MAX_NFC_TAG_ID_LENGTH:
+                        raise ValueError(
+                            f"nfc_tag_id exceeds maximum length of {MAX_NFC_TAG_ID_LENGTH}"
+                        )
+                    normalized_nfc_tag_id = trimmed_tag or None
+
+                if normalized_nfc_tag_id is not None:
+                    for other_id, other_flower in self.data.get("flowers", {}).items():
+                        if (
+                            other_id != flower_id
+                            and other_flower.get("nfc_tag_id") == normalized_nfc_tag_id
+                        ):
+                            raise ValueError(
+                                f"NFC tag '{normalized_nfc_tag_id}' is already bound to another flower"
+                            )
+
             existing = self.data.get("flowers", {}).get(flower_id)
             if existing is not None:
                 flower = deepcopy(existing)
@@ -664,6 +780,11 @@ class FlowerManagementCoordinator:
                         flower.pop("sunlight_estimate", None)
                 elif moved:
                     flower.pop("sunlight_estimate", None)
+                if nfc_tag_provided:
+                    if normalized_nfc_tag_id is not None:
+                        flower["nfc_tag_id"] = normalized_nfc_tag_id
+                    else:
+                        flower.pop("nfc_tag_id", None)
                 flower["updated_at"] = now_iso
             else:
                 flower = {
@@ -717,6 +838,8 @@ class FlowerManagementCoordinator:
                     flower["sunlight_estimate"] = deepcopy(
                         payload["sunlight_estimate"]
                     )
+                if normalized_nfc_tag_id is not None:
+                    flower["nfc_tag_id"] = normalized_nfc_tag_id
 
             self.data.setdefault("flowers", {})[flower_id] = flower
             await self._async_persist_and_notify()

@@ -146,6 +146,8 @@ export interface Flower {
   sunlight_estimate?: PlantSunlightEstimate | null;
   /** Optional ISO 8601 UTC timestamp until which due/low-moisture alerts are snoozed. */
   snoozed_until?: string | null;
+  /** Optional Home Assistant NFC tag ID bound to this flower. */
+  nfc_tag_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -274,6 +276,11 @@ export interface HomeLocation {
   configured: boolean;
 }
 
+export interface LastScannedTag {
+  tag_id: string;
+  scanned_at: string;
+}
+
 export interface FlowerManagementStatePayload {
   data: FlowerManagementData;
   flower_statuses: Record<string, ComputedFlowerStatus>;
@@ -284,6 +291,7 @@ export interface FlowerManagementStatePayload {
   opening_states: Record<string, OpeningStateReading>;
   ai_available: boolean;
   location?: HomeLocation;
+  last_scanned_tag?: LastScannedTag | null;
 }
 
 export interface SaveFloorplanInput {
@@ -320,6 +328,7 @@ export interface UpsertFlowerInput {
   moisture_low_threshold?: number | null;
   care_info?: PlantCareInfo | null;
   sunlight_estimate?: PlantSunlightEstimate | null;
+  nfc_tag_id?: string | null;
 }
 
 export interface UpsertPlaceableInput {

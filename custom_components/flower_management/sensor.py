@@ -138,6 +138,7 @@ class FlowerStatusSensor(SensorEntity):
             "moisture_value": status.get("moisture_value"),
             "is_snoozed": bool(status.get("is_snoozed", False)),
             "snoozed_until": status.get("snoozed_until"),
+            "nfc_tag_id": flower.get("nfc_tag_id"),
             "ai_health_note": latest_ai_note,
         }
 

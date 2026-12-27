@@ -37564,7 +37564,7 @@ var t0 = "flower_management", n0 = class {
 			y: e.y,
 			diameter_m: e.diameter_m
 		};
-		return e.z !== void 0 && (t.z = e.z), e.height_m !== void 0 && (t.height_m = e.height_m), e.flower_id !== void 0 && (t.flower_id = e.flower_id), e.species !== void 0 && (t.species = e.species), e.watering_interval_days !== void 0 && (t.watering_interval_days = e.watering_interval_days), e.due_soon_hours !== void 0 && (t.due_soon_hours = e.due_soon_hours), e.moisture_entity_id !== void 0 && (t.moisture_entity_id = e.moisture_entity_id), e.moisture_low_threshold !== void 0 && (t.moisture_low_threshold = e.moisture_low_threshold), e.care_info !== void 0 && (t.care_info = e.care_info), e.sunlight_estimate !== void 0 && (t.sunlight_estimate = e.sunlight_estimate), this.hass.callWS(t);
+		return e.z !== void 0 && (t.z = e.z), e.height_m !== void 0 && (t.height_m = e.height_m), e.flower_id !== void 0 && (t.flower_id = e.flower_id), e.species !== void 0 && (t.species = e.species), e.watering_interval_days !== void 0 && (t.watering_interval_days = e.watering_interval_days), e.due_soon_hours !== void 0 && (t.due_soon_hours = e.due_soon_hours), e.moisture_entity_id !== void 0 && (t.moisture_entity_id = e.moisture_entity_id), e.moisture_low_threshold !== void 0 && (t.moisture_low_threshold = e.moisture_low_threshold), e.care_info !== void 0 && (t.care_info = e.care_info), e.sunlight_estimate !== void 0 && (t.sunlight_estimate = e.sunlight_estimate), e.nfc_tag_id !== void 0 && (t.nfc_tag_id = e.nfc_tag_id), this.hass.callWS(t);
 	}
 	async deleteFlower(e) {
 		return this.hass.callWS({

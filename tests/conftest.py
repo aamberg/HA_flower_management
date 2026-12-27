@@ -222,10 +222,40 @@ def _install_ha_stubs() -> None:
                 self.entities.pop(platform.value, None)
             return True
 
+    class EventBus:
+        def __init__(self) -> None:
+            self._listeners: dict[str, list[Callable[[Event], None]]] = {}
+            self.fired_events: list[Event] = []
+
+        def async_listen(
+            self,
+            event_type: str,
+            listener: Callable[[Event], None],
+        ) -> Callable[[], None]:
+            bucket = self._listeners.setdefault(event_type, [])
+            bucket.append(listener)
+
+            def _unsub() -> None:
+                if listener in bucket:
+                    bucket.remove(listener)
+
+            return _unsub
+
+        def async_fire(
+            self,
+            event_type: str,
+            event_data: dict[str, Any] | None = None,
+        ) -> None:
+            event = Event(event_type, dict(event_data or {}))
+            self.fired_events.append(event)
+            for listener in list(self._listeners.get(event_type, [])):
+                listener(event)
+
     class HomeAssistant:
         def __init__(self, config_dir: Path | None = None) -> None:
             self.config = Config(config_dir or Path("/tmp/ha_flower_test"))
             self.states = StateMachine()
+            self.bus = EventBus()
             self.services = ServiceRegistry()
             self.http = FakeHttp()
             self.config_entries = ConfigEntriesManager(self)

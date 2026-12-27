@@ -142,6 +142,9 @@ export class HaApiClient implements ApiClient {
     if (input.sunlight_estimate !== undefined) {
       payload.sunlight_estimate = input.sunlight_estimate;
     }
+    if (input.nfc_tag_id !== undefined) {
+      payload.nfc_tag_id = input.nfc_tag_id;
+    }
     return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(
       payload,
     );

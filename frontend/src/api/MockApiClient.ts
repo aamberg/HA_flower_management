@@ -30,6 +30,7 @@ import type {
   FlowerManagementData,
   FlowerManagementStatePayload,
   HomeLocation,
+  LastScannedTag,
   MoistureSensorOption,
   OpeningStateReading,
   PlaceableItem,
@@ -729,6 +730,7 @@ function hasLocalStorage(): boolean {
 export class MockApiClient implements ApiClient {
   private data: FlowerManagementData;
   private photoDataUrls: Record<string, string> = {};
+  private lastScannedTag: LastScannedTag | null = null;
   private listeners = new Set<(state: FlowerManagementStatePayload) => void>();
   private persistToStorage: boolean;
 
@@ -910,7 +912,23 @@ export class MockApiClient implements ApiClient {
   public resetDemo(): FlowerManagementStatePayload {
     this.data = createSeededMockData();
     this.photoDataUrls = { ...SEED_MONSTERA_PHOTOS };
+    this.lastScannedTag = null;
     this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return payload;
+  }
+
+  /** Simulate an HA `tag_scanned` event for dev/test NFC capture flows. */
+  public simulateTagScan(tagId: string): FlowerManagementStatePayload {
+    const trimmed = tagId.trim().slice(0, 128);
+    if (!trimmed) {
+      return this.buildPayload();
+    }
+    this.lastScannedTag = {
+      tag_id: trimmed,
+      scanned_at: formatIsoUtc(new Date()),
+    };
     const payload = this.buildPayload();
     this.notify(payload);
     return payload;
@@ -981,6 +999,9 @@ export class MockApiClient implements ApiClient {
       opening_states: openingStates,
       ai_available: true,
       location: { ...DEFAULT_MOCK_LOCATION },
+      last_scanned_tag: this.lastScannedTag
+        ? { ...this.lastScannedTag }
+        : null,
     };
   }
 
@@ -1229,6 +1250,29 @@ export class MockApiClient implements ApiClient {
     const roomId = findRoomForPoint(x, y, floor);
     const zoneId = findZoneForPoint(x, y, floor);
 
+    const nfcTagProvided = input.nfc_tag_id !== undefined;
+    let nextNfcTagId: string | undefined = existing?.nfc_tag_id ?? undefined;
+    if (nfcTagProvided) {
+      const trimmed = (input.nfc_tag_id ?? "").trim();
+      if (trimmed.length > 128) {
+        throw new Error("nfc_tag_id exceeds maximum length of 128");
+      }
+      if (trimmed) {
+        for (const [otherId, otherFlower] of Object.entries(
+          this.data.flowers,
+        )) {
+          if (otherId !== flowerId && otherFlower.nfc_tag_id === trimmed) {
+            throw new Error(
+              `NFC tag '${trimmed}' is already bound to another flower`,
+            );
+          }
+        }
+        nextNfcTagId = trimmed;
+      } else {
+        nextNfcTagId = undefined;
+      }
+    }
+
     const nextZ = roundMeters(
       Math.max(
         0,
@@ -1297,6 +1341,7 @@ export class MockApiClient implements ApiClient {
           ? input.care_info
           : (existing?.care_info ?? null),
       ...(sunlightEstimate ? { sunlight_estimate: sunlightEstimate } : {}),
+      ...(nextNfcTagId ? { nfc_tag_id: nextNfcTagId } : {}),
       created_at: existing?.created_at ?? nowIso,
       updated_at: nowIso,
     };

@@ -48,9 +48,14 @@ REASON_LOW_MOISTURE = "low_moisture"
 REASON_SNOOZED = "snoozed"
 REASON_UNCONFIGURED = "unconfigured"
 
-# Snooze & batch watering limits
+# Snooze, batch watering & NFC limits
 MAX_SNOOZE_DAYS = 30
 MAX_BATCH_WATER_SIZE = 200
+MAX_NFC_TAG_ID_LENGTH = 128
+
+# Event names
+EVENT_TAG_SCANNED = "tag_scanned"
+EVENT_FLOWER_TAG_SCANNED = f"{DOMAIN}_tag_scanned"
 
 # Sidebar panel & static assets
 PANEL_URL_PATH = "flower-management"
@@ -68,6 +73,7 @@ CONF_AI_MODEL = "ai_model"
 CONF_DEFAULT_DUE_SOON_HOURS = "default_due_soon_hours"
 CONF_DEFAULT_WALL_HEIGHT_M = "default_wall_height_m"
 CONF_DEFAULT_WALL_THICKNESS_M = "default_wall_thickness_m"
+CONF_NFC_AUTO_WATER = "nfc_auto_water"
 
 AI_PROVIDER_HA_TASK = "ha_ai_task"
 AI_PROVIDER_GEMINI = "gemini"
