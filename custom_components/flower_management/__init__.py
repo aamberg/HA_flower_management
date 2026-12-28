@@ -63,6 +63,17 @@ def _get_active_coordinator(hass: HomeAssistant) -> FlowerManagementCoordinator:
     raise HomeAssistantError("Flower Management integration is not loaded")
 
 
+def _panel_module_url(frontend_dir: Path) -> str:
+    """Return panel module URL with an mtime cache-buster when the bundle exists."""
+    base_url = f"{STATIC_FRONTEND_URL}/flower-management-panel.js"
+    bundle_path = frontend_dir / "flower-management-panel.js"
+    try:
+        mtime = int(bundle_path.stat().st_mtime)
+    except OSError:
+        return base_url
+    return f"{base_url}?v={mtime}"
+
+
 async def _async_register_frontend(hass: HomeAssistant) -> None:
     """Register bundled static frontend assets and the built-in Sidebar Panel."""
     frontend_dir = Path(__file__).parent / "frontend"
@@ -85,7 +96,7 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
             frontend_url_path=PANEL_URL_PATH,
             sidebar_title=PANEL_TITLE,
             sidebar_icon=PANEL_ICON,
-            module_url=f"{STATIC_FRONTEND_URL}/flower-management-panel.js",
+            module_url=_panel_module_url(frontend_dir),
             require_admin=False,
         )
         hass.data[_PANEL_REGISTERED_KEY] = True

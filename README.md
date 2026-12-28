@@ -132,6 +132,16 @@ pnpm run build        # Emits ../custom_components/flower_management/frontend/fl
 python3 scripts/security_check.py
 ```
 
+### Local Home Assistant Testing (Docker)
+
+To test backend Python and frontend bundle changes live inside a real local Home Assistant instance (reachable from your browser and smartphone on the same Wi-Fi) without cutting a release, see [docs/LOCAL_HA_TESTING.md](docs/LOCAL_HA_TESTING.md):
+
+```powershell
+.\scripts\ha-dev.ps1 up      # Start local HA at http://localhost:8123
+.\scripts\ha-dev.ps1 watch   # Live-rebuild frontend bundle on save
+.\scripts\ha-dev.ps1 restart # Reload Python backend changes
+```
+
 ---
 
 ## License
