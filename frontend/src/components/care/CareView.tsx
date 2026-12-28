@@ -14,13 +14,19 @@ import type {
   ComputedFlowerStatus,
   Floor,
   Flower,
+  HomeLocation,
   Language,
+  OpeningStateReading,
+  PlaceableItem,
+  RoomClimateReadings,
   WaterBatchEventRef,
+  ZoneClimateReadings,
 } from "../../api/types";
 import type { Translator } from "../../i18n";
 import { AutoWateredTodayBar } from "./AutoWateredTodayBar";
 import { getAutoWateredTodayItems } from "./careAutoWatered";
 import { CareForecastCard } from "./CareForecastCard";
+import { PlacementHealthCard } from "./PlacementHealthCard";
 import {
   computeCareFilterCounts,
   groupFlowersForCare,
@@ -34,7 +40,12 @@ export interface CareViewProps {
   floors: Floor[];
   selectedFloorId: string | null;
   flowers: Flower[];
+  placeables?: PlaceableItem[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
+  roomClimate?: Record<string, RoomClimateReadings>;
+  zoneClimate?: Record<string, ZoneClimateReadings>;
+  openingStates?: Record<string, OpeningStateReading>;
+  location?: HomeLocation;
   onWaterFlower: (flowerId: string) => Promise<void>;
   onUnwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
   onSnoozeFlower: (flowerId: string, days: number) => Promise<void>;
@@ -42,6 +53,7 @@ export interface CareViewProps {
   onWaterFlowersBatch: (flowerIds: string[]) => Promise<WaterBatchEventRef[]>;
   onUnwaterFlowersBatch: (events: WaterBatchEventRef[]) => Promise<number>;
   onOpenFlowerDetails: (flowerId: string) => void;
+  onFindBetterSpot?: (flowerId: string) => void;
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
 }
 
@@ -132,7 +144,12 @@ export function CareView({
   floors,
   selectedFloorId,
   flowers,
+  placeables = [],
   flowerStatuses,
+  roomClimate = {},
+  zoneClimate = {},
+  openingStates = {},
+  location,
   onWaterFlower,
   onUnwaterFlower,
   onSnoozeFlower,
@@ -140,6 +157,7 @@ export function CareView({
   onWaterFlowersBatch,
   onUnwaterFlowersBatch,
   onOpenFlowerDetails,
+  onFindBetterSpot,
   getPhotoUrl,
 }: CareViewProps) {
   const [filter, setFilter] = useState<CareFilter>("all_due");
@@ -544,6 +562,21 @@ export function CareView({
         </div>
 
         <aside className="fm-careview-sidebar">
+          {onFindBetterSpot && (
+            <PlacementHealthCard
+              t={t}
+              floors={floors}
+              selectedFloorId={selectedFloorId}
+              flowers={flowers}
+              placeables={placeables}
+              roomClimate={roomClimate}
+              zoneClimate={zoneClimate}
+              openingStates={openingStates}
+              location={location}
+              onOpenFlowerDetails={onOpenFlowerDetails}
+              onFindBetterSpot={onFindBetterSpot}
+            />
+          )}
           <CareForecastCard
             t={t}
             language={language}
