@@ -42,6 +42,21 @@ import { buildFurnitureMeshes, type FurnitureSceneHandles } from "./FurnitureSce
 import { buildPlantsMeshes, type PlantsSceneHandles } from "./ProceduralPlantBuilder";
 import { ProgressiveSunlightBaker } from "./ProgressiveSunlightBaker";
 
+export type SceneLifecycleState = "active" | "context_lost" | "disposed";
+export type SceneLightingMode = "Overview" | "WateringRun" | "SunDirect" | "SunRealistic";
+
+export function resolveSceneLightingMode(params: {
+  sunMode: boolean;
+  wateringRunMode: boolean;
+  realisticSunLighting: boolean;
+  isTouchDevice: boolean;
+}): SceneLightingMode {
+  if (params.sunMode) {
+    return !params.isTouchDevice && params.realisticSunLighting ? "SunRealistic" : "SunDirect";
+  }
+  return params.wateringRunMode ? "WateringRun" : "Overview";
+}
+
 export interface HoverTooltipState {
   kind: "flower";
   id: string;
@@ -166,8 +181,7 @@ export class SceneController {
   private inTick = false;
   private renderRequestedInTick = false;
   private lastFrameMs = 0;
-  private disposed = false;
-  private contextLost = false;
+  private lifecycle: SceneLifecycleState = "active";
   private width = 1;
   private height = 1;
 
@@ -241,12 +255,27 @@ export class SceneController {
     canvas.addEventListener("pointerdown", this.handlePointerDown);
     canvas.addEventListener("pointermove", this.handlePointerMove);
     canvas.addEventListener("pointerup", this.handlePointerUp);
+    canvas.addEventListener("pointercancel", this.handlePointerCancel);
     canvas.addEventListener("pointerleave", this.handlePointerLeave);
     canvas.addEventListener("webglcontextlost", this.handleContextLost);
     canvas.addEventListener("webglcontextrestored", this.handleContextRestored);
   }
 
+  getLifecycleState(): SceneLifecycleState {
+    return this.lifecycle;
+  }
+
+  getLightingMode(): SceneLightingMode {
+    return resolveSceneLightingMode({
+      sunMode: this.sunMode,
+      wateringRunMode: this.wateringRunMode,
+      realisticSunLighting: this.realisticSunLighting,
+      isTouchDevice: this.isTouchDevice,
+    });
+  }
+
   registerRoomLabelElement(roomId: string, el: HTMLElement | null): void {
+    if (this.lifecycle === "disposed") return;
     if (el) {
       this.roomLabelEls.set(roomId, el);
       this.overlaysDirty = true;
@@ -257,6 +286,7 @@ export class SceneController {
   }
 
   registerZoneLabelElement(zoneId: string, el: HTMLElement | null): void {
+    if (this.lifecycle === "disposed") return;
     if (el) {
       this.zoneLabelEls.set(zoneId, el);
       this.overlaysDirty = true;
@@ -267,6 +297,7 @@ export class SceneController {
   }
 
   registerBadgeElement(flowerId: string, el: HTMLElement | null): void {
+    if (this.lifecycle === "disposed") return;
     if (el) {
       this.badgeEls.set(flowerId, el);
       this.overlaysDirty = true;
@@ -352,7 +383,7 @@ export class SceneController {
     this.plantsHandles?.setShadowsEnabled(true);
     this.fitShadowCameraToBounds();
 
-    const useBaker = !this.isTouchDevice && this.realisticSunLighting;
+    const useBaker = this.getLightingMode() === "SunRealistic";
     if (!useBaker) {
       this.floorplanHandles?.setLightmap(null, 1.0);
       this.disablePortalBounceLights();
@@ -506,7 +537,7 @@ export class SceneController {
   }
 
   private ensureSunlightBaker(): void {
-    if (this.isTouchDevice || !this.realisticSunLighting) return;
+    if (this.getLightingMode() !== "SunRealistic") return;
     if (!this.sunlightBaker) {
       this.sunlightBaker = new ProgressiveSunlightBaker(this.renderer);
       this.bakerGeometryDirty = true;
@@ -530,6 +561,7 @@ export class SceneController {
   }
 
   setSunMode(enabled: boolean): void {
+    if (this.lifecycle !== "active") return;
     if (this.sunMode === enabled) return;
     this.sunMode = enabled;
     if (!enabled && this.sunlightBaker) {
@@ -543,6 +575,7 @@ export class SceneController {
   }
 
   setWateringRunMode(enabled: boolean): void {
+    if (this.lifecycle !== "active") return;
     if (this.wateringRunMode === enabled) return;
     this.wateringRunMode = enabled;
     this.plantsHandles?.setWateringRunMode(enabled);
@@ -552,6 +585,7 @@ export class SceneController {
   }
 
   setWateringRunWateredIds(ids: ReadonlySet<string>): void {
+    if (this.lifecycle !== "active") return;
     this.wateringRunWateredIds = ids;
     this.plantsHandles?.setWateringRunWateredIds(ids);
     this.overlaysDirty = true;
@@ -559,6 +593,7 @@ export class SceneController {
   }
 
   setRealisticSunLighting(enabled: boolean): void {
+    if (this.lifecycle !== "active") return;
     if (this.isTouchDevice) return;
     if (this.realisticSunLighting === enabled) return;
     this.realisticSunLighting = enabled;
@@ -575,15 +610,17 @@ export class SceneController {
   }
 
   setSunScrubbing(scrubbing: boolean): void {
+    if (this.lifecycle !== "active") return;
     if (this.sunScrubbing === scrubbing) return;
     this.sunScrubbing = scrubbing;
-    if (!scrubbing && this.sunMode && this.realisticSunLighting && !this.isTouchDevice) {
+    if (!scrubbing && this.getLightingMode() === "SunRealistic") {
       this.sunlightBaker?.reset();
       this.requestRender();
     }
   }
 
   setSunState(date: Date, location: HomeLocation): void {
+    if (this.lifecycle !== "active") return;
     this.sunDate = date;
     this.sunLocation = location;
     if (this.sunMode) {
@@ -598,6 +635,7 @@ export class SceneController {
   }
 
   setTheme(theme: ThemeMode): void {
+    if (this.lifecycle !== "active") return;
     if (this.theme === theme) return;
     this.theme = theme;
     this.applySunLighting();
@@ -608,6 +646,7 @@ export class SceneController {
   }
 
   setWallMode(mode: WallCutawayMode): void {
+    if (this.lifecycle !== "active") return;
     if (this.wallMode === mode) return;
     this.wallMode = mode;
     this.cutawayDirty = true;
@@ -652,6 +691,7 @@ export class SceneController {
   }
 
   setOpeningStates(openingStates: Record<string, OpeningStateReading>): void {
+    if (this.lifecycle !== "active") return;
     this.openingStates = openingStates;
     if (!this.floor) return;
     const nextKey = this.computeOpeningStatesKey(this.floor, openingStates);
@@ -661,6 +701,7 @@ export class SceneController {
   }
 
   setFloorplan(floor: Floor): void {
+    if (this.lifecycle !== "active") return;
     const isNewFloor = !this.floor || this.floor.id !== floor.id;
     this.floor = floor;
     this.cutawayCache = buildFloorCutawayCache(floor);
@@ -690,6 +731,7 @@ export class SceneController {
   }
 
   setPlaceables(placeables: PlaceableItem[]): void {
+    if (this.lifecycle !== "active") return;
     this.placeables = placeables;
     if (this.furnitureHandles) {
       this.scene.remove(this.furnitureHandles.root);
@@ -703,8 +745,9 @@ export class SceneController {
     // Re-sync plant shadows & vertical guide lines against updated furniture surfaces
     this.rebuildPlants();
     this.bakerGeometryDirty = true;
-    if (this.sunMode && this.realisticSunLighting && !this.isTouchDevice) {
-      this.syncBakerGeometry();
+    if (this.getLightingMode() === "SunRealistic") {
+      this.applySunLighting();
+      this.renderer.shadowMap.needsUpdate = true;
     }
     this.requestRender();
   }
@@ -729,6 +772,7 @@ export class SceneController {
   }
 
   setFlowers(flowers: Flower[], statuses: Record<string, ComputedFlowerStatus>): void {
+    if (this.lifecycle !== "active") return;
     this.flowers = flowers;
     this.flowerStatuses = statuses;
     this.flowerById = new Map(flowers.map((f) => [f.id, f]));
@@ -745,6 +789,7 @@ export class SceneController {
   }
 
   resetCamera(): void {
+    if (this.lifecycle !== "active") return;
     const bounds = this.floorplanHandles?.bounds ?? {
       centerX: 0,
       centerZ: 0,
@@ -766,6 +811,7 @@ export class SceneController {
   }
 
   resize(width: number, height: number): void {
+    if (this.lifecycle !== "active") return;
     const w = Math.max(1, Math.floor(width));
     const h = Math.max(1, Math.floor(height));
     if (w === this.width && h === this.height) return;
@@ -782,7 +828,7 @@ export class SceneController {
 
   /** Schedule an on-demand frame render if one is not already queued. */
   requestRender(): void {
-    if (this.disposed || this.contextLost) return;
+    if (this.lifecycle !== "active") return;
     if (this.inTick) {
       this.renderRequestedInTick = true;
       return;
@@ -818,6 +864,7 @@ export class SceneController {
   }
 
   private readonly handlePointerDown = (e: PointerEvent): void => {
+    if (this.lifecycle !== "active") return;
     this.pointerDownInfo = {
       x: e.clientX,
       y: e.clientY,
@@ -827,6 +874,7 @@ export class SceneController {
   };
 
   private readonly handlePointerMove = (e: PointerEvent): void => {
+    if (this.lifecycle !== "active") return;
     // Only run continuous hover raycasting for mouse/pen (not while dragging or on touch)
     if (e.pointerType === "touch" || e.buttons !== 0) return;
 
@@ -859,7 +907,7 @@ export class SceneController {
   private readonly handlePointerUp = (e: PointerEvent): void => {
     const down = this.pointerDownInfo;
     this.pointerDownInfo = null;
-    if (!down) return;
+    if (!down || this.lifecycle !== "active") return;
 
     const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     const dt = performance.now() - down.time;
@@ -874,6 +922,14 @@ export class SceneController {
     }
   };
 
+  private readonly handlePointerCancel = (): void => {
+    this.pointerDownInfo = null;
+    if (this.hoveredFlowerId !== null) {
+      this.hoveredFlowerId = null;
+      this.callbacks.onHoverChange(null);
+    }
+  };
+
   private readonly handlePointerLeave = (): void => {
     this.pointerDownInfo = null;
     if (this.hoveredFlowerId !== null) {
@@ -884,7 +940,9 @@ export class SceneController {
 
   private readonly handleContextLost = (e: Event): void => {
     e.preventDefault();
-    this.contextLost = true;
+    if (this.lifecycle === "disposed") return;
+    this.lifecycle = "context_lost";
+    this.pointerDownInfo = null;
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -893,9 +951,19 @@ export class SceneController {
   };
 
   private readonly handleContextRestored = (): void => {
-    this.contextLost = false;
-    this.callbacks.onContextLostChange?.(false);
+    if (this.lifecycle === "disposed") return;
+    this.lifecycle = "active";
+    if (this.sunlightBaker) {
+      this.sunlightBaker.dispose();
+      this.sunlightBaker = null;
+    }
+    this.floorplanHandles?.setLightmap(null, 1.0);
+    this.bakerGeometryDirty = true;
+    this.cutawayDirty = true;
     this.overlaysDirty = true;
+    this.applySunLighting();
+    this.renderer.shadowMap.needsUpdate = true;
+    this.callbacks.onContextLostChange?.(false);
     this.requestRender();
   };
 
@@ -916,11 +984,6 @@ export class SceneController {
     this.overlaysDirty = false;
     this.lastOverlayCamPos.copy(this.camera.position);
     this.lastOverlayTarget.copy(this.controls.target);
-
-    if (this.sunlightBaker) {
-      this.sunlightBaker.dispose();
-      this.sunlightBaker = null;
-    }
 
     if (this.floorplanHandles) {
       const camDist = this.camera.position.distanceTo(this.controls.target);
@@ -998,7 +1061,7 @@ export class SceneController {
 
   private readonly tick = (nowMs: number): void => {
     this.rafId = null;
-    if (this.disposed || this.contextLost) return;
+    if (this.lifecycle !== "active") return;
 
     this.inTick = true;
     this.renderRequestedInTick = false;
@@ -1015,9 +1078,7 @@ export class SceneController {
 
       // Desktop progressive GPU lightmap baking (sleeps completely once converged)
       if (
-        this.sunMode &&
-        this.realisticSunLighting &&
-        !this.isTouchDevice &&
+        this.getLightingMode() === "SunRealistic" &&
         !this.sunScrubbing &&
         this.sunlightBaker &&
         this.floorplanHandles &&
@@ -1031,7 +1092,7 @@ export class SceneController {
           const lmIntensity = this.theme === "dark" ? 1.55 : 1.45;
           this.floorplanHandles.setLightmap(this.sunlightBaker.getTexture(), lmIntensity);
         }
-        bakerActive = !this.sunlightBaker.isComplete();
+        bakerActive = stepped && !this.sunlightBaker.isComplete();
       }
 
       if (this.cutawayCache && this.floorplanHandles) {
@@ -1093,8 +1154,7 @@ export class SceneController {
         anyPulseAnimating ||
         this.renderRequestedInTick) &&
       this.rafId === null &&
-      !this.disposed &&
-      !this.contextLost
+      this.lifecycle === "active"
     ) {
       this.renderRequestedInTick = false;
       this.rafId = requestAnimationFrame(this.tick);
@@ -1102,7 +1162,8 @@ export class SceneController {
   };
 
   dispose(): void {
-    this.disposed = true;
+    if (this.lifecycle === "disposed") return;
+    this.lifecycle = "disposed";
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -1116,6 +1177,7 @@ export class SceneController {
     canvas.removeEventListener("pointerdown", this.handlePointerDown);
     canvas.removeEventListener("pointermove", this.handlePointerMove);
     canvas.removeEventListener("pointerup", this.handlePointerUp);
+    canvas.removeEventListener("pointercancel", this.handlePointerCancel);
     canvas.removeEventListener("pointerleave", this.handlePointerLeave);
     canvas.removeEventListener("webglcontextlost", this.handleContextLost);
     canvas.removeEventListener("webglcontextrestored", this.handleContextRestored);
