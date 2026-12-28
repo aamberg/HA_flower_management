@@ -3,6 +3,8 @@ import type { TranslationKey } from "./en";
 export const de: Record<TranslationKey, string> = {
   "app.title": "Pflanzenverwaltung",
   "app.loading": "Grundriss wird geladen…",
+  "app.loadErrorTitle": "Grundriss konnte nicht geladen werden",
+  "app.retry": "Erneut versuchen",
   "app.errorPrefix": "Fehler:",
   "app.devBadge": "Dev-Modus",
   "app.openMenu": "Menü öffnen",
