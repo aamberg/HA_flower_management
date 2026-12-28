@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildMockAiAdvice } from "../api/mock/ai";
 import type { Flower } from "../api/types";
 import {
   findPlantSpeciesPreset,
@@ -48,6 +49,9 @@ describe("PLANT_SPECIES_PRESETS catalog", () => {
     expect(findPlantSpeciesPreset("Kitchen Basil")?.id).toBe("basil");
     expect(findPlantSpeciesPreset("Living Room Snake Plant")?.id).toBe("sansevieria");
     expect(findPlantSpeciesPreset("Schwertfarn")?.id).toBe("boston_fern");
+    expect(findPlantSpeciesPreset("Plant")).toBeNull();
+    expect(findPlantSpeciesPreset("Tree")).toBeNull();
+    expect(findPlantSpeciesPreset("My Plant")).toBeNull();
     expect(findPlantSpeciesPreset("Unknown Alien Flora")).toBeNull();
     expect(findPlantSpeciesPreset("")).toBeNull();
   });
@@ -76,6 +80,9 @@ describe("inferLightLevelFromText", () => {
       "bright_indirect",
     );
     expect(inferLightLevelFromText("Bright light, avoid direct sun")).toBe("bright_indirect");
+    expect(
+      inferLightLevelFromText("Avoid direct sun in summer; no direct sun in the afternoon"),
+    ).toBeNull();
     expect(inferLightLevelFromText("Halbschatten, keine direkte Sonne")).toBe("medium_indirect");
     expect(inferLightLevelFromText("Partial shade or medium indirect light")).toBe(
       "medium_indirect",
@@ -157,5 +164,36 @@ describe("resolveFlowerEnvironmentNeeds", () => {
       }),
     );
     expect(resolved).toBeNull();
+  });
+
+  it("derives species-specific structured needs in buildMockAiAdvice", () => {
+    const basilFlower = {
+      id: "f1",
+      floor_id: "floor_1",
+      room_id: null,
+      zone_id: null,
+      name: "Kitchen Basil",
+      species: "Ocimum basilicum",
+      x: 0,
+      y: 0,
+      z: 0,
+      diameter_m: 0.3,
+      watering_interval_days: 3,
+      due_soon_hours: 24,
+      moisture_entity_id: null,
+      moisture_low_threshold: null,
+      watering_history: [],
+      photos: [],
+      care_info: null,
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+    } satisfies Flower;
+
+    const advice = buildMockAiAdvice(basilFlower, "en");
+    expect(advice.light_level).toBe("full_sun");
+    expect(advice.temp_min_c).toBe(18);
+    expect(advice.temp_max_c).toBe(28);
+    expect(advice.humidity_min_pct).toBe(40);
+    expect(advice.humidity_max_pct).toBe(65);
   });
 });

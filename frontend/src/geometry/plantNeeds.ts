@@ -393,18 +393,12 @@ const PRESET_SEARCH_INDEX: readonly PresetSearchEntry[] = PLANT_SPECIES_PRESETS.
   return { preset, terms: Array.from(unique) };
 });
 
-function scorePresetMatch(
-  entry: PresetSearchEntry,
-  normalized: string,
-  paddedQuery: string,
-): number {
+function scorePresetMatch(entry: PresetSearchEntry, paddedQuery: string): number {
   let best = 0;
   for (const term of entry.terms) {
     if (term.length < 3) continue;
     if (paddedQuery.includes(` ${term} `)) {
       best = Math.max(best, term.length);
-    } else if (normalized.length >= 4 && ` ${term} `.includes(paddedQuery)) {
-      best = Math.max(best, normalized.length - 0.5);
     }
   }
   return best;
@@ -433,7 +427,7 @@ export function findPlantSpeciesPreset(
   let bestScore = 0;
 
   for (const entry of PRESET_SEARCH_INDEX) {
-    const score = scorePresetMatch(entry, normalized, paddedQuery);
+    const score = scorePresetMatch(entry, paddedQuery);
     if (score > bestScore) {
       bestScore = score;
       bestPreset = entry.preset;
@@ -457,7 +451,7 @@ export function presetToEnvironmentNeeds(preset: PlantSpeciesPreset): PlantEnvir
 }
 
 const AVOID_DIRECT_SUN_RE =
-  /\b(?:avoid|no|without|not|keine?|ohne|nicht)\s+(?:harsh\s+|pralle\s+|starke\s+)?(?:direct|direkte[nr]?|mittag)\s*(?:sun|sunlight|sonne|sonneneinstrahlung)?/i;
+  /\b(?:avoid|no|without|not|keine?|ohne|nicht)\s+(?:harsh\s+|pralle\s+|starke\s+)?(?:direct|direkte[nr]?|mittag)\s*(?:sun|sunlight|sonne|sonneneinstrahlung)?/gi;
 
 /**
  * Lightweight EN/DE heuristic to infer a PlantLightLevel from free-text

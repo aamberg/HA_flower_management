@@ -749,40 +749,42 @@ async def test_ask_ai_persists_structured_needs_on_care_info(
 
     coordinator = FlowerManagementCoordinator(hass, config_entry)
     await coordinator.async_load()
-    flower = await coordinator.async_upsert_flower(
-        {
-            "floor_id": "floor_1",
-            "name": "Calathea",
-            "species": "Goeppertia insignis",
-            "x": 1.0,
-            "y": 1.0,
-            "diameter_m": 0.35,
-        }
-    )
-    flower_id = flower["id"]
-
-    async def _fake_ai_task(call: Any) -> dict[str, Any]:
-        return {
-            "data": {
-                "care_summary": "Medium indirect light and high humidity.",
-                "light_needs": "Medium indirect light",
-                "light_level": "medium_indirect",
-                "temp_min_c": 18,
-                "temp_max_c": 26,
-                "humidity_min_pct": 55,
-                "humidity_max_pct": 80,
-                "suggested_watering_interval_days": 5,
+    try:
+        flower = await coordinator.async_upsert_flower(
+            {
+                "floor_id": "floor_1",
+                "name": "Calathea",
+                "species": "Goeppertia insignis",
+                "x": 1.0,
+                "y": 1.0,
+                "diameter_m": 0.35,
             }
-        }
+        )
+        flower_id = flower["id"]
 
-    hass.services.async_register("ai_task", "generate_data", _fake_ai_task)
+        async def _fake_ai_task(call: Any) -> dict[str, Any]:
+            return {
+                "data": {
+                    "care_summary": "Medium indirect light and high humidity.",
+                    "light_needs": "Medium indirect light",
+                    "light_level": "medium_indirect",
+                    "temp_min_c": 18,
+                    "temp_max_c": 26,
+                    "humidity_min_pct": 55,
+                    "humidity_max_pct": 80,
+                    "suggested_watering_interval_days": 5,
+                }
+            }
 
-    result = await coordinator.async_ask_ai(flower_id, language="en", apply_care_info=True)
-    assert result["light_level"] == "medium_indirect"
-    saved_care = coordinator.data["flowers"][flower_id]["care_info"]
-    assert saved_care["light_level"] == "medium_indirect"
-    assert saved_care["temp_min_c"] == 18.0
-    assert saved_care["temp_max_c"] == 26.0
-    assert saved_care["humidity_min_pct"] == 55
-    assert saved_care["humidity_max_pct"] == 80
-    await coordinator.async_unload()
+        hass.services.async_register("ai_task", "generate_data", _fake_ai_task)
+
+        result = await coordinator.async_ask_ai(flower_id, language="en", apply_care_info=True)
+        assert result["light_level"] == "medium_indirect"
+        saved_care = coordinator.data["flowers"][flower_id]["care_info"]
+        assert saved_care["light_level"] == "medium_indirect"
+        assert saved_care["temp_min_c"] == 18.0
+        assert saved_care["temp_max_c"] == 26.0
+        assert saved_care["humidity_min_pct"] == 55
+        assert saved_care["humidity_max_pct"] == 80
+    finally:
+        await coordinator.async_unload()

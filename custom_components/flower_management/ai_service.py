@@ -87,10 +87,7 @@ AI_TASK_STRUCTURE: dict[str, Any] = {
         "selector": {"text": {}},
     },
     "light_level": {
-        "description": (
-            "Preferred light level enum: one of full_sun, bright_indirect, "
-            "medium_indirect, or low_light"
-        ),
+        "description": f"Preferred light level enum: one of {', '.join(PLANT_LIGHT_LEVELS)}",
         "required": False,
         "selector": {"text": {}},
     },
@@ -556,7 +553,7 @@ def build_plant_prompt(
         "You are an expert indoor houseplant botanist. "
         f"Respond strictly in {lang_label} as a single JSON object with keys: "
         "identified_species, suggested_name, care_summary, light_needs, "
-        "light_level (one of: full_sun, bright_indirect, medium_indirect, low_light), "
+        f"light_level (one of: {', '.join(PLANT_LIGHT_LEVELS)}), "
         "temp_min_c (number -10..45), temp_max_c (number -10..50), "
         "humidity_min_pct (integer 0..100), humidity_max_pct (integer 0..100), "
         "watering_notes, soil_needs, suggested_watering_interval_days (integer 1..365), "
