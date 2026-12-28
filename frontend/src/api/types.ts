@@ -229,7 +229,7 @@ export interface ComputedFlowerStatus {
   snoozed_until: string | null;
 }
 
-export type RoomStatusState = "ok" | "due_soon" | "overdue" | "empty";
+export type RoomStatusState = "ok" | "due_soon" | "overdue" | "unknown" | "empty";
 
 export interface ComputedRoomStatus {
   state: RoomStatusState;
