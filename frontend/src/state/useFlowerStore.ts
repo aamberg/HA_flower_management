@@ -41,7 +41,10 @@ export interface FlowerStore {
   saveFloorplan: (input: SaveFloorplanInput) => Promise<void>;
   upsertFloor: (input: UpsertFloorInput) => Promise<void>;
   deleteFloor: (floorId: string) => Promise<void>;
-  upsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
+  upsertFlower: (
+    input: UpsertFlowerInput,
+    options?: { rethrow?: boolean },
+  ) => Promise<Flower | null>;
   deleteFlower: (flowerId: string) => Promise<void>;
   upsertPlaceable: (input: UpsertPlaceableInput) => Promise<PlaceableItem | null>;
   deletePlaceable: (placeableId: string) => Promise<void>;
@@ -176,14 +179,18 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
   );
 
   const upsertFlower = useCallback(
-    async (input: UpsertFlowerInput): Promise<Flower | null> => {
+    async (input: UpsertFlowerInput, options?: { rethrow?: boolean }): Promise<Flower | null> => {
       setError(null);
       try {
         const result = await client.upsertFlower(input);
         applyPayload(result);
         return result.flower;
       } catch (err) {
-        setError(extractErrorMessage(err));
+        const message = extractErrorMessage(err);
+        setError(message);
+        if (options?.rethrow) {
+          throw new Error(message);
+        }
         return null;
       }
     },

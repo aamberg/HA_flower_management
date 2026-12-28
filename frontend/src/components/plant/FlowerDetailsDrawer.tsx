@@ -17,7 +17,7 @@ import {
   Thermometer,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   AiPlantResult,
   AskAiInput,
@@ -53,6 +53,25 @@ import {
   formatDrawerStatusPill,
   resolveFlowerLocationSubtitle,
 } from "./flowerDetailsHelpers";
+import {
+  type AskAiState,
+  clearAskAiSuggestedName,
+  commitSavedDraftFields,
+  createFlowerDraftState,
+  createIdleAskAiState,
+  extractFlowerDraftValues,
+  type FlowerDraftField,
+  getAskAiView,
+  RENAME_DRAFT_FIELDS,
+  rejectAskAiState,
+  resetDraftFieldsFromFlower,
+  resolveAskAiState,
+  resolveDrawerEscapeAction,
+  SETUP_DRAFT_FIELDS,
+  setDraftFieldValue,
+  startAskAiState,
+  syncFlowerDraftState,
+} from "./flowerDrawerState";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { PhotoTimeline } from "./PhotoTimeline";
 import { buildPlantDeepLink, findConflictingNfcTagFlower } from "./plantDeepLink";
@@ -132,25 +151,21 @@ export function FlowerDetailsDrawer({
 }: FlowerDetailsDrawerProps) {
   const [activeTab, setActiveTab] = useState<DrawerTab>(initialTab);
   const [editingName, setEditingName] = useState(false);
-  const [nameDraft, setNameDraft] = useState(flower.name);
-  const [speciesDraft, setSpeciesDraft] = useState(flower.species ?? "");
+  const [draftState, setDraftState] = useState(() => createFlowerDraftState(flower));
+  const drafts =
+    draftState.flowerId === flower.id ? draftState.values : extractFlowerDraftValues(flower);
+  const updateDraft = (field: FlowerDraftField, value: string) => {
+    setDraftState((prev) => {
+      const base = prev.flowerId === flower.id ? prev : createFlowerDraftState(flower);
+      return setDraftFieldValue(base, field, value);
+    });
+  };
 
-  const [intervalDraft, setIntervalDraft] = useState(
-    flower.watering_interval_days !== null ? String(flower.watering_interval_days) : "",
-  );
-  const [dueSoonDraft, setDueSoonDraft] = useState(String(flower.due_soon_hours));
-  const [moistureEntityDraft, setMoistureEntityDraft] = useState(flower.moisture_entity_id ?? "");
-  const [moistureThresholdDraft, setMoistureThresholdDraft] = useState(
-    flower.moisture_low_threshold !== null ? String(flower.moisture_low_threshold) : "",
-  );
-  const [diameterDraft, setDiameterDraft] = useState(flower.diameter_m.toFixed(2));
-  const [heightDraft, setHeightDraft] = useState(getEffectivePlantHeightM(flower).toFixed(2));
-  const [zDraft, setZDraft] = useState((flower.z ?? 0).toFixed(2));
-  const [nfcTagDraft, setNfcTagDraft] = useState(flower.nfc_tag_id ?? "");
   const [scanningNfc, setScanningNfc] = useState(false);
   const scanBaselineRef = useRef<string | null>(null);
   const [nfcSaveError, setNfcSaveError] = useState<string | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const linkCopiedTimerRef = useRef<number | null>(null);
   const [waterNote, setWaterNote] = useState("");
 
   const [watering, setWatering] = useState(false);
@@ -158,10 +173,10 @@ export function FlowerDetailsDrawer({
   const [snoozeMenuOpen, setSnoozeMenuOpen] = useState(false);
   const snoozeMenuRef = useRef<HTMLDivElement | null>(null);
   const [savingSetup, setSavingSetup] = useState(false);
-  const [askingAi, setAskingAi] = useState(false);
   const [calculatingSun, setCalculatingSun] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [lastAiResult, setLastAiResult] = useState<AiPlantResult | null>(null);
+  const [askAiState, setAskAiState] = useState<AskAiState>(() => createIdleAskAiState(flower.id));
+  const askAiRequestIdRef = useRef(0);
+  const { askingAi, aiError, lastAiResult } = getAskAiView(askAiState, flower.id);
 
   // Hero photo + lightbox state
   const heroFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -176,41 +191,36 @@ export function FlowerDetailsDrawer({
   const [heroLightboxUrl, setHeroLightboxUrl] = useState("");
   const [heroThumbUrls, setHeroThumbUrls] = useState<Record<string, string>>({});
 
+  const clearLinkCopiedTimer = useCallback(() => {
+    if (linkCopiedTimerRef.current !== null) {
+      window.clearTimeout(linkCopiedTimerRef.current);
+      linkCopiedTimerRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      clearLinkCopiedTimer();
     };
-  }, []);
+  }, [clearLinkCopiedTimer]);
 
   const latestPhoto =
     flower.photos.length > 0 ? flower.photos[flower.photos.length - 1] : undefined;
   const photosNewestFirst = useMemo(() => [...flower.photos].reverse(), [flower.photos]);
 
   useEffect(() => {
-    setNameDraft(flower.name);
-    setSpeciesDraft(flower.species ?? "");
-    setIntervalDraft(
-      flower.watering_interval_days !== null ? String(flower.watering_interval_days) : "",
-    );
-    setDueSoonDraft(String(flower.due_soon_hours));
-    setMoistureEntityDraft(flower.moisture_entity_id ?? "");
-    setMoistureThresholdDraft(
-      flower.moisture_low_threshold !== null ? String(flower.moisture_low_threshold) : "",
-    );
-    setDiameterDraft(flower.diameter_m.toFixed(2));
-    setHeightDraft(getEffectivePlantHeightM(flower).toFixed(2));
-    setZDraft((flower.z ?? 0).toFixed(2));
-    setNfcTagDraft(flower.nfc_tag_id ?? "");
-    setNfcSaveError(null);
+    setDraftState((prev) => syncFlowerDraftState(prev, flower));
   }, [flower]);
 
-  // Reset tab, AI transient state, inline rename, and hero lightbox when switching plants
+  // Reset tab, AI transient state, inline rename, timers, and hero lightbox when switching plants
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally reset local drawer state on plant change
   useEffect(() => {
+    askAiRequestIdRef.current += 1;
+    clearLinkCopiedTimer();
     setActiveTab(initialTab);
-    setLastAiResult(null);
-    setAiError(null);
+    setAskAiState(createIdleAskAiState(flower.id));
     setEditingName(false);
     setSnoozeMenuOpen(false);
     setScanningNfc(false);
@@ -224,21 +234,22 @@ export function FlowerDetailsDrawer({
   }, [flower.id, initialTab]);
 
   // Capture incoming NFC tag scan when actively listening
+  // biome-ignore lint/correctness/useExhaustiveDependencies: updateDraft only writes the scanned tag field
   useEffect(() => {
     if (!scanningNfc || !lastScannedTag?.tag_id) return;
     if (lastScannedTag.scanned_at !== scanBaselineRef.current) {
-      setNfcTagDraft(lastScannedTag.tag_id);
+      updateDraft("nfcTag", lastScannedTag.tag_id);
       setNfcSaveError(null);
       setScanningNfc(false);
     }
   }, [scanningNfc, lastScannedTag]);
 
   const conflictingNfcFlower = useMemo(
-    () => findConflictingNfcTagFlower(allFlowers, flower.id, nfcTagDraft),
-    [allFlowers, flower.id, nfcTagDraft],
+    () => findConflictingNfcTagFlower(allFlowers, flower.id, drafts.nfcTag),
+    [allFlowers, flower.id, drafts.nfcTag],
   );
 
-  // Close Still Moist popover on outside click or Escape
+  // Close Still Moist popover on outside click (Escape is handled by the unified drawer listener)
   useEffect(() => {
     if (!snoozeMenuOpen) return;
     const handlePointerDown = (event: MouseEvent) => {
@@ -247,16 +258,9 @@ export function FlowerDetailsDrawer({
         setSnoozeMenuOpen(false);
       }
     };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setSnoozeMenuOpen(false);
-      }
-    };
     document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [snoozeMenuOpen]);
 
@@ -267,7 +271,7 @@ export function FlowerDetailsDrawer({
     try {
       await onSnoozeFlower(flower.id, days);
     } finally {
-      setSnoozing(false);
+      if (mountedRef.current) setSnoozing(false);
     }
   };
 
@@ -278,7 +282,7 @@ export function FlowerDetailsDrawer({
     try {
       await onUnsnoozeFlower(flower.id);
     } finally {
-      setSnoozing(false);
+      if (mountedRef.current) setSnoozing(false);
     }
   };
 
@@ -352,13 +356,29 @@ export function FlowerDetailsDrawer({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !heroLightboxOpen) {
-        onClose();
+      if (e.key !== "Escape") return;
+      const action = resolveDrawerEscapeAction({
+        heroLightboxOpen,
+        snoozeMenuOpen,
+        editingName,
+      });
+      if (action === "ignore_lightbox") return;
+      if (action === "close_snooze_menu") {
+        e.preventDefault();
+        setSnoozeMenuOpen(false);
+        return;
       }
+      if (action === "cancel_rename") {
+        e.preventDefault();
+        setEditingName(false);
+        setDraftState((prev) => resetDraftFieldsFromFlower(prev, flower, RENAME_DRAFT_FIELDS));
+        return;
+      }
+      onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, heroLightboxOpen]);
+  }, [onClose, heroLightboxOpen, snoozeMenuOpen, editingName, flower]);
 
   const buildUpsertPayload = (overrides: Partial<UpsertFlowerInput>): UpsertFlowerInput => ({
     flower_id: flower.id,
@@ -379,15 +399,24 @@ export function FlowerDetailsDrawer({
   });
 
   const handleSaveName = async () => {
-    const trimmed = nameDraft.trim();
+    const trimmed = drafts.name.trim();
     if (!trimmed) return;
-    await onUpsertFlower(
-      buildUpsertPayload({
-        name: trimmed,
-        species: speciesDraft.trim() || null,
-      }),
-    );
-    setEditingName(false);
+    const targetFlowerId = flower.id;
+    try {
+      const saved = await onUpsertFlower(
+        buildUpsertPayload({
+          name: trimmed,
+          species: drafts.species.trim() || null,
+        }),
+      );
+      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId) return;
+      if (saved) {
+        setDraftState((prev) => commitSavedDraftFields(prev, saved, RENAME_DRAFT_FIELDS));
+        setEditingName(false);
+      }
+    } catch {
+      // Keep inline rename open on save failure; store error banner surfaces the message
+    }
   };
 
   const handleSaveSetup = async () => {
@@ -395,20 +424,21 @@ export function FlowerDetailsDrawer({
       setNfcSaveError(t("plant.nfcDuplicateError", { name: conflictingNfcFlower.name }));
       return;
     }
+    const targetFlowerId = flower.id;
     setSavingSetup(true);
     setNfcSaveError(null);
     try {
-      const parsedInterval = intervalDraft.trim() ? Number.parseFloat(intervalDraft) : null;
-      const parsedDueSoon = Number.parseFloat(dueSoonDraft);
-      const parsedThreshold = moistureThresholdDraft.trim()
-        ? Number.parseFloat(moistureThresholdDraft)
+      const parsedInterval = drafts.interval.trim() ? Number.parseFloat(drafts.interval) : null;
+      const parsedDueSoon = Number.parseFloat(drafts.dueSoon);
+      const parsedThreshold = drafts.moistureThreshold.trim()
+        ? Number.parseFloat(drafts.moistureThreshold)
         : null;
-      const parsedDiameter = Number.parseFloat(diameterDraft);
-      const parsedHeight = Number.parseFloat(heightDraft);
-      const parsedZ = Number.parseFloat(zDraft);
-      const trimmedNfc = nfcTagDraft.trim();
+      const parsedDiameter = Number.parseFloat(drafts.diameter);
+      const parsedHeight = Number.parseFloat(drafts.height);
+      const parsedZ = Number.parseFloat(drafts.z);
+      const trimmedNfc = drafts.nfcTag.trim();
 
-      await onUpsertFlower(
+      const saved = await onUpsertFlower(
         buildUpsertPayload({
           diameter_m:
             Number.isFinite(parsedDiameter) && parsedDiameter >= MIN_DIAMETER_M
@@ -429,7 +459,7 @@ export function FlowerDetailsDrawer({
             Number.isFinite(parsedDueSoon) && parsedDueSoon >= 0
               ? parsedDueSoon
               : flower.due_soon_hours,
-          moisture_entity_id: moistureEntityDraft || null,
+          moisture_entity_id: drafts.moistureEntity || null,
           moisture_low_threshold:
             parsedThreshold !== null && Number.isFinite(parsedThreshold)
               ? Math.max(0, Math.min(100, parsedThreshold))
@@ -437,10 +467,18 @@ export function FlowerDetailsDrawer({
           nfc_tag_id: trimmedNfc || null,
         }),
       );
+      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId) return;
+      if (saved) {
+        setDraftState((prev) => commitSavedDraftFields(prev, saved, SETUP_DRAFT_FIELDS));
+      } else {
+        setNfcSaveError(t("plant.saveError"));
+      }
     } catch (err) {
-      setNfcSaveError(extractErrorMessage(err));
+      if (mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
+        setNfcSaveError(extractErrorMessage(err));
+      }
     } finally {
-      setSavingSetup(false);
+      if (mountedRef.current) setSavingSetup(false);
     }
   };
 
@@ -455,7 +493,8 @@ export function FlowerDetailsDrawer({
   };
 
   const handleCopyPlantLink = async () => {
-    const relativePath = buildPlantDeepLink(flower.id);
+    const targetFlowerId = flower.id;
+    const relativePath = buildPlantDeepLink(targetFlowerId);
     const fullUrl =
       typeof window !== "undefined" && window.location?.origin
         ? `${window.location.origin}${relativePath}`
@@ -464,58 +503,108 @@ export function FlowerDetailsDrawer({
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(fullUrl);
       }
+      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId) return;
+      clearLinkCopiedTimer();
       setLinkCopied(true);
-      window.setTimeout(() => setLinkCopied(false), 2000);
+      linkCopiedTimerRef.current = window.setTimeout(() => {
+        linkCopiedTimerRef.current = null;
+        if (mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
+          setLinkCopied(false);
+        }
+      }, 2000);
     } catch {
-      setLinkCopied(false);
+      if (mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
+        clearLinkCopiedTimer();
+        setLinkCopied(false);
+      }
     }
   };
 
   const handleAskAi = async () => {
-    setAskingAi(true);
-    setAiError(null);
+    const targetFlowerId = flower.id;
+    const requestId = ++askAiRequestIdRef.current;
+    setAskAiState(startAskAiState(targetFlowerId, requestId));
     try {
       const result = await onAskAi({
-        flower_id: flower.id,
+        flower_id: targetFlowerId,
         language,
         apply_care_info: true,
       });
-      setLastAiResult(result);
+      if (!mountedRef.current) return;
+      setAskAiState((prev) =>
+        resolveAskAiState(prev, targetFlowerId, requestId, activeFlowerIdRef.current, result),
+      );
     } catch (err) {
-      setAiError(extractErrorMessage(err));
-    } finally {
-      setAskingAi(false);
+      if (!mountedRef.current) return;
+      setAskAiState((prev) =>
+        rejectAskAiState(
+          prev,
+          targetFlowerId,
+          requestId,
+          activeFlowerIdRef.current,
+          extractErrorMessage(err),
+        ),
+      );
     }
   };
 
   const handleApplySuggestedName = async (suggested: string) => {
-    await onUpsertFlower(
-      buildUpsertPayload({
-        name: suggested,
-        species: lastAiResult?.identified_species ?? flower.species ?? null,
-      }),
-    );
-    setLastAiResult((prev) => (prev ? { ...prev, suggested_name: undefined } : null));
+    const targetFlowerId = flower.id;
+    try {
+      const saved = await onUpsertFlower(
+        buildUpsertPayload({
+          name: suggested,
+          species: lastAiResult?.identified_species ?? flower.species ?? null,
+        }),
+      );
+      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !saved) return;
+      setDraftState((prev) => commitSavedDraftFields(prev, saved, RENAME_DRAFT_FIELDS));
+      setAskAiState((prev) => clearAskAiSuggestedName(prev, targetFlowerId));
+    } catch {
+      // Preserve suggestion chip if save fails
+    }
   };
 
   const handleApplySuggestedInterval = async (days: number) => {
-    setIntervalDraft(String(days));
-    await onUpsertFlower(
-      buildUpsertPayload({
-        watering_interval_days: days,
-      }),
-    );
+    const targetFlowerId = flower.id;
+    updateDraft("interval", String(days));
+    try {
+      const saved = await onUpsertFlower(
+        buildUpsertPayload({
+          watering_interval_days: days,
+        }),
+      );
+      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !saved) return;
+      setDraftState((prev) => commitSavedDraftFields(prev, saved, ["interval"]));
+    } catch {
+      // Keep draft value if save fails
+    }
+  };
+
+  const handleApplyElevationPreset = async (presetM: number) => {
+    const targetFlowerId = flower.id;
+    updateDraft("z", presetM.toFixed(2));
+    try {
+      const saved = await onUpsertFlower(buildUpsertPayload({ z: presetM }));
+      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !saved) return;
+      setDraftState((prev) => commitSavedDraftFields(prev, saved, ["z"]));
+    } catch (err) {
+      if (mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
+        setNfcSaveError(extractErrorMessage(err));
+      }
+    }
   };
 
   const handleWaterNow = async (includeNote = false) => {
+    const targetFlowerId = flower.id;
     setWatering(true);
     try {
-      await onWaterFlower(flower.id, includeNote ? waterNote.trim() || undefined : undefined);
-      if (includeNote) {
+      await onWaterFlower(targetFlowerId, includeNote ? waterNote.trim() || undefined : undefined);
+      if (includeNote && mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
         setWaterNote("");
       }
     } finally {
-      setWatering(false);
+      if (mountedRef.current) setWatering(false);
     }
   };
 
@@ -527,7 +616,7 @@ export function FlowerDetailsDrawer({
     try {
       await onUploadPhoto(flower.id, file);
     } finally {
-      setUploadingHero(false);
+      if (mountedRef.current) setUploadingHero(false);
     }
   };
 
@@ -557,8 +646,10 @@ export function FlowerDetailsDrawer({
         { effectiveHeightM: getEffectivePlantHeightM(flower) },
       );
       await onUpsertFlower(buildUpsertPayload({ sunlight_estimate: estimate }));
+    } catch {
+      // Store error banner surfaces save failure
     } finally {
-      setCalculatingSun(false);
+      if (mountedRef.current) setCalculatingSun(false);
     }
   };
 
@@ -678,10 +769,10 @@ export function FlowerDetailsDrawer({
                 <input
                   type="text"
                   className="fm-input"
-                  value={nameDraft}
+                  value={drafts.name}
                   autoFocus
                   aria-label={t("inspector.flowerName")}
-                  onChange={(e) => setNameDraft(e.target.value)}
+                  onChange={(e) => updateDraft("name", e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") void handleSaveName();
                   }}
@@ -689,10 +780,10 @@ export function FlowerDetailsDrawer({
                 <input
                   type="text"
                   className="fm-input"
-                  value={speciesDraft}
+                  value={drafts.species}
                   placeholder={t("plant.speciesPlaceholder")}
                   aria-label={t("inspector.flowerSpecies")}
-                  onChange={(e) => setSpeciesDraft(e.target.value)}
+                  onChange={(e) => updateDraft("species", e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") void handleSaveName();
                   }}
@@ -711,8 +802,9 @@ export function FlowerDetailsDrawer({
                     className="fm-btn"
                     onClick={() => {
                       setEditingName(false);
-                      setNameDraft(flower.name);
-                      setSpeciesDraft(flower.species ?? "");
+                      setDraftState((prev) =>
+                        resetDraftFieldsFromFlower(prev, flower, RENAME_DRAFT_FIELDS),
+                      );
                     }}
                   >
                     {t("floors.cancel")}
@@ -1233,8 +1325,8 @@ export function FlowerDetailsDrawer({
                     step={1}
                     className="fm-input"
                     placeholder={t("plant.intervalPlaceholder")}
-                    value={intervalDraft}
-                    onChange={(e) => setIntervalDraft(e.target.value)}
+                    value={drafts.interval}
+                    onChange={(e) => updateDraft("interval", e.target.value)}
                   />
                 </label>
 
@@ -1246,8 +1338,8 @@ export function FlowerDetailsDrawer({
                     max={168}
                     step={1}
                     className="fm-input"
-                    value={dueSoonDraft}
-                    onChange={(e) => setDueSoonDraft(e.target.value)}
+                    value={drafts.dueSoon}
+                    onChange={(e) => updateDraft("dueSoon", e.target.value)}
                   />
                 </label>
 
@@ -1255,8 +1347,8 @@ export function FlowerDetailsDrawer({
                   <span>{t("plant.moistureSensor")}</span>
                   <select
                     className="fm-select"
-                    value={moistureEntityDraft}
-                    onChange={(e) => setMoistureEntityDraft(e.target.value)}
+                    value={drafts.moistureEntity}
+                    onChange={(e) => updateDraft("moistureEntity", e.target.value)}
                   >
                     <option value="">{t("plant.moistureNone")}</option>
                     {moistureSensors.map((sensor) => (
@@ -1268,7 +1360,7 @@ export function FlowerDetailsDrawer({
                   </select>
                 </label>
 
-                {moistureEntityDraft && (
+                {drafts.moistureEntity && (
                   <label className="fm-form-field fm-form-field-full">
                     <span>
                       {t("plant.moistureThreshold")}
@@ -1282,8 +1374,8 @@ export function FlowerDetailsDrawer({
                       max={100}
                       step={1}
                       className="fm-input"
-                      value={moistureThresholdDraft}
-                      onChange={(e) => setMoistureThresholdDraft(e.target.value)}
+                      value={drafts.moistureThreshold}
+                      onChange={(e) => updateDraft("moistureThreshold", e.target.value)}
                     />
                   </label>
                 )}
@@ -1302,8 +1394,8 @@ export function FlowerDetailsDrawer({
                     max={MAX_DIAMETER_M}
                     step={0.05}
                     className="fm-input"
-                    value={diameterDraft}
-                    onChange={(e) => setDiameterDraft(e.target.value)}
+                    value={drafts.diameter}
+                    onChange={(e) => updateDraft("diameter", e.target.value)}
                   />
                 </label>
 
@@ -1315,8 +1407,8 @@ export function FlowerDetailsDrawer({
                     max={MAX_PLANT_HEIGHT_M}
                     step={0.05}
                     className="fm-input"
-                    value={heightDraft}
-                    onChange={(e) => setHeightDraft(e.target.value)}
+                    value={drafts.height}
+                    onChange={(e) => updateDraft("height", e.target.value)}
                   />
                 </label>
 
@@ -1329,8 +1421,8 @@ export function FlowerDetailsDrawer({
                       max={2.5}
                       step={0.05}
                       className="fm-input"
-                      value={zDraft}
-                      onChange={(e) => setZDraft(e.target.value)}
+                      value={drafts.z}
+                      onChange={(e) => updateDraft("z", e.target.value)}
                     />
                   </label>
                   <div className="fm-preset-row">
@@ -1348,10 +1440,7 @@ export function FlowerDetailsDrawer({
                           key={presetM}
                           type="button"
                           className={`fm-preset-chip ${isActive ? "fm-preset-chip-active" : ""}`}
-                          onClick={() => {
-                            setZDraft(presetM.toFixed(2));
-                            void onUpsertFlower(buildUpsertPayload({ z: presetM }));
-                          }}
+                          onClick={() => void handleApplyElevationPreset(presetM)}
                         >
                           {t(labelKey)}
                         </button>
@@ -1375,18 +1464,18 @@ export function FlowerDetailsDrawer({
                       maxLength={128}
                       className="fm-input"
                       placeholder={t("plant.nfcTagPlaceholder")}
-                      value={nfcTagDraft}
+                      value={drafts.nfcTag}
                       onChange={(e) => {
-                        setNfcTagDraft(e.target.value);
+                        updateDraft("nfcTag", e.target.value);
                         setNfcSaveError(null);
                       }}
                     />
-                    {nfcTagDraft && (
+                    {drafts.nfcTag && (
                       <button
                         type="button"
                         className="fm-btn fm-btn-compact"
                         onClick={() => {
-                          setNfcTagDraft("");
+                          updateDraft("nfcTag", "");
                           setNfcSaveError(null);
                         }}
                       >

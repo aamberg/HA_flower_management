@@ -333,6 +333,7 @@ export const en = {
   "plant.moistureNone": "None (schedule only)",
   "plant.moistureThreshold": "Low Moisture Threshold (%)",
   "plant.saveSchedule": "Save Settings",
+  "plant.saveError": "Could not save settings. Please try again.",
   "plant.waterNotePlaceholder": "Optional note (e.g. with fertilizer)",
   "plant.historyTitle": "Watering History",
   "plant.historyEmpty": "No watering events logged yet.",
