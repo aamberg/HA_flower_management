@@ -368,6 +368,11 @@ export function App({
   const detailsFlower =
     detailsFlowerId && store.state ? (store.state.data.flowers[detailsFlowerId] ?? null) : null;
 
+  const handleDrawerUpsertFlower = useCallback(
+    (input: UpsertFlowerInput) => store.upsertFlower(input, { rethrow: true }),
+    [store.upsertFlower],
+  );
+
   const handleAddFloor = () => {
     const floorCount = store.state?.data.floors.length ?? 0;
     const defaultName = `${t("floors.defaultNewName")} ${floorCount + 1}`;
@@ -618,7 +623,7 @@ export function App({
           lastScannedTag={store.state?.last_scanned_tag ?? null}
           onSimulateTagScan={handleSimulateTagScan}
           onClose={() => setDetailsFlowerId(null)}
-          onUpsertFlower={store.upsertFlower}
+          onUpsertFlower={handleDrawerUpsertFlower}
           onWaterFlower={async (flowerId, note) => {
             await store.waterFlower({ flower_id: flowerId, note });
           }}

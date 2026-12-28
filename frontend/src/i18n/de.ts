@@ -338,6 +338,7 @@ export const de: Record<TranslationKey, string> = {
   "plant.moistureNone": "Keiner (nur Zeitplan)",
   "plant.moistureThreshold": "Mindestfeuchte (%)",
   "plant.saveSchedule": "Einstellungen speichern",
+  "plant.saveError": "Einstellungen konnten nicht gespeichert werden. Bitte erneut versuchen.",
   "plant.waterNotePlaceholder": "Optionale Notiz (z. B. mit Dünger)",
   "plant.historyTitle": "Gießverlauf",
   "plant.historyEmpty": "Noch keine Gießvorgänge erfasst.",
