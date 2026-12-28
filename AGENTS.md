@@ -57,6 +57,6 @@ Do **not** deviate from these choices without explicit user confirmation:
 
 ### Git, `gh` & Windows PowerShell 5.1 Rules
 - **Use `BypassSandbox: true` on the first attempt** for any `gh` CLI command (network) and any Git command that mutates `.git` or accesses the network (`git add`, `git commit`, `git checkout -b`, `git switch`, `git merge`, `git branch -d`, `git push`, `git pull`, `git fetch`), as well as `pnpm install`/`add`/`remove`/`update` on Windows.
-- Keep **read-only Git commands** (`git status`, `git diff`, `git log`, `git branch -a`) and **local build/lint/test commands** (`uv run --no-sync ...`, `pnpm run ...`) inside the standard sandbox (`BypassSandbox: false`).
+- Keep **read-only Git commands** (`git status`, `git diff`, `git log`, `git branch -a`) and **local build/lint/test commands** (`uv run --no-sync ...`, `pnpm run ...`) inside the standard sandbox (`BypassSandbox: false`). Prefix sandboxed `pnpm` commands with `$env:NPM_CONFIG_USERCONFIG = "NUL";` on Windows to avoid user-profile `.npmrc` access warnings.
 - **Never pass Markdown bodies with backticks via `gh ... --body "..."` in PowerShell.** Always pipe a single-quoted here-string (`@' ... '@`) to `--body-file -` for `gh pr create`, `gh pr edit`, `gh issue create`, and `gh api`.
 - On Windows PowerShell 5.1, chain commands with `;` and check `$?` / `$LASTEXITCODE` (never `&&` / `||`).
