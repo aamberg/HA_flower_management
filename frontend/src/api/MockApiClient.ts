@@ -1,42 +1,51 @@
 import type { ApiClient } from "./ApiClient";
-import { createLargeDemoFloor } from "./mockLargeFloor";
+import { buildMockAiAdvice } from "./mock/ai";
+import { buildMockStatePayload } from "./mock/payload";
+import { SEED_MONSTERA_PHOTOS, createSeededMockData } from "./mock/seedData";
+import {
+  listMockClimateSensors,
+  listMockMoistureSensors,
+  listMockOpeningSensors,
+} from "./mock/sensors";
+import {
+  MAX_MILESTONE_LABEL_LENGTH,
+  MAX_MILESTONE_PHOTOS_PER_FLOWER,
+  MAX_PHOTOS_PER_FLOWER,
+  MAX_WATERING_HISTORY_PER_FLOWER,
+  hasLocalStorage,
+  loadMockDataFromStorage,
+  loadMockPhotosFromStorage,
+  normalizeRoomRecord,
+  normalizeWallSegment,
+  normalizeZoneRecord,
+  saveMockToStorage,
+} from "./mock/storage";
 import {
   DEFAULT_DUE_SOON_HOURS,
   DEFAULT_NORTH_ANGLE_DEG,
   DEFAULT_WALL_HEIGHT_M,
   DEFAULT_WALL_THICKNESS_M,
-  computeFlowerStatus,
-  computeRoomStatus,
-  computeZoneStatus,
   findRoomForPoint,
   findZoneForPoint,
   formatIsoUtc,
   normalizeHexColor,
   normalizeNorthAngleDeg,
-  resolveFlowerClimateMetrics,
   roundMeters,
 } from "./status";
 import type {
   AiPlantResult,
   AskAiInput,
   BinarySensorOption,
-  ClimateReading,
   ClimateSensorKind,
   ClimateSensorOption,
-  ComputedFlowerStatus,
-  ComputedRoomStatus,
-  ComputedZoneStatus,
   Floor,
   Flower,
   FlowerManagementData,
   FlowerManagementStatePayload,
-  HomeLocation,
   LastScannedTag,
   MoistureSensorOption,
-  OpeningStateReading,
   PlaceableItem,
   PlantPhoto,
-  RoomClimateReadings,
   SaveFloorplanInput,
   SnoozeFlowerInput,
   UpdatePhotoInput,
@@ -47,686 +56,19 @@ import type {
   WaterFlowerInput,
   WaterFlowersBatchInput,
   WateringEvent,
-  ZoneClimateReadings,
 } from "./types";
 
-const STORAGE_KEY = "ha_flower_management_mock_v1";
-const PHOTO_STORAGE_KEY = "ha_flower_management_mock_photos_v1";
-export const MAX_WATERING_HISTORY_PER_FLOWER = 10;
-export const MAX_PHOTOS_PER_FLOWER = 5;
-export const MAX_MILESTONE_PHOTOS_PER_FLOWER = 12;
-export const MAX_MILESTONE_LABEL_LENGTH = 60;
-const DEFAULT_MOCK_LOCATION: HomeLocation = {
-  latitude: 52.52,
-  longitude: 13.405,
-  time_zone: "Europe/Berlin",
-  configured: true,
-};
-
-const MOCK_MOISTURE_SENSORS: Record<string, { friendly_name: string; value: number }> = {
-  "sensor.living_room_monstera_moisture": {
-    friendly_name: "Living Room Monstera Moisture",
-    value: 46,
-  },
-  "sensor.kitchen_basil_moisture": {
-    friendly_name: "Kitchen Basil Soil Moisture",
-    value: 19,
-  },
-  "sensor.bedroom_fern_moisture": {
-    friendly_name: "Bedroom Fern Soil Moisture",
-    value: 58,
-  },
-};
-
-const MOCK_TEMPERATURE_SENSORS: Record<
-  string,
-  { friendly_name: string; state: string; unit: string }
-> = {
-  "sensor.living_room_temperature": {
-    friendly_name: "Living Room Temperature",
-    state: "21.4",
-    unit: "°C",
-  },
-  "sensor.kitchen_temperature": {
-    friendly_name: "Kitchen Temperature",
-    state: "22.1",
-    unit: "°C",
-  },
-  "sensor.bedroom_temperature": {
-    friendly_name: "Bedroom Temperature",
-    state: "18.8",
-    unit: "°C",
-  },
-  "sensor.window_nook_temperature": {
-    friendly_name: "Window Nook Temperature",
-    state: "23.2",
-    unit: "°C",
-  },
-  "sensor.balcony_temperature": {
-    friendly_name: "Balcony Temperature",
-    state: "14.6",
-    unit: "°C",
-  },
-  "sensor.hallway_temperature": {
-    friendly_name: "Hallway Temperature (Unavailable)",
-    state: "unavailable",
-    unit: "°C",
-  },
-};
-
-const MOCK_HUMIDITY_SENSORS: Record<
-  string,
-  { friendly_name: string; state: string; unit: string }
-> = {
-  "sensor.living_room_humidity": {
-    friendly_name: "Living Room Humidity",
-    state: "48",
-    unit: "%",
-  },
-  "sensor.kitchen_humidity": {
-    friendly_name: "Kitchen Humidity",
-    state: "54",
-    unit: "%",
-  },
-  "sensor.bedroom_humidity": {
-    friendly_name: "Bedroom Humidity",
-    state: "51",
-    unit: "%",
-  },
-  "sensor.window_nook_humidity": {
-    friendly_name: "Window Nook Humidity",
-    state: "44",
-    unit: "%",
-  },
-  "sensor.balcony_humidity": {
-    friendly_name: "Balcony Humidity",
-    state: "67",
-    unit: "%",
-  },
-};
-
-const PRIORITY_OPENING_DEVICE_CLASSES = new Set(["door", "window", "opening", "garage_door"]);
-
-const MOCK_BINARY_SENSORS: Record<
-  string,
-  { friendly_name: string; state: string; device_class?: string }
-> = {
-  "binary_sensor.living_room_window": {
-    friendly_name: "Living Room Window",
-    state: "off",
-    device_class: "window",
-  },
-  "binary_sensor.kitchen_window": {
-    friendly_name: "Kitchen Window (Open)",
-    state: "on",
-    device_class: "window",
-  },
-  "binary_sensor.bedroom_door": {
-    friendly_name: "Bedroom Door (Closed)",
-    state: "off",
-    device_class: "door",
-  },
-  "binary_sensor.balcony_terrace_door": {
-    friendly_name: "Balcony Terrace Door (Open)",
-    state: "on",
-    device_class: "door",
-  },
-  "binary_sensor.hallway_motion": {
-    friendly_name: "Hallway Motion",
-    state: "off",
-    device_class: "motion",
-  },
-  "binary_sensor.garden_gate_unavailable": {
-    friendly_name: "Garden Gate (Unavailable)",
-    state: "unavailable",
-    device_class: "opening",
-  },
-};
-
-function readMockOpeningState(
-  kind: string,
-  entityId: string | null | undefined,
-): OpeningStateReading {
-  const defaultOpen = kind === "door";
-  if (!entityId) {
-    return {
-      is_open: defaultOpen,
-      source: "default",
-      entity_id: null,
-      available: false,
-    };
-  }
-  const sensor = MOCK_BINARY_SENSORS[entityId];
-  if (!sensor || sensor.state === "unknown" || sensor.state === "unavailable") {
-    return {
-      is_open: defaultOpen,
-      source: "default",
-      entity_id: entityId,
-      available: false,
-    };
-  }
-  if (sensor.state === "on") {
-    return {
-      is_open: true,
-      source: "sensor",
-      entity_id: entityId,
-      available: true,
-    };
-  }
-  if (sensor.state === "off") {
-    return {
-      is_open: false,
-      source: "sensor",
-      entity_id: entityId,
-      available: true,
-    };
-  }
-  return {
-    is_open: defaultOpen,
-    source: "default",
-    entity_id: entityId,
-    available: false,
-  };
-}
-
-function normalizeOptionalEntityId(value: unknown): string | undefined {
-  if (typeof value !== "string") {
-    return undefined;
-  }
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
-
-function readMockClimateSensor(entityId: string | null | undefined): ClimateReading | null {
-  if (!entityId) {
-    return null;
-  }
-  const entry = MOCK_TEMPERATURE_SENSORS[entityId] ?? MOCK_HUMIDITY_SENSORS[entityId];
-  if (!entry) {
-    return {
-      entity_id: entityId,
-      value: null,
-      unit: null,
-      available: false,
-    };
-  }
-  const num = Number.parseFloat(entry.state);
-  if (!Number.isFinite(num)) {
-    return {
-      entity_id: entityId,
-      value: null,
-      unit: entry.unit,
-      available: false,
-    };
-  }
-  return {
-    entity_id: entityId,
-    value: num,
-    unit: entry.unit,
-    available: true,
-  };
-}
+export { createSeededMockData } from "./mock/seedData";
+export {
+  MAX_MILESTONE_LABEL_LENGTH,
+  MAX_MILESTONE_PHOTOS_PER_FLOWER,
+  MAX_PHOTOS_PER_FLOWER,
+  MAX_WATERING_HISTORY_PER_FLOWER,
+} from "./mock/storage";
 
 function generateId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 10);
   return `${prefix}_${rand}`;
-}
-
-function hoursAgoIso(hours: number, now: Date = new Date()): string {
-  return formatIsoUtc(new Date(now.getTime() - hours * 3_600_000));
-}
-
-function earlierTodayIso(now: Date = new Date()): string {
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 1, 0, 0);
-  const twoHoursAgo = new Date(now.getTime() - 2 * 3_600_000);
-  return formatIsoUtc(twoHoursAgo > startOfToday ? twoHoursAgo : startOfToday);
-}
-
-const VALID_WATERING_SOURCES = new Set(["manual", "auto", "nfc"]);
-
-function makeSeedPhotoSvg(opts: {
-  bgTop: string;
-  bgBottom: string;
-  leafScale: number;
-  label: string;
-  leafCount: number;
-}): string {
-  const leaves: string[] = [];
-  for (let i = 0; i < opts.leafCount; i++) {
-    const angle = -42 + (i * 84) / Math.max(1, opts.leafCount - 1);
-    const len = Math.round((78 + (i % 2) * 18) * opts.leafScale);
-    leaves.push(
-      `<g transform="translate(320 265) rotate(${angle})">` +
-        `<path d="M0 0 C-18 -${Math.round(len * 0.4)} -34 -${Math.round(len * 0.85)} 0 -${len} ` +
-        `C34 -${Math.round(len * 0.85)} 18 -${Math.round(len * 0.4)} 0 0 Z" fill="#2e7d4f" opacity="${0.82 + (i % 2) * 0.14}"/>` +
-        `<line x1="0" y1="0" x2="0" y2="-${Math.round(len * 0.86)}" stroke="#a5d6b7" stroke-width="2" opacity="0.7"/>` +
-        `</g>`,
-    );
-  }
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">` +
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">` +
-    `<stop offset="0%" stop-color="${opts.bgTop}"/>` +
-    `<stop offset="100%" stop-color="${opts.bgBottom}"/>` +
-    `</linearGradient></defs>` +
-    `<rect width="640" height="400" fill="url(#g)"/>` +
-    `<ellipse cx="320" cy="342" rx="95" ry="16" fill="rgba(0,0,0,0.14)"/>` +
-    leaves.join("") +
-    `<path d="M262 260 L378 260 L362 340 L278 340 Z" fill="#c47a57"/>` +
-    `<rect x="254" y="248" width="132" height="16" rx="6" fill="#d38b68"/>` +
-    `<text x="28" y="42" font-family="system-ui,sans-serif" font-size="18" font-weight="600" fill="#244032" opacity="0.82">${opts.label}</text>` +
-    `</svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-const SEED_MONSTERA_PHOTOS: Record<string, string> = {
-  photo_monstera_seed_1: makeSeedPhotoSvg({
-    bgTop: "#edf4ef",
-    bgBottom: "#d7e5db",
-    leafScale: 0.72,
-    leafCount: 3,
-    label: "Monstera · Day 1",
-  }),
-  photo_monstera_seed_2: makeSeedPhotoSvg({
-    bgTop: "#e6f2ea",
-    bgBottom: "#c8dfd0",
-    leafScale: 1.05,
-    leafCount: 5,
-    label: "Monstera · +6 Weeks",
-  }),
-};
-
-/**
- * Create a realistic seeded multi-room apartment floorplan in meters.
- *
- * Layout (Ground Floor):
- *   Living Room: (0, 0) -> (5.0, 0) -> (5.0, 4.0) -> (0, 4.0)  [5.0m x 4.0m]
- *   Kitchen:     (5.0, 0) -> (8.5, 0) -> (8.5, 4.0) -> (5.0, 4.0) [3.5m x 4.0m]
- *   Bedroom:     (0, 4.0) -> (5.0, 4.0) -> (5.0, 7.5) -> (0, 7.5) [5.0m x 3.5m]
- *
- * Note: In 2D screen/plan coordinates where +Y goes down, CCW in math (+Y up)
- * corresponds to (0,0)->(5,0)->(5,4)->(0,4).
- */
-export function createSeededMockData(now: Date = new Date()): FlowerManagementData {
-  const nowIso = formatIsoUtc(now);
-
-  const groundFloor: Floor = {
-    id: "floor_1",
-    name: "Ground Floor",
-    order: 0,
-    wall_height_m: DEFAULT_WALL_HEIGHT_M,
-    wall_thickness_m: DEFAULT_WALL_THICKNESS_M,
-    north_angle_deg: DEFAULT_NORTH_ANGLE_DEG,
-    vertices: {
-      v1: { id: "v1", x: 0.0, y: 0.0 },
-      v2: { id: "v2", x: 5.0, y: 0.0 },
-      v3: { id: "v3", x: 8.5, y: 0.0 },
-      v4: { id: "v4", x: 0.0, y: 4.0 },
-      v5: { id: "v5", x: 5.0, y: 4.0 },
-      v6: { id: "v6", x: 8.5, y: 4.0 },
-      v7: { id: "v7", x: 0.0, y: 7.5 },
-      v8: { id: "v8", x: 5.0, y: 7.5 },
-    },
-    walls: {
-      w1: {
-        id: "w1",
-        start_vertex_id: "v1",
-        end_vertex_id: "v2",
-        openings: [
-          {
-            id: "op_living_win",
-            kind: "window",
-            offset_m: 1.3,
-            width_m: 1.4,
-          },
-        ],
-      },
-      w2: {
-        id: "w2",
-        start_vertex_id: "v2",
-        end_vertex_id: "v3",
-        openings: [
-          {
-            id: "op_kitchen_win",
-            kind: "window",
-            offset_m: 1.75,
-            width_m: 1.2,
-          },
-        ],
-      },
-      w3: { id: "w3", start_vertex_id: "v3", end_vertex_id: "v6" },
-      w4: { id: "w4", start_vertex_id: "v5", end_vertex_id: "v6" },
-      w5: {
-        id: "w5",
-        start_vertex_id: "v2",
-        end_vertex_id: "v5",
-        openings: [
-          {
-            id: "op_living_kitchen_door",
-            kind: "door",
-            offset_m: 2.0,
-            width_m: 0.9,
-            swing_side: "left",
-            hinge: "start",
-          },
-        ],
-      },
-      w6: {
-        id: "w6",
-        start_vertex_id: "v4",
-        end_vertex_id: "v5",
-        openings: [
-          {
-            id: "op_living_bedroom_door",
-            kind: "door",
-            offset_m: 3.4,
-            width_m: 0.9,
-            swing_side: "right",
-            hinge: "end",
-          },
-        ],
-      },
-      w7: { id: "w7", start_vertex_id: "v1", end_vertex_id: "v4" },
-      w8: { id: "w8", start_vertex_id: "v4", end_vertex_id: "v7" },
-      w9: {
-        id: "w9",
-        start_vertex_id: "v7",
-        end_vertex_id: "v8",
-        openings: [
-          {
-            id: "op_bedroom_terrace",
-            kind: "terrace_double",
-            offset_m: 2.5,
-            width_m: 1.8,
-            swing_side: "right",
-            hinge: "start",
-          },
-        ],
-      },
-      w10: { id: "w10", start_vertex_id: "v5", end_vertex_id: "v8" },
-    },
-    rooms: {
-      room_living: {
-        id: "room_living",
-        name: "Living Room",
-        vertex_ids: ["v1", "v2", "v5", "v4"],
-        wall_ids: ["w1", "w5", "w6", "w7"],
-        floor_color: "#f5efe6",
-        temperature_entity_id: "sensor.living_room_temperature",
-        humidity_entity_id: "sensor.living_room_humidity",
-      },
-      room_kitchen: {
-        id: "room_kitchen",
-        name: "Kitchen",
-        vertex_ids: ["v2", "v3", "v6", "v5"],
-        wall_ids: ["w2", "w3", "w4", "w5"],
-        floor_color: "#eef3ec",
-        temperature_entity_id: "sensor.kitchen_temperature",
-        humidity_entity_id: "sensor.kitchen_humidity",
-      },
-      room_bedroom: {
-        id: "room_bedroom",
-        name: "Bedroom",
-        vertex_ids: ["v4", "v5", "v8", "v7"],
-        wall_ids: ["w6", "w10", "w9", "w8"],
-        floor_color: "#edf1f7",
-        temperature_entity_id: "sensor.bedroom_temperature",
-        humidity_entity_id: "sensor.bedroom_humidity",
-      },
-    },
-    zones: {
-      zone_window_nook: {
-        id: "zone_window_nook",
-        name: "Window Nook",
-        points: [
-          { x: 0.25, y: 0.25 },
-          { x: 2.35, y: 0.25 },
-          { x: 2.35, y: 2.35 },
-          { x: 0.25, y: 2.35 },
-        ],
-        temperature_entity_id: "sensor.window_nook_temperature",
-        humidity_entity_id: "sensor.window_nook_humidity",
-      },
-      zone_balcony: {
-        id: "zone_balcony",
-        name: "Balcony",
-        points: [
-          { x: 5.2, y: 4.3 },
-          { x: 8.3, y: 4.3 },
-          { x: 8.3, y: 6.8 },
-          { x: 5.2, y: 6.8 },
-        ],
-        temperature_entity_id: "sensor.balcony_temperature",
-        humidity_entity_id: "sensor.balcony_humidity",
-      },
-    },
-  };
-
-  const flowers: Record<string, Flower> = {
-    flower_monstera: {
-      id: "flower_monstera",
-      floor_id: "floor_1",
-      room_id: "room_living",
-      zone_id: "zone_window_nook",
-      name: "Monstera",
-      species: "Monstera deliciosa",
-      x: 1.2,
-      y: 1.3,
-      z: 0.0,
-      diameter_m: 0.65,
-      watering_interval_days: 7,
-      auto_water_detection_enabled: true,
-      due_soon_hours: DEFAULT_DUE_SOON_HOURS,
-      moisture_entity_id: "sensor.living_room_monstera_moisture",
-      moisture_low_threshold: 25,
-      watering_history: [
-        {
-          id: "evt_monstera_1",
-          timestamp: hoursAgoIso(168, now),
-          note: "Thorough watering",
-          source: "manual",
-        },
-        {
-          id: "evt_monstera_auto_today",
-          timestamp: earlierTodayIso(now),
-          note: "Auto-detected from moisture sensor (24% -> 46%)",
-          source: "auto",
-        },
-      ],
-      photos: [
-        {
-          id: "photo_monstera_seed_1",
-          timestamp: hoursAgoIso(1080, now), // ~45 days ago
-          filename: "photo_monstera_seed_1.webp",
-          thumb_filename: "photo_monstera_seed_1_thumb.webp",
-          is_milestone: true,
-          milestone_label: "First fenestration",
-        },
-        {
-          id: "photo_monstera_seed_2",
-          timestamp: hoursAgoIso(48, now),
-          filename: "photo_monstera_seed_2.webp",
-          thumb_filename: "photo_monstera_seed_2_thumb.webp",
-          is_milestone: false,
-          ai_health_note:
-            "Noticeable new growth and deeper green foliage compared to earlier milestone.",
-        },
-      ],
-      care_info: {
-        summary: "Bright indirect light; let the top 2–3 cm of soil dry between waterings.",
-        light_needs: "Bright indirect light",
-        watering_notes: "Water every 7 days in spring/summer; less in winter.",
-        soil_needs: "Chunky, well-draining aroid mix",
-        suggested_watering_interval_days: 7,
-        language: "en",
-        updated_at: nowIso,
-        source: "ai",
-      },
-      created_at: hoursAgoIso(240, now),
-      updated_at: nowIso,
-    },
-    flower_fiddle: {
-      id: "flower_fiddle",
-      floor_id: "floor_1",
-      room_id: "room_living",
-      zone_id: null,
-      name: "Fiddle Leaf Fig",
-      species: "Ficus lyrata",
-      x: 3.9,
-      y: 2.8,
-      z: 0.0,
-      diameter_m: 0.55,
-      watering_interval_days: 7,
-      due_soon_hours: DEFAULT_DUE_SOON_HOURS,
-      moisture_entity_id: null,
-      moisture_low_threshold: null,
-      watering_history: [
-        {
-          id: "evt_fiddle_1",
-          timestamp: hoursAgoIso(156, now), // 12h remaining -> due_soon
-        },
-      ],
-      photos: [],
-      care_info: null,
-      created_at: hoursAgoIso(300, now),
-      updated_at: nowIso,
-    },
-    flower_basil: {
-      id: "flower_basil",
-      floor_id: "floor_1",
-      room_id: "room_kitchen",
-      zone_id: null,
-      name: "Kitchen Basil",
-      species: "Ocimum basilicum",
-      x: 6.8,
-      y: 1.4,
-      z: 0.9,
-      diameter_m: 0.28,
-      watering_interval_days: 3,
-      due_soon_hours: 18,
-      moisture_entity_id: "sensor.kitchen_basil_moisture",
-      moisture_low_threshold: 25, // sensor is 19% -> overdue (low_moisture)
-      watering_history: [
-        {
-          id: "evt_basil_1",
-          timestamp: hoursAgoIso(30, now),
-        },
-      ],
-      photos: [],
-      care_info: {
-        summary: "Loves sunny windowsills and consistently moist (never soggy) soil.",
-        light_needs: "Full sun (6+ hours)",
-        watering_notes: "Check soil every 2–3 days and pinch flower buds.",
-        soil_needs: "Rich, moist potting soil",
-        suggested_watering_interval_days: 3,
-        language: "en",
-        updated_at: nowIso,
-        source: "ai",
-      },
-      created_at: hoursAgoIso(180, now),
-      updated_at: nowIso,
-    },
-    flower_fern: {
-      id: "flower_fern",
-      floor_id: "floor_1",
-      room_id: "room_bedroom",
-      zone_id: null,
-      name: "Boston Fern",
-      species: "Nephrolepis exaltata",
-      x: 2.4,
-      y: 5.8,
-      z: 0.75,
-      diameter_m: 0.42,
-      watering_interval_days: 5,
-      due_soon_hours: DEFAULT_DUE_SOON_HOURS,
-      moisture_entity_id: "sensor.bedroom_fern_moisture",
-      moisture_low_threshold: 30,
-      watering_history: [
-        {
-          id: "evt_fern_1",
-          timestamp: hoursAgoIso(144, now), // 24h overdue -> overdue (schedule)
-        },
-      ],
-      photos: [],
-      care_info: null,
-      created_at: hoursAgoIso(200, now),
-      updated_at: nowIso,
-    },
-  };
-
-  const placeables: Record<string, PlaceableItem> = {
-    furn_dining_table: {
-      id: "furn_dining_table",
-      kind: "furniture",
-      floor_id: "floor_1",
-      room_id: "room_living",
-      catalog_id: "dining_table",
-      x: 3.1,
-      y: 1.5,
-      z: 0,
-      rotation_rad: 0,
-      width_m: 1.6,
-      depth_m: 0.9,
-      height_m: 0.75,
-      color: "#a47a51",
-      can_place_flowers: true,
-      can_wall_mount: false,
-      metadata: {},
-    },
-    furn_sideboard: {
-      id: "furn_sideboard",
-      kind: "furniture",
-      floor_id: "floor_1",
-      room_id: "room_kitchen",
-      catalog_id: "sideboard",
-      x: 6.8,
-      y: 1.4,
-      z: 0,
-      rotation_rad: 0,
-      width_m: 1.6,
-      depth_m: 0.45,
-      height_m: 0.9,
-      color: "#8c6d50",
-      can_place_flowers: true,
-      can_wall_mount: false,
-      metadata: {},
-    },
-    furn_plant_stand: {
-      id: "furn_plant_stand",
-      kind: "furniture",
-      floor_id: "floor_1",
-      room_id: "room_bedroom",
-      catalog_id: "plant_stand",
-      x: 2.4,
-      y: 5.8,
-      z: 0,
-      rotation_rad: 0,
-      width_m: 0.45,
-      depth_m: 0.45,
-      height_m: 0.75,
-      color: "#5c646e",
-      can_place_flowers: true,
-      can_wall_mount: false,
-      metadata: {},
-    },
-  };
-
-  const largeDemo = createLargeDemoFloor(now);
-
-  return {
-    schema_version: 1,
-    floors: [groundFloor, largeDemo.floor],
-    flowers: { ...flowers, ...largeDemo.flowers },
-    placeables: { ...placeables, ...largeDemo.placeables },
-  };
-}
-
-function hasLocalStorage(): boolean {
-  try {
-    return typeof globalThis !== "undefined" && "localStorage" in globalThis;
-  } catch {
-    return false;
-  }
 }
 
 export class MockApiClient implements ApiClient {
@@ -744,170 +86,13 @@ export class MockApiClient implements ApiClient {
     if (options?.initialData) {
       this.data = structuredClone(options.initialData);
     } else {
-      this.data = this.loadFromStorage() ?? createSeededMockData();
+      this.data = loadMockDataFromStorage(this.persistToStorage) ?? createSeededMockData();
     }
-    this.photoDataUrls = this.loadPhotosFromStorage();
-  }
-
-  private loadFromStorage(): FlowerManagementData | null {
-    if (!this.persistToStorage || !hasLocalStorage()) {
-      return null;
-    }
-    try {
-      const raw = globalThis.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as FlowerManagementData;
-      if (parsed?.schema_version === 1 && Array.isArray(parsed.floors)) {
-        for (const floor of parsed.floors) {
-          floor.north_angle_deg = normalizeNorthAngleDeg(floor.north_angle_deg);
-          if (!floor.zones || typeof floor.zones !== "object") {
-            floor.zones = {};
-          }
-          for (const wall of Object.values(floor.walls ?? {})) {
-            const normColor = normalizeHexColor(wall.color);
-            if (normColor !== null) {
-              wall.color = normColor;
-            } else {
-              delete wall.color;
-            }
-          }
-          for (const room of Object.values(floor.rooms ?? {})) {
-            const normColor = normalizeHexColor(room.floor_color);
-            if (normColor !== null) {
-              room.floor_color = normColor;
-            } else {
-              delete room.floor_color;
-            }
-            const normTemp = normalizeOptionalEntityId(room.temperature_entity_id);
-            if (normTemp !== undefined) {
-              room.temperature_entity_id = normTemp;
-            } else {
-              delete room.temperature_entity_id;
-            }
-            const normHum = normalizeOptionalEntityId(room.humidity_entity_id);
-            if (normHum !== undefined) {
-              room.humidity_entity_id = normHum;
-            } else {
-              delete room.humidity_entity_id;
-            }
-          }
-          for (const zone of Object.values(floor.zones ?? {})) {
-            const normColor = normalizeHexColor(zone.floor_color);
-            if (normColor !== null) {
-              zone.floor_color = normColor;
-            } else {
-              delete zone.floor_color;
-            }
-            const normTemp = normalizeOptionalEntityId(zone.temperature_entity_id);
-            if (normTemp !== undefined) {
-              zone.temperature_entity_id = normTemp;
-            } else {
-              delete zone.temperature_entity_id;
-            }
-            const normHum = normalizeOptionalEntityId(zone.humidity_entity_id);
-            if (normHum !== undefined) {
-              zone.humidity_entity_id = normHum;
-            } else {
-              delete zone.humidity_entity_id;
-            }
-          }
-        }
-        for (const flower of Object.values(parsed.flowers ?? {})) {
-          if (typeof flower.z !== "number" || !Number.isFinite(flower.z)) {
-            flower.z = 0.0;
-          }
-          if (flower.zone_id === undefined) {
-            flower.zone_id = null;
-          }
-          flower.auto_water_detection_enabled = Boolean(flower.auto_water_detection_enabled);
-          if (Array.isArray(flower.watering_history)) {
-            for (const ev of flower.watering_history) {
-              if (!ev.source || !VALID_WATERING_SOURCES.has(ev.source)) {
-                ev.source = "manual";
-              }
-            }
-          }
-          if (Array.isArray(flower.photos)) {
-            for (const photo of flower.photos) {
-              const isMilestone = Boolean(photo.is_milestone);
-              photo.is_milestone = isMilestone;
-              if (isMilestone && typeof photo.milestone_label === "string") {
-                const trimmed = photo.milestone_label.trim().slice(0, MAX_MILESTONE_LABEL_LENGTH);
-                if (trimmed) {
-                  photo.milestone_label = trimmed;
-                } else {
-                  delete photo.milestone_label;
-                }
-              } else {
-                delete photo.milestone_label;
-              }
-            }
-          }
-        }
-        if (!parsed.placeables || typeof parsed.placeables !== "object") {
-          parsed.placeables = {};
-        } else {
-          for (const item of Object.values(parsed.placeables)) {
-            if (typeof item.z !== "number" || !Number.isFinite(item.z)) {
-              item.z = 0;
-            }
-            if (
-              typeof item.height_m !== "number" ||
-              !Number.isFinite(item.height_m) ||
-              item.height_m <= 0
-            ) {
-              item.height_m = 0.75;
-            }
-            if (typeof item.can_place_flowers !== "boolean") {
-              item.can_place_flowers = false;
-            }
-            if (typeof item.can_wall_mount !== "boolean") {
-              item.can_wall_mount = false;
-            }
-            const normColor = normalizeHexColor(item.color);
-            if (normColor !== null) {
-              item.color = normColor;
-            } else {
-              delete item.color;
-            }
-          }
-        }
-        return parsed;
-      }
-    } catch {
-      // Ignore corrupt dev storage and re-seed.
-    }
-    return null;
-  }
-
-  private loadPhotosFromStorage(): Record<string, string> {
-    if (!this.persistToStorage || !hasLocalStorage()) {
-      return { ...SEED_MONSTERA_PHOTOS };
-    }
-    try {
-      const raw = globalThis.localStorage.getItem(PHOTO_STORAGE_KEY);
-      if (raw) {
-        return {
-          ...SEED_MONSTERA_PHOTOS,
-          ...(JSON.parse(raw) as Record<string, string>),
-        };
-      }
-    } catch {
-      // Ignore corrupt dev storage.
-    }
-    return { ...SEED_MONSTERA_PHOTOS };
+    this.photoDataUrls = loadMockPhotosFromStorage(this.persistToStorage);
   }
 
   private saveToStorage(): void {
-    if (!this.persistToStorage || !hasLocalStorage()) {
-      return;
-    }
-    try {
-      globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
-      globalThis.localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(this.photoDataUrls));
-    } catch {
-      // Ignore quota errors in dev mode.
-    }
+    saveMockToStorage(this.persistToStorage, this.data, this.photoDataUrls);
   }
 
   public resetDemo(): FlowerManagementStatePayload {
@@ -967,73 +152,7 @@ export class MockApiClient implements ApiClient {
   }
 
   private buildPayload(): FlowerManagementStatePayload {
-    const now = new Date();
-    const roomClimate: Record<string, RoomClimateReadings> = {};
-    const zoneClimate: Record<string, ZoneClimateReadings> = {};
-    for (const floor of this.data.floors) {
-      for (const [roomId, room] of Object.entries(floor.rooms)) {
-        roomClimate[roomId] = {
-          temperature: readMockClimateSensor(room.temperature_entity_id),
-          humidity: readMockClimateSensor(room.humidity_entity_id),
-        };
-      }
-      for (const [zoneId, zone] of Object.entries(floor.zones ?? {})) {
-        zoneClimate[zoneId] = {
-          temperature: readMockClimateSensor(zone.temperature_entity_id),
-          humidity: readMockClimateSensor(zone.humidity_entity_id),
-        };
-      }
-    }
-
-    const flowerStatuses: Record<string, ComputedFlowerStatus> = {};
-    for (const [flowerId, flower] of Object.entries(this.data.flowers)) {
-      const sensor = flower.moisture_entity_id
-        ? MOCK_MOISTURE_SENSORS[flower.moisture_entity_id]
-        : undefined;
-      const { temperatureC, humidityPct } = resolveFlowerClimateMetrics(
-        flower,
-        roomClimate,
-        zoneClimate,
-      );
-      flowerStatuses[flowerId] = computeFlowerStatus(flower, sensor ? sensor.value : null, now, {
-        latitude: DEFAULT_MOCK_LOCATION.latitude,
-        temperatureC,
-        humidityPct,
-      });
-    }
-
-    const roomStatuses: Record<string, ComputedRoomStatus> = {};
-    const zoneStatuses: Record<string, ComputedZoneStatus> = {};
-    for (const floor of this.data.floors) {
-      for (const roomId of Object.keys(floor.rooms)) {
-        roomStatuses[roomId] = computeRoomStatus(roomId, this.data.flowers, flowerStatuses);
-      }
-      for (const zoneId of Object.keys(floor.zones ?? {})) {
-        zoneStatuses[zoneId] = computeZoneStatus(zoneId, this.data.flowers, flowerStatuses);
-      }
-    }
-
-    const openingStates: Record<string, OpeningStateReading> = {};
-    for (const floor of this.data.floors) {
-      for (const wall of Object.values(floor.walls)) {
-        for (const opening of wall.openings ?? []) {
-          openingStates[opening.id] = readMockOpeningState(opening.kind, opening.contact_entity_id);
-        }
-      }
-    }
-
-    return {
-      data: structuredClone(this.data),
-      flower_statuses: flowerStatuses,
-      room_statuses: roomStatuses,
-      zone_statuses: zoneStatuses,
-      room_climate: roomClimate,
-      zone_climate: zoneClimate,
-      opening_states: openingStates,
-      ai_available: true,
-      location: { ...DEFAULT_MOCK_LOCATION },
-      last_scanned_tag: this.lastScannedTag ? { ...this.lastScannedTag } : null,
-    };
+    return buildMockStatePayload(this.data, this.lastScannedTag);
   }
 
   private notify(payload: FlowerManagementStatePayload): void {
@@ -1084,86 +203,14 @@ export class MockApiClient implements ApiClient {
       ]),
     );
     floor.walls = Object.fromEntries(
-      Object.entries(input.walls).map(([id, w]) => {
-        const cloned = structuredClone(w);
-        const normColor = normalizeHexColor(cloned.color);
-        if (normColor !== null) {
-          cloned.color = normColor;
-        } else {
-          delete cloned.color;
-        }
-        if (Array.isArray(cloned.openings)) {
-          cloned.openings = cloned.openings.map((op) => {
-            const normContact = normalizeOptionalEntityId(op.contact_entity_id);
-            if (normContact !== undefined && normContact.startsWith("binary_sensor.")) {
-              return { ...op, contact_entity_id: normContact };
-            }
-            const next = { ...op };
-            delete next.contact_entity_id;
-            return next;
-          });
-        }
-        return [id, cloned];
-      }),
+      Object.entries(input.walls).map(([id, w]) => [id, normalizeWallSegment(w)]),
     );
     floor.rooms = Object.fromEntries(
-      Object.entries(input.rooms).map(([id, r]) => {
-        const cloned = structuredClone(r);
-        const normColor = normalizeHexColor(cloned.floor_color);
-        if (normColor !== null) {
-          cloned.floor_color = normColor;
-        } else {
-          delete cloned.floor_color;
-        }
-        const normTemp = normalizeOptionalEntityId(cloned.temperature_entity_id);
-        if (normTemp !== undefined) {
-          cloned.temperature_entity_id = normTemp;
-        } else {
-          delete cloned.temperature_entity_id;
-        }
-        const normHum = normalizeOptionalEntityId(cloned.humidity_entity_id);
-        if (normHum !== undefined) {
-          cloned.humidity_entity_id = normHum;
-        } else {
-          delete cloned.humidity_entity_id;
-        }
-        return [id, cloned];
-      }),
+      Object.entries(input.rooms).map(([id, r]) => [id, normalizeRoomRecord(r)]),
     );
     if (input.zones !== undefined) {
       floor.zones = Object.fromEntries(
-        Object.entries(input.zones).map(([id, z]) => {
-          const cloned = structuredClone(z);
-          const normColor = normalizeHexColor(cloned.floor_color);
-          if (normColor !== null) {
-            cloned.floor_color = normColor;
-          } else {
-            delete cloned.floor_color;
-          }
-          const normTemp = normalizeOptionalEntityId(cloned.temperature_entity_id);
-          if (normTemp !== undefined) {
-            cloned.temperature_entity_id = normTemp;
-          } else {
-            delete cloned.temperature_entity_id;
-          }
-          const normHum = normalizeOptionalEntityId(cloned.humidity_entity_id);
-          if (normHum !== undefined) {
-            cloned.humidity_entity_id = normHum;
-          } else {
-            delete cloned.humidity_entity_id;
-          }
-          return [
-            id,
-            {
-              ...cloned,
-              id: cloned.id || id,
-              points: cloned.points.map((pt) => ({
-                x: roundMeters(pt.x),
-                y: roundMeters(pt.y),
-              })),
-            },
-          ];
-        }),
+        Object.entries(input.zones).map(([id, z]) => [id, normalizeZoneRecord(id, z)]),
       );
     } else if (!floor.zones) {
       floor.zones = {};
@@ -1715,36 +762,7 @@ export class MockApiClient implements ApiClient {
       throw new Error(`Unknown flower_id: ${input.flower_id}`);
     }
     const lang = input.language ?? "en";
-    const isDe = lang === "de";
-    const result: AiPlantResult = isDe
-      ? {
-          identified_species: flower.species ?? "Zimmerpflanze (Demo)",
-          suggested_name: flower.name,
-          care_summary:
-            "Heller Standort ohne pralle Mittagssonne. Obere Erdschicht vor dem nächsten Gießen leicht antrocknen lassen.",
-          light_needs: "Helles, indirektes Licht",
-          watering_notes: "Alle 7 Tage durchdringend gießen; Staunässe unbedingt vermeiden.",
-          soil_needs: "Lockere, gut durchlässige Pflanzenerde",
-          suggested_watering_interval_days: flower.watering_interval_days ?? 7,
-          photo_health_assessment:
-            flower.photos.length > 0
-              ? "Blätter wirken kräftig und gesund, keine sichtbaren Schädlinge."
-              : undefined,
-        }
-      : {
-          identified_species: flower.species ?? "Houseplant (Demo)",
-          suggested_name: flower.name,
-          care_summary:
-            "Keep in bright, indirect light and allow the top 2–3 cm of soil to dry before watering again.",
-          light_needs: "Bright indirect light",
-          watering_notes: "Water thoroughly about once a week and drain excess water.",
-          soil_needs: "Well-draining indoor potting mix",
-          suggested_watering_interval_days: flower.watering_interval_days ?? 7,
-          photo_health_assessment:
-            flower.photos.length > 0
-              ? "Foliage looks vibrant with no visible yellowing or pests."
-              : undefined,
-        };
+    const result = buildMockAiAdvice(flower, lang);
 
     if (input.apply_care_info !== false) {
       const nowIso = formatIsoUtc(new Date());
@@ -1771,37 +789,14 @@ export class MockApiClient implements ApiClient {
   }
 
   listMoistureSensors(): MoistureSensorOption[] {
-    return Object.entries(MOCK_MOISTURE_SENSORS).map(([entityId, info]) => ({
-      entity_id: entityId,
-      friendly_name: info.friendly_name,
-      state: String(info.value),
-      unit_of_measurement: "%",
-    }));
+    return listMockMoistureSensors();
   }
 
   listClimateSensors(kind: ClimateSensorKind): ClimateSensorOption[] {
-    const source = kind === "temperature" ? MOCK_TEMPERATURE_SENSORS : MOCK_HUMIDITY_SENSORS;
-    return Object.entries(source).map(([entityId, info]) => ({
-      entity_id: entityId,
-      friendly_name: info.friendly_name,
-      state: info.state,
-      unit_of_measurement: info.unit,
-    }));
+    return listMockClimateSensors(kind);
   }
 
   listOpeningSensors(): BinarySensorOption[] {
-    return Object.entries(MOCK_BINARY_SENSORS)
-      .map(([entityId, info]) => ({
-        entity_id: entityId,
-        friendly_name: info.friendly_name,
-        state: info.state,
-        device_class: info.device_class,
-      }))
-      .sort((a, b) => {
-        const aPrio = a.device_class && PRIORITY_OPENING_DEVICE_CLASSES.has(a.device_class) ? 0 : 1;
-        const bPrio = b.device_class && PRIORITY_OPENING_DEVICE_CLASSES.has(b.device_class) ? 0 : 1;
-        if (aPrio !== bPrio) return aPrio - bPrio;
-        return a.friendly_name.localeCompare(b.friendly_name);
-      });
+    return listMockOpeningSensors();
   }
 }
