@@ -134,6 +134,7 @@ export interface Flower {
   height_m?: number;
   watering_interval_days: number | null;
   adaptive_watering_enabled?: boolean;
+  auto_water_detection_enabled?: boolean;
   due_soon_hours: number;
   moisture_entity_id: string | null;
   moisture_low_threshold: number | null;
@@ -149,10 +150,13 @@ export interface Flower {
   updated_at: string;
 }
 
+export type WateringEventSource = "manual" | "auto" | "nfc";
+
 export interface WateringEvent {
   id: string;
   timestamp: string;
   note?: string;
+  source?: WateringEventSource;
 }
 
 export interface PlantPhoto {
@@ -321,6 +325,7 @@ export interface UpsertFlowerInput {
   height_m?: number | null;
   watering_interval_days?: number | null;
   adaptive_watering_enabled?: boolean;
+  auto_water_detection_enabled?: boolean;
   due_soon_hours?: number | null;
   moisture_entity_id?: string | null;
   moisture_low_threshold?: number | null;

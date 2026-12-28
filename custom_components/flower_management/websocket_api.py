@@ -414,6 +414,7 @@ async def ws_floor_delete(
         ),
         vol.Optional("watering_interval_days"): vol.Any(None, _finite_float(0.1, 365.0)),
         vol.Optional("adaptive_watering_enabled"): bool,
+        vol.Optional("auto_water_detection_enabled"): bool,
         vol.Optional("due_soon_hours"): vol.Any(None, _finite_float(0.0, 720.0)),
         vol.Optional("moisture_entity_id"): _optional_entity_id,
         vol.Optional("moisture_low_threshold"): vol.Any(None, _finite_float(0.0, 100.0)),

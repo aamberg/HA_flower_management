@@ -276,6 +276,14 @@ function hoursAgoIso(hours: number, now: Date = new Date()): string {
   return formatIsoUtc(new Date(now.getTime() - hours * 3_600_000));
 }
 
+function earlierTodayIso(now: Date = new Date()): string {
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 1, 0, 0);
+  const twoHoursAgo = new Date(now.getTime() - 2 * 3_600_000);
+  return formatIsoUtc(twoHoursAgo > startOfToday ? twoHoursAgo : startOfToday);
+}
+
+const VALID_WATERING_SOURCES = new Set(["manual", "auto", "nfc"]);
+
 function makeSeedPhotoSvg(opts: {
   bgTop: string;
   bgBottom: string;
@@ -507,14 +515,22 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
       z: 0.0,
       diameter_m: 0.65,
       watering_interval_days: 7,
+      auto_water_detection_enabled: true,
       due_soon_hours: DEFAULT_DUE_SOON_HOURS,
       moisture_entity_id: "sensor.living_room_monstera_moisture",
       moisture_low_threshold: 25,
       watering_history: [
         {
           id: "evt_monstera_1",
-          timestamp: hoursAgoIso(48, now),
+          timestamp: hoursAgoIso(168, now),
           note: "Thorough watering",
+          source: "manual",
+        },
+        {
+          id: "evt_monstera_auto_today",
+          timestamp: earlierTodayIso(now),
+          note: "Auto-detected from moisture sensor (24% -> 46%)",
+          source: "auto",
         },
       ],
       photos: [
@@ -803,6 +819,14 @@ export class MockApiClient implements ApiClient {
           if (flower.zone_id === undefined) {
             flower.zone_id = null;
           }
+          flower.auto_water_detection_enabled = Boolean(flower.auto_water_detection_enabled);
+          if (Array.isArray(flower.watering_history)) {
+            for (const ev of flower.watering_history) {
+              if (!ev.source || !VALID_WATERING_SOURCES.has(ev.source)) {
+                ev.source = "manual";
+              }
+            }
+          }
           if (Array.isArray(flower.photos)) {
             for (const photo of flower.photos) {
               const isMilestone = Boolean(photo.is_milestone);
@@ -909,6 +933,37 @@ export class MockApiClient implements ApiClient {
     const payload = this.buildPayload();
     this.notify(payload);
     return payload;
+  }
+
+  /** Simulate an auto-detected watering event from a moisture sensor jump. */
+  public simulateAutoWater(
+    flowerId: string,
+    options?: { timestamp?: string; note?: string },
+  ): { event: WateringEvent } & FlowerManagementStatePayload {
+    const flower = this.data.flowers[flowerId];
+    if (!flower) {
+      throw new Error(`Unknown flower_id: ${flowerId}`);
+    }
+    const nowIso = options?.timestamp ?? formatIsoUtc(new Date());
+    const event: WateringEvent = {
+      id: generateId("evt"),
+      timestamp: nowIso,
+      source: "auto",
+      note: options?.note ?? "Auto-detected from moisture sensor",
+    };
+    flower.watering_history.push(event);
+    if (flower.watering_history.length > MAX_WATERING_HISTORY_PER_FLOWER) {
+      flower.watering_history.splice(
+        0,
+        flower.watering_history.length - MAX_WATERING_HISTORY_PER_FLOWER,
+      );
+    }
+    delete flower.snoozed_until;
+    flower.updated_at = nowIso;
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return { event, ...payload };
   }
 
   private buildPayload(): FlowerManagementStatePayload {
@@ -1269,6 +1324,10 @@ export class MockApiClient implements ApiClient {
         input.adaptive_watering_enabled !== undefined
           ? Boolean(input.adaptive_watering_enabled)
           : Boolean(existing?.adaptive_watering_enabled ?? false),
+      auto_water_detection_enabled:
+        input.auto_water_detection_enabled !== undefined
+          ? Boolean(input.auto_water_detection_enabled)
+          : Boolean(existing?.auto_water_detection_enabled ?? false),
       due_soon_hours:
         input.due_soon_hours !== undefined && input.due_soon_hours !== null
           ? input.due_soon_hours
@@ -1400,6 +1459,7 @@ export class MockApiClient implements ApiClient {
     const event: WateringEvent = {
       id: generateId("evt"),
       timestamp: nowIso,
+      source: "manual",
       ...(input.note ? { note: input.note } : {}),
     };
     flower.watering_history.push(event);
@@ -1475,6 +1535,7 @@ export class MockApiClient implements ApiClient {
       const event: WateringEvent = {
         id: generateId("evt"),
         timestamp: tsIso,
+        source: "manual",
         ...(input.note ? { note: input.note } : {}),
       };
       flower.watering_history.push(event);

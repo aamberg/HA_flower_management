@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import math
+from collections import deque
 from collections.abc import Callable
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
@@ -19,6 +20,10 @@ from .ai_service import async_generate_plant_advice
 from .const import (
     AI_PROVIDER_GEMINI,
     AI_PROVIDER_OPENAI,
+    AUTO_WATER_COOLDOWN_HOURS,
+    AUTO_WATER_MAX_BUFFER_READINGS,
+    AUTO_WATER_MOISTURE_JUMP_PCT,
+    AUTO_WATER_WINDOW_MINUTES,
     CONF_AI_API_KEY,
     CONF_AI_PROVIDER,
     CONF_DEFAULT_DUE_SOON_HOURS,
@@ -51,6 +56,10 @@ from .const import (
     PANEL_URL_PATH,
     PLACEABLE_KINDS,
     SIGNAL_STATE_UPDATED,
+    WATERING_EVENT_SOURCE_AUTO,
+    WATERING_EVENT_SOURCE_MANUAL,
+    WATERING_EVENT_SOURCE_NFC,
+    WATERING_EVENT_SOURCES,
 )
 from .photo_store import PhotoNotFoundError, PhotoStore, PhotoValidationError
 from .status import (
@@ -73,6 +82,36 @@ from .storage import (
 )
 
 _UNSET = object()
+
+
+def _parse_numeric_state(state_obj: Any) -> float | None:
+    """Parse a finite numeric reading from an HA State object, or return None."""
+    if state_obj is None:
+        return None
+    raw_state = getattr(state_obj, "state", None)
+    if raw_state in (None, "", "unknown", "unavailable"):
+        return None
+    try:
+        value = float(raw_state)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(value):
+        return None
+    return value
+
+
+def _is_in_auto_water_cooldown(flower: dict[str, Any], now_utc: datetime) -> bool:
+    """Return True if the flower was watered within the auto-watering cooldown window."""
+    latest_dt: datetime | None = None
+    for event in flower.get("watering_history") or []:
+        if not isinstance(event, dict):
+            continue
+        parsed = parse_iso_datetime(event.get("timestamp"))
+        if parsed is not None and (latest_dt is None or parsed > latest_dt):
+            latest_dt = parsed
+    if latest_dt is None:
+        return False
+    return (now_utc - latest_dt) < timedelta(hours=AUTO_WATER_COOLDOWN_HOURS)
 
 
 class FlowerManagementCoordinator:
@@ -98,6 +137,12 @@ class FlowerManagementCoordinator:
         self._unsub_moisture: Callable[[], None] | None = None
         self._unsub_tag_scanned: Callable[[], None] | None = None
         self._unsub_status_timer: Callable[[], None] | None = None
+        self._moisture_history: dict[str, tuple[str, deque[tuple[datetime, float]]]] = {}
+        self._pending_auto_water_flowers: set[str] = set()
+
+    def _now_utc(self) -> datetime:
+        """Return current UTC datetime (overridable in tests)."""
+        return datetime.now(UTC)
 
     async def async_load(self) -> dict[str, Any]:
         """Load persisted data and attach moisture, NFC tag, and status transition listeners."""
@@ -125,6 +170,8 @@ class FlowerManagementCoordinator:
             if self._unsub_tag_scanned is not None:
                 self._unsub_tag_scanned()
                 self._unsub_tag_scanned = None
+            self._moisture_history.clear()
+            self._pending_auto_water_flowers.clear()
             self._listeners.clear()
 
     @callback
@@ -217,18 +264,123 @@ class FlowerManagementCoordinator:
                 entity_ids,
                 self._handle_moisture_event,
             )
+        self._sync_moisture_buffers()
 
     @callback
-    def _handle_moisture_event(self, _event: Event) -> None:
-        """Broadcast updated statuses and climate readings when linked sensors update."""
+    def _sync_moisture_buffers(self) -> None:
+        """Keep per-flower moisture rolling buffers aligned with current flowers/sensors."""
+        flowers = self.data.get("flowers", {})
+        active_ids = set(flowers.keys())
+        for stale_fid in list(self._moisture_history.keys()):
+            if stale_fid not in active_ids:
+                self._moisture_history.pop(stale_fid, None)
+
+        now_utc = self._now_utc()
+        for flower_id, flower in flowers.items():
+            entity_id = flower.get("moisture_entity_id")
+            if not entity_id:
+                self._moisture_history.pop(flower_id, None)
+                continue
+            entity_str = str(entity_id)
+            existing = self._moisture_history.get(flower_id)
+            if existing is None or existing[0] != entity_str:
+                buf: deque[tuple[datetime, float]] = deque()
+                current = self.get_moisture_value(entity_str)
+                if current is not None:
+                    buf.append((now_utc, current))
+                self._moisture_history[flower_id] = (entity_str, buf)
+
+    @callback
+    def _handle_moisture_event(self, event: Event) -> None:
+        """Broadcast updated statuses, track moisture rolling windows, and detect watering."""
         if self._unloaded:
             return
+
+        event_data = event.data if isinstance(event.data, dict) else {}
+        entity_id = event_data.get("entity_id")
+        reading = _parse_numeric_state(event_data.get("new_state"))
+
+        if isinstance(entity_id, str) and entity_id and reading is not None:
+            now_utc = self._now_utc()
+            cutoff = now_utc - timedelta(minutes=AUTO_WATER_WINDOW_MINUTES)
+            for flower_id, flower in self.data.get("flowers", {}).items():
+                if flower.get("moisture_entity_id") != entity_id:
+                    continue
+                entry = self._moisture_history.get(flower_id)
+                if entry is None or entry[0] != entity_id:
+                    buf: deque[tuple[datetime, float]] = deque()
+                    self._moisture_history[flower_id] = (entity_id, buf)
+                else:
+                    buf = entry[1]
+
+                while buf and buf[0][0] < cutoff:
+                    buf.popleft()
+
+                prev_min = min((val for _, val in buf), default=None)
+                buf.append((now_utc, reading))
+                while len(buf) > AUTO_WATER_MAX_BUFFER_READINGS:
+                    buf.popleft()
+
+                if (
+                    not flower.get("auto_water_detection_enabled")
+                    or prev_min is None
+                    or (reading - prev_min) < AUTO_WATER_MOISTURE_JUMP_PCT
+                    or flower_id in self._pending_auto_water_flowers
+                    or _is_in_auto_water_cooldown(flower, now_utc)
+                ):
+                    continue
+
+                buf.clear()
+                buf.append((now_utc, reading))
+                self._pending_auto_water_flowers.add(flower_id)
+                self.hass.async_create_task(
+                    self._async_record_auto_watering(flower_id, prev_min, reading, now_utc)
+                )
+
         if any(
             flower.get("adaptive_watering_enabled")
             for flower in self.data.get("flowers", {}).values()
         ):
             self._schedule_next_status_transition()
         self._notify_listeners()
+
+    async def _async_record_auto_watering(
+        self,
+        flower_id: str,
+        prev_min: float,
+        current_value: float,
+        recorded_at: datetime,
+    ) -> None:
+        """Persist an auto-detected watering event under lock with cooldown re-check."""
+        try:
+            async with self._lock:
+                if self._unloaded:
+                    return
+                flower = self.data.get("flowers", {}).get(flower_id)
+                if flower is None or not flower.get("auto_water_detection_enabled"):
+                    return
+                if _is_in_auto_water_cooldown(flower, recorded_at):
+                    return
+
+                ts_iso = format_iso_utc(recorded_at)
+                event: dict[str, Any] = {
+                    "id": f"water_{uuid4().hex[:8]}",
+                    "timestamp": ts_iso,
+                    "source": WATERING_EVENT_SOURCE_AUTO,
+                    "note": (
+                        f"Auto-detected from moisture sensor "
+                        f"({round(prev_min)}% -> {round(current_value)}%)"
+                    ),
+                }
+                history = flower.setdefault("watering_history", [])
+                history.append(event)
+                if len(history) > MAX_WATERING_HISTORY_PER_FLOWER:
+                    del history[: len(history) - MAX_WATERING_HISTORY_PER_FLOWER]
+                flower.pop("snoozed_until", None)
+                flower["updated_at"] = format_iso_utc(self._now_utc())
+                await self._async_persist_and_notify()
+        finally:
+            self._pending_auto_water_flowers.discard(flower_id)
 
     @callback
     def _handle_tag_scanned(self, event: Event) -> None:
@@ -289,7 +441,11 @@ class FlowerManagementCoordinator:
         """Auto-water a matched flower and fire flower_management_tag_scanned."""
         auto_watered = False
         try:
-            await self.async_water_flower(flower_id, note="NFC tag scan")
+            await self.async_water_flower(
+                flower_id,
+                note="NFC tag scan",
+                source=WATERING_EVENT_SOURCE_NFC,
+            )
             auto_watered = True
         except KeyError:
             self._notify_listeners()
@@ -833,6 +989,10 @@ class FlowerManagementCoordinator:
                     flower["watering_interval_days"] = payload["watering_interval_days"]
                 if "adaptive_watering_enabled" in payload:
                     flower["adaptive_watering_enabled"] = bool(payload["adaptive_watering_enabled"])
+                if "auto_water_detection_enabled" in payload:
+                    flower["auto_water_detection_enabled"] = bool(
+                        payload["auto_water_detection_enabled"]
+                    )
                 if "due_soon_hours" in payload and payload["due_soon_hours"] is not None:
                     flower["due_soon_hours"] = float(payload["due_soon_hours"])
                 if "moisture_entity_id" in payload:
@@ -878,6 +1038,9 @@ class FlowerManagementCoordinator:
                     "watering_interval_days": payload.get("watering_interval_days"),
                     "adaptive_watering_enabled": bool(
                         payload.get("adaptive_watering_enabled", False)
+                    ),
+                    "auto_water_detection_enabled": bool(
+                        payload.get("auto_water_detection_enabled", False)
                     ),
                     "due_soon_hours": float(raw_due_soon)
                     if (raw_due_soon := payload.get("due_soon_hours")) is not None
@@ -1067,6 +1230,7 @@ class FlowerManagementCoordinator:
         flower_id: str,
         timestamp: str | None = None,
         note: str | None = None,
+        source: str = WATERING_EVENT_SOURCE_MANUAL,
     ) -> dict[str, Any]:
         """Append a watering event to a flower and persist."""
         async with self._lock:
@@ -1074,13 +1238,17 @@ class FlowerManagementCoordinator:
             if flower is None:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
 
-            now_utc = datetime.now(UTC)
+            now_utc = self._now_utc()
             parsed = parse_iso_datetime(timestamp) if timestamp else None
             effective_dt = min(parsed, now_utc) if parsed is not None else now_utc
             ts_iso = format_iso_utc(effective_dt)
+            resolved_source = (
+                source if source in WATERING_EVENT_SOURCES else WATERING_EVENT_SOURCE_MANUAL
+            )
             event: dict[str, Any] = {
                 "id": f"water_{uuid4().hex[:8]}",
                 "timestamp": ts_iso,
+                "source": resolved_source,
             }
             if note:
                 event["note"] = str(note)
@@ -1122,6 +1290,7 @@ class FlowerManagementCoordinator:
         flower_ids: list[str],
         timestamp: str | None = None,
         note: str | None = None,
+        source: str = WATERING_EVENT_SOURCE_MANUAL,
     ) -> list[dict[str, str]]:
         """Water multiple flowers in one persist/notify cycle.
 
@@ -1129,11 +1298,14 @@ class FlowerManagementCoordinator:
         """
         async with self._lock:
             flowers = self.data.get("flowers", {})
-            now_utc = datetime.now(UTC)
+            now_utc = self._now_utc()
             parsed = parse_iso_datetime(timestamp) if timestamp else None
             effective_dt = min(parsed, now_utc) if parsed is not None else now_utc
             ts_iso = format_iso_utc(effective_dt)
             updated_iso = format_iso_utc(now_utc)
+            resolved_source = (
+                source if source in WATERING_EVENT_SOURCES else WATERING_EVENT_SOURCE_MANUAL
+            )
 
             seen: set[str] = set()
             watered: list[dict[str, str]] = []
@@ -1147,6 +1319,7 @@ class FlowerManagementCoordinator:
                 event: dict[str, Any] = {
                     "id": f"water_{uuid4().hex[:8]}",
                     "timestamp": ts_iso,
+                    "source": resolved_source,
                 }
                 if note:
                     event["note"] = str(note)

@@ -34,6 +34,8 @@ from .const import (
     WALL_OPENING_HINGES,
     WALL_OPENING_KINDS,
     WALL_OPENING_SWING_SIDES,
+    WATERING_EVENT_SOURCE_MANUAL,
+    WATERING_EVENT_SOURCES,
 )
 from .status import format_iso_utc, parse_iso_datetime
 
@@ -302,6 +304,17 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
     }
 
 
+def _normalize_watering_event(event: dict[str, Any]) -> dict[str, Any]:
+    """Normalize a watering history event (backwards-compatible with legacy records)."""
+    normalized = deepcopy(event)
+    raw_source = normalized.get("source")
+    if isinstance(raw_source, str) and raw_source in WATERING_EVENT_SOURCES:
+        normalized["source"] = raw_source
+    else:
+        normalized["source"] = WATERING_EVENT_SOURCE_MANUAL
+    return normalized
+
+
 def _normalize_photo(photo: dict[str, Any]) -> dict[str, Any]:
     """Normalize a plant photo record (backwards-compatible with legacy records)."""
     normalized = deepcopy(photo)
@@ -340,6 +353,7 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
             else None
         ),
         "adaptive_watering_enabled": bool(flower.get("adaptive_watering_enabled", False)),
+        "auto_water_detection_enabled": bool(flower.get("auto_water_detection_enabled", False)),
         "due_soon_hours": float(raw_due_soon)
         if raw_due_soon is not None
         else float(DEFAULT_DUE_SOON_HOURS),
@@ -351,7 +365,11 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
             if flower.get("moisture_low_threshold") is not None
             else None
         ),
-        "watering_history": deepcopy(flower.get("watering_history") or []),
+        "watering_history": [
+            _normalize_watering_event(event)
+            for event in (flower.get("watering_history") or [])
+            if isinstance(event, dict)
+        ],
         "photos": [
             _normalize_photo(photo)
             for photo in (flower.get("photos") or [])

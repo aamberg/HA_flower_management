@@ -205,6 +205,9 @@ export class HaApiClient implements ApiClient {
     if (input.adaptive_watering_enabled !== undefined) {
       payload.adaptive_watering_enabled = input.adaptive_watering_enabled;
     }
+    if (input.auto_water_detection_enabled !== undefined) {
+      payload.auto_water_detection_enabled = input.auto_water_detection_enabled;
+    }
     if (input.due_soon_hours !== undefined) {
       payload.due_soon_hours = input.due_soon_hours;
     }

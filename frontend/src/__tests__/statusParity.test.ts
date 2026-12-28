@@ -810,4 +810,59 @@ describe("MockApiClient", () => {
     expect(enabled.flower_statuses[monstera.id]?.adaptive_season).toBeTruthy();
     expect(enabled.flower_statuses[monstera.id]?.adaptive_climate_applied).toBe(true);
   });
+
+  it("persists auto_water_detection_enabled and watering event sources in MockApiClient", async () => {
+    const client = new MockApiClient({ persist: false });
+    const initial = await client.getState();
+
+    // Seeded Monstera has auto-water detection enabled and a seeded 'auto' event for today
+    const monstera = initial.data.flowers.flower_monstera!;
+    expect(monstera.auto_water_detection_enabled).toBe(true);
+    const autoEvent = monstera.watering_history.find((ev) => ev.source === "auto");
+    expect(autoEvent).toBeDefined();
+    expect(new Date(autoEvent!.timestamp).toDateString()).toBe(new Date().toDateString());
+
+    // Newly created flower defaults auto_water_detection_enabled to false
+    const created = await client.upsertFlower({
+      floor_id: "floor_1",
+      name: "Pothos",
+      x: 2.0,
+      y: 2.0,
+      diameter_m: 0.3,
+      watering_interval_days: 7,
+      moisture_entity_id: "sensor.living_room_monstera_moisture",
+    });
+    expect(created.flower.auto_water_detection_enabled).toBe(false);
+
+    // Toggling auto_water_detection_enabled persists via upsertFlower
+    const toggled = await client.upsertFlower({
+      flower_id: created.flower.id,
+      floor_id: "floor_1",
+      name: "Pothos",
+      x: 2.0,
+      y: 2.0,
+      diameter_m: 0.3,
+      watering_interval_days: 7,
+      moisture_entity_id: "sensor.living_room_monstera_moisture",
+      auto_water_detection_enabled: true,
+    });
+    expect(toggled.flower.auto_water_detection_enabled).toBe(true);
+
+    // Manual watering tags source: "manual"
+    const manual = await client.waterFlower({ flower_id: created.flower.id, note: "Manual" });
+    expect(manual.event.source).toBe("manual");
+
+    // Snoozing then simulating auto-water tags source: "auto" and clears snoozed_until
+    await client.snoozeFlower({ flower_id: created.flower.id, days: 2 });
+    const simulated = client.simulateAutoWater(created.flower.id);
+    expect(simulated.event.source).toBe("auto");
+    expect(simulated.data.flowers[created.flower.id]?.snoozed_until).toBeUndefined();
+
+    // Unwatering cleanly removes the auto-detected event
+    const afterUndo = await client.unwaterFlower(created.flower.id, simulated.event.id);
+    const remainingIds = afterUndo.data.flowers[created.flower.id]!.watering_history.map(
+      (ev) => ev.id,
+    );
+    expect(remainingIds).not.toContain(simulated.event.id);
+  });
 });
