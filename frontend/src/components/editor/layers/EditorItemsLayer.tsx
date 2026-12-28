@@ -1,9 +1,5 @@
 import { memo, useMemo } from "react";
-import type {
-  ComputedFlowerStatus,
-  Flower,
-  PlaceableItem,
-} from "../../../api/types";
+import type { ComputedFlowerStatus, Flower, PlaceableItem } from "../../../api/types";
 import { getFurnitureItem } from "../../../furniture/catalog";
 import type { Point2D } from "../../../geometry/pointInPolygon";
 import type { EditorTool } from "../EditorToolbar";
@@ -67,13 +63,7 @@ const FurnitureItemNode = memo(function FurnitureItemNode({
       onPointerDown={(e) => {
         if (activeTool !== "select") return;
         e.stopPropagation();
-        onStartFurnitureDrag(
-          item,
-          e.clientX,
-          e.clientY,
-          e.currentTarget,
-          e.pointerType,
-        );
+        onStartFurnitureDrag(item, e.clientX, e.clientY, e.currentTarget, e.pointerType);
       }}
     >
       <FurnitureSymbol2D
@@ -83,24 +73,9 @@ const FurnitureItemNode = memo(function FurnitureItemNode({
         color={item.color}
       />
       {elevZ > 0 && showElevationBadge && (
-        <g
-          pointerEvents="none"
-          transform={`rotate(${-rotDeg}) scale(${1 / scale})`}
-        >
-          <rect
-            x={-19}
-            y={-8}
-            width={38}
-            height={15}
-            rx={7}
-            className="fm-flower-elev-pill"
-          />
-          <text
-            x={0}
-            y={3}
-            textAnchor="middle"
-            className="fm-flower-elev-text"
-          >
+        <g pointerEvents="none" transform={`rotate(${-rotDeg}) scale(${1 / scale})`}>
+          <rect x={-19} y={-8} width={38} height={15} rx={7} className="fm-flower-elev-pill" />
+          <text x={0} y={3} textAnchor="middle" className="fm-flower-elev-text">
             ↑{elevZ.toFixed(1)}m
           </text>
         </g>
@@ -199,18 +174,10 @@ const FlowerItemNode = memo(function FlowerItemNode({
       onPointerDown={(e) => {
         if (activeTool !== "select") return;
         e.stopPropagation();
-        onStartFlowerDrag(
-          flower,
-          e.clientX,
-          e.clientY,
-          e.currentTarget,
-          e.pointerType,
-        );
+        onStartFlowerDrag(flower, e.clientX, e.clientY, e.currentTarget, e.pointerType);
       }}
     >
-      {isCoarsePointer && radiusPx < 20 && (
-        <circle cx={0} cy={0} r={20} className="fm-touch-hit" />
-      )}
+      {isCoarsePointer && radiusPx < 20 && <circle cx={0} cy={0} r={20} className="fm-touch-hit" />}
       {isSelected && (
         <circle
           cx={0}
@@ -326,16 +293,9 @@ export const EditorItemsLayer = memo(function EditorItemsLayer({
       {/* Furniture layer (above rooms/zones, below flowers) */}
       <g className="fm-furniture-layer">
         {furnitureItems.map((item) => {
-          const isSelected =
-            selection?.kind === "furniture" && selection.id === item.id;
-          const fx =
-            draggingFurniture?.item.id === item.id
-              ? draggingFurniture.x
-              : item.x;
-          const fy =
-            draggingFurniture?.item.id === item.id
-              ? draggingFurniture.y
-              : item.y;
+          const isSelected = selection?.kind === "furniture" && selection.id === item.id;
+          const fx = draggingFurniture?.item.id === item.id ? draggingFurniture.x : item.x;
+          const fy = draggingFurniture?.item.id === item.id ? draggingFurniture.y : item.y;
           const rotRad =
             rotatingFurniture?.item.id === item.id
               ? rotatingFurniture.rotationRad
@@ -366,8 +326,7 @@ export const EditorItemsLayer = memo(function EditorItemsLayer({
       {/* Flowers layer */}
       <g className="fm-flowers-layer">
         {flowers.map((flower) => {
-          const isSelected =
-            selection?.kind === "flower" && selection.id === flower.id;
+          const isSelected = selection?.kind === "flower" && selection.id === flower.id;
           return (
             <FlowerItemNode
               key={flower.id}

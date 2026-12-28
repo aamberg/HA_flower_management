@@ -246,11 +246,7 @@ async def test_global_summary_sensors_update_live(
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
 
     sensors = hass.config_entries.entities["sensor"]
-    summary_by_uid = {
-        e.unique_id: e
-        for e in sensors
-        if isinstance(e, FlowerGlobalSummarySensor)
-    }
+    summary_by_uid = {e.unique_id: e for e in sensors if isinstance(e, FlowerGlobalSummarySensor)}
     assert set(summary_by_uid.keys()) == {
         f"{DOMAIN}_overdue_count",
         f"{DOMAIN}_due_soon_count",
@@ -310,9 +306,7 @@ async def test_global_summary_sensors_update_live(
             "watering_interval_days": 14,
         }
     )
-    await coordinator.async_water_flower(
-        "f_ok", timestamp=format_iso_utc(now - timedelta(days=1))
-    )
+    await coordinator.async_water_flower("f_ok", timestamp=format_iso_utc(now - timedelta(days=1)))
 
     assert overdue_sensor.native_value == 1
     assert overdue_sensor.extra_state_attributes == {
@@ -628,9 +622,7 @@ async def test_nfc_tag_scanned_event_and_auto_water_option(
     hass.bus.async_fire(EVENT_TAG_SCANNED, {"tag_id": "unknown-tag"})
     assert coordinator.last_scanned_tag is not None
     assert coordinator.last_scanned_tag["tag_id"] == "unknown-tag"
-    assert not any(
-        ev.event_type == EVENT_FLOWER_TAG_SCANNED for ev in hass.bus.fired_events
-    )
+    assert not any(ev.event_type == EVENT_FLOWER_TAG_SCANNED for ev in hass.bus.fired_events)
 
     # Default option (nfc_auto_water=False): fires structured event, does NOT water
     hass.bus.async_fire(EVENT_TAG_SCANNED, {"tag_id": "nfc-fern-01"})

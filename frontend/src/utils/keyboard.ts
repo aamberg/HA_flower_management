@@ -49,9 +49,7 @@ export function isEditableKeyboardEvent(event: KeyboardEvent): boolean {
  * For inputs that commit their draft value in `onBlur`: pressing Enter commits
  * once via `blur()` and dismisses the on-screen mobile keyboard.
  */
-export function blurOnEnter(
-  event: ReactKeyboardEvent<HTMLInputElement>,
-): void {
+export function blurOnEnter(event: ReactKeyboardEvent<HTMLInputElement>): void {
   if (event.key === "Enter" || event.key === "Done") {
     event.preventDefault();
     event.stopPropagation();

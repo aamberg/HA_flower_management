@@ -20,9 +20,7 @@ class FlowerManagementPanelElement extends HTMLElement {
   private _hasRendered = false;
 
   private _handleToggleMenu = (): void => {
-    this.dispatchEvent(
-      new Event("hass-toggle-menu", { bubbles: true, composed: true }),
-    );
+    this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
   };
 
   public set narrow(value: boolean) {
@@ -45,9 +43,7 @@ class FlowerManagementPanelElement extends HTMLElement {
       this._client = new HaApiClient(value);
     }
     const nextTheme: ThemeMode = value.themes?.darkMode ? "dark" : "light";
-    const nextLanguage: Language = normalizeLanguage(
-      value.locale?.language ?? value.language,
-    );
+    const nextLanguage: Language = normalizeLanguage(value.locale?.language ?? value.language);
     if (
       !this._hasRendered ||
       nextTheme !== this._lastTheme ||

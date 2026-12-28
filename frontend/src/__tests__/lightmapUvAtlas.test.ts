@@ -1,9 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import {
-  assignFloorplanLightmapUv1,
-  packLightmapRects,
-} from "../components/three/lightmapUvAtlas";
+import { assignFloorplanLightmapUv1, packLightmapRects } from "../components/three/lightmapUvAtlas";
 
 describe("lightmapUvAtlas — non-overlapping UV1 packing", () => {
   it("packs arbitrary rects strictly inside [0, 1]^2 with zero overlap", () => {
@@ -33,10 +30,7 @@ describe("lightmapUvAtlas — non-overlapping UV1 packing", () => {
         const a = list[i]!;
         const b = list[j]!;
         const separated =
-          a.u1 <= b.u0 + 1e-6 ||
-          b.u1 <= a.u0 + 1e-6 ||
-          a.v1 <= b.v0 + 1e-6 ||
-          b.v1 <= a.v0 + 1e-6;
+          a.u1 <= b.u0 + 1e-6 || b.u1 <= a.u0 + 1e-6 || a.v1 <= b.v0 + 1e-6 || b.v1 <= a.v0 + 1e-6;
         expect(separated).toBe(true);
       }
     }

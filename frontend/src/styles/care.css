@@ -68,7 +68,9 @@
   background: transparent;
   color: var(--fm-text);
   cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease;
 }
 
 .fm-care-forecast-day:hover {
@@ -234,7 +236,10 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
 }
 
 .fm-careview-chip:hover {
@@ -626,9 +631,7 @@
   }
 
   .fm-careview-toast {
-    bottom: calc(
-      76px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
-    );
+    bottom: calc(76px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
     font-size: 12.5px;
     padding: 9px 12px;
   }

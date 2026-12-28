@@ -56,9 +56,7 @@ class _FakeContentStream:
 
 
 class _FakeHttpResponse:
-    def __init__(
-        self, status: int, body: bytes | str, *, chunk_size: int | None = None
-    ) -> None:
+    def __init__(self, status: int, body: bytes | str, *, chunk_size: int | None = None) -> None:
         self.status = status
         raw = body.encode("utf-8") if isinstance(body, str) else body
         self.content = _FakeContentStream(raw, chunk_size=chunk_size)
@@ -125,9 +123,7 @@ async def _setup_flower_with_photo(hass: Any, config_entry: Any) -> Any:
             "watering_interval_days": 10,
         }
     )
-    photo = await coordinator.photo_store.async_save_photo(
-        hass, "f_monstera", _make_jpeg_bytes()
-    )
+    photo = await coordinator.photo_store.async_save_photo(hass, "f_monstera", _make_jpeg_bytes())
     await coordinator.async_add_photo("f_monstera", photo)
     return coordinator
 
@@ -235,15 +231,11 @@ async def test_ask_ai_gemini_direct_fallback_and_multimodal_photo(
             }
         ]
     }
-    session = _FakeClientSession(
-        response=_FakeHttpResponse(200, json.dumps(gemini_payload))
-    )
+    session = _FakeClientSession(response=_FakeHttpResponse(200, json.dumps(gemini_payload)))
     hass._http_session = session
 
     coordinator = await _setup_flower_with_photo(hass, config_entry)
-    result = await coordinator.async_ask_ai(
-        "f_monstera", language="en", apply_care_info=False
-    )
+    result = await coordinator.async_ask_ai("f_monstera", language="en", apply_care_info=False)
 
     assert result["care_summary"] == "Bright indirect light."
     assert result["suggested_watering_interval_days"] == 8
@@ -282,9 +274,7 @@ async def test_ask_ai_openai_compatible_local_ollama_http_and_fence_stripping(
         + "\n```"
     )
     openai_payload = {"choices": [{"message": {"content": fenced_json}}]}
-    session = _FakeClientSession(
-        response=_FakeHttpResponse(200, json.dumps(openai_payload))
-    )
+    session = _FakeClientSession(response=_FakeHttpResponse(200, json.dumps(openai_payload)))
     hass._http_session = session
 
     coordinator = await _setup_flower_with_photo(hass, config_entry)
@@ -316,9 +306,7 @@ async def test_ask_ai_security_redacts_keys_blocks_redirects_and_caps_size(
 
     # 1. Upstream HTTP error echoing API key -> redacted in WS response
     hass._http_session = _FakeClientSession(
-        response=_FakeHttpResponse(
-            401, f"Unauthorized for Bearer {secret_key} ({secret_key})"
-        )
+        response=_FakeHttpResponse(401, f"Unauthorized for Bearer {secret_key} ({secret_key})")
     )
     ws_err = await dispatch_ws_command(
         hass,
@@ -331,9 +319,7 @@ async def test_ask_ai_security_redacts_keys_blocks_redirects_and_caps_size(
     assert "[REDACTED]" in ws_err["error"]["message"]
 
     # 2. HTTP 302 redirect blocked for credential safety
-    hass._http_session = _FakeClientSession(
-        response=_FakeHttpResponse(302, "Redirecting")
-    )
+    hass._http_session = _FakeClientSession(response=_FakeHttpResponse(302, "Redirecting"))
     with pytest.raises(AiServiceError, match="redirect"):
         await coordinator.async_ask_ai("f_monstera")
 
@@ -481,10 +467,7 @@ def test_build_plant_prompt_includes_seasonal_sunlight_context() -> None:
 
 
 def test_resolve_openai_chat_completions_url_variants() -> None:
-    assert (
-        resolve_openai_chat_completions_url(None)
-        == "https://api.openai.com/v1/chat/completions"
-    )
+    assert resolve_openai_chat_completions_url(None) == "https://api.openai.com/v1/chat/completions"
     assert (
         resolve_openai_chat_completions_url("http://localhost:1234")
         == "http://localhost:1234/v1/chat/completions"
@@ -536,9 +519,7 @@ async def test_openai_compatible_bare_origin_and_response_format_retry(
     responses = [
         _FakeHttpResponse(
             400,
-            json.dumps(
-                {"error": "'response_format.type' must be 'json_schema' or 'text'"}
-            ),
+            json.dumps({"error": "'response_format.type' must be 'json_schema' or 'text'"}),
         ),
         _FakeHttpResponse(
             200,
@@ -663,29 +644,22 @@ def test_resolve_openai_models_url_and_diagnose_hints() -> None:
         resolve_openai_models_url,
     )
 
+    assert resolve_openai_models_url("http://localhost:1234") == "http://localhost:1234/v1/models"
     assert (
-        resolve_openai_models_url("http://localhost:1234")
-        == "http://localhost:1234/v1/models"
-    )
-    assert (
-        resolve_openai_models_url("http://localhost:1234/v1")
-        == "http://localhost:1234/v1/models"
+        resolve_openai_models_url("http://localhost:1234/v1") == "http://localhost:1234/v1/models"
     )
     assert (
         resolve_openai_models_url("http://localhost:1234/v1/chat/completions")
         == "http://localhost:1234/v1/models"
     )
-    assert (
-        "120s"
-        in diagnose_ai_error("OpenAI-compatible request timed out after 60s", timeout_seconds=60)
+    assert "120s" in diagnose_ai_error(
+        "OpenAI-compatible request timed out after 60s", timeout_seconds=60
     )
     assert "base URL" in diagnose_ai_error("AI provider returned HTTP 404: Unexpected endpoint")
     assert "API key" in diagnose_ai_error("AI provider returned HTTP 401: Unauthorized")
     assert "JSON" in diagnose_ai_error("AI provider returned non-JSON response")
     assert "vision" in diagnose_ai_error("'url' field must be a base64 encoded image.")
-    assert "Local server unreachable" in diagnose_ai_error(
-        "Cannot connect to host", is_local=True
-    )
+    assert "Local server unreachable" in diagnose_ai_error("Cannot connect to host", is_local=True)
 
 
 @pytest.mark.asyncio
@@ -701,9 +675,7 @@ async def test_test_ai_connection_reports_success_and_hints(
         CONF_AI_BASE_URL: "http://localhost:1234",
         CONF_AI_MODEL: "google/gemma-4-12b-qat",
     }
-    ok_payload = json.dumps(
-        {"choices": [{"message": {"content": '{"care_summary": "OK test."}'}}]}
-    )
+    ok_payload = json.dumps({"choices": [{"message": {"content": '{"care_summary": "OK test."}'}}]})
     hass._http_session = _FakeClientSession(response=_FakeHttpResponse(200, ok_payload))
     res = await async_test_ai_connection(hass, options=options, language="en")
     assert res["ok"] is True

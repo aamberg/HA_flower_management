@@ -109,9 +109,7 @@ describe("startWaterSequence", () => {
     expect(phases).toEqual(["filling"]);
     cancel();
 
-    await vi.advanceTimersByTimeAsync(
-      WATER_FILL_MS + WATER_SPLASH_HOLD_MS + WATER_FADE_MS,
-    );
+    await vi.advanceTimersByTimeAsync(WATER_FILL_MS + WATER_SPLASH_HOLD_MS + WATER_FADE_MS);
     expect(phases).toEqual(["filling"]);
   });
 });

@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ComputedFlowerStatus, Floor, Flower } from "../api/types";
-import {
-  computeCareFilterCounts,
-  groupFlowersForCare,
-} from "../components/care/careGrouping";
+import { computeCareFilterCounts, groupFlowersForCare } from "../components/care/careGrouping";
 
 function makeFloor(
   id: string,
@@ -86,12 +83,7 @@ describe("careGrouping", () => {
     { r_living: "Living Room", r_kitchen: "Kitchen" },
     { z_window: "Window Nook", z_balcony: "Balcony" },
   );
-  const upper = makeFloor(
-    "f2",
-    "Upper Floor",
-    { r_bedroom: "Bedroom" },
-    {},
-  );
+  const upper = makeFloor("f2", "Upper Floor", { r_bedroom: "Bedroom" }, {});
 
   const flowers = [
     makeFlower("p1", "Monstera", "f1", "r_living", "z_window"),
@@ -179,9 +171,7 @@ describe("careGrouping", () => {
       filter: "snoozed",
       unassignedLabel: "Unassigned",
     });
-    const snoozedIds = snoozedGroups.flatMap((g) =>
-      g.items.map((i) => i.flower.id),
-    );
+    const snoozedIds = snoozedGroups.flatMap((g) => g.items.map((i) => i.flower.id));
     expect(snoozedIds).toEqual(["p4", "p2"]);
   });
 

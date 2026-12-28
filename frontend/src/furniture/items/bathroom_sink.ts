@@ -75,13 +75,41 @@ export const bathroomSinkItem: FurnitureCatalogItem = {
     addBox(group, w * 0.96, bodyH, d * 0.92, 0, plinthH + bodyH / 2, -0.01, rig.primary);
     // Double doors seam + handles on +Z face
     for (const sx of [-1, 1]) {
-      addBox(group, w * 0.45, bodyH * 0.88, 0.016, sx * w * 0.23, plinthH + bodyH / 2, d * 0.45 + 0.008, rig.accent);
-      addBox(group, 0.014, 0.08, 0.022, sx * 0.04, plinthH + bodyH * 0.65, d * 0.45 + 0.024, chromeMat);
+      addBox(
+        group,
+        w * 0.45,
+        bodyH * 0.88,
+        0.016,
+        sx * w * 0.23,
+        plinthH + bodyH / 2,
+        d * 0.45 + 0.008,
+        rig.accent,
+      );
+      addBox(
+        group,
+        0.014,
+        0.08,
+        0.022,
+        sx * 0.04,
+        plinthH + bodyH * 0.65,
+        d * 0.45 + 0.024,
+        chromeMat,
+      );
     }
     // Ceramic countertop flush at y = h
     addBox(group, w, topThick, d, 0, h - topThick / 2, 0, rig.highlight);
     // Subtle recessed basin rim
-    const basin = addCylinder(group, w * 0.32, w * 0.26, 0.014, 0, h + 0.003, 0.02, rig.custom("#d8e3ec"), 14);
+    const basin = addCylinder(
+      group,
+      w * 0.32,
+      w * 0.26,
+      0.014,
+      0,
+      h + 0.003,
+      0.02,
+      rig.custom("#d8e3ec"),
+      14,
+    );
     basin.scale.set(1, 1, 0.78);
     // Drain dot
     addCylinder(group, 0.024, 0.024, 0.016, 0, h + 0.004, 0.02, rig.neutralDark, 8);

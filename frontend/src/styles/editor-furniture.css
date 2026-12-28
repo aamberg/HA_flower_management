@@ -10,7 +10,9 @@
   border-radius: 12px;
   background: var(--fm-surface);
   border: 1px solid var(--fm-divider);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .fm-furniture-catalog-bar.is-resizing {
@@ -67,7 +69,9 @@
   color: var(--fm-text);
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.12s ease, background 0.12s ease;
+  transition:
+    border-color 0.12s ease,
+    background 0.12s ease;
 }
 
 .fm-catalog-resize-footer {
@@ -106,7 +110,9 @@
   color: var(--fm-text-muted);
   cursor: nwse-resize;
   touch-action: none;
-  transition: color 0.14s ease, background 0.14s ease;
+  transition:
+    color 0.14s ease,
+    background 0.14s ease;
 }
 
 .fm-catalog-resize-handle:hover,
@@ -199,6 +205,7 @@
 
   .fm-furniture-catalog-items.is-grid {
     max-height: calc(100vh - 260px);
+    /* biome-ignore lint/suspicious/noDuplicateProperties: dvh fallback for older browsers */
     max-height: calc(100dvh - 260px);
     padding-bottom: 4px;
   }

@@ -18,12 +18,8 @@ function DevShell() {
         theme={theme}
         language={language}
         isDevMode={true}
-        onToggleTheme={() =>
-          setTheme((prev) => (prev === "dark" ? "light" : "dark"))
-        }
-        onToggleLanguage={() =>
-          setLanguage((prev) => (prev === "en" ? "de" : "en"))
-        }
+        onToggleTheme={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
+        onToggleLanguage={() => setLanguage((prev) => (prev === "en" ? "de" : "en"))}
         onResetDemo={() => {
           client.resetDemo();
         }}

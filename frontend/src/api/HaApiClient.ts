@@ -50,9 +50,7 @@ export class HaApiClient implements ApiClient {
     });
   }
 
-  async subscribe(
-    onUpdate: (state: FlowerManagementStatePayload) => void,
-  ): Promise<() => void> {
+  async subscribe(onUpdate: (state: FlowerManagementStatePayload) => void): Promise<() => void> {
     if (!this.hass.connection?.subscribeMessage) {
       return () => undefined;
     }
@@ -62,9 +60,7 @@ export class HaApiClient implements ApiClient {
     );
   }
 
-  async saveFloorplan(
-    input: SaveFloorplanInput,
-  ): Promise<FlowerManagementStatePayload> {
+  async saveFloorplan(input: SaveFloorplanInput): Promise<FlowerManagementStatePayload> {
     const payload: Record<string, unknown> = {
       type: `${DOMAIN}/save_floorplan`,
       floor_id: input.floor_id,
@@ -81,9 +77,7 @@ export class HaApiClient implements ApiClient {
     return this.hass.callWS<FlowerManagementStatePayload>(payload);
   }
 
-  async upsertFloor(
-    input: UpsertFloorInput,
-  ): Promise<FlowerManagementStatePayload> {
+  async upsertFloor(input: UpsertFloorInput): Promise<FlowerManagementStatePayload> {
     const payload: Record<string, unknown> = {
       type: `${DOMAIN}/floor/upsert`,
       name: input.name,
@@ -145,9 +139,7 @@ export class HaApiClient implements ApiClient {
     if (input.nfc_tag_id !== undefined) {
       payload.nfc_tag_id = input.nfc_tag_id;
     }
-    return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(
-      payload,
-    );
+    return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(payload);
   }
 
   async deleteFlower(flowerId: string): Promise<FlowerManagementStatePayload> {
@@ -187,14 +179,10 @@ export class HaApiClient implements ApiClient {
     }
     if (input.label !== undefined) payload.label = input.label;
     if (input.metadata !== undefined) payload.metadata = input.metadata;
-    return this.hass.callWS<
-      { placeable: PlaceableItem } & FlowerManagementStatePayload
-    >(payload);
+    return this.hass.callWS<{ placeable: PlaceableItem } & FlowerManagementStatePayload>(payload);
   }
 
-  async deletePlaceable(
-    placeableId: string,
-  ): Promise<FlowerManagementStatePayload> {
+  async deletePlaceable(placeableId: string): Promise<FlowerManagementStatePayload> {
     return this.hass.callWS<FlowerManagementStatePayload>({
       type: `${DOMAIN}/placeable/delete`,
       placeable_id: placeableId,
@@ -210,15 +198,10 @@ export class HaApiClient implements ApiClient {
     };
     if (input.timestamp !== undefined) payload.timestamp = input.timestamp;
     if (input.note !== undefined) payload.note = input.note;
-    return this.hass.callWS<
-      { event: WateringEvent } & FlowerManagementStatePayload
-    >(payload);
+    return this.hass.callWS<{ event: WateringEvent } & FlowerManagementStatePayload>(payload);
   }
 
-  async unwaterFlower(
-    flowerId: string,
-    eventId: string,
-  ): Promise<FlowerManagementStatePayload> {
+  async unwaterFlower(flowerId: string, eventId: string): Promise<FlowerManagementStatePayload> {
     return this.hass.callWS<FlowerManagementStatePayload>({
       type: `${DOMAIN}/flower/unwater`,
       flower_id: flowerId,
@@ -235,9 +218,7 @@ export class HaApiClient implements ApiClient {
     };
     if (input.days !== undefined) payload.days = input.days;
     if (input.clear !== undefined) payload.clear = input.clear;
-    return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(
-      payload,
-    );
+    return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(payload);
   }
 
   async waterFlowersBatch(
@@ -249,26 +230,21 @@ export class HaApiClient implements ApiClient {
     };
     if (input.timestamp !== undefined) payload.timestamp = input.timestamp;
     if (input.note !== undefined) payload.note = input.note;
-    return this.hass.callWS<
-      { watered: WaterBatchEventRef[] } & FlowerManagementStatePayload
-    >(payload);
+    return this.hass.callWS<{ watered: WaterBatchEventRef[] } & FlowerManagementStatePayload>(
+      payload,
+    );
   }
 
   async unwaterFlowersBatch(
     events: WaterBatchEventRef[],
   ): Promise<{ removed_count: number } & FlowerManagementStatePayload> {
-    return this.hass.callWS<
-      { removed_count: number } & FlowerManagementStatePayload
-    >({
+    return this.hass.callWS<{ removed_count: number } & FlowerManagementStatePayload>({
       type: `${DOMAIN}/flower/unwater_batch`,
       events,
     });
   }
 
-  private async authenticatedFetch(
-    url: string,
-    init?: RequestInit,
-  ): Promise<Response> {
+  private async authenticatedFetch(url: string, init?: RequestInit): Promise<Response> {
     if (this.hass.fetchWithAuth) {
       return this.hass.fetchWithAuth(url, init);
     }
@@ -309,9 +285,7 @@ export class HaApiClient implements ApiClient {
     if (input.milestone_label !== undefined) {
       payload.milestone_label = input.milestone_label;
     }
-    return this.hass.callWS<
-      { photo: PlantPhoto } & FlowerManagementStatePayload
-    >(payload);
+    return this.hass.callWS<{ photo: PlantPhoto } & FlowerManagementStatePayload>(payload);
   }
 
   async deletePhoto(photoId: string): Promise<void> {
@@ -332,10 +306,7 @@ export class HaApiClient implements ApiClient {
     }
   }
 
-  async getPhotoUrl(
-    photoId: string,
-    size: "full" | "thumb" = "full",
-  ): Promise<string> {
+  async getPhotoUrl(photoId: string, size: "full" | "thumb" = "full"): Promise<string> {
     const cacheKey = `${photoId}:${size}`;
     const cached = this.photoObjectUrls.get(cacheKey);
     if (cached) {
@@ -390,9 +361,7 @@ export class HaApiClient implements ApiClient {
         unit_of_measurement: typeof unit === "string" ? unit : undefined,
       });
     }
-    return options.sort((a, b) =>
-      a.friendly_name.localeCompare(b.friendly_name),
-    );
+    return options.sort((a, b) => a.friendly_name.localeCompare(b.friendly_name));
   }
 
   listClimateSensors(kind: ClimateSensorKind): ClimateSensorOption[] {
@@ -430,18 +399,11 @@ export class HaApiClient implements ApiClient {
         unit_of_measurement: typeof unit === "string" ? unit : undefined,
       });
     }
-    return options.sort((a, b) =>
-      a.friendly_name.localeCompare(b.friendly_name),
-    );
+    return options.sort((a, b) => a.friendly_name.localeCompare(b.friendly_name));
   }
 
   listOpeningSensors(): BinarySensorOption[] {
-    const priorityClasses = new Set([
-      "door",
-      "window",
-      "opening",
-      "garage_door",
-    ]);
+    const priorityClasses = new Set(["door", "window", "opening", "garage_door"]);
     const states = this.hass.states ?? {};
     const options: BinarySensorOption[] = [];
     for (const entity of Object.values(states)) {

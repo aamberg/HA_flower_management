@@ -82,19 +82,13 @@ function formatChipValue(reading: ClimateReading): string {
   return reading.unit ? `${value} ${reading.unit}` : value;
 }
 
-function LabelClimateLine({
-  climate,
-}: {
-  climate?: RoomClimateReadings;
-}) {
+function LabelClimateLine({ climate }: { climate?: RoomClimateReadings }) {
   const temp =
     climate?.temperature?.available && climate.temperature.value !== null
       ? climate.temperature
       : null;
   const hum =
-    climate?.humidity?.available && climate.humidity.value !== null
-      ? climate.humidity
-      : null;
+    climate?.humidity?.available && climate.humidity.value !== null ? climate.humidity : null;
   if (!temp && !hum) return null;
 
   return (
@@ -186,22 +180,12 @@ export function SceneView3D({
   const [contextLost, setContextLost] = useState(false);
 
   const sunDate = useMemo(
-    () =>
-      buildDateAtLocalMinutes(
-        sunDateIso,
-        sunMinutes,
-        effectiveLocation.time_zone,
-      ),
+    () => buildDateAtLocalMinutes(sunDateIso, sunMinutes, effectiveLocation.time_zone),
     [sunDateIso, sunMinutes, effectiveLocation.time_zone],
   );
 
   const solarPos = useMemo(
-    () =>
-      computeSolarPosition(
-        sunDate,
-        effectiveLocation.latitude,
-        effectiveLocation.longitude,
-      ),
+    () => computeSolarPosition(sunDate, effectiveLocation.latitude, effectiveLocation.longitude),
     [sunDate, effectiveLocation.latitude, effectiveLocation.longitude],
   );
 
@@ -221,10 +205,7 @@ export function SceneView3D({
   });
 
   const rooms = useMemo(() => Object.values(floor.rooms), [floor.rooms]);
-  const zones = useMemo(
-    () => Object.values(floor.zones ?? {}),
-    [floor.zones],
-  );
+  const zones = useMemo(() => Object.values(floor.zones ?? {}), [floor.zones]);
   const alertFlowers = useMemo(
     () => getDueFlowersOnFloor(flowers, flowerStatuses),
     [flowers, flowerStatuses],
@@ -241,10 +222,7 @@ export function SceneView3D({
   );
 
   const visibleAlertFlowers = useMemo(
-    () =>
-      wateringMode
-        ? alertFlowers.filter((f) => !sessionWateredIds.has(f.id))
-        : alertFlowers,
+    () => (wateringMode ? alertFlowers.filter((f) => !sessionWateredIds.has(f.id)) : alertFlowers),
     [alertFlowers, sessionWateredIds, wateringMode],
   );
 
@@ -356,6 +334,7 @@ export function SceneView3D({
   };
 
   // Mount SceneController once and wire ResizeObserver
+  // biome-ignore lint/correctness/useExhaustiveDependencies: SceneController mounts once; theme updates are synced in a dedicated effect
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -445,10 +424,7 @@ export function SceneView3D({
     if (isTouchDevice) return;
     controllerRef.current?.setRealisticSunLighting(realisticLight);
     try {
-      window.localStorage.setItem(
-        "fm_realistic_sun_light",
-        realisticLight ? "1" : "0",
-      );
+      window.localStorage.setItem("fm_realistic_sun_light", realisticLight ? "1" : "0");
     } catch {
       // Ignore storage quota / private mode errors
     }
@@ -460,8 +436,7 @@ export function SceneView3D({
     setSunMinutes(now.minutes);
   };
 
-  const hasGeometry =
-    Object.keys(floor.walls).length > 0 || flowers.length > 0;
+  const hasGeometry = Object.keys(floor.walls).length > 0 || flowers.length > 0;
 
   const wateringProgress = useMemo(
     () =>
@@ -474,18 +449,13 @@ export function SceneView3D({
   );
 
   const nextDueFloor = useMemo(
-    () =>
-      findNextFloorWithDuePlants(allFloors, allFlowers, flowerStatuses, floor.id),
+    () => findNextFloorWithDuePlants(allFloors, allFlowers, flowerStatuses, floor.id),
     [allFloors, allFlowers, flowerStatuses, floor.id],
   );
 
   return (
     <div className="fm-scene3d-shell">
-      <div
-        ref={containerRef}
-        className="fm-scene3d-canvas-host"
-        aria-label={t("shell.3dTitle")}
-      />
+      <div ref={containerRef} className="fm-scene3d-canvas-host" aria-label={t("shell.3dTitle")} />
 
       {/* Projected 2D HTML Room Labels (positions updated imperatively by SceneController) */}
       <div className="fm-scene3d-overlay-layer" aria-hidden="true">
@@ -567,16 +537,10 @@ export function SceneView3D({
         <button
           type="button"
           className={`fm-3d-hud-btn ${wallMode === "all_low" ? "fm-3d-hud-btn-active" : ""}`}
-          onClick={() =>
-            setWallMode((prev) => (prev === "auto" ? "all_low" : "auto"))
-          }
+          onClick={() => setWallMode((prev) => (prev === "auto" ? "all_low" : "auto"))}
         >
           <Layers size={14} aria-hidden="true" />
-          <span>
-            {wallMode === "auto"
-              ? t("scene3d.wallsAuto")
-              : t("scene3d.wallsAllLow")}
-          </span>
+          <span>{wallMode === "auto" ? t("scene3d.wallsAuto") : t("scene3d.wallsAllLow")}</span>
         </button>
         <span className="fm-3d-hud-divider" aria-hidden="true" />
         <button
@@ -650,15 +614,10 @@ export function SceneView3D({
               </>
             ) : (
               <>
-                <span
-                  className="fm-watering-bar-icon fm-watering-bar-icon-done"
-                  aria-hidden="true"
-                >
+                <span className="fm-watering-bar-icon fm-watering-bar-icon-done" aria-hidden="true">
                   <Check size={15} />
                 </span>
-                <span className="fm-watering-caught-up">
-                  {t("scene3d.wateringCaughtUp")}
-                </span>
+                <span className="fm-watering-caught-up">{t("scene3d.wateringCaughtUp")}</span>
                 {nextDueFloor && onSwitchFloor && (
                   <button
                     type="button"
@@ -686,11 +645,7 @@ export function SceneView3D({
         )}
 
         {sunMode && (
-          <div
-            className="fm-sun-bar"
-            role="region"
-            aria-label={t("scene3d.sunControlsAria")}
-          >
+          <div className="fm-sun-bar" role="region" aria-label={t("scene3d.sunControlsAria")}>
             <input
               type="date"
               className="fm-sun-date"
@@ -711,19 +666,13 @@ export function SceneView3D({
                 aria-label={t("scene3d.sunTimeAria")}
                 onPointerDown={() => controllerRef.current?.setSunScrubbing(true)}
                 onPointerUp={() => controllerRef.current?.setSunScrubbing(false)}
-                onPointerCancel={() =>
-                  controllerRef.current?.setSunScrubbing(false)
-                }
+                onPointerCancel={() => controllerRef.current?.setSunScrubbing(false)}
                 onBlur={() => controllerRef.current?.setSunScrubbing(false)}
                 onChange={(e) => setSunMinutes(Number(e.target.value))}
               />
               <span className="fm-sun-time">{formatTimeMinutes(sunMinutes)}</span>
             </div>
-            <button
-              type="button"
-              className="fm-sun-now-btn"
-              onClick={handleResetSunNow}
-            >
+            <button type="button" className="fm-sun-now-btn" onClick={handleResetSunNow}>
               {t("scene3d.sunNow")}
             </button>
             {!isTouchDevice && (
@@ -738,15 +687,12 @@ export function SceneView3D({
                 <span>{t("scene3d.realisticLight")}</span>
               </button>
             )}
-            <span
-              className={`fm-sun-readout ${!solarPos.isDaylight ? "is-night" : ""}`}
-            >
+            <span className={`fm-sun-readout ${!solarPos.isDaylight ? "is-night" : ""}`}>
               {solarPos.isDaylight ? (
                 <>
                   <Sun size={12} aria-hidden="true" />
                   <span>
-                    {Math.round(solarPos.elevationDeg)}° ·{" "}
-                    {Math.round(solarPos.azimuthDeg)}°
+                    {Math.round(solarPos.elevationDeg)}° · {Math.round(solarPos.azimuthDeg)}°
                   </span>
                 </>
               ) : (
@@ -757,10 +703,7 @@ export function SceneView3D({
               )}
             </span>
             {!effectiveLocation.configured && (
-              <span
-                className="fm-sun-fallback-badge"
-                title={t("scene3d.sunLocationFallback")}
-              >
+              <span className="fm-sun-fallback-badge" title={t("scene3d.sunLocationFallback")}>
                 {t("scene3d.sunLocationFallbackShort")}
               </span>
             )}
@@ -806,9 +749,7 @@ export function SceneView3D({
             <Droplets size={14} aria-hidden="true" />
             <span>{t("scene3d.lensWatering")}</span>
             {visibleAlertFlowers.length > 0 && (
-              <span className="fm-3d-lens-badge">
-                {visibleAlertFlowers.length}
-              </span>
+              <span className="fm-3d-lens-badge">{visibleAlertFlowers.length}</span>
             )}
           </button>
         </div>
@@ -839,17 +780,13 @@ export function SceneView3D({
           {wateringMode &&
             !sessionWateredIds.has(hover.id) &&
             isDueForWateringRun(flowerStatuses[hover.id]) && (
-            <span className="fm-3d-tooltip-hint">
-              {t("scene3d.wateringTapToWater")}
-            </span>
-          )}
+              <span className="fm-3d-tooltip-hint">{t("scene3d.wateringTapToWater")}</span>
+            )}
         </div>
       )}
 
       {/* Empty Floorplan Prompt */}
-      {!hasGeometry && (
-        <div className="fm-3d-empty-banner">{t("scene3d.noFloorplan")}</div>
-      )}
+      {!hasGeometry && <div className="fm-3d-empty-banner">{t("scene3d.noFloorplan")}</div>}
 
       {/* WebGL Context Lost Banner */}
       {contextLost && (

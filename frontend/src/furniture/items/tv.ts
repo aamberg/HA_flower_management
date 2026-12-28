@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const tvItem: FurnitureCatalogItem = {
@@ -60,11 +56,29 @@ export const tvItem: FurnitureCatalogItem = {
     // Low base foot anchored at y = 0
     addBox(group, w * 0.46, footH, d, 0, footH / 2, 0, rig.neutralDark);
     // Neck supporting the TV panel
-    addBox(group, w * 0.1, standNeckH, panelThick, 0, footH + standNeckH / 2, -d * 0.1, rig.neutralDark);
+    addBox(
+      group,
+      w * 0.1,
+      standNeckH,
+      panelThick,
+      0,
+      footH + standNeckH / 2,
+      -d * 0.1,
+      rig.neutralDark,
+    );
     // Outer bezel panel flush at y = h
     addBox(group, w, panelH, panelThick, 0, panelCenterY, -d * 0.1, rig.primary);
     // Recessed screen surface facing +Z
-    addBox(group, w * 0.96, panelH * 0.92, 0.008, 0, panelCenterY, -d * 0.1 + panelThick / 2 + 0.002, screenMat);
+    addBox(
+      group,
+      w * 0.96,
+      panelH * 0.92,
+      0.008,
+      0,
+      panelCenterY,
+      -d * 0.1 + panelThick / 2 + 0.002,
+      screenMat,
+    );
 
     return finalizeFurnitureMesh(group, rig);
   },

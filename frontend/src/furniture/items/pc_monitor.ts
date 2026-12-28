@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const pcMonitorItem: FurnitureCatalogItem = {
@@ -60,11 +56,29 @@ export const pcMonitorItem: FurnitureCatalogItem = {
     // Base plate anchored at y = 0
     addBox(group, w * 0.4, baseH, d * 0.85, 0, baseH / 2, 0, rig.neutralDark);
     // Vertical stand arm at -Z side
-    addBox(group, 0.045, panelCenterY - baseH, 0.028, 0, baseH + (panelCenterY - baseH) / 2, -d * 0.24, rig.neutralDark);
+    addBox(
+      group,
+      0.045,
+      panelCenterY - baseH,
+      0.028,
+      0,
+      baseH + (panelCenterY - baseH) / 2,
+      -d * 0.24,
+      rig.neutralDark,
+    );
     // Monitor bezel flush at y = h
     addBox(group, w, panelH, panelThick, 0, panelCenterY, -d * 0.14, rig.primary);
     // Screen surface facing +Z
-    addBox(group, w * 0.94, panelH * 0.9, 0.006, 0, panelCenterY, -d * 0.14 + panelThick / 2 + 0.002, screenMat);
+    addBox(
+      group,
+      w * 0.94,
+      panelH * 0.9,
+      0.006,
+      0,
+      panelCenterY,
+      -d * 0.14 + panelThick / 2 + 0.002,
+      screenMat,
+    );
 
     return finalizeFurnitureMesh(group, rig);
   },

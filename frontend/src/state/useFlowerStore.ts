@@ -43,16 +43,12 @@ export interface FlowerStore {
   deleteFloor: (floorId: string) => Promise<void>;
   upsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   deleteFlower: (flowerId: string) => Promise<void>;
-  upsertPlaceable: (
-    input: UpsertPlaceableInput,
-  ) => Promise<PlaceableItem | null>;
+  upsertPlaceable: (input: UpsertPlaceableInput) => Promise<PlaceableItem | null>;
   deletePlaceable: (placeableId: string) => Promise<void>;
   waterFlower: (input: WaterFlowerInput) => Promise<void>;
   unwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
   snoozeFlower: (input: SnoozeFlowerInput) => Promise<Flower | null>;
-  waterFlowersBatch: (
-    input: WaterFlowersBatchInput,
-  ) => Promise<WaterBatchEventRef[]>;
+  waterFlowersBatch: (input: WaterFlowersBatchInput) => Promise<WaterBatchEventRef[]>;
   unwaterFlowersBatch: (events: WaterBatchEventRef[]) => Promise<number>;
   uploadPhoto: (flowerId: string, file: File) => Promise<PlantPhoto | null>;
   updatePhoto: (input: UpdatePhotoInput) => Promise<PlantPhoto | null>;
@@ -79,8 +75,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
       hasInitializedLandingRef.current = true;
       const hasStructure = payload.data.floors.some(
         (floor) =>
-          Object.keys(floor.walls ?? {}).length > 0 ||
-          Object.keys(floor.rooms ?? {}).length > 0,
+          Object.keys(floor.walls ?? {}).length > 0 || Object.keys(floor.rooms ?? {}).length > 0,
       );
       setStartedEmpty(!hasStructure);
       setActiveView(hasStructure ? "3d" : "editor");
@@ -151,15 +146,11 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     async (input: UpsertFloorInput) => {
       setError(null);
       try {
-        const prevIds = new Set(
-          state?.data.floors.map((floor) => floor.id) ?? [],
-        );
+        const prevIds = new Set(state?.data.floors.map((floor) => floor.id) ?? []);
         const payload = await client.upsertFloor(input);
         applyPayload(payload);
         if (!input.floor_id) {
-          const added = payload.data.floors.find(
-            (floor) => !prevIds.has(floor.id),
-          );
+          const added = payload.data.floors.find((floor) => !prevIds.has(floor.id));
           if (added) {
             setActiveFloorId(added.id);
           }

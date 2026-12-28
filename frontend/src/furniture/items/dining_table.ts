@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const diningTableItem: FurnitureCatalogItem = {
@@ -53,10 +49,38 @@ export const diningTableItem: FurnitureCatalogItem = {
         opacity: 0.45,
       },
       // 4 subtle corner leg hints
-      { kind: "circle", cx: -w / 2 + legInset, cy: -d / 2 + legInset, r: legR, fill: accentColor, opacity: 0.5 },
-      { kind: "circle", cx: w / 2 - legInset, cy: -d / 2 + legInset, r: legR, fill: accentColor, opacity: 0.5 },
-      { kind: "circle", cx: -w / 2 + legInset, cy: d / 2 - legInset, r: legR, fill: accentColor, opacity: 0.5 },
-      { kind: "circle", cx: w / 2 - legInset, cy: d / 2 - legInset, r: legR, fill: accentColor, opacity: 0.5 },
+      {
+        kind: "circle",
+        cx: -w / 2 + legInset,
+        cy: -d / 2 + legInset,
+        r: legR,
+        fill: accentColor,
+        opacity: 0.5,
+      },
+      {
+        kind: "circle",
+        cx: w / 2 - legInset,
+        cy: -d / 2 + legInset,
+        r: legR,
+        fill: accentColor,
+        opacity: 0.5,
+      },
+      {
+        kind: "circle",
+        cx: -w / 2 + legInset,
+        cy: d / 2 - legInset,
+        r: legR,
+        fill: accentColor,
+        opacity: 0.5,
+      },
+      {
+        kind: "circle",
+        cx: w / 2 - legInset,
+        cy: d / 2 - legInset,
+        r: legR,
+        fill: accentColor,
+        opacity: 0.5,
+      },
     ];
   },
   build3D({ width_m: w, depth_m: d, height_m: h, color, theme }) {

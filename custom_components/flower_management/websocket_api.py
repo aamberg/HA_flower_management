@@ -120,7 +120,8 @@ def _bounded_dict(key_validator: Any, value_validator: Any, max_items: int) -> A
             raise vol.Invalid("Expected an object")
         if len(value) > max_items:
             raise vol.Invalid(f"Too many items (max {max_items})")
-        return dict_schema(value)
+        validated: dict[str, Any] = dict_schema(value)
+        return validated
 
     return _validate
 
@@ -164,12 +165,8 @@ ROOM_SCHEMA = vol.Schema(
     {
         vol.Required("id"): _valid_id,
         vol.Required("name"): _bounded_str(120),
-        vol.Required("vertex_ids"): vol.All(
-            [_valid_id], vol.Length(min=3, max=MAX_ROOM_POINTS)
-        ),
-        vol.Required("wall_ids"): vol.All(
-            [_valid_id], vol.Length(max=MAX_ROOM_POINTS)
-        ),
+        vol.Required("vertex_ids"): vol.All([_valid_id], vol.Length(min=3, max=MAX_ROOM_POINTS)),
+        vol.Required("wall_ids"): vol.All([_valid_id], vol.Length(max=MAX_ROOM_POINTS)),
         vol.Optional("floor_color"): _optional_hex_color,
         vol.Optional("temperature_entity_id"): _optional_entity_id,
         vol.Optional("humidity_entity_id"): _optional_entity_id,
@@ -200,13 +197,9 @@ CARE_INFO_SCHEMA = vol.Schema(
     {
         vol.Required("summary"): _bounded_str(2000),
         vol.Optional("light_needs"): vol.Any(None, _bounded_str(500, allow_empty=True)),
-        vol.Optional("watering_notes"): vol.Any(
-            None, _bounded_str(500, allow_empty=True)
-        ),
+        vol.Optional("watering_notes"): vol.Any(None, _bounded_str(500, allow_empty=True)),
         vol.Optional("soil_needs"): vol.Any(None, _bounded_str(500, allow_empty=True)),
-        vol.Optional("suggested_watering_interval_days"): vol.Any(
-            None, _finite_float(0.1, 365.0)
-        ),
+        vol.Optional("suggested_watering_interval_days"): vol.Any(None, _finite_float(0.1, 365.0)),
         vol.Required("language"): vol.In(["en", "de"]),
         vol.Required("updated_at"): _bounded_str(64),
         vol.Required("source"): vol.In(["ai", "manual"]),
@@ -219,18 +212,10 @@ SUNLIGHT_ESTIMATE_SCHEMA = vol.Schema(
         vol.Required("summer_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
         vol.Required("autumn_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
         vol.Required("winter_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
-        vol.Optional("spring_indirect_min"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=1440)
-        ),
-        vol.Optional("summer_indirect_min"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=1440)
-        ),
-        vol.Optional("autumn_indirect_min"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=1440)
-        ),
-        vol.Optional("winter_indirect_min"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=1440)
-        ),
+        vol.Optional("spring_indirect_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+        vol.Optional("summer_indirect_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+        vol.Optional("autumn_indirect_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+        vol.Optional("winter_indirect_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
         vol.Optional("light_level"): vol.In(
             ["full_sun", "bright_indirect", "medium_indirect", "low_light"]
         ),
@@ -422,14 +407,10 @@ async def ws_floor_delete(
         vol.Optional("height_m"): vol.Any(
             None, _finite_float(MIN_FLOWER_HEIGHT_M, MAX_FLOWER_HEIGHT_M)
         ),
-        vol.Optional("watering_interval_days"): vol.Any(
-            None, _finite_float(0.1, 365.0)
-        ),
+        vol.Optional("watering_interval_days"): vol.Any(None, _finite_float(0.1, 365.0)),
         vol.Optional("due_soon_hours"): vol.Any(None, _finite_float(0.0, 720.0)),
         vol.Optional("moisture_entity_id"): _optional_entity_id,
-        vol.Optional("moisture_low_threshold"): vol.Any(
-            None, _finite_float(0.0, 100.0)
-        ),
+        vol.Optional("moisture_low_threshold"): vol.Any(None, _finite_float(0.0, 100.0)),
         vol.Optional("care_info"): vol.Any(None, CARE_INFO_SCHEMA),
         vol.Optional("sunlight_estimate"): vol.Any(None, SUNLIGHT_ESTIMATE_SCHEMA),
         vol.Optional("nfc_tag_id"): vol.Any(
@@ -449,9 +430,7 @@ async def ws_flower_upsert(
         connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
         return
 
-    payload: dict[str, Any] = {
-        k: v for k, v in msg.items() if k not in ("id", "type", "flower_id")
-    }
+    payload: dict[str, Any] = {k: v for k, v in msg.items() if k not in ("id", "type", "flower_id")}
     if msg.get("flower_id"):
         payload["id"] = msg["flower_id"]
 
@@ -685,9 +664,7 @@ async def ws_flower_unwater_batch(
         vol.Required("x"): _finite_float(-1000.0, 1000.0),
         vol.Required("y"): _finite_float(-1000.0, 1000.0),
         vol.Optional("z"): vol.Any(None, _finite_float(0.0, 20.0)),
-        vol.Optional("rotation_rad"): vol.Any(
-            None, _finite_float(-math.tau * 2, math.tau * 2)
-        ),
+        vol.Optional("rotation_rad"): vol.Any(None, _finite_float(-math.tau * 2, math.tau * 2)),
         vol.Optional("width_m"): vol.Any(None, _finite_float(0.05, 20.0)),
         vol.Optional("depth_m"): vol.Any(None, _finite_float(0.05, 20.0)),
         vol.Optional("height_m"): vol.Any(None, _finite_float(0.01, 10.0)),

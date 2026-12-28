@@ -60,13 +60,17 @@ class _FakeMultipartReader:
         return part
 
 
-def _make_jpeg(size: tuple[int, int] = (800, 600), color: tuple[int, int, int] = (34, 139, 34)) -> bytes:
+def _make_jpeg(
+    size: tuple[int, int] = (800, 600), color: tuple[int, int, int] = (34, 139, 34)
+) -> bytes:
     buf = io.BytesIO()
     Image.new("RGB", size, color).save(buf, format="JPEG")
     return buf.getvalue()
 
 
-async def _setup_with_flower(hass: Any, config_entry: Any) -> tuple[Any, FlowerPhotosUploadView, FlowerPhotoItemView]:
+async def _setup_with_flower(
+    hass: Any, config_entry: Any
+) -> tuple[Any, FlowerPhotosUploadView, FlowerPhotoItemView]:
     assert await async_setup_entry(hass, config_entry) is True
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
     await coordinator.async_upsert_flower(
@@ -154,7 +158,9 @@ async def test_upload_appends_history_updates_image_entity_and_serves_full_and_t
 
     # DELETE photo2 -> removes files and reverts image.<flower>_latest to photo1
     photo2_full_path = Path(hass.config.path(DOMAIN, "photos", "f_ficus", photo2["filename"]))
-    photo2_thumb_path = Path(hass.config.path(DOMAIN, "photos", "f_ficus", photo2["thumb_filename"]))
+    photo2_thumb_path = Path(
+        hass.config.path(DOMAIN, "photos", "f_ficus", photo2["thumb_filename"])
+    )
     assert photo2_full_path.is_file()
     assert photo2_thumb_path.is_file()
 
@@ -267,7 +273,9 @@ async def test_http_security_rejects_oversized_traversal_bombs_and_bad_requests(
             "missing_id",
         )
     ).status == 400
-    assert (await item_view.delete(web.Request(app={"hass": hass}), "../../etc/passwd")).status == 400
+    assert (
+        await item_view.delete(web.Request(app={"hass": hass}), "../../etc/passwd")
+    ).status == 400
     assert (await item_view.delete(web.Request(app={"hass": hass}), "missing_id")).status == 404
 
 
@@ -340,4 +348,3 @@ async def test_http_photo_upload_exempts_pinned_milestones_from_rolling_cap(
     for old_photo in unpinned[:2]:
         assert not (photo_dir / old_photo["filename"]).exists()
         assert not (photo_dir / old_photo["thumb_filename"]).exists()
-

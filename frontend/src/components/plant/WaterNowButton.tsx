@@ -114,14 +114,86 @@ interface DropletSpec {
 }
 
 const DROPLETS: readonly DropletSpec[] = [
-  { id: 0, left: "96%", top: "24%", dx: "18px", dy: "-16px", size: "6px", delay: "0ms", rot: "-35deg" },
-  { id: 1, left: "99%", top: "48%", dx: "22px", dy: "-4px", size: "7px", delay: "25ms", rot: "-8deg" },
-  { id: 2, left: "96%", top: "74%", dx: "17px", dy: "15px", size: "5px", delay: "15ms", rot: "38deg" },
-  { id: 3, left: "84%", top: "6%", dx: "10px", dy: "-18px", size: "5px", delay: "40ms", rot: "-60deg" },
-  { id: 4, left: "86%", top: "94%", dx: "11px", dy: "17px", size: "6px", delay: "30ms", rot: "55deg" },
-  { id: 5, left: "66%", top: "4%", dx: "-4px", dy: "-15px", size: "5px", delay: "55ms", rot: "-100deg" },
-  { id: 6, left: "70%", top: "96%", dx: "2px", dy: "14px", size: "4px", delay: "50ms", rot: "82deg" },
-  { id: 7, left: "100%", top: "60%", dx: "14px", dy: "8px", size: "4px", delay: "60ms", rot: "25deg" },
+  {
+    id: 0,
+    left: "96%",
+    top: "24%",
+    dx: "18px",
+    dy: "-16px",
+    size: "6px",
+    delay: "0ms",
+    rot: "-35deg",
+  },
+  {
+    id: 1,
+    left: "99%",
+    top: "48%",
+    dx: "22px",
+    dy: "-4px",
+    size: "7px",
+    delay: "25ms",
+    rot: "-8deg",
+  },
+  {
+    id: 2,
+    left: "96%",
+    top: "74%",
+    dx: "17px",
+    dy: "15px",
+    size: "5px",
+    delay: "15ms",
+    rot: "38deg",
+  },
+  {
+    id: 3,
+    left: "84%",
+    top: "6%",
+    dx: "10px",
+    dy: "-18px",
+    size: "5px",
+    delay: "40ms",
+    rot: "-60deg",
+  },
+  {
+    id: 4,
+    left: "86%",
+    top: "94%",
+    dx: "11px",
+    dy: "17px",
+    size: "6px",
+    delay: "30ms",
+    rot: "55deg",
+  },
+  {
+    id: 5,
+    left: "66%",
+    top: "4%",
+    dx: "-4px",
+    dy: "-15px",
+    size: "5px",
+    delay: "55ms",
+    rot: "-100deg",
+  },
+  {
+    id: 6,
+    left: "70%",
+    top: "96%",
+    dx: "2px",
+    dy: "14px",
+    size: "4px",
+    delay: "50ms",
+    rot: "82deg",
+  },
+  {
+    id: 7,
+    left: "100%",
+    top: "60%",
+    dx: "14px",
+    dy: "8px",
+    size: "4px",
+    delay: "60ms",
+    rot: "25deg",
+  },
 ];
 
 export interface WaterNowButtonProps {
@@ -160,6 +232,7 @@ export function WaterNowButton({
   const [phase, setPhase] = useState<WaterButtonPhase>("idle");
   const cancelRef = useRef<(() => void) | null>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset button animation phase whenever resetKey changes
   useEffect(() => {
     cancelRef.current?.();
     cancelRef.current = null;
@@ -241,11 +314,7 @@ export function WaterNowButton({
 
       <span className="fm-water-btn-content">
         {isConfirmed ? (
-          <Check
-            size={iconSize}
-            className="fm-water-icon-check"
-            aria-hidden="true"
-          />
+          <Check size={iconSize} className="fm-water-icon-check" aria-hidden="true" />
         ) : (
           <Droplets size={iconSize} aria-hidden="true" />
         )}

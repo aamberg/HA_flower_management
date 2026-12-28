@@ -5,10 +5,7 @@ import type { EditorTool } from "../EditorToolbar";
 import type { EditorSelection } from "../InspectorPanel";
 import { WallOpeningSymbol2D } from "../WallOpeningSymbol2D";
 import type { EditorLod } from "../editorMath";
-import type {
-  OpeningDragState,
-  OpeningPreviewState,
-} from "../editorInteractionTypes";
+import type { OpeningDragState, OpeningPreviewState } from "../editorInteractionTypes";
 
 export interface EditorWallsLayerProps {
   floor: Floor;
@@ -42,10 +39,7 @@ export const EditorWallsLayer = memo(function EditorWallsLayer({
   onStartVertexDrag,
 }: EditorWallsLayerProps) {
   const walls = useMemo(() => Object.values(floor.walls), [floor.walls]);
-  const vertices = useMemo(
-    () => Object.values(effectiveVertices),
-    [effectiveVertices],
-  );
+  const vertices = useMemo(() => Object.values(effectiveVertices), [effectiveVertices]);
 
   return (
     <>
@@ -57,15 +51,11 @@ export const EditorWallsLayer = memo(function EditorWallsLayer({
           if (!a || !b) return null;
           const sa = worldToCanvas(a.x, a.y);
           const sb = worldToCanvas(b.x, b.y);
-          const thicknessPx = Math.max(
-            4,
-            (wall.thickness_m ?? floor.wall_thickness_m) * scale,
-          );
+          const thicknessPx = Math.max(4, (wall.thickness_m ?? floor.wall_thickness_m) * scale);
           const lenM = distance2D(a, b);
           const midX = (sa.x + sb.x) / 2;
           const midY = (sa.y + sb.y) / 2;
-          const isSelected =
-            selection?.kind === "wall" && selection.id === wall.id;
+          const isSelected = selection?.kind === "wall" && selection.id === wall.id;
           const showDimPill = lenM >= 0.4 && (lod.showDimPills || isSelected);
 
           return (
@@ -85,9 +75,7 @@ export const EditorWallsLayer = memo(function EditorWallsLayer({
                   y2={sb.y}
                   strokeWidth={thicknessPx + 3.5}
                   strokeLinecap="round"
-                  className={
-                    isSelected ? "fm-wall-casing-selected" : "fm-wall-casing"
-                  }
+                  className={isSelected ? "fm-wall-casing-selected" : "fm-wall-casing"}
                 />
               )}
               <line
@@ -110,12 +98,7 @@ export const EditorWallsLayer = memo(function EditorWallsLayer({
                     rx={4}
                     className="fm-dim-pill"
                   />
-                  <text
-                    x={midX}
-                    y={midY + 4}
-                    textAnchor="middle"
-                    className="fm-dim-label"
-                  >
+                  <text x={midX} y={midY + 4} textAnchor="middle" className="fm-dim-label">
                     {lenM.toFixed(2)}m
                   </text>
                 </g>
@@ -135,14 +118,10 @@ export const EditorWallsLayer = memo(function EditorWallsLayer({
           const sa = worldToCanvas(a.x, a.y);
           const sb = worldToCanvas(b.x, b.y);
           const wallLenM = distance2D(a, b);
-          const thicknessPx = Math.max(
-            4,
-            (wall.thickness_m ?? floor.wall_thickness_m) * scale,
-          );
+          const thicknessPx = Math.max(4, (wall.thickness_m ?? floor.wall_thickness_m) * scale);
           return wall.openings.map((op) => {
             const isDragging =
-              draggingOpening?.wallId === wall.id &&
-              draggingOpening.openingId === op.id;
+              draggingOpening?.wallId === wall.id && draggingOpening.openingId === op.id;
             const effectiveOp = isDragging
               ? { ...op, offset_m: draggingOpening.currentOffset }
               : op;
@@ -176,18 +155,13 @@ export const EditorWallsLayer = memo(function EditorWallsLayer({
           hoverOpeningPreview &&
           (() => {
             const wall = floor.walls[hoverOpeningPreview.wallId];
-            const a = wall
-              ? effectiveVertices[wall.start_vertex_id]
-              : undefined;
+            const a = wall ? effectiveVertices[wall.start_vertex_id] : undefined;
             const b = wall ? effectiveVertices[wall.end_vertex_id] : undefined;
             if (!wall || !a || !b) return null;
             const sa = worldToCanvas(a.x, a.y);
             const sb = worldToCanvas(b.x, b.y);
             const wallLenM = distance2D(a, b);
-            const thicknessPx = Math.max(
-              4,
-              (wall.thickness_m ?? floor.wall_thickness_m) * scale,
-            );
+            const thicknessPx = Math.max(4, (wall.thickness_m ?? floor.wall_thickness_m) * scale);
             return (
               <WallOpeningSymbol2D
                 ax={sa.x}

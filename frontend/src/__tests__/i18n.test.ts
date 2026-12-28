@@ -20,8 +20,6 @@ describe("i18n dictionaries", () => {
     expect(normalizeLanguage("en-US")).toBe("en");
     expect(normalizeLanguage(undefined)).toBe("en");
     expect(translate("en", "summary.inHours", { hours: 12 })).toBe("in 12h");
-    expect(translate("de", "summary.inHours", { hours: 12 })).toBe(
-      "in 12 Std.",
-    );
+    expect(translate("de", "summary.inHours", { hours: 12 })).toBe("in 12 Std.");
   });
 });

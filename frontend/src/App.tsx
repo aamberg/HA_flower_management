@@ -14,24 +14,12 @@ import { TopBar } from "./components/TopBar";
 import { CareView } from "./components/care/CareView";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { StarterChecklistCard } from "./components/editor/StarterChecklistCard";
-import {
-  FlowerDetailsDrawer,
-  type DrawerTab,
-} from "./components/plant/FlowerDetailsDrawer";
+import { FlowerDetailsDrawer, type DrawerTab } from "./components/plant/FlowerDetailsDrawer";
 import { resolveFlowerClimate } from "./components/plant/flowerDetailsHelpers";
 import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
-import {
-  parsePlantDeepLink,
-  type PlantDeepLink,
-} from "./components/plant/plantDeepLink";
-import {
-  SceneView3D,
-  type SceneLens,
-} from "./components/three/SceneView3D";
-import {
-  findNextFloorWithDuePlants,
-  getDueFlowersOnFloor,
-} from "./geometry/wateringRun";
+import { parsePlantDeepLink, type PlantDeepLink } from "./components/plant/plantDeepLink";
+import { SceneView3D, type SceneLens } from "./components/three/SceneView3D";
+import { findNextFloorWithDuePlants, getDueFlowersOnFloor } from "./geometry/wateringRun";
 import { createTranslator } from "./i18n";
 import {
   canRedoFloor,
@@ -79,23 +67,16 @@ export function App({
     anchor: { x: number; y: number };
   } | null>(null);
   const [detailsFlowerId, setDetailsFlowerId] = useState<string | null>(null);
-  const [detailsInitialTab, setDetailsInitialTab] =
-    useState<DrawerTab>("overview");
-  const [pendingDeepLink, setPendingDeepLink] = useState<PlantDeepLink | null>(
-    () =>
-      typeof window !== "undefined"
-        ? parsePlantDeepLink(window.location.search)
-        : null,
+  const [detailsInitialTab, setDetailsInitialTab] = useState<DrawerTab>("overview");
+  const [pendingDeepLink, setPendingDeepLink] = useState<PlantDeepLink | null>(() =>
+    typeof window !== "undefined" ? parsePlantDeepLink(window.location.search) : null,
   );
   const [sceneLens, setSceneLens] = useState<SceneLens>("overview");
-  const openFlowerDetails = useCallback(
-    (flowerId: string, tab: DrawerTab = "overview") => {
-      setQuickMenu(null);
-      setDetailsInitialTab(tab);
-      setDetailsFlowerId(flowerId);
-    },
-    [],
-  );
+  const openFlowerDetails = useCallback((flowerId: string, tab: DrawerTab = "overview") => {
+    setQuickMenu(null);
+    setDetailsInitialTab(tab);
+    setDetailsFlowerId(flowerId);
+  }, []);
 
   // Sync deep-link target when browser navigation changes query string
   useEffect(() => {
@@ -123,12 +104,11 @@ export function App({
     setPendingDeepLink(null);
   }, [pendingDeepLink, store]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: close quick menu whenever active view changes
   useEffect(() => {
     setQuickMenu(null);
   }, [store.activeView]);
-  const [careFloorFilterId, setCareFloorFilterId] = useState<string | null>(
-    null,
-  );
+  const [careFloorFilterId, setCareFloorFilterId] = useState<string | null>(null);
   const [starterDismissed, setStarterDismissed] = useState(false);
   const [editorHistory, setEditorHistory] = useState<EditorHistoryState>(() =>
     createEmptyEditorHistory(),
@@ -152,9 +132,7 @@ export function App({
 
   const handleSaveFloorplanWithHistory = useCallback(
     async (input: SaveFloorplanInput) => {
-      const floor = store.state?.data.floors.find(
-        (f) => f.id === input.floor_id,
-      );
+      const floor = store.state?.data.floors.find((f) => f.id === input.floor_id);
       const before = floor ? floorToSaveInput(floor) : null;
       await store.saveFloorplan(input);
       if (before) {
@@ -173,9 +151,7 @@ export function App({
 
   const handleUpsertFlowerWithHistory = useCallback(
     async (input: UpsertFlowerInput): Promise<Flower | null> => {
-      const existing = input.flower_id
-        ? store.state?.data.flowers[input.flower_id]
-        : undefined;
+      const existing = input.flower_id ? store.state?.data.flowers[input.flower_id] : undefined;
       const before = existing ? flowerToUpsertInput(existing) : null;
       const saved = await store.upsertFlower(input);
       if (saved) {
@@ -260,9 +236,7 @@ export function App({
       isReplayingRef.current = true;
       try {
         if (entry.kind === "floorplan") {
-          await store.saveFloorplan(
-            direction === "undo" ? entry.before : entry.after,
-          );
+          await store.saveFloorplan(direction === "undo" ? entry.before : entry.after);
         } else if (entry.kind === "flower_upsert") {
           if (direction === "undo") {
             if (entry.before) {
@@ -390,13 +364,9 @@ export function App({
   };
 
   const quickMenuFlower =
-    quickMenu && store.state
-      ? store.state.data.flowers[quickMenu.flowerId] ?? null
-      : null;
+    quickMenu && store.state ? (store.state.data.flowers[quickMenu.flowerId] ?? null) : null;
   const detailsFlower =
-    detailsFlowerId && store.state
-      ? store.state.data.flowers[detailsFlowerId] ?? null
-      : null;
+    detailsFlowerId && store.state ? (store.state.data.flowers[detailsFlowerId] ?? null) : null;
 
   const handleAddFloor = () => {
     const floorCount = store.state?.data.floors.length ?? 0;
@@ -420,17 +390,9 @@ export function App({
   const handleStartWateringRun = useCallback(() => {
     const statuses = store.state?.flower_statuses ?? {};
     const floors = store.state?.data.floors ?? [];
-    const currentFloorDue = getDueFlowersOnFloor(
-      store.activeFloorFlowers,
-      statuses,
-    );
+    const currentFloorDue = getDueFlowersOnFloor(store.activeFloorFlowers, statuses);
     if (currentFloorDue.length === 0) {
-      const next = findNextFloorWithDuePlants(
-        floors,
-        allFlowers,
-        statuses,
-        store.activeFloorId,
-      );
+      const next = findNextFloorWithDuePlants(floors, allFlowers, statuses, store.activeFloorId);
       if (next) {
         store.setActiveFloorId(next.floor.id);
       }
@@ -442,13 +404,10 @@ export function App({
   const handleSimulateTagScan = useMemo(() => {
     if (
       "simulateTagScan" in client &&
-      typeof (client as { simulateTagScan?: unknown }).simulateTagScan ===
-        "function"
+      typeof (client as { simulateTagScan?: unknown }).simulateTagScan === "function"
     ) {
       return (tagId: string) => {
-        (client as { simulateTagScan: (id: string) => unknown }).simulateTagScan(
-          tagId,
-        );
+        (client as { simulateTagScan: (id: string) => unknown }).simulateTagScan(tagId);
       };
     }
     return undefined;
@@ -456,17 +415,13 @@ export function App({
 
   const starterHasRoom = useMemo(
     () =>
-      (store.state?.data.floors ?? []).some(
-        (floor) => Object.keys(floor.rooms ?? {}).length > 0,
-      ),
+      (store.state?.data.floors ?? []).some((floor) => Object.keys(floor.rooms ?? {}).length > 0),
     [store.state?.data.floors],
   );
   const starterHasOpening = useMemo(
     () =>
       (store.state?.data.floors ?? []).some((floor) =>
-        Object.values(floor.walls ?? {}).some(
-          (wall) => (wall.openings?.length ?? 0) > 0,
-        ),
+        Object.values(floor.walls ?? {}).some((wall) => (wall.openings?.length ?? 0) > 0),
       ),
     [store.state?.data.floors],
   );
@@ -478,22 +433,15 @@ export function App({
     !(starterHasRoom && starterHasOpening && starterHasPlant);
 
   const activeCareFloorFilterId =
-    careFloorFilterId &&
-    (store.state?.data.floors.some((f) => f.id === careFloorFilterId) ?? false)
+    careFloorFilterId && (store.state?.data.floors.some((f) => f.id === careFloorFilterId) ?? false)
       ? careFloorFilterId
       : null;
 
   const panelTheme = store.state?.panel_theme ?? "auto";
   const effectiveTheme: ThemeMode =
-    panelTheme === "emerald_dark"
-      ? "dark"
-      : panelTheme === "emerald_light"
-        ? "light"
-        : theme;
+    panelTheme === "emerald_dark" ? "dark" : panelTheme === "emerald_light" ? "light" : theme;
   const paletteAttr =
-    panelTheme === "emerald_dark" || panelTheme === "emerald_light"
-      ? "emerald"
-      : undefined;
+    panelTheme === "emerald_dark" || panelTheme === "emerald_light" ? "emerald" : undefined;
 
   return (
     <div
@@ -544,21 +492,15 @@ export function App({
           selectedFloorId={activeCareFloorFilterId}
           flowers={Object.values(store.state.data.flowers)}
           flowerStatuses={store.state.flower_statuses}
-          onWaterFlower={(flowerId) =>
-            store.waterFlower({ flower_id: flowerId })
-          }
+          onWaterFlower={(flowerId) => store.waterFlower({ flower_id: flowerId })}
           onSnoozeFlower={async (flowerId, days) => {
             await store.snoozeFlower({ flower_id: flowerId, days });
           }}
           onUnsnoozeFlower={async (flowerId) => {
             await store.snoozeFlower({ flower_id: flowerId, clear: true });
           }}
-          onWaterFlowersBatch={(flowerIds) =>
-            store.waterFlowersBatch({ flower_ids: flowerIds })
-          }
-          onUnwaterFlowersBatch={(events) =>
-            store.unwaterFlowersBatch(events)
-          }
+          onWaterFlowersBatch={(flowerIds) => store.waterFlowersBatch({ flower_ids: flowerIds })}
+          onUnwaterFlowersBatch={(events) => store.unwaterFlowersBatch(events)}
           onOpenFlowerDetails={openFlowerDetails}
           getPhotoUrl={store.getPhotoUrl}
         />
@@ -581,21 +523,11 @@ export function App({
             onDeleteFlower={handleDeleteFlowerWithHistory}
             onUpsertPlaceable={handleUpsertPlaceableWithHistory}
             onDeletePlaceable={handleDeletePlaceableWithHistory}
-            canUndo={
-              store.activeFloorId
-                ? canUndoFloor(editorHistory, store.activeFloorId)
-                : false
-            }
-            canRedo={
-              store.activeFloorId
-                ? canRedoFloor(editorHistory, store.activeFloorId)
-                : false
-            }
+            canUndo={store.activeFloorId ? canUndoFloor(editorHistory, store.activeFloorId) : false}
+            canRedo={store.activeFloorId ? canRedoFloor(editorHistory, store.activeFloorId) : false}
             onUndo={handleUndo}
             onRedo={handleRedo}
-            onWaterFlower={(flowerId) =>
-              store.waterFlower({ flower_id: flowerId })
-            }
+            onWaterFlower={(flowerId) => store.waterFlower({ flower_id: flowerId })}
             onOpenFlowerDetails={openFlowerDetails}
             isDevMode={isDevMode}
             onResetDemo={onResetDemo}
@@ -628,9 +560,7 @@ export function App({
           allFlowers={allFlowers}
           onOpenFlowerDetails={openFlowerDetails}
           onSwitchFloor={store.setActiveFloorId}
-          onWaterFlowersBatch={(flowerIds) =>
-            store.waterFlowersBatch({ flower_ids: flowerIds })
-          }
+          onWaterFlowersBatch={(flowerIds) => store.waterFlowersBatch({ flower_ids: flowerIds })}
           onUnwaterFlower={store.unwaterFlower}
         />
       )}
@@ -668,11 +598,7 @@ export function App({
           t={t}
           language={language}
           flower={detailsFlower}
-          floor={
-            store.state?.data.floors.find(
-              (f) => f.id === detailsFlower.floor_id,
-            ) ?? null
-          }
+          floor={store.state?.data.floors.find((f) => f.id === detailsFlower.floor_id) ?? null}
           placeables={Object.values(store.state?.data.placeables ?? {}).filter(
             (p) => p.floor_id === detailsFlower.floor_id,
           )}

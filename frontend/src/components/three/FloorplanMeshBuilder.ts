@@ -8,12 +8,7 @@
 
 import * as THREE from "three";
 import { normalizeHexColor } from "../../api/status";
-import type {
-  Floor,
-  OpeningStateReading,
-  Room,
-  ThemeMode,
-} from "../../api/types";
+import type { Floor, OpeningStateReading, Room, ThemeMode } from "../../api/types";
 import { getRoomPolygon, polygonCentroid } from "../../geometry/pointInPolygon";
 import { DEFAULT_WALL_HEIGHT_RATIO } from "../../geometry/wallCutaway";
 import {
@@ -193,11 +188,7 @@ export function computeFloorBounds(floor: Floor): FloorBounds3D {
   return { minX, maxX, minZ, maxZ, centerX, centerZ, radius };
 }
 
-function applyRatioToWallHandle(
-  handle: WallRenderHandle,
-  ratio: number,
-  wallHeight: number,
-): void {
+function applyRatioToWallHandle(handle: WallRenderHandle, ratio: number, wallHeight: number): void {
   handle.currentRatio = ratio;
   if (handle.singleMesh) {
     handle.singleMesh.scale.y = ratio;
@@ -295,8 +286,7 @@ export function buildFloorplanMeshes(
   );
 
   const wallHeight = floor.wall_height_m > 0 ? floor.wall_height_m : 2.5;
-  const defaultThickness =
-    floor.wall_thickness_m > 0 ? floor.wall_thickness_m : 0.15;
+  const defaultThickness = floor.wall_thickness_m > 0 ? floor.wall_thickness_m : 0.15;
 
   const wallMeshes = new Map<string, THREE.Mesh>();
   const wallHandles = new Map<string, WallRenderHandle>();
@@ -315,11 +305,7 @@ export function buildFloorplanMeshes(
   const getOrCreateCustomWallMaterial = (hex: string) => {
     let entry = customWallMaterials.get(hex);
     if (!entry) {
-      const { light, dark } = computeAdaptiveColors(
-        hex,
-        DARK_PALETTE.wallColor,
-        0.68,
-      );
+      const { light, dark } = computeAdaptiveColors(hex, DARK_PALETTE.wallColor, 0.68);
       const mat = new THREE.MeshLambertMaterial({
         color: initialTheme === "dark" ? dark : light,
       });
@@ -546,14 +532,7 @@ export function buildFloorplanMeshes(
           addBar((dirX * railT) / 2, leafH / 2, railT, stileH, sashDepth, frameMaterial);
           addBar(dirX * (leafW - railT / 2), leafH / 2, railT, stileH, sashDepth, frameMaterial);
           // Glass pane
-          addBar(
-            midX,
-            leafH / 2,
-            leafW - railT * 2,
-            stileH,
-            0.016,
-            glassMaterial,
-          );
+          addBar(midX, leafH / 2, leafW - railT * 2, stileH, 0.016, glassMaterial);
         }
 
         slices.push({ mesh: pivot, yBottom, yTop });
@@ -574,7 +553,15 @@ export function buildFloorplanMeshes(
         );
         addBoxSlice(clampedStart, endM, headBarBottom, headY, frameDepth, frameMaterial, false);
         // Jambs
-        addBoxSlice(clampedStart, innerStart, sillBarTop, headBarBottom, frameDepth, frameMaterial, false);
+        addBoxSlice(
+          clampedStart,
+          innerStart,
+          sillBarTop,
+          headBarBottom,
+          frameDepth,
+          frameMaterial,
+          false,
+        );
         addBoxSlice(innerEnd, endM, sillBarTop, headBarBottom, frameDepth, frameMaterial, false);
 
         if (innerEnd > innerStart + 0.02 && headBarBottom > sillBarTop + 0.02) {
@@ -626,7 +613,15 @@ export function buildFloorplanMeshes(
             addPaneAtZ(0.014, midY, midY + sashH);
           } else {
             // Closed non-hinged window glass pane
-            addBoxSlice(innerStart, innerEnd, sillBarTop, headBarBottom, 0.018, glassMaterial, false);
+            addBoxSlice(
+              innerStart,
+              innerEnd,
+              sillBarTop,
+              headBarBottom,
+              0.018,
+              glassMaterial,
+              false,
+            );
           }
         }
       } else {
@@ -635,7 +630,15 @@ export function buildFloorplanMeshes(
         // Floor threshold
         addBoxSlice(clampedStart, endM, 0, threshTop, thickness + 0.02, thresholdMaterial, false);
         // Doorway frame (jambs + head)
-        addBoxSlice(clampedStart, innerStart, threshTop, headBarBottom, frameDepth, frameMaterial, false);
+        addBoxSlice(
+          clampedStart,
+          innerStart,
+          threshTop,
+          headBarBottom,
+          frameDepth,
+          frameMaterial,
+          false,
+        );
         addBoxSlice(innerEnd, endM, threshTop, headBarBottom, frameDepth, frameMaterial, false);
         addBoxSlice(clampedStart, endM, headBarBottom, headY, frameDepth, frameMaterial, false);
 
@@ -656,11 +659,7 @@ export function buildFloorplanMeshes(
             const doorW = endM - clampedStart;
             const doorH = headY - sillY;
             if (doorW > 0.02 && doorH > 0.02) {
-              const doorGeom = new THREE.BoxGeometry(
-                doorW,
-                doorH,
-                Math.min(thickness, 0.05),
-              );
+              const doorGeom = new THREE.BoxGeometry(doorW, doorH, Math.min(thickness, 0.05));
               doorGeom.translate(0, doorH / 2, 0);
               geometries.push(doorGeom);
               const doorShadow = new THREE.Mesh(doorGeom, shadowCasterMaterial);
@@ -751,8 +750,7 @@ export function buildFloorplanMeshes(
 
     // Match corner pillar color only when all incident walls share the same custom color.
     const colorSet = vertexWallColors.get(vertexId);
-    const sharedColor =
-      colorSet && colorSet.size === 1 ? colorSet.values().next().value : null;
+    const sharedColor = colorSet && colorSet.size === 1 ? colorSet.values().next().value : null;
     const plainPillarMat = sharedColor
       ? getOrCreateCustomWallMaterial(sharedColor)
       : pillarMaterial;
@@ -885,14 +883,11 @@ export function buildFloorplanMeshes(
 
   const refreshRoomColors = () => {
     scratchActiveColor.setHex(
-      currentTheme === "dark"
-        ? DARK_PALETTE.activeRoomTint
-        : LIGHT_PALETTE.activeRoomTint,
+      currentTheme === "dark" ? DARK_PALETTE.activeRoomTint : LIGHT_PALETTE.activeRoomTint,
     );
     for (const info of roomInfos.values()) {
       // Plain 3D material color
-      const base =
-        currentTheme === "dark" ? info.baseColorDark : info.baseColorLight;
+      const base = currentTheme === "dark" ? info.baseColorDark : info.baseColorLight;
       if (info.id === activeRoomId) {
         info.plainMat.color.copy(base).lerp(scratchActiveColor, 0.55);
       } else {
@@ -950,10 +945,7 @@ export function buildFloorplanMeshes(
   let activeLightmap: THREE.Texture | null = null;
   let activeLightmapIntensity = 1.0;
 
-  const applyLightmapToMaterials = (
-    texture: THREE.Texture | null,
-    intensity: number,
-  ) => {
+  const applyLightmapToMaterials = (texture: THREE.Texture | null, intensity: number) => {
     const texChanged = activeLightmap !== texture;
     activeLightmap = texture;
     activeLightmapIntensity = intensity;

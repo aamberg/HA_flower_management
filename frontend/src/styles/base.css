@@ -2,12 +2,9 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: calc(
-    100vh - var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
-  );
-  height: calc(
-    100dvh - var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
-  );
+  height: calc(100vh - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+  /* biome-ignore lint/suspicious/noDuplicateProperties: dvh fallback for older browsers */
+  height: calc(100dvh - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
   overflow: hidden;
   font-family: var(
     --paper-font-body1_-_font-family,
@@ -243,8 +240,7 @@
 /* Theme-aware scrollbars for all scrollable panels & strips */
 .fm-root * {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--fm-text-muted) 40%, transparent)
-    transparent;
+  scrollbar-color: color-mix(in srgb, var(--fm-text-muted) 40%, transparent) transparent;
 }
 
 .fm-root *::-webkit-scrollbar {

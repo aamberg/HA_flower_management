@@ -61,12 +61,7 @@ export const WallOpeningSymbol2D = memo(function WallOpeningSymbol2D({
         ? "fm-opening-preview"
         : "";
 
-  const renderDoorLeaf = (
-    hingeX: number,
-    dirX: 1 | -1,
-    leafLen: number,
-    isGlass: boolean,
-  ) => {
+  const renderDoorLeaf = (hingeX: number, dirX: 1 | -1, leafLen: number, isGlass: boolean) => {
     const startY = swingSign * halfT;
     const tipY = startY + swingSign * leafLen;
     const endX = hingeX + dirX * leafLen;
@@ -119,38 +114,14 @@ export const WallOpeningSymbol2D = memo(function WallOpeningSymbol2D({
       )}
 
       {/* Jamb end caps */}
-      <line
-        x1={-halfW}
-        y1={-halfT}
-        x2={-halfW}
-        y2={halfT}
-        className="fm-opening-jamb"
-      />
-      <line
-        x1={halfW}
-        y1={-halfT}
-        x2={halfW}
-        y2={halfT}
-        className="fm-opening-jamb"
-      />
+      <line x1={-halfW} y1={-halfT} x2={-halfW} y2={halfT} className="fm-opening-jamb" />
+      <line x1={halfW} y1={-halfT} x2={halfW} y2={halfT} className="fm-opening-jamb" />
 
       {opening.kind === "window" && (
         <g>
           {/* Outer frame edges */}
-          <line
-            x1={-halfW}
-            y1={-halfT}
-            x2={halfW}
-            y2={-halfT}
-            className="fm-opening-frame"
-          />
-          <line
-            x1={-halfW}
-            y1={halfT}
-            x2={halfW}
-            y2={halfT}
-            className="fm-opening-frame"
-          />
+          <line x1={-halfW} y1={-halfT} x2={halfW} y2={-halfT} className="fm-opening-frame" />
+          <line x1={-halfW} y1={halfT} x2={halfW} y2={halfT} className="fm-opening-frame" />
           {/* Double glass lines */}
           <line
             x1={-halfW}
@@ -167,12 +138,7 @@ export const WallOpeningSymbol2D = memo(function WallOpeningSymbol2D({
             className="fm-opening-glass"
           />
           {(opening.hinge !== undefined || opening.swing_side !== undefined) &&
-            renderDoorLeaf(
-              hingeEnd ? halfW : -halfW,
-              hingeEnd ? -1 : 1,
-              wPx,
-              true,
-            )}
+            renderDoorLeaf(hingeEnd ? halfW : -halfW, hingeEnd ? -1 : 1, wPx, true)}
         </g>
       )}
 
@@ -181,31 +147,14 @@ export const WallOpeningSymbol2D = memo(function WallOpeningSymbol2D({
 
       {opening.kind === "terrace_single" && (
         <g>
-          <line
-            x1={-halfW}
-            y1={0}
-            x2={halfW}
-            y2={0}
-            className="fm-opening-glass"
-          />
-          {renderDoorLeaf(
-            hingeEnd ? halfW : -halfW,
-            hingeEnd ? -1 : 1,
-            wPx,
-            true,
-          )}
+          <line x1={-halfW} y1={0} x2={halfW} y2={0} className="fm-opening-glass" />
+          {renderDoorLeaf(hingeEnd ? halfW : -halfW, hingeEnd ? -1 : 1, wPx, true)}
         </g>
       )}
 
       {opening.kind === "terrace_double" && (
         <g>
-          <line
-            x1={-halfW}
-            y1={0}
-            x2={halfW}
-            y2={0}
-            className="fm-opening-glass"
-          />
+          <line x1={-halfW} y1={0} x2={halfW} y2={0} className="fm-opening-glass" />
           {renderDoorLeaf(-halfW, 1, halfW, true)}
           {renderDoorLeaf(halfW, -1, halfW, true)}
         </g>

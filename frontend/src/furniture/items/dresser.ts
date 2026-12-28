@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const dresserItem: FurnitureCatalogItem = {
@@ -92,16 +88,7 @@ export const dresserItem: FurnitureCatalogItem = {
       const dy = legH + 0.015 + drawerH * (i + 0.5) + i * 0.01;
       addBox(group, w * 0.9, drawerH, 0.018, 0, dy, d * 0.47 + 0.006, rig.accent);
       for (const sx of [-1, 1]) {
-        addBox(
-          group,
-          0.09,
-          0.015,
-          0.022,
-          sx * w * 0.2,
-          dy,
-          d * 0.47 + 0.024,
-          rig.neutralDark,
-        );
+        addBox(group, 0.09, 0.015, 0.022, sx * w * 0.2, dy, d * 0.47 + 0.024, rig.neutralDark);
       }
     }
 

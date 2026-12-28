@@ -39,36 +39,37 @@ export function GrowthComparisonSlider({
   const [afterUrl, setAfterUrl] = useState("");
 
   const beforePhoto = photos.find((p) => p.id === beforeId) ?? photos[0];
-  const afterPhoto =
-    photos.find((p) => p.id === afterId) ?? photos[photos.length - 1];
+  const afterPhoto = photos.find((p) => p.id === afterId) ?? photos[photos.length - 1];
+  const beforePhotoId = beforePhoto?.id ?? null;
+  const afterPhotoId = afterPhoto?.id ?? null;
 
   useEffect(() => {
     let cancelled = false;
-    if (!beforePhoto) {
+    if (!beforePhotoId) {
       setBeforeUrl("");
       return;
     }
-    void getPhotoUrl(beforePhoto.id, "full").then((url) => {
+    void getPhotoUrl(beforePhotoId, "full").then((url) => {
       if (!cancelled) setBeforeUrl(url);
     });
     return () => {
       cancelled = true;
     };
-  }, [beforePhoto?.id, getPhotoUrl]);
+  }, [beforePhotoId, getPhotoUrl]);
 
   useEffect(() => {
     let cancelled = false;
-    if (!afterPhoto) {
+    if (!afterPhotoId) {
       setAfterUrl("");
       return;
     }
-    void getPhotoUrl(afterPhoto.id, "full").then((url) => {
+    void getPhotoUrl(afterPhotoId, "full").then((url) => {
       if (!cancelled) setAfterUrl(url);
     });
     return () => {
       cancelled = true;
     };
-  }, [afterPhoto?.id, getPhotoUrl]);
+  }, [afterPhotoId, getPhotoUrl]);
 
   const updateSplitFromClientX = (clientX: number) => {
     const stage = stageRef.current;
@@ -114,12 +115,10 @@ export function GrowthComparisonSlider({
 
   const roundedPct = Math.round(splitPct);
   const beforeBadgeLabel = beforePhoto
-    ? beforePhoto.milestone_label?.trim() ||
-      formatShortPhotoDate(beforePhoto.timestamp, language)
+    ? beforePhoto.milestone_label?.trim() || formatShortPhotoDate(beforePhoto.timestamp, language)
     : "";
   const afterBadgeLabel = afterPhoto
-    ? afterPhoto.milestone_label?.trim() ||
-      formatShortPhotoDate(afterPhoto.timestamp, language)
+    ? afterPhoto.milestone_label?.trim() || formatShortPhotoDate(afterPhoto.timestamp, language)
     : "";
 
   return (
@@ -163,10 +162,7 @@ export function GrowthComparisonSlider({
           </span>
         </div>
 
-        <div
-          className="fm-compare-divider"
-          style={{ left: `${splitPct}%` }}
-        >
+        <div className="fm-compare-divider" style={{ left: `${splitPct}%` }}>
           <div
             role="slider"
             tabIndex={0}
@@ -184,9 +180,7 @@ export function GrowthComparisonSlider({
 
       <div className="fm-compare-pickers">
         <label className="fm-compare-picker">
-          <span className="fm-compare-picker-label">
-            {t("plant.compareBefore")}
-          </span>
+          <span className="fm-compare-picker-label">{t("plant.compareBefore")}</span>
           <select
             className="fm-select fm-compare-select"
             value={beforePhoto?.id ?? ""}
@@ -213,9 +207,7 @@ export function GrowthComparisonSlider({
         </button>
 
         <label className="fm-compare-picker">
-          <span className="fm-compare-picker-label">
-            {t("plant.compareAfter")}
-          </span>
+          <span className="fm-compare-picker-label">{t("plant.compareAfter")}</span>
           <select
             className="fm-select fm-compare-select"
             value={afterPhoto?.id ?? ""}

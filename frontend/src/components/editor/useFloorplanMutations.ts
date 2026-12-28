@@ -29,11 +29,7 @@ import type { Translator } from "../../i18n";
 import type { EditorTool } from "./EditorToolbar";
 import type { EditorSelection } from "./InspectorPanel";
 
-export type ZoneValidationResult =
-  | "ok"
-  | "too_small"
-  | "self_intersect"
-  | "overlap";
+export type ZoneValidationResult = "ok" | "too_small" | "self_intersect" | "overlap";
 
 export interface UseFloorplanMutationsParams {
   t: Translator;
@@ -79,14 +75,7 @@ export function useFloorplanMutations({
         north_angle_deg: floor.north_angle_deg ?? 0,
       });
     },
-    [
-      floor.id,
-      floor.vertices,
-      floor.rooms,
-      floor.zones,
-      floor.north_angle_deg,
-      onSaveFloorplan,
-    ],
+    [floor.id, floor.vertices, floor.rooms, floor.zones, floor.north_angle_deg, onSaveFloorplan],
   );
 
   const commitZones = useCallback(
@@ -113,14 +102,7 @@ export function useFloorplanMutations({
         north_angle_deg: nextAngleDeg,
       });
     },
-    [
-      floor.id,
-      floor.vertices,
-      floor.walls,
-      floor.rooms,
-      floor.zones,
-      onSaveFloorplan,
-    ],
+    [floor.id, floor.vertices, floor.walls, floor.rooms, floor.zones, onSaveFloorplan],
   );
 
   const handleUpdateOpening = useCallback(
@@ -155,9 +137,7 @@ export function useFloorplanMutations({
     (wallId: string, openingId: string) => {
       const wall = floor.walls[wallId];
       if (!wall) return;
-      const nextOpenings = (wall.openings ?? []).filter(
-        (op) => op.id !== openingId,
-      );
+      const nextOpenings = (wall.openings ?? []).filter((op) => op.id !== openingId);
       const nextWall: WallSegment = { ...wall };
       if (nextOpenings.length > 0) {
         nextWall.openings = nextOpenings;
@@ -166,11 +146,7 @@ export function useFloorplanMutations({
       }
       commitWalls({ ...floor.walls, [wallId]: nextWall });
       setSelection((prev) =>
-        prev?.kind === "opening" &&
-        prev.wallId === wallId &&
-        prev.id === openingId
-          ? null
-          : prev,
+        prev?.kind === "opening" && prev.wallId === wallId && prev.id === openingId ? null : prev,
       );
     },
     [floor.walls, commitWalls, setSelection],
@@ -235,14 +211,7 @@ export function useFloorplanMutations({
         zones: floor.zones ?? {},
       });
     },
-    [
-      floor.id,
-      floor.vertices,
-      floor.walls,
-      floor.rooms,
-      floor.zones,
-      onSaveFloorplan,
-    ],
+    [floor.id, floor.vertices, floor.walls, floor.rooms, floor.zones, onSaveFloorplan],
   );
 
   const handleSetRoomClimate = useCallback(
@@ -250,8 +219,7 @@ export function useFloorplanMutations({
       const room = floor.rooms[roomId];
       if (!room) return;
       const nextRoom = { ...room };
-      const field =
-        kind === "temperature" ? "temperature_entity_id" : "humidity_entity_id";
+      const field = kind === "temperature" ? "temperature_entity_id" : "humidity_entity_id";
       if (entityId) {
         nextRoom[field] = entityId;
       } else {
@@ -265,14 +233,7 @@ export function useFloorplanMutations({
         zones: floor.zones ?? {},
       });
     },
-    [
-      floor.id,
-      floor.vertices,
-      floor.walls,
-      floor.rooms,
-      floor.zones,
-      onSaveFloorplan,
-    ],
+    [floor.id, floor.vertices, floor.walls, floor.rooms, floor.zones, onSaveFloorplan],
   );
 
   const validateZonePoints = useCallback(
@@ -358,13 +319,7 @@ export function useFloorplanMutations({
       setZoneError(null);
       return true;
     },
-    [
-      floor.zones,
-      validateZonePoints,
-      zoneValidationMessage,
-      commitZones,
-      setZoneError,
-    ],
+    [floor.zones, validateZonePoints, zoneValidationMessage, commitZones, setZoneError],
   );
 
   const handleDeleteZone = useCallback(
@@ -373,9 +328,7 @@ export function useFloorplanMutations({
       delete next[zoneId];
       commitZones(next);
       setZoneError(null);
-      setSelection((prev) =>
-        prev?.kind === "zone" && prev.id === zoneId ? null : prev,
-      );
+      setSelection((prev) => (prev?.kind === "zone" && prev.id === zoneId ? null : prev));
     },
     [floor.zones, commitZones, setZoneError, setSelection],
   );
@@ -389,9 +342,7 @@ export function useFloorplanMutations({
         x0 = Math.max(...verts.map((v) => v.x));
         y0 = Math.min(...verts.map((v) => v.y));
       }
-      commitGraph(
-        addRectangularRoom(floor, x0, y0, widthM, depthM, name || undefined),
-      );
+      commitGraph(addRectangularRoom(floor, x0, y0, widthM, depthM, name || undefined));
     },
     [floor, commitGraph],
   );

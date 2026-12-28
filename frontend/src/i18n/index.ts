@@ -30,10 +30,8 @@ export function translate(
 }
 
 export function createTranslator(language: Language) {
-  return (
-    key: TranslationKey,
-    params?: Record<string, string | number>,
-  ): string => translate(language, key, params);
+  return (key: TranslationKey, params?: Record<string, string | number>): string =>
+    translate(language, key, params);
 }
 
 export type Translator = ReturnType<typeof createTranslator>;

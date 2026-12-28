@@ -51,6 +51,7 @@ def _platforms_for_entry(entry: ConfigEntry) -> list[Platform]:
         platforms.append(Platform.CALENDAR)
     return platforms
 
+
 SERVICE_WATER_FLOWER = "water_flower"
 SERVICE_ASK_AI = "ask_ai"
 

@@ -17,13 +17,7 @@ import type { ThemeMode } from "../api/types";
 import type { TranslationKey } from "../i18n/en";
 
 export type FurnitureCategory =
-  | "tables"
-  | "storage"
-  | "seating"
-  | "bedroom"
-  | "kitchen"
-  | "bathroom"
-  | "electronics";
+  "tables" | "storage" | "seating" | "bedroom" | "kitchen" | "bathroom" | "electronics";
 
 export type Furniture2DPart =
   | {

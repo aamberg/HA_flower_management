@@ -157,8 +157,7 @@ describe("furniture catalog", () => {
       expect(box.min.y).toBeGreaterThanOrEqual(-0.005);
       // Matches requested height closely (faucets on sinks rise above countertop)
       expect(box.max.y).toBeGreaterThanOrEqual(item.defaultHeightM * 0.9);
-      const maxRatio =
-        item.id === "kitchen_sink" || item.id === "bathroom_sink" ? 1.25 : 1.1;
+      const maxRatio = item.id === "kitchen_sink" || item.id === "bathroom_sink" ? 1.25 : 1.1;
       expect(box.max.y).toBeLessThanOrEqual(item.defaultHeightM * maxRatio);
 
       built.applyTheme("dark");

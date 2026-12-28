@@ -27,11 +27,7 @@ export function MobileBottomNav({
   const dueCount = overdueCount + dueSoonCount;
 
   return (
-    <nav
-      className="fm-bottom-nav"
-      role="tablist"
-      aria-label={t("nav.bottomAria")}
-    >
+    <nav className="fm-bottom-nav" role="tablist" aria-label={t("nav.bottomAria")}>
       <button
         type="button"
         role="tab"
@@ -57,9 +53,7 @@ export function MobileBottomNav({
           {dueCount > 0 && (
             <span
               className={
-                overdueCount > 0
-                  ? "fm-bottom-badge fm-bottom-badge-overdue"
-                  : "fm-bottom-badge"
+                overdueCount > 0 ? "fm-bottom-badge fm-bottom-badge-overdue" : "fm-bottom-badge"
               }
               aria-label={t("topbar.duePill", { count: dueCount })}
             >

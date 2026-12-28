@@ -16,12 +16,8 @@ describe("extractErrorMessage", () => {
   });
 
   it("extracts nested error.message or falls back to code", () => {
-    expect(
-      extractErrorMessage({ error: { message: "Nested failure" } }),
-    ).toBe("Nested failure");
-    expect(extractErrorMessage({ code: "ai_not_configured" })).toBe(
-      "ai_not_configured",
-    );
+    expect(extractErrorMessage({ error: { message: "Nested failure" } })).toBe("Nested failure");
+    expect(extractErrorMessage({ code: "ai_not_configured" })).toBe("ai_not_configured");
   });
 
   it("handles strings and unknown objects without [object Object]", () => {

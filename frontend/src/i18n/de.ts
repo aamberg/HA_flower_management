@@ -25,10 +25,8 @@ export const de: Record<TranslationKey, string> = {
   "starter.stepPlant": "Erste Pflanze platzieren",
 
   "care.placeholderTitle": "Pflegeliste",
-  "care.placeholderSubtitle":
-    "Pflanzen auf allen Etagen, die gegossen werden müssen.",
-  "care.placeholderSubtitleFloor":
-    "Pflanzen auf {floor}, die gegossen werden müssen.",
+  "care.placeholderSubtitle": "Pflanzen auf allen Etagen, die gegossen werden müssen.",
+  "care.placeholderSubtitleFloor": "Pflanzen auf {floor}, die gegossen werden müssen.",
   "care.title": "Heutige Pflege",
   "care.subtitleAllFloors": "Pflanzen auf allen Etagen, gruppiert nach Zone und Raum.",
   "care.subtitleFloor": "Pflanzen auf {floor}, gruppiert nach Zone und Raum.",
@@ -308,7 +306,8 @@ export const de: Record<TranslationKey, string> = {
   "plant.milestonesStripAria": "Angeheftete Meilensteinfotos",
   "plant.milestoneLabelPlaceholder": "Kurze Bezeichnung (z. B. Umgetopft, Erste Blüte)",
   "plant.milestoneLabelAria": "Meilenstein-Bezeichnung",
-  "plant.milestoneCapReached": "Meilenstein-Limit erreicht ({max}). Löse eines, um ein weiteres anzuheften.",
+  "plant.milestoneCapReached":
+    "Meilenstein-Limit erreicht ({max}). Löse eines, um ein weiteres anzuheften.",
   "plant.compareGrowth": "Wachstum vergleichen",
   "plant.photoModeTimeline": "Zeitachse",
   "plant.photoModeCompare": "Vergleich",
@@ -400,8 +399,7 @@ export const de: Record<TranslationKey, string> = {
   "scene3d.sunNow": "Jetzt",
   "scene3d.sunNight": "Nacht",
   "scene3d.realisticLight": "Raumlicht",
-  "scene3d.realisticLightTooltip":
-    "Progressives raumfüllendes Himmels- & Streulicht (nur Desktop)",
+  "scene3d.realisticLightTooltip": "Progressives raumfüllendes Himmels- & Streulicht (nur Desktop)",
   "scene3d.sunLocationFallbackShort": "Standardort",
   "scene3d.sunLocationFallback":
     "Home-Assistant-Standort ist nicht konfiguriert; Standardkoordinaten (52,52°, 13,41°) werden verwendet.",
@@ -420,8 +418,10 @@ export const de: Record<TranslationKey, string> = {
   "furniture.category.all": "Alle",
   "furniture.catalogTitle": "Möbelkatalog",
   "furniture.resizeBadge": "{rows} Reihen",
-  "furniture.resizeHandleAria": "Möbelkatalog skalieren ({rows} Reihen). Ziehen für Breite und 1–5 Reihen, oder klicken zum Wechseln.",
-  "furniture.resizeHandleTitle": "Ziehen zum Skalieren (1–5 Reihen, freie Breite) · Klick wechselt Reihen ({rows}/5)",
+  "furniture.resizeHandleAria":
+    "Möbelkatalog skalieren ({rows} Reihen). Ziehen für Breite und 1–5 Reihen, oder klicken zum Wechseln.",
+  "furniture.resizeHandleTitle":
+    "Ziehen zum Skalieren (1–5 Reihen, freie Breite) · Klick wechselt Reihen ({rows}/5)",
   "inspector.furnitureTitle": "Möbel",
   "inspector.furnitureLabel": "Eigene Bezeichnung",
   "inspector.furnitureWidth": "Breite (m)",

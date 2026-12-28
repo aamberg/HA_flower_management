@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const bookshelfItem: FurnitureCatalogItem = {
@@ -73,16 +69,7 @@ export const bookshelfItem: FurnitureCatalogItem = {
     addBox(group, panelT, h, d, -w / 2 + panelT / 2, h / 2, 0, rig.primary);
     addBox(group, panelT, h, d, w / 2 - panelT / 2, h / 2, 0, rig.primary);
     // Back panel (-Z)
-    addBox(
-      group,
-      w - panelT * 2,
-      h,
-      backT,
-      0,
-      h / 2,
-      -d / 2 + backT / 2,
-      rig.accent,
-    );
+    addBox(group, w - panelT * 2, h, backT, 0, h / 2, -d / 2 + backT / 2, rig.accent);
 
     // 5 horizontal shelves (bottom plinth to top cap flush at y = h)
     const shelfCount = 5;

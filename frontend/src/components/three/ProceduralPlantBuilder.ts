@@ -47,12 +47,7 @@ export interface PlantsSceneHandles {
   dispose: () => void;
 }
 
-const ARCHETYPES: readonly PlantArchetype[] = [
-  "leafy",
-  "tall",
-  "succulent",
-  "trailing",
-];
+const ARCHETYPES: readonly PlantArchetype[] = ["leafy", "tall", "succulent", "trailing"];
 
 export const STATUS_RING_COLORS: Record<FlowerStatusState, number> = {
   ok: 0x2e9d5b,
@@ -70,9 +65,7 @@ export const MAX_PLANT_HEIGHT_M = 4.0;
 
 export function clampPlantHeight(value: number): number {
   return (
-    Math.round(
-      Math.max(MIN_PLANT_HEIGHT_M, Math.min(MAX_PLANT_HEIGHT_M, value)) * 1000,
-    ) / 1000
+    Math.round(Math.max(MIN_PLANT_HEIGHT_M, Math.min(MAX_PLANT_HEIGHT_M, value)) * 1000) / 1000
   );
 }
 
@@ -81,10 +74,7 @@ export function clampPlantHeight(value: number): number {
  * stretching the pot on tall plants, and capping at 55% of total height on
  * very short plants so foliage always retains at least 45% of the height.
  */
-export function computePlantPotHeightM(
-  diameterM: number,
-  targetHeightM: number,
-): number {
+export function computePlantPotHeightM(diameterM: number, targetHeightM: number): number {
   const diameter = Math.max(0.16, Math.min(2.0, diameterM));
   const basePotHeight = Math.max(0.14, Math.min(0.48, diameter * 0.62));
   return Math.min(basePotHeight, Math.max(0.03, targetHeightM * 0.55));
@@ -334,9 +324,7 @@ class PlantResourceCache {
     this.succulentPetalGeom = new THREE.ConeGeometry(0.24, 0.65, 5);
     this.succulentPetalGeom.translate(0, 0.325, 0);
 
-    this.potMaterials = POT_COLORS.map(
-      (hex) => new THREE.MeshLambertMaterial({ color: hex }),
-    );
+    this.potMaterials = POT_COLORS.map((hex) => new THREE.MeshLambertMaterial({ color: hex }));
     this.soilMat = new THREE.MeshLambertMaterial({ color: 0x4b3828 });
     this.stemMat = new THREE.MeshLambertMaterial({ color: 0x5d4c37 });
     this.foliageHealthyMats = FOLIAGE_HEALTHY_COLORS.map(
@@ -563,8 +551,7 @@ export function buildPlantsMeshes(
   function applyWateringRunVisuals(): void {
     for (const plant of plantVisualEntries) {
       const shouldDim =
-        wateringRunActive &&
-        (!plant.isDue || wateringRunWateredIds.has(plant.flowerId));
+        wateringRunActive && (!plant.isDue || wateringRunWateredIds.has(plant.flowerId));
       for (const entry of plant.meshes) {
         entry.mesh.material = shouldDim ? entry.dimmedMat : entry.originalMat;
       }
@@ -574,8 +561,7 @@ export function buildPlantsMeshes(
       }
     }
     for (const entry of pulseRingEntries) {
-      const showPulse =
-        wateringRunActive && !wateringRunWateredIds.has(entry.flowerId);
+      const showPulse = wateringRunActive && !wateringRunWateredIds.has(entry.flowerId);
       entry.mesh.visible = showPulse;
       if (!showPulse) {
         entry.mesh.scale.set(entry.baseScale, 1, entry.baseScale);
@@ -601,12 +587,7 @@ export function buildPlantsMeshes(
     plantRoot.position.set(flower.x, 0, flower.y);
 
     // 1. Contact shadow (on furniture surface when supported, else on floor y = 0.004)
-    const restingOn = isFlowerRestingOnFurniture(
-      flower.x,
-      flower.y,
-      elevationZ,
-      placeables,
-    );
+    const restingOn = isFlowerRestingOnFurniture(flower.x, flower.y, elevationZ, placeables);
     const shadowScale = restingOn
       ? diameter * 1.16
       : diameter * (1.28 + Math.min(0.45, elevationZ * 0.18));
@@ -640,10 +621,7 @@ export function buildPlantsMeshes(
     plantRoot.add(bodyGroup);
 
     // Status ring directly under the pot
-    const ringMesh = new THREE.Mesh(
-      cache.ringGeom,
-      cache.ringMaterials[statusState],
-    );
+    const ringMesh = new THREE.Mesh(cache.ringGeom, cache.ringMaterials[statusState]);
     ringMesh.position.y = 0.008;
     const ringScale = diameter * 1.15;
     ringMesh.scale.set(ringScale, 1, ringScale);
@@ -651,10 +629,7 @@ export function buildPlantsMeshes(
 
     if (isDue) {
       const pulseState = statusState === "overdue" ? "overdue" : "due_soon";
-      const pulseMesh = new THREE.Mesh(
-        cache.pulseRingGeom,
-        cache.pulseRingMaterials[pulseState],
-      );
+      const pulseMesh = new THREE.Mesh(cache.pulseRingGeom, cache.pulseRingMaterials[pulseState]);
       pulseMesh.position.y = 0.009;
       pulseMesh.scale.set(ringScale, 1, ringScale);
       pulseMesh.visible = false;
@@ -716,9 +691,7 @@ export function buildPlantsMeshes(
       ? Math.max(0.02, targetHeight - potHeight)
       : naturalFoliageHeight;
     const foliageScaleY =
-      naturalFoliageHeight > 0.001
-        ? desiredFoliageHeight / naturalFoliageHeight
-        : 1;
+      naturalFoliageHeight > 0.001 ? desiredFoliageHeight / naturalFoliageHeight : 1;
     foliageGroup.scale.set(1, foliageScaleY, 1);
     const canopyTopLocalY = potHeight + desiredFoliageHeight;
 
@@ -802,10 +775,8 @@ export function buildPlantsMeshes(
       });
     },
     applyTheme(theme: ThemeMode) {
-      const shadowMat =
-        theme === "dark" ? cache.shadowMatDark : cache.shadowMatLight;
-      const guideMat =
-        theme === "dark" ? cache.guideMatDark : cache.guideMatLight;
+      const shadowMat = theme === "dark" ? cache.shadowMatDark : cache.shadowMatLight;
+      const guideMat = theme === "dark" ? cache.guideMatDark : cache.guideMatLight;
       for (const m of shadowMeshes) m.material = shadowMat;
       for (const m of guideMeshes) m.material = guideMat;
     },

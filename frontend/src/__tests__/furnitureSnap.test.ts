@@ -77,9 +77,7 @@ describe("furnitureSnap geometry", () => {
     });
 
     expect(findSupportingFurniture(2.0, 2.0, [sofa])?.id ?? null).toBeNull();
-    expect(
-      findSupportingFurniture(2.0, 2.0, [sofa, lowTable, highStand])?.id,
-    ).toBe("stand");
+    expect(findSupportingFurniture(2.0, 2.0, [sofa, lowTable, highStand])?.id).toBe("stand");
     expect(computePlacedFlowerZ(2.0, 2.0, [lowTable, highStand])).toBe(0.9);
     expect(computePlacedFlowerZ(5.0, 5.0, [lowTable, highStand])).toBe(0.0);
   });
@@ -160,9 +158,7 @@ describe("furnitureSnap geometry", () => {
     });
     expect(getFurnitureSurfaceZ(shelf)).toBe(1.5);
     expect(computePlacedFlowerZ(2.0, 0.25, [shelf])).toBe(1.5);
-    expect(isFlowerRestingOnFurniture(2.0, 0.25, 1.5, [shelf])?.id).toBe(
-      "wall_shelf",
-    );
+    expect(isFlowerRestingOnFurniture(2.0, 0.25, 1.5, [shelf])?.id).toBe("wall_shelf");
     expect(
       computeSnappedFlowerZ({
         prevX: 2.0,

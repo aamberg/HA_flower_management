@@ -413,11 +413,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--fm-water-start) 0%,
-    var(--fm-water-end) 100%
-  );
+  background: linear-gradient(90deg, var(--fm-water-start) 0%, var(--fm-water-end) 100%);
   transform: translateX(calc(-100% - 24px));
   opacity: 0;
   will-change: transform, opacity;
@@ -427,11 +423,7 @@
   content: "";
   position: absolute;
   inset: 0 0 55% 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 100%);
 }
 
 .fm-water-wave {
@@ -524,11 +516,7 @@
 .fm-water-droplet {
   position: absolute;
   border-radius: 50% 50% 50% 15%;
-  background: radial-gradient(
-    circle at 35% 35%,
-    #bae6fd 0%,
-    var(--fm-water-drop) 70%
-  );
+  background: radial-gradient(circle at 35% 35%, #bae6fd 0%, var(--fm-water-drop) 70%);
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.3);
   animation: fm-water-droplet-burst 540ms cubic-bezier(0.14, 0.86, 0.32, 1)

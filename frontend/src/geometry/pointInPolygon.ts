@@ -71,8 +71,7 @@ export function pointInPolygon(
     const yi = pi[1];
     const xj = pj[0];
     const yj = pj[1];
-    const intersects =
-      yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+    const intersects = yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
     if (intersects) {
       inside = !inside;
     }
@@ -80,10 +79,7 @@ export function pointInPolygon(
   return inside;
 }
 
-export function pointInPolygonPoints(
-  p: Point2D,
-  polygon: ReadonlyArray<Point2D>,
-): boolean {
+export function pointInPolygonPoints(p: Point2D, polygon: ReadonlyArray<Point2D>): boolean {
   const n = polygon.length;
   if (n < 3) {
     return false;
@@ -94,8 +90,7 @@ export function pointInPolygonPoints(
     const pi = polygon[i]!;
     const pj = polygon[j]!;
     const intersects =
-      pi.y > p.y !== pj.y > p.y &&
-      p.x < ((pj.x - pi.x) * (p.y - pi.y)) / (pj.y - pi.y) + pi.x;
+      pi.y > p.y !== pj.y > p.y && p.x < ((pj.x - pi.x) * (p.y - pi.y)) / (pj.y - pi.y) + pi.x;
     if (intersects) {
       inside = !inside;
     }
@@ -153,9 +148,7 @@ export function polygonCentroid(polygon: ReadonlyArray<Point2D>): Point2D {
   return { x: cx * factor, y: cy * factor };
 }
 
-export function polygonBoundingBox(
-  polygon: ReadonlyArray<Point2D>,
-): BoundingBox2D {
+export function polygonBoundingBox(polygon: ReadonlyArray<Point2D>): BoundingBox2D {
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
@@ -169,10 +162,7 @@ export function polygonBoundingBox(
   return { minX, minY, maxX, maxY };
 }
 
-export function getRoomPolygon(
-  room: Room,
-  vertices: Record<string, Vertex2D>,
-): Point2D[] {
+export function getRoomPolygon(room: Room, vertices: Record<string, Vertex2D>): Point2D[] {
   const polygon: Point2D[] = [];
   for (const vid of room.vertex_ids) {
     const v = vertices[vid];
@@ -323,9 +313,7 @@ export function segmentsProperlyIntersect(
 /**
  * Return true if a closed simple polygon has any self-intersecting edges.
  */
-export function hasPolygonSelfIntersection(
-  polygon: ReadonlyArray<Point2D>,
-): boolean {
+export function hasPolygonSelfIntersection(polygon: ReadonlyArray<Point2D>): boolean {
   const n = polygon.length;
   if (n < 4) {
     return false;
@@ -385,16 +373,9 @@ export function polygonsOverlap(
   }
 
   // 2. Check vertices strictly inside the other polygon (containment / overlap)
-  const isPointStrictlyInside = (
-    p: Point2D,
-    poly: ReadonlyArray<Point2D>,
-  ): boolean => {
+  const isPointStrictlyInside = (p: Point2D, poly: ReadonlyArray<Point2D>): boolean => {
     for (let i = 0; i < poly.length; i++) {
-      const { distance } = projectPointToSegment(
-        p,
-        poly[i]!,
-        poly[(i + 1) % poly.length]!,
-      );
+      const { distance } = projectPointToSegment(p, poly[i]!, poly[(i + 1) % poly.length]!);
       if (distance < 1e-5) {
         return false;
       }
@@ -447,10 +428,7 @@ export function getRoomsContainingZones(
     for (const zone of zones) {
       if (!zone.points || zone.points.length < 3) continue;
       const zoneCenter = polygonCentroid(zone.points);
-      if (
-        pointInPolygonPoints(zoneCenter, roomPoly) ||
-        polygonsOverlap(zone.points, roomPoly)
-      ) {
+      if (pointInPolygonPoints(zoneCenter, roomPoly) || polygonsOverlap(zone.points, roomPoly)) {
         result.add(roomId);
         break;
       }

@@ -63,13 +63,34 @@ export const washingMachineItem: FurnitureCatalogItem = {
     addBox(group, w, h, d, 0, h / 2, 0, rig.primary);
     // Top detergent drawer seam & dial on +Z face
     addBox(group, w * 0.28, 0.09, 0.018, -w * 0.28, h - 0.09, d / 2 + 0.006, rig.highlight);
-    addCylinder(group, 0.032, 0.032, 0.024, 0, h - 0.09, d / 2 + 0.008, rig.neutralDark, 10).rotation.x = Math.PI / 2;
+    addCylinder(
+      group,
+      0.032,
+      0.032,
+      0.024,
+      0,
+      h - 0.09,
+      d / 2 + 0.008,
+      rig.neutralDark,
+      10,
+    ).rotation.x = Math.PI / 2;
     addBox(group, w * 0.22, 0.06, 0.016, w * 0.28, h - 0.09, d / 2 + 0.006, rig.custom("#4c5d70"));
 
     // Front-loading drum ring & dark glass porthole
     const drumY = h * 0.42;
-    addCylinder(group, w * 0.34, w * 0.34, 0.03, 0, drumY, d / 2 + 0.008, rig.neutralDark, 14).rotation.x = Math.PI / 2;
-    addCylinder(group, w * 0.26, w * 0.26, 0.036, 0, drumY, d / 2 + 0.01, glassMat, 14).rotation.x = Math.PI / 2;
+    addCylinder(
+      group,
+      w * 0.34,
+      w * 0.34,
+      0.03,
+      0,
+      drumY,
+      d / 2 + 0.008,
+      rig.neutralDark,
+      14,
+    ).rotation.x = Math.PI / 2;
+    addCylinder(group, w * 0.26, w * 0.26, 0.036, 0, drumY, d / 2 + 0.01, glassMat, 14).rotation.x =
+      Math.PI / 2;
 
     return finalizeFurnitureMesh(group, rig);
   },

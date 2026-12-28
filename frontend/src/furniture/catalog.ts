@@ -86,20 +86,17 @@ export const FURNITURE_CATALOG_LIST: readonly FurnitureCatalogItem[] = [
   laptopItem,
 ];
 
-export const FURNITURE_CATALOG: Readonly<Record<string, FurnitureCatalogItem>> =
-  Object.fromEntries(FURNITURE_CATALOG_LIST.map((item) => [item.id, item]));
+export const FURNITURE_CATALOG: Readonly<Record<string, FurnitureCatalogItem>> = Object.fromEntries(
+  FURNITURE_CATALOG_LIST.map((item) => [item.id, item]),
+);
 
-export function getFurnitureItem(
-  catalogId: string | undefined,
-): FurnitureCatalogItem | undefined {
+export function getFurnitureItem(catalogId: string | undefined): FurnitureCatalogItem | undefined {
   if (!catalogId) {
     return undefined;
   }
   return FURNITURE_CATALOG[catalogId];
 }
 
-export function getFurnitureByCategory(
-  category: FurnitureCategory,
-): FurnitureCatalogItem[] {
+export function getFurnitureByCategory(category: FurnitureCategory): FurnitureCatalogItem[] {
   return FURNITURE_CATALOG_LIST.filter((item) => item.category === category);
 }

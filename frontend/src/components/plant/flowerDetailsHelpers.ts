@@ -20,10 +20,8 @@ export function resolveFlowerLocationSubtitle(
   floor: Pick<Floor, "rooms" | "zones"> | null | undefined,
   unassignedLabel: string,
 ): string {
-  const zone =
-    flower.zone_id && floor?.zones ? floor.zones[flower.zone_id] : undefined;
-  const room =
-    flower.room_id && floor?.rooms ? floor.rooms[flower.room_id] : undefined;
+  const zone = flower.zone_id && floor?.zones ? floor.zones[flower.zone_id] : undefined;
+  const room = flower.room_id && floor?.rooms ? floor.rooms[flower.room_id] : undefined;
 
   if (zone && room) {
     return `${zone.name} · ${room.name}`;
@@ -93,10 +91,10 @@ export function formatDrawerStatusPill(
     if (status.snoozed_until) {
       const date = new Date(status.snoozed_until);
       if (!Number.isNaN(date.getTime())) {
-        const formatted = new Intl.DateTimeFormat(
-          language === "de" ? "de-DE" : "en-US",
-          { month: "short", day: "numeric" },
-        ).format(date);
+        const formatted = new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", {
+          month: "short",
+          day: "numeric",
+        }).format(date);
         return t("plant.snoozedUntil", { date: formatted });
       }
     }
@@ -107,14 +105,8 @@ export function formatDrawerStatusPill(
     if (status?.reason === "low_moisture") {
       return t("status.lowMoisture");
     }
-    if (
-      status?.hours_until_water !== null &&
-      status?.hours_until_water !== undefined
-    ) {
-      const overdueHours = Math.max(
-        1,
-        Math.round(Math.abs(status.hours_until_water)),
-      );
+    if (status?.hours_until_water !== null && status?.hours_until_water !== undefined) {
+      const overdueHours = Math.max(1, Math.round(Math.abs(status.hours_until_water)));
       if (overdueHours >= 24) {
         return t("care.overdueDays", { days: Math.round(overdueHours / 24) });
       }
@@ -123,20 +115,14 @@ export function formatDrawerStatusPill(
     return t("status.overdue");
   }
   if (state === "due_soon") {
-    if (
-      status?.hours_until_water !== null &&
-      status?.hours_until_water !== undefined
-    ) {
+    if (status?.hours_until_water !== null && status?.hours_until_water !== undefined) {
       const hours = Math.max(1, Math.round(status.hours_until_water));
       return t("plant.statusDueSoonHours", { hours });
     }
     return t("status.due_soon");
   }
   if (state === "ok") {
-    if (
-      status?.hours_until_water !== null &&
-      status?.hours_until_water !== undefined
-    ) {
+    if (status?.hours_until_water !== null && status?.hours_until_water !== undefined) {
       if (status.hours_until_water >= 24) {
         return t("plant.statusOkDays", {
           days: Math.round(status.hours_until_water / 24),
@@ -163,14 +149,9 @@ export function computeSunlightBarPercents(
   const scale = Math.max(1, maxMinutes);
   const safeDirect = Math.max(0, Number.isFinite(directMin) ? directMin : 0);
   const safeIndirect =
-    typeof indirectMin === "number" && Number.isFinite(indirectMin)
-      ? Math.max(0, indirectMin)
-      : 0;
+    typeof indirectMin === "number" && Number.isFinite(indirectMin) ? Math.max(0, indirectMin) : 0;
   const directPct = Math.min(100, (safeDirect / scale) * 100);
-  const indirectPct = Math.min(
-    Math.max(0, 100 - directPct),
-    (safeIndirect / scale) * 100,
-  );
+  const indirectPct = Math.min(Math.max(0, 100 - directPct), (safeIndirect / scale) * 100);
   return {
     directPct: Math.round(directPct * 10) / 10,
     indirectPct: Math.round(indirectPct * 10) / 10,

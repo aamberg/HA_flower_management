@@ -1,12 +1,4 @@
-import {
-  Check,
-  ChevronDown,
-  Layers,
-  Pencil,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Check, ChevronDown, Layers, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Floor } from "../api/types";
 import type { Translator } from "../i18n";
@@ -43,17 +35,15 @@ export function FloorSwitcherPopover({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 
-  const selectedFloorId = showAllFloorsOption
-    ? selectedCareFloorId
-    : activeFloorId;
+  const selectedFloorId = showAllFloorsOption ? selectedCareFloorId : activeFloorId;
   const selectedFloor = selectedFloorId
-    ? floors.find((floor) => floor.id === selectedFloorId) ?? null
+    ? (floors.find((floor) => floor.id === selectedFloorId) ?? null)
     : null;
 
   const triggerLabel =
     showAllFloorsOption && selectedCareFloorId === null
       ? t("floors.allFloors")
-      : selectedFloor?.name ?? t("floors.label");
+      : (selectedFloor?.name ?? t("floors.label"));
 
   useEffect(() => {
     if (!open) return;
@@ -168,19 +158,13 @@ export function FloorSwitcherPopover({
         <span className="fm-floor-trigger-label">{triggerLabel}</span>
         <ChevronDown
           size={14}
-          className={
-            open ? "fm-floor-chevron fm-floor-chevron-open" : "fm-floor-chevron"
-          }
+          className={open ? "fm-floor-chevron fm-floor-chevron-open" : "fm-floor-chevron"}
           aria-hidden="true"
         />
       </button>
 
       {open && (
-        <div
-          className="fm-floor-popover"
-          role="menu"
-          aria-label={t("floors.label")}
-        >
+        <div className="fm-floor-popover" role="menu" aria-label={t("floors.label")}>
           {showAllFloorsOption && (
             <>
               <button
@@ -197,9 +181,7 @@ export function FloorSwitcherPopover({
                 <span className="fm-floor-check" aria-hidden="true">
                   {selectedCareFloorId === null && <Check size={14} />}
                 </span>
-                <span className="fm-floor-option-name">
-                  {t("floors.allFloors")}
-                </span>
+                <span className="fm-floor-option-name">{t("floors.allFloors")}</span>
               </button>
               <div className="fm-floor-popover-divider" />
             </>
@@ -260,9 +242,7 @@ export function FloorSwitcherPopover({
                     role="alertdialog"
                     aria-label={t("floors.confirmDelete")}
                   >
-                    <span className="fm-floor-confirm-text">
-                      {t("floors.confirmDelete")}
-                    </span>
+                    <span className="fm-floor-confirm-text">{t("floors.confirmDelete")}</span>
                     <div className="fm-floor-confirm-actions">
                       <button
                         type="button"
@@ -286,11 +266,7 @@ export function FloorSwitcherPopover({
               return (
                 <div
                   key={floor.id}
-                  className={
-                    isSelected
-                      ? "fm-floor-item fm-floor-item-active"
-                      : "fm-floor-item"
-                  }
+                  className={isSelected ? "fm-floor-item fm-floor-item-active" : "fm-floor-item"}
                 >
                   <button
                     type="button"

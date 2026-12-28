@@ -31,9 +31,7 @@ async def test_ws_full_crud_and_live_subscription(
     assert await async_setup_entry(hass, config_entry) is True
 
     # 1. get_state returns seeded state and never exposes api key
-    res = await dispatch_ws_command(
-        hass, ws_connection, {"id": 1, "type": f"{DOMAIN}/get_state"}
-    )
+    res = await dispatch_ws_command(hass, ws_connection, {"id": 1, "type": f"{DOMAIN}/get_state"})
     assert res["success"] is True
     assert res["result"]["ai_available"] is True
     assert len(res["result"]["data"]["floors"]) == 1
@@ -186,9 +184,7 @@ async def test_ws_full_crud_and_live_subscription(
     assert "monstera_1" not in del_res["result"]["data"]["flowers"]
 
     # Unsubscribe stops future pushes
-    events_before_unsub = len(
-        [m for m in ws_connection.sent_messages if m.get("type") == "event"]
-    )
+    events_before_unsub = len([m for m in ws_connection.sent_messages if m.get("type") == "event"])
     ws_connection.subscriptions[2]()
     await dispatch_ws_command(
         hass,
@@ -199,9 +195,7 @@ async def test_ws_full_crud_and_live_subscription(
             "name": "Basement",
         },
     )
-    events_after_unsub = len(
-        [m for m in ws_connection.sent_messages if m.get("type") == "event"]
-    )
+    events_after_unsub = len([m for m in ws_connection.sent_messages if m.get("type") == "event"])
     assert events_after_unsub == events_before_unsub
 
     assert await async_unload_entry(hass, config_entry) is True
@@ -382,8 +376,7 @@ async def test_ws_wall_openings_validation_and_persistence(
 
     # Reject more than MAX_OPENINGS_PER_WALL (32)
     too_many = [
-        {"id": f"op_{i}", "kind": "window", "offset_m": 1.0, "width_m": 0.5}
-        for i in range(33)
+        {"id": f"op_{i}", "kind": "window", "offset_m": 1.0, "width_m": 0.5} for i in range(33)
     ]
     with pytest.raises(vol.Invalid):
         await dispatch_ws_command(

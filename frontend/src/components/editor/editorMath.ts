@@ -1,14 +1,6 @@
-import type {
-  ComputedFlowerStatus,
-  Floor,
-  WallSegment,
-} from "../../api/types";
+import type { ComputedFlowerStatus, Floor, WallSegment } from "../../api/types";
 import { roundMeters } from "../../geometry/planarGraph";
-import {
-  type Point2D,
-  distance2D,
-  projectPointToSegment,
-} from "../../geometry/pointInPolygon";
+import { type Point2D, distance2D, projectPointToSegment } from "../../geometry/pointInPolygon";
 
 export const BASE_PX_PER_METER = 80;
 export const MIN_ZOOM = 0.25;
@@ -81,8 +73,7 @@ export function computePinchTransform(
   const startDist = Math.hypot(startP2.x - startP1.x, startP2.y - startP1.y);
   const currDist = Math.hypot(currP2.x - currP1.x, currP2.y - currP1.y);
   const safeStartZoom = Math.max(MIN_ZOOM, startZoom);
-  const rawZoom =
-    startDist > 1e-4 ? safeStartZoom * (currDist / startDist) : safeStartZoom;
+  const rawZoom = startDist > 1e-4 ? safeStartZoom * (currDist / startDist) : safeStartZoom;
   const zoom = clampZoom(rawZoom);
   const gestureRatio = zoom / safeStartZoom;
 
@@ -144,9 +135,7 @@ export function snapCoord(value: number, gridSnap: boolean, fine: boolean): numb
   return roundMeters(Math.round(value / step) * step);
 }
 
-export function statusStrokeVar(
-  state: ComputedFlowerStatus["state"] | undefined,
-): string {
+export function statusStrokeVar(state: ComputedFlowerStatus["state"] | undefined): string {
   if (state === "overdue") return "var(--fm-status-overdue)";
   if (state === "due_soon") return "var(--fm-status-due)";
   if (state === "ok") return "var(--fm-status-ok)";
@@ -183,11 +172,7 @@ export function computeFitViewport(
   const availW = Math.max(200, viewport.width - pad * 2);
   const availH = Math.max(200, viewport.height - pad * 2);
   const nextZoom = clampZoom(
-    Math.min(
-      availW / (worldW * BASE_PX_PER_METER),
-      availH / (worldH * BASE_PX_PER_METER),
-      1.35,
-    ),
+    Math.min(availW / (worldW * BASE_PX_PER_METER), availH / (worldH * BASE_PX_PER_METER), 1.35),
   );
   const nextScale = BASE_PX_PER_METER * nextZoom;
   const cx = (minX + maxX) / 2;
@@ -240,16 +225,8 @@ export function resolveSnappedPointOnFloor(params: {
   worldToScreen: (wx: number, wy: number) => Point2D;
   ignoreVertexId?: string;
 }): Point2D {
-  const {
-    sx,
-    sy,
-    shiftKey,
-    gridSnap,
-    vertices,
-    screenToWorld,
-    worldToScreen,
-    ignoreVertexId,
-  } = params;
+  const { sx, sy, shiftKey, gridSnap, vertices, screenToWorld, worldToScreen, ignoreVertexId } =
+    params;
   const raw = screenToWorld(sx, sy);
 
   // 1. Check screen-space vertex snap (12 px)
@@ -294,10 +271,7 @@ export function findNearestWallForOpening(params: {
     if (wallLen < 0.2) continue;
     const proj = projectPointToSegment(rawWorld, a, b);
     const pxDist = proj.distance * scale;
-    const thicknessPx = Math.max(
-      4,
-      (wall.thickness_m ?? floor.wall_thickness_m) * scale,
-    );
+    const thicknessPx = Math.max(4, (wall.thickness_m ?? floor.wall_thickness_m) * scale);
     const maxDist = Math.max(thicknessPx / 2 + 14, 22);
     if (pxDist <= maxDist && (!best || pxDist < best.pxDist)) {
       const rawOffset = proj.t * wallLen;

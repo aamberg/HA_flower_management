@@ -16,10 +16,7 @@ import {
   polygonSignedArea,
   projectPointToSegment,
 } from "./pointInPolygon";
-import {
-  clampOpeningsToWallLength,
-  splitOpeningsForWallSegment,
-} from "./wallOpenings";
+import { clampOpeningsToWallLength, splitOpeningsForWallSegment } from "./wallOpenings";
 
 export const SNAP_EPSILON_M = 0.02;
 export const MIN_ROOM_AREA_M2 = 0.05;
@@ -65,12 +62,7 @@ function undirectedEdgeKey(u: string, v: string): string {
   return u < v ? `${u}|${v}` : `${v}|${u}`;
 }
 
-function segmentIntersection(
-  a: Point2D,
-  b: Point2D,
-  c: Point2D,
-  d: Point2D,
-): Point2D | null {
+function segmentIntersection(a: Point2D, b: Point2D, c: Point2D, d: Point2D): Point2D | null {
   const rX = b.x - a.x;
   const rY = b.y - a.y;
   const sX = d.x - c.x;
@@ -205,10 +197,7 @@ export function normalizePlanarGraph(
 
     const interiorHits: Array<{ vertexId: string; t: number }> = [];
     for (const candidate of Object.values(vertices)) {
-      if (
-        candidate.id === wall.start_vertex_id ||
-        candidate.id === wall.end_vertex_id
-      ) {
+      if (candidate.id === wall.start_vertex_id || candidate.id === wall.end_vertex_id) {
         continue;
       }
       const proj = projectPointToSegment(candidate, start, end);
@@ -235,11 +224,7 @@ export function normalizePlanarGraph(
       ...interiorHits.map((h) => h.vertexId),
       wall.end_vertex_id,
     ];
-    const chainDistances = [
-      0,
-      ...interiorHits.map((h) => h.t * wallLen),
-      wallLen,
-    ];
+    const chainDistances = [0, ...interiorHits.map((h) => h.t * wallLen), wallLen];
     for (let i = 0; i < chain.length - 1; i++) {
       const segId = i === 0 ? wall.id : makeNextId("w", usedWallIds);
       usedWallIds[segId] = true;
@@ -252,9 +237,7 @@ export function normalizePlanarGraph(
         id: segId,
         start_vertex_id: chain[i]!,
         end_vertex_id: chain[i + 1]!,
-        ...(wall.thickness_m !== undefined
-          ? { thickness_m: roundMeters(wall.thickness_m) }
-          : {}),
+        ...(wall.thickness_m !== undefined ? { thickness_m: roundMeters(wall.thickness_m) } : {}),
         ...(wall.color !== undefined ? { color: wall.color } : {}),
         ...(childOpenings.length > 0 ? { openings: childOpenings } : {}),
       });
@@ -285,9 +268,7 @@ export function normalizePlanarGraph(
       id: wallId,
       start_vertex_id: wall.start_vertex_id,
       end_vertex_id: wall.end_vertex_id,
-      ...(wall.thickness_m !== undefined
-        ? { thickness_m: roundMeters(wall.thickness_m) }
-        : {}),
+      ...(wall.thickness_m !== undefined ? { thickness_m: roundMeters(wall.thickness_m) } : {}),
       ...(wall.color !== undefined ? { color: wall.color } : {}),
       ...(clampedOpenings.length > 0 ? { openings: clampedOpenings } : {}),
     };
@@ -446,10 +427,7 @@ export function extractRoomCycles(
         minIdx = i;
       }
     }
-    const canonicalVertices = [
-      ...cycleVertices.slice(minIdx),
-      ...cycleVertices.slice(0, minIdx),
-    ];
+    const canonicalVertices = [...cycleVertices.slice(minIdx), ...cycleVertices.slice(0, minIdx)];
     const canonicalKey = canonicalVertices.join(",");
     if (seenCycles.has(canonicalKey)) {
       continue;
@@ -536,9 +514,7 @@ export function matchRooms(
         name: matched.name,
         vertex_ids: cycle.vertex_ids,
         wall_ids: cycle.wall_ids,
-        ...(matched.floor_color !== undefined
-          ? { floor_color: matched.floor_color }
-          : {}),
+        ...(matched.floor_color !== undefined ? { floor_color: matched.floor_color } : {}),
         ...(matched.temperature_entity_id !== undefined
           ? { temperature_entity_id: matched.temperature_entity_id }
           : {}),
@@ -621,12 +597,7 @@ export function addWall(
       : {}),
   };
 
-  return rebuildFloorplanGraph(
-    nextVertices,
-    nextWalls,
-    graph.rooms,
-    graph.vertices,
-  );
+  return rebuildFloorplanGraph(nextVertices, nextWalls, graph.rooms, graph.vertices);
 }
 
 /**
@@ -660,9 +631,7 @@ export function addRectangularRoom(
 
   if (name && name.trim()) {
     const trimmed = name.trim();
-    const addedRooms = Object.values(next.rooms).filter(
-      (r) => !prevRoomIds.has(r.id),
-    );
+    const addedRooms = Object.values(next.rooms).filter((r) => !prevRoomIds.has(r.id));
     if (addedRooms.length === 1) {
       const targetRoom = addedRooms[0]!;
       next = {
@@ -812,12 +781,7 @@ export function setWallLength(
     }
   }
 
-  return rebuildFloorplanGraph(
-    nextVertices,
-    graph.walls,
-    graph.rooms,
-    graph.vertices,
-  );
+  return rebuildFloorplanGraph(nextVertices, graph.walls, graph.rooms, graph.vertices);
 }
 
 export function moveVertex(
@@ -831,23 +795,12 @@ export function moveVertex(
   }
   const nextVertices: Record<string, Vertex2D> = {};
   for (const [id, v] of Object.entries(graph.vertices)) {
-    nextVertices[id] =
-      id === vertexId
-        ? { id, x: roundMeters(x), y: roundMeters(y) }
-        : { ...v };
+    nextVertices[id] = id === vertexId ? { id, x: roundMeters(x), y: roundMeters(y) } : { ...v };
   }
-  return rebuildFloorplanGraph(
-    nextVertices,
-    graph.walls,
-    graph.rooms,
-    graph.vertices,
-  );
+  return rebuildFloorplanGraph(nextVertices, graph.walls, graph.rooms, graph.vertices);
 }
 
-export function deleteWall(
-  graph: FloorplanGraph,
-  wallId: string,
-): FloorplanGraph {
+export function deleteWall(graph: FloorplanGraph, wallId: string): FloorplanGraph {
   if (!graph.walls[wallId]) {
     return graph;
   }
@@ -857,19 +810,10 @@ export function deleteWall(
       nextWalls[id] = { ...w };
     }
   }
-  return rebuildFloorplanGraph(
-    graph.vertices,
-    nextWalls,
-    graph.rooms,
-    graph.vertices,
-  );
+  return rebuildFloorplanGraph(graph.vertices, nextWalls, graph.rooms, graph.vertices);
 }
 
-export function renameRoom(
-  graph: FloorplanGraph,
-  roomId: string,
-  name: string,
-): FloorplanGraph {
+export function renameRoom(graph: FloorplanGraph, roomId: string, name: string): FloorplanGraph {
   const existing = graph.rooms[roomId];
   const trimmed = name.trim();
   if (!existing || !trimmed) {

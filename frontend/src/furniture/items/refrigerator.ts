@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const refrigeratorItem: FurnitureCatalogItem = {
@@ -88,8 +84,26 @@ export const refrigeratorItem: FurnitureCatalogItem = {
     // Vertical handles on left side of +Z face
     const hx = -w * 0.38;
     const hz = d / 2 - 0.005;
-    addBox(group, 0.022, Math.min(0.32, fridgeH * 0.38), 0.028, hx, freezerH + 0.24, hz, rig.neutralDark);
-    addBox(group, 0.022, Math.min(0.24, freezerH * 0.45), 0.028, hx, freezerH * 0.62, hz, rig.neutralDark);
+    addBox(
+      group,
+      0.022,
+      Math.min(0.32, fridgeH * 0.38),
+      0.028,
+      hx,
+      freezerH + 0.24,
+      hz,
+      rig.neutralDark,
+    );
+    addBox(
+      group,
+      0.022,
+      Math.min(0.24, freezerH * 0.45),
+      0.028,
+      hx,
+      freezerH * 0.62,
+      hz,
+      rig.neutralDark,
+    );
 
     return finalizeFurnitureMesh(group, rig);
   },

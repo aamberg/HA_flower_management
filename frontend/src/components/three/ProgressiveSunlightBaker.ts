@@ -12,10 +12,7 @@
 import * as THREE from "three";
 import type { Floor, OpeningStateReading, PlaceableItem, ThemeMode } from "../../api/types";
 import type { SolarPosition, Vec3 } from "../../geometry/sunPosition";
-import {
-  buildSunlightOcclusionScene,
-  type SunlightPortal,
-} from "../../geometry/sunlightEstimate";
+import { buildSunlightOcclusionScene, type SunlightPortal } from "../../geometry/sunlightEstimate";
 import type { FloorBounds3D, FloorplanLightmapReceivers } from "./FloorplanMeshBuilder";
 
 export const LIGHTMAP_RESOLUTION = 512;
@@ -62,10 +59,10 @@ const SUN_DISK_JITTER: ReadonlyArray<[number, number]> = [
   [0.026, 0.028],
   [-0.014, 0.036],
   [0.038, -0.008],
-  [-0.022, -0.030],
+  [-0.022, -0.03],
   [0.008, 0.022],
   [-0.018, 0.006],
-  [0.020, -0.018],
+  [0.02, -0.018],
 ];
 
 export class ProgressiveSunlightBaker {
@@ -122,10 +119,7 @@ export class ProgressiveSunlightBaker {
     uMinFloor: { value: number };
   };
 
-  constructor(
-    renderer: THREE.WebGLRenderer,
-    res: number = LIGHTMAP_RESOLUTION,
-  ) {
+  constructor(renderer: THREE.WebGLRenderer, res: number = LIGHTMAP_RESOLUTION) {
     this.renderer = renderer;
     this.res = res;
 
@@ -156,14 +150,7 @@ export class ProgressiveSunlightBaker {
 
     // Shadow-casting inward window-portal bounce spotlight (zero bleed through solid walls).
     // Uses Three.js physical candela units so light fills a 4–6 m room realistically.
-    this.bakeBounceLight = new THREE.SpotLight(
-      0xffe9c8,
-      0,
-      12.0,
-      Math.PI * 0.48,
-      0.9,
-      1.2,
-    );
+    this.bakeBounceLight = new THREE.SpotLight(0xffe9c8, 0, 12.0, Math.PI * 0.48, 0.9, 1.2);
     this.bakeBounceLight.castShadow = true;
     this.bakeBounceLight.shadow.mapSize.set(512, 512);
     this.bakeBounceLight.shadow.bias = -0.0008;
@@ -387,11 +374,7 @@ export class ProgressiveSunlightBaker {
     this.ownedGeometries.length = 0;
   }
 
-  setLightingState(
-    solarPos: SolarPosition,
-    sunDir: Vec3,
-    theme: ThemeMode,
-  ): void {
+  setLightingState(solarPos: SolarPosition, sunDir: Vec3, theme: ThemeMode): void {
     this.solarPos = solarPos;
     this.sunDir = sunDir;
     this.theme = theme;
@@ -463,11 +446,7 @@ export class ProgressiveSunlightBaker {
     this.bakeUniforms.uBlendWeight.value = k === 0 ? 1.0 : 1.0 / (k + 1);
 
     const sunDist = Math.max(18, this.bounds.radius * 2.8);
-    this.bakeDirLight.target.position.set(
-      this.bounds.centerX,
-      0,
-      this.bounds.centerZ,
-    );
+    this.bakeDirLight.target.position.set(this.bounds.centerX, 0, this.bounds.centerZ);
     this.bakeDirLight.target.updateMatrixWorld();
 
     if (!this.solarPos.isDaylight) {
@@ -479,10 +458,7 @@ export class ProgressiveSunlightBaker {
       this.bakeAmbient.intensity = minFloor;
     } else {
       const tElev = Math.max(0, Math.min(1, this.solarPos.elevationDeg / 22));
-      const sinElev = Math.max(
-        0.05,
-        Math.sin(this.solarPos.elevationDeg * DEG_TO_RAD),
-      );
+      const sinElev = Math.max(0.05, Math.sin(this.solarPos.elevationDeg * DEG_TO_RAD));
       this.bakeAmbient.intensity = minFloor * 0.7;
 
       const isDirectSunSample = k % 5 < 2;
@@ -498,9 +474,7 @@ export class ProgressiveSunlightBaker {
           dy * invLen * sunDist,
           this.bounds.centerZ + dz * invLen * sunDist,
         );
-        this.bakeDirLight.color
-          .copy(this.sunLowColor)
-          .lerp(this.sunHighColor, tElev);
+        this.bakeDirLight.color.copy(this.sunLowColor).lerp(this.sunHighColor, tElev);
         this.bakeDirLight.intensity = 2.2 + tElev * 2.0;
         this.bakeDirLight.castShadow = true;
       } else {
@@ -521,9 +495,7 @@ export class ProgressiveSunlightBaker {
         const portal = this.exteriorPortals[k % this.exteriorPortals.length]!;
         const rawDot = portal.nx * this.sunDir.x + portal.nz * this.sunDir.z;
         const sunIncidence =
-          portal.outwardSign === 0
-            ? Math.abs(rawDot)
-            : Math.max(0, rawDot * portal.outwardSign);
+          portal.outwardSign === 0 ? Math.abs(rawDot) : Math.max(0, rawDot * portal.outwardSign);
 
         // Inward direction into the room
         const inSign = portal.outwardSign !== 0 ? -portal.outwardSign : 1;
@@ -548,10 +520,7 @@ export class ProgressiveSunlightBaker {
         const portalScale = Math.max(1.0, this.exteriorPortals.length);
         // Physical candela intensity for Three.js r155+ lighting
         const bounceStrength =
-          areaFactor *
-          Math.sqrt(sinElev) *
-          (6.0 + 18.0 * sunIncidence) *
-          portalScale;
+          areaFactor * Math.sqrt(sinElev) * (6.0 + 18.0 * sunIncidence) * portalScale;
 
         this.bakeBounceLight.color
           .copy(this.skyColor)

@@ -62,10 +62,7 @@ const DEFAULT_MOCK_LOCATION: HomeLocation = {
   configured: true,
 };
 
-const MOCK_MOISTURE_SENSORS: Record<
-  string,
-  { friendly_name: string; value: number }
-> = {
+const MOCK_MOISTURE_SENSORS: Record<string, { friendly_name: string; value: number }> = {
   "sensor.living_room_monstera_moisture": {
     friendly_name: "Living Room Monstera Moisture",
     value: 46,
@@ -147,12 +144,7 @@ const MOCK_HUMIDITY_SENSORS: Record<
   },
 };
 
-const PRIORITY_OPENING_DEVICE_CLASSES = new Set([
-  "door",
-  "window",
-  "opening",
-  "garage_door",
-]);
+const PRIORITY_OPENING_DEVICE_CLASSES = new Set(["door", "window", "opening", "garage_door"]);
 
 const MOCK_BINARY_SENSORS: Record<
   string,
@@ -244,14 +236,11 @@ function normalizeOptionalEntityId(value: unknown): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-function readMockClimateSensor(
-  entityId: string | null | undefined,
-): ClimateReading | null {
+function readMockClimateSensor(entityId: string | null | undefined): ClimateReading | null {
   if (!entityId) {
     return null;
   }
-  const entry =
-    MOCK_TEMPERATURE_SENSORS[entityId] ?? MOCK_HUMIDITY_SENSORS[entityId];
+  const entry = MOCK_TEMPERATURE_SENSORS[entityId] ?? MOCK_HUMIDITY_SENSORS[entityId];
   if (!entry) {
     return {
       entity_id: entityId,
@@ -349,9 +338,7 @@ const SEED_MONSTERA_PHOTOS: Record<string, string> = {
  * Note: In 2D screen/plan coordinates where +Y goes down, CCW in math (+Y up)
  * corresponds to (0,0)->(5,0)->(5,4)->(0,4).
  */
-export function createSeededMockData(
-  now: Date = new Date(),
-): FlowerManagementData {
+export function createSeededMockData(now: Date = new Date()): FlowerManagementData {
   const nowIso = formatIsoUtc(now);
 
   const groundFloor: Floor = {
@@ -549,8 +536,7 @@ export function createSeededMockData(
         },
       ],
       care_info: {
-        summary:
-          "Bright indirect light; let the top 2–3 cm of soil dry between waterings.",
+        summary: "Bright indirect light; let the top 2–3 cm of soil dry between waterings.",
         light_needs: "Bright indirect light",
         watering_notes: "Water every 7 days in spring/summer; less in winter.",
         soil_needs: "Chunky, well-draining aroid mix",
@@ -611,8 +597,7 @@ export function createSeededMockData(
       ],
       photos: [],
       care_info: {
-        summary:
-          "Loves sunny windowsills and consistently moist (never soggy) soil.",
+        summary: "Loves sunny windowsills and consistently moist (never soggy) soil.",
         light_needs: "Full sun (6+ hours)",
         watering_notes: "Check soil every 2–3 days and pinch flower buds.",
         soil_needs: "Rich, moist potting soil",
@@ -776,9 +761,7 @@ export class MockApiClient implements ApiClient {
             } else {
               delete room.floor_color;
             }
-            const normTemp = normalizeOptionalEntityId(
-              room.temperature_entity_id,
-            );
+            const normTemp = normalizeOptionalEntityId(room.temperature_entity_id);
             if (normTemp !== undefined) {
               room.temperature_entity_id = normTemp;
             } else {
@@ -798,9 +781,7 @@ export class MockApiClient implements ApiClient {
             } else {
               delete zone.floor_color;
             }
-            const normTemp = normalizeOptionalEntityId(
-              zone.temperature_entity_id,
-            );
+            const normTemp = normalizeOptionalEntityId(zone.temperature_entity_id);
             if (normTemp !== undefined) {
               zone.temperature_entity_id = normTemp;
             } else {
@@ -826,9 +807,7 @@ export class MockApiClient implements ApiClient {
               const isMilestone = Boolean(photo.is_milestone);
               photo.is_milestone = isMilestone;
               if (isMilestone && typeof photo.milestone_label === "string") {
-                const trimmed = photo.milestone_label
-                  .trim()
-                  .slice(0, MAX_MILESTONE_LABEL_LENGTH);
+                const trimmed = photo.milestone_label.trim().slice(0, MAX_MILESTONE_LABEL_LENGTH);
                 if (trimmed) {
                   photo.milestone_label = trimmed;
                 } else {
@@ -900,10 +879,7 @@ export class MockApiClient implements ApiClient {
     }
     try {
       globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
-      globalThis.localStorage.setItem(
-        PHOTO_STORAGE_KEY,
-        JSON.stringify(this.photoDataUrls),
-      );
+      globalThis.localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(this.photoDataUrls));
     } catch {
       // Ignore quota errors in dev mode.
     }
@@ -941,11 +917,7 @@ export class MockApiClient implements ApiClient {
       const sensor = flower.moisture_entity_id
         ? MOCK_MOISTURE_SENSORS[flower.moisture_entity_id]
         : undefined;
-      flowerStatuses[flowerId] = computeFlowerStatus(
-        flower,
-        sensor ? sensor.value : null,
-        now,
-      );
+      flowerStatuses[flowerId] = computeFlowerStatus(flower, sensor ? sensor.value : null, now);
     }
 
     const roomStatuses: Record<string, ComputedRoomStatus> = {};
@@ -954,22 +926,14 @@ export class MockApiClient implements ApiClient {
     const zoneClimate: Record<string, ZoneClimateReadings> = {};
     for (const floor of this.data.floors) {
       for (const [roomId, room] of Object.entries(floor.rooms)) {
-        roomStatuses[roomId] = computeRoomStatus(
-          roomId,
-          this.data.flowers,
-          flowerStatuses,
-        );
+        roomStatuses[roomId] = computeRoomStatus(roomId, this.data.flowers, flowerStatuses);
         roomClimate[roomId] = {
           temperature: readMockClimateSensor(room.temperature_entity_id),
           humidity: readMockClimateSensor(room.humidity_entity_id),
         };
       }
       for (const [zoneId, zone] of Object.entries(floor.zones ?? {})) {
-        zoneStatuses[zoneId] = computeZoneStatus(
-          zoneId,
-          this.data.flowers,
-          flowerStatuses,
-        );
+        zoneStatuses[zoneId] = computeZoneStatus(zoneId, this.data.flowers, flowerStatuses);
         zoneClimate[zoneId] = {
           temperature: readMockClimateSensor(zone.temperature_entity_id),
           humidity: readMockClimateSensor(zone.humidity_entity_id),
@@ -981,10 +945,7 @@ export class MockApiClient implements ApiClient {
     for (const floor of this.data.floors) {
       for (const wall of Object.values(floor.walls)) {
         for (const opening of wall.openings ?? []) {
-          openingStates[opening.id] = readMockOpeningState(
-            opening.kind,
-            opening.contact_entity_id,
-          );
+          openingStates[opening.id] = readMockOpeningState(opening.kind, opening.contact_entity_id);
         }
       }
     }
@@ -999,9 +960,7 @@ export class MockApiClient implements ApiClient {
       opening_states: openingStates,
       ai_available: true,
       location: { ...DEFAULT_MOCK_LOCATION },
-      last_scanned_tag: this.lastScannedTag
-        ? { ...this.lastScannedTag }
-        : null,
+      last_scanned_tag: this.lastScannedTag ? { ...this.lastScannedTag } : null,
     };
   }
 
@@ -1037,18 +996,14 @@ export class MockApiClient implements ApiClient {
     return this.buildPayload();
   }
 
-  async subscribe(
-    onUpdate: (state: FlowerManagementStatePayload) => void,
-  ): Promise<() => void> {
+  async subscribe(onUpdate: (state: FlowerManagementStatePayload) => void): Promise<() => void> {
     this.listeners.add(onUpdate);
     return () => {
       this.listeners.delete(onUpdate);
     };
   }
 
-  async saveFloorplan(
-    input: SaveFloorplanInput,
-  ): Promise<FlowerManagementStatePayload> {
+  async saveFloorplan(input: SaveFloorplanInput): Promise<FlowerManagementStatePayload> {
     const floor = this.getFloorOrThrow(input.floor_id);
     floor.vertices = Object.fromEntries(
       Object.entries(input.vertices).map(([id, v]) => [
@@ -1068,10 +1023,7 @@ export class MockApiClient implements ApiClient {
         if (Array.isArray(cloned.openings)) {
           cloned.openings = cloned.openings.map((op) => {
             const normContact = normalizeOptionalEntityId(op.contact_entity_id);
-            if (
-              normContact !== undefined &&
-              normContact.startsWith("binary_sensor.")
-            ) {
+            if (normContact !== undefined && normContact.startsWith("binary_sensor.")) {
               return { ...op, contact_entity_id: normContact };
             }
             const next = { ...op };
@@ -1091,9 +1043,7 @@ export class MockApiClient implements ApiClient {
         } else {
           delete cloned.floor_color;
         }
-        const normTemp = normalizeOptionalEntityId(
-          cloned.temperature_entity_id,
-        );
+        const normTemp = normalizeOptionalEntityId(cloned.temperature_entity_id);
         if (normTemp !== undefined) {
           cloned.temperature_entity_id = normTemp;
         } else {
@@ -1118,9 +1068,7 @@ export class MockApiClient implements ApiClient {
           } else {
             delete cloned.floor_color;
           }
-          const normTemp = normalizeOptionalEntityId(
-            cloned.temperature_entity_id,
-          );
+          const normTemp = normalizeOptionalEntityId(cloned.temperature_entity_id);
           if (normTemp !== undefined) {
             cloned.temperature_entity_id = normTemp;
           } else {
@@ -1160,9 +1108,7 @@ export class MockApiClient implements ApiClient {
     return payload;
   }
 
-  async upsertFloor(
-    input: UpsertFloorInput,
-  ): Promise<FlowerManagementStatePayload> {
+  async upsertFloor(input: UpsertFloorInput): Promise<FlowerManagementStatePayload> {
     const existing = input.floor_id
       ? this.data.floors.find((f) => f.id === input.floor_id)
       : undefined;
@@ -1177,27 +1123,19 @@ export class MockApiClient implements ApiClient {
         existing.wall_thickness_m = roundMeters(input.wall_thickness_m);
       }
       if (input.north_angle_deg !== undefined) {
-        existing.north_angle_deg = normalizeNorthAngleDeg(
-          input.north_angle_deg,
-        );
+        existing.north_angle_deg = normalizeNorthAngleDeg(input.north_angle_deg);
       }
     } else {
       const floorId = input.floor_id ?? generateId("floor");
       const nextOrder =
         input.order ??
-        (this.data.floors.length > 0
-          ? Math.max(...this.data.floors.map((f) => f.order)) + 1
-          : 0);
+        (this.data.floors.length > 0 ? Math.max(...this.data.floors.map((f) => f.order)) + 1 : 0);
       this.data.floors.push({
         id: floorId,
         name: input.name.trim(),
         order: nextOrder,
-        wall_height_m: roundMeters(
-          input.wall_height_m ?? DEFAULT_WALL_HEIGHT_M,
-        ),
-        wall_thickness_m: roundMeters(
-          input.wall_thickness_m ?? DEFAULT_WALL_THICKNESS_M,
-        ),
+        wall_height_m: roundMeters(input.wall_height_m ?? DEFAULT_WALL_HEIGHT_M),
+        wall_thickness_m: roundMeters(input.wall_thickness_m ?? DEFAULT_WALL_THICKNESS_M),
         north_angle_deg: normalizeNorthAngleDeg(input.north_angle_deg),
         vertices: {},
         walls: {},
@@ -1258,13 +1196,9 @@ export class MockApiClient implements ApiClient {
         throw new Error("nfc_tag_id exceeds maximum length of 128");
       }
       if (trimmed) {
-        for (const [otherId, otherFlower] of Object.entries(
-          this.data.flowers,
-        )) {
+        for (const [otherId, otherFlower] of Object.entries(this.data.flowers)) {
           if (otherId !== flowerId && otherFlower.nfc_tag_id === trimmed) {
-            throw new Error(
-              `NFC tag '${trimmed}' is already bound to another flower`,
-            );
+            throw new Error(`NFC tag '${trimmed}' is already bound to another flower`);
           }
         }
         nextNfcTagId = trimmed;
@@ -1274,10 +1208,7 @@ export class MockApiClient implements ApiClient {
     }
 
     const nextZ = roundMeters(
-      Math.max(
-        0,
-        Math.min(20, input.z !== undefined ? input.z : (existing?.z ?? 0.0)),
-      ),
+      Math.max(0, Math.min(20, input.z !== undefined ? input.z : (existing?.z ?? 0.0))),
     );
     const moved =
       existing !== undefined &&
@@ -1299,10 +1230,7 @@ export class MockApiClient implements ApiClient {
       room_id: roomId,
       zone_id: zoneId,
       name: input.name.trim(),
-      species:
-        input.species !== undefined
-          ? (input.species ?? undefined)
-          : existing?.species,
+      species: input.species !== undefined ? (input.species ?? undefined) : existing?.species,
       x,
       y,
       z: nextZ,
@@ -1310,9 +1238,7 @@ export class MockApiClient implements ApiClient {
       ...(input.height_m !== undefined
         ? input.height_m !== null
           ? {
-              height_m: roundMeters(
-                Math.max(0.05, Math.min(4.0, input.height_m)),
-              ),
+              height_m: roundMeters(Math.max(0.05, Math.min(4.0, input.height_m))),
             }
           : {}
         : existing?.height_m !== undefined
@@ -1336,10 +1262,7 @@ export class MockApiClient implements ApiClient {
           : (existing?.moisture_low_threshold ?? null),
       watering_history: existing ? [...existing.watering_history] : [],
       photos: existing ? [...existing.photos] : [],
-      care_info:
-        input.care_info !== undefined
-          ? input.care_info
-          : (existing?.care_info ?? null),
+      care_info: input.care_info !== undefined ? input.care_info : (existing?.care_info ?? null),
       ...(sunlightEstimate ? { sunlight_estimate: sunlightEstimate } : {}),
       ...(nextNfcTagId ? { nfc_tag_id: nextNfcTagId } : {}),
       created_at: existing?.created_at ?? nowIso,
@@ -1383,15 +1306,9 @@ export class MockApiClient implements ApiClient {
           : (existing?.rotation_rad ?? 0)) as number
       ).toFixed(4),
     );
-    const widthM = roundMeters(
-      Math.max(0.05, input.width_m ?? existing?.width_m ?? 0.5),
-    );
-    const depthM = roundMeters(
-      Math.max(0.05, input.depth_m ?? existing?.depth_m ?? 0.5),
-    );
-    const heightM = roundMeters(
-      Math.max(0.01, input.height_m ?? existing?.height_m ?? 0.75),
-    );
+    const widthM = roundMeters(Math.max(0.05, input.width_m ?? existing?.width_m ?? 0.5));
+    const depthM = roundMeters(Math.max(0.05, input.depth_m ?? existing?.depth_m ?? 0.5));
+    const heightM = roundMeters(Math.max(0.01, input.height_m ?? existing?.height_m ?? 0.75));
 
     const placeable: PlaceableItem = {
       id: placeableId,
@@ -1401,17 +1318,13 @@ export class MockApiClient implements ApiClient {
       x,
       y,
       z: roundMeters(
-        Math.max(
-          0,
-          Math.min(20, input.z !== undefined ? input.z : (existing?.z ?? 0)),
-        ),
+        Math.max(0, Math.min(20, input.z !== undefined ? input.z : (existing?.z ?? 0))),
       ),
       rotation_rad: rotationRad,
       width_m: widthM,
       depth_m: depthM,
       height_m: heightM,
-      can_place_flowers:
-        input.can_place_flowers ?? existing?.can_place_flowers ?? false,
+      can_place_flowers: input.can_place_flowers ?? existing?.can_place_flowers ?? false,
       can_wall_mount: input.can_wall_mount ?? existing?.can_wall_mount ?? false,
       metadata:
         input.metadata !== undefined
@@ -1421,8 +1334,7 @@ export class MockApiClient implements ApiClient {
             : {},
     };
 
-    const rawCatalogId =
-      input.catalog_id !== undefined ? input.catalog_id : existing?.catalog_id;
+    const rawCatalogId = input.catalog_id !== undefined ? input.catalog_id : existing?.catalog_id;
     if (typeof rawCatalogId === "string" && rawCatalogId.trim().length > 0) {
       placeable.catalog_id = rawCatalogId.trim();
     }
@@ -1445,9 +1357,7 @@ export class MockApiClient implements ApiClient {
     return { placeable: structuredClone(placeable), ...payload };
   }
 
-  async deletePlaceable(
-    placeableId: string,
-  ): Promise<FlowerManagementStatePayload> {
+  async deletePlaceable(placeableId: string): Promise<FlowerManagementStatePayload> {
     if (!this.data.placeables?.[placeableId]) {
       throw new Error(`Unknown placeable_id: ${placeableId}`);
     }
@@ -1486,10 +1396,7 @@ export class MockApiClient implements ApiClient {
     return { event, ...payload };
   }
 
-  async unwaterFlower(
-    flowerId: string,
-    eventId: string,
-  ): Promise<FlowerManagementStatePayload> {
+  async unwaterFlower(flowerId: string, eventId: string): Promise<FlowerManagementStatePayload> {
     const flower = this.data.flowers[flowerId];
     if (!flower) {
       throw new Error(`Unknown flower_id: ${flowerId}`);
@@ -1518,17 +1425,10 @@ export class MockApiClient implements ApiClient {
       delete flower.snoozed_until;
     } else {
       const days = input.days;
-      if (
-        typeof days !== "number" ||
-        !Number.isInteger(days) ||
-        days < 1 ||
-        days > 30
-      ) {
+      if (typeof days !== "number" || !Number.isInteger(days) || days < 1 || days > 30) {
         throw new Error("days must be an integer between 1 and 30");
       }
-      flower.snoozed_until = formatIsoUtc(
-        new Date(now.getTime() + days * 86_400_000),
-      );
+      flower.snoozed_until = formatIsoUtc(new Date(now.getTime() + days * 86_400_000));
     }
     flower.updated_at = formatIsoUtc(now);
     this.saveToStorage();
@@ -1596,9 +1496,7 @@ export class MockApiClient implements ApiClient {
       const flower = this.data.flowers[flowerId];
       if (!flower) continue;
       const before = flower.watering_history.length;
-      flower.watering_history = flower.watering_history.filter(
-        (ev) => !eventIds.has(ev.id),
-      );
+      flower.watering_history = flower.watering_history.filter((ev) => !eventIds.has(ev.id));
       const delta = before - flower.watering_history.length;
       if (delta > 0) {
         flower.updated_at = updatedIso;
@@ -1673,13 +1571,9 @@ export class MockApiClient implements ApiClient {
       }
       const currentlyPinned = Boolean(photo.is_milestone);
       const targetPinned =
-        input.is_milestone !== undefined
-          ? Boolean(input.is_milestone)
-          : currentlyPinned;
+        input.is_milestone !== undefined ? Boolean(input.is_milestone) : currentlyPinned;
       if (targetPinned && !currentlyPinned) {
-        const milestoneCount = flower.photos.filter(
-          (p) => p.is_milestone,
-        ).length;
+        const milestoneCount = flower.photos.filter((p) => p.is_milestone).length;
         if (milestoneCount >= MAX_MILESTONE_PHOTOS_PER_FLOWER) {
           throw new Error(
             `Maximum of ${MAX_MILESTONE_PHOTOS_PER_FLOWER} milestone photos reached.`,
@@ -1747,8 +1641,7 @@ export class MockApiClient implements ApiClient {
           care_summary:
             "Heller Standort ohne pralle Mittagssonne. Obere Erdschicht vor dem nächsten Gießen leicht antrocknen lassen.",
           light_needs: "Helles, indirektes Licht",
-          watering_notes:
-            "Alle 7 Tage durchdringend gießen; Staunässe unbedingt vermeiden.",
+          watering_notes: "Alle 7 Tage durchdringend gießen; Staunässe unbedingt vermeiden.",
           soil_needs: "Lockere, gut durchlässige Pflanzenerde",
           suggested_watering_interval_days: flower.watering_interval_days ?? 7,
           photo_health_assessment:
@@ -1762,8 +1655,7 @@ export class MockApiClient implements ApiClient {
           care_summary:
             "Keep in bright, indirect light and allow the top 2–3 cm of soil to dry before watering again.",
           light_needs: "Bright indirect light",
-          watering_notes:
-            "Water thoroughly about once a week and drain excess water.",
+          watering_notes: "Water thoroughly about once a week and drain excess water.",
           soil_needs: "Well-draining indoor potting mix",
           suggested_watering_interval_days: flower.watering_interval_days ?? 7,
           photo_health_assessment:
@@ -1779,8 +1671,7 @@ export class MockApiClient implements ApiClient {
         light_needs: result.light_needs,
         watering_notes: result.watering_notes,
         soil_needs: result.soil_needs,
-        suggested_watering_interval_days:
-          result.suggested_watering_interval_days,
+        suggested_watering_interval_days: result.suggested_watering_interval_days,
         language: lang,
         updated_at: nowIso,
         source: "ai",
@@ -1807,8 +1698,7 @@ export class MockApiClient implements ApiClient {
   }
 
   listClimateSensors(kind: ClimateSensorKind): ClimateSensorOption[] {
-    const source =
-      kind === "temperature" ? MOCK_TEMPERATURE_SENSORS : MOCK_HUMIDITY_SENSORS;
+    const source = kind === "temperature" ? MOCK_TEMPERATURE_SENSORS : MOCK_HUMIDITY_SENSORS;
     return Object.entries(source).map(([entityId, info]) => ({
       entity_id: entityId,
       friendly_name: info.friendly_name,
@@ -1826,14 +1716,8 @@ export class MockApiClient implements ApiClient {
         device_class: info.device_class,
       }))
       .sort((a, b) => {
-        const aPrio =
-          a.device_class && PRIORITY_OPENING_DEVICE_CLASSES.has(a.device_class)
-            ? 0
-            : 1;
-        const bPrio =
-          b.device_class && PRIORITY_OPENING_DEVICE_CLASSES.has(b.device_class)
-            ? 0
-            : 1;
+        const aPrio = a.device_class && PRIORITY_OPENING_DEVICE_CLASSES.has(a.device_class) ? 0 : 1;
+        const bPrio = b.device_class && PRIORITY_OPENING_DEVICE_CLASSES.has(b.device_class) ? 0 : 1;
         if (aPrio !== bPrio) return aPrio - bPrio;
         return a.friendly_name.localeCompare(b.friendly_name);
       });

@@ -48,13 +48,9 @@ export function computeSolarPosition(
   const jd = toJulianDay(date);
   const jc = (jd - 2_451_545.0) / 36_525.0;
 
-  const geomMeanLongSunDeg = normalizeDeg360(
-    280.46646 + jc * (36_000.76983 + jc * 0.0003032),
-  );
-  const geomMeanAnomSunDeg =
-    357.52911 + jc * (35_999.05029 - 0.0001537 * jc);
-  const eccentEarthOrbit =
-    0.016708634 - jc * (0.000042037 + 0.0000001267 * jc);
+  const geomMeanLongSunDeg = normalizeDeg360(280.46646 + jc * (36_000.76983 + jc * 0.0003032));
+  const geomMeanAnomSunDeg = 357.52911 + jc * (35_999.05029 - 0.0001537 * jc);
+  const eccentEarthOrbit = 0.016708634 - jc * (0.000042037 + 0.0000001267 * jc);
 
   const mRad = geomMeanAnomSunDeg * DEG_TO_RAD;
   const sunEqOfCtr =
@@ -67,8 +63,7 @@ export function computeSolarPosition(
   const sunAppLongDeg = sunTrueLongDeg - 0.00569 - 0.00478 * Math.sin(omegaRad);
 
   const meanObliqEclipticDeg =
-    23 +
-    (26 + (21.448 - jc * (46.815 + jc * (0.00059 - jc * 0.001813))) / 60) / 60;
+    23 + (26 + (21.448 - jc * (46.815 + jc * (0.00059 - jc * 0.001813))) / 60) / 60;
   const obliqCorrDeg = meanObliqEclipticDeg + 0.00256 * Math.cos(omegaRad);
 
   const obliqCorrRad = obliqCorrDeg * DEG_TO_RAD;
@@ -93,12 +88,10 @@ export function computeSolarPosition(
     date.getUTCSeconds() / 60 +
     date.getUTCMilliseconds() / 60_000;
   const trueSolarTimeMinutes =
-    ((utcMinutes + eqOfTimeMinutes + 4 * longitudeDeg) % 1440 + 1440) % 1440;
+    (((utcMinutes + eqOfTimeMinutes + 4 * longitudeDeg) % 1440) + 1440) % 1440;
 
   const hourAngleDeg =
-    trueSolarTimeMinutes / 4 < 0
-      ? trueSolarTimeMinutes / 4 + 180
-      : trueSolarTimeMinutes / 4 - 180;
+    trueSolarTimeMinutes / 4 < 0 ? trueSolarTimeMinutes / 4 + 180 : trueSolarTimeMinutes / 4 - 180;
   const hourAngleRad = hourAngleDeg * DEG_TO_RAD;
   const latRad = Math.max(-89.99, Math.min(89.99, latitudeDeg)) * DEG_TO_RAD;
 
@@ -117,14 +110,10 @@ export function computeSolarPosition(
   let azimuthDeg = 180;
   if (sinZenith > 1e-6) {
     const cosAzRaw =
-      (Math.sin(latRad) * cosZenith - Math.sin(declRad)) /
-      (Math.cos(latRad) * sinZenith);
+      (Math.sin(latRad) * cosZenith - Math.sin(declRad)) / (Math.cos(latRad) * sinZenith);
     const cosAz = Math.max(-1, Math.min(1, cosAzRaw));
     const azBase = Math.acos(cosAz) * RAD_TO_DEG;
-    azimuthDeg =
-      hourAngleDeg > 0
-        ? normalizeDeg360(azBase + 180)
-        : normalizeDeg360(540 - azBase);
+    azimuthDeg = hourAngleDeg > 0 ? normalizeDeg360(azBase + 180) : normalizeDeg360(540 - azBase);
   }
 
   return {
@@ -146,8 +135,7 @@ export function solarPositionToLightDirection(
 ): Vec3 {
   const elevRad = position.elevationDeg * DEG_TO_RAD;
   const cosElev = Math.cos(elevRad);
-  const worldBearingRad =
-    normalizeDeg360(position.azimuthDeg + northAngleDeg) * DEG_TO_RAD;
+  const worldBearingRad = normalizeDeg360(position.azimuthDeg + northAngleDeg) * DEG_TO_RAD;
   return {
     x: cosElev * Math.sin(worldBearingRad),
     y: Math.sin(elevRad),
@@ -212,11 +200,7 @@ export function getCurrentDateAndMinutes(timeZone?: string): {
  * Convert a wall-clock date (`YYYY-MM-DD`) and minutes-since-midnight in `timeZone`
  * into the exact UTC `Date` (DST-aware via Intl).
  */
-export function buildDateAtLocalMinutes(
-  dateIso: string,
-  minutes: number,
-  timeZone?: string,
-): Date {
+export function buildDateAtLocalMinutes(dateIso: string, minutes: number, timeZone?: string): Date {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIso);
   if (!match) return new Date();
   const year = Number.parseInt(match[1]!, 10);

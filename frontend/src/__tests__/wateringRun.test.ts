@@ -73,9 +73,7 @@ describe("wateringRun helpers", () => {
     expect(isDueForWateringRun(makeStatus("unknown"))).toBe(false);
     expect(isDueForWateringRun(makeStatus("overdue"))).toBe(true);
     expect(isDueForWateringRun(makeStatus("due_soon"))).toBe(true);
-    expect(
-      isDueForWateringRun(makeStatus("overdue", "2026-12-30T00:00:00Z")),
-    ).toBe(false);
+    expect(isDueForWateringRun(makeStatus("overdue", "2026-12-30T00:00:00Z"))).toBe(false);
   });
 
   it("filters due flowers on a floor", () => {
@@ -91,10 +89,7 @@ describe("wateringRun helpers", () => {
       c: makeStatus("ok"),
       d: makeStatus("overdue", "2026-12-30T00:00:00Z"),
     };
-    expect(getDueFlowersOnFloor(flowers, statuses).map((f) => f.id)).toEqual([
-      "a",
-      "b",
-    ]);
+    expect(getDueFlowersOnFloor(flowers, statuses).map((f) => f.id)).toEqual(["a", "b"]);
   });
 
   it("finds next floor with due plants wrapping around", () => {
@@ -114,30 +109,15 @@ describe("wateringRun helpers", () => {
       c: makeStatus("overdue"),
     };
 
-    const nextFromF1 = findNextFloorWithDuePlants(
-      floors,
-      flowers,
-      statuses,
-      "f1",
-    );
+    const nextFromF1 = findNextFloorWithDuePlants(floors, flowers, statuses, "f1");
     expect(nextFromF1?.floor.id).toBe("f3");
     expect(nextFromF1?.dueCount).toBe(2);
 
-    const nextFromF3 = findNextFloorWithDuePlants(
-      floors,
-      flowers,
-      statuses,
-      "f3",
-    );
+    const nextFromF3 = findNextFloorWithDuePlants(floors, flowers, statuses, "f3");
     expect(nextFromF3?.floor.id).toBe("f1");
     expect(nextFromF3?.dueCount).toBe(1);
 
-    const onlyCurrentDue = findNextFloorWithDuePlants(
-      [floors[0]!],
-      [flowers[0]!],
-      statuses,
-      "f1",
-    );
+    const onlyCurrentDue = findNextFloorWithDuePlants([floors[0]!], [flowers[0]!], statuses, "f1");
     expect(onlyCurrentDue).toBeNull();
   });
 

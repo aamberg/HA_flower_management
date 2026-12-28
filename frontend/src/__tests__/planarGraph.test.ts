@@ -124,10 +124,7 @@ describe("planarGraph — CCW room extraction, concave rooms, filaments & deleti
     const room = Object.values(g.rooms)[0]!;
     expect(room.vertex_ids).toHaveLength(6);
     expect(room.wall_ids).toHaveLength(6);
-    expect(polygonSignedArea(getRoomPolygon(room, g.vertices))).toBeCloseTo(
-      18,
-      2,
-    );
+    expect(polygonSignedArea(getRoomPolygon(room, g.vertices))).toBeCloseTo(18, 2);
 
     // Interior points of both arms vs exterior concave notch
     expect(findRoomForPoint(5, 1, g)).toBe(room.id);
@@ -215,17 +212,13 @@ describe("planarGraph — stable room ID preservation & exact meter wall editing
     g = setWallLength(g, topWall!.id, 5.5);
     expect(getWallLength(g, topWall!.id)).toBe(5.5);
     expect(g.rooms[officeId]?.name).toBe("Office");
-    expect(
-      polygonArea(getRoomPolygon(g.rooms[officeId]!, g.vertices)),
-    ).toBeCloseTo(16.5, 2);
+    expect(polygonArea(getRoomPolygon(g.rooms[officeId]!, g.vertices))).toBeCloseTo(16.5, 2);
 
     // Resize without keeping rectangle aligned (trapezoid)
     g = setWallLength(g, topWall!.id, 6.5, { keepRectangleAligned: false });
     expect(getWallLength(g, topWall!.id)).toBe(6.5);
     // Area of trapezoid with parallel sides 6.5 and 5.5, height 3 => 18 m²
-    expect(
-      polygonArea(getRoomPolygon(g.rooms[officeId]!, g.vertices)),
-    ).toBeCloseTo(18, 2);
+    expect(polygonArea(getRoomPolygon(g.rooms[officeId]!, g.vertices))).toBeCloseTo(18, 2);
   });
 
   it("supports moveVertex and computePointAtLengthAndAngle for exact meter drawing", () => {
@@ -238,11 +231,7 @@ describe("planarGraph — stable room ID preservation & exact meter wall editing
     expect(polygonArea(getRoomPolygon(room, g.vertices))).toBeCloseTo(18, 2);
 
     // Exact 3.5 m wall along 3-4-5 triangle direction (dx=3, dy=4)
-    const pt = computePointAtLengthAndAngle(
-      { x: 1, y: 2 },
-      { x: 4, y: 6 },
-      3.5,
-    );
+    const pt = computePointAtLengthAndAngle({ x: 1, y: 2 }, { x: 4, y: 6 }, 3.5);
     expect(Math.hypot(pt.x - 1, pt.y - 2)).toBeCloseTo(3.5, 3);
     expect(pt.x).toBe(3.1);
     expect(pt.y).toBe(4.8);

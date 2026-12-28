@@ -25,18 +25,9 @@ import type {
   PlaceableItem,
   ThemeMode,
 } from "../../api/types";
-import {
-  computeSolarPosition,
-  solarPositionToLightDirection,
-} from "../../geometry/sunPosition";
-import {
-  buildSunlightOcclusionScene,
-  type SunlightPortal,
-} from "../../geometry/sunlightEstimate";
-import {
-  getRoomsContainingZones,
-  polygonCentroid,
-} from "../../geometry/pointInPolygon";
+import { computeSolarPosition, solarPositionToLightDirection } from "../../geometry/sunPosition";
+import { buildSunlightOcclusionScene, type SunlightPortal } from "../../geometry/sunlightEstimate";
+import { getRoomsContainingZones, polygonCentroid } from "../../geometry/pointInPolygon";
 import {
   CUTAWAY_SNAP_EPSILON,
   DEFAULT_WALL_HEIGHT_RATIO,
@@ -46,18 +37,9 @@ import {
   type FloorCutawayCache,
   type WallCutawayMode,
 } from "../../geometry/wallCutaway";
-import {
-  buildFloorplanMeshes,
-  type FloorplanSceneHandles,
-} from "./FloorplanMeshBuilder";
-import {
-  buildFurnitureMeshes,
-  type FurnitureSceneHandles,
-} from "./FurnitureSceneBuilder";
-import {
-  buildPlantsMeshes,
-  type PlantsSceneHandles,
-} from "./ProceduralPlantBuilder";
+import { buildFloorplanMeshes, type FloorplanSceneHandles } from "./FloorplanMeshBuilder";
+import { buildFurnitureMeshes, type FurnitureSceneHandles } from "./FurnitureSceneBuilder";
+import { buildPlantsMeshes, type PlantsSceneHandles } from "./ProceduralPlantBuilder";
 import { ProgressiveSunlightBaker } from "./ProgressiveSunlightBaker";
 
 export interface HoverTooltipState {
@@ -168,16 +150,8 @@ export class SceneController {
   private hiddenRoomLabelIds = new Set<string>();
   private readonly badgeEls = new Map<string, HTMLElement>();
   private overlaysDirty = true;
-  private lastOverlayCamPos = new THREE.Vector3(
-    Number.NaN,
-    Number.NaN,
-    Number.NaN,
-  );
-  private lastOverlayTarget = new THREE.Vector3(
-    Number.NaN,
-    Number.NaN,
-    Number.NaN,
-  );
+  private lastOverlayCamPos = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
+  private lastOverlayTarget = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
 
   private hoveredFlowerId: string | null = null;
 
@@ -207,9 +181,7 @@ export class SceneController {
     this.callbacks = callbacks;
     this.isTouchDevice = detectCoarsePointer();
     this.realisticSunLighting = !this.isTouchDevice;
-    this.maxPixelRatio = this.isTouchDevice
-      ? MAX_PIXEL_RATIO_MOBILE
-      : MAX_PIXEL_RATIO_DESKTOP;
+    this.maxPixelRatio = this.isTouchDevice ? MAX_PIXEL_RATIO_MOBILE : MAX_PIXEL_RATIO_DESKTOP;
     this.shadowMapSize = this.isTouchDevice ? 1024 : 2048;
 
     this.width = Math.max(1, container.clientWidth);
@@ -220,9 +192,7 @@ export class SceneController {
       alpha: false,
       powerPreference: "high-performance",
     });
-    this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, this.maxPixelRatio),
-    );
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio));
     this.renderer.setSize(this.width, this.height, false);
     this.renderer.shadowMap.enabled = false;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -237,12 +207,7 @@ export class SceneController {
 
     this.scene = new THREE.Scene();
 
-    this.camera = new THREE.PerspectiveCamera(
-      42,
-      this.width / this.height,
-      0.1,
-      120,
-    );
+    this.camera = new THREE.PerspectiveCamera(42, this.width / this.height, 0.1, 120);
     this.camera.position.set(8, 9, 10);
 
     this.controls = new OrbitControls(this.camera, canvas);
@@ -398,19 +363,13 @@ export class SceneController {
       this.dirLight.castShadow = false;
       this.dirLight.intensity = 0;
       this.disablePortalBounceLights();
-      this.scene.background = new THREE.Color(
-        this.theme === "dark" ? 0x0f141d : 0x2a3446,
-      );
+      this.scene.background = new THREE.Color(this.theme === "dark" ? 0x0f141d : 0x2a3446);
       this.hemiLight.color.setHex(0x9fb6d8);
       this.hemiLight.groundColor.setHex(0x28303d);
       this.hemiLight.intensity = 0.52;
       this.ambientLight.intensity = 0.28;
       if (useBaker && this.sunlightBaker) {
-        this.sunlightBaker.setLightingState(
-          pos,
-          { x: 0, y: -1, z: 0 },
-          this.theme,
-        );
+        this.sunlightBaker.setLightingState(pos, { x: 0, y: -1, z: 0 }, this.theme);
       }
       return;
     }
@@ -436,22 +395,15 @@ export class SceneController {
       this.scene.background = new THREE.Color(0x161c26);
       this.hemiLight.color.setHex(0xcbd8ec);
       this.hemiLight.groundColor.setHex(0x232830);
-      this.hemiLight.intensity = useBaker
-        ? 0.32 + tElev * 0.14
-        : 0.48 + tElev * 0.16;
+      this.hemiLight.intensity = useBaker ? 0.32 + tElev * 0.14 : 0.48 + tElev * 0.16;
       this.ambientLight.intensity = useBaker ? 0.14 : 0.2;
     } else {
       const skyLow = 0xd9d2c9;
       const skyHigh = 0xe9eef4;
-      this.scene.background = new THREE.Color(skyLow).lerp(
-        new THREE.Color(skyHigh),
-        tElev,
-      );
+      this.scene.background = new THREE.Color(skyLow).lerp(new THREE.Color(skyHigh), tElev);
       this.hemiLight.color.setHex(0xf4f7fc);
       this.hemiLight.groundColor.setHex(0xc5bdb1);
-      this.hemiLight.intensity = useBaker
-        ? 0.34 + tElev * 0.14
-        : 0.5 + tElev * 0.22;
+      this.hemiLight.intensity = useBaker ? 0.34 + tElev * 0.14 : 0.5 + tElev * 0.22;
       this.ambientLight.intensity = useBaker ? 0.12 : 0.18;
     }
 
@@ -471,14 +423,7 @@ export class SceneController {
     if (this.isTouchDevice || this.portalBounceLights.length > 0) return;
     const MAX_PORTAL_LIGHTS = 4;
     for (let i = 0; i < MAX_PORTAL_LIGHTS; i++) {
-      const spot = new THREE.SpotLight(
-        0xffe6bd,
-        0,
-        11.5,
-        Math.PI * 0.46,
-        0.92,
-        1.0,
-      );
+      const spot = new THREE.SpotLight(0xffe6bd, 0, 11.5, Math.PI * 0.46, 0.92, 1.0);
       spot.castShadow = true;
       spot.shadow.mapSize.set(512, 512);
       spot.shadow.bias = -0.001;
@@ -512,9 +457,7 @@ export class SceneController {
       .map((portal) => {
         const rawDot = portal.nx * sunDir.x + portal.nz * sunDir.z;
         const sunIncidence =
-          portal.outwardSign === 0
-            ? Math.abs(rawDot)
-            : Math.max(0, rawDot * portal.outwardSign);
+          portal.outwardSign === 0 ? Math.abs(rawDot) : Math.max(0, rawDot * portal.outwardSign);
         const score = portal.areaM2 * (0.25 + 1.15 * sunIncidence);
         return { portal, sunIncidence, score };
       })
@@ -551,8 +494,7 @@ export class SceneController {
       spot.target.updateMatrixWorld();
 
       const areaFactor = Math.min(2.1, Math.sqrt(Math.max(0.4, portal.areaM2)));
-      const intensity =
-        areaFactor * Math.sqrt(sinElev) * (4.2 + 10.5 * sunIncidence);
+      const intensity = areaFactor * Math.sqrt(sinElev) * (4.2 + 10.5 * sunIncidence);
 
       spot.color
         .copy(this.bounceSkyColor)
@@ -573,11 +515,7 @@ export class SceneController {
 
   private syncBakerGeometry(): void {
     if (!this.floor || !this.floorplanHandles) return;
-    const occlusion = buildSunlightOcclusionScene(
-      this.floor,
-      this.placeables,
-      this.openingStates,
-    );
+    const occlusion = buildSunlightOcclusionScene(this.floor, this.placeables, this.openingStates);
     this.exteriorPortals = occlusion.portals.filter((p) => p.isExterior);
     if (this.sunlightBaker) {
       this.sunlightBaker.setGeometry({
@@ -704,15 +642,8 @@ export class SceneController {
       this.floorplanHandles.dispose();
       this.floorplanHandles = null;
     }
-    this.floorplanHandles = buildFloorplanMeshes(
-      this.floor,
-      this.theme,
-      this.openingStates,
-    );
-    this.openingStatesKey = this.computeOpeningStatesKey(
-      this.floor,
-      this.openingStates,
-    );
+    this.floorplanHandles = buildFloorplanMeshes(this.floor, this.theme, this.openingStates);
+    this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates);
     this.scene.add(this.floorplanHandles.root);
     this.cutawayDirty = true;
     this.bakerGeometryDirty = true;
@@ -797,10 +728,7 @@ export class SceneController {
     this.scene.add(this.plantsHandles.root);
   }
 
-  setFlowers(
-    flowers: Flower[],
-    statuses: Record<string, ComputedFlowerStatus>,
-  ): void {
+  setFlowers(flowers: Flower[], statuses: Record<string, ComputedFlowerStatus>): void {
     this.flowers = flowers;
     this.flowerStatuses = statuses;
     this.flowerById = new Map(flowers.map((f) => [f.id, f]));
@@ -846,9 +774,7 @@ export class SceneController {
     this.height = h;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, this.maxPixelRatio),
-    );
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio));
     this.renderer.setSize(w, h, false);
     this.overlaysDirty = true;
     this.requestRender();
@@ -937,10 +863,7 @@ export class SceneController {
 
     const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     const dt = performance.now() - down.time;
-    const maxDist =
-      down.pointerType === "mouse"
-        ? TAP_MAX_DIST_MOUSE_PX
-        : TAP_MAX_DIST_TOUCH_PX;
+    const maxDist = down.pointerType === "mouse" ? TAP_MAX_DIST_MOUSE_PX : TAP_MAX_DIST_TOUCH_PX;
     if (dist > maxDist || dt > TAP_MAX_DURATION_MS) {
       return;
     }
@@ -1017,12 +940,7 @@ export class SceneController {
         }
         const sx = (this.projVec.x * 0.5 + 0.5) * this.width;
         const sy = (-this.projVec.y * 0.5 + 0.5) * this.height;
-        if (
-          sx < 24 ||
-          sx > this.width - 24 ||
-          sy < 24 ||
-          sy > this.height - 24
-        ) {
+        if (sx < 24 || sx > this.width - 24 || sy < 24 || sy > this.height - 24) {
           el.style.visibility = "hidden";
           continue;
         }
@@ -1045,12 +963,7 @@ export class SceneController {
         }
         const sx = (this.projVec.x * 0.5 + 0.5) * this.width;
         const sy = (-this.projVec.y * 0.5 + 0.5) * this.height;
-        if (
-          sx < 24 ||
-          sx > this.width - 24 ||
-          sy < 24 ||
-          sy > this.height - 24
-        ) {
+        if (sx < 24 || sx > this.width - 24 || sy < 24 || sy > this.height - 24) {
           el.style.visibility = "hidden";
           continue;
         }
@@ -1073,12 +986,7 @@ export class SceneController {
         }
         const sx = (this.projVec.x * 0.5 + 0.5) * this.width;
         const sy = (-this.projVec.y * 0.5 + 0.5) * this.height;
-        if (
-          sx < 12 ||
-          sx > this.width - 12 ||
-          sy < 12 ||
-          sy > this.height - 12
-        ) {
+        if (sx < 12 || sx > this.width - 12 || sy < 12 || sy > this.height - 12) {
           el.style.visibility = "hidden";
           continue;
         }
@@ -1121,10 +1029,7 @@ export class SceneController {
         const stepped = this.sunlightBaker.step();
         if (stepped) {
           const lmIntensity = this.theme === "dark" ? 1.55 : 1.45;
-          this.floorplanHandles.setLightmap(
-            this.sunlightBaker.getTexture(),
-            lmIntensity,
-          );
+          this.floorplanHandles.setLightmap(this.sunlightBaker.getTexture(), lmIntensity);
         }
         bakerActive = !this.sunlightBaker.isComplete();
       }
@@ -1152,23 +1057,16 @@ export class SceneController {
         const instant = detectReducedMotion();
 
         for (const [wallId, handle] of this.floorplanHandles.wallHandles.entries()) {
-          const target =
-            this.wallTargetMap.get(wallId) ?? DEFAULT_WALL_HEIGHT_RATIO;
-          const next = instant
-            ? target
-            : dampHeightRatio(handle.currentRatio, target, dt);
+          const target = this.wallTargetMap.get(wallId) ?? DEFAULT_WALL_HEIGHT_RATIO;
+          const next = instant ? target : dampHeightRatio(handle.currentRatio, target, dt);
           this.floorplanHandles.setWallHeightRatio(wallId, next);
           if (Math.abs(target - next) >= CUTAWAY_SNAP_EPSILON) {
             anyWallAnimating = true;
           }
         }
 
-        for (const [
-          vertexId,
-          mesh,
-        ] of this.floorplanHandles.pillarMeshes.entries()) {
-          const target =
-            this.pillarTargetMap.get(vertexId) ?? DEFAULT_WALL_HEIGHT_RATIO;
+        for (const [vertexId, mesh] of this.floorplanHandles.pillarMeshes.entries()) {
+          const target = this.pillarTargetMap.get(vertexId) ?? DEFAULT_WALL_HEIGHT_RATIO;
           const next = instant ? target : dampHeightRatio(mesh.scale.y, target, dt);
           mesh.scale.y = next;
           if (Math.abs(target - next) >= CUTAWAY_SNAP_EPSILON) {
@@ -1178,10 +1076,7 @@ export class SceneController {
       }
 
       if (this.wateringRunMode && this.plantsHandles) {
-        anyPulseAnimating = this.plantsHandles.updatePulse(
-          nowMs / 1000,
-          detectReducedMotion(),
-        );
+        anyPulseAnimating = this.plantsHandles.updatePulse(nowMs / 1000, detectReducedMotion());
       }
 
       this.renderer.render(this.scene, this.camera);
@@ -1223,10 +1118,7 @@ export class SceneController {
     canvas.removeEventListener("pointerup", this.handlePointerUp);
     canvas.removeEventListener("pointerleave", this.handlePointerLeave);
     canvas.removeEventListener("webglcontextlost", this.handleContextLost);
-    canvas.removeEventListener(
-      "webglcontextrestored",
-      this.handleContextRestored,
-    );
+    canvas.removeEventListener("webglcontextrestored", this.handleContextRestored);
 
     this.controls.removeEventListener("change", this.handleControlsChange);
     this.controls.dispose();

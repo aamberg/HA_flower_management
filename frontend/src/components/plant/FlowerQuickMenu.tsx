@@ -1,23 +1,8 @@
-import {
-  Camera,
-  Droplets,
-  Info,
-  Minus,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { Camera, Droplets, Info, Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type {
-  ComputedFlowerStatus,
-  Flower,
-  ViewMode,
-} from "../../api/types";
+import type { ComputedFlowerStatus, Flower, ViewMode } from "../../api/types";
 import type { Translator } from "../../i18n";
-import {
-  clampPlantHeight,
-  getEffectivePlantHeightM,
-} from "../three/ProceduralPlantBuilder";
+import { clampPlantHeight, getEffectivePlantHeightM } from "../three/ProceduralPlantBuilder";
 
 export interface FlowerQuickMenuProps {
   t: Translator;
@@ -62,7 +47,7 @@ export function FlowerQuickMenu({
 
   useEffect(() => {
     setNameDraft(flower.name);
-  }, [flower.id, flower.name]);
+  }, [flower.name]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -104,28 +89,19 @@ export function FlowerQuickMenu({
 
   const stepDiameter = (delta: number) => {
     if (!onResizeDiameter) return;
-    const next = Math.max(
-      0.1,
-      Math.min(3.0, Math.round((flower.diameter_m + delta) * 100) / 100),
-    );
+    const next = Math.max(0.1, Math.min(3.0, Math.round((flower.diameter_m + delta) * 100) / 100));
     void onResizeDiameter(flower, next);
   };
 
   const stepHeight = (delta: number) => {
     if (!onResizeHeight) return;
-    const next = clampPlantHeight(
-      Math.round((effectiveHeight + delta) * 100) / 100,
-    );
+    const next = clampPlantHeight(Math.round((effectiveHeight + delta) * 100) / 100);
     void onResizeHeight(flower, next);
   };
 
   return (
     <>
-      <div
-        className="fm-quickmenu-backdrop"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+      <div className="fm-quickmenu-backdrop" onClick={onClose} aria-hidden="true" />
       <div
         className="fm-quickmenu"
         role="dialog"
@@ -140,9 +116,7 @@ export function FlowerQuickMenu({
               {roomName}
             </p>
           </div>
-          <span className={`fm-pill fm-pill-${stateKey}`}>
-            {t(`status.${stateKey}`)}
-          </span>
+          <span className={`fm-pill fm-pill-${stateKey}`}>{t(`status.${stateKey}`)}</span>
         </div>
 
         {renaming ? (
@@ -204,16 +178,10 @@ export function FlowerQuickMenu({
               onClick={() => fileInputRef.current?.click()}
             >
               <Camera size={15} aria-hidden="true" />
-              <span>
-                {uploading ? t("plant.uploadingPhoto") : t("plant.uploadPhoto")}
-              </span>
+              <span>{uploading ? t("plant.uploadingPhoto") : t("plant.uploadPhoto")}</span>
             </button>
 
-            <button
-              type="button"
-              className="fm-quickmenu-btn"
-              onClick={() => setRenaming(true)}
-            >
+            <button type="button" className="fm-quickmenu-btn" onClick={() => setRenaming(true)}>
               <Pencil size={15} aria-hidden="true" />
               <span>{t("plant.rename")}</span>
             </button>

@@ -41,7 +41,8 @@ class FlowerWaterButton(ButtonEntity):
 
     @property
     def _flower(self) -> dict[str, Any] | None:
-        return self._coordinator.data.get("flowers", {}).get(self._flower_id)
+        flower = self._coordinator.data.get("flowers", {}).get(self._flower_id)
+        return flower if isinstance(flower, dict) else None
 
     @property
     def available(self) -> bool:
@@ -94,6 +95,4 @@ async def async_setup_entry(
             async_add_entities(new_entities)
 
     _sync_entities()
-    entry.async_on_unload(
-        async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _sync_entities)
-    )
+    entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _sync_entities))

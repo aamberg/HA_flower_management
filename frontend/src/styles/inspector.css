@@ -11,14 +11,18 @@
   background: var(--fm-surface);
   border: 1px solid var(--fm-divider);
   border-radius: 14px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.16),
+    0 2px 8px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .fm-root[data-theme="dark"] .fm-inspector {
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.32);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.32);
 }
 
 .fm-inspector-topbar {
@@ -51,7 +55,9 @@
   background: transparent;
   color: var(--fm-text-muted);
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease;
+  transition:
+    background 0.14s ease,
+    color 0.14s ease;
 }
 
 .fm-inspector-close:hover {

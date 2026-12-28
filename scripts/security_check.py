@@ -24,9 +24,7 @@ BUNDLE_PATH = (
     / "frontend"
     / "flower-management-panel.js"
 )
-MANIFEST_PATH = (
-    REPO_ROOT / "custom_components" / "flower_management" / "manifest.json"
-)
+MANIFEST_PATH = REPO_ROOT / "custom_components" / "flower_management" / "manifest.json"
 PYPROJECT_PATH = REPO_ROOT / "pyproject.toml"
 PACKAGE_JSON_PATH = REPO_ROOT / "frontend" / "package.json"
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
@@ -38,7 +36,10 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("GitHub personal access token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z]{36}\b")),
     ("GitHub fine-grained token", re.compile(r"\bgithub_pat_[0-9A-Za-z_]{22,}\b")),
     ("Private key PEM block", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")),
-    ("Bearer JWT token", re.compile(r"Bearer\s+eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}")),
+    (
+        "Bearer JWT token",
+        re.compile(r"Bearer\s+eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}"),
+    ),
 ]
 
 # Paths allowed to contain synthetic dummy keys in unit tests or docs describing patterns
@@ -99,11 +100,11 @@ def check_manifest() -> list[str]:
     if not MANIFEST_PATH.exists():
         return findings
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    for req in manifest.get("requirements", []):
-        if "://" in req or req.startswith("git+"):
-            findings.append(
-                f"[MANIFEST] Direct URL/VCS requirement disallowed in manifest.json: {req}"
-            )
+    findings.extend(
+        f"[MANIFEST] Direct URL/VCS requirement disallowed in manifest.json: {req}"
+        for req in manifest.get("requirements", [])
+        if "://" in req or req.startswith("git+")
+    )
     return findings
 
 
@@ -123,10 +124,10 @@ def check_hacs_bundle() -> list[str]:
         url = match.group(0)
         if not any(url.startswith(prefix) for prefix in ALLOWED_BUNDLE_URL_PREFIXES):
             suspicious_urls.add(url)
-    for url in sorted(suspicious_urls):
-        findings.append(
-            f"[BUNDLE] Unexpected external URL in HACS bundle (review or allowlist): {url}"
-        )
+    findings.extend(
+        f"[BUNDLE] Unexpected external URL in HACS bundle (review or allowlist): {url}"
+        for url in sorted(suspicious_urls)
+    )
     return findings
 
 
@@ -183,7 +184,9 @@ def main() -> int:
             print(f"  - {item}", file=sys.stderr)
         return 1
 
-    print("Security hygiene check passed (0 secret leaks, synced versions, clean manifest & bundle).")
+    print(
+        "Security hygiene check passed (0 secret leaks, synced versions, clean manifest & bundle)."
+    )
     return 0
 
 

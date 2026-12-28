@@ -5,11 +5,7 @@
  * and standalone MockApiClient mode behave identically.
  */
 
-import {
-  findRoomForPoint,
-  findZoneForPoint,
-  pointInPolygon,
-} from "../geometry/pointInPolygon";
+import { findRoomForPoint, findZoneForPoint, pointInPolygon } from "../geometry/pointInPolygon";
 import type {
   ComputedFlowerStatus,
   ComputedRoomStatus,
@@ -90,9 +86,10 @@ export function formatIsoUtc(date: Date): string {
   return date.toISOString();
 }
 
-export function getLastWatered(
-  wateringHistory: WateringEvent[] | null | undefined,
-): { iso: string | null; date: Date | null } {
+export function getLastWatered(wateringHistory: WateringEvent[] | null | undefined): {
+  iso: string | null;
+  date: Date | null;
+} {
   if (!wateringHistory || wateringHistory.length === 0) {
     return { iso: null, date: null };
   }
@@ -134,9 +131,7 @@ export function computeFlowerStatus(
   moistureValue: number | null = null,
   now: Date = new Date(),
 ): ComputedFlowerStatus {
-  const { iso: lastWateredAt, date: lastWateredDate } = getLastWatered(
-    flower.watering_history,
-  );
+  const { iso: lastWateredAt, date: lastWateredDate } = getLastWatered(flower.watering_history);
 
   const intervalDays =
     typeof flower.watering_interval_days === "number" &&
@@ -152,13 +147,11 @@ export function computeFlowerStatus(
     nextMs = lastWateredDate.getTime() + intervalDays * 86_400_000;
     const nextDate = new Date(nextMs);
     nextWaterAt = formatIsoUtc(nextDate);
-    hoursUntilWater =
-      Math.round(((nextMs - now.getTime()) / 3_600_000) * 100) / 100;
+    hoursUntilWater = Math.round(((nextMs - now.getTime()) / 3_600_000) * 100) / 100;
   }
 
   const snoozedDate = parseIsoDate(flower.snoozed_until);
-  const isSnoozed =
-    snoozedDate !== null && snoozedDate.getTime() > now.getTime();
+  const isSnoozed = snoozedDate !== null && snoozedDate.getTime() > now.getTime();
   const snoozedUntil = isSnoozed && snoozedDate ? formatIsoUtc(snoozedDate) : null;
 
   const moistureThreshold =
@@ -168,15 +161,12 @@ export function computeFlowerStatus(
       : null;
 
   const dueSoonHours =
-    typeof flower.due_soon_hours === "number" &&
-    Number.isFinite(flower.due_soon_hours)
+    typeof flower.due_soon_hours === "number" && Number.isFinite(flower.due_soon_hours)
       ? Math.max(0, flower.due_soon_hours)
       : DEFAULT_DUE_SOON_HOURS;
 
   const validMoisture =
-    typeof moistureValue === "number" && Number.isFinite(moistureValue)
-      ? moistureValue
-      : null;
+    typeof moistureValue === "number" && Number.isFinite(moistureValue) ? moistureValue : null;
 
   const msSinceWatered =
     lastWateredDate !== null ? now.getTime() - lastWateredDate.getTime() : null;
@@ -194,8 +184,7 @@ export function computeFlowerStatus(
     if (nextMs === null || snoozedDate.getTime() > nextMs) {
       nextMs = snoozedDate.getTime();
       nextWaterAt = formatIsoUtc(snoozedDate);
-      hoursUntilWater =
-        Math.round(((nextMs - now.getTime()) / 3_600_000) * 100) / 100;
+      hoursUntilWater = Math.round(((nextMs - now.getTime()) / 3_600_000) * 100) / 100;
     }
   } else if (
     !inMoistureGrace &&

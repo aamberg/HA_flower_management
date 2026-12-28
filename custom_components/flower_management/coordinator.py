@@ -7,7 +7,7 @@ import math
 from collections.abc import Callable
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 
 from homeassistant.config_entries import ConfigEntry
@@ -125,7 +125,7 @@ class FlowerManagementCoordinator:
         def _remove() -> None:
             self._listeners.discard(listener)
 
-        return _remove
+        return cast(Callable[[], None], _remove)
 
     @callback
     def _notify_listeners(self) -> None:
@@ -207,9 +207,7 @@ class FlowerManagementCoordinator:
         flower_name = str(matched_flower.get("name") or matched_flower_id)
         if auto_water:
             self.hass.async_create_task(
-                self._async_handle_matched_tag_auto_water(
-                    matched_flower_id, flower_name, tag_id
-                )
+                self._async_handle_matched_tag_auto_water(matched_flower_id, flower_name, tag_id)
             )
             return
 
@@ -328,7 +326,7 @@ class FlowerManagementCoordinator:
         """Look up a floor by ID."""
         for floor in self.data.get("floors", []):
             if floor["id"] == floor_id:
-                return floor
+                return cast(dict[str, Any], floor)
         return None
 
     def get_flower_statuses(
@@ -352,17 +350,13 @@ class FlowerManagementCoordinator:
     ) -> dict[str, dict[str, Any]]:
         """Compute runtime aggregate status for every room across all floors."""
         statuses_by_flower = (
-            flower_statuses
-            if flower_statuses is not None
-            else self.get_flower_statuses()
+            flower_statuses if flower_statuses is not None else self.get_flower_statuses()
         )
         flowers = self.data.get("flowers", {})
         room_statuses: dict[str, dict[str, Any]] = {}
         for floor in self.data.get("floors", []):
             for room_id in floor.get("rooms", {}):
-                room_statuses[room_id] = compute_room_status(
-                    room_id, flowers, statuses_by_flower
-                )
+                room_statuses[room_id] = compute_room_status(room_id, flowers, statuses_by_flower)
         return room_statuses
 
     def get_zone_statuses(
@@ -371,17 +365,13 @@ class FlowerManagementCoordinator:
     ) -> dict[str, dict[str, Any]]:
         """Compute runtime aggregate status for every zone across all floors."""
         statuses_by_flower = (
-            flower_statuses
-            if flower_statuses is not None
-            else self.get_flower_statuses()
+            flower_statuses if flower_statuses is not None else self.get_flower_statuses()
         )
         flowers = self.data.get("flowers", {})
         zone_statuses: dict[str, dict[str, Any]] = {}
         for floor in self.data.get("floors", []):
             for zone_id in floor.get("zones", {}):
-                zone_statuses[zone_id] = compute_zone_status(
-                    zone_id, flowers, statuses_by_flower
-                )
+                zone_statuses[zone_id] = compute_zone_status(zone_id, flowers, statuses_by_flower)
         return zone_statuses
 
     def get_room_climate(self) -> dict[str, dict[str, Any]]:
@@ -390,12 +380,8 @@ class FlowerManagementCoordinator:
         for floor in self.data.get("floors", []):
             for room_id, room in floor.get("rooms", {}).items():
                 room_climate[room_id] = {
-                    "temperature": self.get_climate_reading(
-                        room.get("temperature_entity_id")
-                    ),
-                    "humidity": self.get_climate_reading(
-                        room.get("humidity_entity_id")
-                    ),
+                    "temperature": self.get_climate_reading(room.get("temperature_entity_id")),
+                    "humidity": self.get_climate_reading(room.get("humidity_entity_id")),
                 }
         return room_climate
 
@@ -405,12 +391,8 @@ class FlowerManagementCoordinator:
         for floor in self.data.get("floors", []):
             for zone_id, zone in floor.get("zones", {}).items():
                 zone_climate[zone_id] = {
-                    "temperature": self.get_climate_reading(
-                        zone.get("temperature_entity_id")
-                    ),
-                    "humidity": self.get_climate_reading(
-                        zone.get("humidity_entity_id")
-                    ),
+                    "temperature": self.get_climate_reading(zone.get("temperature_entity_id")),
+                    "humidity": self.get_climate_reading(zone.get("humidity_entity_id")),
                 }
         return zone_climate
 
@@ -467,9 +449,7 @@ class FlowerManagementCoordinator:
                 for opening in wall.get("openings") or []:
                     opening_id = opening.get("id")
                     if opening_id:
-                        opening_states[str(opening_id)] = self.get_opening_state(
-                            opening
-                        )
+                        opening_states[str(opening_id)] = self.get_opening_state(opening)
         return opening_states
 
     def get_location(self) -> dict[str, Any]:
@@ -492,7 +472,12 @@ class FlowerManagementCoordinator:
         )
         tz_str = str(raw_tz).strip() if isinstance(raw_tz, str) and raw_tz.strip() else "UTC"
 
-        if lat_valid and lon_valid:
+        if (
+            lat_valid
+            and lon_valid
+            and isinstance(raw_lat, (int, float))
+            and isinstance(raw_lon, (int, float))
+        ):
             return {
                 "latitude": round(float(raw_lat), 6),
                 "longitude": round(float(raw_lon), 6),
@@ -523,9 +508,7 @@ class FlowerManagementCoordinator:
             "panel_theme": self.get_panel_theme(),
             "location": self.get_location(),
             "last_scanned_tag": (
-                deepcopy(self.last_scanned_tag)
-                if self.last_scanned_tag is not None
-                else None
+                deepcopy(self.last_scanned_tag) if self.last_scanned_tag is not None else None
             ),
         }
 
@@ -601,9 +584,7 @@ class FlowerManagementCoordinator:
         """Create or update a floor."""
         async with self._lock:
             options = self.entry.options or {}
-            default_height = float(
-                options.get(CONF_DEFAULT_WALL_HEIGHT_M, DEFAULT_WALL_HEIGHT_M)
-            )
+            default_height = float(options.get(CONF_DEFAULT_WALL_HEIGHT_M, DEFAULT_WALL_HEIGHT_M))
             default_thickness = float(
                 options.get(CONF_DEFAULT_WALL_THICKNESS_M, DEFAULT_WALL_THICKNESS_M)
             )
@@ -618,16 +599,10 @@ class FlowerManagementCoordinator:
                 if wall_thickness_m is not None:
                     existing["wall_thickness_m"] = round_m(wall_thickness_m)
                 if north_angle_deg is not None:
-                    existing["north_angle_deg"] = normalize_north_angle_deg(
-                        north_angle_deg
-                    )
+                    existing["north_angle_deg"] = normalize_north_angle_deg(north_angle_deg)
             else:
                 new_id = floor_id or f"floor_{uuid4().hex[:8]}"
-                next_order = (
-                    int(order)
-                    if order is not None
-                    else len(self.data.get("floors", []))
-                )
+                next_order = int(order) if order is not None else len(self.data.get("floors", []))
                 self.data.setdefault("floors", []).append(
                     create_default_floor(
                         floor_id=new_id,
@@ -637,9 +612,7 @@ class FlowerManagementCoordinator:
                             wall_height_m if wall_height_m is not None else default_height
                         ),
                         wall_thickness_m=(
-                            wall_thickness_m
-                            if wall_thickness_m is not None
-                            else default_thickness
+                            wall_thickness_m if wall_thickness_m is not None else default_thickness
                         ),
                         north_angle_deg=(
                             north_angle_deg
@@ -682,9 +655,7 @@ class FlowerManagementCoordinator:
 
             await self._async_persist_and_notify()
             for removed_fid in removed_flower_ids:
-                await self.photo_store.async_delete_flower_photos(
-                    self.hass, removed_fid
-                )
+                await self.photo_store.async_delete_flower_photos(self.hass, removed_fid)
             return self.get_state_payload()
 
     async def async_upsert_flower(
@@ -783,9 +754,7 @@ class FlowerManagementCoordinator:
                     flower["care_info"] = deepcopy(payload["care_info"])
                 if "sunlight_estimate" in payload:
                     if payload["sunlight_estimate"] is not None:
-                        flower["sunlight_estimate"] = deepcopy(
-                            payload["sunlight_estimate"]
-                        )
+                        flower["sunlight_estimate"] = deepcopy(payload["sunlight_estimate"])
                     else:
                         flower.pop("sunlight_estimate", None)
                 elif moved:
@@ -810,23 +779,17 @@ class FlowerManagementCoordinator:
                             0.0,
                             min(
                                 20.0,
-                                float(
-                                    payload.get("z")
-                                    if payload.get("z") is not None
-                                    else DEFAULT_FLOWER_Z_M
-                                ),
+                                float(raw_z)
+                                if (raw_z := payload.get("z")) is not None
+                                else DEFAULT_FLOWER_Z_M,
                             ),
                         )
                     ),
-                    "diameter_m": round_m(
-                        payload.get("diameter_m", DEFAULT_FLOWER_DIAMETER_M)
-                    ),
+                    "diameter_m": round_m(payload.get("diameter_m", DEFAULT_FLOWER_DIAMETER_M)),
                     "watering_interval_days": payload.get("watering_interval_days"),
-                    "due_soon_hours": float(
-                        payload.get("due_soon_hours")
-                        if payload.get("due_soon_hours") is not None
-                        else default_due_soon
-                    ),
+                    "due_soon_hours": float(raw_due_soon)
+                    if (raw_due_soon := payload.get("due_soon_hours")) is not None
+                    else float(default_due_soon),
                     "moisture_entity_id": payload.get("moisture_entity_id") or None,
                     "moisture_low_threshold": payload.get("moisture_low_threshold"),
                     "watering_history": [],
@@ -845,15 +808,13 @@ class FlowerManagementCoordinator:
                         )
                     )
                 if payload.get("sunlight_estimate") is not None:
-                    flower["sunlight_estimate"] = deepcopy(
-                        payload["sunlight_estimate"]
-                    )
+                    flower["sunlight_estimate"] = deepcopy(payload["sunlight_estimate"])
                 if normalized_nfc_tag_id is not None:
                     flower["nfc_tag_id"] = normalized_nfc_tag_id
 
             self.data.setdefault("flowers", {})[flower_id] = flower
             await self._async_persist_and_notify()
-            return deepcopy(self.data["flowers"][flower_id])
+            return cast(dict[str, Any], deepcopy(self.data["flowers"][flower_id]))
 
     async def async_delete_flower(self, flower_id: str) -> dict[str, Any]:
         """Delete a flower from storage and remove its photo files from disk."""
@@ -864,7 +825,7 @@ class FlowerManagementCoordinator:
             removed = flowers.pop(flower_id)
             await self._async_persist_and_notify()
             await self.photo_store.async_delete_flower_photos(self.hass, flower_id)
-            return removed
+            return cast(dict[str, Any], removed)
 
     async def async_upsert_placeable(
         self,
@@ -888,8 +849,7 @@ class FlowerManagementCoordinator:
             room_id = find_room_for_point(x, y, floor)
 
             raw_kind = str(
-                payload.get("kind")
-                or (existing.get("kind") if existing else "furniture")
+                payload.get("kind") or (existing.get("kind") if existing else "furniture")
             )
             kind = raw_kind if raw_kind in PLACEABLE_KINDS else "furniture"
 
@@ -949,11 +909,7 @@ class FlowerManagementCoordinator:
                             0.0,
                             min(
                                 20.0,
-                                float(
-                                    payload["z"]
-                                    if payload.get("z") is not None
-                                    else 0.0
-                                ),
+                                float(payload["z"] if payload.get("z") is not None else 0.0),
                             ),
                         )
                     ),
@@ -961,31 +917,25 @@ class FlowerManagementCoordinator:
                     "width_m": round_m(
                         max(
                             0.05,
-                            float(
-                                payload.get("width_m")
-                                if payload.get("width_m") is not None
-                                else DEFAULT_PLACEABLE_WIDTH_M
-                            ),
+                            float(raw_width)
+                            if (raw_width := payload.get("width_m")) is not None
+                            else DEFAULT_PLACEABLE_WIDTH_M,
                         )
                     ),
                     "depth_m": round_m(
                         max(
                             0.05,
-                            float(
-                                payload.get("depth_m")
-                                if payload.get("depth_m") is not None
-                                else DEFAULT_PLACEABLE_DEPTH_M
-                            ),
+                            float(raw_depth)
+                            if (raw_depth := payload.get("depth_m")) is not None
+                            else DEFAULT_PLACEABLE_DEPTH_M,
                         )
                     ),
                     "height_m": round_m(
                         max(
                             0.01,
-                            float(
-                                payload.get("height_m")
-                                if payload.get("height_m") is not None
-                                else DEFAULT_PLACEABLE_HEIGHT_M
-                            ),
+                            float(raw_height)
+                            if (raw_height := payload.get("height_m")) is not None
+                            else DEFAULT_PLACEABLE_HEIGHT_M,
                         )
                     ),
                     "can_place_flowers": bool(payload.get("can_place_flowers", False)),
@@ -1008,7 +958,7 @@ class FlowerManagementCoordinator:
 
             placeables[placeable_id] = item
             await self._async_persist_and_notify()
-            return deepcopy(self.data["placeables"][placeable_id])
+            return cast(dict[str, Any], deepcopy(self.data["placeables"][placeable_id]))
 
     async def async_delete_placeable(self, placeable_id: str) -> dict[str, Any]:
         """Delete a placeable item from storage."""
@@ -1018,7 +968,7 @@ class FlowerManagementCoordinator:
                 raise KeyError(f"Unknown placeable_id: {placeable_id}")
             removed = placeables.pop(placeable_id)
             await self._async_persist_and_notify()
-            return removed
+            return cast(dict[str, Any], removed)
 
     async def async_water_flower(
         self,
@@ -1067,15 +1017,11 @@ class FlowerManagementCoordinator:
                 flower.pop("snoozed_until", None)
             else:
                 if days is None or isinstance(days, bool) or days < 1 or days > MAX_SNOOZE_DAYS:
-                    raise ValueError(
-                        f"days must be an integer between 1 and {MAX_SNOOZE_DAYS}"
-                    )
-                flower["snoozed_until"] = format_iso_utc(
-                    now_utc + timedelta(days=int(days))
-                )
+                    raise ValueError(f"days must be an integer between 1 and {MAX_SNOOZE_DAYS}")
+                flower["snoozed_until"] = format_iso_utc(now_utc + timedelta(days=int(days)))
             flower["updated_at"] = format_iso_utc(now_utc)
             await self._async_persist_and_notify()
-            return deepcopy(self.data["flowers"][flower_id])
+            return cast(dict[str, Any], deepcopy(self.data["flowers"][flower_id]))
 
     async def async_water_flowers_batch(
         self,
@@ -1187,22 +1133,16 @@ class FlowerManagementCoordinator:
             photos = flower.setdefault("photos", [])
             photos.append(deepcopy(photo))
             evicted: list[dict[str, Any]] = []
-            unpinned_indices = [
-                idx for idx, p in enumerate(photos) if not p.get("is_milestone")
-            ]
+            unpinned_indices = [idx for idx, p in enumerate(photos) if not p.get("is_milestone")]
             overflow = len(unpinned_indices) - MAX_PHOTOS_PER_FLOWER
             if overflow > 0:
                 evict_set = set(unpinned_indices[:overflow])
                 evicted = [photos[idx] for idx in sorted(evict_set)]
-                flower["photos"] = [
-                    p for idx, p in enumerate(photos) if idx not in evict_set
-                ]
+                flower["photos"] = [p for idx, p in enumerate(photos) if idx not in evict_set]
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
             for old_photo in evicted:
-                await self.photo_store.async_delete_photo_files(
-                    self.hass, flower_id, old_photo
-                )
+                await self.photo_store.async_delete_photo_files(self.hass, flower_id, old_photo)
             return deepcopy(photo)
 
     async def async_update_photo(
@@ -1221,14 +1161,10 @@ class FlowerManagementCoordinator:
                         continue
                     currently_pinned = bool(photo.get("is_milestone", False))
                     target_pinned = (
-                        bool(is_milestone)
-                        if is_milestone is not None
-                        else currently_pinned
+                        bool(is_milestone) if is_milestone is not None else currently_pinned
                     )
                     if target_pinned and not currently_pinned:
-                        milestone_count = sum(
-                            1 for p in photos if p.get("is_milestone")
-                        )
+                        milestone_count = sum(1 for p in photos if p.get("is_milestone"))
                         if milestone_count >= MAX_MILESTONE_PHOTOS_PER_FLOWER:
                             raise ValueError(
                                 f"Maximum of {MAX_MILESTONE_PHOTOS_PER_FLOWER} milestone photos reached."
@@ -1251,7 +1187,7 @@ class FlowerManagementCoordinator:
                                 photo.pop("milestone_label", None)
                     flower["updated_at"] = format_iso_utc(datetime.now(UTC))
                     await self._async_persist_and_notify()
-                    return deepcopy(photo)
+                    return cast(dict[str, Any], deepcopy(photo))
             raise KeyError(f"Unknown photo_id: {photo_id}")
 
     def find_photo(self, photo_id: str) -> tuple[str, dict[str, Any]] | None:
@@ -1273,9 +1209,7 @@ class FlowerManagementCoordinator:
                 for idx, photo in enumerate(photos):
                     if photo.get("id") == photo_id:
                         removed = photos.pop(idx)
-                        flower["updated_at"] = format_iso_utc(
-                            datetime.now(UTC)
-                        )
+                        flower["updated_at"] = format_iso_utc(datetime.now(UTC))
                         await self._async_persist_and_notify()
                         await self.photo_store.async_delete_photo_files(
                             self.hass, flower_id, removed
@@ -1300,7 +1234,7 @@ class FlowerManagementCoordinator:
                 flower["photos"][-1]["ai_health_note"] = str(ai_health_note)
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
-            return deepcopy(flower)
+            return cast(dict[str, Any], deepcopy(flower))
 
     def _get_room_name(self, floor_id: str, room_id: str | None) -> str | None:
         """Look up a room's display name for a given floor_id and room_id."""
@@ -1337,9 +1271,7 @@ class FlowerManagementCoordinator:
             latest_filename = str(photos[-1].get("filename") or "")
             if latest_filename:
                 try:
-                    photo_path = self.photo_store.resolve_photo_path(
-                        flower_id, latest_filename
-                    )
+                    photo_path = self.photo_store.resolve_photo_path(flower_id, latest_filename)
                     photo_bytes = await self.photo_store.async_read_photo(
                         self.hass, flower_id, latest_filename
                     )
