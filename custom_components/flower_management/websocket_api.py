@@ -13,6 +13,12 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .ai_service import AiNotConfiguredError, AiServiceError
 from .const import (
+    CARE_HUMIDITY_MAX_PCT,
+    CARE_HUMIDITY_MIN_PCT,
+    CARE_TEMP_MAX_LOWER_C,
+    CARE_TEMP_MAX_UPPER_C,
+    CARE_TEMP_MIN_LOWER_C,
+    CARE_TEMP_MIN_UPPER_C,
     DOMAIN,
     MAX_BATCH_WATER_SIZE,
     MAX_FLOWER_HEIGHT_M,
@@ -22,6 +28,7 @@ from .const import (
     MAX_SNOOZE_DAYS,
     MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
+    PLANT_LIGHT_LEVELS,
     SIGNAL_STATE_UPDATED,
     WALL_OPENING_HINGES,
     WALL_OPENING_KINDS,
@@ -199,6 +206,19 @@ CARE_INFO_SCHEMA = vol.Schema(
     {
         vol.Required("summary"): _bounded_str(2000),
         vol.Optional("light_needs"): vol.Any(None, _bounded_str(500, allow_empty=True)),
+        vol.Optional("light_level"): vol.Any(None, vol.In(list(PLANT_LIGHT_LEVELS))),
+        vol.Optional("temp_min_c"): vol.Any(
+            None, _finite_float(CARE_TEMP_MIN_LOWER_C, CARE_TEMP_MIN_UPPER_C)
+        ),
+        vol.Optional("temp_max_c"): vol.Any(
+            None, _finite_float(CARE_TEMP_MAX_LOWER_C, CARE_TEMP_MAX_UPPER_C)
+        ),
+        vol.Optional("humidity_min_pct"): vol.Any(
+            None, _finite_float(CARE_HUMIDITY_MIN_PCT, CARE_HUMIDITY_MAX_PCT)
+        ),
+        vol.Optional("humidity_max_pct"): vol.Any(
+            None, _finite_float(CARE_HUMIDITY_MIN_PCT, CARE_HUMIDITY_MAX_PCT)
+        ),
         vol.Optional("watering_notes"): vol.Any(None, _bounded_str(500, allow_empty=True)),
         vol.Optional("soil_needs"): vol.Any(None, _bounded_str(500, allow_empty=True)),
         vol.Optional("suggested_watering_interval_days"): vol.Any(None, _finite_float(0.1, 365.0)),
@@ -218,9 +238,7 @@ SUNLIGHT_ESTIMATE_SCHEMA = vol.Schema(
         vol.Optional("summer_indirect_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
         vol.Optional("autumn_indirect_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
         vol.Optional("winter_indirect_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
-        vol.Optional("light_level"): vol.In(
-            ["full_sun", "bright_indirect", "medium_indirect", "low_light"]
-        ),
+        vol.Optional("light_level"): vol.In(list(PLANT_LIGHT_LEVELS)),
         vol.Required("computed_at"): _bounded_str(64, allow_empty=True),
     }
 )

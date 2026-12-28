@@ -77,6 +77,7 @@ from .status import (
 from .storage import (
     FlowerManagementStorage,
     create_default_floor,
+    normalize_care_info,
     normalize_hex_color,
     normalize_north_angle_deg,
     round_m,
@@ -1008,7 +1009,7 @@ class FlowerManagementCoordinator:
                 if "moisture_low_threshold" in payload:
                     flower["moisture_low_threshold"] = payload["moisture_low_threshold"]
                 if "care_info" in payload:
-                    flower["care_info"] = deepcopy(payload["care_info"])
+                    flower["care_info"] = normalize_care_info(payload["care_info"])
                 if "sunlight_estimate" in payload:
                     if payload["sunlight_estimate"] is not None:
                         flower["sunlight_estimate"] = deepcopy(payload["sunlight_estimate"])
@@ -1057,7 +1058,7 @@ class FlowerManagementCoordinator:
                     "moisture_low_threshold": payload.get("moisture_low_threshold"),
                     "watering_history": [],
                     "photos": [],
-                    "care_info": deepcopy(payload.get("care_info")),
+                    "care_info": normalize_care_info(payload.get("care_info")),
                     "created_at": now_iso,
                     "updated_at": now_iso,
                 }
@@ -1509,7 +1510,7 @@ class FlowerManagementCoordinator:
             if flower is None:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
 
-            flower["care_info"] = deepcopy(care_info)
+            flower["care_info"] = normalize_care_info(care_info)
             if ai_health_note and flower.get("photos"):
                 flower["photos"][-1]["ai_health_note"] = str(ai_health_note)
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
@@ -1579,6 +1580,11 @@ class FlowerManagementCoordinator:
             }
             for key in (
                 "light_needs",
+                "light_level",
+                "temp_min_c",
+                "temp_max_c",
+                "humidity_min_pct",
+                "humidity_max_pct",
                 "watering_notes",
                 "soil_needs",
                 "suggested_watering_interval_days",

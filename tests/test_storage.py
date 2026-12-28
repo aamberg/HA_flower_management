@@ -1211,3 +1211,73 @@ async def test_options_flow_general_settings_and_local_ai_flow(
     assert saved_local["type"] == "create_entry"
     assert saved_local["data"][CONF_AI_MODEL] == "google/gemma-4-12b-qat"
     assert saved_local["data"][CONF_AI_TIMEOUT_SECONDS] == 180
+
+
+async def test_storage_normalizes_care_info_structured_needs(hass: Any) -> None:
+    from custom_components.flower_management.storage import normalize_care_info
+    from custom_components.flower_management.websocket_api import CARE_INFO_SCHEMA
+
+    # Legacy care_info without structured fields remains valid
+    legacy = {
+        "summary": "Bright indirect light.",
+        "light_needs": "Bright indirect light",
+        "language": "en",
+        "updated_at": "2026-01-01T00:00:00Z",
+        "source": "ai",
+    }
+    validated_legacy = CARE_INFO_SCHEMA(legacy)
+    assert validated_legacy["summary"] == "Bright indirect light."
+    assert normalize_care_info(legacy) == legacy
+
+    # Structured fields validated by WS schema and normalized/swapped by storage
+    structured = {
+        "summary": "Warm and humid.",
+        "light_level": "bright_indirect",
+        "temp_min_c": 28.0,
+        "temp_max_c": 18.0,
+        "humidity_min_pct": 80,
+        "humidity_max_pct": 50,
+        "language": "en",
+        "updated_at": "2026-01-01T00:00:00Z",
+        "source": "ai",
+    }
+    CARE_INFO_SCHEMA(structured)
+    normalized = normalize_care_info(structured)
+    assert normalized is not None
+    assert normalized["light_level"] == "bright_indirect"
+    assert normalized["temp_min_c"] == 18.0
+    assert normalized["temp_max_c"] == 28.0
+    assert normalized["humidity_min_pct"] == 50
+    assert normalized["humidity_max_pct"] == 80
+
+    # Round-trip through storage.async_save / async_load
+    storage = FlowerManagementStorage(hass)
+    data = await storage.async_load()
+    data["flowers"]["f_needs"] = {
+        "id": "f_needs",
+        "floor_id": "floor_1",
+        "room_id": None,
+        "zone_id": None,
+        "name": "Monstera",
+        "x": 1.0,
+        "y": 1.0,
+        "z": 0.0,
+        "diameter_m": 0.35,
+        "watering_interval_days": 7,
+        "due_soon_hours": 24,
+        "moisture_entity_id": None,
+        "moisture_low_threshold": None,
+        "watering_history": [],
+        "photos": [],
+        "care_info": structured,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z",
+    }
+    await storage.async_save(data)
+    reloaded = await storage.async_load()
+    reloaded_care = reloaded["flowers"]["f_needs"]["care_info"]
+    assert reloaded_care["light_level"] == "bright_indirect"
+    assert reloaded_care["temp_min_c"] == 18.0
+    assert reloaded_care["temp_max_c"] == 28.0
+    assert reloaded_care["humidity_min_pct"] == 50
+    assert reloaded_care["humidity_max_pct"] == 80

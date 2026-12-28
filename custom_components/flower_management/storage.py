@@ -11,6 +11,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import (
+    CARE_HUMIDITY_MAX_PCT,
+    CARE_HUMIDITY_MIN_PCT,
+    CARE_TEMP_MAX_LOWER_C,
+    CARE_TEMP_MAX_UPPER_C,
+    CARE_TEMP_MIN_LOWER_C,
+    CARE_TEMP_MIN_UPPER_C,
     COORD_PRECISION,
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_FLOOR_ID,
@@ -28,6 +34,7 @@ from .const import (
     MAX_NFC_TAG_ID_LENGTH,
     MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
+    PLANT_LIGHT_LEVELS,
     SCHEMA_VERSION,
     STORAGE_KEY,
     STORAGE_VERSION,
@@ -86,7 +93,74 @@ def _normalize_optional_entity_id(value: Any) -> str | None:
     return stripped if stripped else None
 
 
-_VALID_LIGHT_LEVELS = frozenset({"full_sun", "bright_indirect", "medium_indirect", "low_light"})
+_VALID_LIGHT_LEVELS = frozenset(PLANT_LIGHT_LEVELS)
+
+
+def _clamp_optional_float(value: Any, low: float, high: float, digits: int = 1) -> float | None:
+    """Return a finite float clamped to [low, high], or None when absent/invalid."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(num):
+        return None
+    clamped = max(low, min(high, num))
+    return round(clamped, digits) if digits > 0 else float(round(clamped))
+
+
+def normalize_care_info(value: Any) -> dict[str, Any] | None:
+    """Normalize optional PlantCareInfo including structured light/climate needs."""
+    if not isinstance(value, dict):
+        return None
+    normalized = deepcopy(value)
+
+    raw_light = normalized.get("light_level")
+    if isinstance(raw_light, str):
+        cleaned_light = raw_light.strip().lower().replace("-", "_").replace(" ", "_")
+        if cleaned_light in _VALID_LIGHT_LEVELS:
+            normalized["light_level"] = cleaned_light
+        else:
+            normalized.pop("light_level", None)
+    else:
+        normalized.pop("light_level", None)
+
+    temp_min = _clamp_optional_float(
+        normalized.get("temp_min_c"), CARE_TEMP_MIN_LOWER_C, CARE_TEMP_MIN_UPPER_C, digits=1
+    )
+    temp_max = _clamp_optional_float(
+        normalized.get("temp_max_c"), CARE_TEMP_MAX_LOWER_C, CARE_TEMP_MAX_UPPER_C, digits=1
+    )
+    if temp_min is not None and temp_max is not None and temp_min > temp_max:
+        temp_min, temp_max = temp_max, temp_min
+    if temp_min is not None:
+        normalized["temp_min_c"] = temp_min
+    else:
+        normalized.pop("temp_min_c", None)
+    if temp_max is not None:
+        normalized["temp_max_c"] = temp_max
+    else:
+        normalized.pop("temp_max_c", None)
+
+    hum_min = _clamp_optional_float(
+        normalized.get("humidity_min_pct"), CARE_HUMIDITY_MIN_PCT, CARE_HUMIDITY_MAX_PCT, digits=0
+    )
+    hum_max = _clamp_optional_float(
+        normalized.get("humidity_max_pct"), CARE_HUMIDITY_MIN_PCT, CARE_HUMIDITY_MAX_PCT, digits=0
+    )
+    if hum_min is not None and hum_max is not None and hum_min > hum_max:
+        hum_min, hum_max = hum_max, hum_min
+    if hum_min is not None:
+        normalized["humidity_min_pct"] = int(hum_min)
+    else:
+        normalized.pop("humidity_min_pct", None)
+    if hum_max is not None:
+        normalized["humidity_max_pct"] = int(hum_max)
+    else:
+        normalized.pop("humidity_max_pct", None)
+
+    return normalized
 
 
 def _normalize_sunlight_estimate(value: Any) -> dict[str, Any] | None:
@@ -375,7 +449,7 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
             for photo in (flower.get("photos") or [])
             if isinstance(photo, dict)
         ],
-        "care_info": deepcopy(flower.get("care_info")),
+        "care_info": normalize_care_info(flower.get("care_info")),
         "created_at": str(flower.get("created_at") or ""),
         "updated_at": str(flower.get("updated_at") or ""),
     }

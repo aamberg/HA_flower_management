@@ -172,6 +172,11 @@ export interface PlantPhoto {
 export interface PlantCareInfo {
   summary: string;
   light_needs?: string;
+  light_level?: PlantLightLevel;
+  temp_min_c?: number;
+  temp_max_c?: number;
+  humidity_min_pct?: number;
+  humidity_max_pct?: number;
   watering_notes?: string;
   soil_needs?: string;
   suggested_watering_interval_days?: number;
@@ -387,6 +392,11 @@ export interface AiPlantResult {
   suggested_name?: string;
   care_summary: string;
   light_needs?: string;
+  light_level?: PlantLightLevel;
+  temp_min_c?: number;
+  temp_max_c?: number;
+  humidity_min_pct?: number;
+  humidity_max_pct?: number;
   watering_notes?: string;
   soil_needs?: string;
   suggested_watering_interval_days?: number;

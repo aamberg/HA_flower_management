@@ -769,6 +769,11 @@ export class MockApiClient implements ApiClient {
       flower.care_info = {
         summary: result.care_summary,
         light_needs: result.light_needs,
+        light_level: result.light_level,
+        temp_min_c: result.temp_min_c,
+        temp_max_c: result.temp_max_c,
+        humidity_min_pct: result.humidity_min_pct,
+        humidity_max_pct: result.humidity_max_pct,
         watering_notes: result.watering_notes,
         soil_needs: result.soil_needs,
         suggested_watering_interval_days: result.suggested_watering_interval_days,

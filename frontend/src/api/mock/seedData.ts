@@ -296,6 +296,11 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
       care_info: {
         summary: "Bright indirect light; let the top 2–3 cm of soil dry between waterings.",
         light_needs: "Bright indirect light",
+        light_level: "bright_indirect",
+        temp_min_c: 18,
+        temp_max_c: 29,
+        humidity_min_pct: 50,
+        humidity_max_pct: 80,
         watering_notes: "Water every 7 days in spring/summer; less in winter.",
         soil_needs: "Chunky, well-draining aroid mix",
         suggested_watering_interval_days: 7,
@@ -357,6 +362,11 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
       care_info: {
         summary: "Loves sunny windowsills and consistently moist (never soggy) soil.",
         light_needs: "Full sun (6+ hours)",
+        light_level: "full_sun",
+        temp_min_c: 18,
+        temp_max_c: 28,
+        humidity_min_pct: 40,
+        humidity_max_pct: 65,
         watering_notes: "Check soil every 2–3 days and pinch flower buds.",
         soil_needs: "Rich, moist potting soil",
         suggested_watering_interval_days: 3,

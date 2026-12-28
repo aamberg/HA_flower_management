@@ -35,6 +35,15 @@ DEFAULT_PLACEABLE_DEPTH_M = 0.5
 DEFAULT_PLACEABLE_HEIGHT_M = 0.75
 MAX_PLACEABLES = 500
 
+# Plant light levels & environmental needs bounds
+PLANT_LIGHT_LEVELS = ("full_sun", "bright_indirect", "medium_indirect", "low_light")
+CARE_TEMP_MIN_LOWER_C = -10.0
+CARE_TEMP_MIN_UPPER_C = 45.0
+CARE_TEMP_MAX_LOWER_C = -10.0
+CARE_TEMP_MAX_UPPER_C = 50.0
+CARE_HUMIDITY_MIN_PCT = 0.0
+CARE_HUMIDITY_MAX_PCT = 100.0
+
 # Flower status values
 STATUS_OK = "ok"
 STATUS_DUE_SOON = "due_soon"
