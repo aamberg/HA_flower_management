@@ -5,7 +5,8 @@ from __future__ import annotations
 import asyncio
 import math
 from collections import deque
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
@@ -359,7 +360,7 @@ class FlowerManagementCoordinator:
     ) -> None:
         """Persist an auto-detected watering event under lock with rollback on save error."""
         try:
-            async with self._lock:
+            async with self._transaction():
                 if self._unloaded:
                     return
                 flower = self.data.get("flowers", {}).get(flower_id)
@@ -368,7 +369,6 @@ class FlowerManagementCoordinator:
                 if _is_in_auto_water_cooldown(flower, recorded_at):
                     return
 
-                previous_flower = deepcopy(flower)
                 ts_iso = format_iso_utc(recorded_at)
                 event: dict[str, Any] = {
                     "id": f"water_{uuid4().hex[:8]}",
@@ -385,11 +385,7 @@ class FlowerManagementCoordinator:
                     del history[: len(history) - MAX_WATERING_HISTORY_PER_FLOWER]
                 flower.pop("snoozed_until", None)
                 flower["updated_at"] = format_iso_utc(self._now_utc())
-                try:
-                    await self._async_persist_and_notify()
-                except Exception:
-                    self.data.get("flowers", {})[flower_id] = previous_flower
-                    raise
+                await self._async_persist_and_notify()
         finally:
             if self._pending_auto_water_flowers.get(flower_id) is pending_token:
                 self._pending_auto_water_flowers.pop(flower_id, None)
@@ -752,6 +748,17 @@ class FlowerManagementCoordinator:
             ),
         }
 
+    @asynccontextmanager
+    async def _transaction(self) -> AsyncIterator[None]:
+        """Acquire lock and roll back self.data if mutation or persistence fails."""
+        async with self._lock:
+            snapshot = deepcopy(self.data)
+            try:
+                yield
+            except Exception:
+                self.data = snapshot
+                raise
+
     async def _async_persist_and_notify(self) -> None:
         """Save current state, refresh subscriptions/timers, and notify listeners."""
         self.data = await self.storage.async_save(self.data)
@@ -771,7 +778,7 @@ class FlowerManagementCoordinator:
         north_angle_deg: float | None = None,
     ) -> dict[str, Any]:
         """Save floor geometry and recompute room_id/zone_id for flowers on that floor."""
-        async with self._lock:
+        async with self._transaction():
             floor = self.get_floor(floor_id)
             if floor is None:
                 raise KeyError(f"Unknown floor_id: {floor_id}")
@@ -825,7 +832,7 @@ class FlowerManagementCoordinator:
         north_angle_deg: float | None = None,
     ) -> dict[str, Any]:
         """Create or update a floor."""
-        async with self._lock:
+        async with self._transaction():
             options = self.entry.options or {}
             default_height = float(options.get(CONF_DEFAULT_WALL_HEIGHT_M, DEFAULT_WALL_HEIGHT_M))
             default_thickness = float(
@@ -871,7 +878,7 @@ class FlowerManagementCoordinator:
 
     async def async_delete_floor(self, floor_id: str) -> dict[str, Any]:
         """Delete a floor (refusing if it is the last remaining floor)."""
-        async with self._lock:
+        async with self._transaction():
             floors = self.data.get("floors", [])
             if len(floors) <= 1:
                 raise ValueError("Cannot delete the last remaining floor.")
@@ -897,16 +904,17 @@ class FlowerManagementCoordinator:
             }
 
             await self._async_persist_and_notify()
-            for removed_fid in removed_flower_ids:
-                await self.photo_store.async_delete_flower_photos(self.hass, removed_fid)
-            return self.get_state_payload()
+            payload = self.get_state_payload()
+        for removed_fid in removed_flower_ids:
+            await self.photo_store.async_delete_flower_photos(self.hass, removed_fid)
+        return payload
 
     async def async_upsert_flower(
         self,
         payload: dict[str, Any],
     ) -> dict[str, Any]:
         """Create or update a flower and auto-assign its enclosing room."""
-        async with self._lock:
+        async with self._transaction():
             now_iso = format_iso_utc(datetime.now(UTC))
             options = self.entry.options or {}
             default_due_soon = float(
@@ -1073,21 +1081,21 @@ class FlowerManagementCoordinator:
 
     async def async_delete_flower(self, flower_id: str) -> dict[str, Any]:
         """Delete a flower from storage and remove its photo files from disk."""
-        async with self._lock:
+        async with self._transaction():
             flowers = self.data.get("flowers", {})
             if flower_id not in flowers:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
             removed = flowers.pop(flower_id)
             await self._async_persist_and_notify()
-            await self.photo_store.async_delete_flower_photos(self.hass, flower_id)
-            return cast(dict[str, Any], removed)
+        await self.photo_store.async_delete_flower_photos(self.hass, flower_id)
+        return cast(dict[str, Any], removed)
 
     async def async_upsert_placeable(
         self,
         payload: dict[str, Any],
     ) -> dict[str, Any]:
         """Create or update a placeable item (furniture/decoration/HA entity)."""
-        async with self._lock:
+        async with self._transaction():
             placeables = self.data.setdefault("placeables", {})
             placeable_id = payload.get("id") or f"place_{uuid4().hex[:8]}"
             existing = placeables.get(placeable_id)
@@ -1217,7 +1225,7 @@ class FlowerManagementCoordinator:
 
     async def async_delete_placeable(self, placeable_id: str) -> dict[str, Any]:
         """Delete a placeable item from storage."""
-        async with self._lock:
+        async with self._transaction():
             placeables = self.data.get("placeables", {})
             if placeable_id not in placeables:
                 raise KeyError(f"Unknown placeable_id: {placeable_id}")
@@ -1233,7 +1241,7 @@ class FlowerManagementCoordinator:
         source: str = WATERING_EVENT_SOURCE_MANUAL,
     ) -> dict[str, Any]:
         """Append a watering event to a flower and persist."""
-        async with self._lock:
+        async with self._transaction():
             flower = self.data.get("flowers", {}).get(flower_id)
             if flower is None:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
@@ -1269,7 +1277,7 @@ class FlowerManagementCoordinator:
         clear: bool = False,
     ) -> dict[str, Any]:
         """Set or clear snoozed_until for a flower and persist."""
-        async with self._lock:
+        async with self._transaction():
             flower = self.data.get("flowers", {}).get(flower_id)
             if flower is None:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
@@ -1296,7 +1304,7 @@ class FlowerManagementCoordinator:
 
         Returns list of {"flower_id", "event_id"} pairs for atomic batch Undo.
         """
-        async with self._lock:
+        async with self._transaction():
             flowers = self.data.get("flowers", {})
             now_utc = self._now_utc()
             parsed = parse_iso_datetime(timestamp) if timestamp else None
@@ -1340,7 +1348,7 @@ class FlowerManagementCoordinator:
         events: list[dict[str, str]],
     ) -> int:
         """Remove multiple watering events in one persist/notify cycle."""
-        async with self._lock:
+        async with self._transaction():
             flowers = self.data.get("flowers", {})
             events_by_flower: dict[str, set[str]] = {}
             for item in events:
@@ -1373,7 +1381,7 @@ class FlowerManagementCoordinator:
         event_id: str,
     ) -> None:
         """Remove a watering event (undo accidental watering)."""
-        async with self._lock:
+        async with self._transaction():
             flower = self.data.get("flowers", {}).get(flower_id)
             if flower is None:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
@@ -1393,7 +1401,7 @@ class FlowerManagementCoordinator:
         photo: dict[str, Any],
     ) -> dict[str, Any]:
         """Append a timestamped status photo to a flower."""
-        async with self._lock:
+        async with self._transaction():
             flower = self.data.get("flowers", {}).get(flower_id)
             if flower is None:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
@@ -1409,9 +1417,9 @@ class FlowerManagementCoordinator:
                 flower["photos"] = [p for idx, p in enumerate(photos) if idx not in evict_set]
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
-            for old_photo in evicted:
-                await self.photo_store.async_delete_photo_files(self.hass, flower_id, old_photo)
-            return deepcopy(photo)
+        for old_photo in evicted:
+            await self.photo_store.async_delete_photo_files(self.hass, flower_id, old_photo)
+        return deepcopy(photo)
 
     async def async_update_photo(
         self,
@@ -1421,7 +1429,7 @@ class FlowerManagementCoordinator:
         milestone_label: Any = _UNSET,
     ) -> dict[str, Any]:
         """Update a photo's milestone pin flag and/or optional label."""
-        async with self._lock:
+        async with self._transaction():
             for flower in self.data.get("flowers", {}).values():
                 photos = flower.get("photos", [])
                 for photo in photos:
@@ -1471,7 +1479,8 @@ class FlowerManagementCoordinator:
         photo_id: str,
     ) -> tuple[str, dict[str, Any]]:
         """Remove a photo metadata entry and its files on disk."""
-        async with self._lock:
+        removed_pair: tuple[str, dict[str, Any]] | None = None
+        async with self._transaction():
             for flower_id, flower in self.data.get("flowers", {}).items():
                 photos = flower.get("photos", [])
                 for idx, photo in enumerate(photos):
@@ -1479,11 +1488,14 @@ class FlowerManagementCoordinator:
                         removed = photos.pop(idx)
                         flower["updated_at"] = format_iso_utc(datetime.now(UTC))
                         await self._async_persist_and_notify()
-                        await self.photo_store.async_delete_photo_files(
-                            self.hass, flower_id, removed
-                        )
-                        return flower_id, removed
-            raise KeyError(f"Unknown photo_id: {photo_id}")
+                        removed_pair = (flower_id, removed)
+                        break
+                if removed_pair is not None:
+                    break
+            if removed_pair is None:
+                raise KeyError(f"Unknown photo_id: {photo_id}")
+        await self.photo_store.async_delete_photo_files(self.hass, removed_pair[0], removed_pair[1])
+        return removed_pair
 
     async def async_update_care_info(
         self,
@@ -1492,7 +1504,7 @@ class FlowerManagementCoordinator:
         ai_health_note: str | None = None,
     ) -> dict[str, Any]:
         """Update a flower's care_info and optionally annotate its latest photo."""
-        async with self._lock:
+        async with self._transaction():
             flower = self.data.get("flowers", {}).get(flower_id)
             if flower is None:
                 raise KeyError(f"Unknown flower_id: {flower_id}")

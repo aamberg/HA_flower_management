@@ -592,3 +592,62 @@ async def test_auto_water_stale_task_does_not_clear_newer_pending_guard(
     assert coordinator._pending_auto_water_flowers.get("f_guard") is new_token
 
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_coordinator_transactions_roll_back_on_save_failure(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    """Manual watering, flower upsert, and flower delete all roll back on save failure."""
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator: FlowerManagementCoordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_tx",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Original Name",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 7,
+        }
+    )
+
+    deleted_disk_photos: list[str] = []
+
+    async def _track_delete_photos(_hass: Any, fid: str) -> None:
+        deleted_disk_photos.append(fid)
+
+    async def _failing_save(_data: dict[str, Any]) -> dict[str, Any]:
+        raise OSError("storage write failed")
+
+    coordinator.photo_store.async_delete_flower_photos = _track_delete_photos  # type: ignore[method-assign]
+    coordinator.storage.async_save = _failing_save  # type: ignore[method-assign]
+
+    # Failed manual watering rolls back watering_history
+    with pytest.raises(OSError, match="storage write failed"):
+        await coordinator.async_water_flower("f_tx", note="Should roll back")
+    assert coordinator.data["flowers"]["f_tx"]["watering_history"] == []
+
+    # Failed flower upsert rolls back name/position edits
+    with pytest.raises(OSError, match="storage write failed"):
+        await coordinator.async_upsert_flower(
+            {
+                "id": "f_tx",
+                "floor_id": DEFAULT_FLOOR_ID,
+                "name": "Mutated Name",
+                "x": 2.0,
+                "y": 2.0,
+                "diameter_m": 0.3,
+            }
+        )
+    assert coordinator.data["flowers"]["f_tx"]["name"] == "Original Name"
+
+    # Failed flower delete rolls back removal AND does not delete disk photos
+    with pytest.raises(OSError, match="storage write failed"):
+        await coordinator.async_delete_flower("f_tx")
+    assert "f_tx" in coordinator.data["flowers"]
+    assert deleted_disk_photos == []
+
+    assert await async_unload_entry(hass, config_entry) is True
