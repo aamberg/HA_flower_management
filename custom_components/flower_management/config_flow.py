@@ -265,7 +265,6 @@ class FlowerManagementOptionsFlow(OptionsFlow):
                         max=MAX_AI_TIMEOUT_SECONDS,
                         step=5,
                         mode=selector.NumberSelectorMode.BOX,
-                        unit_of_measurement="s",
                     )
                 ),
             }
