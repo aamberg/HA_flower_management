@@ -93,6 +93,25 @@
   --fm-status-unknown-bg: rgba(156, 163, 175, 0.16);
 }
 
+/* Explicit Emerald palette overrides (bypass Home Assistant neutral gray vars) */
+.fm-root[data-theme="light"][data-palette="emerald"] {
+  --fm-bg: #f4f6f4;
+  --fm-surface: #ffffff;
+  --fm-surface-elevated: #eef2ee;
+  --fm-text: #1b241d;
+  --fm-text-muted: #5c6b5f;
+  --fm-divider: rgba(27, 36, 29, 0.12);
+}
+
+.fm-root[data-theme="dark"][data-palette="emerald"] {
+  --fm-bg: #111614;
+  --fm-surface: #1a211e;
+  --fm-surface-elevated: #232d28;
+  --fm-text: #ebf2ec;
+  --fm-text-muted: #9fb0a3;
+  --fm-divider: rgba(235, 242, 236, 0.14);
+}
+
 .fm-root {
   background: var(--fm-bg);
   color: var(--fm-text);

@@ -49,6 +49,7 @@
         "title": "General & Floorplan Settings",
         "description": "Configure default watering thresholds, wall dimensions, NFC scanning, and native Home Assistant Calendar/To-Do entities.",
         "data": {
+          "panel_theme": "Panel theme",
           "default_due_soon_hours": "Default 'due soon' threshold (hours)",
           "default_wall_height_m": "Default wall height (meters)",
           "default_wall_thickness_m": "Default wall thickness (meters)",
@@ -69,6 +70,13 @@
         "ha_ai_task": "Home Assistant AI Task (Recommended)",
         "gemini": "Google Gemini API (Direct)",
         "openai_compatible": "OpenAI-compatible API (Direct)"
+      }
+    },
+    "panel_theme": {
+      "options": {
+        "auto": "Follow Home Assistant Theme",
+        "emerald_dark": "Dark Emerald",
+        "emerald_light": "Light Emerald"
       }
     }
   }

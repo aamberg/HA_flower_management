@@ -49,6 +49,7 @@
         "title": "Allgemeine & Grundriss-Einstellungen",
         "description": "Konfiguriere Gießschwellen, Wandmaße, NFC-Scanning sowie native Home-Assistant-Kalender- und To-Do-Entitäten.",
         "data": {
+          "panel_theme": "Panel-Design",
           "default_due_soon_hours": "Standard-Schwelle für „Bald fällig“ (Stunden)",
           "default_wall_height_m": "Standard-Wandhöhe (Meter)",
           "default_wall_thickness_m": "Standard-Wandstärke (Meter)",
@@ -69,6 +70,13 @@
         "ha_ai_task": "Home Assistant AI Task (Empfohlen)",
         "gemini": "Google Gemini API (Direkt)",
         "openai_compatible": "OpenAI-kompatible API (Direkt)"
+      }
+    },
+    "panel_theme": {
+      "options": {
+        "auto": "Home-Assistant-Design folgen",
+        "emerald_dark": "Dunkles Smaragdgrün",
+        "emerald_light": "Helles Smaragdgrün"
       }
     }
   }

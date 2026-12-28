@@ -38,6 +38,7 @@ from .const import (
     CONF_ENABLE_CALENDAR,
     CONF_ENABLE_TODO,
     CONF_NFC_AUTO_WATER,
+    CONF_PANEL_THEME,
     DEFAULT_AI_TIMEOUT_SECONDS,
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_OPENAI_BASE_URL,
@@ -46,6 +47,8 @@ from .const import (
     DOMAIN,
     MAX_AI_TIMEOUT_SECONDS,
     MIN_AI_TIMEOUT_SECONDS,
+    PANEL_THEME_AUTO,
+    PANEL_THEMES,
     PANEL_TITLE,
 )
 
@@ -342,10 +345,26 @@ class FlowerManagementOptionsFlow(OptionsFlow):
             )
             merged[CONF_ENABLE_CALENDAR] = bool(merged.get(CONF_ENABLE_CALENDAR, True))
             merged[CONF_ENABLE_TODO] = bool(merged.get(CONF_ENABLE_TODO, True))
+            raw_theme = str(merged.get(CONF_PANEL_THEME, PANEL_THEME_AUTO) or PANEL_THEME_AUTO)
+            merged[CONF_PANEL_THEME] = raw_theme if raw_theme in PANEL_THEMES else PANEL_THEME_AUTO
             return self.async_create_entry(title="", data=merged)
+
+        current_theme = str(current.get(CONF_PANEL_THEME, PANEL_THEME_AUTO) or PANEL_THEME_AUTO)
+        if current_theme not in PANEL_THEMES:
+            current_theme = PANEL_THEME_AUTO
 
         schema = vol.Schema(
             {
+                vol.Optional(
+                    CONF_PANEL_THEME,
+                    default=current_theme,
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=PANEL_THEMES,
+                        translation_key="panel_theme",
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                    )
+                ),
                 vol.Optional(
                     CONF_DEFAULT_DUE_SOON_HOURS,
                     default=int(

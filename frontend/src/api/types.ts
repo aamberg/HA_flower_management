@@ -281,6 +281,8 @@ export interface LastScannedTag {
   scanned_at: string;
 }
 
+export type PanelTheme = "auto" | "emerald_dark" | "emerald_light";
+
 export interface FlowerManagementStatePayload {
   data: FlowerManagementData;
   flower_statuses: Record<string, ComputedFlowerStatus>;
@@ -290,6 +292,7 @@ export interface FlowerManagementStatePayload {
   zone_climate: Record<string, ZoneClimateReadings>;
   opening_states: Record<string, OpeningStateReading>;
   ai_available: boolean;
+  panel_theme?: PanelTheme;
   location?: HomeLocation;
   last_scanned_tag?: LastScannedTag | null;
 }
