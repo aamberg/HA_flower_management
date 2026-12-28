@@ -168,6 +168,13 @@
   color: #ffffff;
 }
 
+.fm-photo-pin-btn.is-pinned:hover:not(:disabled) {
+  background: var(--fm-primary);
+  border-color: var(--fm-primary);
+  color: #ffffff;
+  filter: brightness(0.92);
+}
+
 .fm-photo-pin-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;

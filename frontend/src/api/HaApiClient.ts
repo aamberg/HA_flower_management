@@ -28,6 +28,9 @@ const DOMAIN = "flower_management";
 export class HaApiClient implements ApiClient {
   private hass: HomeAssistant;
   private photoObjectUrls = new Map<string, string>();
+  private inFlightPhotoFetches = new Map<string, Promise<string>>();
+  private deletedPhotoIds = new Set<string>();
+  private disposed = false;
 
   constructor(hass: HomeAssistant) {
     this.hass = hass;
@@ -38,10 +41,13 @@ export class HaApiClient implements ApiClient {
   }
 
   public dispose(): void {
+    this.disposed = true;
     for (const url of this.photoObjectUrls.values()) {
       URL.revokeObjectURL(url);
     }
     this.photoObjectUrls.clear();
+    this.inFlightPhotoFetches.clear();
+    this.deletedPhotoIds.clear();
   }
 
   async getState(): Promise<FlowerManagementStatePayload> {
@@ -269,7 +275,9 @@ export class HaApiClient implements ApiClient {
     if (!response.ok) {
       throw new Error(`Photo upload failed (${response.status})`);
     }
-    return (await response.json()) as PlantPhoto;
+    const created = (await response.json()) as PlantPhoto;
+    this.deletedPhotoIds.delete(created.id);
+    return created;
   }
 
   async updatePhoto(
@@ -296,8 +304,10 @@ export class HaApiClient implements ApiClient {
     if (!response.ok) {
       throw new Error(`Photo delete failed (${response.status})`);
     }
+    this.deletedPhotoIds.add(photoId);
     for (const size of ["full", "thumb"] as const) {
       const key = `${photoId}:${size}`;
+      this.inFlightPhotoFetches.delete(key);
       const existing = this.photoObjectUrls.get(key);
       if (existing) {
         URL.revokeObjectURL(existing);
@@ -307,21 +317,51 @@ export class HaApiClient implements ApiClient {
   }
 
   async getPhotoUrl(photoId: string, size: "full" | "thumb" = "full"): Promise<string> {
+    if (this.disposed || this.deletedPhotoIds.has(photoId)) {
+      throw new Error(`Photo ${photoId} is no longer available`);
+    }
     const cacheKey = `${photoId}:${size}`;
     const cached = this.photoObjectUrls.get(cacheKey);
     if (cached) {
       return cached;
     }
-    const response = await this.authenticatedFetch(
-      `/api/${DOMAIN}/photos/${encodeURIComponent(photoId)}?size=${size}`,
-    );
-    if (!response.ok) {
-      throw new Error(`Failed to fetch photo (${response.status})`);
+    const existingFetch = this.inFlightPhotoFetches.get(cacheKey);
+    if (existingFetch) {
+      return existingFetch;
     }
-    const blob = await response.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    this.photoObjectUrls.set(cacheKey, objectUrl);
-    return objectUrl;
+
+    const fetchPromise = (async () => {
+      const response = await this.authenticatedFetch(
+        `/api/${DOMAIN}/photos/${encodeURIComponent(photoId)}?size=${size}`,
+      );
+      if (!response.ok) {
+        throw new Error(`Failed to fetch photo (${response.status})`);
+      }
+      const blob = await response.blob();
+      if (this.disposed || this.deletedPhotoIds.has(photoId)) {
+        throw new Error(`Photo ${photoId} was deleted while loading`);
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      if (this.disposed || this.deletedPhotoIds.has(photoId)) {
+        URL.revokeObjectURL(objectUrl);
+        throw new Error(`Photo ${photoId} was deleted while loading`);
+      }
+      const previous = this.photoObjectUrls.get(cacheKey);
+      if (previous && previous !== objectUrl) {
+        URL.revokeObjectURL(previous);
+      }
+      this.photoObjectUrls.set(cacheKey, objectUrl);
+      return objectUrl;
+    })();
+
+    this.inFlightPhotoFetches.set(cacheKey, fetchPromise);
+    try {
+      return await fetchPromise;
+    } finally {
+      if (this.inFlightPhotoFetches.get(cacheKey) === fetchPromise) {
+        this.inFlightPhotoFetches.delete(cacheKey);
+      }
+    }
   }
 
   async askAi(input: AskAiInput): Promise<AiPlantResult> {

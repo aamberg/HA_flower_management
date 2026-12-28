@@ -35,6 +35,8 @@ export interface PhotoTimelineProps {
   onDeletePhoto: (photoId: string) => Promise<void>;
 }
 
+type PhotoTimelineMode = "timeline" | "lightbox" | "compare";
+
 export function PhotoTimeline({
   t,
   language,
@@ -46,6 +48,13 @@ export function PhotoTimeline({
   onDeletePhoto,
 }: PhotoTimelineProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const mountedRef = useRef(true);
+  const activeFlowerIdRef = useRef(flowerId);
+  activeFlowerIdRef.current = flowerId;
+  const requestedThumbIdsRef = useRef<Set<string>>(new Set());
+  const pinActionInFlightRef = useRef(false);
+  const unpinIntentRef = useRef(false);
+
   const [selectedId, setSelectedId] = useState<string | null>(
     photos.length > 0 ? (photos[photos.length - 1]?.id ?? null) : null,
   );
@@ -53,11 +62,21 @@ export function PhotoTimeline({
   const [thumbUrls, setThumbUrls] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [updatingPin, setUpdatingPin] = useState(false);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [compareMode, setCompareMode] = useState(false);
+  const [deletingPhotoId, setDeletingPhotoId] = useState<string | null>(null);
+  const [mode, setMode] = useState<PhotoTimelineMode>("timeline");
   const [compareBeforeId, setCompareBeforeId] = useState<string | null>(null);
   const [compareAfterId, setCompareAfterId] = useState<string | null>(null);
   const [labelDraft, setLabelDraft] = useState("");
+
+  const lightboxOpen = mode === "lightbox";
+  const compareMode = mode === "compare";
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const milestones = useMemo(() => getMilestonePhotos(photos), [photos]);
   const unpinnedCount = photos.length - milestones.length;
@@ -67,12 +86,11 @@ export function PhotoTimeline({
   useEffect(() => {
     if (photos.length === 0) {
       setSelectedId(null);
-      setLightboxOpen(false);
-      setCompareMode(false);
+      setMode("timeline");
       return;
     }
     if (photos.length < 2) {
-      setCompareMode(false);
+      setMode((prev) => (prev === "compare" ? "timeline" : prev));
     }
     setSelectedId((prev) => {
       if (prev && photos.some((p) => p.id === prev)) {
@@ -98,10 +116,15 @@ export function PhotoTimeline({
     );
   }, [photos]);
 
-  // Reset compare mode when switching flowers
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset compare state only when flowerId changes
+  // Cleanly reset all transient gallery state when switching flowers
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset gallery state only when flowerId changes
   useEffect(() => {
-    setCompareMode(false);
+    requestedThumbIdsRef.current.clear();
+    unpinIntentRef.current = false;
+    setMode("timeline");
+    setHeroUrl("");
+    setThumbUrls({});
+    setSelectedId(photos.length > 0 ? (photos[photos.length - 1]?.id ?? null) : null);
     const defaults = getDefaultComparePhotoIds(photos);
     setCompareBeforeId(defaults.beforeId);
     setCompareAfterId(defaults.afterId);
@@ -123,30 +146,39 @@ export function PhotoTimeline({
       setHeroUrl("");
       return;
     }
-    void getPhotoUrl(activePhotoId, "full").then((url) => {
-      if (!cancelled) {
-        setHeroUrl(url);
-      }
-    });
+    void getPhotoUrl(activePhotoId, "full")
+      .then((url) => {
+        if (!cancelled) {
+          setHeroUrl(url);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHeroUrl("");
+        }
+      });
     return () => {
       cancelled = true;
     };
   }, [activePhotoId, getPhotoUrl]);
 
   useEffect(() => {
-    let cancelled = false;
+    const targetFlowerId = flowerId;
     for (const photo of photos) {
-      if (thumbUrls[photo.id]) continue;
-      void getPhotoUrl(photo.id, "thumb").then((url) => {
-        if (!cancelled && url) {
-          setThumbUrls((prev) => ({ ...prev, [photo.id]: url }));
-        }
-      });
+      if (requestedThumbIdsRef.current.has(photo.id)) continue;
+      requestedThumbIdsRef.current.add(photo.id);
+      void getPhotoUrl(photo.id, "thumb")
+        .then((url) => {
+          if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !url) return;
+          setThumbUrls((prev) => (prev[photo.id] === url ? prev : { ...prev, [photo.id]: url }));
+        })
+        .catch(() => {
+          if (activeFlowerIdRef.current === targetFlowerId) {
+            requestedThumbIdsRef.current.delete(photo.id);
+          }
+        });
     }
-    return () => {
-      cancelled = true;
-    };
-  }, [photos, getPhotoUrl, thumbUrls]);
+  }, [flowerId, photos, getPhotoUrl]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -161,9 +193,11 @@ export function PhotoTimeline({
   };
 
   const handleToggleMilestone = async () => {
-    if (!activePhoto || updatingPin) return;
+    unpinIntentRef.current = false;
+    if (!activePhoto || updatingPin || pinActionInFlightRef.current) return;
     const nextPinned = !activePhoto.is_milestone;
     if (nextPinned && atMilestoneCap) return;
+    pinActionInFlightRef.current = true;
     setUpdatingPin(true);
     try {
       await onUpdatePhoto({
@@ -171,15 +205,27 @@ export function PhotoTimeline({
         is_milestone: nextPinned,
       });
     } finally {
-      setUpdatingPin(false);
+      pinActionInFlightRef.current = false;
+      if (mountedRef.current) {
+        setUpdatingPin(false);
+      }
     }
   };
 
   const handleSaveMilestoneLabel = async () => {
-    if (!activePhoto || !activePhoto.is_milestone) return;
+    if (
+      !activePhoto ||
+      !activePhoto.is_milestone ||
+      updatingPin ||
+      pinActionInFlightRef.current ||
+      unpinIntentRef.current
+    ) {
+      return;
+    }
     const trimmed = labelDraft.trim().slice(0, MAX_MILESTONE_LABEL_LENGTH);
     const current = activePhoto.milestone_label ?? "";
     if (trimmed === current) return;
+    pinActionInFlightRef.current = true;
     setUpdatingPin(true);
     try {
       await onUpdatePhoto({
@@ -188,13 +234,28 @@ export function PhotoTimeline({
         milestone_label: trimmed || null,
       });
     } finally {
-      setUpdatingPin(false);
+      pinActionInFlightRef.current = false;
+      if (mountedRef.current) {
+        setUpdatingPin(false);
+      }
+    }
+  };
+
+  const handleDeleteActivePhoto = async (photoId: string) => {
+    if (deletingPhotoId !== null) return;
+    setDeletingPhotoId(photoId);
+    try {
+      await onDeletePhoto(photoId);
+    } finally {
+      if (mountedRef.current) {
+        setDeletingPhotoId(null);
+      }
     }
   };
 
   const handleToggleCompareMode = () => {
     if (photos.length < 2) return;
-    if (!compareMode) {
+    if (mode !== "compare") {
       const defaults = getDefaultComparePhotoIds(photos);
       setCompareBeforeId((prev) =>
         prev && photos.some((p) => p.id === prev) ? prev : defaults.beforeId,
@@ -202,9 +263,9 @@ export function PhotoTimeline({
       setCompareAfterId((prev) =>
         prev && photos.some((p) => p.id === prev) ? prev : defaults.afterId,
       );
-      setCompareMode(true);
+      setMode("compare");
     } else {
-      setCompareMode(false);
+      setMode("timeline");
     }
   };
 
@@ -215,7 +276,7 @@ export function PhotoTimeline({
 
   const handleSelectPhoto = (photoId: string) => {
     setSelectedId(photoId);
-    setCompareMode(false);
+    setMode("timeline");
   };
 
   // Display newest first in timeline strip
@@ -233,7 +294,7 @@ export function PhotoTimeline({
               type="button"
               className={`fm-photo-mode-btn ${!compareMode ? "is-active" : ""}`}
               aria-pressed={!compareMode}
-              onClick={() => setCompareMode(false)}
+              onClick={() => setMode("timeline")}
             >
               <Images size={13} aria-hidden="true" />
               <span>{t("plant.photoModeTimeline")}</span>
@@ -287,7 +348,7 @@ export function PhotoTimeline({
                 className="fm-photo-hero-trigger"
                 title={t("plant.photoOpenFullscreen")}
                 aria-label={t("plant.photoOpenFullscreen")}
-                onClick={() => setLightboxOpen(true)}
+                onClick={() => setMode("lightbox")}
               >
                 <img src={heroUrl} alt={formatPhotoDateTime(activePhoto.timestamp, language)} />
                 <span className="fm-photo-expand-badge" aria-hidden="true">
@@ -315,6 +376,11 @@ export function PhotoTimeline({
                           : t("plant.milestonePin")
                     }
                     aria-label={isPinned ? t("plant.milestoneUnpin") : t("plant.milestonePin")}
+                    onPointerDown={() => {
+                      if (isPinned) {
+                        unpinIntentRef.current = true;
+                      }
+                    }}
                     onClick={() => void handleToggleMilestone()}
                   >
                     {isPinned ? <PinOff size={14} /> : <Pin size={14} />}
@@ -322,9 +388,10 @@ export function PhotoTimeline({
                   <button
                     type="button"
                     className="fm-icon-btn"
+                    disabled={deletingPhotoId !== null}
                     title={t("plant.photoDelete")}
                     aria-label={t("plant.photoDelete")}
-                    onClick={() => void onDeletePhoto(activePhoto.id)}
+                    onClick={() => void handleDeleteActivePhoto(activePhoto.id)}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -478,7 +545,7 @@ export function PhotoTimeline({
           fullImageUrl={heroUrl}
           thumbUrls={thumbUrls}
           onSelectPhoto={setSelectedId}
-          onClose={() => setLightboxOpen(false)}
+          onClose={() => setMode("timeline")}
         />
       )}
     </section>
