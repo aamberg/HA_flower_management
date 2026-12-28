@@ -13,6 +13,7 @@ import {
   formatIsoUtc,
   normalizeHexColor,
   normalizeNorthAngleDeg,
+  resolveFlowerClimateMetrics,
   roundMeters,
 } from "./status";
 import type {
@@ -912,32 +913,48 @@ export class MockApiClient implements ApiClient {
 
   private buildPayload(): FlowerManagementStatePayload {
     const now = new Date();
-    const flowerStatuses: Record<string, ComputedFlowerStatus> = {};
-    for (const [flowerId, flower] of Object.entries(this.data.flowers)) {
-      const sensor = flower.moisture_entity_id
-        ? MOCK_MOISTURE_SENSORS[flower.moisture_entity_id]
-        : undefined;
-      flowerStatuses[flowerId] = computeFlowerStatus(flower, sensor ? sensor.value : null, now);
-    }
-
-    const roomStatuses: Record<string, ComputedRoomStatus> = {};
-    const zoneStatuses: Record<string, ComputedZoneStatus> = {};
     const roomClimate: Record<string, RoomClimateReadings> = {};
     const zoneClimate: Record<string, ZoneClimateReadings> = {};
     for (const floor of this.data.floors) {
       for (const [roomId, room] of Object.entries(floor.rooms)) {
-        roomStatuses[roomId] = computeRoomStatus(roomId, this.data.flowers, flowerStatuses);
         roomClimate[roomId] = {
           temperature: readMockClimateSensor(room.temperature_entity_id),
           humidity: readMockClimateSensor(room.humidity_entity_id),
         };
       }
       for (const [zoneId, zone] of Object.entries(floor.zones ?? {})) {
-        zoneStatuses[zoneId] = computeZoneStatus(zoneId, this.data.flowers, flowerStatuses);
         zoneClimate[zoneId] = {
           temperature: readMockClimateSensor(zone.temperature_entity_id),
           humidity: readMockClimateSensor(zone.humidity_entity_id),
         };
+      }
+    }
+
+    const flowerStatuses: Record<string, ComputedFlowerStatus> = {};
+    for (const [flowerId, flower] of Object.entries(this.data.flowers)) {
+      const sensor = flower.moisture_entity_id
+        ? MOCK_MOISTURE_SENSORS[flower.moisture_entity_id]
+        : undefined;
+      const { temperatureC, humidityPct } = resolveFlowerClimateMetrics(
+        flower,
+        roomClimate,
+        zoneClimate,
+      );
+      flowerStatuses[flowerId] = computeFlowerStatus(flower, sensor ? sensor.value : null, now, {
+        latitude: DEFAULT_MOCK_LOCATION.latitude,
+        temperatureC,
+        humidityPct,
+      });
+    }
+
+    const roomStatuses: Record<string, ComputedRoomStatus> = {};
+    const zoneStatuses: Record<string, ComputedZoneStatus> = {};
+    for (const floor of this.data.floors) {
+      for (const roomId of Object.keys(floor.rooms)) {
+        roomStatuses[roomId] = computeRoomStatus(roomId, this.data.flowers, flowerStatuses);
+      }
+      for (const zoneId of Object.keys(floor.zones ?? {})) {
+        zoneStatuses[zoneId] = computeZoneStatus(zoneId, this.data.flowers, flowerStatuses);
       }
     }
 
@@ -1248,6 +1265,10 @@ export class MockApiClient implements ApiClient {
         input.watering_interval_days !== undefined
           ? input.watering_interval_days
           : (existing?.watering_interval_days ?? null),
+      adaptive_watering_enabled:
+        input.adaptive_watering_enabled !== undefined
+          ? Boolean(input.adaptive_watering_enabled)
+          : Boolean(existing?.adaptive_watering_enabled ?? false),
       due_soon_hours:
         input.due_soon_hours !== undefined && input.due_soon_hours !== null
           ? input.due_soon_hours

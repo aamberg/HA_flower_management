@@ -139,6 +139,7 @@ export interface Flower {
   diameter_m: number;     // circular footprint diameter in meters (default: 0.35)
   height_m?: number;      // optional explicit total plant height in meters (0.05–4.00)
   watering_interval_days: number | null;
+  adaptive_watering_enabled?: boolean; // opt-in seasonal + room/zone climate interval adjustment (default: false)
   due_soon_hours: number; // default: 24
   moisture_entity_id: string | null;
   moisture_low_threshold: number | null; // percentage e.g. 25

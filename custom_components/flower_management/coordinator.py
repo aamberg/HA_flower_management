@@ -62,6 +62,7 @@ from .status import (
     find_zone_for_point,
     format_iso_utc,
     parse_iso_datetime,
+    resolve_flower_climate_metrics,
 )
 from .storage import (
     FlowerManagementStorage,
@@ -135,7 +136,13 @@ class FlowerManagementCoordinator:
         if self._unloaded:
             return
         flowers = self.data.get("flowers", {})
-        target = compute_next_status_transition(flowers, now=now)
+        target = compute_next_status_transition(
+            flowers,
+            now=now,
+            latitude=self.get_location().get("latitude"),
+            room_climate=self.get_room_climate(),
+            zone_climate=self.get_zone_climate(),
+        )
         self._unsub_status_timer = async_track_point_in_time(
             self.hass,
             self._handle_status_transition_timer,
@@ -216,6 +223,11 @@ class FlowerManagementCoordinator:
         """Broadcast updated statuses and climate readings when linked sensors update."""
         if self._unloaded:
             return
+        if any(
+            flower.get("adaptive_watering_enabled")
+            for flower in self.data.get("flowers", {}).values()
+        ):
+            self._schedule_next_status_transition()
         self._notify_listeners()
 
     @callback
@@ -380,15 +392,33 @@ class FlowerManagementCoordinator:
     def get_flower_statuses(
         self,
         now: datetime | None = None,
+        *,
+        room_climate: dict[str, dict[str, Any]] | None = None,
+        zone_climate: dict[str, dict[str, Any]] | None = None,
     ) -> dict[str, dict[str, Any]]:
         """Compute runtime status for every flower."""
+        resolved_room_climate = (
+            room_climate if room_climate is not None else self.get_room_climate()
+        )
+        resolved_zone_climate = (
+            zone_climate if zone_climate is not None else self.get_zone_climate()
+        )
+        latitude = self.get_location().get("latitude")
         statuses: dict[str, dict[str, Any]] = {}
         for flower_id, flower in self.data.get("flowers", {}).items():
             moisture_val = self.get_moisture_value(flower.get("moisture_entity_id"))
+            temp_c, humidity_pct = resolve_flower_climate_metrics(
+                flower,
+                room_climate=resolved_room_climate,
+                zone_climate=resolved_zone_climate,
+            )
             statuses[flower_id] = compute_flower_status(
                 flower,
                 moisture_value=moisture_val,
                 now=now,
+                latitude=latitude,
+                temperature_c=temp_c,
+                humidity_pct=humidity_pct,
             )
         return statuses
 
@@ -541,7 +571,13 @@ class FlowerManagementCoordinator:
 
     def get_state_payload(self, now: datetime | None = None) -> dict[str, Any]:
         """Build the full WebSocket state payload (never exposing API keys)."""
-        flower_statuses = self.get_flower_statuses(now=now)
+        room_climate = self.get_room_climate()
+        zone_climate = self.get_zone_climate()
+        flower_statuses = self.get_flower_statuses(
+            now=now,
+            room_climate=room_climate,
+            zone_climate=zone_climate,
+        )
         room_statuses = self.get_room_statuses(flower_statuses)
         zone_statuses = self.get_zone_statuses(flower_statuses)
         return {
@@ -549,8 +585,8 @@ class FlowerManagementCoordinator:
             "flower_statuses": flower_statuses,
             "room_statuses": room_statuses,
             "zone_statuses": zone_statuses,
-            "room_climate": self.get_room_climate(),
-            "zone_climate": self.get_zone_climate(),
+            "room_climate": room_climate,
+            "zone_climate": zone_climate,
             "opening_states": self.get_opening_states(),
             "ai_available": self.is_ai_available(),
             "panel_theme": self.get_panel_theme(),
@@ -795,6 +831,8 @@ class FlowerManagementCoordinator:
                         flower.pop("height_m", None)
                 if "watering_interval_days" in payload:
                     flower["watering_interval_days"] = payload["watering_interval_days"]
+                if "adaptive_watering_enabled" in payload:
+                    flower["adaptive_watering_enabled"] = bool(payload["adaptive_watering_enabled"])
                 if "due_soon_hours" in payload and payload["due_soon_hours"] is not None:
                     flower["due_soon_hours"] = float(payload["due_soon_hours"])
                 if "moisture_entity_id" in payload:
@@ -838,6 +876,9 @@ class FlowerManagementCoordinator:
                     ),
                     "diameter_m": round_m(payload.get("diameter_m", DEFAULT_FLOWER_DIAMETER_M)),
                     "watering_interval_days": payload.get("watering_interval_days"),
+                    "adaptive_watering_enabled": bool(
+                        payload.get("adaptive_watering_enabled", False)
+                    ),
                     "due_soon_hours": float(raw_due_soon)
                     if (raw_due_soon := payload.get("due_soon_hours")) is not None
                     else float(default_due_soon),

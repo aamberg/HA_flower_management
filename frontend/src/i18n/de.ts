@@ -71,6 +71,7 @@ export const de: Record<TranslationKey, string> = {
   "care.forecastDayTooltip": "{day}: {count} fällig",
   "care.forecastCountBadge": "{count} fällig",
   "care.forecastNoneDue": "An diesem Tag ist kein Gießen geplant.",
+  "care.everyDaysAdaptiveHint": "Alle {days} T. · Adaptiv",
 
   "floors.label": "Etage",
   "floors.allFloors": "Alle Etagen",
@@ -380,6 +381,20 @@ export const de: Record<TranslationKey, string> = {
   "plant.lightLevel.medium_indirect": "Halbschatten",
   "plant.lightLevel.low_light": "Schattig",
   "plant.sunlightFallbackLocation": "Standardort wird verwendet (52,52°, 13,41°).",
+  "plant.adaptiveWateringLabel": "Adaptives saisonales Gießen",
+  "plant.adaptiveWateringHint":
+    "Passt das Gießintervall automatisch an Jahreszeit und verknüpftes Raum- oder Zonenklima an.",
+  "plant.adaptiveWateringNeedsInterval":
+    "Lege oben ein Basis-Gießintervall fest, um das adaptive Intervall zu berechnen.",
+  "plant.adaptiveWateringPreview": "Effektiv: {effective} T. (Basis {base} T. · {season})",
+  "plant.adaptiveWateringPreviewClimate":
+    "Effektiv: {effective} T. (Basis {base} T. · {season} + Klima)",
+  "plant.adaptiveOverviewHint": "Adaptiver Rhythmus: alle {effective} T. ({season})",
+  "plant.adaptiveOverviewHintClimate": "Adaptiver Rhythmus: alle {effective} T. ({season} + Klima)",
+  "plant.season.spring": "Frühling",
+  "plant.season.summer": "Sommer",
+  "plant.season.autumn": "Herbst",
+  "plant.season.winter": "Winter",
   "scene3d.resetCamera": "Ansicht zurücksetzen",
   "scene3d.wallsAuto": "Wände: Auto",
   "scene3d.wallsAllLow": "Wände: Alle tief",

@@ -107,4 +107,27 @@ describe("careForecast", () => {
     expect(forecastDropletCount(5)).toBe(2);
     expect(forecastDropletCount(6)).toBe(3);
   });
+
+  it("uses effective_interval_days for recurring forecast entries when adaptive watering is active", () => {
+    const now = new Date(2026, 6, 15, 9, 0, 0);
+    const adaptivePlant: Flower = {
+      ...makeFlower("f_adapt", "Adaptive Fern", "floor_1", 5),
+      adaptive_watering_enabled: true,
+    };
+    const days = computeCareForecast({
+      flowers: [adaptivePlant],
+      flowerStatuses: {
+        f_adapt: {
+          ...makeStatus("due_soon", new Date(2026, 6, 15, 14, 0, 0).toISOString()),
+          effective_interval_days: 3.0,
+        },
+      },
+      now,
+    });
+    // Day 0 (Today) + recurring at day 3 and day 6 using effective_interval_days=3 instead of base 5
+    expect(days[0]!.flowers.map((f) => f.id)).toEqual(["f_adapt"]);
+    expect(days[3]!.flowers.map((f) => f.id)).toEqual(["f_adapt"]);
+    expect(days[5]!.flowers.map((f) => f.id)).toEqual([]);
+    expect(days[6]!.flowers.map((f) => f.id)).toEqual(["f_adapt"]);
+  });
 });

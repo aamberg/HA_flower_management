@@ -5,13 +5,16 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from custom_components.flower_management.status import (
+    compute_adaptive_interval,
     compute_flower_status,
     compute_next_status_transition,
     compute_room_status,
     compute_zone_status,
     find_room_for_point,
     find_zone_for_point,
+    get_meteorological_season,
     point_in_polygon,
+    resolve_flower_climate_metrics,
 )
 
 NOW = datetime(2026, 12, 21, 12, 0, 0, tzinfo=UTC)
@@ -408,4 +411,97 @@ def test_compute_next_status_transition_picks_earliest_event() -> None:
     }
     assert compute_next_status_transition(due_soon_flower, now=NOW) == datetime(
         2026, 12, 21, 15, 0, 0, tzinfo=UTC
+    )
+
+
+def test_adaptive_seasonal_watering_hemispheres_and_climate() -> None:
+    # Northern hemisphere seasons
+    assert get_meteorological_season(datetime(2026, 4, 15, tzinfo=UTC), latitude=52.5) == "spring"
+    assert get_meteorological_season(datetime(2026, 7, 15, tzinfo=UTC), latitude=52.5) == "summer"
+    assert get_meteorological_season(datetime(2026, 10, 15, tzinfo=UTC), latitude=52.5) == "autumn"
+    assert get_meteorological_season(datetime(2026, 12, 21, tzinfo=UTC), latitude=52.5) == "winter"
+
+    # Southern hemisphere shifts by 6 months
+    assert get_meteorological_season(datetime(2026, 12, 21, tzinfo=UTC), latitude=-33.8) == "summer"
+    assert get_meteorological_season(datetime(2026, 7, 15, tzinfo=UTC), latitude=-33.8) == "winter"
+    # None latitude defaults to Northern hemisphere
+    assert get_meteorological_season(datetime(2026, 7, 15, tzinfo=UTC), latitude=None) == "summer"
+
+    # Opt-in disabled by default -> no shift
+    base_flower = {
+        "id": "f_adapt",
+        "watering_interval_days": 10,
+        "due_soon_hours": 24,
+        "watering_history": [{"id": "w1", "timestamp": "2026-07-10T12:00:00Z"}],
+    }
+    summer_now = datetime(2026, 7, 15, 12, 0, 0, tzinfo=UTC)
+    off_status = compute_flower_status(base_flower, now=summer_now, latitude=52.5)
+    assert off_status["effective_interval_days"] == 10.0
+    assert off_status["adaptive_factor"] is None
+    assert off_status["adaptive_season"] is None
+    assert off_status["adaptive_climate_applied"] is False
+
+    # Summer Northern hemisphere (0.8x) without climate -> 8.0 days
+    on_flower = {**base_flower, "adaptive_watering_enabled": True}
+    on_status = compute_flower_status(on_flower, now=summer_now, latitude=52.5)
+    assert on_status["effective_interval_days"] == 8.0
+    assert on_status["adaptive_factor"] == 0.8
+    assert on_status["adaptive_season"] == "summer"
+    assert on_status["adaptive_climate_applied"] is False
+    assert on_status["next_water_at"] == "2026-07-18T12:00:00Z"
+
+    # Warm dry room (28 °C -> 0.895, 25% -> 0.90) in Summer (0.8) -> 0.644 -> 6.44 days
+    climate_status = compute_flower_status(
+        on_flower,
+        now=summer_now,
+        latitude=52.5,
+        temperature_c=28.0,
+        humidity_pct=25.0,
+    )
+    assert climate_status["adaptive_factor"] == 0.644
+    assert climate_status["effective_interval_days"] == 6.44
+    assert climate_status["adaptive_climate_applied"] is True
+
+    # Clamping: minimum 1.0 day even for short base interval in hot dry summer
+    eff_min, factor_min, _, _ = compute_adaptive_interval(
+        1.0, summer_now, latitude=52.5, temperature_c=40.0, humidity_pct=5.0
+    )
+    assert factor_min >= 0.5
+    assert eff_min == 1.0
+
+    # Zone climate preferred over room climate, Fahrenheit converted to Celsius
+    flower_loc = {"room_id": "r1", "zone_id": "z1"}
+    room_climate = {
+        "r1": {
+            "temperature": {"entity_id": "s.rt", "value": 20.0, "unit": "°C", "available": True},
+            "humidity": {"entity_id": "s.rh", "value": 60.0, "unit": "%", "available": True},
+        }
+    }
+    zone_climate = {
+        "z1": {
+            "temperature": {"entity_id": "s.zt", "value": 77.0, "unit": "°F", "available": True},
+            "humidity": {"entity_id": "s.zh", "value": None, "unit": "%", "available": False},
+        }
+    }
+    temp_c, hum_pct = resolve_flower_climate_metrics(
+        flower_loc, room_climate=room_climate, zone_climate=zone_climate
+    )
+    assert temp_c == 25.0  # 77°F -> 25°C from zone
+    assert hum_pct == 60.0  # fallback to room when zone humidity unavailable
+
+
+def test_compute_next_status_transition_respects_adaptive_interval() -> None:
+    # Watered Jul 10 12:00, base 10d, Summer (0.8x) -> effective 8.0d -> overdue Jul 18 12:00, due_soon Jul 17 12:00
+    now = datetime(2026, 7, 17, 10, 0, 0, tzinfo=UTC)
+    flowers = {
+        "f_adapt": {
+            "id": "f_adapt",
+            "watering_interval_days": 10,
+            "adaptive_watering_enabled": True,
+            "due_soon_hours": 24,
+            "watering_history": [{"id": "w1", "timestamp": "2026-07-10T12:00:00Z"}],
+        }
+    }
+    assert compute_next_status_transition(flowers, now=now, latitude=52.5) == datetime(
+        2026, 7, 17, 12, 0, 0, tzinfo=UTC
     )

@@ -89,9 +89,10 @@ export function computeCareForecast({
       continue;
     }
     const status = flowerStatuses[flower.id];
+    const effectiveInterval = status?.effective_interval_days ?? flower.watering_interval_days;
     const interval =
-      flower.watering_interval_days !== null && flower.watering_interval_days >= 1
-        ? Math.round(flower.watering_interval_days)
+      effectiveInterval !== null && effectiveInterval >= 1
+        ? Math.max(1, Math.round(effectiveInterval))
         : null;
 
     let firstDayIndex: number | null = null;
