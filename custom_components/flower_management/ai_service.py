@@ -11,6 +11,8 @@ Security & runtime guarantees:
 from __future__ import annotations
 
 import base64
+import io
+import ipaddress
 import json
 import math
 import re
@@ -21,6 +23,7 @@ from urllib.parse import urlparse
 import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from PIL import Image
 
 from .const import (
     AI_PROVIDER_GEMINI,
@@ -36,8 +39,10 @@ from .const import (
     DEFAULT_OPENAI_MODEL,
 )
 
-AI_HTTP_TIMEOUT_SECONDS = 45
+AI_HTTP_TIMEOUT_SECONDS = 120
+AI_LOCAL_HTTP_TIMEOUT_SECONDS = 300
 AI_MAX_RESPONSE_BYTES = 1 * 1024 * 1024  # 1 MB cap on upstream AI JSON responses
+AI_VISION_MAX_SIDE_PX = 768
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
 _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
@@ -113,6 +118,49 @@ class AiNotConfiguredError(AiServiceError):
     """Raised when neither HA ai_task nor a direct AI provider is configured."""
 
 
+def _is_local_ai_endpoint(url: str) -> bool:
+    """Return True for local/LAN AI endpoints (e.g. LM Studio, Ollama, vLLM)."""
+    parsed = urlparse(url)
+    if parsed.scheme == "http":
+        return True
+    host = (parsed.hostname or "").strip().lower()
+    if not host:
+        return False
+    if host in ("localhost", "host.docker.internal") or host.endswith(
+        (".local", ".lan", ".internal")
+    ):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return ip.is_loopback or ip.is_private or ip.is_link_local
+
+
+def _timeout_for_endpoint(url: str) -> int:
+    """Return 5 minutes for local/LAN models, 2 minutes for remote cloud APIs."""
+    return (
+        AI_LOCAL_HTTP_TIMEOUT_SECONDS
+        if _is_local_ai_endpoint(url)
+        else AI_HTTP_TIMEOUT_SECONDS
+    )
+
+
+def _format_request_error(
+    provider_label: str,
+    err: Exception,
+    api_key: str | None = None,
+    timeout_seconds: int = AI_HTTP_TIMEOUT_SECONDS,
+) -> str:
+    """Format an HTTP client exception into a non-empty, secret-redacted message."""
+    if isinstance(err, TimeoutError):
+        return f"{provider_label} request timed out after {timeout_seconds}s"
+    detail = redact_secret(str(err).strip(), api_key)
+    if not detail:
+        detail = type(err).__name__
+    return f"{provider_label} request failed: {detail}"
+
+
 def redact_secret(message: str, secret: str | None = None) -> str:
     """Redact API keys and Bearer tokens from error messages and logs."""
     out = message
@@ -132,6 +180,24 @@ def validate_ai_base_url(url: str) -> str:
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         raise AiServiceError("Invalid AI base URL; expected http:// or https://")
     return cleaned
+
+
+def resolve_openai_chat_completions_url(base_url: str | None) -> str:
+    """Resolve an OpenAI-compatible base URL into a /chat/completions endpoint.
+
+    - None/empty -> DEFAULT_OPENAI_BASE_URL + /chat/completions
+    - Bare origin (e.g. http://localhost:1234) -> <origin>/v1/chat/completions
+    - Already ends with /chat/completions -> unchanged
+    - Custom path (e.g. http://localhost:1234/v1, https://openrouter.ai/api/v1)
+      -> <url>/chat/completions
+    """
+    root_url = validate_ai_base_url(base_url or DEFAULT_OPENAI_BASE_URL)
+    path = urlparse(root_url).path.rstrip("/")
+    if path.endswith("/chat/completions"):
+        return root_url
+    if not path:
+        return f"{root_url}/v1/chat/completions"
+    return f"{root_url}/chat/completions"
 
 
 def _sanitize_untrusted_text(value: Any, max_len: int = 120) -> str:
@@ -173,7 +239,15 @@ def parse_and_clamp_ai_result(raw: Any) -> dict[str, Any]:
         try:
             payload = json.loads(stripped)
         except json.JSONDecodeError as err:
-            raise AiServiceError("AI response was not valid JSON") from err
+            start = stripped.find("{")
+            end = stripped.rfind("}")
+            if start != -1 and end > start:
+                try:
+                    payload = json.loads(stripped[start : end + 1])
+                except json.JSONDecodeError:
+                    raise AiServiceError("AI response was not valid JSON") from err
+            else:
+                raise AiServiceError("AI response was not valid JSON") from err
 
     if not isinstance(payload, dict):
         raise AiServiceError("AI response must be a JSON object")
@@ -269,8 +343,21 @@ async def _read_bounded_json(
     *,
     api_key: str | None = None,
 ) -> dict[str, Any]:
-    """Read an aiohttp response body up to AI_MAX_RESPONSE_BYTES and parse JSON."""
-    raw = await response.content.read(AI_MAX_RESPONSE_BYTES + 1)
+    """Read an aiohttp response body up to AI_MAX_RESPONSE_BYTES and parse JSON.
+
+    Loops until EOF because aiohttp.StreamReader.read(n) with n > 0 may return
+    a partial chunk rather than the full response body.
+    """
+    chunks: list[bytes] = []
+    total = 0
+    limit = AI_MAX_RESPONSE_BYTES + 1
+    while total < limit:
+        chunk = await response.content.read(min(65536, limit - total))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        total += len(chunk)
+    raw = b"".join(chunks)
     if len(raw) > AI_MAX_RESPONSE_BYTES:
         raise AiServiceError("AI provider response exceeded maximum allowed size")
 
@@ -385,9 +472,7 @@ async def _call_gemini_direct(
     except AiServiceError:
         raise
     except Exception as err:  # noqa: BLE001
-        raise AiServiceError(
-            f"Gemini request failed: {redact_secret(str(err), api_key)}"
-        ) from err
+        raise AiServiceError(_format_request_error("Gemini", err, api_key)) from err
 
     try:
         candidates = data.get("candidates") or []
@@ -399,6 +484,27 @@ async def _call_gemini_direct(
     return parse_and_clamp_ai_result(text_out)
 
 
+def _photo_bytes_to_jpeg_data_url(photo_bytes: bytes) -> str:
+    """Re-encode stored WebP photo bytes as JPEG for OpenAI-compatible vision APIs.
+
+    Many OpenAI-compatible servers (e.g. LM Studio) only accept JPEG/PNG in
+    `image_url.url` data URIs and reject `image/webp`.
+    """
+    with Image.open(io.BytesIO(photo_bytes)) as img:
+        if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+            rgba = img.convert("RGBA")
+            background = Image.new("RGB", rgba.size, (255, 255, 255))
+            background.paste(rgba, mask=rgba.getchannel("A"))
+            rgb = background
+        else:
+            rgb = img.convert("RGB")
+        rgb.thumbnail((AI_VISION_MAX_SIDE_PX, AI_VISION_MAX_SIDE_PX))
+        buf = io.BytesIO()
+        rgb.save(buf, format="JPEG", quality=85)
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    return f"data:image/jpeg;base64,{b64}"
+
+
 async def _call_openai_compatible_direct(
     hass: HomeAssistant,
     *,
@@ -408,23 +514,24 @@ async def _call_openai_compatible_direct(
     base_url: str | None,
     photo_bytes: bytes | None,
 ) -> dict[str, Any]:
-    """Call an OpenAI-compatible /chat/completions endpoint (including local Ollama)."""
-    root_url = validate_ai_base_url(base_url or DEFAULT_OPENAI_BASE_URL)
-    endpoint = f"{root_url}/chat/completions"
+    """Call an OpenAI-compatible /chat/completions endpoint (including LM Studio / Ollama)."""
+    endpoint = resolve_openai_chat_completions_url(base_url)
 
     if photo_bytes:
-        b64 = base64.b64encode(photo_bytes).decode("ascii")
+        image_data_url = await hass.async_add_executor_job(
+            _photo_bytes_to_jpeg_data_url, photo_bytes
+        )
         user_content: Any = [
             {"type": "text", "text": prompt},
             {
                 "type": "image_url",
-                "image_url": {"url": f"data:image/webp;base64,{b64}"},
+                "image_url": {"url": image_data_url},
             },
         ]
     else:
         user_content = prompt
 
-    body = {
+    body: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "user", "content": user_content}],
         "response_format": {"type": "json_object"},
@@ -435,26 +542,46 @@ async def _call_openai_compatible_direct(
     }
 
     session = async_get_clientsession(hass)
-    timeout = aiohttp.ClientTimeout(total=AI_HTTP_TIMEOUT_SECONDS)
-    try:
-        async with session.post(
-            endpoint,
-            json=body,
-            headers=headers,
-            timeout=timeout,
-            allow_redirects=False,
-        ) as resp:
-            if 300 <= resp.status < 400:
-                raise AiServiceError(
-                    "AI provider attempted an HTTP redirect (blocked for credential safety)"
+    timeout_seconds = _timeout_for_endpoint(endpoint)
+    timeout = aiohttp.ClientTimeout(total=timeout_seconds)
+
+    async def _post(payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            async with session.post(
+                endpoint,
+                json=payload,
+                headers=headers,
+                timeout=timeout,
+                allow_redirects=False,
+            ) as resp:
+                if 300 <= resp.status < 400:
+                    raise AiServiceError(
+                        "AI provider attempted an HTTP redirect (blocked for credential safety)"
+                    )
+                return await _read_bounded_json(resp, api_key=api_key)
+        except AiServiceError:
+            raise
+        except Exception as err:  # noqa: BLE001
+            raise AiServiceError(
+                _format_request_error(
+                    "OpenAI-compatible",
+                    err,
+                    api_key,
+                    timeout_seconds=timeout_seconds,
                 )
-            data = await _read_bounded_json(resp, api_key=api_key)
-    except AiServiceError:
-        raise
-    except Exception as err:  # noqa: BLE001
-        raise AiServiceError(
-            f"OpenAI-compatible request failed: {redact_secret(str(err), api_key)}"
-        ) from err
+            ) from err
+
+    try:
+        data = await _post(body)
+    except AiServiceError as err:
+        err_lower = str(err).lower()
+        if "http 400" in err_lower and (
+            "response_format" in err_lower or "json_object" in err_lower
+        ):
+            fallback_body = {k: v for k, v in body.items() if k != "response_format"}
+            data = await _post(fallback_body)
+        else:
+            raise
 
     try:
         choices = data.get("choices") or []

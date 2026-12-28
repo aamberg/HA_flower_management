@@ -39,6 +39,7 @@ import {
   formatSunlightHours,
 } from "../../geometry/sunlightEstimate";
 import type { Translator } from "../../i18n";
+import { extractErrorMessage } from "../../api/errors";
 import { WaterNowButton } from "./WaterNowButton";
 import {
   clampPlantHeight,
@@ -459,7 +460,7 @@ export function FlowerDetailsDrawer({
         }),
       );
     } catch (err) {
-      setNfcSaveError(err instanceof Error ? err.message : String(err));
+      setNfcSaveError(extractErrorMessage(err));
     } finally {
       setSavingSetup(false);
     }
@@ -503,7 +504,7 @@ export function FlowerDetailsDrawer({
       });
       setLastAiResult(result);
     } catch (err) {
-      setAiError(err instanceof Error ? err.message : String(err));
+      setAiError(extractErrorMessage(err));
     } finally {
       setAskingAi(false);
     }
