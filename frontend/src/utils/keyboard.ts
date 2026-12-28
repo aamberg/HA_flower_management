@@ -63,3 +63,32 @@ export function blurActiveInputInForm(form: HTMLFormElement): void {
     active.blur();
   }
 }
+
+/**
+ * Shadow-DOM-safe helper that blurs the currently focused editable control
+ * (`<input>`, `<textarea>`, `<select>`, or `contenteditable`) within the same
+ * Document or ShadowRoot as `element`.
+ *
+ * Used in capture-phase canvas pointer handlers so `onBlur`-committed inspector
+ * drafts flush to the *previously* selected entity before `pointerdown` switches
+ * selection to a newly clicked entity.
+ */
+export function blurActiveEditableInRoot(element: { getRootNode?: () => unknown } | null): boolean {
+  if (!element || typeof element.getRootNode !== "function") return false;
+  const root = element.getRootNode() as { activeElement?: unknown } | null;
+  const active =
+    root && "activeElement" in root
+      ? root.activeElement
+      : typeof document !== "undefined"
+        ? document.activeElement
+        : null;
+  if (
+    active &&
+    isEditableElement(active) &&
+    typeof (active as { blur?: unknown }).blur === "function"
+  ) {
+    (active as { blur: () => void }).blur();
+    return true;
+  }
+  return false;
+}

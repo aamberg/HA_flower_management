@@ -15,6 +15,7 @@ import type {
   ZoneClimateReadings,
 } from "../../api/types";
 import type { Translator } from "../../i18n";
+import { blurActiveEditableInRoot } from "../../utils/keyboard";
 import { CompassWidget } from "./CompassWidget";
 import { EditorToolbar, type EditorTool, type ZoneDrawMode } from "./EditorToolbar";
 import { InspectorPanel, type EditorSelection } from "./InspectorPanel";
@@ -267,6 +268,7 @@ export function FloorplanEditor2D({
             className={`fm-canvas fm-cursor-${activeTool}`}
             aria-label={t("editor.canvasAria")}
             onWheel={viewportState.handleWheel}
+            onPointerDownCapture={(e) => blurActiveEditableInRoot(e.currentTarget)}
             onPointerDown={interactions.handleCanvasPointerDown}
             onPointerMove={interactions.handleCanvasPointerMove}
             onPointerUp={interactions.handleCanvasPointerUp}
