@@ -70,10 +70,14 @@ CONF_AI_TASK_ENTITY_ID = "ai_task_entity_id"
 CONF_AI_API_KEY = "ai_api_key"
 CONF_AI_BASE_URL = "ai_base_url"
 CONF_AI_MODEL = "ai_model"
+CONF_AI_IS_LOCAL = "ai_is_local"
+CONF_AI_TIMEOUT_SECONDS = "ai_timeout_seconds"
 CONF_DEFAULT_DUE_SOON_HOURS = "default_due_soon_hours"
 CONF_DEFAULT_WALL_HEIGHT_M = "default_wall_height_m"
 CONF_DEFAULT_WALL_THICKNESS_M = "default_wall_thickness_m"
 CONF_NFC_AUTO_WATER = "nfc_auto_water"
+CONF_ENABLE_CALENDAR = "enable_calendar"
+CONF_ENABLE_TODO = "enable_todo"
 
 AI_PROVIDER_HA_TASK = "ha_ai_task"
 AI_PROVIDER_GEMINI = "gemini"
@@ -87,6 +91,9 @@ AI_PROVIDERS = [
 DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+DEFAULT_AI_TIMEOUT_SECONDS = 60
+MIN_AI_TIMEOUT_SECONDS = 10
+MAX_AI_TIMEOUT_SECONDS = 600
 
 # Dispatcher signals
 SIGNAL_STATE_UPDATED = f"{DOMAIN}_state_updated"

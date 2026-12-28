@@ -14,6 +14,8 @@ from homeassistant.exceptions import HomeAssistantError
 
 from .ai_service import AiServiceError
 from .const import (
+    CONF_ENABLE_CALENDAR,
+    CONF_ENABLE_TODO,
     DOMAIN,
     PANEL_ICON,
     PANEL_MODULE_NAME,
@@ -25,13 +27,29 @@ from .coordinator import FlowerManagementCoordinator
 from .http_api import async_register_http_views
 from .websocket_api import async_register_websocket_commands
 
-PLATFORMS: list[Platform] = [
+BASE_PLATFORMS: list[Platform] = [
     Platform.SENSOR,
     Platform.BUTTON,
     Platform.IMAGE,
+]
+
+PLATFORMS: list[Platform] = [
+    *BASE_PLATFORMS,
     Platform.TODO,
     Platform.CALENDAR,
 ]
+
+_LOADED_PLATFORMS_KEY = f"{DOMAIN}_loaded_platforms"
+
+
+def _platforms_for_entry(entry: ConfigEntry) -> list[Platform]:
+    """Return enabled HA platforms for a config entry based on its options."""
+    platforms = list(BASE_PLATFORMS)
+    if bool(entry.options.get(CONF_ENABLE_TODO, True)):
+        platforms.append(Platform.TODO)
+    if bool(entry.options.get(CONF_ENABLE_CALENDAR, True)):
+        platforms.append(Platform.CALENDAR)
+    return platforms
 
 SERVICE_WATER_FLOWER = "water_flower"
 SERVICE_ASK_AI = "ask_ai"
@@ -145,7 +163,16 @@ def _register_services(hass: HomeAssistant) -> None:
 
 
 async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Refresh state broadcasts when integration options change."""
+    """Reload if enabled platforms changed, otherwise refresh state broadcasts."""
+    loaded_map = hass.data.get(_LOADED_PLATFORMS_KEY, {})
+    prev_platforms = loaded_map.get(entry.entry_id)
+    next_platforms = _platforms_for_entry(entry)
+    if prev_platforms is not None and list(prev_platforms) != list(next_platforms):
+        reload_fn = getattr(hass.config_entries, "async_reload", None)
+        if callable(reload_fn):
+            await reload_fn(entry.entry_id)
+            return
+
     coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
     if isinstance(coordinator, FlowerManagementCoordinator):
         coordinator._notify_listeners()
@@ -164,15 +191,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await _async_register_frontend(hass)
     _register_services(hass)
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    enabled_platforms = _platforms_for_entry(entry)
+    hass.data.setdefault(_LOADED_PLATFORMS_KEY, {})[entry.entry_id] = enabled_platforms
+    await hass.config_entries.async_forward_entry_setups(entry, enabled_platforms)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a Flower Management config entry."""
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    loaded_map = hass.data.get(_LOADED_PLATFORMS_KEY, {})
+    platforms = loaded_map.pop(entry.entry_id, _platforms_for_entry(entry))
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, platforms)
     if not unload_ok:
+        loaded_map[entry.entry_id] = platforms
         return False
 
     domain_data = hass.data.get(DOMAIN, {})

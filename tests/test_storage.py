@@ -404,14 +404,19 @@ async def test_config_and_options_flow(config_entry: Any) -> None:
     )
     assert errors[CONF_AI_BASE_URL] == "invalid_base_url"
 
-    # Options flow: HA AI Task succeeds with no API key
+    # Options flow: init shows a 3-item menu separating AI, Test AI, and General settings
     options_flow = FlowerManagementOptionsFlow(config_entry)
-    res_ha = await options_flow.async_step_init({CONF_AI_PROVIDER: AI_PROVIDER_HA_TASK})
+    menu = await options_flow.async_step_init()
+    assert menu["type"] == "menu"
+    assert menu["menu_options"] == ["ai_settings", "test_ai", "general_settings"]
+
+    # AI settings: HA AI Task succeeds with no API key
+    res_ha = await options_flow.async_step_ai_settings({CONF_AI_PROVIDER: AI_PROVIDER_HA_TASK})
     assert res_ha["type"] == "create_entry"
     assert res_ha["data"][CONF_AI_PROVIDER] == AI_PROVIDER_HA_TASK
 
-    # Options flow: OpenAI-compatible fills default base URL when omitted
-    res_openai = await options_flow.async_step_init(
+    # AI settings: OpenAI-compatible fills default base URL when omitted
+    res_openai = await options_flow.async_step_ai_settings(
         {
             CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
             CONF_AI_API_KEY: "sk-secret",
@@ -1076,29 +1081,131 @@ async def test_storage_normalizes_nfc_tag_id(hass: Any) -> None:
     assert saved["flowers"]["f_long"]["nfc_tag_id"] == "T" * 128
 
 
-async def test_options_flow_includes_nfc_auto_water_toggle(
+async def test_options_flow_general_settings_and_local_ai_flow(
+    hass: Any,
     config_entry: Any,
 ) -> None:
+    from homeassistant.const import Platform
+
+    from custom_components.flower_management import _platforms_for_entry
     from custom_components.flower_management.config_flow import (
         FlowerManagementOptionsFlow,
     )
     from custom_components.flower_management.const import (
-        AI_PROVIDER_HA_TASK,
+        AI_PROVIDER_OPENAI,
+        CONF_AI_API_KEY,
+        CONF_AI_BASE_URL,
+        CONF_AI_IS_LOCAL,
+        CONF_AI_MODEL,
         CONF_AI_PROVIDER,
+        CONF_AI_TIMEOUT_SECONDS,
+        CONF_DEFAULT_DUE_SOON_HOURS,
+        CONF_ENABLE_CALENDAR,
+        CONF_ENABLE_TODO,
         CONF_NFC_AUTO_WATER,
+        DEFAULT_AI_TIMEOUT_SECONDS,
     )
 
     flow = FlowerManagementOptionsFlow(config_entry)
-    form = await flow.async_step_init()
-    assert form["type"] == "form"
-    validated_default = form["data_schema"]({CONF_AI_PROVIDER: AI_PROVIDER_HA_TASK})
-    assert validated_default[CONF_NFC_AUTO_WATER] is False
+    flow.hass = hass
 
-    res = await flow.async_step_init(
+    # General settings form uses NumberSelectorMode.BOX and defaults Calendar/To-Do ON
+    gen_form = await flow.async_step_general_settings()
+    assert gen_form["type"] == "form"
+    assert gen_form["step_id"] == "general_settings"
+    validated_default = gen_form["data_schema"]({})
+    assert validated_default[CONF_NFC_AUTO_WATER] is False
+    assert validated_default[CONF_ENABLE_CALENDAR] is True
+    assert validated_default[CONF_ENABLE_TODO] is True
+
+    due_soon_selector = next(
+        val
+        for key, val in gen_form["data_schema"].schema.items()
+        if getattr(key, "schema", key) == CONF_DEFAULT_DUE_SOON_HOURS
+    )
+    assert due_soon_selector.config.config["mode"] == "box"
+
+    gen_saved = await flow.async_step_general_settings(
         {
-            CONF_AI_PROVIDER: AI_PROVIDER_HA_TASK,
+            CONF_DEFAULT_DUE_SOON_HOURS: 36,
             CONF_NFC_AUTO_WATER: True,
+            CONF_ENABLE_CALENDAR: False,
+            CONF_ENABLE_TODO: True,
         }
     )
-    assert res["type"] == "create_entry"
-    assert res["data"][CONF_NFC_AUTO_WATER] is True
+    assert gen_saved["type"] == "create_entry"
+    assert gen_saved["data"][CONF_DEFAULT_DUE_SOON_HOURS] == 36
+    assert gen_saved["data"][CONF_NFC_AUTO_WATER] is True
+    assert gen_saved["data"][CONF_ENABLE_CALENDAR] is False
+    assert gen_saved["data"][CONF_ENABLE_TODO] is True
+
+    # Platform selection respects enable_calendar / enable_todo
+    config_entry.options = gen_saved["data"]
+    platforms = _platforms_for_entry(config_entry)
+    assert Platform.TODO in platforms
+    assert Platform.CALENDAR not in platforms
+
+    # Local OpenAI-compatible flow transitions to ai_local step with fetched models & timeout
+    class _ModelsResp:
+        status = 200
+
+        def __init__(self) -> None:
+            self.content = self
+
+        async def read(self, n: int = -1) -> bytes:
+            if getattr(self, "_done", False):
+                return b""
+            self._done = True
+            return b'{"data":[{"id":"google/gemma-4-12b-qat"},{"id":"qwen-vl"}]}'
+
+        async def __aenter__(self) -> _ModelsResp:
+            return self
+
+        async def __aexit__(self, *_args: object) -> None:
+            return None
+
+    class _ModelsSession:
+        def get(self, *_args: Any, **_kwargs: Any) -> _ModelsResp:
+            return _ModelsResp()
+
+    hass._http_session = _ModelsSession()
+    local_step = await flow.async_step_ai_settings(
+        {
+            CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+            CONF_AI_IS_LOCAL: True,
+            CONF_AI_API_KEY: "lm-studio",
+            CONF_AI_BASE_URL: "http://127.0.0.1:1234",
+        }
+    )
+    assert local_step["type"] == "form"
+    assert local_step["step_id"] == "ai_local"
+    assert "Found 2 model(s)" in local_step["description_placeholders"]["models_status"]
+
+    model_selector = next(
+        val
+        for key, val in local_step["data_schema"].schema.items()
+        if getattr(key, "schema", key) == CONF_AI_MODEL
+    )
+    assert model_selector.config.config["options"] == [
+        "google/gemma-4-12b-qat",
+        "qwen-vl",
+    ]
+    assert model_selector.config.config["custom_value"] is True
+
+    timeout_selector = next(
+        val
+        for key, val in local_step["data_schema"].schema.items()
+        if getattr(key, "schema", key) == CONF_AI_TIMEOUT_SECONDS
+    )
+    assert timeout_selector.config.config["mode"] == "box"
+    assert DEFAULT_AI_TIMEOUT_SECONDS == 60
+
+    saved_local = await flow.async_step_ai_local(
+        {
+            CONF_AI_MODEL: "google/gemma-4-12b-qat",
+            CONF_AI_TIMEOUT_SECONDS: 180,
+        }
+    )
+    assert saved_local["type"] == "create_entry"
+    assert saved_local["data"][CONF_AI_MODEL] == "google/gemma-4-12b-qat"
+    assert saved_local["data"][CONF_AI_TIMEOUT_SECONDS] == 180
