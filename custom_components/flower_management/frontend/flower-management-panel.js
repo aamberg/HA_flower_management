@@ -32485,7 +32485,7 @@ function gw({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 		]
 	});
 }
-// src/api/MockApiClient.ts
+// src/api/mock/seedData.ts
 function _w(e) {
 	let t = [];
 	for (let n = 0; n < e.leafCount; n++) {

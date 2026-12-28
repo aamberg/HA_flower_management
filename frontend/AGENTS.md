@@ -31,7 +31,8 @@ Applies to all TypeScript, React 19, Three.js, CSS, and Vitest code under `front
 ## 4. HA Panel Shadow DOM, Styling & i18n
 1. **Scoped Shadow DOM**: Render styles strictly inside `<flower-management-panel>`'s Shadow Root (never leak global CSS into HA). Set `:host { height: 100vh; height: 100dvh; }`, consume HA CSS variables with standalone fallbacks, and gate `set hass(value)` in `panel.tsx` so React renders only on mount or when `theme`/`language` actually changes.
 2. **Modular CSS**: Keep `frontend/src/styles/panel.css` as an `@import`-only manifest; place rules in domain partials under `frontend/src/styles/` and keep each partial `<= 800` lines.
-3. **i18n & XSS Safety**: Put all user-facing strings in `src/i18n/en.ts` and `src/i18n/de.ts`. Never render AI output, room names, or flower names via `dangerouslySetInnerHTML`.
+3. **Modular Mock API**: Keep `frontend/src/api/MockApiClient.ts` focused on client orchestration/mutations (`<= 800` lines) and re-exporting public constants/helpers; place static sensor fixtures/readers in `frontend/src/api/mock/sensors.ts`, seeded demo data/photos in `frontend/src/api/mock/seedData.ts` (and `mockLargeFloor.ts`), `localStorage` persistence/normalization in `frontend/src/api/mock/storage.ts`, payload assembly in `frontend/src/api/mock/payload.ts`, and mock AskAI templates in `frontend/src/api/mock/ai.ts`.
+4. **i18n & XSS Safety**: Put all user-facing strings in `src/i18n/en.ts` and `src/i18n/de.ts`. Never render AI output, room names, or flower names via `dangerouslySetInnerHTML`.
 
 ---
 
