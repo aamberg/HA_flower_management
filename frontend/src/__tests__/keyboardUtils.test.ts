@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { isEditableKeyboardEvent } from "../utils/keyboard";
+import { describe, expect, it, vi } from "vitest";
+import { blurActiveEditableInRoot, isEditableKeyboardEvent } from "../utils/keyboard";
 
 function fakeEvent(target: unknown, composedPathNodes?: unknown[]): KeyboardEvent {
   return {
@@ -31,5 +31,26 @@ describe("isEditableKeyboardEvent", () => {
     expect(isEditableKeyboardEvent(fakeEvent(shadowHost, [svgCanvas, shadowHost]))).toBe(false);
     expect(isEditableKeyboardEvent(fakeEvent({ tagName: "BUTTON" }))).toBe(false);
     expect(isEditableKeyboardEvent(fakeEvent(null, []))).toBe(false);
+  });
+});
+
+describe("blurActiveEditableInRoot", () => {
+  it("blurs a focused INPUT inside a ShadowRoot or Document", () => {
+    const blur = vi.fn();
+    const fakeSvg = {
+      getRootNode: () => ({ activeElement: { tagName: "INPUT", blur } }),
+    };
+    expect(blurActiveEditableInRoot(fakeSvg)).toBe(true);
+    expect(blur).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores non-editable active elements and null inputs", () => {
+    const blur = vi.fn();
+    const fakeSvg = {
+      getRootNode: () => ({ activeElement: { tagName: "BUTTON", blur } }),
+    };
+    expect(blurActiveEditableInRoot(fakeSvg)).toBe(false);
+    expect(blur).not.toHaveBeenCalled();
+    expect(blurActiveEditableInRoot(null)).toBe(false);
   });
 });

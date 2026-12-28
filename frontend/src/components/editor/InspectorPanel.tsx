@@ -236,7 +236,7 @@ function InspectorPanelInner({
 
       <div className="fm-inspector-body">
         {selectedWall && (
-          <div className="fm-inspector-section">
+          <div key={selectedWall.id} className="fm-inspector-section">
             <div className="fm-inspector-heading">{t("inspector.wallTitle")}</div>
             <form
               className="fm-inspector-form"
@@ -328,7 +328,10 @@ function InspectorPanelInner({
         )}
 
         {selectedOpening && selectedOpeningWall && onUpdateOpening && onDeleteOpening && (
-          <div className="fm-inspector-section">
+          <div
+            key={`${selectedOpeningWall.id}:${selectedOpening.id}`}
+            className="fm-inspector-section"
+          >
             <div className="fm-inspector-heading">{t("inspector.openingTitle")}</div>
 
             <label className="fm-field">
@@ -614,7 +617,7 @@ function InspectorPanelInner({
         )}
 
         {selectedRoom && (
-          <div className="fm-inspector-section">
+          <div key={selectedRoom.id} className="fm-inspector-section">
             <div className="fm-inspector-heading">{t("inspector.roomTitle")}</div>
             <div className="fm-inspector-kv">
               <span>{t("inspector.roomArea")}</span>
@@ -672,7 +675,7 @@ function InspectorPanelInner({
         )}
 
         {selectedZone && (
-          <div className="fm-inspector-section">
+          <div key={selectedZone.id} className="fm-inspector-section">
             <div className="fm-inspector-heading">{t("inspector.zoneTitle")}</div>
             <div className="fm-inspector-kv">
               <span>{t("inspector.zoneArea")}</span>
@@ -824,7 +827,7 @@ function InspectorPanelInner({
         )}
 
         {selectedFlower && (
-          <div className="fm-inspector-section">
+          <div key={selectedFlower.id} className="fm-inspector-section">
             <div className="fm-inspector-heading-row">
               <span className="fm-inspector-heading">{t("inspector.flowerTitle")}</span>
               <span
@@ -1067,6 +1070,7 @@ function InspectorPanelInner({
 
         {selectedFurniture && onUpsertPlaceable && onDeletePlaceable && (
           <FurnitureInspectorSection
+            key={selectedFurniture.id}
             t={t}
             item={selectedFurniture}
             onUpdate={onUpsertPlaceable}
