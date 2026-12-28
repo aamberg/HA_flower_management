@@ -1,0 +1,478 @@
+import * as THREE from "three";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Floor, PlaceableItem } from "../api/types";
+import { LIGHTMAP_TOTAL_SAMPLES } from "../components/three/ProgressiveSunlightBaker";
+
+const rendererInstances: Array<MockWebGLRendererInstance> = [];
+
+interface MockWebGLRendererInstance {
+  domElement: FakeCanvas;
+  shadowMap: { enabled: boolean; type: THREE.ShadowMapType; needsUpdate: boolean };
+  autoClear: boolean;
+  toneMapping: THREE.ToneMapping;
+  toneMappingExposure: number;
+  setPixelRatio: ReturnType<typeof vi.fn>;
+  setSize: ReturnType<typeof vi.fn>;
+  render: ReturnType<typeof vi.fn>;
+  dispose: ReturnType<typeof vi.fn>;
+  getRenderTarget: ReturnType<typeof vi.fn>;
+  setRenderTarget: ReturnType<typeof vi.fn>;
+  getClearColor: ReturnType<typeof vi.fn>;
+  getClearAlpha: ReturnType<typeof vi.fn>;
+  setClearColor: ReturnType<typeof vi.fn>;
+  clear: ReturnType<typeof vi.fn>;
+}
+
+class FakeCanvas {
+  style: Record<string, string> = {};
+  parentElement: FakeContainer | null = null;
+  listeners = new Map<string, Set<(e: unknown) => void>>();
+
+  addEventListener(type: string, fn: (e: unknown) => void) {
+    let set = this.listeners.get(type);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(type, set);
+    }
+    set.add(fn);
+  }
+
+  removeEventListener(type: string, fn: (e: unknown) => void) {
+    this.listeners.get(type)?.delete(fn);
+  }
+
+  dispatch(type: string, event: unknown = {}) {
+    for (const fn of [...(this.listeners.get(type) ?? [])]) {
+      fn(event);
+    }
+  }
+
+  getBoundingClientRect() {
+    return { left: 0, top: 0, width: 800, height: 600, right: 800, bottom: 600 };
+  }
+}
+
+class FakeContainer {
+  clientWidth = 800;
+  clientHeight = 600;
+  children: FakeCanvas[] = [];
+
+  appendChild(el: FakeCanvas) {
+    el.parentElement = this;
+    this.children.push(el);
+    return el;
+  }
+
+  removeChild(el: FakeCanvas) {
+    el.parentElement = null;
+    this.children = this.children.filter((c) => c !== el);
+    return el;
+  }
+
+  getBoundingClientRect() {
+    return { left: 0, top: 0, width: 800, height: 600, right: 800, bottom: 600 };
+  }
+}
+
+vi.mock("three", async () => {
+  const actual = await vi.importActual<typeof import("three")>("three");
+  class MockWebGLRenderer {
+    domElement = new FakeCanvas();
+    shadowMap = { enabled: false, type: actual.PCFSoftShadowMap, needsUpdate: false };
+    autoClear = true;
+    toneMapping = actual.ACESFilmicToneMapping;
+    toneMappingExposure = 1;
+    private currentTarget: THREE.WebGLRenderTarget | null = null;
+    private clearColor = new actual.Color(0x000000);
+    private clearAlpha = 1;
+
+    setPixelRatio = vi.fn();
+    setSize = vi.fn();
+    render = vi.fn();
+    dispose = vi.fn();
+    getRenderTarget = vi.fn(() => this.currentTarget);
+    setRenderTarget = vi.fn((rt: THREE.WebGLRenderTarget | null) => {
+      this.currentTarget = rt;
+    });
+    getClearColor = vi.fn((target: THREE.Color) => target.copy(this.clearColor));
+    getClearAlpha = vi.fn(() => this.clearAlpha);
+    setClearColor = vi.fn((color: THREE.ColorRepresentation, alpha = 1) => {
+      this.clearColor.set(color);
+      this.clearAlpha = alpha;
+    });
+    clear = vi.fn();
+
+    constructor() {
+      rendererInstances.push(this as unknown as MockWebGLRendererInstance);
+    }
+  }
+
+  return {
+    ...actual,
+    WebGLRenderer: MockWebGLRenderer,
+  };
+});
+
+vi.mock("three/examples/jsm/controls/OrbitControls.js", () => {
+  class MockOrbitControls {
+    target = new THREE.Vector3();
+    enableDamping = true;
+    dampingFactor = 0.08;
+    maxPolarAngle = Math.PI * 0.46;
+    minPolarAngle = 0.12;
+    minDistance = 1.8;
+    maxDistance = 42;
+    screenSpacePanning = false;
+    private listeners = new Map<string, Set<() => void>>();
+
+    addEventListener = vi.fn((type: string, fn: () => void) => {
+      let set = this.listeners.get(type);
+      if (!set) {
+        set = new Set();
+        this.listeners.set(type, set);
+      }
+      set.add(fn);
+    });
+    removeEventListener = vi.fn((type: string, fn: () => void) => {
+      this.listeners.get(type)?.delete(fn);
+    });
+    update = vi.fn(() => false);
+    dispose = vi.fn();
+  }
+  return { OrbitControls: MockOrbitControls };
+});
+
+import { resolveSceneLightingMode, SceneController } from "../components/three/SceneController";
+
+function makeFloorWithWindow(): Floor {
+  return {
+    id: "floor_1",
+    name: "Ground",
+    order: 0,
+    wall_height_m: 2.5,
+    wall_thickness_m: 0.15,
+    north_angle_deg: 0,
+    vertices: {
+      v1: { id: "v1", x: 0, y: 0 },
+      v2: { id: "v2", x: 5, y: 0 },
+      v3: { id: "v3", x: 5, y: 4 },
+      v4: { id: "v4", x: 0, y: 4 },
+    },
+    walls: {
+      w1: {
+        id: "w1",
+        start_vertex_id: "v1",
+        end_vertex_id: "v2",
+        thickness_m: 0.15,
+        openings: [
+          {
+            id: "win_south",
+            kind: "window",
+            offset_m: 1.5,
+            width_m: 2.0,
+            height_m: 1.4,
+            sill_height_m: 0.85,
+          },
+        ],
+      },
+      w2: { id: "w2", start_vertex_id: "v2", end_vertex_id: "v3", thickness_m: 0.15 },
+      w3: { id: "w3", start_vertex_id: "v3", end_vertex_id: "v4", thickness_m: 0.15 },
+      w4: { id: "w4", start_vertex_id: "v4", end_vertex_id: "v1", thickness_m: 0.15 },
+    },
+    rooms: {
+      r1: {
+        id: "r1",
+        name: "Living Room",
+        vertex_ids: ["v1", "v2", "v3", "v4"],
+        wall_ids: ["w1", "w2", "w3", "w4"],
+      },
+    },
+    zones: {},
+  };
+}
+
+describe("SceneController lifecycle, sunlight baker, and pointer handling", () => {
+  let rafQueue: Map<number, FrameRequestCallback>;
+  let nextRafId: number;
+  let nowMs: number;
+
+  beforeEach(() => {
+    rendererInstances.length = 0;
+    rafQueue = new Map();
+    nextRafId = 1;
+    nowMs = 1000;
+
+    vi.stubGlobal("window", {
+      devicePixelRatio: 1,
+      matchMedia: vi.fn(() => ({ matches: false })),
+    });
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      const id = nextRafId++;
+      rafQueue.set(id, cb);
+      return id;
+    });
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => {
+      rafQueue.delete(id);
+    });
+    vi.spyOn(performance, "now").mockImplementation(() => nowMs);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function flushOneFrame(dtMs = 16): boolean {
+    const first = rafQueue.entries().next();
+    if (first.done) return false;
+    const [id, cb] = first.value;
+    rafQueue.delete(id);
+    nowMs += dtMs;
+    cb(nowMs);
+    return true;
+  }
+
+  it("resolves all 4 explicit lighting modes deterministically", () => {
+    expect(
+      resolveSceneLightingMode({
+        sunMode: false,
+        wateringRunMode: false,
+        realisticSunLighting: true,
+        isTouchDevice: false,
+      }),
+    ).toBe("Overview");
+
+    expect(
+      resolveSceneLightingMode({
+        sunMode: false,
+        wateringRunMode: true,
+        realisticSunLighting: true,
+        isTouchDevice: false,
+      }),
+    ).toBe("WateringRun");
+
+    expect(
+      resolveSceneLightingMode({
+        sunMode: true,
+        wateringRunMode: false,
+        realisticSunLighting: false,
+        isTouchDevice: false,
+      }),
+    ).toBe("SunDirect");
+
+    expect(
+      resolveSceneLightingMode({
+        sunMode: true,
+        wateringRunMode: false,
+        realisticSunLighting: true,
+        isTouchDevice: true,
+      }),
+    ).toBe("SunDirect");
+
+    expect(
+      resolveSceneLightingMode({
+        sunMode: true,
+        wateringRunMode: false,
+        realisticSunLighting: true,
+        isTouchDevice: false,
+      }),
+    ).toBe("SunRealistic");
+  });
+
+  it("completes all 48 progressive sunlight baker samples across overlay syncs and camera orbit", () => {
+    const container = new FakeContainer();
+    const controller = new SceneController(container as unknown as HTMLElement, "light", {
+      onSelectFlower: vi.fn(),
+      onHoverChange: vi.fn(),
+    });
+
+    controller.setFloorplan(makeFloorWithWindow());
+    // Summer midday in Berlin -> guaranteed daylight
+    controller.setSunState(new Date("2026-06-21T11:00:00Z"), {
+      latitude: 52.52,
+      longitude: 13.405,
+      time_zone: "UTC",
+      configured: true,
+    });
+    controller.setSunMode(true);
+    expect(controller.getLightingMode()).toBe("SunRealistic");
+
+    // Access private baker for regression assertion
+    const getBaker = () =>
+      (
+        controller as unknown as {
+          sunlightBaker: { getSampleCount(): number; isComplete(): boolean } | null;
+        }
+      ).sunlightBaker;
+
+    expect(getBaker()).not.toBeNull();
+
+    // Frame 1 has overlaysDirty = true — previously syncOverlayPositions() disposed sunlightBaker here!
+    expect(flushOneFrame()).toBe(true);
+    expect(getBaker()).not.toBeNull();
+    expect(getBaker()!.getSampleCount()).toBe(2);
+
+    // Simulate camera orbit mid-bake (forces syncOverlayPositions() to run again)
+    const cam = (controller as unknown as { camera: THREE.PerspectiveCamera }).camera;
+    cam.position.x += 1.5;
+
+    let frames = 1;
+    while (flushOneFrame() && frames < 100) {
+      frames++;
+    }
+
+    expect(getBaker()).not.toBeNull();
+    expect(getBaker()!.getSampleCount()).toBe(LIGHTMAP_TOTAL_SAMPLES);
+    expect(getBaker()!.isComplete()).toBe(true);
+
+    controller.dispose();
+  });
+
+  it("blocks GPU mutations on webglcontextlost and rebuilds baker + shadows on webglcontextrestored", () => {
+    const container = new FakeContainer();
+    const onContextLostChange = vi.fn();
+    const controller = new SceneController(container as unknown as HTMLElement, "light", {
+      onSelectFlower: vi.fn(),
+      onHoverChange: vi.fn(),
+      onContextLostChange,
+    });
+
+    const renderer = rendererInstances[0]!;
+    const canvas = renderer.domElement;
+
+    controller.setFloorplan(makeFloorWithWindow());
+    controller.setSunState(new Date("2026-06-21T11:00:00Z"), {
+      latitude: 52.52,
+      longitude: 13.405,
+      time_zone: "UTC",
+      configured: true,
+    });
+    controller.setSunMode(true);
+
+    const bakerBeforeLoss = (controller as unknown as { sunlightBaker: unknown }).sunlightBaker;
+    expect(bakerBeforeLoss).not.toBeNull();
+
+    // Trigger webglcontextlost
+    const preventDefault = vi.fn();
+    canvas.dispatch("webglcontextlost", { preventDefault });
+
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(controller.getLifecycleState()).toBe("context_lost");
+    expect(onContextLostChange).toHaveBeenCalledWith(true);
+    expect(rafQueue.size).toBe(0);
+
+    // Public mutators must be blocked while context_lost
+    renderer.setSize.mockClear();
+    renderer.shadowMap.needsUpdate = false;
+    controller.resize(1024, 768);
+    controller.setSunMode(false);
+    controller.setPlaceables([]);
+    controller.setFlowers([], {});
+    controller.setOpeningStates({});
+
+    expect(renderer.setSize).not.toHaveBeenCalled();
+    expect(controller.getLightingMode()).toBe("SunRealistic"); // setSunMode(false) was ignored
+    expect(rafQueue.size).toBe(0);
+
+    // Trigger webglcontextrestored
+    canvas.dispatch("webglcontextrestored");
+
+    expect(controller.getLifecycleState()).toBe("active");
+    expect(onContextLostChange).toHaveBeenCalledWith(false);
+    expect(renderer.shadowMap.needsUpdate).toBe(true);
+    expect(rafQueue.size).toBe(1);
+
+    // Baker must have been recreated with fresh render targets
+    const bakerAfterRestore = (controller as unknown as { sunlightBaker: unknown }).sunlightBaker;
+    expect(bakerAfterRestore).not.toBeNull();
+    expect(bakerAfterRestore).not.toBe(bakerBeforeLoss);
+
+    controller.dispose();
+  });
+
+  it("clears pointerDownInfo on pointercancel so a subsequent pointerup does not trigger selection", () => {
+    const container = new FakeContainer();
+    const onSelectFlower = vi.fn();
+    const controller = new SceneController(container as unknown as HTMLElement, "light", {
+      onSelectFlower,
+      onHoverChange: vi.fn(),
+    });
+
+    const canvas = rendererInstances[0]!.domElement;
+    expect(canvas.listeners.get("pointercancel")?.size).toBe(1);
+
+    // Spy on raycastFlower to return a flower id if pointerUp reaches raycasting
+    const raycastSpy = vi
+      .spyOn(
+        controller as unknown as { raycastFlower: (x: number, y: number) => string | null },
+        "raycastFlower",
+      )
+      .mockReturnValue("flower_1");
+
+    canvas.dispatch("pointerdown", { clientX: 100, clientY: 100, pointerType: "touch" });
+    canvas.dispatch("pointercancel", { pointerType: "touch" });
+    canvas.dispatch("pointerup", { clientX: 100, clientY: 100, pointerType: "touch" });
+
+    expect(raycastSpy).not.toHaveBeenCalled();
+    expect(onSelectFlower).not.toHaveBeenCalled();
+
+    // Verify dispose removes pointercancel listener
+    controller.dispose();
+    expect(canvas.listeners.get("pointercancel")?.size ?? 0).toBe(0);
+    expect(controller.getLifecycleState()).toBe("disposed");
+  });
+
+  it("refreshes portal bounce lights when setPlaceables() is called in SunRealistic mode", () => {
+    const container = new FakeContainer();
+    const controller = new SceneController(container as unknown as HTMLElement, "light", {
+      onSelectFlower: vi.fn(),
+      onHoverChange: vi.fn(),
+    });
+
+    const renderer = rendererInstances[0]!;
+    controller.setFloorplan(makeFloorWithWindow());
+    controller.setSunState(new Date("2026-06-21T11:00:00Z"), {
+      latitude: 52.52,
+      longitude: 13.405,
+      time_zone: "UTC",
+      configured: true,
+    });
+    controller.setSunMode(true);
+
+    // Zero out bounce lights to confirm setPlaceables() actively refreshes them
+    const bounceLights = (controller as unknown as { portalBounceLights: THREE.SpotLight[] })
+      .portalBounceLights;
+    expect(bounceLights.length).toBeGreaterThan(0);
+    for (const spot of bounceLights) {
+      spot.intensity = 0;
+      spot.visible = false;
+    }
+    renderer.shadowMap.needsUpdate = false;
+
+    const table: PlaceableItem = {
+      id: "furn_1",
+      kind: "furniture",
+      catalog_id: "dining_table",
+      floor_id: "floor_1",
+      room_id: "r1",
+      label: "Table",
+      x: 2.5,
+      y: 2.0,
+      z: 0,
+      width_m: 1.2,
+      depth_m: 0.8,
+      height_m: 0.75,
+      rotation_rad: 0,
+      can_place_flowers: true,
+      can_wall_mount: false,
+      metadata: {},
+    };
+    controller.setPlaceables([table]);
+
+    expect(bounceLights[0]!.visible).toBe(true);
+    expect(bounceLights[0]!.intensity).toBeGreaterThan(0);
+    expect(renderer.shadowMap.needsUpdate).toBe(true);
+
+    controller.dispose();
+  });
+});

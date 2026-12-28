@@ -19,6 +19,8 @@ export const LIGHTMAP_RESOLUTION = 512;
 export const LIGHTMAP_TOTAL_SAMPLES = 48;
 export const LIGHTMAP_SAMPLES_PER_FRAME = 2;
 
+export type BakerStatus = "uninitialized" | "baking" | "complete" | "disposed";
+
 const DEG_TO_RAD = Math.PI / 180;
 
 interface BakeConfig {
@@ -106,8 +108,10 @@ export class ProgressiveSunlightBaker {
 
   private sampleIndex = 0;
   private pingPong = false;
+  private hasGeometry = false;
   private disposed = false;
 
+  private readonly prevClearColor = new THREE.Color();
   private readonly sunLowColor = new THREE.Color(0xffb169);
   private readonly sunHighColor = new THREE.Color(0xfff7e8);
   private readonly skyColor = new THREE.Color(0xdbe8ff);
@@ -350,6 +354,7 @@ export class ProgressiveSunlightBaker {
     );
     this.exteriorPortals = occlusion.portals.filter((p) => p.isExterior);
 
+    this.hasGeometry = true;
     this.reset();
   }
 
@@ -375,17 +380,47 @@ export class ProgressiveSunlightBaker {
   }
 
   setLightingState(solarPos: SolarPosition, sunDir: Vec3, theme: ThemeMode): void {
+    if (this.disposed) return;
     this.solarPos = solarPos;
     this.sunDir = sunDir;
     this.theme = theme;
     this.reset();
   }
 
+  private clearTargets(): void {
+    const prevTarget = this.renderer.getRenderTarget();
+    const prevAutoClear = this.renderer.autoClear;
+    this.renderer.getClearColor(this.prevClearColor);
+    const prevClearAlpha = this.renderer.getClearAlpha();
+
+    this.renderer.setClearColor(0x000000, 0);
+    this.renderer.setRenderTarget(this.rtA);
+    this.renderer.clear(true, false, false);
+    this.renderer.setRenderTarget(this.rtB);
+    this.renderer.clear(true, false, false);
+
+    this.renderer.setClearColor(this.prevClearColor, prevClearAlpha);
+    this.renderer.autoClear = prevAutoClear;
+    this.renderer.setRenderTarget(prevTarget);
+  }
+
   reset(): void {
+    if (this.disposed) return;
     this.sampleIndex = 0;
+    this.pingPong = false;
+    this.clearTargets();
+  }
+
+  getStatus(): BakerStatus {
+    if (this.disposed) return "disposed";
+    if (!this.hasGeometry) return "uninitialized";
+    return this.isComplete() ? "complete" : "baking";
   }
 
   isComplete(): boolean {
+    if (this.disposed || !this.hasGeometry) {
+      return false;
+    }
     if (!this.solarPos.isDaylight) {
       return this.sampleIndex >= 1;
     }
@@ -405,7 +440,7 @@ export class ProgressiveSunlightBaker {
    * Returns `true` if a new sample was rendered.
    */
   step(maxSamples: number = LIGHTMAP_SAMPLES_PER_FRAME): boolean {
-    if (this.disposed || this.isComplete()) return false;
+    if (this.disposed || !this.hasGeometry || this.isComplete()) return false;
 
     const prevTarget = this.renderer.getRenderTarget();
     const prevAutoClear = this.renderer.autoClear;
@@ -552,6 +587,7 @@ export class ProgressiveSunlightBaker {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.hasGeometry = false;
     this.clearGeometry();
     this.rtA.dispose();
     this.rtB.dispose();
