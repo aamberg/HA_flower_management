@@ -236,20 +236,12 @@ describe("editorMath helpers", () => {
   });
 
   it("computes lightweight axis ruler labels with adaptive meter step", () => {
-    const zoomedIn = computeAxisRulerLabels(
-      { width: 400, height: 300 },
-      80,
-      { x: 0, y: 0 },
-    );
+    const zoomedIn = computeAxisRulerLabels({ width: 400, height: 300 }, 80, { x: 0, y: 0 });
     expect(zoomedIn.stepM).toBe(1);
     expect(zoomedIn.verticals.length).toBeGreaterThanOrEqual(5);
     expect(zoomedIn.verticals.length).toBeLessThanOrEqual(10);
 
-    const zoomedOut = computeAxisRulerLabels(
-      { width: 400, height: 300 },
-      18,
-      { x: 0, y: 0 },
-    );
+    const zoomedOut = computeAxisRulerLabels({ width: 400, height: 300 }, 18, { x: 0, y: 0 });
     expect(zoomedOut.stepM).toBe(5);
   });
 });

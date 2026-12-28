@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { Furniture2DPart, FurnitureCatalogItem } from "../types";
 
 export const sideboardItem: FurnitureCatalogItem = {

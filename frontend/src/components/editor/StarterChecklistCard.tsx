@@ -24,11 +24,7 @@ export function StarterChecklistCard({
   const doneCount = steps.filter((step) => step.done).length;
 
   return (
-    <aside
-      className="fm-starter-card"
-      role="status"
-      aria-label={t("starter.title")}
-    >
+    <aside className="fm-starter-card" role="status" aria-label={t("starter.title")}>
       <div className="fm-starter-header">
         <div className="fm-starter-heading">
           <span className="fm-starter-title">{t("starter.title")}</span>
@@ -51,11 +47,7 @@ export function StarterChecklistCard({
         {steps.map((step) => (
           <li
             key={step.id}
-            className={
-              step.done
-                ? "fm-starter-step fm-starter-step-done"
-                : "fm-starter-step"
-            }
+            className={step.done ? "fm-starter-step fm-starter-step-done" : "fm-starter-step"}
           >
             <span className="fm-starter-step-icon" aria-hidden="true">
               {step.done ? <Check size={12} /> : <Circle size={12} />}

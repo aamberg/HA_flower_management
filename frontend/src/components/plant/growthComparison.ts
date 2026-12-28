@@ -3,9 +3,7 @@ import type { Language, PlantPhoto } from "../../api/types";
 /**
  * Return all pinned milestone photos in chronological order (oldest first).
  */
-export function getMilestonePhotos(
-  photos: readonly PlantPhoto[],
-): PlantPhoto[] {
+export function getMilestonePhotos(photos: readonly PlantPhoto[]): PlantPhoto[] {
   return photos.filter((photo) => Boolean(photo.is_milestone));
 }
 
@@ -16,9 +14,10 @@ export function getMilestonePhotos(
  * - After: latest photo
  * - Before: earliest pinned milestone (distinct from After), or oldest photo
  */
-export function getDefaultComparePhotoIds(
-  photos: readonly PlantPhoto[],
-): { beforeId: string | null; afterId: string | null } {
+export function getDefaultComparePhotoIds(photos: readonly PlantPhoto[]): {
+  beforeId: string | null;
+  afterId: string | null;
+} {
   if (photos.length < 2) {
     return { beforeId: null, afterId: null };
   }
@@ -62,10 +61,7 @@ export function formatShortPhotoDate(iso: string, language: Language): string {
 /**
  * Format an option label for the Before / After photo selector dropdowns.
  */
-export function formatPhotoOptionLabel(
-  photo: PlantPhoto,
-  language: Language,
-): string {
+export function formatPhotoOptionLabel(photo: PlantPhoto, language: Language): string {
   const dateLabel = formatShortPhotoDate(photo.timestamp, language);
   const milestoneLabel = photo.milestone_label?.trim();
   if (milestoneLabel) {

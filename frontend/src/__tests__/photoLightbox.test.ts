@@ -6,11 +6,7 @@ import {
 } from "../components/plant/PhotoLightbox";
 
 describe("PhotoLightbox helpers", () => {
-  const photos = [
-    { id: "p-new" },
-    { id: "p-mid" },
-    { id: "p-old" },
-  ];
+  const photos = [{ id: "p-new" }, { id: "p-mid" }, { id: "p-old" }];
 
   it("returns null when fewer than 2 photos exist", () => {
     expect(getAdjacentPhotoId([], "p-1", 1)).toBeNull();

@@ -144,6 +144,4 @@ async def async_setup_entry(
         if entity.hass is not None:
             entity.async_write_ha_state()
 
-    entry.async_on_unload(
-        async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _handle_update)
-    )
+    entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _handle_update))

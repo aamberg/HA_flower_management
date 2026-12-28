@@ -99,6 +99,7 @@ export function PhotoTimeline({
   }, [photos]);
 
   // Reset compare mode when switching flowers
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset compare state only when flowerId changes
   useEffect(() => {
     setCompareMode(false);
     const defaults = getDefaultComparePhotoIds(photos);
@@ -109,18 +110,20 @@ export function PhotoTimeline({
   const activePhoto =
     photos.find((p) => p.id === selectedId) ??
     (photos.length > 0 ? photos[photos.length - 1] : undefined);
+  const activePhotoId = activePhoto?.id ?? null;
+  const activeMilestoneLabel = activePhoto?.milestone_label ?? "";
 
   useEffect(() => {
-    setLabelDraft(activePhoto?.milestone_label ?? "");
-  }, [activePhoto?.id, activePhoto?.milestone_label]);
+    setLabelDraft(activeMilestoneLabel);
+  }, [activeMilestoneLabel]);
 
   useEffect(() => {
     let cancelled = false;
-    if (!activePhoto) {
+    if (!activePhotoId) {
       setHeroUrl("");
       return;
     }
-    void getPhotoUrl(activePhoto.id, "full").then((url) => {
+    void getPhotoUrl(activePhotoId, "full").then((url) => {
       if (!cancelled) {
         setHeroUrl(url);
       }
@@ -128,7 +131,7 @@ export function PhotoTimeline({
     return () => {
       cancelled = true;
     };
-  }, [activePhoto?.id, getPhotoUrl]);
+  }, [activePhotoId, getPhotoUrl]);
 
   useEffect(() => {
     let cancelled = false;
@@ -225,11 +228,7 @@ export function PhotoTimeline({
     <section className="fm-drawer-section">
       <div className="fm-photo-toolbar">
         {canCompare ? (
-          <div
-            className="fm-photo-mode-switch"
-            role="group"
-            aria-label={t("plant.photosTitle")}
-          >
+          <div className="fm-photo-mode-switch" role="group" aria-label={t("plant.photosTitle")}>
             <button
               type="button"
               className={`fm-photo-mode-btn ${!compareMode ? "is-active" : ""}`}
@@ -263,9 +262,7 @@ export function PhotoTimeline({
           onClick={() => fileInputRef.current?.click()}
         >
           <Camera size={14} aria-hidden="true" />
-          <span>
-            {uploading ? t("plant.uploadingPhoto") : t("plant.uploadShort")}
-          </span>
+          <span>{uploading ? t("plant.uploadingPhoto") : t("plant.uploadShort")}</span>
         </button>
       </div>
 
@@ -292,23 +289,14 @@ export function PhotoTimeline({
                 aria-label={t("plant.photoOpenFullscreen")}
                 onClick={() => setLightboxOpen(true)}
               >
-                <img
-                  src={heroUrl}
-                  alt={formatPhotoDateTime(activePhoto.timestamp, language)}
-                />
+                <img src={heroUrl} alt={formatPhotoDateTime(activePhoto.timestamp, language)} />
                 <span className="fm-photo-expand-badge" aria-hidden="true">
                   <Maximize2 size={14} />
                 </span>
               </button>
               <div className="fm-photo-hero-overlay">
                 <span className="fm-photo-date-badge">
-                  {isPinned && (
-                    <Pin
-                      size={11}
-                      className="fm-photo-date-pin"
-                      aria-hidden="true"
-                    />
-                  )}
+                  {isPinned && <Pin size={11} className="fm-photo-date-pin" aria-hidden="true" />}
                   {formatPhotoDateTime(activePhoto.timestamp, language)}
                 </span>
                 <div className="fm-photo-hero-btns">
@@ -326,11 +314,7 @@ export function PhotoTimeline({
                           ? t("plant.milestoneUnpin")
                           : t("plant.milestonePin")
                     }
-                    aria-label={
-                      isPinned
-                        ? t("plant.milestoneUnpin")
-                        : t("plant.milestonePin")
-                    }
+                    aria-label={isPinned ? t("plant.milestoneUnpin") : t("plant.milestonePin")}
                     onClick={() => void handleToggleMilestone()}
                   >
                     {isPinned ? <PinOff size={14} /> : <Pin size={14} />}
@@ -407,11 +391,7 @@ export function PhotoTimeline({
               })}
             </span>
           </div>
-          <div
-            className="fm-photo-strip"
-            role="list"
-            aria-label={t("plant.milestonesStripAria")}
-          >
+          <div className="fm-photo-strip" role="list" aria-label={t("plant.milestonesStripAria")}>
             {milestones.map((photo) => {
               const isActive = !compareMode && photo.id === activePhoto?.id;
               const src = thumbUrls[photo.id];
@@ -461,12 +441,7 @@ export function PhotoTimeline({
                   title={formatPhotoOptionLabel(photo, language)}
                   onClick={() => handleSelectPhoto(photo.id)}
                 >
-                  {src && (
-                    <img
-                      src={src}
-                      alt={formatPhotoDateTime(photo.timestamp, language)}
-                    />
-                  )}
+                  {src && <img src={src} alt={formatPhotoDateTime(photo.timestamp, language)} />}
                   {photo.is_milestone && (
                     <span
                       className="fm-photo-pin-badge"
@@ -477,10 +452,7 @@ export function PhotoTimeline({
                     </span>
                   )}
                   {photo.ai_health_note && (
-                    <span
-                      className="fm-photo-thumb-dot"
-                      title={t("plant.photoHealthNote")}
-                    />
+                    <span className="fm-photo-thumb-dot" title={t("plant.photoHealthNote")} />
                   )}
                 </button>
               );

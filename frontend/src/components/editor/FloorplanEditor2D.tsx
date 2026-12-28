@@ -16,11 +16,7 @@ import type {
 } from "../../api/types";
 import type { Translator } from "../../i18n";
 import { CompassWidget } from "./CompassWidget";
-import {
-  EditorToolbar,
-  type EditorTool,
-  type ZoneDrawMode,
-} from "./EditorToolbar";
+import { EditorToolbar, type EditorTool, type ZoneDrawMode } from "./EditorToolbar";
 import { InspectorPanel, type EditorSelection } from "./InspectorPanel";
 import { EditorGridLayer } from "./layers/EditorGridLayer";
 import { EditorItemsLayer } from "./layers/EditorItemsLayer";
@@ -46,9 +42,7 @@ export interface FloorplanEditor2DProps {
   onSaveFloorplan: (input: SaveFloorplanInput) => Promise<void>;
   onUpsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   onDeleteFlower: (flowerId: string) => Promise<void>;
-  onUpsertPlaceable?: (
-    input: UpsertPlaceableInput,
-  ) => Promise<PlaceableItem | null>;
+  onUpsertPlaceable?: (input: UpsertPlaceableInput) => Promise<PlaceableItem | null>;
   onDeletePlaceable?: (placeableId: string) => Promise<void>;
   canUndo?: boolean;
   canRedo?: boolean;
@@ -96,8 +90,7 @@ export function FloorplanEditor2D({
 
   const isCoarsePointer = useMemo(
     () =>
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(pointer: coarse)").matches === true,
+      typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches === true,
     [],
   );
 
@@ -192,12 +185,9 @@ export function FloorplanEditor2D({
     setSelection({ kind: "wall", id: wallId });
   }, []);
 
-  const handleSelectOpening = useCallback(
-    (wallId: string, openingId: string) => {
-      setSelection({ kind: "opening", wallId, id: openingId });
-    },
-    [],
-  );
+  const handleSelectOpening = useCallback((wallId: string, openingId: string) => {
+    setSelection({ kind: "opening", wallId, id: openingId });
+  }, []);
 
   const handleWaterFlower = useCallback(
     (flowerId: string) => onWaterFlower(flowerId),
@@ -242,9 +232,7 @@ export function FloorplanEditor2D({
         return Boolean(floor.walls[selection.id]);
       case "opening":
         return Boolean(
-          floor.walls[selection.wallId]?.openings?.some(
-            (op) => op.id === selection.id,
-          ),
+          floor.walls[selection.wallId]?.openings?.some((op) => op.id === selection.id),
         );
       case "room":
         return Boolean(floor.rooms[selection.id]);
@@ -273,9 +261,7 @@ export function FloorplanEditor2D({
   return (
     <div className="fm-editor-shell">
       <div className="fm-editor-workspace">
-        <div
-          className={`fm-canvas-wrap ${isInspectorOpen ? "is-inspector-open" : ""}`}
-        >
+        <div className={`fm-canvas-wrap ${isInspectorOpen ? "is-inspector-open" : ""}`}>
           <svg
             ref={viewportState.svgRef}
             className={`fm-canvas fm-cursor-${activeTool}`}

@@ -40,11 +40,7 @@ import {
   moveVertex,
   roundMeters,
 } from "../../geometry/planarGraph";
-import {
-  type Point2D,
-  distance2D,
-  projectPointToSegment,
-} from "../../geometry/pointInPolygon";
+import { type Point2D, distance2D, projectPointToSegment } from "../../geometry/pointInPolygon";
 import {
   DEFAULT_OPENING_DIMENSIONS,
   clampOpeningOffset,
@@ -84,12 +80,7 @@ export interface UseEditorInteractionsParams {
   refreshSvgRect: () => DOMRect | null;
   getSvgRect: () => DOMRect | null;
   applyImperativePan: (nextPan: Point2D) => void;
-  applyImperativeGesture: (
-    tx: number,
-    ty: number,
-    scaleRatio: number,
-    nextZoom: number,
-  ) => void;
+  applyImperativeGesture: (tx: number, ty: number, scaleRatio: number, nextZoom: number) => void;
   commitViewport: (nextPan?: Point2D, nextZoom?: number) => void;
   worldToScreen: (wx: number, wy: number) => Point2D;
   screenToWorld: (sx: number, sy: number) => Point2D;
@@ -99,11 +90,7 @@ export interface UseEditorInteractionsParams {
     shiftKey: boolean,
     ignoreVertexId?: string,
   ) => Point2D;
-  findNearestWall: (
-    sx: number,
-    sy: number,
-    fine: boolean,
-  ) => NearestWallOpeningHit | null;
+  findNearestWall: (sx: number, sy: number, fine: boolean) => NearestWallOpeningHit | null;
   activeTool: EditorTool;
   setActiveTool: Dispatch<SetStateAction<EditorTool>>;
   selectedCatalogId: string;
@@ -122,9 +109,7 @@ export interface UseEditorInteractionsParams {
   handleDeleteOpening: (wallId: string, openingId: string) => void;
   onUpsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   onDeleteFlower: (flowerId: string) => Promise<void>;
-  onUpsertPlaceable?: (
-    input: UpsertPlaceableInput,
-  ) => Promise<PlaceableItem | null>;
+  onUpsertPlaceable?: (input: UpsertPlaceableInput) => Promise<PlaceableItem | null>;
   onDeletePlaceable?: (placeableId: string) => Promise<void>;
   canUndo: boolean;
   canRedo: boolean;
@@ -199,21 +184,13 @@ export function useEditorInteractions({
   const [roomDrag, setRoomDrag] = useState<RectDragState | null>(null);
   const [zoneRectDrag, setZoneRectDrag] = useState<RectDragState | null>(null);
   const [zonePolyDraft, setZonePolyDraft] = useState<Point2D[]>([]);
-  const [draggingZoneVertex, setDraggingZoneVertex] =
-    useState<ZoneVertexDragState | null>(null);
-  const [draggingZoneBody, setDraggingZoneBody] =
-    useState<ZoneBodyDragState | null>(null);
-  const [draggingFurniture, setDraggingFurniture] =
-    useState<FurnitureDragState | null>(null);
-  const [rotatingFurniture, setRotatingFurniture] =
-    useState<FurnitureRotateState | null>(null);
-  const [draggingVertex, setDraggingVertex] = useState<VertexDragState | null>(
-    null,
-  );
-  const [draggingOpening, setDraggingOpening] =
-    useState<OpeningDragState | null>(null);
-  const [hoverOpeningPreview, setHoverOpeningPreview] =
-    useState<OpeningPreviewState | null>(null);
+  const [draggingZoneVertex, setDraggingZoneVertex] = useState<ZoneVertexDragState | null>(null);
+  const [draggingZoneBody, setDraggingZoneBody] = useState<ZoneBodyDragState | null>(null);
+  const [draggingFurniture, setDraggingFurniture] = useState<FurnitureDragState | null>(null);
+  const [rotatingFurniture, setRotatingFurniture] = useState<FurnitureRotateState | null>(null);
+  const [draggingVertex, setDraggingVertex] = useState<VertexDragState | null>(null);
+  const [draggingOpening, setDraggingOpening] = useState<OpeningDragState | null>(null);
+  const [hoverOpeningPreview, setHoverOpeningPreview] = useState<OpeningPreviewState | null>(null);
 
   // Imperative refs for zero-React-render pan, pinch-zoom, and item drags
   const activePointersRef = useRef<Map<number, Point2D>>(new Map());
@@ -506,10 +483,7 @@ export function useEditorInteractions({
       } else {
         // Close polygon if clicking near first vertex (with >= 3 points)
         if (zonePolyDraft.length >= 3) {
-          const firstScreen = worldToScreen(
-            zonePolyDraft[0]!.x,
-            zonePolyDraft[0]!.y,
-          );
+          const firstScreen = worldToScreen(zonePolyDraft[0]!.x, zonePolyDraft[0]!.y);
           if (Math.hypot(firstScreen.x - sx, firstScreen.y - sy) <= 14) {
             if (commitNewZone(zonePolyDraft)) {
               setZonePolyDraft([]);
@@ -542,8 +516,7 @@ export function useEditorInteractions({
           y: wallSnap.y,
           placeables,
           defaultElevationM: catalog.defaultElevationM,
-          snapToFurnitureSurface:
-            Boolean(catalog.snapToFurnitureSurface) && !e.shiftKey,
+          snapToFurnitureSurface: Boolean(catalog.snapToFurnitureSurface) && !e.shiftKey,
           wallSnapped: wallSnap.snapped,
         });
         void onUpsertPlaceable({
@@ -622,12 +595,7 @@ export function useEditorInteractions({
           pinch.startPan,
           pinch.startZoom,
         );
-        applyImperativeGesture(
-          res.gestureTx,
-          res.gestureTy,
-          res.gestureRatio,
-          res.zoom,
-        );
+        applyImperativeGesture(res.gestureTx, res.gestureTy, res.gestureRatio, res.zoom);
       }
       return;
     }
@@ -692,8 +660,7 @@ export function useEditorInteractions({
         if (wallSnap.snapped) {
           furnDrag.x = wallSnap.x;
           furnDrag.y = wallSnap.y;
-          furnDrag.rotationRad =
-            wallSnap.rotation_rad ?? furnDrag.item.rotation_rad;
+          furnDrag.rotationRad = wallSnap.rotation_rad ?? furnDrag.item.rotation_rad;
           furnDrag.snappedWallId = wallSnap.wallId;
           scheduleDragRaf(() => {
             setDraggingFurniture({
@@ -730,10 +697,7 @@ export function useEditorInteractions({
 
     if (rotatingFurniture) {
       const raw = screenToWorld(sx, sy);
-      const angle = Math.atan2(
-        raw.y - rotatingFurniture.item.y,
-        raw.x - rotatingFurniture.item.x,
-      );
+      const angle = Math.atan2(raw.y - rotatingFurniture.item.y, raw.x - rotatingFurniture.item.x);
       // Handle sits at local -Y (angle = -PI/2), so add PI/2
       const rot = snapAngleRad(angle + Math.PI / 2, e.shiftKey ? 1 : 15);
       scheduleDragRaf(() => {
@@ -743,12 +707,7 @@ export function useEditorInteractions({
     }
 
     if (draggingVertex) {
-      const pt = resolveSnappedPoint(
-        e.clientX,
-        e.clientY,
-        e.shiftKey,
-        draggingVertex.vertexId,
-      );
+      const pt = resolveSnappedPoint(e.clientX, e.clientY, e.shiftKey, draggingVertex.vertexId);
       scheduleDragRaf(() => {
         setDraggingVertex({ ...draggingVertex, x: pt.x, y: pt.y });
       });
@@ -770,12 +729,8 @@ export function useEditorInteractions({
       const raw = screenToWorld(sx, sy);
       const rawDx = raw.x - draggingZoneBody.startWorld.x;
       const rawDy = raw.y - draggingZoneBody.startWorld.y;
-      const dx = gridSnap
-        ? snapCoord(rawDx, true, e.shiftKey)
-        : roundMeters(rawDx);
-      const dy = gridSnap
-        ? snapCoord(rawDy, true, e.shiftKey)
-        : roundMeters(rawDy);
+      const dx = gridSnap ? snapCoord(rawDx, true, e.shiftKey) : roundMeters(rawDx);
+      const dy = gridSnap ? snapCoord(rawDy, true, e.shiftKey) : roundMeters(rawDy);
       const nextPoints = draggingZoneBody.origPoints.map((p) => ({
         x: roundMeters(p.x + dx),
         y: roundMeters(p.y + dy),
@@ -790,9 +745,7 @@ export function useEditorInteractions({
       const wall = floor.walls[draggingOpening.wallId];
       const a = wall ? floor.vertices[wall.start_vertex_id] : undefined;
       const b = wall ? floor.vertices[wall.end_vertex_id] : undefined;
-      const opening = wall?.openings?.find(
-        (op) => op.id === draggingOpening.openingId,
-      );
+      const opening = wall?.openings?.find((op) => op.id === draggingOpening.openingId);
       if (wall && a && b && opening) {
         const wallLen = distance2D(a, b);
         const rawWorld = screenToWorld(sx, sy);
@@ -805,10 +758,7 @@ export function useEditorInteractions({
           wall.openings ?? [],
           opening.id,
         );
-        if (
-          validOffset !== null &&
-          validOffset !== draggingOpening.currentOffset
-        ) {
+        if (validOffset !== null && validOffset !== draggingOpening.currentOffset) {
           scheduleDragRaf(() => {
             setDraggingOpening({
               ...draggingOpening,
@@ -837,8 +787,7 @@ export function useEditorInteractions({
           hit.wallLen,
           hit.wall.openings ?? [],
         );
-        const previewOffset =
-          validOffset ?? clampOpeningOffset(hit.offsetM, widthM, hit.wallLen);
+        const previewOffset = validOffset ?? clampOpeningOffset(hit.offsetM, widthM, hit.wallLen);
         if (previewOffset !== null) {
           setHoverOpeningPreview({
             wallId: hit.wall.id,
@@ -848,12 +797,9 @@ export function useEditorInteractions({
         } else {
           setHoverOpeningPreview({
             wallId: hit.wall.id,
-            opening: createDefaultOpening(
-              "preview",
-              openingKind,
-              roundMeters(hit.wallLen / 2),
-              { width_m: Math.min(widthM, Math.max(0.2, hit.wallLen - 0.1)) },
-            ),
+            opening: createDefaultOpening("preview", openingKind, roundMeters(hit.wallLen / 2), {
+              width_m: Math.min(widthM, Math.max(0.2, hit.wallLen - 0.1)),
+            }),
             valid: false,
           });
         }
@@ -938,9 +884,7 @@ export function useEditorInteractions({
       const { zoneId, origPoints, points } = draggingZoneBody;
       setDraggingZoneBody(null);
       const orig = floor.zones?.[zoneId];
-      const moved = points.some(
-        (p, i) => p.x !== origPoints[i]?.x || p.y !== origPoints[i]?.y,
-      );
+      const moved = points.some((p, i) => p.x !== origPoints[i]?.x || p.y !== origPoints[i]?.y);
       if (orig && moved) {
         handleUpdateZone({ ...orig, points });
       }
@@ -989,15 +933,7 @@ export function useEditorInteractions({
     }
 
     if (furnitureDragRef.current) {
-      const {
-        item,
-        node,
-        x,
-        y,
-        rotationRad,
-        snappedWallId,
-        started,
-      } = furnitureDragRef.current;
+      const { item, node, x, y, rotationRad, snappedWallId, started } = furnitureDragRef.current;
       furnitureDragRef.current = null;
       setDraggingFurniture(null);
       if (
@@ -1011,8 +947,7 @@ export function useEditorInteractions({
           nextX: x,
           nextY: y,
           placeables,
-          snapToFurnitureSurface:
-            Boolean(catalog?.snapToFurnitureSurface) && !e.shiftKey,
+          snapToFurnitureSurface: Boolean(catalog?.snapToFurnitureSurface) && !e.shiftKey,
           wallSnapped: Boolean(snappedWallId),
         });
         void onUpsertPlaceable({
@@ -1091,11 +1026,7 @@ export function useEditorInteractions({
   };
 
   const handleCanvasDoubleClick = () => {
-    if (
-      activeTool === "zone" &&
-      zoneDrawMode === "polygon" &&
-      zonePolyDraft.length >= 3
-    ) {
+    if (activeTool === "zone" && zoneDrawMode === "polygon" && zonePolyDraft.length >= 3) {
       if (commitNewZone(zonePolyDraft)) {
         setZonePolyDraft([]);
       }
@@ -1158,12 +1089,9 @@ export function useEditorInteractions({
     [setSelection],
   );
 
-  const startVertexDrag = useCallback(
-    (vertexId: string, x: number, y: number) => {
-      setDraggingVertex({ vertexId, x, y });
-    },
-    [],
-  );
+  const startVertexDrag = useCallback((vertexId: string, x: number, y: number) => {
+    setDraggingVertex({ vertexId, x, y });
+  }, []);
 
   const startFurnitureDrag = useCallback(
     (

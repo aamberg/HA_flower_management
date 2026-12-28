@@ -48,15 +48,7 @@ export function FurnitureInspectorSection({
     setHeightDraft(item.height_m.toFixed(2));
     setZDraft((item.z ?? 0).toFixed(2));
     setAngleDraft(String(Math.round((item.rotation_rad * 180) / Math.PI)));
-  }, [
-    item.id,
-    item.label,
-    item.width_m,
-    item.depth_m,
-    item.height_m,
-    item.z,
-    item.rotation_rad,
-  ]);
+  }, [item.label, item.width_m, item.depth_m, item.height_m, item.z, item.rotation_rad]);
 
   const emitPatch = (patch: Partial<UpsertPlaceableInput>) => {
     onUpdate({
@@ -212,9 +204,7 @@ export function FurnitureInspectorSection({
         resetLabel={t("inspector.colorReset")}
         invalidHint={t("inspector.colorInvalid")}
         customAriaLabel={t("inspector.colorCustomAria")}
-        onChange={(hex) =>
-          emitPatch({ color: hex ?? catalog?.defaultColor ?? null })
-        }
+        onChange={(hex) => emitPatch({ color: hex ?? catalog?.defaultColor ?? null })}
       />
 
       <label className="fm-checkbox-row">
@@ -280,11 +270,7 @@ export function FurnitureInspectorSection({
       </div>
 
       <div className="fm-inspector-actions">
-        <button
-          type="button"
-          className="fm-btn fm-btn-danger"
-          onClick={() => onDelete(item.id)}
-        >
+        <button type="button" className="fm-btn fm-btn-danger" onClick={() => onDelete(item.id)}>
           <Trash2 size={14} aria-hidden="true" />
           <span>{t("inspector.furnitureDelete")}</span>
         </button>

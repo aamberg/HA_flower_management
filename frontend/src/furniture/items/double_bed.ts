@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const doubleBedItem: FurnitureCatalogItem = {
@@ -130,16 +126,7 @@ export const doubleBedItem: FurnitureCatalogItem = {
       rig.neutralLight,
     );
     // Blanket layer over lower 60%
-    addBox(
-      group,
-      w - 0.04,
-      0.045,
-      d * 0.6,
-      0,
-      mattressTopY + 0.015,
-      d * 0.18,
-      rig.primary,
-    );
+    addBox(group, w - 0.04, 0.045, d * 0.6, 0, mattressTopY + 0.015, d * 0.18, rig.primary);
     // Folded cuff
     addBox(
       group,

@@ -5,10 +5,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import {
-  FURNITURE_CATALOG_LIST,
-  FURNITURE_CATEGORIES,
-} from "../../furniture/catalog";
+import { FURNITURE_CATALOG_LIST, FURNITURE_CATEGORIES } from "../../furniture/catalog";
 import type { FurnitureCategory } from "../../furniture/types";
 import type { Translator } from "../../i18n";
 import { FurnitureSymbol2D } from "./FurnitureSymbol2D";
@@ -98,8 +95,7 @@ export function FurnitureCatalogBar({
       if (!el) return () => {};
       const handleWheel = (e: WheelEvent) => {
         if (el.scrollWidth <= el.clientWidth) return;
-        const delta =
-          Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
         if (delta === 0) return;
         e.preventDefault();
         e.stopPropagation();
@@ -110,14 +106,13 @@ export function FurnitureCatalogBar({
     };
 
     const detachCats = attachHorizontalWheel(catsRef.current);
-    const detachItems =
-      size.rows === 1 ? attachHorizontalWheel(itemsRef.current) : () => {};
+    const detachItems = size.rows === 1 ? attachHorizontalWheel(itemsRef.current) : () => {};
 
     return () => {
       detachCats();
       detachItems();
     };
-  }, [size.rows, category]);
+  }, [size.rows]);
 
   const handleResizePointerDown = useCallback(
     (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -125,8 +120,7 @@ export function FurnitureCatalogBar({
       e.stopPropagation();
       const target = e.currentTarget;
       target.setPointerCapture(e.pointerId);
-      const currentWidth =
-        containerRef.current?.getBoundingClientRect().width ?? size.width;
+      const currentWidth = containerRef.current?.getBoundingClientRect().width ?? size.width;
       dragRef.current = {
         pointerId: e.pointerId,
         startX: e.clientX,
@@ -140,88 +134,64 @@ export function FurnitureCatalogBar({
     [size.rows, size.width],
   );
 
-  const handleResizePointerMove = useCallback(
-    (e: ReactPointerEvent<HTMLButtonElement>) => {
-      const drag = dragRef.current;
-      if (!drag || drag.pointerId !== e.pointerId) return;
-      e.stopPropagation();
-      const dx = e.clientX - drag.startX;
-      const dy = e.clientY - drag.startY;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-        drag.moved = true;
-      }
-      const isMobile =
-        typeof window !== "undefined" &&
-        window.matchMedia("(max-width: 767px)").matches;
-      if (isMobile) {
-        // Mobile catalog is bottom-anchored with handle in upper-right: dragging up adds rows
-        const nextRows = clamp(
-          Math.round(drag.startRows - dy / ROW_STEP_PX),
-          MIN_ROWS,
-          MAX_ROWS,
-        );
-        setSize((prev) =>
-          prev.rows === nextRows ? prev : { ...prev, rows: nextRows },
-        );
-        return;
-      }
+  const handleResizePointerMove = useCallback((e: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    e.stopPropagation();
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      drag.moved = true;
+    }
+    const isMobile =
+      typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+    if (isMobile) {
+      // Mobile catalog is bottom-anchored with handle in upper-right: dragging up adds rows
+      const nextRows = clamp(Math.round(drag.startRows - dy / ROW_STEP_PX), MIN_ROWS, MAX_ROWS);
+      setSize((prev) => (prev.rows === nextRows ? prev : { ...prev, rows: nextRows }));
+      return;
+    }
 
-      const parentWidth =
-        containerRef.current?.parentElement?.parentElement?.clientWidth ??
-        window.innerWidth;
-      const maxAvailableWidth = clamp(parentWidth - 110, MIN_WIDTH_PX, MAX_WIDTH_PX);
-      const nextWidth = clamp(
-        Math.round(drag.startWidth + dx),
-        MIN_WIDTH_PX,
-        maxAvailableWidth,
-      );
-      const nextRows = clamp(
-        Math.round(drag.startRows + dy / ROW_STEP_PX),
-        MIN_ROWS,
-        MAX_ROWS,
-      );
-      setSize((prev) =>
-        prev.width === nextWidth && prev.rows === nextRows
-          ? prev
-          : { width: nextWidth, rows: nextRows },
-      );
-    },
-    [],
-  );
+    const parentWidth =
+      containerRef.current?.parentElement?.parentElement?.clientWidth ?? window.innerWidth;
+    const maxAvailableWidth = clamp(parentWidth - 110, MIN_WIDTH_PX, MAX_WIDTH_PX);
+    const nextWidth = clamp(Math.round(drag.startWidth + dx), MIN_WIDTH_PX, maxAvailableWidth);
+    const nextRows = clamp(Math.round(drag.startRows + dy / ROW_STEP_PX), MIN_ROWS, MAX_ROWS);
+    setSize((prev) =>
+      prev.width === nextWidth && prev.rows === nextRows
+        ? prev
+        : { width: nextWidth, rows: nextRows },
+    );
+  }, []);
 
-  const finishResize = useCallback(
-    (e: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
-      const drag = dragRef.current;
-      if (!drag || drag.pointerId !== e.pointerId) return;
-      e.stopPropagation();
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-      const wasClick = !cancelled && !drag.moved;
-      dragRef.current = null;
-      setIsResizing(false);
+  const finishResize = useCallback((e: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    e.stopPropagation();
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    const wasClick = !cancelled && !drag.moved;
+    dragRef.current = null;
+    setIsResizing(false);
 
-      if (wasClick) {
-        setSize((prev) => {
-          const nextRows = prev.rows >= MAX_ROWS ? MIN_ROWS : prev.rows + 1;
-          const next = { ...prev, rows: nextRows };
-          saveSize(next);
-          return next;
-        });
-      } else {
-        setSize((prev) => {
-          saveSize(prev);
-          return prev;
-        });
-      }
-    },
-    [],
-  );
+    if (wasClick) {
+      setSize((prev) => {
+        const nextRows = prev.rows >= MAX_ROWS ? MIN_ROWS : prev.rows + 1;
+        const next = { ...prev, rows: nextRows };
+        saveSize(next);
+        return next;
+      });
+    } else {
+      setSize((prev) => {
+        saveSize(prev);
+        return prev;
+      });
+    }
+  }, []);
 
   const itemsGridHeight =
-    size.rows > 1
-      ? size.rows * ITEM_HEIGHT_PX + (size.rows - 1) * GRID_GAP_PX + 8
-      : undefined;
+    size.rows > 1 ? size.rows * ITEM_HEIGHT_PX + (size.rows - 1) * GRID_GAP_PX + 8 : undefined;
 
   return (
     <div
@@ -260,8 +230,7 @@ export function FurnitureCatalogBar({
       >
         {items.map((item) => {
           const pad = Math.max(item.defaultWidthM, item.defaultDepthM) * 0.16;
-          const maxDim =
-            Math.max(item.defaultWidthM, item.defaultDepthM) + pad * 2;
+          const maxDim = Math.max(item.defaultWidthM, item.defaultDepthM) + pad * 2;
           const selected = selectedCatalogId === item.id;
           return (
             <button
@@ -309,13 +278,7 @@ export function FurnitureCatalogBar({
           onPointerUp={(e) => finishResize(e, false)}
           onPointerCancel={(e) => finishResize(e, true)}
         >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 12 12"
-            fill="none"
-            aria-hidden="true"
-          >
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
             <path
               d="M11 5L5 11M11 8.5L8.5 11"
               stroke="currentColor"

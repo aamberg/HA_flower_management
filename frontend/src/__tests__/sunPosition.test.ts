@@ -49,11 +49,7 @@ describe("sunPosition", () => {
   });
 
   it("computes east/west azimuth on equinox morning and afternoon", () => {
-    const morning = computeSolarPosition(
-      new Date(Date.UTC(2026, 2, 20, 7, 0, 0)),
-      52.52,
-      13.405,
-    );
+    const morning = computeSolarPosition(new Date(Date.UTC(2026, 2, 20, 7, 0, 0)), 52.52, 13.405);
     const afternoon = computeSolarPosition(
       new Date(Date.UTC(2026, 2, 20, 15, 0, 0)),
       52.52,
@@ -67,28 +63,19 @@ describe("sunPosition", () => {
 
   it("maps azimuth and floor north_angle_deg into unit 3D light direction", () => {
     // Sun due North at horizon, north_angle_deg = 0 -> -Z
-    const north0 = solarPositionToLightDirection(
-      { azimuthDeg: 0, elevationDeg: 0 },
-      0,
-    );
+    const north0 = solarPositionToLightDirection({ azimuthDeg: 0, elevationDeg: 0 }, 0);
     expect(north0.x).toBeCloseTo(0, 5);
     expect(north0.y).toBeCloseTo(0, 5);
     expect(north0.z).toBeCloseTo(-1, 5);
 
     // Sun due South at 45° elevation, north_angle_deg = 0 -> +Z, +Y
-    const south0 = solarPositionToLightDirection(
-      { azimuthDeg: 180, elevationDeg: 45 },
-      0,
-    );
+    const south0 = solarPositionToLightDirection({ azimuthDeg: 180, elevationDeg: 45 }, 0);
     expect(south0.x).toBeCloseTo(0, 5);
     expect(south0.y).toBeCloseTo(Math.SQRT1_2, 5);
     expect(south0.z).toBeCloseTo(Math.SQRT1_2, 5);
 
     // When floor North points right (+X, north_angle_deg = 90), true North sun is at +X
-    const north90 = solarPositionToLightDirection(
-      { azimuthDeg: 0, elevationDeg: 0 },
-      90,
-    );
+    const north90 = solarPositionToLightDirection({ azimuthDeg: 0, elevationDeg: 0 }, 90);
     expect(north90.x).toBeCloseTo(1, 5);
     expect(north90.z).toBeCloseTo(0, 5);
   });

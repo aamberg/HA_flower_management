@@ -4,9 +4,7 @@
 
 import type { ComputedFlowerStatus, Floor, Flower } from "../api/types";
 
-export function isDueForWateringRun(
-  status: ComputedFlowerStatus | undefined,
-): boolean {
+export function isDueForWateringRun(status: ComputedFlowerStatus | undefined): boolean {
   if (!status) return false;
   if (status.is_snoozed || status.snoozed_until) return false;
   return status.state === "overdue" || status.state === "due_soon";
@@ -43,9 +41,7 @@ export function findNextFloorWithDuePlants(
     }
   }
 
-  const startIdx = currentFloorId
-    ? floors.findIndex((f) => f.id === currentFloorId)
-    : -1;
+  const startIdx = currentFloorId ? floors.findIndex((f) => f.id === currentFloorId) : -1;
 
   for (let offset = 1; offset <= floors.length; offset++) {
     const idx = (startIdx + offset + floors.length) % floors.length;

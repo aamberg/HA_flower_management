@@ -90,8 +90,7 @@ export function computeCareForecast({
     }
     const status = flowerStatuses[flower.id];
     const interval =
-      flower.watering_interval_days !== null &&
-      flower.watering_interval_days >= 1
+      flower.watering_interval_days !== null && flower.watering_interval_days >= 1
         ? Math.round(flower.watering_interval_days)
         : null;
 

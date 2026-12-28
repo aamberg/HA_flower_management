@@ -92,8 +92,26 @@ export const kitchenSinkItem: FurnitureCatalogItem = {
     const doorW = (w * 0.92) / 2;
     for (const sx of [-1, 1]) {
       const dx = sx * (doorW / 2);
-      addBox(group, doorW - 0.014, bodyH * 0.9, 0.016, dx, bodyCenterY, d * 0.46 + 0.008, rig.accent);
-      addBox(group, 0.016, 0.09, 0.024, sx * 0.05, bodyCenterY + bodyH * 0.2, d * 0.46 + 0.026, rig.neutralDark);
+      addBox(
+        group,
+        doorW - 0.014,
+        bodyH * 0.9,
+        0.016,
+        dx,
+        bodyCenterY,
+        d * 0.46 + 0.008,
+        rig.accent,
+      );
+      addBox(
+        group,
+        0.016,
+        0.09,
+        0.024,
+        sx * 0.05,
+        bodyCenterY + bodyH * 0.2,
+        d * 0.46 + 0.026,
+        rig.neutralDark,
+      );
     }
 
     return finalizeFurnitureMesh(group, rig);

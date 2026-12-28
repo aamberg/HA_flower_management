@@ -155,11 +155,7 @@ export function buildFloorCutawayCache(floor: Floor): FloorCutawayCache {
     const adjacentRooms = roomsByWall.get(wall.id);
     let outwardNormals: readonly Point2D[];
     if (adjacentRooms && adjacentRooms.length === 1) {
-      const outward = computeRoomWallOutwardNormal(
-        floor,
-        adjacentRooms[0]!,
-        wall.id,
-      );
+      const outward = computeRoomWallOutwardNormal(floor, adjacentRooms[0]!, wall.id);
       outwardNormals = outward ? [outward] : [n1, n2];
     } else {
       // Shared interior wall (2+ rooms) or freestanding divider wall (0 rooms):
@@ -235,9 +231,7 @@ export function computeWallTargetsFromCache(
       }
     }
 
-    const ratio = isFront
-      ? CUTAWAY_WALL_HEIGHT_RATIO
-      : DEFAULT_WALL_HEIGHT_RATIO;
+    const ratio = isFront ? CUTAWAY_WALL_HEIGHT_RATIO : DEFAULT_WALL_HEIGHT_RATIO;
     outWallTargets.set(w.id, ratio);
 
     if (ratio < (outPillarTargets.get(w.startVertexId) ?? DEFAULT_WALL_HEIGHT_RATIO)) {

@@ -17,16 +17,12 @@ export function parsePlantDeepLink(search: string): PlantDeepLink | null {
   if (!search || typeof search !== "string") {
     return null;
   }
-  const params = new URLSearchParams(
-    search.startsWith("?") ? search.slice(1) : search,
-  );
+  const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   const rawFlower = params.get("flower")?.trim();
   if (!rawFlower) {
     return null;
   }
-  const rawTab = params.get("tab")?.trim().toLowerCase() as
-    | DeepLinkDrawerTab
-    | undefined;
+  const rawTab = params.get("tab")?.trim().toLowerCase() as DeepLinkDrawerTab | undefined;
   if (rawTab && VALID_TABS.has(rawTab)) {
     return { flowerId: rawFlower, tab: rawTab };
   }
@@ -36,10 +32,7 @@ export function parsePlantDeepLink(search: string): PlantDeepLink | null {
 /**
  * Build a Home Assistant panel deep-link path for a plant.
  */
-export function buildPlantDeepLink(
-  flowerId: string,
-  tab?: DeepLinkDrawerTab,
-): string {
+export function buildPlantDeepLink(flowerId: string, tab?: DeepLinkDrawerTab): string {
   const params = new URLSearchParams({ flower: flowerId });
   if (tab && VALID_TABS.has(tab)) {
     params.set("tab", tab);
@@ -60,10 +53,7 @@ export function findConflictingNfcTagFlower(
     return null;
   }
   for (const candidate of flowers) {
-    if (
-      candidate.id !== currentFlowerId &&
-      candidate.nfc_tag_id?.trim() === trimmed
-    ) {
+    if (candidate.id !== currentFlowerId && candidate.nfc_tag_id?.trim() === trimmed) {
       return candidate;
     }
   }

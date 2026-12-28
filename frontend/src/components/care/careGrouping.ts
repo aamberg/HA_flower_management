@@ -1,17 +1,6 @@
-import type {
-  ComputedFlowerStatus,
-  Floor,
-  Flower,
-  FlowerStatusState,
-} from "../../api/types";
+import type { ComputedFlowerStatus, Floor, Flower, FlowerStatusState } from "../../api/types";
 
-export type CareFilter =
-  | "all_due"
-  | "overdue"
-  | "due_soon"
-  | "ok"
-  | "snoozed"
-  | "unknown";
+export type CareFilter = "all_due" | "overdue" | "due_soon" | "ok" | "snoozed" | "unknown";
 export type CareGroupKind = "zone" | "room" | "unassigned";
 
 export interface CareFilterCounts {
@@ -172,10 +161,8 @@ export function groupFlowersForCare({
     }
 
     const floor = floorById.get(flower.floor_id) ?? null;
-    const zone =
-      floor && flower.zone_id ? floor.zones?.[flower.zone_id] ?? null : null;
-    const room =
-      floor && flower.room_id ? floor.rooms?.[flower.room_id] ?? null : null;
+    const zone = floor && flower.zone_id ? (floor.zones?.[flower.zone_id] ?? null) : null;
+    const room = floor && flower.room_id ? (floor.rooms?.[flower.room_id] ?? null) : null;
 
     let key: string;
     let kind: CareGroupKind;

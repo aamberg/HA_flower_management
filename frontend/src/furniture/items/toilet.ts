@@ -64,15 +64,54 @@ export const toiletItem: FurnitureCatalogItem = {
     const tankD = d * 0.26;
 
     // Pedestal base anchored at y = 0
-    addCylinder(group, w * 0.3, w * 0.26, seatH - 0.06, 0, (seatH - 0.06) / 2, d * 0.06, rig.primary, 12);
+    addCylinder(
+      group,
+      w * 0.3,
+      w * 0.26,
+      seatH - 0.06,
+      0,
+      (seatH - 0.06) / 2,
+      d * 0.06,
+      rig.primary,
+      12,
+    );
     // Bowl body
-    const bowl = addCylinder(group, w * 0.44, w * 0.32, 0.22, 0, seatH - 0.11, d * 0.1, rig.primary, 14);
+    const bowl = addCylinder(
+      group,
+      w * 0.44,
+      w * 0.32,
+      0.22,
+      0,
+      seatH - 0.11,
+      d * 0.1,
+      rig.primary,
+      14,
+    );
     bowl.scale.set(1, 1, 1.2);
     // Closed lid/seat cap
-    const lid = addCylinder(group, w * 0.46, w * 0.46, 0.035, 0, seatH + 0.015, d * 0.1, rig.highlight, 14);
+    const lid = addCylinder(
+      group,
+      w * 0.46,
+      w * 0.46,
+      0.035,
+      0,
+      seatH + 0.015,
+      d * 0.1,
+      rig.highlight,
+      14,
+    );
     lid.scale.set(1, 1, 1.22);
     // Cistern tank at -Z flush to y = h
-    addBox(group, w * 0.9, h - 0.22, tankD, 0, 0.22 + (h - 0.22) / 2, -d / 2 + tankD / 2, rig.primary);
+    addBox(
+      group,
+      w * 0.9,
+      h - 0.22,
+      tankD,
+      0,
+      0.22 + (h - 0.22) / 2,
+      -d / 2 + tankD / 2,
+      rig.primary,
+    );
     // Flush button on top
     addCylinder(group, 0.025, 0.025, 0.012, 0, h + 0.002, -d / 2 + tankD / 2, rig.neutralDark, 8);
 

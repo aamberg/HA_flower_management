@@ -26,10 +26,7 @@ export interface UseEditorViewportParams {
 
 const WHEEL_COMMIT_DELAY_MS = 120;
 
-export function useEditorViewport({
-  floor,
-  gridSnap,
-}: UseEditorViewportParams) {
+export function useEditorViewport({ floor, gridSnap }: UseEditorViewportParams) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const cameraGroupRef = useRef<SVGGElement | null>(null);
   const minorPatternRef = useRef<SVGPatternElement | null>(null);
@@ -129,26 +126,23 @@ export function useEditorViewport({
     [scheduleTransform],
   );
 
-  const commitViewport = useCallback(
-    (nextPan?: Point2D, nextZoom?: number) => {
-      if (transformRafRef.current !== null) {
-        cancelAnimationFrame(transformRafRef.current);
-        transformRafRef.current = null;
-        pendingTransformRef.current = null;
-      }
-      if (wheelCommitTimerRef.current !== null) {
-        window.clearTimeout(wheelCommitTimerRef.current);
-        wheelCommitTimerRef.current = null;
-      }
-      const finalPan = nextPan ?? liveViewportRef.current.pan;
-      const finalZoom = nextZoom ?? liveViewportRef.current.zoom;
-      liveViewportRef.current = { pan: finalPan, zoom: finalZoom };
-      gestureBaseRef.current = null;
-      setPan(finalPan);
-      setZoom(finalZoom);
-    },
-    [],
-  );
+  const commitViewport = useCallback((nextPan?: Point2D, nextZoom?: number) => {
+    if (transformRafRef.current !== null) {
+      cancelAnimationFrame(transformRafRef.current);
+      transformRafRef.current = null;
+      pendingTransformRef.current = null;
+    }
+    if (wheelCommitTimerRef.current !== null) {
+      window.clearTimeout(wheelCommitTimerRef.current);
+      wheelCommitTimerRef.current = null;
+    }
+    const finalPan = nextPan ?? liveViewportRef.current.pan;
+    const finalZoom = nextZoom ?? liveViewportRef.current.zoom;
+    liveViewportRef.current = { pan: finalPan, zoom: finalZoom };
+    gestureBaseRef.current = null;
+    setPan(finalPan);
+    setZoom(finalZoom);
+  }, []);
 
   const refreshSvgRect = useCallback((): DOMRect | null => {
     const rect = svgRef.current?.getBoundingClientRect() ?? null;
@@ -170,29 +164,23 @@ export function useEditorViewport({
     [scale],
   );
 
-  const worldToScreen = useCallback(
-    (wx: number, wy: number): Point2D => {
-      const live = liveViewportRef.current;
-      const liveScale = BASE_PX_PER_METER * live.zoom;
-      return {
-        x: wx * liveScale + live.pan.x,
-        y: wy * liveScale + live.pan.y,
-      };
-    },
-    [],
-  );
+  const worldToScreen = useCallback((wx: number, wy: number): Point2D => {
+    const live = liveViewportRef.current;
+    const liveScale = BASE_PX_PER_METER * live.zoom;
+    return {
+      x: wx * liveScale + live.pan.x,
+      y: wy * liveScale + live.pan.y,
+    };
+  }, []);
 
-  const screenToWorld = useCallback(
-    (sx: number, sy: number): Point2D => {
-      const live = liveViewportRef.current;
-      const liveScale = BASE_PX_PER_METER * live.zoom;
-      return {
-        x: (sx - live.pan.x) / liveScale,
-        y: (sy - live.pan.y) / liveScale,
-      };
-    },
-    [],
-  );
+  const screenToWorld = useCallback((sx: number, sy: number): Point2D => {
+    const live = liveViewportRef.current;
+    const liveScale = BASE_PX_PER_METER * live.zoom;
+    return {
+      x: (sx - live.pan.x) / liveScale,
+      y: (sy - live.pan.y) / liveScale,
+    };
+  }, []);
 
   const fitView = useCallback(() => {
     const fitted = computeFitViewport(floor.vertices, viewport);
@@ -265,12 +253,7 @@ export function useEditorViewport({
   );
 
   const resolveSnappedPoint = useCallback(
-    (
-      clientX: number,
-      clientY: number,
-      shiftKey: boolean,
-      ignoreVertexId?: string,
-    ): Point2D => {
+    (clientX: number, clientY: number, shiftKey: boolean, ignoreVertexId?: string): Point2D => {
       const rect = getSvgRect();
       const sx = rect ? clientX - rect.left : clientX;
       const sy = rect ? clientY - rect.top : clientY;

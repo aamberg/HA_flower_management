@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const tvStandItem: FurnitureCatalogItem = {
@@ -85,8 +81,26 @@ export const tvStandItem: FurnitureCatalogItem = {
     for (const sx of [-1, 1]) {
       const cx = sx * (w / 2 - sideW / 2);
       addBox(group, sideW, bodyH, d * 0.94, cx, bodyCenterY, -0.01, rig.primary);
-      addBox(group, sideW * 0.92, bodyH * 0.88, 0.016, cx, bodyCenterY, d * 0.46 + 0.008, rig.accent);
-      addBox(group, 0.08, 0.014, 0.02, cx, bodyCenterY + bodyH * 0.12, d * 0.46 + 0.024, rig.neutralDark);
+      addBox(
+        group,
+        sideW * 0.92,
+        bodyH * 0.88,
+        0.016,
+        cx,
+        bodyCenterY,
+        d * 0.46 + 0.008,
+        rig.accent,
+      );
+      addBox(
+        group,
+        0.08,
+        0.014,
+        0.02,
+        cx,
+        bodyCenterY + bodyH * 0.12,
+        d * 0.46 + 0.024,
+        rig.neutralDark,
+      );
     }
     // Center open shelf divider
     addBox(group, w * 0.36, 0.02, d * 0.88, 0, bodyCenterY, -0.01, rig.highlight);

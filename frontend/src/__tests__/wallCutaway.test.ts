@@ -131,16 +131,8 @@ describe("wallCutaway", () => {
   it("flips outward normal on a shared interior wall depending on which adjacent room is queried", () => {
     const floor = makeTwoRoomFloor();
 
-    const normalForA = computeRoomWallOutwardNormal(
-      floor,
-      floor.rooms.room_a!,
-      "w_shared",
-    );
-    const normalForB = computeRoomWallOutwardNormal(
-      floor,
-      floor.rooms.room_b!,
-      "w_shared",
-    );
+    const normalForA = computeRoomWallOutwardNormal(floor, floor.rooms.room_a!, "w_shared");
+    const normalForB = computeRoomWallOutwardNormal(floor, floor.rooms.room_b!, "w_shared");
 
     expect(normalForA).toEqual({ x: 1, y: 0 });
     expect(normalForB).toEqual({ x: -1, y: 0 });
@@ -165,13 +157,9 @@ describe("wallCutaway", () => {
     };
 
     // Broadside view from South -> cuts to 30%
-    expect(computeWallTargetRatios(floor, { x: 2, y: 6 }).w_div).toBe(
-      CUTAWAY_WALL_HEIGHT_RATIO,
-    );
+    expect(computeWallTargetRatios(floor, { x: 2, y: 6 }).w_div).toBe(CUTAWAY_WALL_HEIGHT_RATIO);
     // Edge-on view from East -> stays 80%
-    expect(computeWallTargetRatios(floor, { x: 10, y: 0 }).w_div).toBe(
-      DEFAULT_WALL_HEIGHT_RATIO,
-    );
+    expect(computeWallTargetRatios(floor, { x: 10, y: 0 }).w_div).toBe(DEFAULT_WALL_HEIGHT_RATIO);
   });
 
   it("computes accurate outward normals on non-convex (L-shaped) rooms", () => {
@@ -231,9 +219,7 @@ describe("wallCutaway", () => {
     for (let i = 0; i < 35; i++) {
       ratio = dampHeightRatio(ratio, CUTAWAY_WALL_HEIGHT_RATIO, 1 / 60);
     }
-    expect(Math.abs(ratio - CUTAWAY_WALL_HEIGHT_RATIO)).toBeLessThanOrEqual(
-      CUTAWAY_SNAP_EPSILON,
-    );
+    expect(Math.abs(ratio - CUTAWAY_WALL_HEIGHT_RATIO)).toBeLessThanOrEqual(CUTAWAY_SNAP_EPSILON);
     expect(
       dampHeightRatio(
         CUTAWAY_WALL_HEIGHT_RATIO + CUTAWAY_SNAP_EPSILON * 0.5,

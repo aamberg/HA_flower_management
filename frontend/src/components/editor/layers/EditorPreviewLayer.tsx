@@ -23,10 +23,7 @@ export interface EditorPreviewLayerProps {
   zoneRectDrag: RectDragState | null;
   zonePolyDraft: Point2D[];
   worldToCanvas: (wx: number, wy: number) => Point2D;
-  validateZonePoints: (
-    points: Point2D[],
-    excludeZoneId?: string,
-  ) => ZoneValidationResult;
+  validateZonePoints: (points: Point2D[], excludeZoneId?: string) => ZoneValidationResult;
 }
 
 export const EditorPreviewLayer = memo(function EditorPreviewLayer({
@@ -57,23 +54,13 @@ export const EditorPreviewLayer = memo(function EditorPreviewLayer({
             const typedVal = Number.parseFloat(typedLength);
             const previewEnd =
               typedLength && Number.isFinite(typedVal) && typedVal > 0
-                ? computePointAtLengthAndAngle(
-                    wallAnchor,
-                    cursorWorld,
-                    typedVal,
-                  )
+                ? computePointAtLengthAndAngle(wallAnchor, cursorWorld, typedVal)
                 : cursorWorld;
             const sb = worldToCanvas(previewEnd.x, previewEnd.y);
             const lenM = distance2D(wallAnchor, previewEnd);
             return (
               <>
-                <line
-                  x1={sa.x}
-                  y1={sa.y}
-                  x2={sb.x}
-                  y2={sb.y}
-                  className="fm-preview-wall"
-                />
+                <line x1={sa.x} y1={sa.y} x2={sb.x} y2={sb.y} className="fm-preview-wall" />
                 <circle cx={sa.x} cy={sa.y} r={5} className="fm-preview-dot" />
                 <circle cx={sb.x} cy={sb.y} r={5} className="fm-preview-dot" />
                 <text
@@ -134,8 +121,7 @@ export const EditorPreviewLayer = memo(function EditorPreviewLayer({
               { x: x0 + w, y: y0 + d },
               { x: x0, y: y0 + d },
             ];
-            const invalid =
-              w >= 0.2 && d >= 0.2 && validateZonePoints(rectPts) !== "ok";
+            const invalid = w >= 0.2 && d >= 0.2 && validateZonePoints(rectPts) !== "ok";
             const topLeft = worldToCanvas(x0, y0);
             return (
               <>
@@ -160,54 +146,48 @@ export const EditorPreviewLayer = memo(function EditorPreviewLayer({
         </g>
       )}
 
-      {activeTool === "zone" &&
-        zoneDrawMode === "polygon" &&
-        zonePolyDraft.length > 0 && (
-          <g pointerEvents="none">
-            {(() => {
-              const previewPts = cursorWorld
-                ? [...zonePolyDraft, cursorWorld]
-                : zonePolyDraft;
-              const invalid =
-                previewPts.length >= 3 &&
-                validateZonePoints(previewPts) !== "ok";
-              const ptsAttr = previewPts
-                .map((p) => {
+      {activeTool === "zone" && zoneDrawMode === "polygon" && zonePolyDraft.length > 0 && (
+        <g pointerEvents="none">
+          {(() => {
+            const previewPts = cursorWorld ? [...zonePolyDraft, cursorWorld] : zonePolyDraft;
+            const invalid = previewPts.length >= 3 && validateZonePoints(previewPts) !== "ok";
+            const ptsAttr = previewPts
+              .map((p) => {
+                const s = worldToCanvas(p.x, p.y);
+                return `${s.x},${s.y}`;
+              })
+              .join(" ");
+            return (
+              <>
+                {previewPts.length >= 3 ? (
+                  <polygon
+                    points={ptsAttr}
+                    className={`fm-preview-zone ${invalid ? "fm-preview-invalid" : ""}`}
+                  />
+                ) : (
+                  <polyline
+                    points={ptsAttr}
+                    fill="none"
+                    className={`fm-preview-zone-line ${invalid ? "fm-preview-invalid" : ""}`}
+                  />
+                )}
+                {zonePolyDraft.map((p, i) => {
                   const s = worldToCanvas(p.x, p.y);
-                  return `${s.x},${s.y}`;
-                })
-                .join(" ");
-              return (
-                <>
-                  {previewPts.length >= 3 ? (
-                    <polygon
-                      points={ptsAttr}
-                      className={`fm-preview-zone ${invalid ? "fm-preview-invalid" : ""}`}
+                  return (
+                    <circle
+                      key={`zpd-${p.x}-${p.y}`}
+                      cx={s.x}
+                      cy={s.y}
+                      r={i === 0 ? 6 : 4.5}
+                      className="fm-preview-dot"
                     />
-                  ) : (
-                    <polyline
-                      points={ptsAttr}
-                      fill="none"
-                      className={`fm-preview-zone-line ${invalid ? "fm-preview-invalid" : ""}`}
-                    />
-                  )}
-                  {zonePolyDraft.map((p, i) => {
-                    const s = worldToCanvas(p.x, p.y);
-                    return (
-                      <circle
-                        key={`zpd-${i}`}
-                        cx={s.x}
-                        cy={s.y}
-                        r={i === 0 ? 6 : 4.5}
-                        className="fm-preview-dot"
-                      />
-                    );
-                  })}
-                </>
-              );
-            })()}
-          </g>
-        )}
+                  );
+                })}
+              </>
+            );
+          })()}
+        </g>
+      )}
 
       {activeTool === "furniture" &&
         cursorWorld &&
@@ -223,9 +203,7 @@ export const EditorPreviewLayer = memo(function EditorPreviewLayer({
               })
             : { snapped: false, x: cursorWorld.x, y: cursorWorld.y };
           const sc = worldToCanvas(wallSnap.x, wallSnap.y);
-          const rotDeg = wallSnap.snapped
-            ? ((wallSnap.rotation_rad ?? 0) * 180) / Math.PI
-            : 0;
+          const rotDeg = wallSnap.snapped ? ((wallSnap.rotation_rad ?? 0) * 180) / Math.PI : 0;
           return (
             <g
               pointerEvents="none"

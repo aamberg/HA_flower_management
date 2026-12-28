@@ -48,7 +48,9 @@
   align-items: center;
   justify-content: center;
   opacity: 0.85;
-  transition: opacity 0.15s ease, background 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    background 0.15s ease;
 }
 
 .fm-photo-hero-trigger:hover .fm-photo-expand-badge,
@@ -134,7 +136,9 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .fm-photo-mode-btn:hover {
@@ -569,7 +573,9 @@
   background: rgba(255, 255, 255, 0.06);
   color: #d0d7de;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .fm-lightbox-thumb:hover {

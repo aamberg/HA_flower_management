@@ -181,14 +181,10 @@ def _install_ha_stubs() -> None:
             self.loaded_platforms: dict[str, list[Platform]] = {}
             self.entities: dict[str, list[Any]] = {}
 
-        async def async_forward_entry_setups(
-            self, entry: Any, platforms: list[Platform]
-        ) -> None:
+        async def async_forward_entry_setups(self, entry: Any, platforms: list[Platform]) -> None:
             self.loaded_platforms[entry.entry_id] = list(platforms)
             for platform in platforms:
-                mod = importlib.import_module(
-                    f"custom_components.{entry.domain}.{platform.value}"
-                )
+                mod = importlib.import_module(f"custom_components.{entry.domain}.{platform.value}")
                 platform_entities = self.entities.setdefault(platform.value, [])
 
                 def _make_adder(bucket: list[Any], domain_name: str) -> Callable[..., None]:
@@ -211,9 +207,7 @@ def _install_ha_stubs() -> None:
                     _make_adder(platform_entities, platform.value),
                 )
 
-        async def async_unload_platforms(
-            self, entry: Any, platforms: list[Platform]
-        ) -> bool:
+        async def async_unload_platforms(self, entry: Any, platforms: list[Platform]) -> bool:
             self.loaded_platforms.pop(entry.entry_id, None)
             for unsub in list(entry._unload_callbacks):
                 unsub()
@@ -271,9 +265,7 @@ def _install_ha_stubs() -> None:
             self._tasks.append(task)
             return task
 
-        async def async_add_executor_job(
-            self, func: Callable[..., Any], *args: Any
-        ) -> Any:
+        async def async_add_executor_job(self, func: Callable[..., Any], *args: Any) -> Any:
             return func(*args)
 
     ha_core.HomeAssistant = HomeAssistant
@@ -335,9 +327,7 @@ def _install_ha_stubs() -> None:
             if self._unique_id and self._unique_id in self._configured_ids:
                 raise AbortFlow("already_configured")
 
-        def async_create_entry(
-            self, *, title: str, data: dict[str, Any]
-        ) -> dict[str, Any]:
+        def async_create_entry(self, *, title: str, data: dict[str, Any]) -> dict[str, Any]:
             return {"type": "create_entry", "title": title, "data": data}
 
         def async_show_form(
@@ -355,9 +345,7 @@ def _install_ha_stubs() -> None:
             }
 
     class OptionsFlow:
-        def async_create_entry(
-            self, *, title: str, data: dict[str, Any]
-        ) -> dict[str, Any]:
+        def async_create_entry(self, *, title: str, data: dict[str, Any]) -> dict[str, Any]:
             return {"type": "create_entry", "title": title, "data": data}
 
         def async_show_form(
@@ -420,7 +408,9 @@ def _install_ha_stubs() -> None:
         def send_message(self, message: dict[str, Any]) -> None:
             self.sent_messages.append(message)
 
-    def websocket_command(schema: dict[Any, Any]) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    def websocket_command(
+        schema: dict[Any, Any],
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         full_schema = vol.Schema({vol.Required("id"): int, **schema})
         cmd_type = None
         for key, val in schema.items():
@@ -630,9 +620,7 @@ def _install_ha_stubs() -> None:
     def async_redact_data(data: Any, to_redact: Any) -> Any:
         if isinstance(data, dict):
             return {
-                key: "**REDACTED**"
-                if key in to_redact
-                else async_redact_data(val, to_redact)
+                key: "**REDACTED**" if key in to_redact else async_redact_data(val, to_redact)
                 for key, val in data.items()
             }
         return data
@@ -692,9 +680,7 @@ def _install_ha_stubs() -> None:
     ha_storage.Store = Store
 
     # homeassistant.helpers.dispatcher
-    def async_dispatcher_send(
-        hass: HomeAssistant, signal: str, *args: Any
-    ) -> None:
+    def async_dispatcher_send(hass: HomeAssistant, signal: str, *args: Any) -> None:
         for listener in list(hass._dispatcher_signals.get(signal, [])):
             listener(*args)
 

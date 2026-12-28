@@ -146,11 +146,7 @@ def _is_local_ai_endpoint(url: str) -> bool:
 
 def _timeout_for_endpoint(url: str) -> int:
     """Return 5 minutes for local/LAN models, default timeout for remote cloud APIs."""
-    return (
-        AI_LOCAL_HTTP_TIMEOUT_SECONDS
-        if _is_local_ai_endpoint(url)
-        else AI_HTTP_TIMEOUT_SECONDS
-    )
+    return AI_LOCAL_HTTP_TIMEOUT_SECONDS if _is_local_ai_endpoint(url) else AI_HTTP_TIMEOUT_SECONDS
 
 
 def clamp_ai_timeout_seconds(value: Any, *, default: int = DEFAULT_AI_TIMEOUT_SECONDS) -> int:
@@ -158,7 +154,7 @@ def clamp_ai_timeout_seconds(value: Any, *, default: int = DEFAULT_AI_TIMEOUT_SE
     if value is None or isinstance(value, bool):
         return default
     try:
-        parsed = int(round(float(value)))
+        parsed = round(float(value))
     except (TypeError, ValueError):
         return default
     return max(MIN_AI_TIMEOUT_SECONDS, min(MAX_AI_TIMEOUT_SECONDS, parsed))
@@ -246,11 +242,14 @@ def diagnose_ai_error(
                 "Tipp: Das gewählte Modell/der Server hat das Bildformat abgelehnt. "
                 "Stelle sicher, dass ein Vision-fähiges Modell geladen ist."
             )
-        return (
-            "Hint: The provider rejected the image payload. Make sure a vision-capable model is loaded."
-        )
+        return "Hint: The provider rejected the image payload. Make sure a vision-capable model is loaded."
 
-    if "cannot connect" in lower or "connection" in lower or "refused" in lower or "name or service" in lower:
+    if (
+        "cannot connect" in lower
+        or "connection" in lower
+        or "refused" in lower
+        or "name or service" in lower
+    ):
         if de:
             if is_local:
                 return (
@@ -493,9 +492,7 @@ async def _read_bounded_json(
     text = raw.decode("utf-8", errors="replace")
     if response.status >= 400:
         safe_excerpt = redact_secret(text[:300], api_key)
-        raise AiServiceError(
-            f"AI provider returned HTTP {response.status}: {safe_excerpt}"
-        )
+        raise AiServiceError(f"AI provider returned HTTP {response.status}: {safe_excerpt}")
 
     try:
         parsed = json.loads(text)
@@ -521,7 +518,7 @@ async def _call_ha_ai_task(
     }
     if ai_task_entity_id:
         service_data["entity_id"] = ai_task_entity_id
-    if photo_path is not None and photo_path.is_file():
+    if photo_path is not None and await hass.async_add_executor_job(photo_path.is_file):
         service_data["attachments"] = [
             {
                 "path": str(photo_path),
@@ -537,7 +534,7 @@ async def _call_ha_ai_task(
             blocking=True,
             return_response=True,
         )
-    except Exception as err:  # noqa: BLE001
+    except Exception as err:
         raise AiServiceError(
             f"Home Assistant ai_task.generate_data failed: {redact_secret(str(err))}"
         ) from err
@@ -600,7 +597,7 @@ async def _call_gemini_direct(
             data = await _read_bounded_json(resp, api_key=api_key)
     except AiServiceError:
         raise
-    except Exception as err:  # noqa: BLE001
+    except Exception as err:
         raise AiServiceError(_format_request_error("Gemini", err, api_key)) from err
 
     try:
@@ -695,7 +692,7 @@ async def _call_openai_compatible_direct(
                 return await _read_bounded_json(resp, api_key=api_key)
         except AiServiceError:
             raise
-        except Exception as err:  # noqa: BLE001
+        except Exception as err:
             raise AiServiceError(
                 _format_request_error(
                     "OpenAI-compatible",
@@ -753,7 +750,9 @@ async def async_generate_plant_advice(
 ) -> dict[str, Any]:
     """Run AskAI using configured direct provider override or HA ai_task.generate_data."""
     lang = "de" if language == "de" else "en"
-    has_photo = bool(photo_bytes) or (photo_path is not None and photo_path.is_file())
+    has_photo = bool(photo_bytes) or (
+        photo_path is not None and await hass.async_add_executor_job(photo_path.is_file)
+    )
     prompt = build_plant_prompt(
         flower=flower,
         room_name=room_name,
@@ -767,9 +766,7 @@ async def async_generate_plant_advice(
     model = str(options.get(CONF_AI_MODEL) or "").strip()
     ai_task_entity_id = str(options.get(CONF_AI_TASK_ENTITY_ID) or "").strip() or None
     raw_timeout = options.get(CONF_AI_TIMEOUT_SECONDS)
-    timeout_override = (
-        clamp_ai_timeout_seconds(raw_timeout) if raw_timeout is not None else None
-    )
+    timeout_override = clamp_ai_timeout_seconds(raw_timeout) if raw_timeout is not None else None
 
     # 1. Direct provider override when configured in Options Flow
     if provider == AI_PROVIDER_GEMINI and api_key:
@@ -834,7 +831,7 @@ async def async_list_openai_models(
             data = await _read_bounded_json(resp, api_key=api_key)
     except AiServiceError:
         raise
-    except Exception as err:  # noqa: BLE001
+    except Exception as err:
         raise AiServiceError(
             _format_request_error(
                 "Model list",

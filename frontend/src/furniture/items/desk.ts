@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const deskItem: FurnitureCatalogItem = {
@@ -67,16 +63,7 @@ export const deskItem: FurnitureCatalogItem = {
     // Desktop flush at y = h
     addBox(group, w, topThick, d, 0, h - topThick / 2, 0, rig.primary);
     // Right drawer pedestal anchored at y = 0
-    addBox(
-      group,
-      pedW,
-      bodyH,
-      d * 0.9,
-      w / 2 - pedW / 2 - 0.03,
-      bodyH / 2,
-      0,
-      rig.accent,
-    );
+    addBox(group, pedW, bodyH, d * 0.9, w / 2 - pedW / 2 - 0.03, bodyH / 2, 0, rig.accent);
     // 2 drawer pulls on front (+Z)
     for (const frac of [0.35, 0.72]) {
       addBox(

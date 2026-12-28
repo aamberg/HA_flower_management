@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const nightstandItem: FurnitureCatalogItem = {
@@ -75,7 +71,16 @@ export const nightstandItem: FurnitureCatalogItem = {
     }
 
     // Cabinet body
-    addBox(group, w * 0.96, bodyH - topThick, d * 0.94, 0, legH + (bodyH - topThick) / 2, -0.005, rig.primary);
+    addBox(
+      group,
+      w * 0.96,
+      bodyH - topThick,
+      d * 0.94,
+      0,
+      legH + (bodyH - topThick) / 2,
+      -0.005,
+      rig.primary,
+    );
     // Top surface flush at y = h
     addBox(group, w, topThick, d, 0, h - topThick / 2, 0, rig.highlight);
 

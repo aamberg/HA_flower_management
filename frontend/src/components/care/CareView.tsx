@@ -47,10 +47,7 @@ interface BatchToastState {
   events: WaterBatchEventRef[];
 }
 
-function formatStatusBadge(
-  t: Translator,
-  status: ComputedFlowerStatus | undefined,
-): string {
+function formatStatusBadge(t: Translator, status: ComputedFlowerStatus | undefined): string {
   if (status?.is_snoozed) {
     if (status.snoozed_until) {
       const remainingMs = new Date(status.snoozed_until).getTime() - Date.now();
@@ -102,9 +99,7 @@ function formatCareHint(
     );
   }
   if (flower.watering_interval_days !== null) {
-    parts.push(
-      t("care.everyDaysHint", { days: flower.watering_interval_days }),
-    );
+    parts.push(t("care.everyDaysHint", { days: flower.watering_interval_days }));
   }
   return parts.length > 0 ? parts.join(" · ") : null;
 }
@@ -137,9 +132,7 @@ export function CareView({
   const [filter, setFilter] = useState<CareFilter>("all_due");
   const [wateringIds, setWateringIds] = useState<Record<string, boolean>>({});
   const [snoozingIds, setSnoozingIds] = useState<Record<string, boolean>>({});
-  const [batchWateringGroups, setBatchWateringGroups] = useState<
-    Record<string, boolean>
-  >({});
+  const [batchWateringGroups, setBatchWateringGroups] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState<BatchToastState | null>(null);
   const [undoingToast, setUndoingToast] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
@@ -173,18 +166,13 @@ export function CareView({
   };
 
   const selectedFloor = useMemo(
-    () =>
-      selectedFloorId
-        ? floors.find((floor) => floor.id === selectedFloorId) ?? null
-        : null,
+    () => (selectedFloorId ? (floors.find((floor) => floor.id === selectedFloorId) ?? null) : null),
     [floors, selectedFloorId],
   );
 
   const scopedFlowers = useMemo(
     () =>
-      selectedFloorId
-        ? flowers.filter((flower) => flower.floor_id === selectedFloorId)
-        : flowers,
+      selectedFloorId ? flowers.filter((flower) => flower.floor_id === selectedFloorId) : flowers,
     [flowers, selectedFloorId],
   );
 
@@ -220,9 +208,7 @@ export function CareView({
     for (const group of groups) {
       for (const item of group.items) {
         const latestPhoto =
-          item.flower.photos.length > 0
-            ? item.flower.photos[item.flower.photos.length - 1]
-            : null;
+          item.flower.photos.length > 0 ? item.flower.photos[item.flower.photos.length - 1] : null;
         if (latestPhoto && !thumbUrls[latestPhoto.id]) {
           missing.push(latestPhoto.id);
         }
@@ -234,9 +220,7 @@ export function CareView({
       void getPhotoUrl(photoId, "thumb")
         .then((url) => {
           if (cancelled || !url) return;
-          setThumbUrls((prev) =>
-            prev[photoId] === url ? prev : { ...prev, [photoId]: url },
-          );
+          setThumbUrls((prev) => (prev[photoId] === url ? prev : { ...prev, [photoId]: url }));
         })
         .catch(() => {
           // Fallback to botanical placeholder icon silently.
@@ -292,11 +276,7 @@ export function CareView({
   const handleWaterGroupBatch = async (group: CareGroup) => {
     if (batchWateringGroups[group.key]) return;
     const dueIds = group.items
-      .filter(
-        (item) =>
-          !item.isSnoozed &&
-          (item.state === "overdue" || item.state === "due_soon"),
-      )
+      .filter((item) => !item.isSnoozed && (item.state === "overdue" || item.state === "due_soon"))
       .map((item) => item.flower.id);
     if (dueIds.length === 0) return;
 
@@ -341,8 +321,7 @@ export function CareView({
     });
   }
 
-  const isDueFilter =
-    filter === "all_due" || filter === "overdue" || filter === "due_soon";
+  const isDueFilter = filter === "all_due" || filter === "overdue" || filter === "due_soon";
 
   return (
     <main className="fm-main fm-careview">
@@ -359,11 +338,7 @@ export function CareView({
             </div>
           </header>
 
-          <div
-            className="fm-careview-chips"
-            role="tablist"
-            aria-label={t("care.filtersAria")}
-          >
+          <div className="fm-careview-chips" role="tablist" aria-label={t("care.filtersAria")}>
             {chips.map((chip) => {
               const active = filter === chip.id;
               return (
@@ -384,14 +359,8 @@ export function CareView({
 
           {groups.length === 0 ? (
             <section className="fm-careview-empty">
-              <CheckCircle2
-                size={32}
-                className="fm-careview-empty-icon"
-                aria-hidden="true"
-              />
-              <h2>
-                {isDueFilter ? t("care.allCaughtUp") : t("care.emptyFilterTitle")}
-              </h2>
+              <CheckCircle2 size={32} className="fm-careview-empty-icon" aria-hidden="true" />
+              <h2>{isDueFilter ? t("care.allCaughtUp") : t("care.emptyFilterTitle")}</h2>
               <p>
                 {isDueFilter
                   ? t("care.allCaughtUpHint")
@@ -407,158 +376,128 @@ export function CareView({
                 const isBatchWatering = Boolean(batchWateringGroups[group.key]);
 
                 return (
-                <section
-                  key={group.key}
-                  className="fm-careview-group"
-                  aria-label={group.title}
-                >
-                  <header className="fm-careview-group-header">
-                    <div className="fm-careview-group-title-wrap">
-                      <GroupIcon kind={group.kind} />
-                      <h2 className="fm-careview-group-title">{group.title}</h2>
-                      {group.subtitle && (
-                        <span className="fm-careview-group-sub">
-                          · {group.subtitle}
-                        </span>
-                      )}
-                    </div>
-                    <div className="fm-careview-group-actions">
-                      {isDueFilter && dueCount > 0 && (
-                        <button
-                          type="button"
-                          className="fm-btn fm-btn-secondary fm-careview-batch-btn"
-                          disabled={isBatchWatering}
-                          aria-busy={isBatchWatering}
-                          onClick={() => void handleWaterGroupBatch(group)}
-                        >
-                          <Droplets size={13} aria-hidden="true" />
-                          <span>
-                            {isBatchWatering
-                              ? t("care.wateringAll")
-                              : t("care.waterAllDue", { count: dueCount })}
-                          </span>
-                        </button>
-                      )}
-                      {group.floorName && (
-                        <span className="fm-careview-group-floor">
-                          {group.floorName}
-                        </span>
-                      )}
-                    </div>
-                  </header>
-
-                  <ul className="fm-careview-list">
-                    {group.items.map(({ flower, status, state, isSnoozed }) => {
-                      const latestPhoto =
-                        flower.photos.length > 0
-                          ? flower.photos[flower.photos.length - 1]
-                          : null;
-                      const thumbUrl = latestPhoto
-                        ? thumbUrls[latestPhoto.id]
-                        : undefined;
-                      const hint = formatCareHint(t, flower, status);
-                      const isWatering = Boolean(wateringIds[flower.id]);
-                      const isSnoozing = Boolean(snoozingIds[flower.id]);
-                      const isDue =
-                        !isSnoozed &&
-                        (state === "overdue" || state === "due_soon");
-
-                      return (
-                        <li key={flower.id} className="fm-careview-row">
+                  <section key={group.key} className="fm-careview-group" aria-label={group.title}>
+                    <header className="fm-careview-group-header">
+                      <div className="fm-careview-group-title-wrap">
+                        <GroupIcon kind={group.kind} />
+                        <h2 className="fm-careview-group-title">{group.title}</h2>
+                        {group.subtitle && (
+                          <span className="fm-careview-group-sub">· {group.subtitle}</span>
+                        )}
+                      </div>
+                      <div className="fm-careview-group-actions">
+                        {isDueFilter && dueCount > 0 && (
                           <button
                             type="button"
-                            className="fm-careview-row-main"
-                            onClick={() => onOpenFlowerDetails(flower.id)}
+                            className="fm-btn fm-btn-secondary fm-careview-batch-btn"
+                            disabled={isBatchWatering}
+                            aria-busy={isBatchWatering}
+                            onClick={() => void handleWaterGroupBatch(group)}
                           >
-                            <span className="fm-careview-thumb" aria-hidden="true">
-                              {thumbUrl ? (
-                                <img
-                                  src={thumbUrl}
-                                  alt=""
-                                  className="fm-careview-thumb-img"
-                                />
-                              ) : (
-                                <Sprout size={18} />
-                              )}
-                            </span>
-
-                            <span className="fm-careview-row-body">
-                              <span className="fm-careview-row-title-line">
-                                <span className="fm-careview-row-title">
-                                  {flower.name}
-                                </span>
-                                {flower.species && (
-                                  <span className="fm-careview-row-species">
-                                    · {flower.species}
-                                  </span>
-                                )}
-                              </span>
-                              <span className="fm-careview-row-meta">
-                                <span
-                                  className={`fm-pill ${isSnoozed ? "fm-pill-snoozed" : `fm-pill-${state}`}`}
-                                >
-                                  {formatStatusBadge(t, status)}
-                                </span>
-                                {hint && (
-                                  <span className="fm-careview-row-hint">
-                                    {hint}
-                                  </span>
-                                )}
-                              </span>
+                            <Droplets size={13} aria-hidden="true" />
+                            <span>
+                              {isBatchWatering
+                                ? t("care.wateringAll")
+                                : t("care.waterAllDue", { count: dueCount })}
                             </span>
                           </button>
+                        )}
+                        {group.floorName && (
+                          <span className="fm-careview-group-floor">{group.floorName}</span>
+                        )}
+                      </div>
+                    </header>
 
-                          <div className="fm-careview-row-actions">
-                            {isDue && (
-                              <button
-                                type="button"
-                                className="fm-btn fm-btn-secondary fm-careview-snooze-btn"
-                                disabled={isSnoozing || isWatering}
-                                aria-busy={isSnoozing}
-                                onClick={() => void handleSnooze(flower.id, 2)}
-                              >
-                                <Clock size={13} aria-hidden="true" />
-                                <span>
-                                  {isSnoozing
-                                    ? t("care.snoozing")
-                                    : t("care.stillMoist2d")}
-                                </span>
-                              </button>
-                            )}
-                            {isSnoozed && (
-                              <button
-                                type="button"
-                                className="fm-btn fm-btn-secondary fm-careview-snooze-btn"
-                                disabled={isSnoozing || isWatering}
-                                aria-busy={isSnoozing}
-                                onClick={() => void handleUnsnooze(flower.id)}
-                              >
-                                <RotateCcw size={13} aria-hidden="true" />
-                                <span>
-                                  {isSnoozing
-                                    ? t("care.unsnoozing")
-                                    : t("care.unsnooze")}
-                                </span>
-                              </button>
-                            )}
+                    <ul className="fm-careview-list">
+                      {group.items.map(({ flower, status, state, isSnoozed }) => {
+                        const latestPhoto =
+                          flower.photos.length > 0 ? flower.photos[flower.photos.length - 1] : null;
+                        const thumbUrl = latestPhoto ? thumbUrls[latestPhoto.id] : undefined;
+                        const hint = formatCareHint(t, flower, status);
+                        const isWatering = Boolean(wateringIds[flower.id]);
+                        const isSnoozing = Boolean(snoozingIds[flower.id]);
+                        const isDue = !isSnoozed && (state === "overdue" || state === "due_soon");
+
+                        return (
+                          <li key={flower.id} className="fm-careview-row">
                             <button
                               type="button"
-                              className="fm-btn fm-btn-primary fm-careview-water-btn"
-                              disabled={isWatering || isSnoozing}
-                              aria-busy={isWatering}
-                              onClick={() => void handleWater(flower.id)}
+                              className="fm-careview-row-main"
+                              onClick={() => onOpenFlowerDetails(flower.id)}
                             >
-                              <Droplets size={14} aria-hidden="true" />
-                              <span>
-                                {isWatering ? t("care.watering") : t("care.waterNow")}
+                              <span className="fm-careview-thumb" aria-hidden="true">
+                                {thumbUrl ? (
+                                  <img src={thumbUrl} alt="" className="fm-careview-thumb-img" />
+                                ) : (
+                                  <Sprout size={18} />
+                                )}
+                              </span>
+
+                              <span className="fm-careview-row-body">
+                                <span className="fm-careview-row-title-line">
+                                  <span className="fm-careview-row-title">{flower.name}</span>
+                                  {flower.species && (
+                                    <span className="fm-careview-row-species">
+                                      · {flower.species}
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="fm-careview-row-meta">
+                                  <span
+                                    className={`fm-pill ${isSnoozed ? "fm-pill-snoozed" : `fm-pill-${state}`}`}
+                                  >
+                                    {formatStatusBadge(t, status)}
+                                  </span>
+                                  {hint && <span className="fm-careview-row-hint">{hint}</span>}
+                                </span>
                               </span>
                             </button>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
+
+                            <div className="fm-careview-row-actions">
+                              {isDue && (
+                                <button
+                                  type="button"
+                                  className="fm-btn fm-btn-secondary fm-careview-snooze-btn"
+                                  disabled={isSnoozing || isWatering}
+                                  aria-busy={isSnoozing}
+                                  onClick={() => void handleSnooze(flower.id, 2)}
+                                >
+                                  <Clock size={13} aria-hidden="true" />
+                                  <span>
+                                    {isSnoozing ? t("care.snoozing") : t("care.stillMoist2d")}
+                                  </span>
+                                </button>
+                              )}
+                              {isSnoozed && (
+                                <button
+                                  type="button"
+                                  className="fm-btn fm-btn-secondary fm-careview-snooze-btn"
+                                  disabled={isSnoozing || isWatering}
+                                  aria-busy={isSnoozing}
+                                  onClick={() => void handleUnsnooze(flower.id)}
+                                >
+                                  <RotateCcw size={13} aria-hidden="true" />
+                                  <span>
+                                    {isSnoozing ? t("care.unsnoozing") : t("care.unsnooze")}
+                                  </span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="fm-btn fm-btn-primary fm-careview-water-btn"
+                                disabled={isWatering || isSnoozing}
+                                aria-busy={isWatering}
+                                onClick={() => void handleWater(flower.id)}
+                              >
+                                <Droplets size={14} aria-hidden="true" />
+                                <span>{isWatering ? t("care.watering") : t("care.waterNow")}</span>
+                              </button>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
                 );
               })}
             </div>
@@ -578,16 +517,8 @@ export function CareView({
       </div>
 
       {toast && (
-        <div
-          className="fm-careview-toast"
-          role="status"
-          aria-live="polite"
-        >
-          <CheckCircle2
-            size={16}
-            className="fm-careview-toast-icon"
-            aria-hidden="true"
-          />
+        <div className="fm-careview-toast" role="status" aria-live="polite">
+          <CheckCircle2 size={16} className="fm-careview-toast-icon" aria-hidden="true" />
           <span className="fm-careview-toast-msg">
             {toast.events.length === 1
               ? t("care.batchWateredToastOne", { group: toast.groupTitle })

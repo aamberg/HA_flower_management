@@ -26,9 +26,7 @@ describe("wallOpenings — defaults, ranges, clamping & overlaps", () => {
     const win = createDefaultOpening("op1", "window", 2.0);
     expect(win.hinge).toBeUndefined();
     expect(win.swing_side).toBeUndefined();
-    expect(resolveOpeningDimensions(win)).toEqual(
-      DEFAULT_OPENING_DIMENSIONS.window,
-    );
+    expect(resolveOpeningDimensions(win)).toEqual(DEFAULT_OPENING_DIMENSIONS.window);
 
     const hingedWin = createDefaultOpening("op1_hinged", "window", 2.0, {
       hinge: "end",
@@ -55,9 +53,7 @@ describe("wallOpenings — defaults, ranges, clamping & overlaps", () => {
     const door = createDefaultOpening("op2", "door", 1.5);
     expect(door.swing_side).toBe("left");
     expect(door.hinge).toBe("start");
-    expect(resolveOpeningDimensions(door)).toEqual(
-      DEFAULT_OPENING_DIMENSIONS.door,
-    );
+    expect(resolveOpeningDimensions(door)).toEqual(DEFAULT_OPENING_DIMENSIONS.door);
   });
 
   it("computes opening ranges and detects overlaps including gap", () => {
@@ -69,18 +65,10 @@ describe("wallOpenings — defaults, ranges, clamping & overlaps", () => {
     };
     expect(getOpeningRange(a)).toEqual({ start_m: 0.9, end_m: 2.1 });
 
-    expect(
-      openingOverlapsSibling({ offset_m: 2.6, width_m: 0.9 }, [a]),
-    ).toBe(false); // exact 0.05 m gap boundary (2.10 -> 2.15) is valid
-    expect(
-      openingOverlapsSibling({ offset_m: 2.55, width_m: 0.9 }, [a]),
-    ).toBe(true);
-    expect(
-      openingOverlapsSibling({ offset_m: 3.0, width_m: 0.9 }, [a]),
-    ).toBe(false);
-    expect(
-      openingOverlapsSibling({ offset_m: 1.5, width_m: 1.2 }, [a], "a"),
-    ).toBe(false);
+    expect(openingOverlapsSibling({ offset_m: 2.6, width_m: 0.9 }, [a])).toBe(false); // exact 0.05 m gap boundary (2.10 -> 2.15) is valid
+    expect(openingOverlapsSibling({ offset_m: 2.55, width_m: 0.9 }, [a])).toBe(true);
+    expect(openingOverlapsSibling({ offset_m: 3.0, width_m: 0.9 }, [a])).toBe(false);
+    expect(openingOverlapsSibling({ offset_m: 1.5, width_m: 1.2 }, [a], "a")).toBe(false);
   });
 
   it("clamps offsets inside wall margins and returns null when too narrow", () => {
@@ -116,14 +104,10 @@ describe("wallOpenings — splitting and resizing with planarGraph", () => {
     ];
 
     const left = splitOpeningsForWallSegment(openings, 0, 3.0);
-    expect(left).toEqual([
-      { id: "left_win", kind: "window", offset_m: 1.2, width_m: 1.0 },
-    ]);
+    expect(left).toEqual([{ id: "left_win", kind: "window", offset_m: 1.2, width_m: 1.0 }]);
 
     const right = splitOpeningsForWallSegment(openings, 3.0, 6.0);
-    expect(right).toEqual([
-      { id: "right_win", kind: "window", offset_m: 1.6, width_m: 1.2 },
-    ]);
+    expect(right).toEqual([{ id: "right_win", kind: "window", offset_m: 1.6, width_m: 1.2 }]);
   });
 
   it("clamps and drops openings when wall length shrinks", () => {
@@ -185,9 +169,7 @@ describe("wallOpenings — splitting and resizing with planarGraph", () => {
           id: "w1",
           start_vertex_id: "v1",
           end_vertex_id: "v2",
-          openings: [
-            { id: "op_d", kind: "terrace_double", offset_m: 4.0, width_m: 1.8 },
-          ],
+          openings: [{ id: "op_d", kind: "terrace_double", offset_m: 4.0, width_m: 1.8 }],
         },
       },
       rooms: {},
@@ -209,12 +191,10 @@ describe("wallOpenings — splitting and resizing with planarGraph", () => {
     expect(resolveOpeningIsOpen({ id: "t2", kind: "terrace_double" })).toBe(false);
 
     expect(isOpeningHingedWindow({ kind: "window" })).toBe(false);
-    expect(
-      isOpeningHingedWindow({ kind: "window", hinge: "start", swing_side: "left" }),
-    ).toBe(true);
-    expect(
-      isOpeningHingedWindow({ kind: "door", hinge: "start", swing_side: "left" }),
-    ).toBe(false);
+    expect(isOpeningHingedWindow({ kind: "window", hinge: "start", swing_side: "left" })).toBe(
+      true,
+    );
+    expect(isOpeningHingedWindow({ kind: "door", hinge: "start", swing_side: "left" })).toBe(false);
 
     const floor: Floor = {
       id: "f1",
@@ -232,10 +212,31 @@ describe("wallOpenings — splitting and resizing with planarGraph", () => {
           start_vertex_id: "v1",
           end_vertex_id: "v2",
           openings: [
-            { id: "d_default", kind: "door", offset_m: 1.5, width_m: 0.9, hinge: "start", swing_side: "left" },
-            { id: "d_closed", kind: "door", offset_m: 3.5, width_m: 0.9, hinge: "start", swing_side: "right" },
+            {
+              id: "d_default",
+              kind: "door",
+              offset_m: 1.5,
+              width_m: 0.9,
+              hinge: "start",
+              swing_side: "left",
+            },
+            {
+              id: "d_closed",
+              kind: "door",
+              offset_m: 3.5,
+              width_m: 0.9,
+              hinge: "start",
+              swing_side: "right",
+            },
             { id: "w_hung", kind: "window", offset_m: 5.2, width_m: 1.0 },
-            { id: "w_hinged", kind: "window", offset_m: 6.8, width_m: 1.0, hinge: "end", swing_side: "left" },
+            {
+              id: "w_hinged",
+              kind: "window",
+              offset_m: 6.8,
+              width_m: 1.0,
+              hinge: "end",
+              swing_side: "left",
+            },
           ],
         },
       },

@@ -30,14 +30,7 @@ import type { WallOpeningKind } from "../../api/types";
 import type { Translator } from "../../i18n";
 import { FurnitureCatalogBar } from "./FurnitureCatalogBar";
 
-export type EditorTool =
-  | "select"
-  | "room"
-  | "wall"
-  | "opening"
-  | "zone"
-  | "furniture"
-  | "flower";
+export type EditorTool = "select" | "room" | "wall" | "opening" | "zone" | "furniture" | "flower";
 export type ZoneDrawMode = "rect" | "polygon";
 
 export interface EditorToolbarProps {
@@ -119,8 +112,7 @@ export const EditorToolbar = memo(function EditorToolbar({
     const handlePointerDown = (event: PointerEvent) => {
       const container = exactRoomContainerRef.current;
       if (!container) return;
-      const path =
-        typeof event.composedPath === "function" ? event.composedPath() : [];
+      const path = typeof event.composedPath === "function" ? event.composedPath() : [];
       if (
         path.includes(container) ||
         (event.target instanceof Node && container.contains(event.target))
@@ -271,18 +263,10 @@ export const EditorToolbar = memo(function EditorToolbar({
 
       {/* Contextual sub-pills for active tool */}
       {hasSubpill && (
-        <div
-          className="fm-editor-subpill-anchor"
-          onPointerDown={stopPointer}
-          onWheel={stopWheel}
-        >
+        <div className="fm-editor-subpill-anchor" onPointerDown={stopPointer} onWheel={stopWheel}>
           {activeTool === "room" && (
             <div ref={exactRoomContainerRef} className="fm-room-subpill-wrap">
-              <div
-                className="fm-editor-subpill"
-                role="group"
-                aria-label={t("editor.toolRoom")}
-              >
+              <div className="fm-editor-subpill" role="group" aria-label={t("editor.toolRoom")}>
                 <button
                   type="button"
                   className={`fm-subpill-btn ${!exactRoomOpen ? "is-active" : ""}`}
@@ -317,9 +301,7 @@ export const EditorToolbar = memo(function EditorToolbar({
                   aria-label={t("inspector.quickRoomTitle")}
                 >
                   <div className="fm-exact-room-header">
-                    <span className="fm-exact-room-title">
-                      {t("inspector.quickRoomTitle")}
-                    </span>
+                    <span className="fm-exact-room-title">{t("inspector.quickRoomTitle")}</span>
                     <button
                       type="button"
                       className="fm-exact-room-close"
@@ -330,10 +312,7 @@ export const EditorToolbar = memo(function EditorToolbar({
                       <X size={14} aria-hidden="true" />
                     </button>
                   </div>
-                  <form
-                    className="fm-inspector-form"
-                    onSubmit={handleExactRoomSubmit}
-                  >
+                  <form className="fm-inspector-form" onSubmit={handleExactRoomSubmit}>
                     <div className="fm-field-row">
                       <label className="fm-field">
                         <span>{t("inspector.widthM")}</span>
@@ -380,11 +359,7 @@ export const EditorToolbar = memo(function EditorToolbar({
           )}
 
           {activeTool === "opening" && onSelectOpeningKind && (
-            <div
-              className="fm-editor-subpill"
-              role="group"
-              aria-label={t("editor.toolOpening")}
-            >
+            <div className="fm-editor-subpill" role="group" aria-label={t("editor.toolOpening")}>
               {(
                 [
                   ["window", "editor.openingWindow"],
@@ -407,11 +382,7 @@ export const EditorToolbar = memo(function EditorToolbar({
           )}
 
           {activeTool === "zone" && onSelectZoneDrawMode && (
-            <div
-              className="fm-editor-subpill"
-              role="group"
-              aria-label={t("editor.toolZone")}
-            >
+            <div className="fm-editor-subpill" role="group" aria-label={t("editor.toolZone")}>
               <button
                 type="button"
                 className={`fm-subpill-btn ${zoneDrawMode === "rect" ? "is-active" : ""}`}
@@ -443,11 +414,7 @@ export const EditorToolbar = memo(function EditorToolbar({
 
       {/* Live typed wall-length badge (top-center when typing meters with Wall tool) */}
       {typedLengthBuffer && (
-        <div
-          className="fm-live-length-floating"
-          role="status"
-          aria-live="polite"
-        >
+        <div className="fm-live-length-floating" role="status" aria-live="polite">
           <span className="fm-live-length-badge">
             {t("editor.liveLength", { value: typedLengthBuffer })}
           </span>
@@ -497,9 +464,7 @@ export const EditorToolbar = memo(function EditorToolbar({
           aria-label={t("editor.gridSnap")}
         >
           <Magnet size={15} aria-hidden="true" />
-          <span className="fm-canvas-pill-snap-label">
-            {t("editor.gridSnap")}
-          </span>
+          <span className="fm-canvas-pill-snap-label">{t("editor.gridSnap")}</span>
         </button>
 
         <span className="fm-canvas-pill-divider" aria-hidden="true" />

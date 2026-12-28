@@ -9,6 +9,11 @@
     "build": "vite build",
     "build:watch": "vite build --watch",
     "typecheck": "tsc --noEmit",
+    "lint": "biome lint --diagnostic-level=error",
+    "lint:fix": "biome lint --write",
+    "format": "biome format --write",
+    "format:check": "biome format",
+    "check": "pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm test",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -19,6 +24,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.187.0",

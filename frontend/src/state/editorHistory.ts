@@ -105,9 +105,7 @@ export function flowerToUpsertInput(flower: Flower): UpsertFlowerInput {
   });
 }
 
-export function placeableToUpsertInput(
-  item: PlaceableItem,
-): UpsertPlaceableInput {
+export function placeableToUpsertInput(item: PlaceableItem): UpsertPlaceableInput {
   return cloneSnapshot({
     placeable_id: item.id,
     kind: item.kind,
@@ -132,10 +130,7 @@ export function createEmptyEditorHistory(): EditorHistoryState {
   return {};
 }
 
-function getStack(
-  state: EditorHistoryState,
-  floorId: string,
-): FloorHistoryStack {
+function getStack(state: EditorHistoryState, floorId: string): FloorHistoryStack {
   return state[floorId] ?? { past: [], future: [] };
 }
 
@@ -170,8 +165,7 @@ export function pushHistoryEntry(
         ? { ...top, after: entry.after, timestamp: entry.timestamp }
         : entry.kind === "flower_upsert" && top.kind === "flower_upsert"
           ? { ...top, after: entry.after, timestamp: entry.timestamp }
-          : entry.kind === "placeable_upsert" &&
-              top.kind === "placeable_upsert"
+          : entry.kind === "placeable_upsert" && top.kind === "placeable_upsert"
             ? { ...top, after: entry.after, timestamp: entry.timestamp }
             : entry;
     nextPast = [...stack.past.slice(0, -1), merged];
@@ -234,16 +228,10 @@ export function redoHistory(
   };
 }
 
-export function canUndoFloor(
-  state: EditorHistoryState,
-  floorId: string,
-): boolean {
+export function canUndoFloor(state: EditorHistoryState, floorId: string): boolean {
   return (state[floorId]?.past.length ?? 0) > 0;
 }
 
-export function canRedoFloor(
-  state: EditorHistoryState,
-  floorId: string,
-): boolean {
+export function canRedoFloor(state: EditorHistoryState, floorId: string): boolean {
   return (state[floorId]?.future.length ?? 0) > 0;
 }

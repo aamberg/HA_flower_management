@@ -223,8 +223,8 @@ class FlowerWateringCalendarEntity(CalendarEntity):
     async def async_get_events(
         self,
         hass: HomeAssistant,
-        start_date: datetime,
-        end_date: datetime,
+        start_date: datetime | date,
+        end_date: datetime | date,
     ) -> list[CalendarEvent]:
         """Return projected watering events within [start_date, end_date]."""
         first_day = start_date.date() if isinstance(start_date, datetime) else start_date
@@ -254,6 +254,4 @@ async def async_setup_entry(
         if entity.hass is not None:
             entity.async_write_ha_state()
 
-    entry.async_on_unload(
-        async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _handle_update)
-    )
+    entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _handle_update))

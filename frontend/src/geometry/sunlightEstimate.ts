@@ -19,11 +19,7 @@ import type {
   PlantLightLevel,
   PlantSunlightEstimate,
 } from "../api/types";
-import {
-  getRoomPolygon,
-  pointInPolygonPoints,
-  type Point2D,
-} from "./pointInPolygon";
+import { getRoomPolygon, pointInPolygonPoints, type Point2D } from "./pointInPolygon";
 import {
   buildDateAtLocalMinutes,
   computeSolarPosition,
@@ -41,13 +37,12 @@ const DEG_TO_RAD = Math.PI / 180;
 
 export type SeasonKey = "spring" | "summer" | "autumn" | "winter";
 
-export const SEASON_DATES: ReadonlyArray<{ key: SeasonKey; monthDay: string }> =
-  [
-    { key: "spring", monthDay: "03-20" },
-    { key: "summer", monthDay: "06-21" },
-    { key: "autumn", monthDay: "09-22" },
-    { key: "winter", monthDay: "12-21" },
-  ];
+export const SEASON_DATES: ReadonlyArray<{ key: SeasonKey; monthDay: string }> = [
+  { key: "spring", monthDay: "03-20" },
+  { key: "summer", monthDay: "06-21" },
+  { key: "autumn", monthDay: "09-22" },
+  { key: "winter", monthDay: "12-21" },
+];
 
 interface OrientedBox3D {
   cx: number;
@@ -158,8 +153,7 @@ export function buildSunlightOcclusionScene(
   const portals: SunlightPortal[] = [];
 
   const wallHeight = floor.wall_height_m > 0 ? floor.wall_height_m : 2.5;
-  const defaultThickness =
-    floor.wall_thickness_m > 0 ? floor.wall_thickness_m : 0.15;
+  const defaultThickness = floor.wall_thickness_m > 0 ? floor.wall_thickness_m : 0.15;
 
   // Precompute room polygons and wall-to-room adjacency for exterior portal detection
   const roomPolys: Array<{ roomId: string; points: Point2D[] }> = [];
@@ -206,17 +200,7 @@ export function buildSunlightOcclusionScene(
       .sort((x, y) => x.startM - y.startM);
 
     if (validOpenings.length === 0) {
-      const box = makeWallObb(
-        a.x,
-        a.y,
-        cosA,
-        sinA,
-        0,
-        length,
-        0,
-        wallHeight,
-        thickness,
-      );
+      const box = makeWallObb(a.x, a.y, cosA, sinA, 0, length, 0, wallHeight, thickness);
       if (box) boxes.push(box);
       continue;
     }
@@ -245,17 +229,7 @@ export function buildSunlightOcclusionScene(
       const headY = Math.min(wallHeight, sillY + dims.height_m);
 
       if (sillY > 0.01) {
-        const sillBox = makeWallObb(
-          a.x,
-          a.y,
-          cosA,
-          sinA,
-          clampedStart,
-          endM,
-          0,
-          sillY,
-          thickness,
-        );
+        const sillBox = makeWallObb(a.x, a.y, cosA, sinA, clampedStart, endM, 0, sillY, thickness);
         if (sillBox) boxes.push(sillBox);
       }
 
@@ -275,8 +249,7 @@ export function buildSunlightOcclusionScene(
       }
 
       // Closed solid doors block sunlight; open doors, windows, and terrace doors pass light.
-      const isClosedDoor =
-        op.kind === "door" && !resolveOpeningIsOpen(op, openingStates);
+      const isClosedDoor = op.kind === "door" && !resolveOpeningIsOpen(op, openingStates);
       if (isClosedDoor) {
         const doorBox = makeWallObb(
           a.x,
@@ -345,17 +318,7 @@ export function buildSunlightOcclusionScene(
     }
 
     if (cursor < length - 0.005) {
-      const endPier = makeWallObb(
-        a.x,
-        a.y,
-        cosA,
-        sinA,
-        cursor,
-        length,
-        0,
-        wallHeight,
-        thickness,
-      );
+      const endPier = makeWallObb(a.x, a.y, cosA, sinA, cursor, length, 0, wallHeight, thickness);
       if (endPier) boxes.push(endPier);
     }
   }
@@ -484,11 +447,7 @@ function rayIntersectsObb(
 }
 
 /** Test whether any occluder blocks the segment from `origin` to `target`. */
-function isSegmentOccluded(
-  origin: Vec3,
-  target: Vec3,
-  scene: SunlightOcclusionScene,
-): boolean {
+function isSegmentOccluded(origin: Vec3, target: Vec3, scene: SunlightOcclusionScene): boolean {
   const vx = target.x - origin.x;
   const vy = target.y - origin.y;
   const vz = target.z - origin.z;
@@ -500,15 +459,7 @@ function isSegmentOccluded(
   const maxT = dist - 0.04;
 
   for (let i = 0; i < scene.boxes.length; i++) {
-    const hitT = rayObbHitDistance(
-      origin.x,
-      origin.y,
-      origin.z,
-      dx,
-      dy,
-      dz,
-      scene.boxes[i]!,
-    );
+    const hitT = rayObbHitDistance(origin.x, origin.y, origin.z, dx, dy, dz, scene.boxes[i]!);
     if (hitT !== null && hitT < maxT) {
       return true;
     }
@@ -539,10 +490,7 @@ const SKY_HEMISPHERE_DIRS: ReadonlyArray<{ dir: Vec3; weight: number }> = (() =>
 })();
 
 /** Compute cosine-weighted hemispherical sky-view factor in [0, 1]. */
-export function computeSkyViewFactor(
-  origin: Vec3,
-  scene: SunlightOcclusionScene,
-): number {
+export function computeSkyViewFactor(origin: Vec3, scene: SunlightOcclusionScene): number {
   let visibleWeight = 0;
   let totalWeight = 0;
   for (let i = 0; i < SKY_HEMISPHERE_DIRS.length; i++) {
@@ -560,11 +508,7 @@ interface CoupledPortal {
   geoFactor: number;
 }
 
-function findPlantRoomIds(
-  x: number,
-  z: number,
-  scene: SunlightOcclusionScene,
-): Set<string> {
+function findPlantRoomIds(x: number, z: number, scene: SunlightOcclusionScene): Set<string> {
   const ids = new Set<string>();
   for (let i = 0; i < scene.ceilings.length; i++) {
     const c = scene.ceilings[i]!;
@@ -602,9 +546,7 @@ function precomputeCoupledPortals(
     let visibility = 0;
     if (hasLineOfSight) {
       visibility = 1.0;
-    } else if (
-      portal.adjacentRoomIds.some((rid) => plantRoomIds.has(rid))
-    ) {
+    } else if (portal.adjacentRoomIds.some((rid) => plantRoomIds.has(rid))) {
       // 1-bounce indirect light off sunlit walls/floor within the same room
       visibility = 0.45;
     }
@@ -636,11 +578,7 @@ export function classifyPlantLightLevel(
   >,
 ): PlantLightLevel {
   const avgDirect =
-    (estimate.spring_min +
-      estimate.summer_min +
-      estimate.autumn_min +
-      estimate.winter_min) /
-    4;
+    (estimate.spring_min + estimate.summer_min + estimate.autumn_min + estimate.winter_min) / 4;
   const avgIndirect =
     ((estimate.spring_indirect_min ?? 0) +
       (estimate.summer_indirect_min ?? 0) +
@@ -706,10 +644,7 @@ export function estimatePlantSeasonalSunlight(
   openingStates?: Record<string, OpeningStateReading>,
   options?: EstimateSunlightOptions,
 ): PlantSunlightEstimate {
-  const stepMin = Math.max(
-    1,
-    Math.round(options?.stepMinutes ?? SUNLIGHT_SAMPLE_STEP_MIN),
-  );
+  const stepMin = Math.max(1, Math.round(options?.stepMinutes ?? SUNLIGHT_SAMPLE_STEP_MIN));
   const year = options?.year ?? new Date().getUTCFullYear();
   const northAngleDeg = floor.north_angle_deg ?? 0;
 
@@ -756,16 +691,8 @@ export function estimatePlantSeasonalSunlight(
     let indirectMinutes = 0;
 
     for (let minutes = 0; minutes < 1440; minutes += stepMin) {
-      const date = buildDateAtLocalMinutes(
-        dateIso,
-        minutes,
-        location.time_zone,
-      );
-      const solarPos = computeSolarPosition(
-        date,
-        location.latitude,
-        location.longitude,
-      );
+      const date = buildDateAtLocalMinutes(dateIso, minutes, location.time_zone);
+      const solarPos = computeSolarPosition(date, location.latitude, location.longitude);
       if (!solarPos.isDaylight) continue;
 
       const lightDir = solarPositionToLightDirection(solarPos, northAngleDeg);
@@ -784,9 +711,7 @@ export function estimatePlantSeasonalSunlight(
         const { portal, geoFactor } = coupledPortals[p]!;
         const rawDot = portal.nx * lightDir.x + portal.nz * lightDir.z;
         const sunIncidence =
-          portal.outwardSign === 0
-            ? Math.abs(rawDot)
-            : Math.max(0, rawDot * portal.outwardSign);
+          portal.outwardSign === 0 ? Math.abs(rawDot) : Math.max(0, rawDot * portal.outwardSign);
         bounceScore += geoFactor * elevPow * (0.3 + 0.7 * sunIncidence);
       }
 
@@ -796,10 +721,7 @@ export function estimatePlantSeasonalSunlight(
     }
 
     directResults[key] = Math.max(0, Math.min(1440, Math.round(sunlitMinutes)));
-    indirectResults[key] = Math.max(
-      0,
-      Math.min(1440, Math.round(indirectMinutes)),
-    );
+    indirectResults[key] = Math.max(0, Math.min(1440, Math.round(indirectMinutes)));
   }
 
   const estimate: PlantSunlightEstimate = {

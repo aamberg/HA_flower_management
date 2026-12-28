@@ -23,12 +23,8 @@ import type {
 
 export interface ApiClient {
   getState(): Promise<FlowerManagementStatePayload>;
-  subscribe(
-    onUpdate: (state: FlowerManagementStatePayload) => void,
-  ): Promise<() => void>;
-  saveFloorplan(
-    input: SaveFloorplanInput,
-  ): Promise<FlowerManagementStatePayload>;
+  subscribe(onUpdate: (state: FlowerManagementStatePayload) => void): Promise<() => void>;
+  saveFloorplan(input: SaveFloorplanInput): Promise<FlowerManagementStatePayload>;
   upsertFloor(input: UpsertFloorInput): Promise<FlowerManagementStatePayload>;
   deleteFloor(floorId: string): Promise<FlowerManagementStatePayload>;
   upsertFlower(
@@ -42,10 +38,7 @@ export interface ApiClient {
   waterFlower(
     input: WaterFlowerInput,
   ): Promise<{ event: WateringEvent } & FlowerManagementStatePayload>;
-  unwaterFlower(
-    flowerId: string,
-    eventId: string,
-  ): Promise<FlowerManagementStatePayload>;
+  unwaterFlower(flowerId: string, eventId: string): Promise<FlowerManagementStatePayload>;
   snoozeFlower(
     input: SnoozeFlowerInput,
   ): Promise<{ flower: Flower } & FlowerManagementStatePayload>;

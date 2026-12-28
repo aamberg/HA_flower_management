@@ -1,13 +1,4 @@
-import {
-  Box,
-  Droplets,
-  Flower2,
-  Languages,
-  Menu,
-  Moon,
-  PenTool,
-  Sun,
-} from "lucide-react";
+import { Box, Droplets, Flower2, Languages, Menu, Moon, PenTool, Sun } from "lucide-react";
 import type {
   ComputedFlowerStatus,
   Floor,
@@ -94,16 +85,10 @@ export function TopBar({
             <Flower2 size={20} />
           </span>
           <span className="fm-brand-title">{t("app.title")}</span>
-          {isDevMode && (
-            <span className="fm-dev-badge">{t("app.devBadge")}</span>
-          )}
+          {isDevMode && <span className="fm-dev-badge">{t("app.devBadge")}</span>}
         </div>
 
-        <nav
-          className="fm-tabs fm-desktop-only"
-          role="tablist"
-          aria-label={t("app.title")}
-        >
+        <nav className="fm-tabs fm-desktop-only" role="tablist" aria-label={t("app.title")}>
           <button
             type="button"
             role="tab"
@@ -125,11 +110,7 @@ export function TopBar({
             <span>{t("views.care")}</span>
             {dueCount > 0 && (
               <span
-                className={
-                  overdueCount > 0
-                    ? "fm-tab-badge fm-tab-badge-overdue"
-                    : "fm-tab-badge"
-                }
+                className={overdueCount > 0 ? "fm-tab-badge fm-tab-badge-overdue" : "fm-tab-badge"}
                 aria-label={t("topbar.duePill", { count: dueCount })}
               >
                 {dueCount}

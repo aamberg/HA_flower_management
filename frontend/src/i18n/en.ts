@@ -23,8 +23,7 @@ export const en = {
   "starter.stepPlant": "Place your first plant",
 
   "care.placeholderTitle": "Care Queue",
-  "care.placeholderSubtitle":
-    "Plants that need watering across all floors.",
+  "care.placeholderSubtitle": "Plants that need watering across all floors.",
   "care.placeholderSubtitleFloor": "Plants that need watering on {floor}.",
   "care.title": "Today's Care",
   "care.subtitleAllFloors": "Plants across all floors, grouped by zone and room.",
@@ -157,8 +156,7 @@ export const en = {
     "Drag on the grid to place a rectangular room, or enter exact W × D meters in the Inspector.",
   "editor.hintWall":
     "Click to start and chain walls. Type meters (e.g. 3.5) + Enter to lock exact length. Esc to finish.",
-  "editor.hintOpening":
-    "Hover a wall and click to place an opening. Esc to finish.",
+  "editor.hintOpening": "Hover a wall and click to place an opening. Esc to finish.",
   "editor.hintZoneRect":
     "Drag to draw a rectangular zone inside a room or open area. Zones cannot overlap.",
   "editor.hintZonePolygon":
@@ -367,8 +365,7 @@ export const en = {
   "plant.sunlightMinutesTooltip": "{minutes} min/day direct sunlight",
   "plant.sunlightDirectIndirectTooltip":
     "{direct} min/day direct sun · {indirect} min/day bright indirect daylight",
-  "plant.sunlightRecalcIndirectHint":
-    "Click Recalculate to include indirect daylight.",
+  "plant.sunlightRecalcIndirectHint": "Click Recalculate to include indirect daylight.",
   "plant.lightLevel.full_sun": "Full sun",
   "plant.lightLevel.bright_indirect": "Bright indirect",
   "plant.lightLevel.medium_indirect": "Medium indirect",
@@ -396,8 +393,7 @@ export const en = {
   "scene3d.sunNow": "Now",
   "scene3d.sunNight": "Night",
   "scene3d.realisticLight": "Room Light",
-  "scene3d.realisticLightTooltip":
-    "Progressive room-filling sky and bounce light (desktop only)",
+  "scene3d.realisticLightTooltip": "Progressive room-filling sky and bounce light (desktop only)",
   "scene3d.sunLocationFallbackShort": "Default location",
   "scene3d.sunLocationFallback":
     "Home Assistant location is not configured; using default coordinates (52.52°, 13.41°).",
@@ -416,8 +412,10 @@ export const en = {
   "furniture.category.all": "All",
   "furniture.catalogTitle": "Furniture Catalog",
   "furniture.resizeBadge": "{rows} rows",
-  "furniture.resizeHandleAria": "Resize furniture catalog ({rows} rows). Drag to resize width and 1–5 rows, or click to cycle rows.",
-  "furniture.resizeHandleTitle": "Drag to resize (1–5 rows, free width) · Click to cycle rows ({rows}/5)",
+  "furniture.resizeHandleAria":
+    "Resize furniture catalog ({rows} rows). Drag to resize width and 1–5 rows, or click to cycle rows.",
+  "furniture.resizeHandleTitle":
+    "Drag to resize (1–5 rows, free width) · Click to cycle rows ({rows}/5)",
   "inspector.furnitureTitle": "Furniture",
   "inspector.furnitureLabel": "Custom Label",
   "inspector.furnitureWidth": "Width (m)",

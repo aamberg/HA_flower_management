@@ -1,9 +1,5 @@
 import * as THREE from "three";
-import {
-  addBox,
-  createFurnitureMaterialRig,
-  finalizeFurnitureMesh,
-} from "../materials";
+import { addBox, createFurnitureMaterialRig, finalizeFurnitureMesh } from "../materials";
 import type { FurnitureCatalogItem } from "../types";
 
 export const kitchenCounterItem: FurnitureCatalogItem = {
@@ -74,16 +70,7 @@ export const kitchenCounterItem: FurnitureCatalogItem = {
     const bodyCenterY = plinthH + bodyH / 2;
 
     // Recessed toe-kick plinth anchored at y = 0
-    addBox(
-      group,
-      w * 0.98,
-      plinthH,
-      d * 0.84,
-      0,
-      plinthH / 2,
-      -d * 0.06,
-      rig.neutralDark,
-    );
+    addBox(group, w * 0.98, plinthH, d * 0.84, 0, plinthH / 2, -d * 0.06, rig.neutralDark);
     // Lower cabinet body
     addBox(group, w * 0.98, bodyH, d * 0.94, 0, bodyCenterY, -0.01, rig.primary);
     // Countertop slab flush at y = h

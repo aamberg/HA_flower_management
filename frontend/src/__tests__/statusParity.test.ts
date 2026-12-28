@@ -95,9 +95,7 @@ describe("status parity with custom_components/flower_management/status.py", () 
     const recent = makeFlower({
       moisture_entity_id: "sensor.soil",
       moisture_low_threshold: 25,
-      watering_history: [
-        { id: "evt_recent", timestamp: "2026-06-15T11:30:00.000Z" },
-      ],
+      watering_history: [{ id: "evt_recent", timestamp: "2026-06-15T11:30:00.000Z" }],
     });
     const statusRecent = computeFlowerStatus(recent, 18, BASE_NOW);
     expect(statusRecent.state).toBe("ok");
@@ -106,9 +104,7 @@ describe("status parity with custom_components/flower_management/status.py", () 
     const expired = makeFlower({
       moisture_entity_id: "sensor.soil",
       moisture_low_threshold: 25,
-      watering_history: [
-        { id: "evt_expired", timestamp: "2026-06-15T11:00:00.000Z" },
-      ],
+      watering_history: [{ id: "evt_expired", timestamp: "2026-06-15T11:00:00.000Z" }],
     });
     const statusExpired = computeFlowerStatus(expired, 18, BASE_NOW);
     expect(statusExpired.state).toBe("overdue");
@@ -150,9 +146,7 @@ describe("status parity with custom_components/flower_management/status.py", () 
       f2: computeFlowerStatus(
         makeFlower({
           id: "f2",
-          watering_history: [
-            { id: "e", timestamp: "2026-06-01T00:00:00.000Z" },
-          ],
+          watering_history: [{ id: "e", timestamp: "2026-06-01T00:00:00.000Z" }],
         }),
         null,
         BASE_NOW,
@@ -204,9 +198,7 @@ describe("status parity with custom_components/flower_management/status.py", () 
       f2: computeFlowerStatus(
         makeFlower({
           id: "f2",
-          watering_history: [
-            { id: "e", timestamp: "2026-06-01T00:00:00.000Z" },
-          ],
+          watering_history: [{ id: "e", timestamp: "2026-06-01T00:00:00.000Z" }],
         }),
         null,
         BASE_NOW,
@@ -298,9 +290,7 @@ describe("MockApiClient", () => {
 
     const withUpperFloor = await client.upsertFloor({ name: "Upper Floor" });
     expect(withUpperFloor.data.floors.length).toBe(3);
-    const upperFloor = withUpperFloor.data.floors.find(
-      (f) => f.name === "Upper Floor",
-    )!;
+    const upperFloor = withUpperFloor.data.floors.find((f) => f.name === "Upper Floor")!;
 
     const afterDeleteUpper = await client.deleteFloor(upperFloor.id);
     expect(afterDeleteUpper.data.floors.length).toBe(2);
@@ -338,13 +328,10 @@ describe("MockApiClient", () => {
     const humSensors = client.listClimateSensors("humidity");
     expect(tempSensors.length).toBeGreaterThanOrEqual(5);
     expect(humSensors.length).toBeGreaterThanOrEqual(5);
-    expect(
-      tempSensors.some((s) => s.entity_id === "sensor.hallway_temperature"),
-    ).toBe(true);
+    expect(tempSensors.some((s) => s.entity_id === "sensor.hallway_temperature")).toBe(true);
 
     const floor = initial.data.floors[0]!;
-    floor.rooms.room_living!.temperature_entity_id =
-      "sensor.hallway_temperature";
+    floor.rooms.room_living!.temperature_entity_id = "sensor.hallway_temperature";
     floor.rooms.room_living!.humidity_entity_id = "   ";
     const saved = await client.saveFloorplan({
       floor_id: floor.id,
@@ -353,9 +340,7 @@ describe("MockApiClient", () => {
       rooms: floor.rooms,
       zones: floor.zones,
     });
-    expect(saved.data.floors[0]!.rooms.room_living!.humidity_entity_id).toBe(
-      undefined,
-    );
+    expect(saved.data.floors[0]!.rooms.room_living!.humidity_entity_id).toBe(undefined);
     expect(saved.room_climate.room_living?.temperature).toEqual({
       entity_id: "sensor.hallway_temperature",
       value: null,
@@ -420,15 +405,8 @@ describe("MockApiClient", () => {
     const sensors = client.listOpeningSensors();
     expect(sensors.length).toBeGreaterThanOrEqual(5);
 
-    const priorityClasses = new Set([
-      "door",
-      "window",
-      "opening",
-      "garage_door",
-    ]);
-    const motionIdx = sensors.findIndex(
-      (s) => s.entity_id === "binary_sensor.hallway_motion",
-    );
+    const priorityClasses = new Set(["door", "window", "opening", "garage_door"]);
+    const motionIdx = sensors.findIndex((s) => s.entity_id === "binary_sensor.hallway_motion");
     expect(motionIdx).toBeGreaterThan(0);
     for (let i = 0; i < motionIdx; i++) {
       expect(priorityClasses.has(sensors[i]!.device_class ?? "")).toBe(true);
@@ -436,9 +414,7 @@ describe("MockApiClient", () => {
 
     const initial = await client.getState();
     const floor = initial.data.floors[0]!;
-    const targetWall = Object.values(floor.walls).find(
-      (w) => (w.openings ?? []).length > 0,
-    )!;
+    const targetWall = Object.values(floor.walls).find((w) => (w.openings ?? []).length > 0)!;
     const windowOp = targetWall.openings!.find((o) => o.kind === "window")!;
     windowOp.contact_entity_id = "binary_sensor.kitchen_window"; // state: "on"
 
@@ -526,9 +502,7 @@ describe("MockApiClient", () => {
     const snoozedFlower = makeFlower({
       moisture_entity_id: "sensor.soil",
       moisture_low_threshold: 25,
-      watering_history: [
-        { id: "evt_old", timestamp: "2026-06-01T12:00:00.000Z" },
-      ],
+      watering_history: [{ id: "evt_old", timestamp: "2026-06-01T12:00:00.000Z" }],
       snoozed_until: "2026-06-17T12:00:00.000Z", // +48h from BASE_NOW
     });
     const snoozedStatus = computeFlowerStatus(snoozedFlower, 10, BASE_NOW);
@@ -605,10 +579,7 @@ describe("MockApiClient", () => {
     globalThis.FileReader = FakeFileReader as unknown as typeof FileReader;
     try {
       const upload = (name: string) =>
-        client.uploadPhoto(
-          "flower_fern",
-          new File(["x"], name, { type: "image/webp" }),
-        );
+        client.uploadPhoto("flower_fern", new File(["x"], name, { type: "image/webp" }));
 
       const first = await upload("m1.webp");
       const pinned = await client.updatePhoto({
@@ -626,10 +597,7 @@ describe("MockApiClient", () => {
       }
 
       let photos = (await client.getState()).data.flowers.flower_fern!.photos;
-      expect(photos.map((p) => p.id)).toEqual([
-        first.id,
-        ...unpinnedIds.slice(-5),
-      ]);
+      expect(photos.map((p) => p.id)).toEqual([first.id, ...unpinnedIds.slice(-5)]);
       expect(await client.getPhotoUrl(first.id)).toContain("m1.webp");
       expect(await client.getPhotoUrl(unpinnedIds[0]!)).toBe("");
 
@@ -654,8 +622,7 @@ describe("MockApiClient", () => {
       ).rejects.toThrow();
 
       // Unpinning does NOT immediately delete photos even if unpinned count exceeds 5
-      const countBeforeUnpin = (await client.getState()).data.flowers
-        .flower_fern!.photos.length;
+      const countBeforeUnpin = (await client.getState()).data.flowers.flower_fern!.photos.length;
       for (const id of extraPinnedIds.slice(0, 6)) {
         const res = await client.updatePhoto({
           photo_id: id,

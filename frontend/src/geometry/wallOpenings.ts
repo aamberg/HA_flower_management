@@ -5,11 +5,7 @@
  * All measurements are in meters (rounded to 0.001 m).
  */
 
-import type {
-  OpeningStateReading,
-  WallOpening,
-  WallOpeningKind,
-} from "../api/types";
+import type { OpeningStateReading, WallOpening, WallOpeningKind } from "../api/types";
 
 export const OPENING_END_MARGIN_M = 0.05;
 export const MIN_OPENING_GAP_M = 0.05;
@@ -22,10 +18,7 @@ export interface OpeningDefaultDimensions {
   sill_height_m: number;
 }
 
-export const DEFAULT_OPENING_DIMENSIONS: Record<
-  WallOpeningKind,
-  OpeningDefaultDimensions
-> = {
+export const DEFAULT_OPENING_DIMENSIONS: Record<WallOpeningKind, OpeningDefaultDimensions> = {
   window: {
     width_m: 1.2,
     height_m: 1.2,
@@ -65,17 +58,12 @@ function roundM(value: number): number {
 
 /** Resolve effective meter dimensions for an opening, applying smart defaults and optional wall-height clamping. */
 export function resolveOpeningDimensions(
-  opening: Pick<
-    WallOpening,
-    "kind" | "width_m" | "height_m" | "sill_height_m"
-  >,
+  opening: Pick<WallOpening, "kind" | "width_m" | "height_m" | "sill_height_m">,
   wallHeightM?: number,
 ): ResolvedOpeningDimensions {
   const defaults = DEFAULT_OPENING_DIMENSIONS[opening.kind];
   const width_m = roundM(
-    Number.isFinite(opening.width_m) && opening.width_m > 0
-      ? opening.width_m
-      : defaults.width_m,
+    Number.isFinite(opening.width_m) && opening.width_m > 0 ? opening.width_m : defaults.width_m,
   );
   let sill_height_m = roundM(
     opening.sill_height_m !== undefined &&
@@ -85,9 +73,7 @@ export function resolveOpeningDimensions(
       : defaults.sill_height_m,
   );
   let height_m = roundM(
-    opening.height_m !== undefined &&
-      Number.isFinite(opening.height_m) &&
-      opening.height_m > 0
+    opening.height_m !== undefined && Number.isFinite(opening.height_m) && opening.height_m > 0
       ? opening.height_m
       : defaults.height_m,
   );
@@ -123,15 +109,12 @@ export function isOpeningHingedWindow(
   opening: Pick<WallOpening, "kind" | "hinge" | "swing_side">,
 ): boolean {
   return (
-    opening.kind === "window" &&
-    (opening.hinge !== undefined || opening.swing_side !== undefined)
+    opening.kind === "window" && (opening.hinge !== undefined || opening.swing_side !== undefined)
   );
 }
 
 /** Return the [start_m, end_m] span along a wall for an opening. */
-export function getOpeningRange(
-  opening: Pick<WallOpening, "offset_m" | "width_m">,
-): OpeningRange {
+export function getOpeningRange(opening: Pick<WallOpening, "offset_m" | "width_m">): OpeningRange {
   const half = opening.width_m / 2;
   return {
     start_m: roundM(opening.offset_m - half),
@@ -311,10 +294,7 @@ export function splitOpeningsForWallSegment(
     const start = op.offset_m - op.width_m / 2;
     const end = op.offset_m + op.width_m / 2;
     // Drop if opening straddles either split point or does not respect end margin
-    if (
-      start >= childStartM + endMarginM - 1e-6 &&
-      end <= childEndM - endMarginM + 1e-6
-    ) {
+    if (start >= childStartM + endMarginM - 1e-6 && end <= childEndM - endMarginM + 1e-6) {
       transferred.push({
         ...op,
         offset_m: roundM(op.offset_m - childStartM),

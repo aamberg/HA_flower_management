@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type {
-  ComputedFlowerStatus,
-  Floor,
-  RoomClimateReadings,
-} from "../api/types";
+import type { ComputedFlowerStatus, Floor, RoomClimateReadings } from "../api/types";
 import {
   computeSunlightBarPercents,
   formatClimateReading,
@@ -119,9 +115,7 @@ describe("flowerDetailsHelpers", () => {
     });
 
     it("returns null when no available readings exist", () => {
-      expect(
-        resolveFlowerClimate({ zone_id: null, room_id: "missing" }, roomClimate),
-      ).toBeNull();
+      expect(resolveFlowerClimate({ zone_id: null, room_id: "missing" }, roomClimate)).toBeNull();
     });
 
     it("formats climate readings cleanly", () => {
@@ -216,19 +210,11 @@ describe("flowerDetailsHelpers", () => {
         is_snoozed: true,
         snoozed_until: "2026-12-27T12:00:00.000Z",
       };
-      expect(formatDrawerStatusPill(tEn, snoozedStatus, "en")).toMatch(
-        /^Snoozed until /,
+      expect(formatDrawerStatusPill(tEn, snoozedStatus, "en")).toMatch(/^Snoozed until /);
+      expect(formatDrawerStatusPill(tDe, snoozedStatus, "de")).toMatch(/^Pausiert bis /);
+      expect(formatDrawerStatusPill(tEn, { ...snoozedStatus, snoozed_until: null }, "en")).toBe(
+        "Snoozed",
       );
-      expect(formatDrawerStatusPill(tDe, snoozedStatus, "de")).toMatch(
-        /^Pausiert bis /,
-      );
-      expect(
-        formatDrawerStatusPill(
-          tEn,
-          { ...snoozedStatus, snoozed_until: null },
-          "en",
-        ),
-      ).toBe("Snoozed");
     });
   });
 

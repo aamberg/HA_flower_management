@@ -210,9 +210,10 @@ class PhotoStore:
         timestamp: str | None = None,
     ) -> dict[str, Any]:
         """Process and save a photo in the executor thread."""
-        return await hass.async_add_executor_job(
+        result: dict[str, Any] = await hass.async_add_executor_job(
             lambda: self.save_photo_sync(flower_id, raw_bytes, timestamp=timestamp)
         )
+        return result
 
     def read_photo_sync(self, flower_id: str, filename: str) -> bytes:
         """Read a stored photo's bytes from disk, enforcing path containment."""
@@ -228,11 +229,12 @@ class PhotoStore:
         filename: str,
     ) -> bytes:
         """Read a stored photo's bytes in the executor thread."""
-        return await hass.async_add_executor_job(
+        result: bytes = await hass.async_add_executor_job(
             self.read_photo_sync,
             flower_id,
             filename,
         )
+        return result
 
     def delete_photo_files_sync(
         self,

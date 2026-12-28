@@ -9,10 +9,7 @@ import {
 } from "../../../geometry/pointInPolygon";
 import type { EditorTool } from "../EditorToolbar";
 import type { EditorSelection } from "../InspectorPanel";
-import type {
-  ZoneBodyDragState,
-  ZoneVertexDragState,
-} from "../editorInteractionTypes";
+import type { ZoneBodyDragState, ZoneVertexDragState } from "../editorInteractionTypes";
 import type { ZoneValidationResult } from "../useFloorplanMutations";
 
 export interface EditorRoomsZonesLayerProps {
@@ -25,10 +22,7 @@ export interface EditorRoomsZonesLayerProps {
   draggingZoneVertex: ZoneVertexDragState | null;
   draggingZoneBody: ZoneBodyDragState | null;
   worldToCanvas: (wx: number, wy: number) => Point2D;
-  validateZonePoints: (
-    points: Point2D[],
-    excludeZoneId?: string,
-  ) => ZoneValidationResult;
+  validateZonePoints: (points: Point2D[], excludeZoneId?: string) => ZoneValidationResult;
   onSelectRoom: (roomId: string) => void;
   onStartZoneBodyDrag: (zone: Zone, clientX: number, clientY: number) => void;
   onStartZoneVertexDrag: (zone: Zone, index: number) => void;
@@ -38,7 +32,7 @@ export interface EditorRoomsZonesLayerProps {
 export const EditorRoomsZonesLayer = memo(function EditorRoomsZonesLayer({
   floor,
   effectiveVertices,
-  scale,
+  scale: _scale,
   activeTool,
   selection,
   isCoarsePointer,
@@ -68,20 +62,16 @@ export const EditorRoomsZonesLayer = memo(function EditorRoomsZonesLayer({
         return { room, pointsAttr, centerCanvas, area };
       })
       .filter((e): e is NonNullable<typeof e> => e !== null);
-  }, [floor.rooms, effectiveVertices, scale, worldToCanvas]);
+  }, [floor.rooms, effectiveVertices, worldToCanvas]);
 
-  const zones = useMemo(
-    () => Object.values(floor.zones ?? {}),
-    [floor.zones],
-  );
+  const zones = useMemo(() => Object.values(floor.zones ?? {}), [floor.zones]);
 
   return (
     <>
       {/* Rooms layer */}
       <g className="fm-rooms-layer">
         {roomEntries.map(({ room, pointsAttr, centerCanvas, area }) => {
-          const isSelected =
-            selection?.kind === "room" && selection.id === room.id;
+          const isSelected = selection?.kind === "room" && selection.id === room.id;
 
           return (
             <g
@@ -95,9 +85,7 @@ export const EditorRoomsZonesLayer = memo(function EditorRoomsZonesLayer({
               <polygon
                 points={pointsAttr}
                 className={`fm-room-poly ${room.floor_color ? "fm-room-custom" : ""} ${isSelected ? "fm-room-selected" : ""}`}
-                style={
-                  room.floor_color ? { fill: room.floor_color } : undefined
-                }
+                style={room.floor_color ? { fill: room.floor_color } : undefined}
               />
               <text
                 x={centerCanvas.x}
@@ -132,13 +120,10 @@ export const EditorRoomsZonesLayer = memo(function EditorRoomsZonesLayer({
                 ? draggingZoneBody.points
                 : zone.points;
           if (points.length < 3) return null;
-          const isSelected =
-            selection?.kind === "zone" && selection.id === zone.id;
+          const isSelected = selection?.kind === "zone" && selection.id === zone.id;
           const isDraggingThis =
-            draggingZoneVertex?.zoneId === zone.id ||
-            draggingZoneBody?.zoneId === zone.id;
-          const isInvalid =
-            isDraggingThis && validateZonePoints(points, zone.id) !== "ok";
+            draggingZoneVertex?.zoneId === zone.id || draggingZoneBody?.zoneId === zone.id;
+          const isInvalid = isDraggingThis && validateZonePoints(points, zone.id) !== "ok";
           const pointsAttr = points
             .map((p) => {
               const s = worldToCanvas(p.x, p.y);
@@ -206,7 +191,7 @@ export const EditorRoomsZonesLayer = memo(function EditorRoomsZonesLayer({
                       onUpdateZone({ ...zone, points: nextPoints });
                     };
                     return (
-                      <g key={`mid-${idx}`}>
+                      <g key={`mid-${zone.id}-${mid.x}-${mid.y}`}>
                         {isCoarsePointer && (
                           <circle
                             cx={sm.x}
@@ -234,7 +219,7 @@ export const EditorRoomsZonesLayer = memo(function EditorRoomsZonesLayer({
                       onStartZoneVertexDrag(zone, idx);
                     };
                     return (
-                      <g key={`zv-${idx}`}>
+                      <g key={`zv-${zone.id}-${pt.x}-${pt.y}`}>
                         {isCoarsePointer && (
                           <circle
                             cx={sv.x}

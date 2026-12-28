@@ -100,7 +100,17 @@ export const kitchenStoveItem: FurnitureCatalogItem = {
     // Control knobs row
     for (let i = 0; i < 4; i++) {
       const kx = -w * 0.3 + i * w * 0.2;
-      addCylinder(group, 0.016, 0.016, 0.024, kx, h - 0.09, d / 2 + 0.01, rig.neutralDark, 8).rotation.x = Math.PI / 2;
+      addCylinder(
+        group,
+        0.016,
+        0.016,
+        0.024,
+        kx,
+        h - 0.09,
+        d / 2 + 0.01,
+        rig.neutralDark,
+        8,
+      ).rotation.x = Math.PI / 2;
     }
 
     return finalizeFurnitureMesh(group, rig);

@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ComputedFlowerStatus, Flower } from "../api/types";
-import {
-  computeCareForecast,
-  forecastDropletCount,
-} from "../components/care/careForecast";
+import { computeCareForecast, forecastDropletCount } from "../components/care/careForecast";
 
 function makeFlower(
   id: string,
@@ -87,10 +84,7 @@ describe("careForecast", () => {
   });
 
   it("includes all floors when selectedFloorId is null", () => {
-    const flowers = [
-      makeFlower("p1", "Alpha", "f1", 7),
-      makeFlower("p2", "Beta", "f2", 7),
-    ];
+    const flowers = [makeFlower("p1", "Alpha", "f1", 7), makeFlower("p2", "Beta", "f2", 7)];
     const statuses: Record<string, ComputedFlowerStatus> = {
       p1: makeStatus("ok", new Date(2026, 11, 25, 9, 0, 0).toISOString()),
       p2: makeStatus("ok", new Date(2026, 11, 25, 18, 0, 0).toISOString()),

@@ -31,12 +31,7 @@ function hexToRgb(hex: string): [number, number, number] {
 
 function rgbToHex(r: number, g: number, b: number): string {
   const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
-  return (
-    "#" +
-    [clamp(r), clamp(g), clamp(b)]
-      .map((v) => v.toString(16).padStart(2, "0"))
-      .join("")
-  );
+  return "#" + [clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
 /** Blend two hex colors (`t = 0` → `a`, `t = 1` → `b`). */
@@ -44,11 +39,7 @@ export function mixHex(a: string, b: string, t: number): string {
   const [ar, ag, ab] = hexToRgb(a);
   const [br, bg, bb] = hexToRgb(b);
   const clamped = Math.max(0, Math.min(1, t));
-  return rgbToHex(
-    ar + (br - ar) * clamped,
-    ag + (bg - ag) * clamped,
-    ab + (bb - ab) * clamped,
-  );
+  return rgbToHex(ar + (br - ar) * clamped, ag + (bg - ag) * clamped, ab + (bb - ab) * clamped);
 }
 
 /** Derive harmonious primary, accent, highlight, and stroke hex colors from a base hex. */
@@ -56,8 +47,7 @@ export function deriveFurniturePalette(
   rawColor: string | undefined,
   fallbackHex: string = "#a47a51",
 ): DerivedFurniturePalette {
-  const primary =
-    normalizeHexColor(rawColor) ?? normalizeHexColor(fallbackHex) ?? "#a47a51";
+  const primary = normalizeHexColor(rawColor) ?? normalizeHexColor(fallbackHex) ?? "#a47a51";
   return {
     primary,
     accent: mixHex(primary, "#2b241e", 0.34),
@@ -151,11 +141,7 @@ export function addBox(
   z: number,
   material: THREE.Material,
 ): THREE.Mesh {
-  const geom = new THREE.BoxGeometry(
-    Math.max(0.005, w),
-    Math.max(0.005, h),
-    Math.max(0.005, d),
-  );
+  const geom = new THREE.BoxGeometry(Math.max(0.005, w), Math.max(0.005, h), Math.max(0.005, d));
   const mesh = new THREE.Mesh(geom, material);
   mesh.position.set(x, yCenter, z);
   parent.add(mesh);

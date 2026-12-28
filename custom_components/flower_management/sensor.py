@@ -82,7 +82,8 @@ class FlowerStatusSensor(SensorEntity):
 
     @property
     def _flower(self) -> dict[str, Any] | None:
-        return self._coordinator.data.get("flowers", {}).get(self._flower_id)
+        flower = self._coordinator.data.get("flowers", {}).get(self._flower_id)
+        return flower if isinstance(flower, dict) else None
 
     @property
     def available(self) -> bool:
@@ -175,9 +176,7 @@ class RoomFlowerStatusSensor(SensorEntity):
     @property
     def native_value(self) -> str:
         room_statuses = self._coordinator.get_room_statuses()
-        return str(
-            room_statuses.get(self._room_id, {}).get("state", ROOM_STATUS_EMPTY)
-        )
+        return str(room_statuses.get(self._room_id, {}).get("state", ROOM_STATUS_EMPTY))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -228,9 +227,7 @@ class ZoneFlowerStatusSensor(SensorEntity):
     @property
     def native_value(self) -> str:
         zone_statuses = self._coordinator.get_zone_statuses()
-        return str(
-            zone_statuses.get(self._zone_id, {}).get("state", ROOM_STATUS_EMPTY)
-        )
+        return str(zone_statuses.get(self._zone_id, {}).get("state", ROOM_STATUS_EMPTY))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -280,9 +277,7 @@ class FlowerGlobalSummarySensor(SensorEntity):
         self._attr_unique_id = f"{DOMAIN}_{metric}"
         self._attr_device_info = _hub_device_info(entry_id)
 
-    def _collect_sorted_flowers(
-        self, target_state: str | None = None
-    ) -> list[tuple[str, str]]:
+    def _collect_sorted_flowers(self, target_state: str | None = None) -> list[tuple[str, str]]:
         """Return sorted (flower_id, name) pairs, optionally filtered by status state."""
         flowers = self._coordinator.data.get("flowers", {})
         statuses = self._coordinator.get_flower_statuses()
@@ -442,6 +437,4 @@ async def async_setup_entry(
             async_add_entities(new_entities)
 
     _sync_entities()
-    entry.async_on_unload(
-        async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _sync_entities)
-    )
+    entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _sync_entities))

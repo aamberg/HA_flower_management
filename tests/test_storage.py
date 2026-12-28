@@ -314,9 +314,7 @@ async def test_coordinator_floorplan_flowers_watering_and_moisture(
             ],
         }
     }
-    await coordinator.async_save_floorplan(
-        DEFAULT_FLOOR_ID, vertices, walls, rooms, zones=zones
-    )
+    await coordinator.async_save_floorplan(DEFAULT_FLOOR_ID, vertices, walls, rooms, zones=zones)
 
     # Saving floorplan without zones preserves existing zones
     await coordinator.async_save_floorplan(DEFAULT_FLOOR_ID, vertices, walls, rooms)
@@ -367,7 +365,7 @@ async def test_coordinator_floorplan_flowers_watering_and_moisture(
     assert coordinator.data["flowers"][flower["id"]]["watering_history"] == []
 
     # Cannot delete the last remaining floor
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Cannot delete"):
         await coordinator.async_delete_floor(DEFAULT_FLOOR_ID)
 
     # Add a second floor then delete it
@@ -687,9 +685,7 @@ async def test_storage_normalizes_placeables_and_legacy_records(hass: Any) -> No
     assert legacy["metadata"] == {}
 
 
-async def test_storage_and_coordinator_north_angle_deg(
-    hass: Any, config_entry: Any
-) -> None:
+async def test_storage_and_coordinator_north_angle_deg(hass: Any, config_entry: Any) -> None:
     assert normalize_north_angle_deg(None) == 0.0
     assert normalize_north_angle_deg(True) == 0.0
     assert normalize_north_angle_deg("bad") == 0.0

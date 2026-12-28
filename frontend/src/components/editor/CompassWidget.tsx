@@ -40,13 +40,15 @@ function pointerToNorthAngle(
   return normalizeNorthAngleDeg(Math.round(rawDeg / step) * step);
 }
 
-export const CompassWidget = memo(function CompassWidget({ t, angleDeg, onChange }: CompassWidgetProps) {
+export const CompassWidget = memo(function CompassWidget({
+  t,
+  angleDeg,
+  onChange,
+}: CompassWidgetProps) {
   const dialRef = useRef<HTMLDivElement | null>(null);
   const committedAngle = normalizeNorthAngleDeg(angleDeg);
   const [dragAngle, setDragAngle] = useState<number | null>(null);
-  const [inputValue, setInputValue] = useState<string>(() =>
-    formatAngle(committedAngle),
-  );
+  const [inputValue, setInputValue] = useState<string>(() => formatAngle(committedAngle));
   const [isEditing, setIsEditing] = useState(false);
 
   const displayedAngle = dragAngle ?? committedAngle;
@@ -109,12 +111,7 @@ export const CompassWidget = memo(function CompassWidget({ t, angleDeg, onChange
       dial.releasePointerCapture(e.pointerId);
     }
     const finalAngle = dial
-      ? pointerToNorthAngle(
-          e.clientX,
-          e.clientY,
-          dial.getBoundingClientRect(),
-          e.shiftKey,
-        )
+      ? pointerToNorthAngle(e.clientX, e.clientY, dial.getBoundingClientRect(), e.shiftKey)
       : dragAngle;
     setDragAngle(null);
     setInputValue(formatAngle(finalAngle));

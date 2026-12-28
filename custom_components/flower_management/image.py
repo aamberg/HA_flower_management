@@ -46,7 +46,8 @@ class FlowerLatestImage(ImageEntity):
 
     @property
     def _flower(self) -> dict[str, Any] | None:
-        return self._coordinator.data.get("flowers", {}).get(self._flower_id)
+        flower = self._coordinator.data.get("flowers", {}).get(self._flower_id)
+        return flower if isinstance(flower, dict) else None
 
     @property
     def _latest_photo(self) -> dict[str, Any] | None:
@@ -83,12 +84,27 @@ class FlowerLatestImage(ImageEntity):
         if not filename or "/" in filename or "\\" in filename or ".." in filename:
             return None
 
-        base_dir = Path(self.hass.config.path(DOMAIN, "photos")).resolve()
-        candidate = (base_dir / self._flower_id / filename).resolve()
-        if not candidate.is_relative_to(base_dir) or not candidate.is_file():
-            return None
+        photos_root = self.hass.config.path(DOMAIN, "photos")
+        result: bytes | None = await self.hass.async_add_executor_job(
+            _read_latest_image_sync,
+            photos_root,
+            self._flower_id,
+            filename,
+        )
+        return result
 
-        return await self.hass.async_add_executor_job(candidate.read_bytes)
+
+def _read_latest_image_sync(
+    photos_root: str,
+    flower_id: str,
+    filename: str,
+) -> bytes | None:
+    """Resolve and read a flower's latest image bytes off the event loop."""
+    base_dir = Path(photos_root).resolve()
+    candidate = (base_dir / flower_id / filename).resolve()
+    if not candidate.is_relative_to(base_dir) or not candidate.is_file():
+        return None
+    return candidate.read_bytes()
 
 
 async def async_setup_entry(
@@ -127,6 +143,4 @@ async def async_setup_entry(
             async_add_entities(new_entities)
 
     _sync_entities()
-    entry.async_on_unload(
-        async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _sync_entities)
-    )
+    entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _sync_entities))

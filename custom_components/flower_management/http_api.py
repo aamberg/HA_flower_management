@@ -80,7 +80,7 @@ class FlowerPhotosUploadView(HomeAssistantView):
 
         try:
             reader = await request.multipart()
-        except Exception:  # noqa: BLE001
+        except Exception:
             return web.json_response(
                 {"error": "Expected multipart/form-data request"},
                 status=400,
@@ -128,9 +128,7 @@ class FlowerPhotosUploadView(HomeAssistantView):
         try:
             saved = await coordinator.async_add_photo(safe_flower_id, photo)
         except KeyError:
-            await coordinator.photo_store.async_delete_photo_files(
-                hass, safe_flower_id, photo
-            )
+            await coordinator.photo_store.async_delete_photo_files(hass, safe_flower_id, photo)
             return web.json_response(
                 {"error": f"Unknown flower_id: {safe_flower_id}"},
                 status=404,
@@ -176,11 +174,7 @@ class FlowerPhotoItemView(HomeAssistantView):
             )
 
         flower_id, photo = found
-        filename = (
-            photo.get("thumb_filename")
-            if size == "thumb"
-            else photo.get("filename")
-        )
+        filename = photo.get("thumb_filename") if size == "thumb" else photo.get("filename")
         if not filename:
             return web.json_response({"error": "Photo file missing"}, status=404)
 

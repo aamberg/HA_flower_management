@@ -114,7 +114,9 @@ def compute_flower_status(
 
     snoozed_dt = parse_iso_datetime(flower.get("snoozed_until"))
     is_snoozed = snoozed_dt is not None and snoozed_dt > now_utc
-    snoozed_until: str | None = format_iso_utc(snoozed_dt) if is_snoozed and snoozed_dt is not None else None
+    snoozed_until: str | None = (
+        format_iso_utc(snoozed_dt) if is_snoozed and snoozed_dt is not None else None
+    )
 
     threshold_raw = flower.get("moisture_low_threshold")
     moisture_threshold: float | None = None
@@ -132,10 +134,9 @@ def compute_flower_status(
         except (TypeError, ValueError):
             due_soon_hours = float(DEFAULT_DUE_SOON_HOURS)
 
-    in_moisture_grace = (
-        last_watered_dt is not None
-        and timedelta(0) <= (now_utc - last_watered_dt) < timedelta(hours=MOISTURE_GRACE_HOURS)
-    )
+    in_moisture_grace = last_watered_dt is not None and timedelta(0) <= (
+        now_utc - last_watered_dt
+    ) < timedelta(hours=MOISTURE_GRACE_HOURS)
 
     if is_snoozed and snoozed_dt is not None:
         state = STATUS_OK
@@ -270,9 +271,7 @@ def point_in_polygon(
     for i in range(n):
         xi, yi = polygon[i]
         xj, yj = polygon[j]
-        intersects = ((yi > y) != (yj > y)) and (
-            x < (xj - xi) * (y - yi) / (yj - yi) + xi
-        )
+        intersects = ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / (yj - yi) + xi)
         if intersects:
             inside = not inside
         j = i
@@ -298,7 +297,7 @@ def find_room_for_point(
                 break
             polygon.append((float(vertex["x"]), float(vertex["y"])))
         if valid and len(polygon) >= 3 and point_in_polygon(x, y, polygon):
-            return room_id
+            return str(room_id)
     return None
 
 

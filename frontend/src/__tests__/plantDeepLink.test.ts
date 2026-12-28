@@ -30,9 +30,7 @@ describe("plantDeepLink helpers", () => {
   });
 
   it("builds valid Home Assistant deep-link paths", () => {
-    expect(buildPlantDeepLink("flower_monstera")).toBe(
-      "/flower-management?flower=flower_monstera",
-    );
+    expect(buildPlantDeepLink("flower_monstera")).toBe("/flower-management?flower=flower_monstera");
     expect(buildPlantDeepLink("flower_monstera", "setup")).toBe(
       "/flower-management?flower=flower_monstera&tab=setup",
     );
@@ -47,8 +45,6 @@ describe("plantDeepLink helpers", () => {
     expect(findConflictingNfcTagFlower(flowers, "f1", "tag-001")).toBeNull();
     expect(findConflictingNfcTagFlower(flowers, "f1", "   ")).toBeNull();
     expect(findConflictingNfcTagFlower(flowers, "f1", "tag-003")).toBeNull();
-    expect(findConflictingNfcTagFlower(flowers, "f1", " tag-002 ")).toEqual(
-      flowers[1],
-    );
+    expect(findConflictingNfcTagFlower(flowers, "f1", " tag-002 ")).toEqual(flowers[1]);
   });
 });

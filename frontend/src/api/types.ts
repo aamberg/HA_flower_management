@@ -38,11 +38,7 @@ export interface Vertex2D {
   y: number;
 }
 
-export type WallOpeningKind =
-  | "window"
-  | "door"
-  | "terrace_single"
-  | "terrace_double";
+export type WallOpeningKind = "window" | "door" | "terrace_single" | "terrace_double";
 
 export type WallOpeningSwingSide = "left" | "right";
 export type WallOpeningHinge = "start" | "end";
@@ -179,11 +175,7 @@ export interface PlantCareInfo {
   source: "ai" | "manual";
 }
 
-export type PlantLightLevel =
-  | "full_sun"
-  | "bright_indirect"
-  | "medium_indirect"
-  | "low_light";
+export type PlantLightLevel = "full_sun" | "bright_indirect" | "medium_indirect" | "low_light";
 
 export interface PlantSunlightEstimate {
   spring_min: number;
@@ -224,11 +216,7 @@ export interface PlaceableItem {
 }
 
 export type FlowerStatusState = "ok" | "due_soon" | "overdue" | "unknown";
-export type FlowerStatusReason =
-  | "schedule"
-  | "low_moisture"
-  | "snoozed"
-  | "unconfigured";
+export type FlowerStatusReason = "schedule" | "low_moisture" | "snoozed" | "unconfigured";
 
 export interface ComputedFlowerStatus {
   state: FlowerStatusState;

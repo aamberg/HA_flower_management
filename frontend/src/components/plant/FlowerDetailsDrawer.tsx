@@ -55,10 +55,7 @@ import {
 } from "./flowerDetailsHelpers";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { PhotoTimeline } from "./PhotoTimeline";
-import {
-  buildPlantDeepLink,
-  findConflictingNfcTagFlower,
-} from "./plantDeepLink";
+import { buildPlantDeepLink, findConflictingNfcTagFlower } from "./plantDeepLink";
 
 export type DrawerTab = "overview" | "photos" | "setup";
 
@@ -139,27 +136,15 @@ export function FlowerDetailsDrawer({
   const [speciesDraft, setSpeciesDraft] = useState(flower.species ?? "");
 
   const [intervalDraft, setIntervalDraft] = useState(
-    flower.watering_interval_days !== null
-      ? String(flower.watering_interval_days)
-      : "",
+    flower.watering_interval_days !== null ? String(flower.watering_interval_days) : "",
   );
-  const [dueSoonDraft, setDueSoonDraft] = useState(
-    String(flower.due_soon_hours),
-  );
-  const [moistureEntityDraft, setMoistureEntityDraft] = useState(
-    flower.moisture_entity_id ?? "",
-  );
+  const [dueSoonDraft, setDueSoonDraft] = useState(String(flower.due_soon_hours));
+  const [moistureEntityDraft, setMoistureEntityDraft] = useState(flower.moisture_entity_id ?? "");
   const [moistureThresholdDraft, setMoistureThresholdDraft] = useState(
-    flower.moisture_low_threshold !== null
-      ? String(flower.moisture_low_threshold)
-      : "",
+    flower.moisture_low_threshold !== null ? String(flower.moisture_low_threshold) : "",
   );
-  const [diameterDraft, setDiameterDraft] = useState(
-    flower.diameter_m.toFixed(2),
-  );
-  const [heightDraft, setHeightDraft] = useState(
-    getEffectivePlantHeightM(flower).toFixed(2),
-  );
+  const [diameterDraft, setDiameterDraft] = useState(flower.diameter_m.toFixed(2));
+  const [heightDraft, setHeightDraft] = useState(getEffectivePlantHeightM(flower).toFixed(2));
   const [zDraft, setZDraft] = useState((flower.z ?? 0).toFixed(2));
   const [nfcTagDraft, setNfcTagDraft] = useState(flower.nfc_tag_id ?? "");
   const [scanningNfc, setScanningNfc] = useState(false);
@@ -185,54 +170,32 @@ export function FlowerDetailsDrawer({
   const [heroLightboxOpen, setHeroLightboxOpen] = useState(false);
   const [heroLightboxId, setHeroLightboxId] = useState<string | null>(null);
   const [heroLightboxUrl, setHeroLightboxUrl] = useState("");
-  const [heroThumbUrls, setHeroThumbUrls] = useState<Record<string, string>>(
-    {},
-  );
+  const [heroThumbUrls, setHeroThumbUrls] = useState<Record<string, string>>({});
 
   const latestPhoto =
-    flower.photos.length > 0
-      ? flower.photos[flower.photos.length - 1]
-      : undefined;
-  const photosNewestFirst = useMemo(
-    () => [...flower.photos].reverse(),
-    [flower.photos],
-  );
+    flower.photos.length > 0 ? flower.photos[flower.photos.length - 1] : undefined;
+  const photosNewestFirst = useMemo(() => [...flower.photos].reverse(), [flower.photos]);
 
   useEffect(() => {
     setNameDraft(flower.name);
     setSpeciesDraft(flower.species ?? "");
     setIntervalDraft(
-      flower.watering_interval_days !== null
-        ? String(flower.watering_interval_days)
-        : "",
+      flower.watering_interval_days !== null ? String(flower.watering_interval_days) : "",
     );
     setDueSoonDraft(String(flower.due_soon_hours));
     setMoistureEntityDraft(flower.moisture_entity_id ?? "");
     setMoistureThresholdDraft(
-      flower.moisture_low_threshold !== null
-        ? String(flower.moisture_low_threshold)
-        : "",
+      flower.moisture_low_threshold !== null ? String(flower.moisture_low_threshold) : "",
     );
     setDiameterDraft(flower.diameter_m.toFixed(2));
     setHeightDraft(getEffectivePlantHeightM(flower).toFixed(2));
     setZDraft((flower.z ?? 0).toFixed(2));
     setNfcTagDraft(flower.nfc_tag_id ?? "");
     setNfcSaveError(null);
-  }, [
-    flower.id,
-    flower.name,
-    flower.species,
-    flower.watering_interval_days,
-    flower.due_soon_hours,
-    flower.moisture_entity_id,
-    flower.moisture_low_threshold,
-    flower.diameter_m,
-    flower.height_m,
-    flower.z,
-    flower.nfc_tag_id,
-  ]);
+  }, [flower]);
 
   // Reset tab, AI transient state, inline rename, and hero lightbox when switching plants
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally reset local drawer state on plant change
   useEffect(() => {
     setActiveTab(initialTab);
     setLastAiResult(null);
@@ -267,11 +230,7 @@ export function FlowerDetailsDrawer({
     if (!snoozeMenuOpen) return;
     const handlePointerDown = (event: MouseEvent) => {
       const target = event.target as Node | null;
-      if (
-        snoozeMenuRef.current &&
-        target &&
-        !snoozeMenuRef.current.contains(target)
-      ) {
+      if (snoozeMenuRef.current && target && !snoozeMenuRef.current.contains(target)) {
         setSnoozeMenuOpen(false);
       }
     };
@@ -311,14 +270,15 @@ export function FlowerDetailsDrawer({
   };
 
   // Load latest photo for Sticky Hero Header
+  const latestPhotoId = latestPhoto?.id ?? null;
   useEffect(() => {
     let cancelled = false;
-    if (!latestPhoto) {
+    if (!latestPhotoId) {
       setHeroUrl("");
       setHeroLightboxOpen(false);
       return;
     }
-    void getPhotoUrl(latestPhoto.id, "full").then((url) => {
+    void getPhotoUrl(latestPhotoId, "full").then((url) => {
       if (!cancelled) {
         setHeroUrl(url);
       }
@@ -326,7 +286,7 @@ export function FlowerDetailsDrawer({
     return () => {
       cancelled = true;
     };
-  }, [latestPhoto?.id, getPhotoUrl]);
+  }, [latestPhotoId, getPhotoUrl]);
 
   // Load active full image & thumbnails when hero lightbox is open
   useEffect(() => {
@@ -368,9 +328,7 @@ export function FlowerDetailsDrawer({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose, heroLightboxOpen]);
 
-  const buildUpsertPayload = (
-    overrides: Partial<UpsertFlowerInput>,
-  ): UpsertFlowerInput => ({
+  const buildUpsertPayload = (overrides: Partial<UpsertFlowerInput>): UpsertFlowerInput => ({
     flower_id: flower.id,
     floor_id: flower.floor_id,
     name: flower.name,
@@ -402,17 +360,13 @@ export function FlowerDetailsDrawer({
 
   const handleSaveSetup = async () => {
     if (conflictingNfcFlower) {
-      setNfcSaveError(
-        t("plant.nfcDuplicateError", { name: conflictingNfcFlower.name }),
-      );
+      setNfcSaveError(t("plant.nfcDuplicateError", { name: conflictingNfcFlower.name }));
       return;
     }
     setSavingSetup(true);
     setNfcSaveError(null);
     try {
-      const parsedInterval = intervalDraft.trim()
-        ? Number.parseFloat(intervalDraft)
-        : null;
+      const parsedInterval = intervalDraft.trim() ? Number.parseFloat(intervalDraft) : null;
       const parsedDueSoon = Number.parseFloat(dueSoonDraft);
       const parsedThreshold = moistureThresholdDraft.trim()
         ? Number.parseFloat(moistureThresholdDraft)
@@ -426,10 +380,7 @@ export function FlowerDetailsDrawer({
         buildUpsertPayload({
           diameter_m:
             Number.isFinite(parsedDiameter) && parsedDiameter >= MIN_DIAMETER_M
-              ? Math.min(
-                  MAX_DIAMETER_M,
-                  Math.round(parsedDiameter * 1000) / 1000,
-                )
+              ? Math.min(MAX_DIAMETER_M, Math.round(parsedDiameter * 1000) / 1000)
               : flower.diameter_m,
           height_m:
             Number.isFinite(parsedHeight) &&
@@ -437,14 +388,9 @@ export function FlowerDetailsDrawer({
             parsedHeight <= MAX_PLANT_HEIGHT_M
               ? clampPlantHeight(parsedHeight)
               : (flower.height_m ?? null),
-          z:
-            Number.isFinite(parsedZ) && parsedZ >= 0
-              ? Math.min(20, parsedZ)
-              : flower.z,
+          z: Number.isFinite(parsedZ) && parsedZ >= 0 ? Math.min(20, parsedZ) : flower.z,
           watering_interval_days:
-            parsedInterval !== null &&
-            Number.isFinite(parsedInterval) &&
-            parsedInterval > 0
+            parsedInterval !== null && Number.isFinite(parsedInterval) && parsedInterval > 0
               ? parsedInterval
               : null,
           due_soon_hours:
@@ -517,9 +463,7 @@ export function FlowerDetailsDrawer({
         species: lastAiResult?.identified_species ?? flower.species ?? null,
       }),
     );
-    setLastAiResult((prev) =>
-      prev ? { ...prev, suggested_name: undefined } : null,
-    );
+    setLastAiResult((prev) => (prev ? { ...prev, suggested_name: undefined } : null));
   };
 
   const handleApplySuggestedInterval = async (days: number) => {
@@ -534,10 +478,7 @@ export function FlowerDetailsDrawer({
   const handleWaterNow = async (includeNote = false) => {
     setWatering(true);
     try {
-      await onWaterFlower(
-        flower.id,
-        includeNote ? waterNote.trim() || undefined : undefined,
-      );
+      await onWaterFlower(flower.id, includeNote ? waterNote.trim() || undefined : undefined);
       if (includeNote) {
         setWaterNote("");
       }
@@ -546,9 +487,7 @@ export function FlowerDetailsDrawer({
     }
   };
 
-  const handleHeroFileChange = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  const handleHeroFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
@@ -585,9 +524,7 @@ export function FlowerDetailsDrawer({
         openingStates,
         { effectiveHeightM: getEffectivePlantHeightM(flower) },
       );
-      await onUpsertFlower(
-        buildUpsertPayload({ sunlight_estimate: estimate }),
-      );
+      await onUpsertFlower(buildUpsertPayload({ sunlight_estimate: estimate }));
     } finally {
       setCalculatingSun(false);
     }
@@ -612,8 +549,7 @@ export function FlowerDetailsDrawer({
 
   const showNameSuggestion =
     Boolean(lastAiResult?.suggested_name) &&
-    lastAiResult?.suggested_name?.trim().toLowerCase() !==
-      flower.name.trim().toLowerCase();
+    lastAiResult?.suggested_name?.trim().toLowerCase() !== flower.name.trim().toLowerCase();
 
   const historyNewestFirst = [...flower.watering_history].reverse();
 
@@ -622,9 +558,7 @@ export function FlowerDetailsDrawer({
       ? climate.temperature
       : null;
   const activeHumidity =
-    climate?.humidity?.available && climate.humidity.value !== null
-      ? climate.humidity
-      : null;
+    climate?.humidity?.available && climate.humidity.value !== null ? climate.humidity : null;
   const hasClimate = Boolean(activeTemp || activeHumidity);
 
   return (
@@ -634,12 +568,7 @@ export function FlowerDetailsDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <aside
-        className="fm-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-label={flower.name}
-      >
+      <aside className="fm-drawer" role="dialog" aria-modal="true" aria-label={flower.name}>
         {/* Sticky Hero Header (always visible above scrolling tab body) */}
         <header className="fm-drawer-sticky-header">
           {/* Decorative grab-bar pill (visible on mobile < 768px only) */}
@@ -688,11 +617,7 @@ export function FlowerDetailsDrawer({
                 ) : (
                   <Camera size={20} aria-hidden="true" />
                 )}
-                <span>
-                  {uploadingHero
-                    ? t("plant.uploadingPhoto")
-                    : t("plant.addHeroPhoto")}
-                </span>
+                <span>{uploadingHero ? t("plant.uploadingPhoto") : t("plant.addHeroPhoto")}</span>
               </button>
             )}
 
@@ -785,9 +710,7 @@ export function FlowerDetailsDrawer({
                 </div>
                 <div className="fm-drawer-sub">
                   <span>{locationSubtitle}</span>
-                  {flower.species && (
-                    <span className="fm-drawer-species">· {flower.species}</span>
-                  )}
+                  {flower.species && <span className="fm-drawer-species">· {flower.species}</span>}
                 </div>
               </>
             )}
@@ -836,9 +759,7 @@ export function FlowerDetailsDrawer({
                       className="fm-drawer-snooze-item"
                       onClick={() => void handleSnoozeOption(days)}
                     >
-                      {days === 1
-                        ? t("plant.snoozeOneDay")
-                        : t("plant.snoozeDays", { days })}
+                      {days === 1 ? t("plant.snoozeOneDay") : t("plant.snoozeDays", { days })}
                     </button>
                   ))}
                   {isSnoozed && (
@@ -876,11 +797,7 @@ export function FlowerDetailsDrawer({
           </div>
 
           {/* 3-Tab Underline Switcher */}
-          <div
-            className="fm-drawer-tabs"
-            role="tablist"
-            aria-label={t("plant.tabsAria")}
-          >
+          <div className="fm-drawer-tabs" role="tablist" aria-label={t("plant.tabsAria")}>
             <button
               type="button"
               role="tab"
@@ -934,9 +851,7 @@ export function FlowerDetailsDrawer({
             <button
               type="button"
               className="fm-suggestion-chip"
-              onClick={() =>
-                void handleApplySuggestedName(lastAiResult.suggested_name!)
-              }
+              onClick={() => void handleApplySuggestedName(lastAiResult.suggested_name!)}
             >
               <Sparkles size={14} aria-hidden="true" />
               <span>
@@ -965,9 +880,7 @@ export function FlowerDetailsDrawer({
                         <span
                           className={`fm-light-level-badge fm-light-level-${flower.sunlight_estimate.light_level}`}
                         >
-                          {t(
-                            `plant.lightLevel.${flower.sunlight_estimate.light_level}`,
-                          )}
+                          {t(`plant.lightLevel.${flower.sunlight_estimate.light_level}`)}
                         </span>
                       )}
                     </div>
@@ -979,11 +892,7 @@ export function FlowerDetailsDrawer({
                         onClick={() => void handleCalculateSunlight()}
                       >
                         {calculatingSun ? (
-                          <Loader2
-                            size={13}
-                            className="fm-spin"
-                            aria-hidden="true"
-                          />
+                          <Loader2 size={13} className="fm-spin" aria-hidden="true" />
                         ) : (
                           <Sun size={13} aria-hidden="true" />
                         )}
@@ -1029,11 +938,10 @@ export function FlowerDetailsDrawer({
                             const indirectHours = hasIndirect
                               ? formatSunlightHours(indirectMin)
                               : null;
-                            const { directPct, indirectPct } =
-                              computeSunlightBarPercents(
-                                directMin,
-                                indirectMin,
-                              );
+                            const { directPct, indirectPct } = computeSunlightBarPercents(
+                              directMin,
+                              indirectMin,
+                            );
                             const tooltip = hasIndirect
                               ? t("plant.sunlightDirectIndirectTooltip", {
                                   direct: directMin,
@@ -1043,15 +951,9 @@ export function FlowerDetailsDrawer({
                                   minutes: directMin,
                                 });
                             return (
-                              <div
-                                key={labelKey}
-                                className="fm-sunlight-bar-item"
-                                title={tooltip}
-                              >
+                              <div key={labelKey} className="fm-sunlight-bar-item" title={tooltip}>
                                 <div className="fm-sunlight-bar-head">
-                                  <span className="fm-sunlight-season">
-                                    {t(labelKey)}
-                                  </span>
+                                  <span className="fm-sunlight-season">{t(labelKey)}</span>
                                   <span className="fm-sunlight-bar-values">
                                     <strong className="fm-sunlight-hours">
                                       {t("plant.sunlightHoursValue", {
@@ -1065,10 +967,7 @@ export function FlowerDetailsDrawer({
                                     )}
                                   </span>
                                 </div>
-                                <div
-                                  className="fm-sunlight-bar-track"
-                                  aria-hidden="true"
-                                >
+                                <div className="fm-sunlight-bar-track" aria-hidden="true">
                                   {directPct > 0 && (
                                     <span
                                       className="fm-sunlight-bar-direct"
@@ -1087,8 +986,7 @@ export function FlowerDetailsDrawer({
                           })}
                         </div>
 
-                        {flower.sunlight_estimate.spring_indirect_min !==
-                        undefined ? (
+                        {flower.sunlight_estimate.spring_indirect_min !== undefined ? (
                           <div className="fm-sunlight-legend">
                             <span className="fm-sunlight-legend-item">
                               <Sun
@@ -1133,9 +1031,7 @@ export function FlowerDetailsDrawer({
                           <span>{formatClimateReading(activeTemp)}</span>
                         </span>
                       )}
-                      {activeTemp && activeHumidity && (
-                        <span aria-hidden="true">·</span>
-                      )}
+                      {activeTemp && activeHumidity && <span aria-hidden="true">·</span>}
                       {activeHumidity && (
                         <span className="fm-drawer-climate-item">
                           <Droplets size={13} aria-hidden="true" />
@@ -1148,14 +1044,9 @@ export function FlowerDetailsDrawer({
               )}
 
               {/* Care Guide Card */}
-              <section
-                className="fm-care-card"
-                aria-label={t("plant.careCardTitle")}
-              >
+              <section className="fm-care-card" aria-label={t("plant.careCardTitle")}>
                 <div className="fm-drawer-section-header">
-                  <h3 className="fm-drawer-section-title">
-                    {t("plant.careCardTitle")}
-                  </h3>
+                  <h3 className="fm-drawer-section-title">{t("plant.careCardTitle")}</h3>
                   {flower.care_info && (
                     <span className="fm-dev-badge">
                       {flower.care_info.source === "ai"
@@ -1167,34 +1058,26 @@ export function FlowerDetailsDrawer({
 
                 {flower.care_info ? (
                   <>
-                    <p className="fm-care-summary">
-                      {flower.care_info.summary}
-                    </p>
+                    <p className="fm-care-summary">{flower.care_info.summary}</p>
                     <div className="fm-care-grid">
                       {flower.care_info.light_needs && (
                         <div className="fm-care-row">
                           <Sun size={15} aria-hidden="true" />
-                          <span className="fm-care-row-label">
-                            {t("plant.careLight")}
-                          </span>
+                          <span className="fm-care-row-label">{t("plant.careLight")}</span>
                           <span>{flower.care_info.light_needs}</span>
                         </div>
                       )}
                       {flower.care_info.watering_notes && (
                         <div className="fm-care-row">
                           <Droplets size={15} aria-hidden="true" />
-                          <span className="fm-care-row-label">
-                            {t("plant.careWatering")}
-                          </span>
+                          <span className="fm-care-row-label">{t("plant.careWatering")}</span>
                           <span>{flower.care_info.watering_notes}</span>
                         </div>
                       )}
                       {flower.care_info.soil_needs && (
                         <div className="fm-care-row">
                           <Sprout size={15} aria-hidden="true" />
-                          <span className="fm-care-row-label">
-                            {t("plant.careSoil")}
-                          </span>
+                          <span className="fm-care-row-label">{t("plant.careSoil")}</span>
                           <span>{flower.care_info.soil_needs}</span>
                         </div>
                       )}
@@ -1204,9 +1087,7 @@ export function FlowerDetailsDrawer({
                       <button
                         type="button"
                         className="fm-suggestion-chip"
-                        onClick={() =>
-                          void handleApplySuggestedInterval(suggestedInterval)
-                        }
+                        onClick={() => void handleApplySuggestedInterval(suggestedInterval)}
                       >
                         <Sparkles size={14} aria-hidden="true" />
                         <span>
@@ -1229,17 +1110,11 @@ export function FlowerDetailsDrawer({
                       onClick={() => void handleAskAi()}
                     >
                       {askingAi ? (
-                        <Loader2
-                          size={14}
-                          className="fm-spin"
-                          aria-hidden="true"
-                        />
+                        <Loader2 size={14} className="fm-spin" aria-hidden="true" />
                       ) : (
                         <Sparkles size={14} aria-hidden="true" />
                       )}
-                      <span>
-                        {askingAi ? t("plant.askingAi") : t("plant.careAskCta")}
-                      </span>
+                      <span>{askingAi ? t("plant.askingAi") : t("plant.careAskCta")}</span>
                     </button>
                   </div>
                 )}
@@ -1247,9 +1122,7 @@ export function FlowerDetailsDrawer({
 
               {/* Recent Watering Card */}
               <section className="fm-drawer-section">
-                <h3 className="fm-drawer-section-title">
-                  {t("plant.historyTitle")}
-                </h3>
+                <h3 className="fm-drawer-section-title">{t("plant.historyTitle")}</h3>
 
                 <div className="fm-water-row">
                   <input
@@ -1281,9 +1154,7 @@ export function FlowerDetailsDrawer({
                       <li key={ev.id} className="fm-history-item">
                         <div>
                           <span>{formatDateTime(ev.timestamp, language)}</span>
-                          {ev.note && (
-                            <span className="fm-history-note">{ev.note}</span>
-                          )}
+                          {ev.note && <span className="fm-history-note">{ev.note}</span>}
                         </div>
                         <button
                           type="button"
@@ -1318,9 +1189,7 @@ export function FlowerDetailsDrawer({
           {/* TAB 3: SETUP */}
           {activeTab === "setup" && (
             <section className="fm-drawer-section">
-              <h3 className="fm-drawer-section-title">
-                {t("plant.scheduleTitle")}
-              </h3>
+              <h3 className="fm-drawer-section-title">{t("plant.scheduleTitle")}</h3>
 
               <div className="fm-form-grid">
                 <label className="fm-form-field">
@@ -1371,8 +1240,7 @@ export function FlowerDetailsDrawer({
                   <label className="fm-form-field fm-form-field-full">
                     <span>
                       {t("plant.moistureThreshold")}
-                      {status?.moisture_value !== null &&
-                      status?.moisture_value !== undefined
+                      {status?.moisture_value !== null && status?.moisture_value !== undefined
                         ? ` · ${t("summary.moisture")}: ${status.moisture_value}%`
                         : ""}
                     </span>
@@ -1383,9 +1251,7 @@ export function FlowerDetailsDrawer({
                       step={1}
                       className="fm-input"
                       value={moistureThresholdDraft}
-                      onChange={(e) =>
-                        setMoistureThresholdDraft(e.target.value)
-                      }
+                      onChange={(e) => setMoistureThresholdDraft(e.target.value)}
                     />
                   </label>
                 )}
@@ -1393,9 +1259,7 @@ export function FlowerDetailsDrawer({
 
               <div className="fm-drawer-setup-divider" />
 
-              <h3 className="fm-drawer-section-title">
-                {t("plant.dimensionsTitle")}
-              </h3>
+              <h3 className="fm-drawer-section-title">{t("plant.dimensionsTitle")}</h3>
 
               <div className="fm-form-grid">
                 <label className="fm-form-field">
@@ -1446,8 +1310,7 @@ export function FlowerDetailsDrawer({
                         [1.5, "plant.elevationPresetShelf"],
                       ] as const
                     ).map(([presetM, labelKey]) => {
-                      const isActive =
-                        Math.abs((flower.z ?? 0) - presetM) < 0.01;
+                      const isActive = Math.abs((flower.z ?? 0) - presetM) < 0.01;
                       return (
                         <button
                           key={presetM}
@@ -1455,9 +1318,7 @@ export function FlowerDetailsDrawer({
                           className={`fm-preset-chip ${isActive ? "fm-preset-chip-active" : ""}`}
                           onClick={() => {
                             setZDraft(presetM.toFixed(2));
-                            void onUpsertFlower(
-                              buildUpsertPayload({ z: presetM }),
-                            );
+                            void onUpsertFlower(buildUpsertPayload({ z: presetM }));
                           }}
                         >
                           {t(labelKey)}
@@ -1470,15 +1331,11 @@ export function FlowerDetailsDrawer({
 
               <div className="fm-drawer-setup-divider" />
 
-              <h3 className="fm-drawer-section-title">
-                {t("plant.nfcSectionTitle")}
-              </h3>
+              <h3 className="fm-drawer-section-title">{t("plant.nfcSectionTitle")}</h3>
 
               <div className="fm-form-grid">
                 <div className="fm-form-field fm-form-field-full">
-                  <label htmlFor={`fm-nfc-input-${flower.id}`}>
-                    {t("plant.nfcTagLabel")}
-                  </label>
+                  <label htmlFor={`fm-nfc-input-${flower.id}`}>{t("plant.nfcTagLabel")}</label>
                   <div className="fm-nfc-input-row">
                     <input
                       id={`fm-nfc-input-${flower.id}`}
@@ -1521,19 +1378,13 @@ export function FlowerDetailsDrawer({
                       onClick={handleToggleScanNfc}
                     >
                       <Nfc size={13} aria-hidden="true" />
-                      <span>
-                        {scanningNfc
-                          ? t("plant.nfcScanCancel")
-                          : t("plant.nfcScan")}
-                      </span>
+                      <span>{scanningNfc ? t("plant.nfcScanCancel") : t("plant.nfcScan")}</span>
                     </button>
                     {scanningNfc && onSimulateTagScan && (
                       <button
                         type="button"
                         className="fm-btn fm-btn-compact"
-                        onClick={() =>
-                          onSimulateTagScan(`nfc-${flower.id.slice(-6)}`)
-                        }
+                        onClick={() => onSimulateTagScan(`nfc-${flower.id.slice(-6)}`)}
                       >
                         {t("plant.nfcSimulateScan")}
                       </button>
@@ -1548,20 +1399,12 @@ export function FlowerDetailsDrawer({
                       ) : (
                         <Link2 size={13} aria-hidden="true" />
                       )}
-                      <span>
-                        {linkCopied
-                          ? t("plant.nfcLinkCopied")
-                          : t("plant.nfcCopyLink")}
-                      </span>
+                      <span>{linkCopied ? t("plant.nfcLinkCopied") : t("plant.nfcCopyLink")}</span>
                     </button>
                   </div>
                   {scanningNfc && (
                     <div className="fm-nfc-listening" role="status">
-                      <Loader2
-                        size={13}
-                        className="fm-spin"
-                        aria-hidden="true"
-                      />
+                      <Loader2 size={13} className="fm-spin" aria-hidden="true" />
                       <span>{t("plant.nfcScanningHint")}</span>
                     </div>
                   )}

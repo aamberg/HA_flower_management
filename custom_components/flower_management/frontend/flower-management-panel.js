@@ -10769,10 +10769,14 @@ function Jt({ t: e, language: t, flowers: n, flowerStatuses: r, selectedFloorId:
 						}), /* @__PURE__ */ (0, J.jsx)("span", {
 							className: `fm-care-forecast-dots ${n === 0 ? "is-empty" : ""}`,
 							"aria-hidden": "true",
-							children: r === 0 ? /* @__PURE__ */ (0, J.jsx)("span", { className: "fm-care-forecast-empty-dot" }) : Array.from({ length: r }).map((e, t) => /* @__PURE__ */ (0, J.jsx)(G, {
+							children: r === 0 ? /* @__PURE__ */ (0, J.jsx)("span", { className: "fm-care-forecast-empty-dot" }) : [
+								1,
+								2,
+								3
+							].slice(0, r).map((e) => /* @__PURE__ */ (0, J.jsx)(G, {
 								size: 9,
 								fill: "currentColor"
-							}, t))
+							}, `${t.dateKey}-${e}`))
 						})]
 					}, t.dateKey);
 				})
@@ -26136,7 +26140,7 @@ function Hm({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 		return () => {
 			t(), n();
 		};
-	}, [a.rows, r]);
+	}, [a.rows]);
 	let m = (0, y.useCallback)((e) => {
 		e.preventDefault(), e.stopPropagation(), e.currentTarget.setPointerCapture(e.pointerId);
 		let t = d.current?.getBoundingClientRect().width ?? a.width;
@@ -28174,7 +28178,6 @@ function mg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 	(0, y.useEffect)(() => {
 		o(t.label ?? ""), c(t.width_m.toFixed(2)), u(t.depth_m.toFixed(2)), f(t.height_m.toFixed(2)), m((t.z ?? 0).toFixed(2)), g(String(Math.round(t.rotation_rad * 180 / Math.PI)));
 	}, [
-		t.id,
 		t.label,
 		t.width_m,
 		t.depth_m,
@@ -28410,27 +28413,15 @@ function hg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	let N = a?.kind === "wall" ? t.walls[a.id] : void 0, P = a?.kind === "opening" ? t.walls[a.wallId] : void 0, F = a?.kind === "opening" ? P?.openings?.find((e) => e.id === a.id) : void 0, I = a?.kind === "room" ? t.rooms[a.id] : void 0, R = a?.kind === "zone" ? t.zones?.[a.id] : void 0, z = a?.kind === "flower" ? n.find((e) => e.id === a.id) : void 0, B = a?.kind === "furniture" ? r.find((e) => e.id === a.id) : void 0, V = N ? gh(t, N.id) : null, H = P ? gh(t, P.id) : null, [ee, te] = (0, y.useState)(""), [ne, re] = (0, y.useState)(!0), [ie, ae] = (0, y.useState)(""), [oe, se] = (0, y.useState)(""), [U, W] = (0, y.useState)(""), [ce, le] = (0, y.useState)(""), [ue, de] = (0, y.useState)(""), [fe, pe] = (0, y.useState)(""), [G, me] = (0, y.useState)(""), [he, ge] = (0, y.useState)("0.35"), [K, _e] = (0, y.useState)("0.50"), [ve, q] = (0, y.useState)("0.00");
 	(0, y.useEffect)(() => {
 		V !== null && te(V.toFixed(2));
-	}, [N?.id, V]), (0, y.useEffect)(() => {
+	}, [V]), (0, y.useEffect)(() => {
 		F && (ae(F.width_m.toFixed(2)), se(F.offset_m.toFixed(2)), W(F.height_m === void 0 ? "" : F.height_m.toFixed(2)), le(F.sill_height_m === void 0 ? "" : F.sill_height_m.toFixed(2)));
-	}, [
-		F?.id,
-		F?.width_m,
-		F?.offset_m,
-		F?.height_m,
-		F?.sill_height_m
-	]), (0, y.useEffect)(() => {
+	}, [F]), (0, y.useEffect)(() => {
 		I && de(I.name);
-	}, [I?.id, I?.name]), (0, y.useEffect)(() => {
+	}, [I]), (0, y.useEffect)(() => {
 		R && pe(R.name);
-	}, [R?.id, R?.name]), (0, y.useEffect)(() => {
+	}, [R]), (0, y.useEffect)(() => {
 		z && (me(z.name), ge(z.diameter_m.toFixed(2)), _e(rg(z).toFixed(2)), q((z.z ?? 0).toFixed(2)));
-	}, [
-		z?.id,
-		z?.name,
-		z?.diameter_m,
-		z?.height_m,
-		z?.z
-	]);
+	}, [z]);
 	let ye = N ? e("inspector.wallTitle") : F ? e("inspector.openingTitle") : I ? e("inspector.roomTitle") : R ? e("inspector.zoneTitle") : z ? e("inspector.flowerTitle") : B ? e("inspector.furnitureTitle") : null;
 	return ye ? /* @__PURE__ */ (0, J.jsxs)("aside", {
 		className: "fm-inspector",
@@ -28805,11 +28796,7 @@ function hg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						}),
 						/* @__PURE__ */ (0, J.jsxs)("div", {
 							className: "fm-inspector-kv",
-							children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.roomArea") }), /* @__PURE__ */ (0, J.jsxs)("strong", { children: [
-								dn(mn(I, t.vertices)).toFixed(2),
-								" ",
-								"m²"
-							] })]
+							children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.roomArea") }), /* @__PURE__ */ (0, J.jsxs)("strong", { children: [dn(mn(I, t.vertices)).toFixed(2), " m²"] })]
 						}),
 						/* @__PURE__ */ (0, J.jsxs)("form", {
 							className: "fm-inspector-form",
@@ -28957,7 +28944,7 @@ function hg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 												});
 											},
 											onKeyDown: jh
-										}, `${R.id}-${n}-x-${t.x}`),
+										}, `${R.id}-x-${t.x}-${t.y}`),
 										/* @__PURE__ */ (0, J.jsx)("input", {
 											type: "number",
 											enterKeyHint: "done",
@@ -28978,7 +28965,7 @@ function hg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 												});
 											},
 											onKeyDown: jh
-										}, `${R.id}-${n}-y-${t.y}`),
+										}, `${R.id}-y-${t.x}-${t.y}`),
 										/* @__PURE__ */ (0, J.jsx)("button", {
 											type: "button",
 											className: "fm-btn fm-btn-icon fm-btn-danger",
@@ -28998,7 +28985,7 @@ function hg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 											})
 										})
 									]
-								}, n))
+								}, `${R.id}-pt-${t.x}-${t.y}`))
 							})]
 						}),
 						/* @__PURE__ */ (0, J.jsxs)("button", {
@@ -29796,7 +29783,7 @@ var Ng = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 						cy: n.y,
 						r: t === 0 ? 6 : 4.5,
 						className: "fm-preview-dot"
-					}, `zpd-${t}`);
+					}, `zpd-${e.x}-${e.y}`);
 				})] });
 			})()
 		}),
@@ -29855,7 +29842,6 @@ var Ng = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 	}).filter((e) => e !== null), [
 		e.rooms,
 		t,
-		n,
 		c
 	]), h = (0, y.useMemo)(() => Object.values(e.zones ?? {}), [e.zones]);
 	return /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsx)("g", {
@@ -29957,7 +29943,7 @@ var Ng = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 							r: 4.5,
 							className: "fm-zone-midpoint-handle",
 							onPointerDown: l
-						})] }, `mid-${r}`);
+						})] }, `mid-${e.id}-${o.x}-${o.y}`);
 					}), t.map((t, n) => {
 						let r = c(t.x, t.y), i = (t) => {
 							t.stopPropagation(), f(e, n);
@@ -29974,7 +29960,7 @@ var Ng = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 							r: 5.5,
 							className: "fm-zone-vertex-handle",
 							onPointerDown: i
-						})] }, `zv-${n}`);
+						})] }, `zv-${e.id}-${t.x}-${t.y}`);
 					})] })
 				]
 			}, e.id);
@@ -32356,50 +32342,50 @@ function I_(e, t) {
 }
 // src/components/plant/GrowthComparisonSlider.tsx
 function L_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBefore: a, onChangeAfter: o, onSwap: s, getPhotoUrl: c }) {
-	let l = (0, y.useRef)(null), u = (0, y.useRef)(!1), [d, f] = (0, y.useState)(50), [p, m] = (0, y.useState)(""), [h, g] = (0, y.useState)(""), _ = n.find((e) => e.id === r) ?? n[0], v = n.find((e) => e.id === i) ?? n[n.length - 1];
+	let l = (0, y.useRef)(null), u = (0, y.useRef)(!1), [d, f] = (0, y.useState)(50), [p, m] = (0, y.useState)(""), [h, g] = (0, y.useState)(""), _ = n.find((e) => e.id === r) ?? n[0], v = n.find((e) => e.id === i) ?? n[n.length - 1], b = _?.id ?? null, x = v?.id ?? null;
 	(0, y.useEffect)(() => {
 		let e = !1;
-		if (!_) m("");
-		else return c(_.id, "full").then((t) => {
+		if (!b) m("");
+		else return c(b, "full").then((t) => {
 			e || m(t);
 		}), () => {
 			e = !0;
 		};
-	}, [_?.id, c]), (0, y.useEffect)(() => {
+	}, [b, c]), (0, y.useEffect)(() => {
 		let e = !1;
-		if (!v) g("");
-		else return c(v.id, "full").then((t) => {
+		if (!x) g("");
+		else return c(x, "full").then((t) => {
 			e || g(t);
 		}), () => {
 			e = !0;
 		};
-	}, [v?.id, c]);
-	let b = (e) => {
+	}, [x, c]);
+	let S = (e) => {
 		let t = l.current;
 		if (!t) return;
 		let n = t.getBoundingClientRect();
 		if (n.width <= 0) return;
 		let r = (e - n.left) / n.width * 100;
 		f(P_(r));
-	}, x = (e) => {
-		u.current = !0, e.currentTarget.setPointerCapture?.(e.pointerId), b(e.clientX);
-	}, S = (e) => {
-		u.current && b(e.clientX);
 	}, C = (e) => {
-		u.current = !1, e.currentTarget.releasePointerCapture?.(e.pointerId);
+		u.current = !0, e.currentTarget.setPointerCapture?.(e.pointerId), S(e.clientX);
 	}, w = (e) => {
+		u.current && S(e.clientX);
+	}, T = (e) => {
+		u.current = !1, e.currentTarget.releasePointerCapture?.(e.pointerId);
+	}, E = (e) => {
 		let t = e.shiftKey ? 1 : 5;
 		e.key === "ArrowLeft" ? (e.preventDefault(), f((e) => P_(e - t))) : e.key === "ArrowRight" ? (e.preventDefault(), f((e) => P_(e + t))) : e.key === "Home" ? (e.preventDefault(), f(0)) : e.key === "End" && (e.preventDefault(), f(100));
-	}, T = Math.round(d), E = _ ? _.milestone_label?.trim() || F_(_.timestamp, t) : "", O = v ? v.milestone_label?.trim() || F_(v.timestamp, t) : "";
+	}, O = Math.round(d), k = _ ? _.milestone_label?.trim() || F_(_.timestamp, t) : "", A = v ? v.milestone_label?.trim() || F_(v.timestamp, t) : "";
 	return /* @__PURE__ */ (0, J.jsxs)("div", {
 		className: "fm-compare-wrap",
 		children: [/* @__PURE__ */ (0, J.jsxs)("div", {
 			ref: l,
 			className: "fm-compare-stage",
-			onPointerDown: x,
-			onPointerMove: S,
-			onPointerUp: C,
-			onPointerCancel: C,
+			onPointerDown: C,
+			onPointerMove: w,
+			onPointerUp: T,
+			onPointerCancel: T,
 			children: [/* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-compare-media",
 				children: [
@@ -32424,7 +32410,7 @@ function L_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 								"aria-hidden": "true"
 							}),
 							/* @__PURE__ */ (0, J.jsx)("strong", { children: e("plant.compareBefore") }),
-							E ? ` · ${E}` : ""
+							k ? ` · ${k}` : ""
 						]
 					}),
 					/* @__PURE__ */ (0, J.jsxs)("span", {
@@ -32435,7 +32421,7 @@ function L_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 								"aria-hidden": "true"
 							}),
 							/* @__PURE__ */ (0, J.jsx)("strong", { children: e("plant.compareAfter") }),
-							O ? ` · ${O}` : ""
+							A ? ` · ${A}` : ""
 						]
 					})
 				]
@@ -32449,8 +32435,8 @@ function L_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 					"aria-label": e("plant.compareSliderAria"),
 					"aria-valuemin": 0,
 					"aria-valuemax": 100,
-					"aria-valuenow": T,
-					onKeyDown: w,
+					"aria-valuenow": O,
+					onKeyDown: E,
 					children: /* @__PURE__ */ (0, J.jsx)(D, {
 						size: 14,
 						"aria-hidden": "true"
@@ -32524,18 +32510,18 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 		let e = N_(r);
 		T(e.beforeId), D(e.afterId);
 	}, [n]);
-	let N = r.find((e) => e.id === l) ?? (r.length > 0 ? r[r.length - 1] : void 0);
+	let N = r.find((e) => e.id === l) ?? (r.length > 0 ? r[r.length - 1] : void 0), P = N?.id ?? null, I = N?.milestone_label ?? "";
 	(0, y.useEffect)(() => {
-		k(N?.milestone_label ?? "");
-	}, [N?.id, N?.milestone_label]), (0, y.useEffect)(() => {
+		k(I);
+	}, [I]), (0, y.useEffect)(() => {
 		let e = !1;
-		if (!N) f("");
-		else return i(N.id, "full").then((t) => {
+		if (!P) f("");
+		else return i(P, "full").then((t) => {
 			e || f(t);
 		}), () => {
 			e = !0;
 		};
-	}, [N?.id, i]), (0, y.useEffect)(() => {
+	}, [P, i]), (0, y.useEffect)(() => {
 		let e = !1;
 		for (let t of r) p[t.id] || i(t.id, "thumb").then((n) => {
 			!e && n && m((e) => ({
@@ -32551,7 +32537,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 		i,
 		p
 	]);
-	let P = async (e) => {
+	let L = async (e) => {
 		let t = e.target.files?.[0];
 		if (e.target.value = "", t) {
 			g(!0);
@@ -32561,7 +32547,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				g(!1);
 			}
 		}
-	}, I = async () => {
+	}, R = async () => {
 		if (!N || _) return;
 		let e = !N.is_milestone;
 		if (!(e && M)) {
@@ -32575,7 +32561,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				v(!1);
 			}
 		}
-	}, L = async () => {
+	}, z = async () => {
 		if (!N || !N.is_milestone) return;
 		let e = O.trim().slice(0, 60);
 		if (e !== (N.milestone_label ?? "")) {
@@ -32590,7 +32576,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				v(!1);
 			}
 		}
-	}, R = () => {
+	}, B = () => {
 		if (!(r.length < 2)) {
 			if (S) C(!1);
 			else {
@@ -32598,17 +32584,17 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				T((t) => t && r.some((e) => e.id === t) ? t : e.beforeId), D((t) => t && r.some((e) => e.id === t) ? t : e.afterId), C(!0);
 			}
 		}
-	}, z = () => {
+	}, V = () => {
 		T(E), D(w);
-	}, B = (e) => {
+	}, H = (e) => {
 		u(e), C(!1);
-	}, V = [...r].reverse(), H = r.length >= 2, ee = !!N?.is_milestone, te = _ || !ee && M;
+	}, ee = [...r].reverse(), te = r.length >= 2, ne = !!N?.is_milestone, re = _ || !ne && M;
 	return /* @__PURE__ */ (0, J.jsxs)("section", {
 		className: "fm-drawer-section",
 		children: [
 			/* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-photo-toolbar",
-				children: [H ? /* @__PURE__ */ (0, J.jsxs)("div", {
+				children: [te ? /* @__PURE__ */ (0, J.jsxs)("div", {
 					className: "fm-photo-mode-switch",
 					role: "group",
 					"aria-label": e("plant.photosTitle"),
@@ -32626,7 +32612,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 						className: `fm-photo-mode-btn ${S ? "is-active" : ""}`,
 						"aria-pressed": S,
 						onClick: () => {
-							S || R();
+							S || B();
 						},
 						children: [/* @__PURE__ */ (0, J.jsx)(_t, {
 							size: 13,
@@ -32644,7 +32630,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					}), /* @__PURE__ */ (0, J.jsx)("span", { children: e(h ? "plant.uploadingPhoto" : "plant.uploadShort") })]
 				})]
 			}),
-			S && H && w && E ? /* @__PURE__ */ (0, J.jsx)(L_, {
+			S && te && w && E ? /* @__PURE__ */ (0, J.jsx)(L_, {
 				t: e,
 				language: t,
 				photos: r,
@@ -32652,7 +32638,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				afterId: E,
 				onChangeBefore: T,
 				onChangeAfter: D,
-				onSwap: z,
+				onSwap: V,
 				getPhotoUrl: i
 			}) : /* @__PURE__ */ (0, J.jsx)("div", {
 				className: "fm-photo-hero",
@@ -32674,7 +32660,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					className: "fm-photo-hero-overlay",
 					children: [/* @__PURE__ */ (0, J.jsxs)("span", {
 						className: "fm-photo-date-badge",
-						children: [ee && /* @__PURE__ */ (0, J.jsx)(tt, {
+						children: [ne && /* @__PURE__ */ (0, J.jsx)(tt, {
 							size: 11,
 							className: "fm-photo-date-pin",
 							"aria-hidden": "true"
@@ -32683,13 +32669,13 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 						className: "fm-photo-hero-btns",
 						children: [/* @__PURE__ */ (0, J.jsx)("button", {
 							type: "button",
-							className: `fm-icon-btn fm-photo-pin-btn ${ee ? "is-pinned" : ""}`,
-							disabled: te,
-							"aria-pressed": ee,
-							title: !ee && M ? e("plant.milestoneCapReached", { max: 12 }) : e(ee ? "plant.milestoneUnpin" : "plant.milestonePin"),
-							"aria-label": e(ee ? "plant.milestoneUnpin" : "plant.milestonePin"),
-							onClick: () => void I(),
-							children: ee ? /* @__PURE__ */ (0, J.jsx)($e, { size: 14 }) : /* @__PURE__ */ (0, J.jsx)(tt, { size: 14 })
+							className: `fm-icon-btn fm-photo-pin-btn ${ne ? "is-pinned" : ""}`,
+							disabled: re,
+							"aria-pressed": ne,
+							title: !ne && M ? e("plant.milestoneCapReached", { max: 12 }) : e(ne ? "plant.milestoneUnpin" : "plant.milestonePin"),
+							"aria-label": e(ne ? "plant.milestoneUnpin" : "plant.milestonePin"),
+							onClick: () => void R(),
+							children: ne ? /* @__PURE__ */ (0, J.jsx)($e, { size: 14 }) : /* @__PURE__ */ (0, J.jsx)(tt, { size: 14 })
 						}), /* @__PURE__ */ (0, J.jsx)("button", {
 							type: "button",
 							className: "fm-icon-btn",
@@ -32707,7 +32693,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.photosEmpty") })]
 				})
 			}),
-			!S && N && ee && /* @__PURE__ */ (0, J.jsxs)("div", {
+			!S && N && ne && /* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-milestone-label-row",
 				children: [/* @__PURE__ */ (0, J.jsx)(tt, {
 					size: 13,
@@ -32722,13 +32708,13 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					"aria-label": e("plant.milestoneLabelAria"),
 					disabled: _,
 					onChange: (e) => k(e.target.value),
-					onBlur: () => void L(),
+					onBlur: () => void z(),
 					onKeyDown: (e) => {
 						e.key === "Enter" && e.currentTarget.blur();
 					}
 				})]
 			}),
-			!S && N && !ee && M && /* @__PURE__ */ (0, J.jsx)("p", {
+			!S && N && !ne && M && /* @__PURE__ */ (0, J.jsx)("p", {
 				className: "fm-milestone-cap-hint",
 				children: e("plant.milestoneCapReached", { max: 12 })
 			}),
@@ -32762,7 +32748,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 							className: `fm-photo-thumb fm-photo-thumb-milestone ${n ? "fm-photo-thumb-active" : ""}`,
 							title: i,
 							"aria-label": i,
-							onClick: () => B(e.id),
+							onClick: () => H(e.id),
 							children: [r && /* @__PURE__ */ (0, J.jsx)("img", {
 								src: r,
 								alt: i
@@ -32775,7 +32761,7 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					})
 				})]
 			}),
-			V.length > 0 && /* @__PURE__ */ (0, J.jsxs)("div", {
+			ee.length > 0 && /* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-milestones-section",
 				children: [/* @__PURE__ */ (0, J.jsxs)("div", {
 					className: "fm-photo-group-header",
@@ -32789,14 +32775,14 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				}), /* @__PURE__ */ (0, J.jsx)("div", {
 					className: "fm-photo-strip",
 					role: "list",
-					children: V.map((n) => {
+					children: ee.map((n) => {
 						let r = !S && n.id === N?.id, i = p[n.id];
 						return /* @__PURE__ */ (0, J.jsxs)("button", {
 							type: "button",
 							role: "listitem",
 							className: `fm-photo-thumb ${r ? "fm-photo-thumb-active" : ""}`,
 							title: I_(n, t),
-							onClick: () => B(n.id),
+							onClick: () => H(n.id),
 							children: [
 								i && /* @__PURE__ */ (0, J.jsx)("img", {
 									src: i,
@@ -32822,12 +32808,12 @@ function R_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				type: "file",
 				accept: "image/*",
 				hidden: !0,
-				onChange: (e) => void P(e)
+				onChange: (e) => void L(e)
 			}),
 			b && N && /* @__PURE__ */ (0, J.jsx)(A_, {
 				t: e,
 				language: t,
-				photos: V,
+				photos: ee,
 				activePhotoId: N.id,
 				fullImageUrl: d,
 				thumbUrls: p,
@@ -32876,19 +32862,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 	let [O, k] = (0, y.useState)(f), [A, j] = (0, y.useState)(!1), [M, N] = (0, y.useState)(n.name), [P, I] = (0, y.useState)(n.species ?? ""), [L, R] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [B, H] = (0, y.useState)(String(n.due_soon_hours)), [ee, te] = (0, y.useState)(n.moisture_entity_id ?? ""), [ne, re] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [ie, ae] = (0, y.useState)(n.diameter_m.toFixed(2)), [oe, se] = (0, y.useState)(rg(n).toFixed(2)), [W, le] = (0, y.useState)((n.z ?? 0).toFixed(2)), [ue, de] = (0, y.useState)(n.nfc_tag_id ?? ""), [fe, pe] = (0, y.useState)(!1), G = (0, y.useRef)(null), [me, ge] = (0, y.useState)(null), [K, _e] = (0, y.useState)(!1), [ve, q] = (0, y.useState)(""), [ye, be] = (0, y.useState)(!1), [xe, Se] = (0, y.useState)(!1), [Ce, we] = (0, y.useState)(!1), Te = (0, y.useRef)(null), [Ee, Oe] = (0, y.useState)(!1), [Ae, je] = (0, y.useState)(!1), [Me, Ne] = (0, y.useState)(!1), [Pe, Ie] = (0, y.useState)(null), [Le, Re] = (0, y.useState)(null), ze = (0, y.useRef)(null), [Be, Ve] = (0, y.useState)(!1), [He, Ue] = (0, y.useState)(""), [We, Ke] = (0, y.useState)(!1), [qe, Je] = (0, y.useState)(null), [Xe, Ze] = (0, y.useState)(""), [Qe, $e] = (0, y.useState)({}), et = n.photos.length > 0 ? n.photos[n.photos.length - 1] : void 0, tt = (0, y.useMemo)(() => [...n.photos].reverse(), [n.photos]);
 	(0, y.useEffect)(() => {
 		N(n.name), I(n.species ?? ""), R(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), H(String(n.due_soon_hours)), te(n.moisture_entity_id ?? ""), re(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), ae(n.diameter_m.toFixed(2)), se(rg(n).toFixed(2)), le((n.z ?? 0).toFixed(2)), de(n.nfc_tag_id ?? ""), ge(null);
-	}, [
-		n.id,
-		n.name,
-		n.species,
-		n.watering_interval_days,
-		n.due_soon_hours,
-		n.moisture_entity_id,
-		n.moisture_low_threshold,
-		n.diameter_m,
-		n.height_m,
-		n.z,
-		n.nfc_tag_id
-	]), (0, y.useEffect)(() => {
+	}, [n]), (0, y.useEffect)(() => {
 		k(f), Re(null), Ie(null), j(!1), we(!1), pe(!1), ge(null), _e(!1), Ke(!1), Je(null), $e({});
 	}, [n.id, f]), (0, y.useEffect)(() => {
 		fe && m?.tag_id && m.scanned_at !== G.current && (de(m.tag_id), ge(null), pe(!1));
@@ -32928,16 +32902,16 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				Se(!1);
 			}
 		}
-	};
+	}, at = et?.id ?? null;
 	(0, y.useEffect)(() => {
 		let e = !1;
-		if (!et) Ue(""), Ke(!1);
-		else return E(et.id, "full").then((t) => {
+		if (!at) Ue(""), Ke(!1);
+		else return E(at, "full").then((t) => {
 			e || Ue(t);
 		}), () => {
 			e = !0;
 		};
-	}, [et?.id, E]), (0, y.useEffect)(() => {
+	}, [at, E]), (0, y.useEffect)(() => {
 		if (!We) return;
 		let e = !1, t = qe ?? et?.id ?? null;
 		t && E(t, "full").then((t) => {
@@ -32965,7 +32939,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [g, We]);
-	let at = (e) => ({
+	let ot = (e) => ({
 		flower_id: n.id,
 		floor_id: n.floor_id,
 		name: n.name,
@@ -32981,19 +32955,19 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		moisture_low_threshold: n.moisture_low_threshold,
 		care_info: n.care_info,
 		...e
-	}), ot = async () => {
+	}), ct = async () => {
 		let e = M.trim();
-		e && (await _(at({
+		e && (await _(ot({
 			name: e,
 			species: P.trim() || null
 		})), j(!1));
-	}, ct = async () => {
+	}, lt = async () => {
 		if (nt) ge(e("plant.nfcDuplicateError", { name: nt.name }));
 		else {
 			Oe(!0), ge(null);
 			try {
 				let e = L.trim() ? Number.parseFloat(L) : null, t = Number.parseFloat(B), r = ne.trim() ? Number.parseFloat(ne) : null, i = Number.parseFloat(ie), a = Number.parseFloat(oe), o = Number.parseFloat(W), s = ue.trim();
-				await _(at({
+				await _(ot({
 					diameter_m: Number.isFinite(i) && i >= U_ ? Math.min(W_, Math.round(i * 1e3) / 1e3) : n.diameter_m,
 					height_m: Number.isFinite(a) && a >= .05 && a <= 4 ? eg(a) : n.height_m ?? null,
 					z: Number.isFinite(o) && o >= 0 ? Math.min(20, o) : n.z,
@@ -33009,16 +32983,16 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				Oe(!1);
 			}
 		}
-	}, lt = () => {
+	}, ut = () => {
 		fe ? pe(!1) : (G.current = m?.scanned_at ?? null, ge(null), pe(!0));
-	}, ut = async () => {
+	}, dt = async () => {
 		let e = V_(n.id), t = typeof window < "u" && window.location?.origin ? `${window.location.origin}${e}` : e;
 		try {
 			navigator.clipboard?.writeText && await navigator.clipboard.writeText(t), _e(!0), window.setTimeout(() => _e(!1), 2e3);
 		} catch {
 			_e(!1);
 		}
-	}, dt = async () => {
+	}, ft = async () => {
 		je(!0), Ie(null);
 		try {
 			let e = await D({
@@ -33032,24 +33006,24 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		} finally {
 			je(!1);
 		}
-	}, ft = async (e) => {
-		await _(at({
+	}, mt = async (e) => {
+		await _(ot({
 			name: e,
 			species: Le?.identified_species ?? n.species ?? null
 		})), Re((e) => e ? {
 			...e,
 			suggested_name: void 0
 		} : null);
-	}, mt = async (e) => {
-		R(String(e)), await _(at({ watering_interval_days: e }));
-	}, gt = async (e = !1) => {
+	}, gt = async (e) => {
+		R(String(e)), await _(ot({ watering_interval_days: e }));
+	}, _t = async (e = !1) => {
 		be(!0);
 		try {
 			await v(n.id, e && ve.trim() || void 0), e && q("");
 		} finally {
 			be(!1);
 		}
-	}, _t = async (e) => {
+	}, vt = async (e) => {
 		let t = e.target.files?.[0];
 		if (e.target.value = "", t) {
 			Ve(!0);
@@ -33059,9 +33033,9 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				Ve(!1);
 			}
 		}
-	}, vt = () => {
+	}, yt = () => {
 		et && (Je(et.id), Ze(He), Ke(!0));
-	}, yt = async () => {
+	}, bt = async () => {
 		if (r) {
 			Ne(!0);
 			try {
@@ -33071,12 +33045,12 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 					time_zone: "UTC",
 					configured: !1
 				}, a, { effectiveHeightM: rg(n) });
-				await _(at({ sunlight_estimate: e }));
+				await _(ot({ sunlight_estimate: e }));
 			} finally {
 				Ne(!1);
 			}
 		}
-	}, bt = l?.state ?? "unknown", xt = !!l?.is_snoozed, St = T_(e, l, t), wt = S_(n, r, s || e("summary.unassigned")), Et = Le?.suggested_watering_interval_days ?? n.care_info?.suggested_watering_interval_days, Dt = typeof Et == "number" && Et > 0 && Et !== n.watering_interval_days, Ot = !!Le?.suggested_name && Le?.suggested_name?.trim().toLowerCase() !== n.name.trim().toLowerCase(), kt = [...n.watering_history].reverse(), At = c?.temperature?.available && c.temperature.value !== null ? c.temperature : null, Mt = c?.humidity?.available && c.humidity.value !== null ? c.humidity : null, Nt = !!(At || Mt);
+	}, xt = l?.state ?? "unknown", St = !!l?.is_snoozed, wt = T_(e, l, t), Et = S_(n, r, s || e("summary.unassigned")), Dt = Le?.suggested_watering_interval_days ?? n.care_info?.suggested_watering_interval_days, Ot = typeof Dt == "number" && Dt > 0 && Dt !== n.watering_interval_days, kt = !!Le?.suggested_name && Le?.suggested_name?.trim().toLowerCase() !== n.name.trim().toLowerCase(), At = [...n.watering_history].reverse(), Mt = c?.temperature?.available && c.temperature.value !== null ? c.temperature : null, Nt = c?.humidity?.available && c.humidity.value !== null ? c.humidity : null, Pt = !!(Mt || Nt);
 	return /* @__PURE__ */ (0, J.jsxs)("div", {
 		className: "fm-drawer-backdrop",
 		onClick: (e) => {
@@ -33102,7 +33076,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 								className: "fm-drawer-hero-photo-btn",
 								title: e("plant.photoOpenFullscreen"),
 								"aria-label": e("plant.photoOpenFullscreen"),
-								onClick: vt,
+								onClick: yt,
 								children: [/* @__PURE__ */ (0, J.jsx)("img", {
 									src: He,
 									alt: n.name
@@ -33152,7 +33126,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 								type: "file",
 								accept: "image/*",
 								hidden: !0,
-								onChange: (e) => void _t(e)
+								onChange: (e) => void vt(e)
 							})
 						]
 					}),
@@ -33169,7 +33143,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 									"aria-label": e("inspector.flowerName"),
 									onChange: (e) => N(e.target.value),
 									onKeyDown: (e) => {
-										e.key === "Enter" && ot();
+										e.key === "Enter" && ct();
 									}
 								}),
 								/* @__PURE__ */ (0, J.jsx)("input", {
@@ -33180,7 +33154,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 									"aria-label": e("inspector.flowerSpecies"),
 									onChange: (e) => I(e.target.value),
 									onKeyDown: (e) => {
-										e.key === "Enter" && ot();
+										e.key === "Enter" && ct();
 									}
 								}),
 								/* @__PURE__ */ (0, J.jsxs)("div", {
@@ -33188,7 +33162,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 									children: [/* @__PURE__ */ (0, J.jsxs)("button", {
 										type: "button",
 										className: "fm-btn fm-btn-primary",
-										onClick: () => void ot(),
+										onClick: () => void ct(),
 										children: [/* @__PURE__ */ (0, J.jsx)(z, {
 											size: 14,
 											"aria-hidden": "true"
@@ -33219,12 +33193,12 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 									children: /* @__PURE__ */ (0, J.jsx)(Ye, { size: 13 })
 								})]
 							}), /* @__PURE__ */ (0, J.jsx)("span", {
-								className: `fm-pill ${xt ? "fm-pill-snoozed" : `fm-pill-${bt}`}`,
-								children: St
+								className: `fm-pill ${St ? "fm-pill-snoozed" : `fm-pill-${xt}`}`,
+								children: wt
 							})]
 						}), /* @__PURE__ */ (0, J.jsxs)("div", {
 							className: "fm-drawer-sub",
-							children: [/* @__PURE__ */ (0, J.jsx)("span", { children: wt }), n.species && /* @__PURE__ */ (0, J.jsxs)("span", {
+							children: [/* @__PURE__ */ (0, J.jsx)("span", { children: Et }), n.species && /* @__PURE__ */ (0, J.jsxs)("span", {
 								className: "fm-drawer-species",
 								children: ["· ", n.species]
 							})]
@@ -33239,14 +33213,14 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 								iconSize: 15,
 								label: e("plant.waterNowAction"),
 								doneLabel: e("plant.wateredDone"),
-								onWater: () => gt(!1)
+								onWater: () => _t(!1)
 							}),
 							/* @__PURE__ */ (0, J.jsxs)("div", {
 								className: "fm-drawer-snooze-wrap",
 								ref: Te,
 								children: [/* @__PURE__ */ (0, J.jsxs)("button", {
 									type: "button",
-									className: `fm-btn fm-btn-secondary fm-drawer-action-snooze ${xt ? "is-snoozed" : ""}`,
+									className: `fm-btn fm-btn-secondary fm-drawer-action-snooze ${St ? "is-snoozed" : ""}`,
 									disabled: xe,
 									"aria-haspopup": "menu",
 									"aria-expanded": Ce,
@@ -33280,7 +33254,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 										className: "fm-drawer-snooze-item",
 										onClick: () => void rt(t),
 										children: t === 1 ? e("plant.snoozeOneDay") : e("plant.snoozeDays", { days: t })
-									}, t)), xt && /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsx)("div", {
+									}, t)), St && /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsx)("div", {
 										className: "fm-drawer-snooze-sep",
 										role: "separator"
 									}), /* @__PURE__ */ (0, J.jsxs)("button", {
@@ -33300,7 +33274,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 								className: "fm-btn-ai fm-drawer-action-ai",
 								disabled: Ae || !u,
 								title: e(u ? "plant.askAi" : "plant.aiUnavailable"),
-								onClick: () => void dt(),
+								onClick: () => void ft(),
 								children: [Ae ? /* @__PURE__ */ (0, J.jsx)(ke, {
 									size: 14,
 									className: "fm-spin",
@@ -33361,17 +33335,17 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 						role: "alert",
 						children: Pe
 					}),
-					Ot && Le?.suggested_name && /* @__PURE__ */ (0, J.jsxs)("button", {
+					kt && Le?.suggested_name && /* @__PURE__ */ (0, J.jsxs)("button", {
 						type: "button",
 						className: "fm-suggestion-chip",
-						onClick: () => void ft(Le.suggested_name),
+						onClick: () => void mt(Le.suggested_name),
 						children: [/* @__PURE__ */ (0, J.jsx)(pt, {
 							size: 14,
 							"aria-hidden": "true"
 						}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.applySuggestedName", { name: Le.suggested_name }) })]
 					}),
 					O === "overview" && /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [
-						(r || Nt) && /* @__PURE__ */ (0, J.jsxs)("section", {
+						(r || Pt) && /* @__PURE__ */ (0, J.jsxs)("section", {
 							className: "fm-drawer-section fm-sunlight-card",
 							"aria-label": e("plant.sunlightMicroclimateTitle"),
 							children: [
@@ -33390,7 +33364,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 										type: "button",
 										className: "fm-btn fm-btn-compact",
 										disabled: Me,
-										onClick: () => void yt(),
+										onClick: () => void bt(),
 										children: [Me ? /* @__PURE__ */ (0, J.jsx)(ke, {
 											size: 13,
 											className: "fm-spin",
@@ -33488,27 +33462,27 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 									className: "fm-sunlight-hint",
 									children: [e("plant.sunlightEmpty"), o && !o.configured ? ` ${e("plant.sunlightFallbackLocation")}` : ""]
 								})),
-								Nt && /* @__PURE__ */ (0, J.jsxs)("div", {
+								Pt && /* @__PURE__ */ (0, J.jsxs)("div", {
 									className: "fm-drawer-climate-chip",
 									"aria-label": e("inspector.climateTitle"),
 									children: [
-										At && /* @__PURE__ */ (0, J.jsxs)("span", {
+										Mt && /* @__PURE__ */ (0, J.jsxs)("span", {
 											className: "fm-drawer-climate-item",
 											children: [/* @__PURE__ */ (0, J.jsx)(Tt, {
 												size: 13,
 												"aria-hidden": "true"
-											}), /* @__PURE__ */ (0, J.jsx)("span", { children: w_(At) })]
+											}), /* @__PURE__ */ (0, J.jsx)("span", { children: w_(Mt) })]
 										}),
-										At && Mt && /* @__PURE__ */ (0, J.jsx)("span", {
+										Mt && Nt && /* @__PURE__ */ (0, J.jsx)("span", {
 											"aria-hidden": "true",
 											children: "·"
 										}),
-										Mt && /* @__PURE__ */ (0, J.jsxs)("span", {
+										Nt && /* @__PURE__ */ (0, J.jsxs)("span", {
 											className: "fm-drawer-climate-item",
 											children: [/* @__PURE__ */ (0, J.jsx)(he, {
 												size: 13,
 												"aria-hidden": "true"
-											}), /* @__PURE__ */ (0, J.jsx)("span", { children: w_(Mt) })]
+											}), /* @__PURE__ */ (0, J.jsx)("span", { children: w_(Nt) })]
 										})
 									]
 								})
@@ -33578,10 +33552,10 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 										})
 									]
 								}),
-								Dt && /* @__PURE__ */ (0, J.jsxs)("button", {
+								Ot && /* @__PURE__ */ (0, J.jsxs)("button", {
 									type: "button",
 									className: "fm-suggestion-chip",
-									onClick: () => void mt(Et),
+									onClick: () => void gt(Dt),
 									children: [/* @__PURE__ */ (0, J.jsx)(pt, {
 										size: 14,
 										"aria-hidden": "true"
@@ -33589,7 +33563,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 										e("plant.careSuggestedInterval"),
 										":",
 										" ",
-										e("plant.applySuggestedInterval", { days: Et })
+										e("plant.applySuggestedInterval", { days: Dt })
 									] })]
 								})
 							] }) : /* @__PURE__ */ (0, J.jsxs)("div", {
@@ -33601,7 +33575,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 										type: "button",
 										className: "fm-btn-ai",
 										disabled: Ae || !u,
-										onClick: () => void dt(),
+										onClick: () => void ft(),
 										children: [Ae ? /* @__PURE__ */ (0, J.jsx)(ke, {
 											size: 14,
 											className: "fm-spin",
@@ -33630,25 +33604,25 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 										value: ve,
 										onChange: (e) => q(e.target.value),
 										onKeyDown: (e) => {
-											e.key === "Enter" && gt(!0);
+											e.key === "Enter" && _t(!0);
 										}
 									}), /* @__PURE__ */ (0, J.jsxs)("button", {
 										type: "button",
 										className: "fm-btn",
 										disabled: ye,
-										onClick: () => void gt(!0),
+										onClick: () => void _t(!0),
 										children: [/* @__PURE__ */ (0, J.jsx)(he, {
 											size: 14,
 											"aria-hidden": "true"
 										}), /* @__PURE__ */ (0, J.jsx)("span", { children: e("plant.logWatering") })]
 									})]
 								}),
-								kt.length === 0 ? /* @__PURE__ */ (0, J.jsx)("p", {
+								At.length === 0 ? /* @__PURE__ */ (0, J.jsx)("p", {
 									className: "fm-quickmenu-sub",
 									children: e("plant.historyEmpty")
 								}) : /* @__PURE__ */ (0, J.jsx)("ul", {
 									className: "fm-history-list",
-									children: kt.map((r) => /* @__PURE__ */ (0, J.jsxs)("li", {
+									children: At.map((r) => /* @__PURE__ */ (0, J.jsxs)("li", {
 										className: "fm-history-item",
 										children: [/* @__PURE__ */ (0, J.jsxs)("div", { children: [/* @__PURE__ */ (0, J.jsx)("span", { children: G_(r.timestamp, t) }), r.note && /* @__PURE__ */ (0, J.jsx)("span", {
 											className: "fm-history-note",
@@ -33805,7 +33779,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 													type: "button",
 													className: `fm-preset-chip ${i ? "fm-preset-chip-active" : ""}`,
 													onClick: () => {
-														le(t.toFixed(2)), _(at({ z: t }));
+														le(t.toFixed(2)), _(ot({ z: t }));
 													},
 													children: e(r)
 												}, t);
@@ -33860,7 +33834,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 												/* @__PURE__ */ (0, J.jsxs)("button", {
 													type: "button",
 													className: `fm-btn fm-btn-compact ${fe ? "fm-btn-primary" : ""}`,
-													onClick: lt,
+													onClick: ut,
 													children: [/* @__PURE__ */ (0, J.jsx)(Ge, {
 														size: 13,
 														"aria-hidden": "true"
@@ -33875,7 +33849,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 												/* @__PURE__ */ (0, J.jsxs)("button", {
 													type: "button",
 													className: "fm-btn fm-btn-compact",
-													onClick: () => void ut(),
+													onClick: () => void dt(),
 													children: [K ? /* @__PURE__ */ (0, J.jsx)(z, {
 														size: 13,
 														"aria-hidden": "true"
@@ -33904,7 +33878,7 @@ function K_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 									type: "button",
 									className: "fm-btn fm-btn-primary",
 									disabled: Ee || !!nt,
-									onClick: () => void ct(),
+									onClick: () => void lt(),
 									children: [Ee ? /* @__PURE__ */ (0, J.jsx)(ke, {
 										size: 14,
 										className: "fm-spin",
@@ -33937,7 +33911,7 @@ function Y_({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 	let m = (0, y.useRef)(null), [h, g] = (0, y.useState)(!1), [_, v] = (0, y.useState)(t.name), [b, x] = (0, y.useState)(!1);
 	(0, y.useEffect)(() => {
 		v(t.name);
-	}, [t.id, t.name]), (0, y.useEffect)(() => {
+	}, [t.name]), (0, y.useEffect)(() => {
 		let e = (e) => {
 			e.key === "Escape" && o();
 		};
@@ -36302,8 +36276,7 @@ function r0({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 									"aria-hidden": "true"
 								}), /* @__PURE__ */ (0, J.jsxs)("span", { children: [
 									Math.round(U.elevationDeg),
-									"° ·",
-									" ",
+									"° · ",
 									Math.round(U.azimuthDeg),
 									"°"
 								] })] }) : /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsx)(Ve, {

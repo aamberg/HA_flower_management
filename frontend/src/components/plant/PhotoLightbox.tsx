@@ -106,6 +106,7 @@ export function PhotoLightbox({
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [activePhotoId, hasMultiple, onClose, onSelectPhoto, photos]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-scroll thumbnail strip whenever activePhotoId changes
   useEffect(() => {
     if (!hasMultiple) return;
     activeThumbRef.current?.scrollIntoView({
@@ -183,11 +184,7 @@ export function PhotoLightbox({
         )}
 
         {fullImageUrl && (
-          <img
-            className="fm-lightbox-image"
-            src={fullImageUrl}
-            alt={formattedDate}
-          />
+          <img className="fm-lightbox-image" src={fullImageUrl} alt={formattedDate} />
         )}
 
         {hasMultiple && (
@@ -214,19 +211,12 @@ export function PhotoLightbox({
       )}
 
       {hasMultiple && (
-        <div
-          className="fm-lightbox-timeline"
-          role="list"
-          aria-label={t("plant.photoTimelineAria")}
-        >
+        <div className="fm-lightbox-timeline" role="list" aria-label={t("plant.photoTimelineAria")}>
           {photos.map((photo) => {
             const isActive = photo.id === activePhoto.id;
             const src = thumbUrls[photo.id];
             const fullLabel = formatPhotoDateTime(photo.timestamp, language);
-            const shortLabel = formatPhotoTimelineLabel(
-              photo.timestamp,
-              language,
-            );
+            const shortLabel = formatPhotoTimelineLabel(photo.timestamp, language);
             return (
               <button
                 key={photo.id}
@@ -241,10 +231,7 @@ export function PhotoLightbox({
                 <span className="fm-lightbox-thumb-frame">
                   {src && <img src={src} alt={fullLabel} />}
                   {photo.ai_health_note && (
-                    <span
-                      className="fm-photo-thumb-dot"
-                      title={t("plant.photoHealthNote")}
-                    />
+                    <span className="fm-photo-thumb-dot" title={t("plant.photoHealthNote")} />
                   )}
                 </span>
                 <span className="fm-lightbox-thumb-label">{shortLabel}</span>

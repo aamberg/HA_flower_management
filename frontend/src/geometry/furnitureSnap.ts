@@ -13,9 +13,7 @@ const CONTAINMENT_EPS_M = 0.001;
 export const DEFAULT_WALL_SNAP_RADIUS_M = 0.35;
 
 /** Top resting surface elevation of a placeable item (`z + height_m`). */
-export function getFurnitureSurfaceZ(
-  item: Pick<PlaceableItem, "z" | "height_m">,
-): number {
+export function getFurnitureSurfaceZ(item: Pick<PlaceableItem, "z" | "height_m">): number {
   return Number(((item.z ?? 0) + item.height_m).toFixed(3));
 }
 
@@ -43,10 +41,7 @@ export function isPointInFurniture(
   eps: number = CONTAINMENT_EPS_M,
 ): boolean {
   const local = worldToFurnitureLocal(px, py, item);
-  return (
-    Math.abs(local.x) <= item.width_m / 2 + eps &&
-    Math.abs(local.y) <= item.depth_m / 2 + eps
-  );
+  return Math.abs(local.x) <= item.width_m / 2 + eps && Math.abs(local.y) <= item.depth_m / 2 + eps;
 }
 
 /**
@@ -70,10 +65,7 @@ export function findSupportingFurniture(
     if (!isPointInFurniture(px, py, item)) {
       continue;
     }
-    if (
-      best === null ||
-      getFurnitureSurfaceZ(item) > getFurnitureSurfaceZ(best)
-    ) {
+    if (best === null || getFurnitureSurfaceZ(item) > getFurnitureSurfaceZ(best)) {
       best = item;
     }
   }
@@ -139,10 +131,7 @@ export function computeSnappedPlaceableZ(params: {
     return getFurnitureSurfaceZ(nextSupport);
   }
   const prevSupport = findSupportingFurniture(item.x, item.y, placeables, item.id);
-  if (
-    prevSupport &&
-    Math.abs(prevZ - getFurnitureSurfaceZ(prevSupport)) <= HEIGHT_MATCH_EPS_M
-  ) {
+  if (prevSupport && Math.abs(prevZ - getFurnitureSurfaceZ(prevSupport)) <= HEIGHT_MATCH_EPS_M) {
     return 0.0;
   }
   return prevZ;
@@ -182,10 +171,7 @@ export function computeSnappedFlowerZ(params: {
     return getFurnitureSurfaceZ(nextSupport);
   }
   const prevSupport = findSupportingFurniture(prevX, prevY, placeables);
-  if (
-    prevSupport &&
-    Math.abs(prevZ - getFurnitureSurfaceZ(prevSupport)) <= HEIGHT_MATCH_EPS_M
-  ) {
+  if (prevSupport && Math.abs(prevZ - getFurnitureSurfaceZ(prevSupport)) <= HEIGHT_MATCH_EPS_M) {
     return 0.0;
   }
   return prevZ;
@@ -206,9 +192,7 @@ export function isFlowerRestingOnFurniture(
   if (!support) {
     return null;
   }
-  return Math.abs(z - getFurnitureSurfaceZ(support)) <= HEIGHT_MATCH_EPS_M
-    ? support
-    : null;
+  return Math.abs(z - getFurnitureSurfaceZ(support)) <= HEIGHT_MATCH_EPS_M ? support : null;
 }
 
 export interface WallSnapResult {
@@ -234,13 +218,7 @@ export function snapFurnitureToWall(params: {
   floor: Floor;
   snapRadiusM?: number;
 }): WallSnapResult {
-  const {
-    x,
-    y,
-    depth_m,
-    floor,
-    snapRadiusM = DEFAULT_WALL_SNAP_RADIUS_M,
-  } = params;
+  const { x, y, depth_m, floor, snapRadiusM = DEFAULT_WALL_SNAP_RADIUS_M } = params;
 
   let best: WallSnapResult | null = null;
   let bestDist = Infinity;

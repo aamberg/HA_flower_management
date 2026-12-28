@@ -1,16 +1,8 @@
 import { CalendarDays, Droplet } from "lucide-react";
 import { useMemo, useState } from "react";
-import type {
-  ComputedFlowerStatus,
-  Flower,
-  Language,
-} from "../../api/types";
+import type { ComputedFlowerStatus, Flower, Language } from "../../api/types";
 import type { Translator } from "../../i18n";
-import {
-  computeCareForecast,
-  forecastDropletCount,
-  type CareForecastDay,
-} from "./careForecast";
+import { computeCareForecast, forecastDropletCount, type CareForecastDay } from "./careForecast";
 
 export interface CareForecastCardProps {
   t: Translator;
@@ -57,14 +49,11 @@ export function CareForecastCard({
   );
 
   const selectedDay: CareForecastDay | null = selectedDayKey
-    ? days.find((d) => d.dateKey === selectedDayKey) ?? null
+    ? (days.find((d) => d.dateKey === selectedDayKey) ?? null)
     : null;
 
   return (
-    <section
-      className="fm-care-forecast-card"
-      aria-label={t("care.forecastTitle")}
-    >
+    <section className="fm-care-forecast-card" aria-label={t("care.forecastTitle")}>
       <header className="fm-care-forecast-header">
         <CalendarDays size={16} className="fm-care-forecast-icon" aria-hidden="true" />
         <h2>{t("care.forecastTitle")}</h2>
@@ -75,9 +64,7 @@ export function CareForecastCard({
           const count = day.flowers.length;
           const droplets = forecastDropletCount(count);
           const isSelected = selectedDayKey === day.dateKey;
-          const label = day.isToday
-            ? t("care.forecastToday")
-            : weekdayFormatter.format(day.date);
+          const label = day.isToday ? t("care.forecastToday") : weekdayFormatter.format(day.date);
 
           return (
             <button
@@ -95,9 +82,7 @@ export function CareForecastCard({
               })}
               className={`fm-care-forecast-day ${day.isToday ? "is-today" : ""} ${isSelected ? "is-selected" : ""}`}
               onClick={() =>
-                setSelectedDayKey((prev) =>
-                  prev === day.dateKey ? null : day.dateKey,
-                )
+                setSelectedDayKey((prev) => (prev === day.dateKey ? null : day.dateKey))
               }
             >
               <span className="fm-care-forecast-label">{label}</span>
@@ -108,9 +93,11 @@ export function CareForecastCard({
                 {droplets === 0 ? (
                   <span className="fm-care-forecast-empty-dot" />
                 ) : (
-                  Array.from({ length: droplets }).map((_, idx) => (
-                    <Droplet key={idx} size={9} fill="currentColor" />
-                  ))
+                  [1, 2, 3]
+                    .slice(0, droplets)
+                    .map((slot) => (
+                      <Droplet key={`${day.dateKey}-${slot}`} size={9} fill="currentColor" />
+                    ))
                 )}
               </span>
             </button>
@@ -134,9 +121,7 @@ export function CareForecastCard({
           </div>
 
           {selectedDay.flowers.length === 0 ? (
-            <p className="fm-care-forecast-preview-empty">
-              {t("care.forecastNoneDue")}
-            </p>
+            <p className="fm-care-forecast-preview-empty">{t("care.forecastNoneDue")}</p>
           ) : (
             <ul className="fm-care-forecast-preview-list">
               {selectedDay.flowers.map((flower) => (
@@ -146,13 +131,9 @@ export function CareForecastCard({
                     className="fm-care-forecast-preview-item"
                     onClick={() => onOpenFlowerDetails(flower.id)}
                   >
-                    <span className="fm-care-forecast-preview-name">
-                      {flower.name}
-                    </span>
+                    <span className="fm-care-forecast-preview-name">{flower.name}</span>
                     {flower.species && (
-                      <span className="fm-care-forecast-preview-species">
-                        {flower.species}
-                      </span>
+                      <span className="fm-care-forecast-preview-species">{flower.species}</span>
                     )}
                   </button>
                 </li>

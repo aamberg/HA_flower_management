@@ -130,7 +130,16 @@ export const officeChairItem: FurnitureCatalogItem = {
     }
 
     // Backrest spine + cushioned back flush at y = h on -Z side
-    addBox(group, 0.05, backH * 0.55, 0.04, 0, seatY + backH * 0.22, -seatD / 2 - 0.01, rig.neutralDark);
+    addBox(
+      group,
+      0.05,
+      backH * 0.55,
+      0.04,
+      0,
+      seatY + backH * 0.22,
+      -seatD / 2 - 0.01,
+      rig.neutralDark,
+    );
     addBox(
       group,
       seatW * 0.88,

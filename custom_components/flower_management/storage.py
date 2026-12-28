@@ -84,9 +84,7 @@ def _normalize_optional_entity_id(value: Any) -> str | None:
     return stripped if stripped else None
 
 
-_VALID_LIGHT_LEVELS = frozenset(
-    {"full_sun", "bright_indirect", "medium_indirect", "low_light"}
-)
+_VALID_LIGHT_LEVELS = frozenset({"full_sun", "bright_indirect", "medium_indirect", "low_light"})
 
 
 def _normalize_sunlight_estimate(value: Any) -> dict[str, Any] | None:
@@ -180,9 +178,7 @@ def _normalize_wall_opening(opening: dict[str, Any]) -> dict[str, Any] | None:
     if opening.get("height_m") is not None:
         normalized["height_m"] = round_m(max(0.0, float(opening["height_m"])))
     if opening.get("sill_height_m") is not None:
-        normalized["sill_height_m"] = round_m(
-            max(0.0, float(opening["sill_height_m"]))
-        )
+        normalized["sill_height_m"] = round_m(max(0.0, float(opening["sill_height_m"])))
     swing_side = opening.get("swing_side")
     if swing_side in WALL_OPENING_SWING_SIDES:
         normalized["swing_side"] = str(swing_side)
@@ -250,9 +246,7 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
         room_floor_color = normalize_hex_color(room.get("floor_color"))
         if room_floor_color is not None:
             normalized_room["floor_color"] = room_floor_color
-        room_temp_entity = _normalize_optional_entity_id(
-            room.get("temperature_entity_id")
-        )
+        room_temp_entity = _normalize_optional_entity_id(room.get("temperature_entity_id"))
         if room_temp_entity is not None:
             normalized_room["temperature_entity_id"] = room_temp_entity
         room_hum_entity = _normalize_optional_entity_id(room.get("humidity_entity_id"))
@@ -286,9 +280,7 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
         zone_floor_color = normalize_hex_color(zone.get("floor_color"))
         if zone_floor_color is not None:
             normalized_zone["floor_color"] = zone_floor_color
-        zone_temp_entity = _normalize_optional_entity_id(
-            zone.get("temperature_entity_id")
-        )
+        zone_temp_entity = _normalize_optional_entity_id(zone.get("temperature_entity_id"))
         if zone_temp_entity is not None:
             normalized_zone["temperature_entity_id"] = zone_temp_entity
         zone_hum_entity = _normalize_optional_entity_id(zone.get("humidity_entity_id"))
@@ -301,9 +293,7 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
         "name": str(floor.get("name") or f"Floor {index + 1}"),
         "order": int(floor.get("order", index)),
         "wall_height_m": round_m(floor.get("wall_height_m", DEFAULT_WALL_HEIGHT_M)),
-        "wall_thickness_m": round_m(
-            floor.get("wall_thickness_m", DEFAULT_WALL_THICKNESS_M)
-        ),
+        "wall_thickness_m": round_m(floor.get("wall_thickness_m", DEFAULT_WALL_THICKNESS_M)),
         "north_angle_deg": normalize_north_angle_deg(floor.get("north_angle_deg")),
         "vertices": vertices_out,
         "walls": walls_out,
@@ -332,6 +322,8 @@ def _normalize_photo(photo: dict[str, Any]) -> dict[str, Any]:
 def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
     """Normalize a flower record and round meter coordinates/diameter."""
     fid = str(flower.get("id") or flower_id)
+    raw_z = flower.get("z")
+    raw_due_soon = flower.get("due_soon_hours")
     normalized: dict[str, Any] = {
         "id": fid,
         "floor_id": str(flower.get("floor_id") or DEFAULT_FLOOR_ID),
@@ -340,31 +332,18 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
         "name": str(flower.get("name") or "Unnamed Flower"),
         "x": round_m(flower.get("x", 0.0)),
         "y": round_m(flower.get("y", 0.0)),
-        "z": round_m(
-            max(
-                0.0,
-                float(
-                    flower.get("z")
-                    if flower.get("z") is not None
-                    else DEFAULT_FLOWER_Z_M
-                ),
-            )
-        ),
+        "z": round_m(max(0.0, float(raw_z) if raw_z is not None else DEFAULT_FLOWER_Z_M)),
         "diameter_m": round_m(flower.get("diameter_m", DEFAULT_FLOWER_DIAMETER_M)),
         "watering_interval_days": (
             float(flower["watering_interval_days"])
             if flower.get("watering_interval_days") is not None
             else None
         ),
-        "due_soon_hours": float(
-            flower.get("due_soon_hours")
-            if flower.get("due_soon_hours") is not None
-            else DEFAULT_DUE_SOON_HOURS
-        ),
+        "due_soon_hours": float(raw_due_soon)
+        if raw_due_soon is not None
+        else float(DEFAULT_DUE_SOON_HOURS),
         "moisture_entity_id": (
-            str(flower["moisture_entity_id"])
-            if flower.get("moisture_entity_id")
-            else None
+            str(flower["moisture_entity_id"]) if flower.get("moisture_entity_id") else None
         ),
         "moisture_low_threshold": (
             float(flower["moisture_low_threshold"])
@@ -531,9 +510,7 @@ class FlowerManagementStorage:
     def __init__(self, hass: HomeAssistant) -> None:
         """Initialize storage wrapper."""
         self._hass = hass
-        self._store: Store[dict[str, Any]] = Store(
-            hass, STORAGE_VERSION, STORAGE_KEY
-        )
+        self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
 
     async def async_load(self) -> dict[str, Any]:
         """Load data from disk, seeding 1 default floor on first run."""

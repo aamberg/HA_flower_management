@@ -63,15 +63,13 @@ def validate_options_input(user_input: dict[str, Any]) -> dict[str, str]:
     if provider in (AI_PROVIDER_GEMINI, AI_PROVIDER_OPENAI) and not api_key:
         errors[CONF_AI_API_KEY] = "api_key_required"
 
-    if base_url and not (
-        base_url.startswith("http://") or base_url.startswith("https://")
-    ):
+    if base_url and not (base_url.startswith("http://") or base_url.startswith("https://")):
         errors[CONF_AI_BASE_URL] = "invalid_base_url"
 
     return errors
 
 
-class FlowerManagementConfigFlow(ConfigFlow, domain=DOMAIN):
+class FlowerManagementConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
     """Handle a config flow for Flower Management."""
 
     VERSION = 1
@@ -138,9 +136,10 @@ class FlowerManagementOptionsFlow(OptionsFlow):
                 merged = {**current, **user_input}
                 provider = merged.get(CONF_AI_PROVIDER, AI_PROVIDER_HA_TASK)
                 is_local = bool(merged.get(CONF_AI_IS_LOCAL, False))
-                if provider == AI_PROVIDER_OPENAI and not str(
-                    merged.get(CONF_AI_BASE_URL) or ""
-                ).strip():
+                if (
+                    provider == AI_PROVIDER_OPENAI
+                    and not str(merged.get(CONF_AI_BASE_URL) or "").strip()
+                ):
                     merged[CONF_AI_BASE_URL] = DEFAULT_OPENAI_BASE_URL
 
                 if provider == AI_PROVIDER_OPENAI and is_local:
@@ -178,9 +177,7 @@ class FlowerManagementOptionsFlow(OptionsFlow):
                     CONF_AI_API_KEY,
                     default=current.get(CONF_AI_API_KEY, ""),
                 ): selector.TextSelector(
-                    selector.TextSelectorConfig(
-                        type=selector.TextSelectorType.PASSWORD
-                    )
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
                 ),
                 vol.Optional(
                     CONF_AI_BASE_URL,
@@ -228,7 +225,9 @@ class FlowerManagementOptionsFlow(OptionsFlow):
                     api_key=str(base_options.get(CONF_AI_API_KEY) or "").strip(),
                 )
             except AiServiceError as err:
-                fetch_status = f"Could not fetch models ({err}). You can type a model name manually."
+                fetch_status = (
+                    f"Could not fetch models ({err}). You can type a model name manually."
+                )
             else:
                 if models:
                     fetch_status = f"Found {len(models)} model(s) on the local server."
@@ -237,7 +236,9 @@ class FlowerManagementOptionsFlow(OptionsFlow):
 
         current_model = str(base_options.get(CONF_AI_MODEL) or "").strip()
         if models:
-            options = models if not current_model or current_model in models else [current_model, *models]
+            options = (
+                models if not current_model or current_model in models else [current_model, *models]
+            )
             model_field: Any = selector.SelectSelector(
                 selector.SelectSelectorConfig(
                     options=options,
@@ -334,8 +335,8 @@ class FlowerManagementOptionsFlow(OptionsFlow):
 
         if user_input is not None:
             merged = {**current, **user_input}
-            merged[CONF_DEFAULT_DUE_SOON_HOURS] = int(
-                round(float(merged.get(CONF_DEFAULT_DUE_SOON_HOURS, DEFAULT_DUE_SOON_HOURS)))
+            merged[CONF_DEFAULT_DUE_SOON_HOURS] = round(
+                float(merged.get(CONF_DEFAULT_DUE_SOON_HOURS, DEFAULT_DUE_SOON_HOURS))
             )
             merged[CONF_DEFAULT_WALL_HEIGHT_M] = float(
                 merged.get(CONF_DEFAULT_WALL_HEIGHT_M, DEFAULT_WALL_HEIGHT_M)
@@ -367,11 +368,7 @@ class FlowerManagementOptionsFlow(OptionsFlow):
                 ),
                 vol.Optional(
                     CONF_DEFAULT_DUE_SOON_HOURS,
-                    default=int(
-                        current.get(
-                            CONF_DEFAULT_DUE_SOON_HOURS, DEFAULT_DUE_SOON_HOURS
-                        )
-                    ),
+                    default=int(current.get(CONF_DEFAULT_DUE_SOON_HOURS, DEFAULT_DUE_SOON_HOURS)),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=1,
@@ -382,11 +379,7 @@ class FlowerManagementOptionsFlow(OptionsFlow):
                 ),
                 vol.Optional(
                     CONF_DEFAULT_WALL_HEIGHT_M,
-                    default=float(
-                        current.get(
-                            CONF_DEFAULT_WALL_HEIGHT_M, DEFAULT_WALL_HEIGHT_M
-                        )
-                    ),
+                    default=float(current.get(CONF_DEFAULT_WALL_HEIGHT_M, DEFAULT_WALL_HEIGHT_M)),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=1.0,
@@ -398,9 +391,7 @@ class FlowerManagementOptionsFlow(OptionsFlow):
                 vol.Optional(
                     CONF_DEFAULT_WALL_THICKNESS_M,
                     default=float(
-                        current.get(
-                            CONF_DEFAULT_WALL_THICKNESS_M, DEFAULT_WALL_THICKNESS_M
-                        )
+                        current.get(CONF_DEFAULT_WALL_THICKNESS_M, DEFAULT_WALL_THICKNESS_M)
                     ),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
