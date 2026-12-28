@@ -407,7 +407,9 @@
     flex-shrink: 0;
     background: var(--fm-surface);
     border-top: 1px solid var(--fm-divider);
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px calc(
+      6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+    );
     z-index: 35;
   }
 
