@@ -1,0 +1,24 @@
+# Local Home Assistant development & testing stack for HA Flower Management.
+# Usage: .\scripts\ha-dev.ps1 up (see docs/LOCAL_HA_TESTING.md)
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:${HA_VERSION:-stable}
+    container_name: ha-flower-management-dev
+    restart: unless-stopped
+    ports:
+      - "${HA_DEV_PORT:-8123}:8123"
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      # Prevent the Linux container from writing root-owned __pycache__ into the repo mount
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      # Persistent local HA config, SQLite DB, .storage/, and uploaded photos (gitignored)
+      - ../../.ha-dev/config:/config
+      # Live read-only mount of this repository's integration + built frontend bundle
+      - ../../custom_components/flower_management:/config/custom_components/flower_management:ro
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8123/manifest.json', timeout=3)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
