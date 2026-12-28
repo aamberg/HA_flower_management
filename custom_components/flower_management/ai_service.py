@@ -11,6 +11,7 @@ Security & runtime guarantees:
 from __future__ import annotations
 
 import base64
+import io
 import json
 import math
 import re
@@ -21,6 +22,7 @@ from urllib.parse import urlparse
 import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from PIL import Image
 
 from .const import (
     AI_PROVIDER_GEMINI,
@@ -425,6 +427,26 @@ async def _call_gemini_direct(
     return parse_and_clamp_ai_result(text_out)
 
 
+def _photo_bytes_to_jpeg_data_url(photo_bytes: bytes) -> str:
+    """Re-encode stored WebP photo bytes as JPEG for OpenAI-compatible vision APIs.
+
+    Many OpenAI-compatible servers (e.g. LM Studio) only accept JPEG/PNG in
+    `image_url.url` data URIs and reject `image/webp`.
+    """
+    with Image.open(io.BytesIO(photo_bytes)) as img:
+        if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+            rgba = img.convert("RGBA")
+            background = Image.new("RGB", rgba.size, (255, 255, 255))
+            background.paste(rgba, mask=rgba.getchannel("A"))
+            rgb = background
+        else:
+            rgb = img.convert("RGB")
+        buf = io.BytesIO()
+        rgb.save(buf, format="JPEG", quality=85)
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    return f"data:image/jpeg;base64,{b64}"
+
+
 async def _call_openai_compatible_direct(
     hass: HomeAssistant,
     *,
@@ -438,12 +460,14 @@ async def _call_openai_compatible_direct(
     endpoint = resolve_openai_chat_completions_url(base_url)
 
     if photo_bytes:
-        b64 = base64.b64encode(photo_bytes).decode("ascii")
+        image_data_url = await hass.async_add_executor_job(
+            _photo_bytes_to_jpeg_data_url, photo_bytes
+        )
         user_content: Any = [
             {"type": "text", "text": prompt},
             {
                 "type": "image_url",
-                "image_url": {"url": f"data:image/webp;base64,{b64}"},
+                "image_url": {"url": image_data_url},
             },
         ]
     else:

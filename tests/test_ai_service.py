@@ -285,7 +285,8 @@ async def test_ask_ai_openai_compatible_local_ollama_http_and_fence_stripping(
     assert call["headers"]["Authorization"] == f"Bearer {secret_key}"
     content = call["json"]["messages"][0]["content"]
     assert isinstance(content, list)
-    assert content[1]["image_url"]["url"].startswith("data:image/webp;base64,")
+    image_url = content[1]["image_url"]["url"]
+    assert image_url.startswith("data:image/jpeg;base64,")
 
 
 async def test_ask_ai_security_redacts_keys_blocks_redirects_and_caps_size(
@@ -583,5 +584,7 @@ async def test_openai_compatible_bare_origin_and_response_format_retry(
     assert len(fake_session.calls) == 2
     assert fake_session.calls[0]["url"] == "http://localhost:1234/v1/chat/completions"
     assert "response_format" in fake_session.calls[0]["json"]
+    image_part = fake_session.calls[0]["json"]["messages"][0]["content"][1]
+    assert image_part["image_url"]["url"].startswith("data:image/jpeg;base64,")
     assert fake_session.calls[1]["url"] == "http://localhost:1234/v1/chat/completions"
     assert "response_format" not in fake_session.calls[1]["json"]
