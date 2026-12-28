@@ -59,6 +59,13 @@ export function resolveSceneLightingMode(params: {
   return params.wateringRunMode ? "WateringRun" : "Overview";
 }
 
+export interface SpotPinAnchor {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface HoverTooltipState {
   kind: "flower";
   id: string;
@@ -169,6 +176,9 @@ export class SceneController {
   }> = [];
   private hiddenRoomLabelIds = new Set<string>();
   private readonly badgeEls = new Map<string, HTMLElement>();
+  private readonly spotPinEls = new Map<string, HTMLElement>();
+  private spotPinAnchors: SpotPinAnchor[] = [];
+  private spotFinderDeclutter = false;
   private overlaysDirty = true;
   private lastOverlayCamPos = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
   private lastOverlayTarget = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
@@ -358,6 +368,32 @@ export class SceneController {
     } else {
       this.badgeEls.delete(flowerId);
     }
+  }
+
+  registerSpotPinElement(pinId: string, el: HTMLElement | null): void {
+    if (this.lifecycle === "disposed") return;
+    if (el) {
+      this.spotPinEls.set(pinId, el);
+      this.overlaysDirty = true;
+      this.requestRender();
+    } else {
+      this.spotPinEls.delete(pinId);
+    }
+  }
+
+  setSpotPinAnchors(anchors: SpotPinAnchor[]): void {
+    if (this.lifecycle === "disposed") return;
+    this.spotPinAnchors = anchors;
+    this.overlaysDirty = true;
+    this.requestRender();
+  }
+
+  setSpotFinderMode(enabled: boolean): void {
+    if (this.lifecycle === "disposed") return;
+    if (this.spotFinderDeclutter === enabled) return;
+    this.spotFinderDeclutter = enabled;
+    this.overlaysDirty = true;
+    this.requestRender();
   }
 
   private applyThemeLighting(theme: ThemeMode): void {
@@ -1058,7 +1094,7 @@ export class SceneController {
 
     if (this.floorplanHandles) {
       const camDist = this.camera.position.distanceTo(this.controls.target);
-      const showRoomLabels = camDist < 28;
+      const showRoomLabels = !this.spotFinderDeclutter && camDist < 28;
       for (const info of this.floorplanHandles.roomInfos.values()) {
         const el = this.roomLabelEls.get(info.id);
         if (!el) continue;
@@ -1112,6 +1148,11 @@ export class SceneController {
         const el = this.badgeEls.get(handle.flowerId);
         if (!el) continue;
 
+        if (this.spotFinderDeclutter) {
+          el.style.visibility = "hidden";
+          continue;
+        }
+
         this.projVec.set(handle.worldX, handle.badgeWorldY, handle.worldZ);
         this.projVec.project(this.camera);
         if (this.projVec.z < -1 || this.projVec.z > 1) {
@@ -1127,6 +1168,27 @@ export class SceneController {
         el.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -100%)`;
         el.style.visibility = "visible";
       }
+    }
+
+    // Imperatively project Spot Finder ranked callout pins to their exact (x, y, z) surface anchors
+    for (const anchor of this.spotPinAnchors) {
+      const el = this.spotPinEls.get(anchor.id);
+      if (!el) continue;
+
+      this.projVec.set(anchor.x, anchor.y + 0.02, anchor.z);
+      this.projVec.project(this.camera);
+      if (this.projVec.z < -1 || this.projVec.z > 1) {
+        el.style.visibility = "hidden";
+        continue;
+      }
+      const sx = (this.projVec.x * 0.5 + 0.5) * this.width;
+      const sy = (-this.projVec.y * 0.5 + 0.5) * this.height;
+      if (sx < 16 || sx > this.width - 16 || sy < 16 || sy > this.height - 16) {
+        el.style.visibility = "hidden";
+        continue;
+      }
+      el.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -100%)`;
+      el.style.visibility = "visible";
     }
   }
 
@@ -1243,6 +1305,8 @@ export class SceneController {
     this.roomLabelEls.clear();
     this.zoneLabelEls.clear();
     this.badgeEls.clear();
+    this.spotPinEls.clear();
+    this.spotPinAnchors = [];
 
     const canvas = this.renderer.domElement;
     canvas.removeEventListener("pointerdown", this.handlePointerDown);

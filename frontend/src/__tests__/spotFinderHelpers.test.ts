@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Floor, Flower, PlaceableItem, RoomClimateReadings } from "../api/types";
 import {
+  buildCreateFlowerAtSpotInput,
+  buildMoveFlowerToSpotInput,
   computeFlowerCurrentFit,
   filterSpotFinderOptions,
   formatBestMatchSummary,
   formatSpotLocationLabel,
+  formatSpotPinBadgeLabel,
   pickDefaultSpotFinderTarget,
   resolveSpotFinderTarget,
 } from "../components/three/spotFinderHelpers";
@@ -323,5 +326,86 @@ describe("spotFinderHelpers", () => {
     const fitFromFallback = computeFlowerCurrentFit(flNoEstimate, needs, spotMap, roomClimate, {});
     expect(fitFromFallback).not.toBeNull();
     expect(fitFromFallback!.score).toBeGreaterThanOrEqual(80);
+  });
+
+  it("formats ranked callout pin labels and builds move/create flower payloads", () => {
+    const tEn = createTranslator("en");
+    const tDe = createTranslator("de");
+    const pin1: RankedSpotPin = {
+      rank: 1,
+      score: 95,
+      sample: {
+        id: "p1",
+        x: 3.1,
+        y: 1.5,
+        z: 0.75,
+        surface: "furniture",
+        room_id: "r1",
+        zone_id: null,
+        placeable_id: "furn_1",
+        sunlight: {
+          spring_min: 40,
+          summer_min: 50,
+          autumn_min: 30,
+          winter_min: 20,
+          spring_indirect_min: 200,
+          summer_indirect_min: 220,
+          autumn_indirect_min: 180,
+          winter_indirect_min: 140,
+          light_level: "bright_indirect",
+          computed_at: "2026-01-01T00:00:00Z",
+        },
+        suitability: { score: 95, band: "great", factors: null, warnings: [], has_issue: false },
+      },
+    };
+    const pin2: RankedSpotPin = {
+      ...pin1,
+      rank: 2,
+      score: 76,
+      sample: {
+        ...pin1.sample,
+        id: "p2",
+        suitability: { score: 76, band: "good", factors: null, warnings: [], has_issue: false },
+      },
+    };
+
+    expect(formatSpotPinBadgeLabel(pin1, tEn)).toBe("Best Spot · 95%");
+    expect(formatSpotPinBadgeLabel(pin2, tEn)).toBe("Good · 76%");
+    expect(formatSpotPinBadgeLabel(pin1, tDe)).toBe("Bester Platz · 95%");
+
+    const existing = makeFlower({
+      id: "fl_move",
+      name: "My Monstera",
+      floor_id: "floor_2",
+      watering_interval_days: 9,
+      adaptive_watering_enabled: true,
+      auto_water_detection_enabled: true,
+      moisture_entity_id: "sensor.soil_1",
+      moisture_low_threshold: 25,
+      nfc_tag_id: "tag_123",
+    });
+    const movePayload = buildMoveFlowerToSpotInput(existing, pin1, "floor_1");
+    expect(movePayload.flower_id).toBe("fl_move");
+    expect(movePayload.floor_id).toBe("floor_1");
+    expect(movePayload.x).toBe(3.1);
+    expect(movePayload.y).toBe(1.5);
+    expect(movePayload.z).toBe(0.75);
+    expect(movePayload.watering_interval_days).toBe(9);
+    expect(movePayload.adaptive_watering_enabled).toBe(true);
+    expect(movePayload.moisture_entity_id).toBe("sensor.soil_1");
+    expect(movePayload.nfc_tag_id).toBe("tag_123");
+    expect(movePayload.sunlight_estimate).toEqual(pin1.sample.sunlight);
+
+    const preset = PLANT_SPECIES_PRESETS.find((p) => p.id === "calathea")!;
+    const createPayload = buildCreateFlowerAtSpotInput(preset, pin1, "floor_1", "de");
+    expect(createPayload.flower_id).toBeUndefined();
+    expect(createPayload.floor_id).toBe("floor_1");
+    expect(createPayload.name).toBe("Korbmarante");
+    expect(createPayload.species).toBe(preset.botanical_name);
+    expect(createPayload.x).toBe(3.1);
+    expect(createPayload.y).toBe(1.5);
+    expect(createPayload.z).toBe(0.75);
+    expect(createPayload.care_info?.light_level).toBe(preset.light_level);
+    expect(createPayload.care_info?.humidity_min_pct).toBe(preset.humidity_min_pct);
   });
 });

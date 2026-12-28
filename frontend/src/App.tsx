@@ -583,6 +583,7 @@ export function App({
           onSwitchFloor={store.setActiveFloorId}
           onWaterFlowersBatch={(flowerIds) => store.waterFlowersBatch({ flower_ids: flowerIds })}
           onUnwaterFlower={store.unwaterFlower}
+          onUpsertFlower={store.upsertFlower}
           getPhotoUrl={store.getPhotoUrl}
         />
       )}

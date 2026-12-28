@@ -13,6 +13,7 @@ import type {
   Language,
   PlaceableItem,
   RoomClimateReadings,
+  UpsertFlowerInput,
   ZoneClimateReadings,
 } from "../../api/types";
 import { getFurnitureItem } from "../../furniture/catalog";
@@ -322,5 +323,85 @@ export function computeFlowerCurrentFit(
   return {
     score: result.score,
     band: result.band,
+  };
+}
+
+/**
+ * Format the compact callout pin pill text (e.g. "Best Spot · 95%", "Good · 84%").
+ */
+export function formatSpotPinBadgeLabel(pin: RankedSpotPin, t: Translator): string {
+  if (pin.rank === 1) {
+    return t("scene3d.spotPinBest", { score: pin.score });
+  }
+  const band = pin.sample.suitability.band;
+  if (band === "great") return t("scene3d.spotPinGreat", { score: pin.score });
+  if (band === "good") return t("scene3d.spotPinGood", { score: pin.score });
+  if (band === "fair") return t("scene3d.spotPinFair", { score: pin.score });
+  return t("scene3d.spotPinPoor", { score: pin.score });
+}
+
+/**
+ * Build an `UpsertFlowerInput` payload that moves an existing plant to a
+ * ranked Spot Finder candidate (preserving all care/sensor/schedule fields).
+ */
+export function buildMoveFlowerToSpotInput(
+  flower: Flower,
+  pin: RankedSpotPin,
+  floorId: string,
+): UpsertFlowerInput {
+  return {
+    flower_id: flower.id,
+    floor_id: floorId,
+    name: flower.name,
+    species: flower.species ?? null,
+    x: pin.sample.x,
+    y: pin.sample.y,
+    z: pin.sample.z,
+    diameter_m: flower.diameter_m,
+    height_m: flower.height_m ?? null,
+    watering_interval_days: flower.watering_interval_days,
+    adaptive_watering_enabled: flower.adaptive_watering_enabled,
+    auto_water_detection_enabled: flower.auto_water_detection_enabled,
+    due_soon_hours: flower.due_soon_hours,
+    moisture_entity_id: flower.moisture_entity_id,
+    moisture_low_threshold: flower.moisture_low_threshold,
+    care_info: flower.care_info,
+    sunlight_estimate: pin.sample.sunlight,
+    nfc_tag_id: flower.nfc_tag_id ?? null,
+  };
+}
+
+/**
+ * Build an `UpsertFlowerInput` payload that creates a new plant from a curated
+ * species preset at a ranked Spot Finder candidate.
+ */
+export function buildCreateFlowerAtSpotInput(
+  preset: PlantSpeciesPreset,
+  pin: RankedSpotPin,
+  floorId: string,
+  language: Language,
+): UpsertFlowerInput {
+  return {
+    floor_id: floorId,
+    name: getPresetLocalizedName(preset, language),
+    species: preset.botanical_name,
+    x: pin.sample.x,
+    y: pin.sample.y,
+    z: pin.sample.z,
+    diameter_m: 0.35,
+    watering_interval_days: 7,
+    due_soon_hours: 24,
+    care_info: {
+      summary: "",
+      language,
+      updated_at: new Date().toISOString(),
+      source: "manual",
+      light_level: preset.light_level,
+      temp_min_c: preset.temp_min_c,
+      temp_max_c: preset.temp_max_c,
+      humidity_min_pct: preset.humidity_min_pct,
+      humidity_max_pct: preset.humidity_max_pct,
+    },
+    sunlight_estimate: pin.sample.sunlight,
   };
 }

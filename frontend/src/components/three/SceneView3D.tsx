@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Check,
+  CheckCircle2,
   Compass,
   Droplets,
   Home,
@@ -24,6 +25,7 @@ import type {
   PlaceableItem,
   RoomClimateReadings,
   ThemeMode,
+  UpsertFlowerInput,
   WaterBatchEventRef,
   ZoneClimateReadings,
 } from "../../api/types";
@@ -42,10 +44,16 @@ import {
   isDueForWateringRun,
 } from "../../geometry/wateringRun";
 import type { Translator } from "../../i18n";
-import { SceneController, type HoverTooltipState } from "./SceneController";
+import { SceneController, type HoverTooltipState, type SpotPinAnchor } from "./SceneController";
 import { SpotFinderCard } from "./SpotFinderCard";
+import { SpotPinPopover } from "./SpotPinPopover";
 import {
   type SpotFinderTarget,
+  buildCreateFlowerAtSpotInput,
+  buildMoveFlowerToSpotInput,
+  formatSpotLocationLabel,
+  formatSpotPinBadgeLabel,
+  getPresetLocalizedName,
   pickDefaultSpotFinderTarget,
   resolveSpotFinderTarget,
 } from "./spotFinderHelpers";
@@ -83,6 +91,7 @@ export interface SceneView3DProps {
   onSwitchFloor?: (floorId: string) => void;
   onWaterFlowersBatch?: (flowerIds: string[]) => Promise<WaterBatchEventRef[]>;
   onUnwaterFlower?: (flowerId: string, eventId: string) => Promise<void>;
+  onUpsertFlower?: (input: UpsertFlowerInput) => Promise<Flower | null>;
   getPhotoUrl?: (photoId: string, size?: "full" | "thumb") => Promise<string>;
 }
 
@@ -147,6 +156,7 @@ export function SceneView3D({
   onSwitchFloor,
   onWaterFlowersBatch,
   onUnwaterFlower,
+  onUpsertFlower,
   getPhotoUrl,
 }: SceneView3DProps) {
   const effectiveLocation = location ?? FALLBACK_LOCATION;
@@ -155,8 +165,10 @@ export function SceneView3D({
   const roomLabelNodesRef = useRef<Map<string, HTMLElement>>(new Map());
   const zoneLabelNodesRef = useRef<Map<string, HTMLElement>>(new Map());
   const badgeNodesRef = useRef<Map<string, HTMLElement>>(new Map());
+  const spotPinNodesRef = useRef<Map<string, HTMLElement>>(new Map());
   const onSelectPlantRef = useRef<(flowerId: string) => void>(onOpenFlowerDetails);
   const undoTimerRef = useRef<number | null>(null);
+  const spotToastTimerRef = useRef<number | null>(null);
   const inFlightWaterIdsRef = useRef<Set<string>>(new Set());
 
   const [wallMode, setWallMode] = useState<WallCutawayMode>("auto");
@@ -176,6 +188,9 @@ export function SceneView3D({
   const wateringMode = activeLens === "watering";
   const spotFinderMode = activeLens === "spot_finder";
   const [spotTarget, setSpotTarget] = useState<SpotFinderTarget | null>(initialSpotFinderTarget);
+  const [activeSpotPinId, setActiveSpotPinId] = useState<string | null>(null);
+  const [spotActionBusy, setSpotActionBusy] = useState(false);
+  const [spotToast, setSpotToast] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialSpotFinderTarget) {
@@ -326,7 +341,27 @@ export function SceneView3D({
       if (undoTimerRef.current !== null) {
         window.clearTimeout(undoTimerRef.current);
       }
+      if (spotToastTimerRef.current !== null) {
+        window.clearTimeout(spotToastTimerRef.current);
+      }
     };
+  }, []);
+
+  // Dismiss active pin popover whenever lens, floor, or target changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset active pin selection on lens, floor, or target change
+  useEffect(() => {
+    setActiveSpotPinId(null);
+  }, [spotFinderMode, floor.id, effectiveSpotTarget]);
+
+  const showSpotToast = useCallback((message: string) => {
+    if (spotToastTimerRef.current !== null) {
+      window.clearTimeout(spotToastTimerRef.current);
+    }
+    setSpotToast(message);
+    spotToastTimerRef.current = window.setTimeout(() => {
+      spotToastTimerRef.current = null;
+      setSpotToast(null);
+    }, 4000);
   }, []);
 
   // Snapshot the floor's due count when entering Watering Run or switching floors
@@ -458,6 +493,9 @@ export function SceneView3D({
     for (const [flowerId, el] of badgeNodesRef.current.entries()) {
       controller.registerBadgeElement(flowerId, el);
     }
+    for (const [pinId, el] of spotPinNodesRef.current.entries()) {
+      controller.registerSpotPinElement(pinId, el);
+    }
 
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -518,6 +556,32 @@ export function SceneView3D({
     controllerRef.current?.setWateringRunWateredIds(sessionWateredIds);
   }, [sessionWateredIds]);
 
+  const rankedSpotPins = useMemo(
+    () => (spotFinderMode && spotMap ? spotMap.best_spots : []),
+    [spotFinderMode, spotMap],
+  );
+
+  const activeSpotPin = useMemo(
+    () => rankedSpotPins.find((p) => p.sample.id === activeSpotPinId) ?? null,
+    [rankedSpotPins, activeSpotPinId],
+  );
+
+  useEffect(() => {
+    controllerRef.current?.setSpotFinderMode(spotFinderMode);
+  }, [spotFinderMode]);
+
+  useEffect(() => {
+    const controller = controllerRef.current;
+    if (!controller) return;
+    const anchors: SpotPinAnchor[] = rankedSpotPins.map((pin) => ({
+      id: pin.sample.id,
+      x: pin.sample.x,
+      y: pin.sample.z,
+      z: pin.sample.y,
+    }));
+    controller.setSpotPinAnchors(anchors);
+  }, [rankedSpotPins]);
+
   useEffect(() => {
     const controller = controllerRef.current;
     if (!controller) return;
@@ -527,6 +591,67 @@ export function SceneView3D({
       controller.clearSpotFinderHeatmap();
     }
   }, [spotFinderMode, spotMap, resolvedSpotTarget?.highlightFlowerId]);
+
+  const handleMoveFlowerToActivePin = useCallback(async () => {
+    if (!activeSpotPin || !resolvedSpotTarget?.flower || !onUpsertFlower || spotActionBusy) return;
+    const flower = resolvedSpotTarget.flower;
+    const locationLabel = formatSpotLocationLabel(activeSpotPin, floor, placeables, t);
+    setSpotActionBusy(true);
+    try {
+      const saved = await onUpsertFlower(
+        buildMoveFlowerToSpotInput(flower, activeSpotPin, floor.id),
+      );
+      if (saved) {
+        setActiveSpotPinId(null);
+        showSpotToast(t("scene3d.spotMovedToast", { name: saved.name, location: locationLabel }));
+      }
+    } finally {
+      setSpotActionBusy(false);
+    }
+  }, [
+    activeSpotPin,
+    floor,
+    onUpsertFlower,
+    placeables,
+    resolvedSpotTarget,
+    showSpotToast,
+    spotActionBusy,
+    t,
+  ]);
+
+  const handleAddSpeciesAtActivePin = useCallback(async () => {
+    if (!activeSpotPin || !resolvedSpotTarget?.preset || !onUpsertFlower || spotActionBusy) return;
+    const preset = resolvedSpotTarget.preset;
+    const locationLabel = formatSpotLocationLabel(activeSpotPin, floor, placeables, t);
+    setSpotActionBusy(true);
+    try {
+      const saved = await onUpsertFlower(
+        buildCreateFlowerAtSpotInput(preset, activeSpotPin, floor.id, language),
+      );
+      if (saved) {
+        setActiveSpotPinId(null);
+        setSpotTarget({ kind: "flower", flowerId: saved.id });
+        showSpotToast(
+          t("scene3d.spotAddedToast", {
+            name: getPresetLocalizedName(preset, language),
+            location: locationLabel,
+          }),
+        );
+      }
+    } finally {
+      setSpotActionBusy(false);
+    }
+  }, [
+    activeSpotPin,
+    floor,
+    language,
+    onUpsertFlower,
+    placeables,
+    resolvedSpotTarget,
+    showSpotToast,
+    spotActionBusy,
+    t,
+  ]);
 
   useEffect(() => {
     if (isTouchDevice) return;
@@ -642,6 +767,63 @@ export function SceneView3D({
         })}
       </div>
 
+      {/* Projected 2D HTML Ranked Spot Finder Callout Pins (positions updated imperatively) */}
+      {spotFinderMode && rankedSpotPins.length > 0 && (
+        <div className="fm-scene3d-spot-pins-layer">
+          {rankedSpotPins.map((pin) => {
+            const pinId = pin.sample.id;
+            const isActive = activeSpotPinId === pinId;
+            const isBest = pin.rank === 1;
+            const badgeLabel = formatSpotPinBadgeLabel(pin, t);
+            return (
+              <button
+                key={pinId}
+                ref={(el) => {
+                  if (el) {
+                    spotPinNodesRef.current.set(pinId, el);
+                  } else {
+                    spotPinNodesRef.current.delete(pinId);
+                  }
+                  controllerRef.current?.registerSpotPinElement(pinId, el);
+                }}
+                type="button"
+                className={`fm-spot-pin ${isBest ? "is-best" : ""} ${isActive ? "is-active" : ""}`}
+                style={{ visibility: "hidden" }}
+                aria-pressed={isActive}
+                aria-label={`${badgeLabel} — ${formatSpotLocationLabel(pin, floor, placeables, t)}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveSpotPinId((prev) => (prev === pinId ? null : pinId));
+                }}
+              >
+                <span className="fm-spot-pin-pill">
+                  {isBest && <CheckCircle2 size={13} aria-hidden="true" />}
+                  <span>{badgeLabel}</span>
+                </span>
+                <span className="fm-spot-pin-stem" aria-hidden="true" />
+                <span className="fm-spot-pin-dot" aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Active Spot Pin Breakdown Popover */}
+      {spotFinderMode && activeSpotPin && (
+        <SpotPinPopover
+          t={t}
+          language={language}
+          pin={activeSpotPin}
+          floor={floor}
+          placeables={placeables}
+          resolvedTarget={resolvedSpotTarget}
+          busy={spotActionBusy}
+          onMoveHere={onUpsertFlower ? () => void handleMoveFlowerToActivePin() : undefined}
+          onAddHere={onUpsertFlower ? () => void handleAddSpeciesAtActivePin() : undefined}
+          onClose={() => setActiveSpotPinId(null)}
+        />
+      )}
+
       {/* Floating Spot Finder Picker Card (top-left on desktop, above bottom dock on mobile) */}
       {spotFinderMode && (
         <SpotFinderCard
@@ -686,6 +868,11 @@ export function SceneView3D({
 
       {/* Bottom-Center Dock: Single Active Lens Overlay + Floating Lens Switcher */}
       <div className="fm-3d-bottom-dock">
+        {spotToast && (
+          <div className="fm-watering-toast" role="status" aria-live="polite">
+            <span className="fm-watering-toast-text">{spotToast}</span>
+          </div>
+        )}
         {undoToast && (
           <div className="fm-watering-toast" role="status" aria-live="polite">
             <span className="fm-watering-toast-text">
