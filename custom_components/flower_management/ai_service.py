@@ -38,8 +38,9 @@ from .const import (
     DEFAULT_OPENAI_MODEL,
 )
 
-AI_HTTP_TIMEOUT_SECONDS = 45
+AI_HTTP_TIMEOUT_SECONDS = 120
 AI_MAX_RESPONSE_BYTES = 1 * 1024 * 1024  # 1 MB cap on upstream AI JSON responses
+AI_VISION_MAX_SIDE_PX = 768
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
 _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
@@ -113,6 +114,18 @@ class AiServiceError(Exception):
 
 class AiNotConfiguredError(AiServiceError):
     """Raised when neither HA ai_task nor a direct AI provider is configured."""
+
+
+def _format_request_error(
+    provider_label: str, err: Exception, api_key: str | None = None
+) -> str:
+    """Format an HTTP client exception into a non-empty, secret-redacted message."""
+    if isinstance(err, TimeoutError):
+        return f"{provider_label} request timed out after {AI_HTTP_TIMEOUT_SECONDS}s"
+    detail = redact_secret(str(err).strip(), api_key)
+    if not detail:
+        detail = type(err).__name__
+    return f"{provider_label} request failed: {detail}"
 
 
 def redact_secret(message: str, secret: str | None = None) -> str:
@@ -413,9 +426,7 @@ async def _call_gemini_direct(
     except AiServiceError:
         raise
     except Exception as err:  # noqa: BLE001
-        raise AiServiceError(
-            f"Gemini request failed: {redact_secret(str(err), api_key)}"
-        ) from err
+        raise AiServiceError(_format_request_error("Gemini", err, api_key)) from err
 
     try:
         candidates = data.get("candidates") or []
@@ -441,6 +452,7 @@ def _photo_bytes_to_jpeg_data_url(photo_bytes: bytes) -> str:
             rgb = background
         else:
             rgb = img.convert("RGB")
+        rgb.thumbnail((AI_VISION_MAX_SIDE_PX, AI_VISION_MAX_SIDE_PX))
         buf = io.BytesIO()
         rgb.save(buf, format="JPEG", quality=85)
     b64 = base64.b64encode(buf.getvalue()).decode("ascii")
@@ -504,7 +516,7 @@ async def _call_openai_compatible_direct(
             raise
         except Exception as err:  # noqa: BLE001
             raise AiServiceError(
-                f"OpenAI-compatible request failed: {redact_secret(str(err), api_key)}"
+                _format_request_error("OpenAI-compatible", err, api_key)
             ) from err
 
     try:

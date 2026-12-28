@@ -588,3 +588,22 @@ async def test_openai_compatible_bare_origin_and_response_format_retry(
     assert image_part["image_url"]["url"].startswith("data:image/jpeg;base64,")
     assert fake_session.calls[1]["url"] == "http://localhost:1234/v1/chat/completions"
     assert "response_format" not in fake_session.calls[1]["json"]
+
+
+@pytest.mark.asyncio
+async def test_openai_compatible_timeout_reports_clear_message(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    """Empty-str TimeoutError surfaces an explicit timeout message instead of a blank colon."""
+    config_entry.options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+        CONF_AI_API_KEY: "lm-studio",
+        CONF_AI_BASE_URL: "http://localhost:1234",
+        CONF_AI_MODEL: "local-vision-model",
+    }
+    coordinator = await _setup_flower_with_photo(hass, config_entry)
+    hass._http_session = _FakeClientSession(error=TimeoutError())
+
+    with pytest.raises(AiServiceError, match=r"timed out after 120s"):
+        await coordinator.async_ask_ai("f_monstera", language="de")
