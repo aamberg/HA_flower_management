@@ -25,6 +25,7 @@ import type {
   PlaceableItem,
   ThemeMode,
 } from "../../api/types";
+import type { FloorSpotMap } from "../../geometry/spotSampler";
 import { computeSolarPosition, solarPositionToLightDirection } from "../../geometry/sunPosition";
 import { buildSunlightOcclusionScene, type SunlightPortal } from "../../geometry/sunlightEstimate";
 import { getRoomsContainingZones, polygonCentroid } from "../../geometry/pointInPolygon";
@@ -41,6 +42,7 @@ import { buildFloorplanMeshes, type FloorplanSceneHandles } from "./FloorplanMes
 import { buildFurnitureMeshes, type FurnitureSceneHandles } from "./FurnitureSceneBuilder";
 import { buildPlantsMeshes, type PlantsSceneHandles } from "./ProceduralPlantBuilder";
 import { ProgressiveSunlightBaker } from "./ProgressiveSunlightBaker";
+import { buildSpotHeatmapMeshes, type SpotHeatmapSceneHandles } from "./SpotHeatmapBuilder";
 
 export type SceneLifecycleState = "active" | "context_lost" | "disposed";
 export type SceneLightingMode = "Overview" | "WateringRun" | "SunDirect" | "SunRealistic";
@@ -154,6 +156,9 @@ export class SceneController {
   private floorplanHandles: FloorplanSceneHandles | null = null;
   private furnitureHandles: FurnitureSceneHandles | null = null;
   private plantsHandles: PlantsSceneHandles | null = null;
+  private spotMap: FloorSpotMap | null = null;
+  private spotHighlightFlowerId: string | null = null;
+  private spotHeatmapHandles: SpotHeatmapSceneHandles | null = null;
 
   private readonly roomLabelEls = new Map<string, HTMLElement>();
   private readonly zoneLabelEls = new Map<string, HTMLElement>();
@@ -272,6 +277,54 @@ export class SceneController {
       realisticSunLighting: this.realisticSunLighting,
       isTouchDevice: this.isTouchDevice,
     });
+  }
+
+  hasSpotFinderHeatmap(): boolean {
+    return this.spotHeatmapHandles !== null;
+  }
+
+  private disposeSpotHeatmap(): void {
+    if (!this.spotHeatmapHandles) return;
+    this.scene.remove(this.spotHeatmapHandles.root);
+    this.spotHeatmapHandles.dispose();
+    this.spotHeatmapHandles = null;
+  }
+
+  private rebuildSpotHeatmap(): void {
+    this.disposeSpotHeatmap();
+    if (
+      this.lifecycle !== "active" ||
+      !this.floor ||
+      !this.spotMap ||
+      this.spotMap.floor_id !== this.floor.id
+    ) {
+      return;
+    }
+    this.spotHeatmapHandles = buildSpotHeatmapMeshes(
+      this.floor,
+      this.spotMap,
+      this.placeables,
+      this.flowers,
+      this.theme,
+      this.spotHighlightFlowerId,
+    );
+    this.scene.add(this.spotHeatmapHandles.root);
+  }
+
+  setSpotFinderHeatmap(
+    spotMap: FloorSpotMap | null,
+    highlightFlowerId: string | null = null,
+  ): void {
+    if (this.lifecycle === "disposed") return;
+    this.spotMap = spotMap;
+    this.spotHighlightFlowerId = highlightFlowerId;
+    if (this.lifecycle !== "active") return;
+    this.rebuildSpotHeatmap();
+    this.requestRender();
+  }
+
+  clearSpotFinderHeatmap(): void {
+    this.setSpotFinderHeatmap(null, null);
   }
 
   registerRoomLabelElement(roomId: string, el: HTMLElement | null): void {
@@ -642,6 +695,7 @@ export class SceneController {
     this.floorplanHandles?.applyTheme(theme);
     this.furnitureHandles?.applyTheme(theme);
     this.plantsHandles?.applyTheme(theme);
+    this.spotHeatmapHandles?.applyTheme(theme);
     this.requestRender();
   }
 
@@ -675,6 +729,10 @@ export class SceneController {
       this.sunlightBaker.dispose();
       this.sunlightBaker = null;
     }
+
+    this.disposeSpotHeatmap();
+    this.spotMap = null;
+    this.spotHighlightFlowerId = null;
 
     if (this.floorplanHandles) {
       this.scene.remove(this.floorplanHandles.root);
@@ -723,6 +781,14 @@ export class SceneController {
 
     this.rebuildFloorplanMeshes();
 
+    if (this.spotMap && this.spotMap.floor_id !== floor.id) {
+      this.spotMap = null;
+      this.spotHighlightFlowerId = null;
+      this.disposeSpotHeatmap();
+    } else if (this.spotMap) {
+      this.rebuildSpotHeatmap();
+    }
+
     if (isNewFloor) {
       this.resetCamera();
     } else {
@@ -744,6 +810,9 @@ export class SceneController {
 
     // Re-sync plant shadows & vertical guide lines against updated furniture surfaces
     this.rebuildPlants();
+    if (this.spotMap) {
+      this.rebuildSpotHeatmap();
+    }
     this.bakerGeometryDirty = true;
     if (this.getLightingMode() === "SunRealistic") {
       this.applySunLighting();
@@ -779,6 +848,9 @@ export class SceneController {
     this.overlaysDirty = true;
 
     this.rebuildPlants();
+    if (this.spotMap) {
+      this.rebuildSpotHeatmap();
+    }
 
     if (this.hoveredFlowerId && !this.flowerById.has(this.hoveredFlowerId)) {
       this.hoveredFlowerId = null;
@@ -963,6 +1035,9 @@ export class SceneController {
     this.overlaysDirty = true;
     this.applySunLighting();
     this.renderer.shadowMap.needsUpdate = true;
+    if (this.spotMap) {
+      this.rebuildSpotHeatmap();
+    }
     this.callbacks.onContextLostChange?.(false);
     this.requestRender();
   };
@@ -984,6 +1059,10 @@ export class SceneController {
     this.overlaysDirty = false;
     this.lastOverlayCamPos.copy(this.camera.position);
     this.lastOverlayTarget.copy(this.controls.target);
+
+    this.disposeSpotHeatmap();
+    this.spotMap = null;
+    this.spotHighlightFlowerId = null;
 
     if (this.floorplanHandles) {
       const camDist = this.camera.position.distanceTo(this.controls.target);
@@ -1196,6 +1275,10 @@ export class SceneController {
       this.sunlightBaker.dispose();
       this.sunlightBaker = null;
     }
+
+    this.disposeSpotHeatmap();
+    this.spotMap = null;
+    this.spotHighlightFlowerId = null;
 
     if (this.floorplanHandles) {
       this.scene.remove(this.floorplanHandles.root);

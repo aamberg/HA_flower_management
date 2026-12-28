@@ -143,6 +143,7 @@ vi.mock("three/examples/jsm/controls/OrbitControls.js", () => {
 });
 
 import { resolveSceneLightingMode, SceneController } from "../components/three/SceneController";
+import type { FloorSpotMap } from "../geometry/spotSampler";
 
 function makeFloorWithWindow(): Floor {
   return {
@@ -474,5 +475,81 @@ describe("SceneController lifecycle, sunlight baker, and pointer handling", () =
     expect(renderer.shadowMap.needsUpdate).toBe(true);
 
     controller.dispose();
+  });
+
+  it("manages Spot Finder heatmap lifecycle, floor switch cleanup, and WebGL context recovery", () => {
+    const container = new FakeContainer();
+    const controller = new SceneController(container as unknown as HTMLElement, "light", {
+      onSelectFlower: vi.fn(),
+      onHoverChange: vi.fn(),
+    });
+    const canvas = rendererInstances[0]!.domElement;
+    const floor1 = makeFloorWithWindow();
+    controller.setFloorplan(floor1);
+
+    const spotMap: FloorSpotMap = {
+      floor_id: "floor_1",
+      cache_key: "k_floor_1",
+      grid_spacing_m: 0.5,
+      samples: [
+        {
+          id: "s1",
+          x: 2,
+          y: 2,
+          z: 0,
+          surface: "floor",
+          room_id: "r1",
+          zone_id: null,
+          placeable_id: null,
+          sunlight: {
+            spring_min: 60,
+            summer_min: 60,
+            autumn_min: 60,
+            winter_min: 30,
+            spring_indirect_min: 240,
+            summer_indirect_min: 240,
+            autumn_indirect_min: 180,
+            winter_indirect_min: 120,
+            light_level: "bright_indirect",
+            computed_at: "2026-01-01T00:00:00Z",
+          },
+          suitability: {
+            score: 90,
+            band: "great",
+            factors: null,
+            warnings: [],
+            has_issue: false,
+          },
+        },
+      ],
+      best_spots: [],
+    };
+
+    expect(controller.hasSpotFinderHeatmap()).toBe(false);
+    controller.setSpotFinderHeatmap(spotMap);
+    expect(controller.hasSpotFinderHeatmap()).toBe(true);
+
+    // WebGL context loss pauses GPU updates; restoration rebuilds the active heatmap
+    canvas.dispatch("webglcontextlost", { preventDefault: vi.fn() });
+    expect(controller.getLifecycleState()).toBe("context_lost");
+
+    controller.setSpotFinderHeatmap(spotMap, "fl_1");
+    canvas.dispatch("webglcontextrestored", {});
+    expect(controller.getLifecycleState()).toBe("active");
+    expect(controller.hasSpotFinderHeatmap()).toBe(true);
+
+    // Switching to another floor clears stale floor heatmap
+    controller.setFloorplan({ ...floor1, id: "floor_2", name: "Upstairs" });
+    expect(controller.hasSpotFinderHeatmap()).toBe(false);
+
+    // Mismatched floor_id does not mount a heatmap
+    controller.setSpotFinderHeatmap(spotMap);
+    expect(controller.hasSpotFinderHeatmap()).toBe(false);
+
+    // Clear and dispose cleanly
+    controller.clearSpotFinderHeatmap();
+    expect(controller.hasSpotFinderHeatmap()).toBe(false);
+    controller.dispose();
+    expect(controller.getLifecycleState()).toBe("disposed");
   });
 });
