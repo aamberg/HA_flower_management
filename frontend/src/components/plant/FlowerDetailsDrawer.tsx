@@ -68,6 +68,7 @@ import {
   rejectAskAiState,
   resetDraftFieldsFromFlower,
   resolveAskAiState,
+  resolveAutoWaterDetectionPayload,
   resolveDrawerEscapeAction,
   SETUP_DRAFT_FIELDS,
   setDraftFieldValue,
@@ -394,6 +395,7 @@ export function FlowerDetailsDrawer({
     height_m: flower.height_m ?? null,
     watering_interval_days: flower.watering_interval_days,
     adaptive_watering_enabled: Boolean(flower.adaptive_watering_enabled),
+    auto_water_detection_enabled: Boolean(flower.auto_water_detection_enabled),
     due_soon_hours: flower.due_soon_hours,
     moisture_entity_id: flower.moisture_entity_id,
     moisture_low_threshold: flower.moisture_low_threshold,
@@ -459,6 +461,10 @@ export function FlowerDetailsDrawer({
               ? parsedInterval
               : null,
           adaptive_watering_enabled: drafts.adaptiveWatering,
+          auto_water_detection_enabled: resolveAutoWaterDetectionPayload(
+            drafts.moistureEntity,
+            drafts.autoWaterDetection,
+          ),
           due_soon_hours:
             Number.isFinite(parsedDueSoon) && parsedDueSoon >= 0
               ? parsedDueSoon
@@ -1317,8 +1323,20 @@ export function FlowerDetailsDrawer({
                   <ul className="fm-history-list">
                     {historyNewestFirst.map((ev) => (
                       <li key={ev.id} className="fm-history-item">
-                        <div>
-                          <span>{formatDateTime(ev.timestamp, language)}</span>
+                        <div className="fm-history-main">
+                          <div className="fm-history-head">
+                            <span>{formatDateTime(ev.timestamp, language)}</span>
+                            {ev.source === "auto" && (
+                              <span className="fm-history-source-badge fm-history-source-auto">
+                                {t("plant.wateringSourceAuto")}
+                              </span>
+                            )}
+                            {ev.source === "nfc" && (
+                              <span className="fm-history-source-badge fm-history-source-nfc">
+                                {t("plant.wateringSourceNfc")}
+                              </span>
+                            )}
+                          </div>
                           {ev.note && <span className="fm-history-note">{ev.note}</span>}
                         </div>
                         <button
@@ -1454,6 +1472,25 @@ export function FlowerDetailsDrawer({
                     />
                   </label>
                 )}
+
+                <div
+                  className={`fm-form-field fm-form-field-full fm-adaptive-toggle-card ${!drafts.moistureEntity ? "is-disabled" : ""}`}
+                >
+                  <label className="fm-adaptive-toggle-row">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(drafts.moistureEntity) && drafts.autoWaterDetection}
+                      disabled={!drafts.moistureEntity}
+                      onChange={(e) => updateDraft("autoWaterDetection", e.target.checked)}
+                    />
+                    <span>{t("plant.autoWaterDetectionLabel")}</span>
+                  </label>
+                  <p className="fm-adaptive-toggle-hint">
+                    {drafts.moistureEntity
+                      ? t("plant.autoWaterDetectionHint")
+                      : t("plant.autoWaterDetectionNeedsSensor")}
+                  </p>
+                </div>
               </div>
 
               <div className="fm-drawer-setup-divider" />

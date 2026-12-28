@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MockApiClient } from "../api/MockApiClient";
 import type { AiPlantResult, Flower } from "../api/types";
 import {
   clearAskAiSuggestedName,
@@ -10,6 +11,7 @@ import {
   rejectAskAiState,
   resetDraftFieldsFromFlower,
   resolveAskAiState,
+  resolveAutoWaterDetectionPayload,
   resolveDrawerEscapeAction,
   SETUP_DRAFT_FIELDS,
   setDraftFieldValue,
@@ -212,6 +214,46 @@ describe("FlowerDetailsDrawer draft state", () => {
     expect(afterCancelRename.dirtyFields.has("name")).toBe(false);
     expect(afterCancelRename.values.nfcTag).toBe("tag-pending");
     expect(afterCancelRename.dirtyFields.has("nfcTag")).toBe(true);
+  });
+
+  it("tracks autoWaterDetection in Setup drafts and persists it via upsertFlower only when a moisture sensor is linked", async () => {
+    expect(resolveAutoWaterDetectionPayload("", true)).toBe(false);
+    expect(resolveAutoWaterDetectionPayload("   ", true)).toBe(false);
+    expect(resolveAutoWaterDetectionPayload("sensor.soil_1", true)).toBe(true);
+    expect(resolveAutoWaterDetectionPayload("sensor.soil_1", false)).toBe(false);
+
+    const flower = makeFlower({ auto_water_detection_enabled: false });
+    let state = createFlowerDraftState(flower);
+    expect(state.values.autoWaterDetection).toBe(false);
+
+    state = setDraftFieldValue(state, "autoWaterDetection", true);
+    expect(state.dirtyFields.has("autoWaterDetection")).toBe(true);
+
+    const saved = makeFlower({
+      auto_water_detection_enabled: true,
+      updated_at: "2026-01-01T12:00:00Z",
+    });
+    const committed = commitSavedDraftFields(state, saved, SETUP_DRAFT_FIELDS);
+    expect(committed.values.autoWaterDetection).toBe(true);
+    expect(committed.dirtyFields.has("autoWaterDetection")).toBe(false);
+
+    const client = new MockApiClient();
+    const initial = await client.getState();
+    const monstera = initial.data.flowers.flower_monstera!;
+    expect(monstera.auto_water_detection_enabled).toBe(true);
+
+    const updated = await client.upsertFlower({
+      flower_id: monstera.id,
+      floor_id: monstera.floor_id,
+      name: monstera.name,
+      x: monstera.x,
+      y: monstera.y,
+      diameter_m: monstera.diameter_m,
+      moisture_entity_id: monstera.moisture_entity_id,
+      auto_water_detection_enabled: false,
+    });
+    expect(updated.flower.auto_water_detection_enabled).toBe(false);
+    expect(updated.data.flowers[monstera.id]?.auto_water_detection_enabled).toBe(false);
   });
 });
 

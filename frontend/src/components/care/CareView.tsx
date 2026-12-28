@@ -18,6 +18,8 @@ import type {
   WaterBatchEventRef,
 } from "../../api/types";
 import type { Translator } from "../../i18n";
+import { AutoWateredTodayBar } from "./AutoWateredTodayBar";
+import { getAutoWateredTodayItems } from "./careAutoWatered";
 import { CareForecastCard } from "./CareForecastCard";
 import {
   computeCareFilterCounts,
@@ -34,6 +36,7 @@ export interface CareViewProps {
   flowers: Flower[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   onWaterFlower: (flowerId: string) => Promise<void>;
+  onUnwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
   onSnoozeFlower: (flowerId: string, days: number) => Promise<void>;
   onUnsnoozeFlower: (flowerId: string) => Promise<void>;
   onWaterFlowersBatch: (flowerIds: string[]) => Promise<WaterBatchEventRef[]>;
@@ -131,6 +134,7 @@ export function CareView({
   flowers,
   flowerStatuses,
   onWaterFlower,
+  onUnwaterFlower,
   onSnoozeFlower,
   onUnsnoozeFlower,
   onWaterFlowersBatch,
@@ -188,6 +192,17 @@ export function CareView({
   const counts = useMemo(
     () => computeCareFilterCounts(scopedFlowers, flowerStatuses),
     [scopedFlowers, flowerStatuses],
+  );
+
+  const autoWateredTodayItems = useMemo(
+    () =>
+      getAutoWateredTodayItems({
+        floors,
+        selectedFloorId,
+        flowers,
+        unassignedLabel: t("care.unassignedGroup"),
+      }),
+    [floors, selectedFloorId, flowers, t],
   );
 
   // If the user was viewing Unconfigured and all items became configured, fall back cleanly.
@@ -372,6 +387,14 @@ export function CareView({
               );
             })}
           </div>
+
+          <AutoWateredTodayBar
+            t={t}
+            language={language}
+            items={autoWateredTodayItems}
+            onOpenFlowerDetails={onOpenFlowerDetails}
+            onUnwaterFlower={onUnwaterFlower}
+          />
 
           {groups.length === 0 ? (
             <section className="fm-careview-empty">

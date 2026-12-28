@@ -94,6 +94,7 @@ export interface FlowerDraftValues {
   species: string;
   interval: string;
   adaptiveWatering: boolean;
+  autoWaterDetection: boolean;
   dueSoon: string;
   moistureEntity: string;
   moistureThreshold: string;
@@ -110,6 +111,7 @@ export const RENAME_DRAFT_FIELDS: readonly FlowerDraftField[] = ["name", "specie
 export const SETUP_DRAFT_FIELDS: readonly FlowerDraftField[] = [
   "interval",
   "adaptiveWatering",
+  "autoWaterDetection",
   "dueSoon",
   "moistureEntity",
   "moistureThreshold",
@@ -118,6 +120,13 @@ export const SETUP_DRAFT_FIELDS: readonly FlowerDraftField[] = [
   "z",
   "nfcTag",
 ];
+
+export function resolveAutoWaterDetectionPayload(
+  moistureEntity: string,
+  autoWaterDetection: boolean,
+): boolean {
+  return Boolean(moistureEntity.trim()) && autoWaterDetection;
+}
 
 export interface FlowerDraftState {
   flowerId: string;
@@ -132,6 +141,7 @@ export function extractFlowerDraftValues(flower: Flower): FlowerDraftValues {
     species: flower.species ?? "",
     interval: flower.watering_interval_days !== null ? String(flower.watering_interval_days) : "",
     adaptiveWatering: Boolean(flower.adaptive_watering_enabled),
+    autoWaterDetection: Boolean(flower.auto_water_detection_enabled),
     dueSoon: String(flower.due_soon_hours),
     moistureEntity: flower.moisture_entity_id ?? "",
     moistureThreshold:
