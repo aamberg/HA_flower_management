@@ -186,3 +186,36 @@
   color: var(--fm-text);
   cursor: pointer;
 }
+
+@media (max-width: 767px) {
+  .fm-furniture-catalog-bar {
+    width: 100%;
+    padding: 8px 8px 6px;
+  }
+
+  .fm-furniture-catalog-cats {
+    margin-right: 32px;
+  }
+
+  .fm-furniture-catalog-items.is-grid {
+    max-height: calc(100vh - 260px);
+    max-height: calc(100dvh - 260px);
+    padding-bottom: 4px;
+  }
+
+  .fm-catalog-resize-footer {
+    top: 6px;
+    right: 6px;
+    bottom: auto;
+  }
+
+  .fm-catalog-resize-handle {
+    cursor: ns-resize;
+    width: 26px;
+    height: 26px;
+  }
+
+  .fm-catalog-resize-handle svg {
+    transform: scaleY(-1);
+  }
+}

@@ -150,6 +150,22 @@ export function FurnitureCatalogBar({
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
         drag.moved = true;
       }
+      const isMobile =
+        typeof window !== "undefined" &&
+        window.matchMedia("(max-width: 767px)").matches;
+      if (isMobile) {
+        // Mobile catalog is bottom-anchored with handle in upper-right: dragging up adds rows
+        const nextRows = clamp(
+          Math.round(drag.startRows - dy / ROW_STEP_PX),
+          MIN_ROWS,
+          MAX_ROWS,
+        );
+        setSize((prev) =>
+          prev.rows === nextRows ? prev : { ...prev, rows: nextRows },
+        );
+        return;
+      }
+
       const parentWidth =
         containerRef.current?.parentElement?.parentElement?.clientWidth ??
         window.innerWidth;
