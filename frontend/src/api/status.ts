@@ -7,14 +7,17 @@
 
 import { findRoomForPoint, findZoneForPoint, pointInPolygon } from "../geometry/pointInPolygon";
 import type {
+  AdaptiveSeason,
   ComputedFlowerStatus,
   ComputedRoomStatus,
   ComputedZoneStatus,
   Flower,
   FlowerStatusReason,
   FlowerStatusState,
+  RoomClimateReadings,
   RoomStatusState,
   WateringEvent,
+  ZoneClimateReadings,
 } from "./types";
 
 export { findRoomForPoint, findZoneForPoint, pointInPolygon };
@@ -25,6 +28,145 @@ export const DEFAULT_WALL_HEIGHT_M = 2.5;
 export const DEFAULT_WALL_THICKNESS_M = 0.15;
 export const DEFAULT_NORTH_ANGLE_DEG = 0;
 export const DEFAULT_FLOWER_DIAMETER_M = 0.35;
+
+export const ADAPTIVE_SEASON_MULTIPLIERS: Record<AdaptiveSeason, number> = {
+  spring: 1.0,
+  summer: 0.8,
+  autumn: 1.0,
+  winter: 1.35,
+};
+export const ADAPTIVE_FACTOR_MIN = 0.5;
+export const ADAPTIVE_FACTOR_MAX = 2.0;
+export const ADAPTIVE_MIN_INTERVAL_DAYS = 1.0;
+export const ADAPTIVE_BASELINE_TEMP_C = 21.0;
+export const ADAPTIVE_TEMP_SLOPE_PER_C = 0.015;
+export const ADAPTIVE_TEMP_MAX_DELTA = 0.15;
+export const ADAPTIVE_BASELINE_HUMIDITY_PCT = 50.0;
+export const ADAPTIVE_HUMIDITY_SLOPE_PER_PCT = 0.004;
+export const ADAPTIVE_HUMIDITY_MAX_DELTA = 0.12;
+
+function clamp(value: number, low: number, high: number): number {
+  return Math.max(low, Math.min(high, value));
+}
+
+export function getMeteorologicalSeason(nowUtc: Date, latitude?: number | null): AdaptiveSeason {
+  const isSouthern = typeof latitude === "number" && Number.isFinite(latitude) && latitude < 0;
+  let month = nowUtc.getUTCMonth() + 1;
+  if (isSouthern) {
+    month = ((month + 5) % 12) + 1;
+  }
+  if (month === 3 || month === 4 || month === 5) return "spring";
+  if (month === 6 || month === 7 || month === 8) return "summer";
+  if (month === 9 || month === 10 || month === 11) return "autumn";
+  return "winter";
+}
+
+export function normalizeTemperatureC(
+  value: number | null | undefined,
+  unit?: string | null,
+): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return null;
+  }
+  const normalizedUnit = (unit ?? "").trim().toUpperCase();
+  if (normalizedUnit === "°F" || normalizedUnit === "F") {
+    return ((value - 32) * 5) / 9;
+  }
+  return value;
+}
+
+export function resolveFlowerClimateMetrics(
+  flower: Pick<Flower, "room_id" | "zone_id">,
+  roomClimate?: Record<string, RoomClimateReadings> | null,
+  zoneClimate?: Record<string, ZoneClimateReadings> | null,
+): { temperatureC: number | null; humidityPct: number | null } {
+  const zoneEntry = flower.zone_id && zoneClimate ? zoneClimate[flower.zone_id] : undefined;
+  const roomEntry = flower.room_id && roomClimate ? roomClimate[flower.room_id] : undefined;
+
+  let temperatureC: number | null = null;
+  for (const entry of [zoneEntry, roomEntry]) {
+    const reading = entry?.temperature;
+    if (reading?.available && reading.value !== null && Number.isFinite(reading.value)) {
+      const normalized = normalizeTemperatureC(reading.value, reading.unit);
+      if (normalized !== null) {
+        temperatureC = normalized;
+        break;
+      }
+    }
+  }
+
+  let humidityPct: number | null = null;
+  for (const entry of [zoneEntry, roomEntry]) {
+    const reading = entry?.humidity;
+    if (reading?.available && reading.value !== null && Number.isFinite(reading.value)) {
+      humidityPct = reading.value;
+      break;
+    }
+  }
+
+  return { temperatureC, humidityPct };
+}
+
+export interface AdaptiveIntervalResult {
+  effectiveIntervalDays: number;
+  adaptiveFactor: number;
+  season: AdaptiveSeason;
+  climateApplied: boolean;
+}
+
+export function computeAdaptiveInterval(
+  baseIntervalDays: number,
+  nowUtc: Date,
+  options?: {
+    latitude?: number | null;
+    temperatureC?: number | null;
+    humidityPct?: number | null;
+  },
+): AdaptiveIntervalResult {
+  const season = getMeteorologicalSeason(nowUtc, options?.latitude);
+  const seasonFactor = ADAPTIVE_SEASON_MULTIPLIERS[season];
+
+  let tempFactor = 1.0;
+  let climateApplied = false;
+  const tempC = options?.temperatureC;
+  if (typeof tempC === "number" && Number.isFinite(tempC)) {
+    const tempDelta = clamp(
+      (ADAPTIVE_BASELINE_TEMP_C - tempC) * ADAPTIVE_TEMP_SLOPE_PER_C,
+      -ADAPTIVE_TEMP_MAX_DELTA,
+      ADAPTIVE_TEMP_MAX_DELTA,
+    );
+    tempFactor = 1.0 + tempDelta;
+    climateApplied = true;
+  }
+
+  let humidityFactor = 1.0;
+  const humPct = options?.humidityPct;
+  if (typeof humPct === "number" && Number.isFinite(humPct)) {
+    const humDelta = clamp(
+      (humPct - ADAPTIVE_BASELINE_HUMIDITY_PCT) * ADAPTIVE_HUMIDITY_SLOPE_PER_PCT,
+      -ADAPTIVE_HUMIDITY_MAX_DELTA,
+      ADAPTIVE_HUMIDITY_MAX_DELTA,
+    );
+    humidityFactor = 1.0 + humDelta;
+    climateApplied = true;
+  }
+
+  const rawFactor = clamp(
+    seasonFactor * tempFactor * humidityFactor,
+    ADAPTIVE_FACTOR_MIN,
+    ADAPTIVE_FACTOR_MAX,
+  );
+  const adaptiveFactor = Math.round(rawFactor * 1000) / 1000;
+  const effectiveIntervalDays =
+    Math.round(Math.max(ADAPTIVE_MIN_INTERVAL_DAYS, baseIntervalDays * adaptiveFactor) * 100) / 100;
+
+  return {
+    effectiveIntervalDays,
+    adaptiveFactor,
+    season,
+    climateApplied,
+  };
+}
 
 const HEX_COLOR_RE = /^#(?:([0-9a-fA-F]{3})|([0-9a-fA-F]{6}))$/;
 
@@ -126,10 +268,17 @@ export function getLastWatered(wateringHistory: WateringEvent[] | null | undefin
  *    - else -> ok (schedule)
  * 4. Else -> unknown (unconfigured).
  */
+export interface ComputeFlowerStatusOptions {
+  latitude?: number | null;
+  temperatureC?: number | null;
+  humidityPct?: number | null;
+}
+
 export function computeFlowerStatus(
   flower: Flower,
   moistureValue: number | null = null,
   now: Date = new Date(),
+  options?: ComputeFlowerStatusOptions,
 ): ComputedFlowerStatus {
   const { iso: lastWateredAt, date: lastWateredDate } = getLastWatered(flower.watering_history);
 
@@ -140,11 +289,25 @@ export function computeFlowerStatus(
       ? flower.watering_interval_days
       : null;
 
+  const adaptiveEnabled = Boolean(flower.adaptive_watering_enabled);
+  let effectiveIntervalDays: number | null = intervalDays;
+  let adaptiveFactor: number | null = null;
+  let adaptiveSeason: AdaptiveSeason | null = null;
+  let adaptiveClimateApplied = false;
+
+  if (adaptiveEnabled && intervalDays !== null) {
+    const adaptive = computeAdaptiveInterval(intervalDays, now, options);
+    effectiveIntervalDays = adaptive.effectiveIntervalDays;
+    adaptiveFactor = adaptive.adaptiveFactor;
+    adaptiveSeason = adaptive.season;
+    adaptiveClimateApplied = adaptive.climateApplied;
+  }
+
   let nextMs: number | null = null;
   let nextWaterAt: string | null = null;
   let hoursUntilWater: number | null = null;
-  if (intervalDays !== null && lastWateredDate !== null) {
-    nextMs = lastWateredDate.getTime() + intervalDays * 86_400_000;
+  if (effectiveIntervalDays !== null && lastWateredDate !== null) {
+    nextMs = lastWateredDate.getTime() + effectiveIntervalDays * 86_400_000;
     const nextDate = new Date(nextMs);
     nextWaterAt = formatIsoUtc(nextDate);
     hoursUntilWater = Math.round(((nextMs - now.getTime()) / 3_600_000) * 100) / 100;
@@ -215,6 +378,10 @@ export function computeFlowerStatus(
     moisture_value: validMoisture,
     is_snoozed: isSnoozed,
     snoozed_until: snoozedUntil,
+    effective_interval_days: effectiveIntervalDays,
+    adaptive_factor: adaptiveFactor,
+    adaptive_season: adaptiveSeason,
+    adaptive_climate_applied: adaptiveClimateApplied,
   };
 }
 

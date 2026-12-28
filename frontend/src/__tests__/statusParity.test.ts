@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { MockApiClient, createSeededMockData } from "../api/MockApiClient";
 import {
+  computeAdaptiveInterval,
   computeFlowerStatus,
   computeRoomStatus,
   computeZoneStatus,
   findRoomForPoint,
   findZoneForPoint,
+  getMeteorologicalSeason,
   pointInPolygon,
+  resolveFlowerClimateMetrics,
   roundMeters,
 } from "../api/status";
 import {
@@ -715,5 +718,96 @@ describe("MockApiClient", () => {
       nfc_tag_id: "   ",
     });
     expect(cleared.flower.nfc_tag_id).toBeUndefined();
+  });
+
+  it("matches backend adaptive seasonal watering across hemispheres, climate, and clamping", async () => {
+    const summerNow = new Date("2026-07-15T12:00:00.000Z");
+    const winterNow = new Date("2026-12-21T12:00:00.000Z");
+
+    expect(getMeteorologicalSeason(summerNow, 52.5)).toBe("summer");
+    expect(getMeteorologicalSeason(winterNow, 52.5)).toBe("winter");
+    expect(getMeteorologicalSeason(winterNow, -33.8)).toBe("summer");
+    expect(getMeteorologicalSeason(summerNow, -33.8)).toBe("winter");
+    expect(getMeteorologicalSeason(summerNow, null)).toBe("summer");
+
+    const baseFlower = makeFlower({
+      watering_interval_days: 10,
+      adaptive_watering_enabled: false,
+      watering_history: [{ id: "w1", timestamp: "2026-07-10T12:00:00.000Z" }],
+    });
+    const offStatus = computeFlowerStatus(baseFlower, null, summerNow, { latitude: 52.5 });
+    expect(offStatus.effective_interval_days).toBe(10);
+    expect(offStatus.adaptive_factor).toBeNull();
+    expect(offStatus.adaptive_season).toBeNull();
+    expect(offStatus.adaptive_climate_applied).toBe(false);
+
+    const onFlower = makeFlower({
+      watering_interval_days: 10,
+      adaptive_watering_enabled: true,
+      watering_history: [{ id: "w1", timestamp: "2026-07-10T12:00:00.000Z" }],
+    });
+    const onStatus = computeFlowerStatus(onFlower, null, summerNow, { latitude: 52.5 });
+    expect(onStatus.effective_interval_days).toBe(8);
+    expect(onStatus.adaptive_factor).toBe(0.8);
+    expect(onStatus.adaptive_season).toBe("summer");
+    expect(onStatus.adaptive_climate_applied).toBe(false);
+    expect(onStatus.next_water_at).toBe("2026-07-18T12:00:00.000Z");
+
+    // Matches Python test vector: 28°C + 25% RH in Summer -> factor 0.644, 6.44 days
+    const climateStatus = computeFlowerStatus(onFlower, null, summerNow, {
+      latitude: 52.5,
+      temperatureC: 28,
+      humidityPct: 25,
+    });
+    expect(climateStatus.adaptive_factor).toBe(0.644);
+    expect(climateStatus.effective_interval_days).toBe(6.44);
+    expect(climateStatus.adaptive_climate_applied).toBe(true);
+
+    // Clamping: min 1.0 day & factor >= 0.5
+    const clamped = computeAdaptiveInterval(1, summerNow, {
+      latitude: 52.5,
+      temperatureC: 40,
+      humidityPct: 5,
+    });
+    expect(clamped.adaptiveFactor).toBeGreaterThanOrEqual(0.5);
+    expect(clamped.effectiveIntervalDays).toBe(1);
+
+    // Zone climate preferred over room climate, Fahrenheit converted to °C
+    const resolved = resolveFlowerClimateMetrics(
+      { room_id: "r1", zone_id: "z1" },
+      {
+        r1: {
+          temperature: { entity_id: "s.rt", value: 20, unit: "°C", available: true },
+          humidity: { entity_id: "s.rh", value: 60, unit: "%", available: true },
+        },
+      },
+      {
+        z1: {
+          temperature: { entity_id: "s.zt", value: 77, unit: "°F", available: true },
+          humidity: { entity_id: "s.zh", value: null, unit: "%", available: false },
+        },
+      },
+    );
+    expect(resolved.temperatureC).toBe(25);
+    expect(resolved.humidityPct).toBe(60);
+
+    // MockApiClient persists adaptive_watering_enabled and computes adaptive status
+    const client = new MockApiClient({ persist: false });
+    const state = await client.getState();
+    const monstera = state.data.flowers.flower_monstera!;
+    expect(monstera.adaptive_watering_enabled ?? false).toBe(false);
+
+    const enabled = await client.upsertFlower({
+      flower_id: monstera.id,
+      floor_id: monstera.floor_id,
+      name: monstera.name,
+      x: monstera.x,
+      y: monstera.y,
+      diameter_m: monstera.diameter_m,
+      adaptive_watering_enabled: true,
+    });
+    expect(enabled.flower.adaptive_watering_enabled).toBe(true);
+    expect(enabled.flower_statuses[monstera.id]?.adaptive_season).toBeTruthy();
+    expect(enabled.flower_statuses[monstera.id]?.adaptive_climate_applied).toBe(true);
   });
 });

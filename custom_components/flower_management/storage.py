@@ -339,6 +339,7 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
             if flower.get("watering_interval_days") is not None
             else None
         ),
+        "adaptive_watering_enabled": bool(flower.get("adaptive_watering_enabled", False)),
         "due_soon_hours": float(raw_due_soon)
         if raw_due_soon is not None
         else float(DEFAULT_DUE_SOON_HOURS),

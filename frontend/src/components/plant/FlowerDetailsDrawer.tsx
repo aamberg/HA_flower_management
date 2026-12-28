@@ -40,6 +40,7 @@ import {
 } from "../../geometry/sunlightEstimate";
 import type { Translator } from "../../i18n";
 import { extractErrorMessage } from "../../api/errors";
+import { computeAdaptiveInterval, normalizeTemperatureC } from "../../api/status";
 import { WaterNowButton } from "./WaterNowButton";
 import {
   clampPlantHeight,
@@ -61,6 +62,7 @@ import {
   createIdleAskAiState,
   extractFlowerDraftValues,
   type FlowerDraftField,
+  type FlowerDraftValues,
   getAskAiView,
   RENAME_DRAFT_FIELDS,
   rejectAskAiState,
@@ -154,7 +156,7 @@ export function FlowerDetailsDrawer({
   const [draftState, setDraftState] = useState(() => createFlowerDraftState(flower));
   const drafts =
     draftState.flowerId === flower.id ? draftState.values : extractFlowerDraftValues(flower);
-  const updateDraft = (field: FlowerDraftField, value: string) => {
+  const updateDraft = <K extends FlowerDraftField>(field: K, value: FlowerDraftValues[K]) => {
     setDraftState((prev) => {
       const base = prev.flowerId === flower.id ? prev : createFlowerDraftState(flower);
       return setDraftFieldValue(base, field, value);
@@ -391,6 +393,7 @@ export function FlowerDetailsDrawer({
     diameter_m: flower.diameter_m,
     height_m: flower.height_m ?? null,
     watering_interval_days: flower.watering_interval_days,
+    adaptive_watering_enabled: Boolean(flower.adaptive_watering_enabled),
     due_soon_hours: flower.due_soon_hours,
     moisture_entity_id: flower.moisture_entity_id,
     moisture_low_threshold: flower.moisture_low_threshold,
@@ -455,6 +458,7 @@ export function FlowerDetailsDrawer({
             parsedInterval !== null && Number.isFinite(parsedInterval) && parsedInterval > 0
               ? parsedInterval
               : null,
+          adaptive_watering_enabled: drafts.adaptiveWatering,
           due_soon_hours:
             Number.isFinite(parsedDueSoon) && parsedDueSoon >= 0
               ? parsedDueSoon
@@ -683,6 +687,23 @@ export function FlowerDetailsDrawer({
   const activeHumidity =
     climate?.humidity?.available && climate.humidity.value !== null ? climate.humidity : null;
   const hasClimate = Boolean(activeTemp || activeHumidity);
+
+  const adaptivePreview = useMemo(() => {
+    const parsedBase = drafts.interval.trim() ? Number.parseFloat(drafts.interval) : Number.NaN;
+    if (!drafts.adaptiveWatering || !Number.isFinite(parsedBase) || parsedBase <= 0) {
+      return null;
+    }
+    const tempC = activeTemp ? normalizeTemperatureC(activeTemp.value, activeTemp.unit) : null;
+    const humPct = activeHumidity ? activeHumidity.value : null;
+    return {
+      base: parsedBase,
+      ...computeAdaptiveInterval(parsedBase, new Date(), {
+        latitude: location?.latitude,
+        temperatureC: tempC,
+        humidityPct: humPct,
+      }),
+    };
+  }, [drafts.adaptiveWatering, drafts.interval, location?.latitude, activeTemp, activeHumidity]);
 
   return (
     <div
@@ -1164,6 +1185,26 @@ export function FlowerDetailsDrawer({
                       )}
                     </div>
                   )}
+
+                  {flower.adaptive_watering_enabled &&
+                    status?.effective_interval_days !== null &&
+                    status?.effective_interval_days !== undefined &&
+                    status.adaptive_season && (
+                      <div className="fm-adaptive-overview-chip">
+                        <Droplets size={13} aria-hidden="true" />
+                        <span>
+                          {t(
+                            status.adaptive_climate_applied
+                              ? "plant.adaptiveOverviewHintClimate"
+                              : "plant.adaptiveOverviewHint",
+                            {
+                              effective: Number(status.effective_interval_days.toFixed(1)),
+                              season: t(`plant.season.${status.adaptive_season}`),
+                            },
+                          )}
+                        </span>
+                      </div>
+                    )}
                 </section>
               )}
 
@@ -1342,6 +1383,40 @@ export function FlowerDetailsDrawer({
                     onChange={(e) => updateDraft("dueSoon", e.target.value)}
                   />
                 </label>
+
+                <div className="fm-form-field fm-form-field-full fm-adaptive-toggle-card">
+                  <label className="fm-adaptive-toggle-row">
+                    <input
+                      type="checkbox"
+                      checked={drafts.adaptiveWatering}
+                      onChange={(e) => updateDraft("adaptiveWatering", e.target.checked)}
+                    />
+                    <span>{t("plant.adaptiveWateringLabel")}</span>
+                  </label>
+                  <p className="fm-adaptive-toggle-hint">{t("plant.adaptiveWateringHint")}</p>
+                  {drafts.adaptiveWatering &&
+                    (adaptivePreview ? (
+                      <span className="fm-adaptive-preview-pill">
+                        <Droplets size={12} aria-hidden="true" />
+                        <span>
+                          {t(
+                            adaptivePreview.climateApplied
+                              ? "plant.adaptiveWateringPreviewClimate"
+                              : "plant.adaptiveWateringPreview",
+                            {
+                              effective: Number(adaptivePreview.effectiveIntervalDays.toFixed(1)),
+                              base: Number(adaptivePreview.base.toFixed(1)),
+                              season: t(`plant.season.${adaptivePreview.season}`),
+                            },
+                          )}
+                        </span>
+                      </span>
+                    ) : (
+                      <p className="fm-adaptive-toggle-hint">
+                        {t("plant.adaptiveWateringNeedsInterval")}
+                      </p>
+                    ))}
+                </div>
 
                 <label className="fm-form-field fm-form-field-full">
                   <span>{t("plant.moistureSensor")}</span>

@@ -99,7 +99,16 @@ function formatCareHint(
     );
   }
   if (flower.watering_interval_days !== null) {
-    parts.push(t("care.everyDaysHint", { days: flower.watering_interval_days }));
+    if (
+      flower.adaptive_watering_enabled &&
+      status?.effective_interval_days !== null &&
+      status?.effective_interval_days !== undefined
+    ) {
+      const formattedDays = Number(status.effective_interval_days.toFixed(1));
+      parts.push(t("care.everyDaysAdaptiveHint", { days: formattedDays }));
+    } else {
+      parts.push(t("care.everyDaysHint", { days: flower.watering_interval_days }));
+    }
   }
   return parts.length > 0 ? parts.join(" · ") : null;
 }

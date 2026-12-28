@@ -69,6 +69,7 @@ export const en = {
   "care.forecastDayTooltip": "{day}: {count} due",
   "care.forecastCountBadge": "{count} due",
   "care.forecastNoneDue": "Nothing scheduled for watering on this day.",
+  "care.everyDaysAdaptiveHint": "Every {days}d · Adaptive",
 
   "floors.label": "Floor",
   "floors.allFloors": "All Floors",
@@ -374,6 +375,20 @@ export const en = {
   "plant.lightLevel.medium_indirect": "Medium indirect",
   "plant.lightLevel.low_light": "Low light",
   "plant.sunlightFallbackLocation": "Using default location (52.52°, 13.41°).",
+  "plant.adaptiveWateringLabel": "Adaptive seasonal watering",
+  "plant.adaptiveWateringHint":
+    "Adjusts the watering interval for the current season and linked room or zone climate.",
+  "plant.adaptiveWateringNeedsInterval":
+    "Set a base watering interval above to calculate an adaptive schedule.",
+  "plant.adaptiveWateringPreview": "Effective: {effective}d (base {base}d · {season})",
+  "plant.adaptiveWateringPreviewClimate":
+    "Effective: {effective}d (base {base}d · {season} + climate)",
+  "plant.adaptiveOverviewHint": "Adaptive schedule: every {effective}d ({season})",
+  "plant.adaptiveOverviewHintClimate": "Adaptive schedule: every {effective}d ({season} + climate)",
+  "plant.season.spring": "Spring",
+  "plant.season.summer": "Summer",
+  "plant.season.autumn": "Autumn",
+  "plant.season.winter": "Winter",
   "scene3d.resetCamera": "Reset View",
   "scene3d.wallsAuto": "Walls: Auto",
   "scene3d.wallsAllLow": "Walls: All Low",

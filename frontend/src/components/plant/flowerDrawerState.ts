@@ -93,6 +93,7 @@ export interface FlowerDraftValues {
   name: string;
   species: string;
   interval: string;
+  adaptiveWatering: boolean;
   dueSoon: string;
   moistureEntity: string;
   moistureThreshold: string;
@@ -108,6 +109,7 @@ export const RENAME_DRAFT_FIELDS: readonly FlowerDraftField[] = ["name", "specie
 
 export const SETUP_DRAFT_FIELDS: readonly FlowerDraftField[] = [
   "interval",
+  "adaptiveWatering",
   "dueSoon",
   "moistureEntity",
   "moistureThreshold",
@@ -129,6 +131,7 @@ export function extractFlowerDraftValues(flower: Flower): FlowerDraftValues {
     name: flower.name,
     species: flower.species ?? "",
     interval: flower.watering_interval_days !== null ? String(flower.watering_interval_days) : "",
+    adaptiveWatering: Boolean(flower.adaptive_watering_enabled),
     dueSoon: String(flower.due_soon_hours),
     moistureEntity: flower.moisture_entity_id ?? "",
     moistureThreshold:
@@ -175,7 +178,7 @@ export function syncFlowerDraftState(prev: FlowerDraftState, flower: Flower): Fl
   }
   const nextValues: FlowerDraftValues = { ...fresh };
   for (const field of prev.dirtyFields) {
-    nextValues[field] = prev.values[field];
+    assignDraftField(nextValues, field, prev.values[field]);
   }
   return {
     flowerId: flower.id,
@@ -185,10 +188,18 @@ export function syncFlowerDraftState(prev: FlowerDraftState, flower: Flower): Fl
   };
 }
 
-export function setDraftFieldValue(
+function assignDraftField<K extends FlowerDraftField>(
+  target: FlowerDraftValues,
+  field: K,
+  value: FlowerDraftValues[K],
+): void {
+  target[field] = value;
+}
+
+export function setDraftFieldValue<K extends FlowerDraftField>(
   prev: FlowerDraftState,
-  field: FlowerDraftField,
-  value: string,
+  field: K,
+  value: FlowerDraftValues[K],
 ): FlowerDraftState {
   const nextDirty = new Set(prev.dirtyFields);
   nextDirty.add(field);
@@ -221,7 +232,7 @@ export function commitSavedDraftFields(
   const fresh = extractFlowerDraftValues(flower);
   const nextValues: FlowerDraftValues = { ...fresh };
   for (const field of nextDirty) {
-    nextValues[field] = prev.values[field];
+    assignDraftField(nextValues, field, prev.values[field]);
   }
   return {
     flowerId: flower.id,
@@ -248,7 +259,7 @@ export function resetDraftFieldsFromFlower(
   const nextValues: FlowerDraftValues = { ...prev.values };
   for (const field of fields) {
     nextDirty.delete(field);
-    nextValues[field] = fresh[field];
+    assignDraftField(nextValues, field, fresh[field]);
   }
   return {
     ...prev,

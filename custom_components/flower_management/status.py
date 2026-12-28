@@ -24,6 +24,147 @@ from .const import (
     STATUS_UNKNOWN,
 )
 
+ADAPTIVE_SEASON_MULTIPLIERS: dict[str, float] = {
+    "spring": 1.0,
+    "summer": 0.8,
+    "autumn": 1.0,
+    "winter": 1.35,
+}
+ADAPTIVE_FACTOR_MIN = 0.5
+ADAPTIVE_FACTOR_MAX = 2.0
+ADAPTIVE_MIN_INTERVAL_DAYS = 1.0
+ADAPTIVE_BASELINE_TEMP_C = 21.0
+ADAPTIVE_TEMP_SLOPE_PER_C = 0.015
+ADAPTIVE_TEMP_MAX_DELTA = 0.15
+ADAPTIVE_BASELINE_HUMIDITY_PCT = 50.0
+ADAPTIVE_HUMIDITY_SLOPE_PER_PCT = 0.004
+ADAPTIVE_HUMIDITY_MAX_DELTA = 0.12
+
+
+def _clamp(value: float, low: float, high: float) -> float:
+    """Clamp value to [low, high]."""
+    return max(low, min(high, value))
+
+
+def get_meteorological_season(now_utc: datetime, latitude: float | None = None) -> str:
+    """Return hemisphere-aware meteorological season ('spring'|'summer'|'autumn'|'winter')."""
+    is_southern = latitude is not None and math.isfinite(latitude) and latitude < 0.0
+    month = now_utc.month
+    if is_southern:
+        month = ((month + 5) % 12) + 1
+    if month in (3, 4, 5):
+        return "spring"
+    if month in (6, 7, 8):
+        return "summer"
+    if month in (9, 10, 11):
+        return "autumn"
+    return "winter"
+
+
+def normalize_temperature_c(value: float | None, unit: str | None = None) -> float | None:
+    """Normalize a temperature reading to Celsius (converting Fahrenheit when indicated)."""
+    if value is None or not math.isfinite(value):
+        return None
+    normalized_unit = (unit or "").strip().upper()
+    if normalized_unit in ("°F", "F"):
+        return (value - 32.0) * 5.0 / 9.0
+    return value
+
+
+def resolve_flower_climate_metrics(
+    flower: dict[str, Any],
+    room_climate: dict[str, dict[str, Any]] | None = None,
+    zone_climate: dict[str, dict[str, Any]] | None = None,
+) -> tuple[float | None, float | None]:
+    """Resolve live (temperature_c, humidity_pct) for a flower (zone preferred over room)."""
+    zone_id = flower.get("zone_id")
+    room_id = flower.get("room_id")
+    zone_entry = zone_climate.get(str(zone_id)) if zone_climate and zone_id else None
+    room_entry = room_climate.get(str(room_id)) if room_climate and room_id else None
+
+    temp_c: float | None = None
+    for entry in (zone_entry, room_entry):
+        if not isinstance(entry, dict):
+            continue
+        temp_reading = entry.get("temperature")
+        if (
+            isinstance(temp_reading, dict)
+            and temp_reading.get("available")
+            and temp_reading.get("value") is not None
+        ):
+            try:
+                raw_val = float(temp_reading["value"])
+            except (TypeError, ValueError):
+                continue
+            temp_c = normalize_temperature_c(raw_val, temp_reading.get("unit"))
+            if temp_c is not None:
+                break
+
+    humidity_pct: float | None = None
+    for entry in (zone_entry, room_entry):
+        if not isinstance(entry, dict):
+            continue
+        hum_reading = entry.get("humidity")
+        if (
+            isinstance(hum_reading, dict)
+            and hum_reading.get("available")
+            and hum_reading.get("value") is not None
+        ):
+            try:
+                raw_hum = float(hum_reading["value"])
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(raw_hum):
+                humidity_pct = raw_hum
+                break
+
+    return temp_c, humidity_pct
+
+
+def compute_adaptive_interval(
+    base_interval_days: float,
+    now_utc: datetime,
+    latitude: float | None = None,
+    temperature_c: float | None = None,
+    humidity_pct: float | None = None,
+) -> tuple[float, float, str, bool]:
+    """Compute (effective_interval_days, adaptive_factor, season, climate_applied)."""
+    season = get_meteorological_season(now_utc, latitude=latitude)
+    season_factor = ADAPTIVE_SEASON_MULTIPLIERS[season]
+
+    temp_factor = 1.0
+    climate_applied = False
+    if temperature_c is not None and math.isfinite(temperature_c):
+        temp_delta = _clamp(
+            (ADAPTIVE_BASELINE_TEMP_C - temperature_c) * ADAPTIVE_TEMP_SLOPE_PER_C,
+            -ADAPTIVE_TEMP_MAX_DELTA,
+            ADAPTIVE_TEMP_MAX_DELTA,
+        )
+        temp_factor = 1.0 + temp_delta
+        climate_applied = True
+
+    humidity_factor = 1.0
+    if humidity_pct is not None and math.isfinite(humidity_pct):
+        hum_delta = _clamp(
+            (humidity_pct - ADAPTIVE_BASELINE_HUMIDITY_PCT) * ADAPTIVE_HUMIDITY_SLOPE_PER_PCT,
+            -ADAPTIVE_HUMIDITY_MAX_DELTA,
+            ADAPTIVE_HUMIDITY_MAX_DELTA,
+        )
+        humidity_factor = 1.0 + hum_delta
+        climate_applied = True
+
+    adaptive_factor = round(
+        _clamp(
+            season_factor * temp_factor * humidity_factor, ADAPTIVE_FACTOR_MIN, ADAPTIVE_FACTOR_MAX
+        ),
+        3,
+    )
+    effective_interval_days = round(
+        max(ADAPTIVE_MIN_INTERVAL_DAYS, base_interval_days * adaptive_factor),
+        2,
+    )
+    return effective_interval_days, adaptive_factor, season, climate_applied
+
 
 def parse_iso_datetime(value: str | None) -> datetime | None:
     """Parse an ISO 8601 timestamp string into a timezone-aware UTC datetime."""
@@ -72,16 +213,21 @@ def compute_flower_status(
     flower: dict[str, Any],
     moisture_value: float | None = None,
     now: datetime | None = None,
+    *,
+    latitude: float | None = None,
+    temperature_c: float | None = None,
+    humidity_pct: float | None = None,
 ) -> dict[str, Any]:
     """Compute runtime status for a single flower.
 
-    Priority rules (must match MockApiClient.ts):
+    Priority rules (must match frontend/src/api/status.ts):
     1. Active snoozed_until > now -> ok (snoozed), suppressing low_moisture
        and shifting effective next_water_at/hours_until_water to at least snoozed_until.
     2. Else if linked moisture sensor numeric value < moisture_low_threshold
        AND not within the post-watering grace window (MOISTURE_GRACE_HOURS)
        -> overdue (low_moisture).
     3. Else if watering_interval_days > 0 and last_watered_at exists:
+       - Uses effective_interval_days (adaptive when adaptive_watering_enabled is True)
        - hours_until_water <= 0 -> overdue (schedule)
        - hours_until_water <= due_soon_hours -> due_soon (schedule)
        - else -> ok (schedule)
@@ -100,16 +246,35 @@ def compute_flower_status(
     if interval_raw is not None:
         try:
             candidate = float(interval_raw)
-            if candidate > 0:
+            if math.isfinite(candidate) and candidate > 0:
                 interval_days = candidate
         except (TypeError, ValueError):
             interval_days = None
 
+    adaptive_enabled = bool(flower.get("adaptive_watering_enabled", False))
+    effective_interval_days: float | None = interval_days
+    adaptive_factor: float | None = None
+    adaptive_season: str | None = None
+    adaptive_climate_applied = False
+    if adaptive_enabled and interval_days is not None:
+        (
+            effective_interval_days,
+            adaptive_factor,
+            adaptive_season,
+            adaptive_climate_applied,
+        ) = compute_adaptive_interval(
+            interval_days,
+            now_utc,
+            latitude=latitude,
+            temperature_c=temperature_c,
+            humidity_pct=humidity_pct,
+        )
+
     next_dt: datetime | None = None
     next_water_at: str | None = None
     hours_until_water: float | None = None
-    if interval_days is not None and last_watered_dt is not None:
-        next_dt = last_watered_dt + timedelta(days=interval_days)
+    if effective_interval_days is not None and last_watered_dt is not None:
+        next_dt = last_watered_dt + timedelta(days=effective_interval_days)
         next_water_at = format_iso_utc(next_dt)
         hours_until_water = round((next_dt - now_utc).total_seconds() / 3600.0, 2)
 
@@ -184,12 +349,20 @@ def compute_flower_status(
         "moisture_value": valid_moisture,
         "is_snoozed": is_snoozed,
         "snoozed_until": snoozed_until,
+        "effective_interval_days": effective_interval_days,
+        "adaptive_factor": adaptive_factor,
+        "adaptive_season": adaptive_season,
+        "adaptive_climate_applied": adaptive_climate_applied,
     }
 
 
 def compute_next_status_transition(
     flowers: dict[str, dict[str, Any]],
     now: datetime | None = None,
+    *,
+    latitude: float | None = None,
+    room_climate: dict[str, dict[str, Any]] | None = None,
+    zone_climate: dict[str, dict[str, Any]] | None = None,
 ) -> datetime:
     """Return the earliest upcoming UTC datetime when any flower or calendar state changes.
 
@@ -237,6 +410,21 @@ def compute_next_status_transition(
         if interval_days is None:
             continue
 
+        effective_interval = interval_days
+        if flower.get("adaptive_watering_enabled"):
+            temp_c, humidity_pct = resolve_flower_climate_metrics(
+                flower,
+                room_climate=room_climate,
+                zone_climate=zone_climate,
+            )
+            effective_interval, _, _, _ = compute_adaptive_interval(
+                interval_days,
+                now_utc,
+                latitude=latitude,
+                temperature_c=temp_c,
+                humidity_pct=humidity_pct,
+            )
+
         due_soon_raw = flower.get("due_soon_hours")
         due_soon_hours = float(DEFAULT_DUE_SOON_HOURS)
         if due_soon_raw is not None:
@@ -247,7 +435,7 @@ def compute_next_status_transition(
             except (TypeError, ValueError):
                 due_soon_hours = float(DEFAULT_DUE_SOON_HOURS)
 
-        overdue_dt = last_watered_dt + timedelta(days=interval_days)
+        overdue_dt = last_watered_dt + timedelta(days=effective_interval)
         if overdue_dt > now_utc:
             candidates.append(overdue_dt)
         due_soon_dt = overdue_dt - timedelta(hours=due_soon_hours)

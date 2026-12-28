@@ -133,6 +133,7 @@ export interface Flower {
   /** Optional explicit total plant height in meters (0.05–4.00 m). */
   height_m?: number;
   watering_interval_days: number | null;
+  adaptive_watering_enabled?: boolean;
   due_soon_hours: number;
   moisture_entity_id: string | null;
   moisture_low_threshold: number | null;
@@ -217,6 +218,7 @@ export interface PlaceableItem {
 
 export type FlowerStatusState = "ok" | "due_soon" | "overdue" | "unknown";
 export type FlowerStatusReason = "schedule" | "low_moisture" | "snoozed" | "unconfigured";
+export type AdaptiveSeason = "spring" | "summer" | "autumn" | "winter";
 
 export interface ComputedFlowerStatus {
   state: FlowerStatusState;
@@ -227,6 +229,10 @@ export interface ComputedFlowerStatus {
   moisture_value: number | null;
   is_snoozed: boolean;
   snoozed_until: string | null;
+  effective_interval_days?: number | null;
+  adaptive_factor?: number | null;
+  adaptive_season?: AdaptiveSeason | null;
+  adaptive_climate_applied?: boolean;
 }
 
 export type RoomStatusState = "ok" | "due_soon" | "overdue" | "unknown" | "empty";
@@ -314,6 +320,7 @@ export interface UpsertFlowerInput {
   diameter_m: number;
   height_m?: number | null;
   watering_interval_days?: number | null;
+  adaptive_watering_enabled?: boolean;
   due_soon_hours?: number | null;
   moisture_entity_id?: string | null;
   moisture_low_threshold?: number | null;
