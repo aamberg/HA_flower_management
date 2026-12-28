@@ -635,6 +635,13 @@ def _install_ha_stubs() -> None:
         def __init__(self) -> None:
             self.entities: dict[str, Any] = {}
 
+        def async_get_entity_id(self, domain: str, platform: str, unique_id: str) -> str | None:
+            prefix = f"{domain}."
+            for entity_id, entity in self.entities.items():
+                if entity_id.startswith(prefix) and getattr(entity, "unique_id", None) == unique_id:
+                    return entity_id
+            return None
+
         def async_remove(self, entity_id: str) -> None:
             self.entities.pop(entity_id, None)
 

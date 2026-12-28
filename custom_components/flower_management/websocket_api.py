@@ -9,6 +9,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .ai_service import AiNotConfiguredError, AiServiceError
 from .const import (
@@ -21,6 +22,7 @@ from .const import (
     MAX_SNOOZE_DAYS,
     MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
+    SIGNAL_STATE_UPDATED,
     WALL_OPENING_HINGES,
     WALL_OPENING_KINDS,
     WALL_OPENING_SWING_SIDES,
@@ -265,7 +267,7 @@ def ws_subscribe(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Subscribe to live state-change push events."""
+    """Subscribe to live state-change push events (survives config-entry reloads)."""
     coordinator = _get_coordinator(hass)
     if coordinator is None:
         connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
@@ -273,11 +275,14 @@ def ws_subscribe(
 
     @callback
     def _on_state_updated() -> None:
+        active_coordinator = _get_coordinator(hass)
+        if active_coordinator is None:
+            return
         connection.send_message(
-            websocket_api.event_message(msg["id"], coordinator.get_state_payload())
+            websocket_api.event_message(msg["id"], active_coordinator.get_state_payload())
         )
 
-    unsub = coordinator.async_add_listener(_on_state_updated)
+    unsub = async_dispatcher_connect(hass, SIGNAL_STATE_UPDATED, _on_state_updated)
     connection.subscriptions[msg["id"]] = unsub
     connection.send_result(msg["id"], coordinator.get_state_payload())
 

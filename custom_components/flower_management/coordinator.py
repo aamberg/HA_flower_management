@@ -179,6 +179,8 @@ class FlowerManagementCoordinator:
         if self._unsub_moisture is not None:
             self._unsub_moisture()
             self._unsub_moisture = None
+        if self._unloaded:
+            return
 
         tracked: set[str] = {
             str(flower["moisture_entity_id"])
@@ -212,11 +214,15 @@ class FlowerManagementCoordinator:
     @callback
     def _handle_moisture_event(self, _event: Event) -> None:
         """Broadcast updated statuses and climate readings when linked sensors update."""
+        if self._unloaded:
+            return
         self._notify_listeners()
 
     @callback
     def _handle_tag_scanned(self, event: Event) -> None:
         """Handle HA tag_scanned events: record capture and trigger matching flower."""
+        if self._unloaded:
+            return
         raw_tag_id = event.data.get("tag_id") if isinstance(event.data, dict) else None
         if not isinstance(raw_tag_id, str):
             return

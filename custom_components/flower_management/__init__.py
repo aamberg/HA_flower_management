@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 
 from .ai_service import AiServiceError
 from .const import (
@@ -40,6 +41,24 @@ PLATFORMS: list[Platform] = [
 ]
 
 _LOADED_PLATFORMS_KEY = f"{DOMAIN}_loaded_platforms"
+
+_OPTIONAL_PLATFORM_UNIQUE_IDS: dict[Platform, tuple[str, ...]] = {
+    Platform.TODO: (f"{DOMAIN}_care_todo",),
+    Platform.CALENDAR: (f"{DOMAIN}_watering_calendar",),
+}
+
+
+def _cleanup_disabled_optional_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Remove orphaned Calendar/To-Do entity registry entries when disabled in options."""
+    enabled = set(_platforms_for_entry(entry))
+    ent_reg = er.async_get(hass)
+    for platform, unique_ids in _OPTIONAL_PLATFORM_UNIQUE_IDS.items():
+        if platform in enabled:
+            continue
+        for unique_id in unique_ids:
+            entity_id = ent_reg.async_get_entity_id(platform.value, DOMAIN, unique_id)
+            if entity_id:
+                ent_reg.async_remove(entity_id)
 
 
 def _platforms_for_entry(entry: ConfigEntry) -> list[Platform]:
@@ -187,15 +206,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     entry.runtime_data = coordinator
 
-    async_register_websocket_commands(hass)
-    async_register_http_views(hass)
-    await _async_register_frontend(hass)
-    _register_services(hass)
-
     enabled_platforms = _platforms_for_entry(entry)
     hass.data.setdefault(_LOADED_PLATFORMS_KEY, {})[entry.entry_id] = enabled_platforms
-    await hass.config_entries.async_forward_entry_setups(entry, enabled_platforms)
+    try:
+        async_register_websocket_commands(hass)
+        async_register_http_views(hass)
+        await _async_register_frontend(hass)
+        _register_services(hass)
+        await hass.config_entries.async_forward_entry_setups(entry, enabled_platforms)
+    except Exception:
+        hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
+        hass.data.get(_LOADED_PLATFORMS_KEY, {}).pop(entry.entry_id, None)
+        entry.runtime_data = None
+        await coordinator.async_unload()
+        raise
+
+    _cleanup_disabled_optional_entities(hass, entry)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    coordinator._notify_listeners()
     return True
 
 
