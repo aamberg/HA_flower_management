@@ -11644,6 +11644,7 @@ var kn = (0, y.memo)(function({ t: e, angleDeg: t, onChange: n }) {
 					/* @__PURE__ */ (0, J.jsx)("input", {
 						type: "text",
 						inputMode: "decimal",
+						enterKeyHint: "done",
 						className: "fm-compass-input",
 						"aria-label": e("editor.compassInputAria"),
 						value: s,
@@ -27279,58 +27280,88 @@ function xh(e, t, n) {
 		}
 	};
 }
-var Sh = .001, Ch = .35;
+// src/utils/keyboard.ts
+var Sh = /* @__PURE__ */ new Set([
+	"INPUT",
+	"TEXTAREA",
+	"SELECT"
+]);
+function Ch(e) {
+	if (!e || typeof e != "object") return !1;
+	let t = e;
+	if (typeof t.tagName == "string" && Sh.has(t.tagName.toUpperCase()) || t.isContentEditable === !0) return !0;
+	if (typeof t.getAttribute == "function") {
+		let e = t.getAttribute("contenteditable");
+		if (e === "" || e === "true" || e === "plaintext-only") return !0;
+	}
+	return !1;
+}
 function wh(e) {
+	if (typeof e.composedPath == "function") {
+		let t = e.composedPath();
+		for (let e of t) if (Ch(e)) return !0;
+	}
+	return Ch(e.target);
+}
+function Th(e) {
+	(e.key === "Enter" || e.key === "Done") && (e.preventDefault(), e.stopPropagation(), e.currentTarget.blur());
+}
+function Eh(e) {
+	let t = e.querySelector("input:focus, textarea:focus");
+	t instanceof HTMLElement && t.blur();
+}
+var Dh = .001, Oh = .35;
+function kh(e) {
 	return Number(((e.z ?? 0) + e.height_m).toFixed(3));
 }
-function Th(e, t, n) {
+function Ah(e, t, n) {
 	let r = e - n.x, i = t - n.y, a = Math.cos(-n.rotation_rad), o = Math.sin(-n.rotation_rad);
 	return {
 		x: r * a - i * o,
 		y: r * o + i * a
 	};
 }
-function Eh(e, t, n, r = Sh) {
-	let i = Th(e, t, n);
+function jh(e, t, n, r = Dh) {
+	let i = Ah(e, t, n);
 	return Math.abs(i.x) <= n.width_m / 2 + r && Math.abs(i.y) <= n.depth_m / 2 + r;
 }
-function Dh(e, t, n, r) {
+function Mh(e, t, n, r) {
 	let i = null;
-	for (let a of n) r && a.id === r || a.kind === "furniture" && a.can_place_flowers && Eh(e, t, a) && (i === null || wh(a) > wh(i)) && (i = a);
+	for (let a of n) r && a.id === r || a.kind === "furniture" && a.can_place_flowers && jh(e, t, a) && (i === null || kh(a) > kh(i)) && (i = a);
 	return i;
 }
-function Oh(e) {
+function Nh(e) {
 	let { x: t, y: n, placeables: r, defaultElevationM: i = 0, snapToFurnitureSurface: a = !1, wallSnapped: o = !1 } = e;
 	if (a && !o) {
-		let e = Dh(t, n, r);
-		if (e) return wh(e);
+		let e = Mh(t, n, r);
+		if (e) return kh(e);
 	}
 	return Number(i.toFixed(3));
 }
-function kh(e) {
+function Ph(e) {
 	let { item: t, nextX: n, nextY: r, placeables: i, snapToFurnitureSurface: a = !1, wallSnapped: o = !1 } = e, s = t.z ?? 0;
 	if (!a || o) return s;
-	let c = Dh(n, r, i, t.id);
-	if (c) return wh(c);
-	let l = Dh(t.x, t.y, i, t.id);
-	return l && Math.abs(s - wh(l)) <= .005 ? 0 : s;
+	let c = Mh(n, r, i, t.id);
+	if (c) return kh(c);
+	let l = Mh(t.x, t.y, i, t.id);
+	return l && Math.abs(s - kh(l)) <= .005 ? 0 : s;
 }
-function Ah(e, t, n) {
-	let r = Dh(e, t, n);
-	return r ? wh(r) : 0;
+function Fh(e, t, n) {
+	let r = Mh(e, t, n);
+	return r ? kh(r) : 0;
 }
-function jh(e) {
-	let { prevX: t, prevY: n, prevZ: r, nextX: i, nextY: a, placeables: o } = e, s = Dh(i, a, o);
-	if (s) return wh(s);
-	let c = Dh(t, n, o);
-	return c && Math.abs(r - wh(c)) <= .005 ? 0 : r;
+function Ih(e) {
+	let { prevX: t, prevY: n, prevZ: r, nextX: i, nextY: a, placeables: o } = e, s = Mh(i, a, o);
+	if (s) return kh(s);
+	let c = Mh(t, n, o);
+	return c && Math.abs(r - kh(c)) <= .005 ? 0 : r;
 }
-function Mh(e, t, n, r) {
-	let i = Dh(e, t, r);
-	return i && Math.abs(n - wh(i)) <= .005 ? i : null;
+function Lh(e, t, n, r) {
+	let i = Mh(e, t, r);
+	return i && Math.abs(n - kh(i)) <= .005 ? i : null;
 }
-function Nh(e) {
-	let { x: t, y: n, depth_m: r, floor: i, snapRadiusM: a = Ch } = e, o = null, s = 1e400;
+function Rh(e) {
+	let { x: t, y: n, depth_m: r, floor: i, snapRadiusM: a = Oh } = e, o = null, s = 1e400;
 	for (let e of Object.values(i.walls)) {
 		let c = i.vertices[e.start_vertex_id], l = i.vertices[e.end_vertex_id];
 		if (!c || !l) continue;
@@ -27343,7 +27374,7 @@ function Nh(e) {
 		if (p.distance > h || p.distance >= s) continue;
 		let g = u / f, _ = -(d / f), v = g, y = t - p.closest.x, b = n - p.closest.y;
 		y * _ + b * v < 0 && (_ = -_, v = -v);
-		let x = m / 2 + r / 2, S = Number((p.closest.x + _ * x).toFixed(3)), C = Number((p.closest.y + v * x).toFixed(3)), w = Ph(Math.atan2(v, _) - Math.PI / 2);
+		let x = m / 2 + r / 2, S = Number((p.closest.x + _ * x).toFixed(3)), C = Number((p.closest.y + v * x).toFixed(3)), w = zh(Math.atan2(v, _) - Math.PI / 2);
 		s = p.distance, o = {
 			snapped: !0,
 			wallId: e.id,
@@ -27358,59 +27389,59 @@ function Nh(e) {
 		y: n
 	};
 }
-function Ph(e) {
+function zh(e) {
 	let t = e % (Math.PI * 2);
 	return t > Math.PI && (t -= Math.PI * 2), t <= -Math.PI && (t += Math.PI * 2), Number(t.toFixed(4));
 }
-function Fh(e, t = 15) {
+function Bh(e, t = 15) {
 	let n = t * Math.PI / 180;
-	return Ph(Math.round(e / n) * n);
+	return zh(Math.round(e / n) * n);
 }
 // src/components/three/ProceduralPlantBuilder.ts
-var Ih = [
+var Vh = [
 	"leafy",
 	"tall",
 	"succulent",
 	"trailing"
-], Lh = {
+], Hh = {
 	ok: 3054939,
 	due_soon: 0xe09f24,
 	overdue: 0xdc4c46,
 	unknown: 9147813
-}, Rh = [
+}, Uh = [
 	0xc76f4a,
 	0xd8d2c7,
 	9347471,
 	6055022
-], zh = [
+], Wh = [
 	4033363,
 	3110470,
 	5413720
-], Bh = 9276991, Vh = .35, Hh = .05;
-function Uh(e) {
-	return Math.round(Math.max(Hh, Math.min(4, e)) * 1e3) / 1e3;
+], Gh = 9276991, Kh = .35, qh = .05;
+function Jh(e) {
+	return Math.round(Math.max(qh, Math.min(4, e)) * 1e3) / 1e3;
 }
-function Wh(e, t) {
+function Yh(e, t) {
 	let n = Math.max(.14, Math.min(.48, Math.max(.16, Math.min(2, e)) * .62));
 	return Math.min(n, Math.max(.03, t * .55));
 }
-function Gh(e) {
-	let t = Math.max(.16, Math.min(2, e.diameter_m)), n = Math.max(.14, Math.min(.48, t * .62)), r = Jh(e), i;
-	return i = r === "tall" ? n + Math.max(.32, t * 1.15) * 1.15 + t * .2 : r === "succulent" ? n + t * .45 : r === "trailing" ? n + t * .42 : n + t * .56, Math.round(Uh(i) * 100) / 100;
+function Xh(e) {
+	let t = Math.max(.16, Math.min(2, e.diameter_m)), n = Math.max(.14, Math.min(.48, t * .62)), r = $h(e), i;
+	return i = r === "tall" ? n + Math.max(.32, t * 1.15) * 1.15 + t * .2 : r === "succulent" ? n + t * .45 : r === "trailing" ? n + t * .42 : n + t * .56, Math.round(Jh(i) * 100) / 100;
 }
-function Kh(e) {
-	return typeof e.height_m == "number" && Number.isFinite(e.height_m) ? Uh(e.height_m) : Gh(e);
+function Zh(e) {
+	return typeof e.height_m == "number" && Number.isFinite(e.height_m) ? Jh(e.height_m) : Xh(e);
 }
-function qh(e) {
+function Qh(e) {
 	let t = 0x811c9dc5;
 	for (let n = 0; n < e.length; n++) t ^= e.charCodeAt(n), t = Math.imul(t, 16777619);
 	return t >>> 0;
 }
-function Jh(e) {
+function $h(e) {
 	let t = `${e.name} ${e.species ?? ""}`.toLowerCase();
-	return t.includes("fig") || t.includes("ficus") || t.includes("snake") || t.includes("palm") || t.includes("dracaena") ? "tall" : t.includes("succulent") || t.includes("cactus") || t.includes("aloe") || t.includes("echeveria") ? "succulent" : t.includes("fern") || t.includes("pothos") || t.includes("ivy") || t.includes("string") ? "trailing" : t.includes("monstera") || t.includes("basil") || t.includes("philodendron") || t.includes("calathea") ? "leafy" : Ih[qh(e.id) % Ih.length];
+	return t.includes("fig") || t.includes("ficus") || t.includes("snake") || t.includes("palm") || t.includes("dracaena") ? "tall" : t.includes("succulent") || t.includes("cactus") || t.includes("aloe") || t.includes("echeveria") ? "succulent" : t.includes("fern") || t.includes("pothos") || t.includes("ivy") || t.includes("string") ? "trailing" : t.includes("monstera") || t.includes("basil") || t.includes("philodendron") || t.includes("calathea") ? "leafy" : Vh[Qh(e.id) % Vh.length];
 }
-function Yh() {
+function eg() {
 	if (typeof document > "u") return null;
 	let e = document.createElement("canvas");
 	e.width = 64, e.height = 64;
@@ -27421,7 +27452,7 @@ function Yh() {
 	let r = new As(e);
 	return r.generateMipmaps = !1, r.minFilter = Rn, r.magFilter = Rn, r;
 }
-var Xh = class {
+var tg = class {
 	shadowTexture;
 	shadowGeom;
 	shadowMatLight;
@@ -27452,7 +27483,7 @@ var Xh = class {
 	dimmedStemMat;
 	dimmedFoliageMat;
 	constructor() {
-		this.shadowTexture = Yh(), this.shadowGeom = new el(1, 1), this.shadowGeom.rotateX(-Math.PI / 2), this.shadowMatLight = new ss({
+		this.shadowTexture = eg(), this.shadowGeom = new el(1, 1), this.shadowGeom.rotateX(-Math.PI / 2), this.shadowMatLight = new ss({
 			map: this.shadowTexture ?? void 0,
 			color: 0,
 			transparent: !0,
@@ -27474,31 +27505,31 @@ var Xh = class {
 			opacity: .5
 		}), this.ringGeom = new tl(.45, .56, 20), this.ringGeom.rotateX(-Math.PI / 2), this.ringMaterials = {
 			ok: new ss({
-				color: Lh.ok,
+				color: Hh.ok,
 				side: 0
 			}),
 			due_soon: new ss({
-				color: Lh.due_soon,
+				color: Hh.due_soon,
 				side: 0
 			}),
 			overdue: new ss({
-				color: Lh.overdue,
+				color: Hh.overdue,
 				side: 0
 			}),
 			unknown: new ss({
-				color: Lh.unknown,
+				color: Hh.unknown,
 				side: 0
 			})
 		}, this.pulseRingGeom = new tl(.56, .7, 24), this.pulseRingGeom.rotateX(-Math.PI / 2), this.pulseRingMaterials = {
 			overdue: new ss({
-				color: Lh.overdue,
+				color: Hh.overdue,
 				side: 0,
 				transparent: !0,
 				opacity: .55,
 				depthWrite: !1
 			}),
 			due_soon: new ss({
-				color: Lh.due_soon,
+				color: Hh.due_soon,
 				side: 0,
 				transparent: !0,
 				opacity: .55,
@@ -27510,7 +27541,7 @@ var Xh = class {
 			transparent: !0,
 			opacity: .16,
 			depthWrite: !1
-		}), this.hitGeom = new Is(1, 1, 1, 8), this.hitGeom.translate(0, .5, 0), this.hitMat = new ss({ visible: !1 }), this.potGeom = new Is(.48, .35, 1, 10), this.potGeom.translate(0, .5, 0), this.potRimGeom = new Is(.52, .49, .14, 10), this.potRimGeom.translate(0, .96, 0), this.soilGeom = new Fs(.45, 10), this.soilGeom.rotateX(-Math.PI / 2), this.leafBladeGeom = new zs(.5, 0), this.stemGeom = new Is(.05, .07, 1, 6), this.stemGeom.translate(0, .5, 0), this.succulentPetalGeom = new Ls(.24, .65, 5), this.succulentPetalGeom.translate(0, .325, 0), this.potMaterials = Rh.map((e) => new ml({ color: e })), this.soilMat = new ml({ color: 4929576 }), this.stemMat = new ml({ color: 6114359 }), this.foliageHealthyMats = zh.map((e) => new ml({ color: e })), this.foliageOverdueMat = new ml({ color: Bh }), this.dimmedPotMat = new ml({
+		}), this.hitGeom = new Is(1, 1, 1, 8), this.hitGeom.translate(0, .5, 0), this.hitMat = new ss({ visible: !1 }), this.potGeom = new Is(.48, .35, 1, 10), this.potGeom.translate(0, .5, 0), this.potRimGeom = new Is(.52, .49, .14, 10), this.potRimGeom.translate(0, .96, 0), this.soilGeom = new Fs(.45, 10), this.soilGeom.rotateX(-Math.PI / 2), this.leafBladeGeom = new zs(.5, 0), this.stemGeom = new Is(.05, .07, 1, 6), this.stemGeom.translate(0, .5, 0), this.succulentPetalGeom = new Ls(.24, .65, 5), this.succulentPetalGeom.translate(0, .325, 0), this.potMaterials = Uh.map((e) => new ml({ color: e })), this.soilMat = new ml({ color: 4929576 }), this.stemMat = new ml({ color: 6114359 }), this.foliageHealthyMats = Wh.map((e) => new ml({ color: e })), this.foliageOverdueMat = new ml({ color: Gh }), this.dimmedPotMat = new ml({
 			color: 0x9aa2a8,
 			transparent: !0,
 			opacity: .28,
@@ -27542,7 +27573,7 @@ var Xh = class {
 		this.foliageOverdueMat.dispose(), this.dimmedPotMat.dispose(), this.dimmedSoilMat.dispose(), this.dimmedStemMat.dispose(), this.dimmedFoliageMat.dispose();
 	}
 };
-function Zh(e, t, n, r, i, a, o) {
+function ng(e, t, n, r, i, a, o) {
 	let s = o ? .14 : 0;
 	if (t === "tall") {
 		let t = Math.max(.32, n * 1.15), r = new ys(a.stemGeom, a.stemMat);
@@ -27596,10 +27627,10 @@ function Zh(e, t, n, r, i, a, o) {
 	let l = new ys(a.leafBladeGeom, i);
 	return l.position.y = c + n * .22, l.scale.set(n * .48, n * .34, n * .48), e.add(l), n * .56;
 }
-function Qh(e, t, n, r = []) {
+function rg(e, t, n, r = []) {
 	let i = new Ka();
 	i.name = "flowers_root";
-	let a = new Xh(), o = /* @__PURE__ */ new Map(), s = [], c = [], l = [], u = [], d = [], f = !1, p = /* @__PURE__ */ new Set();
+	let a = new tg(), o = /* @__PURE__ */ new Map(), s = [], c = [], l = [], u = [], d = [], f = !1, p = /* @__PURE__ */ new Set();
 	function m() {
 		for (let e of d) {
 			let t = f && (!e.isDue || p.has(e.flowerId));
@@ -27612,9 +27643,9 @@ function Qh(e, t, n, r = []) {
 		}
 	}
 	for (let f of e) {
-		let e = t[f.id], p = e?.state ?? "unknown", m = p === "overdue", h = !e?.is_snoozed && !e?.snoozed_until && (p === "overdue" || p === "due_soon"), g = Math.max(.16, Math.min(2, f.diameter_m)), _ = Math.max(0, f.z ?? 0), v = qh(f.id), y = Jh(f), b = new Ka();
+		let e = t[f.id], p = e?.state ?? "unknown", m = p === "overdue", h = !e?.is_snoozed && !e?.snoozed_until && (p === "overdue" || p === "due_soon"), g = Math.max(.16, Math.min(2, f.diameter_m)), _ = Math.max(0, f.z ?? 0), v = Qh(f.id), y = $h(f), b = new Ka();
 		b.name = `flower_${f.id}`, b.position.set(f.x, 0, f.y);
-		let x = Mh(f.x, f.y, _, r), S = x ? g * 1.16 : g * (1.28 + Math.min(.45, _ * .18)), C = new ys(a.shadowGeom, n === "dark" ? a.shadowMatDark : a.shadowMatLight);
+		let x = Lh(f.x, f.y, _, r), S = x ? g * 1.16 : g * (1.28 + Math.min(.45, _ * .18)), C = new ys(a.shadowGeom, n === "dark" ? a.shadowMatDark : a.shadowMatLight);
 		C.position.y = x ? _ + .004 : .004, C.scale.set(S, 1, S), b.add(C), c.push(C);
 		let w = null;
 		if (_ > .01 && !x) {
@@ -27635,7 +27666,7 @@ function Qh(e, t, n, r = []) {
 				state: e
 			});
 		}
-		let O = typeof f.height_m == "number" && Number.isFinite(f.height_m), k = O ? Uh(f.height_m) : Gh(f), A = g * .62, j = Wh(g, k), M = a.potMaterials[v % a.potMaterials.length], N = new ys(a.potGeom, M);
+		let O = typeof f.height_m == "number" && Number.isFinite(f.height_m), k = O ? Jh(f.height_m) : Xh(f), A = g * .62, j = Yh(g, k), M = a.potMaterials[v % a.potMaterials.length], N = new ys(a.potGeom, M);
 		N.name = "pot", N.scale.set(A, j, A), T.add(N);
 		let P = new ys(a.potRimGeom, M);
 		P.scale.set(A, j, A), T.add(P);
@@ -27643,7 +27674,7 @@ function Qh(e, t, n, r = []) {
 		F.position.y = j * .96, F.scale.set(A, 1, A), T.add(F);
 		let I = new Ka();
 		I.name = "foliage", I.position.y = j, T.add(I);
-		let L = Zh(I, y, g, j, m ? a.foliageOverdueMat : a.foliageHealthyMats[v % a.foliageHealthyMats.length], a, m), R = O ? Math.max(.02, k - j) : L, z = L > .001 ? R / L : 1;
+		let L = ng(I, y, g, j, m ? a.foliageOverdueMat : a.foliageHealthyMats[v % a.foliageHealthyMats.length], a, m), R = O ? Math.max(.02, k - j) : L, z = L > .001 ? R / L : 1;
 		I.scale.set(1, z, 1);
 		let B = j + R, V = [
 			{
@@ -27682,7 +27713,7 @@ function Qh(e, t, n, r = []) {
 			shadowMesh: C,
 			guideMesh: w
 		});
-		let H = Math.max(g * .55, Vh), ee = Math.max(.45, B + .08), te = new ys(a.hitGeom, a.hitMat);
+		let H = Math.max(g * .55, Kh), ee = Math.max(.45, B + .08), te = new ys(a.hitGeom, a.hitMat);
 		te.position.y = _, te.scale.set(H, ee, H), te.userData.flowerId = f.id, b.add(te), s.push(te), i.add(b), o.set(f.id, {
 			flowerId: f.id,
 			root: b,
@@ -27744,7 +27775,7 @@ function Qh(e, t, n, r = []) {
 	};
 }
 // src/components/editor/ColorPickerField.tsx
-var $h = [
+var ig = [
 	{
 		hex: "#f1ede5",
 		label: "Warm Plaster"
@@ -27777,7 +27808,7 @@ var $h = [
 		hex: "#3f4650",
 		label: "Charcoal"
 	}
-], eg = [
+], ag = [
 	{
 		hex: "#f5efe6",
 		label: "Warm Cream"
@@ -27811,7 +27842,7 @@ var $h = [
 		label: "Cool Slate"
 	}
 ];
-function tg({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: i, invalidHint: a, customAriaLabel: o, onChange: s }) {
+function og({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: i, invalidHint: a, customAriaLabel: o, onChange: s }) {
 	let [c, l] = (0, y.useState)(t ?? ""), [u, d] = (0, y.useState)(!1);
 	(0, y.useEffect)(() => {
 		l(t ?? ""), d(!1);
@@ -27874,6 +27905,7 @@ function tg({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: 
 					}
 				}), /* @__PURE__ */ (0, J.jsx)("input", {
 					type: "text",
+					enterKeyHint: "done",
 					className: `fm-input fm-color-hex-input ${u ? "fm-input-invalid" : ""}`,
 					value: c,
 					placeholder: n,
@@ -27890,7 +27922,7 @@ function tg({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: 
 					},
 					onBlur: () => f(c),
 					onKeyDown: (e) => {
-						e.key === "Enter" && (e.preventDefault(), f(c));
+						(e.key === "Enter" || e.key === "Done") && (e.preventDefault(), e.stopPropagation(), e.currentTarget.blur());
 					}
 				})]
 			}),
@@ -27903,7 +27935,7 @@ function tg({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: 
 	});
 }
 // src/components/editor/FurnitureInspectorSection.tsx
-var ng = [
+var sg = [
 	{
 		hex: "#a47a51",
 		label: "Warm Oak"
@@ -27937,7 +27969,7 @@ var ng = [
 		label: "Cognac"
 	}
 ];
-function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
+function cg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 	let i = Em(t.catalog_id), [a, o] = (0, y.useState)(t.label ?? ""), [s, c] = (0, y.useState)(t.width_m.toFixed(2)), [l, u] = (0, y.useState)(t.depth_m.toFixed(2)), [d, f] = (0, y.useState)(t.height_m.toFixed(2)), [p, m] = (0, y.useState)((t.z ?? 0).toFixed(2)), [h, g] = (0, y.useState)(String(Math.round(t.rotation_rad * 180 / Math.PI)));
 	(0, y.useEffect)(() => {
 		o(t.label ?? ""), c(t.width_m.toFixed(2)), u(t.depth_m.toFixed(2)), f(t.height_m.toFixed(2)), m((t.z ?? 0).toFixed(2)), g(String(Math.round(t.rotation_rad * 180 / Math.PI)));
@@ -27976,7 +28008,7 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 		let a = Math.max(n, Math.min(r, i));
 		_({ [e]: a });
 	}, b = (e) => {
-		Number.isFinite(e) && _({ rotation_rad: Ph(e * Math.PI / 180) });
+		Number.isFinite(e) && _({ rotation_rad: zh(e * Math.PI / 180) });
 	}, x = (e) => {
 		let n = t.rotation_rad * 180 / Math.PI;
 		b(Math.round(n + e));
@@ -27989,14 +28021,13 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 				className: "fm-field",
 				children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.furnitureLabel") }), /* @__PURE__ */ (0, J.jsx)("input", {
 					type: "text",
+					enterKeyHint: "done",
 					className: "fm-input",
 					value: a,
 					placeholder: i ? e(i.labelKey) : "",
 					onChange: (e) => o(e.target.value),
 					onBlur: () => _({ label: a.trim() || null }),
-					onKeyDown: (e) => {
-						e.key === "Enter" && _({ label: a.trim() || null });
-					}
+					onKeyDown: Th
 				})]
 			}),
 			/* @__PURE__ */ (0, J.jsxs)("div", {
@@ -28006,6 +28037,7 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 						className: "fm-field",
 						children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.furnitureWidth") }), /* @__PURE__ */ (0, J.jsx)("input", {
 							type: "number",
+							enterKeyHint: "done",
 							step: "0.05",
 							min: "0.1",
 							max: "10",
@@ -28013,15 +28045,14 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 							value: s,
 							onChange: (e) => c(e.target.value),
 							onBlur: () => v("width_m", s, .1, 10),
-							onKeyDown: (e) => {
-								e.key === "Enter" && v("width_m", s, .1, 10);
-							}
+							onKeyDown: Th
 						})]
 					}),
 					/* @__PURE__ */ (0, J.jsxs)("label", {
 						className: "fm-field",
 						children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.furnitureDepth") }), /* @__PURE__ */ (0, J.jsx)("input", {
 							type: "number",
+							enterKeyHint: "done",
 							step: "0.05",
 							min: "0.1",
 							max: "10",
@@ -28029,15 +28060,14 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 							value: l,
 							onChange: (e) => u(e.target.value),
 							onBlur: () => v("depth_m", l, .1, 10),
-							onKeyDown: (e) => {
-								e.key === "Enter" && v("depth_m", l, .1, 10);
-							}
+							onKeyDown: Th
 						})]
 					}),
 					/* @__PURE__ */ (0, J.jsxs)("label", {
 						className: "fm-field",
 						children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.furnitureHeight") }), /* @__PURE__ */ (0, J.jsx)("input", {
 							type: "number",
+							enterKeyHint: "done",
 							step: "0.05",
 							min: "0.05",
 							max: "4",
@@ -28045,9 +28075,7 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 							value: d,
 							onChange: (e) => f(e.target.value),
 							onBlur: () => v("height_m", d, .05, 4),
-							onKeyDown: (e) => {
-								e.key === "Enter" && v("height_m", d, .05, 4);
-							}
+							onKeyDown: Th
 						})]
 					})
 				]
@@ -28070,14 +28098,13 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 						}),
 						/* @__PURE__ */ (0, J.jsx)("input", {
 							type: "number",
+							enterKeyHint: "done",
 							step: "15",
 							className: "fm-input fm-rotation-input",
 							value: h,
 							onChange: (e) => g(e.target.value),
 							onBlur: () => b(Number.parseFloat(h)),
-							onKeyDown: (e) => {
-								e.key === "Enter" && b(Number.parseFloat(h));
-							}
+							onKeyDown: Th
 						}),
 						/* @__PURE__ */ (0, J.jsxs)("button", {
 							type: "button",
@@ -28093,11 +28120,11 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 					]
 				})]
 			}),
-			/* @__PURE__ */ (0, J.jsx)(tg, {
+			/* @__PURE__ */ (0, J.jsx)(og, {
 				label: e("inspector.furnitureColor"),
 				value: t.color,
 				defaultPreviewHex: i?.defaultColor ?? "#a47a51",
-				presets: ng,
+				presets: sg,
 				resetLabel: e("inspector.colorReset"),
 				invalidHint: e("inspector.colorInvalid"),
 				customAriaLabel: e("inspector.colorCustomAria"),
@@ -28125,6 +28152,7 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 					/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.furnitureElevation") }),
 					/* @__PURE__ */ (0, J.jsx)("input", {
 						type: "number",
+						enterKeyHint: "done",
 						step: "0.05",
 						min: "0",
 						max: "20",
@@ -28135,12 +28163,7 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 							let e = Number.parseFloat(p);
 							Number.isFinite(e) && _({ z: Math.max(0, Math.min(20, e)) });
 						},
-						onKeyDown: (e) => {
-							if (e.key === "Enter") {
-								let e = Number.parseFloat(p);
-								Number.isFinite(e) && _({ z: Math.max(0, Math.min(20, e)) });
-							}
-						}
+						onKeyDown: Th
 					}),
 					/* @__PURE__ */ (0, J.jsxs)("div", {
 						className: "fm-preset-row",
@@ -28183,7 +28206,7 @@ function rg({ t: e, item: t, onUpdate: n, onDelete: r }) {
 	});
 }
 // src/components/editor/InspectorPanel.tsx
-function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, selection: a, onClose: o, onResizeWall: s, onDeleteWall: c, onSetWallColor: l, onSelectOpening: u, onUpdateOpening: d, onDeleteOpening: f, onRenameRoom: p, onSetRoomColor: m, onSetRoomClimate: h, roomClimate: g, zoneClimate: _, openingStates: v = {}, temperatureSensors: b, humiditySensors: x, openingSensors: S = [], onUpdateZone: C, onDeleteZone: w, zoneError: T, onUpdateFlower: E, onWaterFlower: O, onDeleteFlower: k, onOpenFlowerDetails: A, onUpsertPlaceable: j, onDeletePlaceable: M }) {
+function lg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, selection: a, onClose: o, onResizeWall: s, onDeleteWall: c, onSetWallColor: l, onSelectOpening: u, onUpdateOpening: d, onDeleteOpening: f, onRenameRoom: p, onSetRoomColor: m, onSetRoomClimate: h, roomClimate: g, zoneClimate: _, openingStates: v = {}, temperatureSensors: b, humiditySensors: x, openingSensors: S = [], onUpdateZone: C, onDeleteZone: w, zoneError: T, onUpdateFlower: E, onWaterFlower: O, onDeleteFlower: k, onOpenFlowerDetails: A, onUpsertPlaceable: j, onDeletePlaceable: M }) {
 	let N = a?.kind === "wall" ? t.walls[a.id] : void 0, P = a?.kind === "opening" ? t.walls[a.wallId] : void 0, F = a?.kind === "opening" ? P?.openings?.find((e) => e.id === a.id) : void 0, I = a?.kind === "room" ? t.rooms[a.id] : void 0, R = a?.kind === "zone" ? t.zones?.[a.id] : void 0, z = a?.kind === "flower" ? n.find((e) => e.id === a.id) : void 0, B = a?.kind === "furniture" ? r.find((e) => e.id === a.id) : void 0, V = N ? gh(t, N.id) : null, H = P ? gh(t, P.id) : null, [ee, te] = (0, y.useState)(""), [ne, re] = (0, y.useState)(!0), [ie, ae] = (0, y.useState)(""), [oe, se] = (0, y.useState)(""), [U, W] = (0, y.useState)(""), [ce, le] = (0, y.useState)(""), [ue, de] = (0, y.useState)(""), [fe, pe] = (0, y.useState)(""), [G, me] = (0, y.useState)(""), [ge, K] = (0, y.useState)("0.35"), [_e, q] = (0, y.useState)("0.50"), [ve, ye] = (0, y.useState)("0.00");
 	(0, y.useEffect)(() => {
 		V !== null && te(V.toFixed(2));
@@ -28200,7 +28223,7 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	}, [I?.id, I?.name]), (0, y.useEffect)(() => {
 		R && pe(R.name);
 	}, [R?.id, R?.name]), (0, y.useEffect)(() => {
-		z && (me(z.name), K(z.diameter_m.toFixed(2)), q(Kh(z).toFixed(2)), ye((z.z ?? 0).toFixed(2)));
+		z && (me(z.name), K(z.diameter_m.toFixed(2)), q(Zh(z).toFixed(2)), ye((z.z ?? 0).toFixed(2)));
 	}, [
 		z?.id,
 		z?.name,
@@ -28245,13 +28268,14 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							onSubmit: (e) => {
 								e.preventDefault();
 								let t = Number.parseFloat(ee);
-								Number.isFinite(t) && t >= .05 && s(N.id, t, ne);
+								Number.isFinite(t) && t >= .05 && s(N.id, t, ne), Eh(e.currentTarget);
 							},
 							children: [
 								/* @__PURE__ */ (0, J.jsxs)("label", {
 									className: "fm-field",
 									children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.wallLength") }), /* @__PURE__ */ (0, J.jsx)("input", {
 										type: "number",
+										enterKeyHint: "done",
 										className: "fm-input",
 										min: "0.05",
 										max: "100",
@@ -28298,11 +28322,11 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								})
 							})]
 						}),
-						/* @__PURE__ */ (0, J.jsx)(tg, {
+						/* @__PURE__ */ (0, J.jsx)(og, {
 							label: e("inspector.wallColor"),
 							value: N.color,
 							defaultPreviewHex: "#f1ede5",
-							presets: $h,
+							presets: ig,
 							resetLabel: e("inspector.colorReset"),
 							invalidHint: e("inspector.colorInvalid"),
 							customAriaLabel: e("inspector.colorCustomAria"),
@@ -28364,6 +28388,7 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								className: "fm-field",
 								children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.openingWidth") }), /* @__PURE__ */ (0, J.jsx)("input", {
 									type: "number",
+									enterKeyHint: "done",
 									className: "fm-input",
 									min: .2,
 									max: Math.min(10, H ?? 10),
@@ -28376,12 +28401,14 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 											...F,
 											width_m: e
 										});
-									}
+									},
+									onKeyDown: Th
 								})]
 							}), /* @__PURE__ */ (0, J.jsxs)("label", {
 								className: "fm-field",
 								children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.openingOffset") }), /* @__PURE__ */ (0, J.jsx)("input", {
 									type: "number",
+									enterKeyHint: "done",
 									className: "fm-input",
 									min: "0",
 									max: H ?? 100,
@@ -28394,7 +28421,8 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 											...F,
 											offset_m: e
 										});
-									}
+									},
+									onKeyDown: Th
 								})]
 							})]
 						}),
@@ -28404,6 +28432,7 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								className: "fm-field",
 								children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.openingHeight") }), /* @__PURE__ */ (0, J.jsx)("input", {
 									type: "number",
+									enterKeyHint: "done",
 									className: "fm-input",
 									min: "0.1",
 									max: t.wall_height_m,
@@ -28423,12 +28452,14 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 											...F,
 											height_m: n
 										});
-									}
+									},
+									onKeyDown: Th
 								})]
 							}), /* @__PURE__ */ (0, J.jsxs)("label", {
 								className: "fm-field",
 								children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.openingSill") }), /* @__PURE__ */ (0, J.jsx)("input", {
 									type: "number",
+									enterKeyHint: "done",
 									className: "fm-input",
 									min: "0",
 									max: Math.max(0, t.wall_height_m - .1),
@@ -28448,7 +28479,8 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 											...F,
 											sill_height_m: n
 										});
-									}
+									},
+									onKeyDown: Th
 								})]
 							})]
 						}),
@@ -28582,12 +28614,13 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						/* @__PURE__ */ (0, J.jsxs)("form", {
 							className: "fm-inspector-form",
 							onSubmit: (e) => {
-								e.preventDefault(), ue.trim() && p(I.id, ue.trim());
+								e.preventDefault(), ue.trim() && p(I.id, ue.trim()), Eh(e.currentTarget);
 							},
 							children: [/* @__PURE__ */ (0, J.jsxs)("label", {
 								className: "fm-field",
 								children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.roomName") }), /* @__PURE__ */ (0, J.jsx)("input", {
 									type: "text",
+									enterKeyHint: "done",
 									className: "fm-input",
 									value: ue,
 									onChange: (e) => de(e.target.value)
@@ -28598,17 +28631,17 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								children: e("inspector.saveRoom")
 							})]
 						}),
-						/* @__PURE__ */ (0, J.jsx)(tg, {
+						/* @__PURE__ */ (0, J.jsx)(og, {
 							label: e("inspector.roomColor"),
 							value: I.floor_color,
 							defaultPreviewHex: "#f5efe6",
-							presets: eg,
+							presets: ag,
 							resetLabel: e("inspector.colorReset"),
 							invalidHint: e("inspector.colorInvalid"),
 							customAriaLabel: e("inspector.colorCustomAria"),
 							onChange: (e) => m(I.id, e)
 						}),
-						/* @__PURE__ */ (0, J.jsx)(og, {
+						/* @__PURE__ */ (0, J.jsx)(dg, {
 							t: e,
 							temperatureEntityId: I.temperature_entity_id ?? null,
 							humidityEntityId: I.humidity_entity_id ?? null,
@@ -28639,12 +28672,13 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								t && t !== R.name && C({
 									...R,
 									name: t
-								});
+								}), Eh(e.currentTarget);
 							},
 							children: [/* @__PURE__ */ (0, J.jsxs)("label", {
 								className: "fm-field",
 								children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.zoneName") }), /* @__PURE__ */ (0, J.jsx)("input", {
 									type: "text",
+									enterKeyHint: "done",
 									className: "fm-input",
 									value: fe,
 									onChange: (e) => pe(e.target.value),
@@ -28666,11 +28700,11 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							className: "fm-error",
 							children: T
 						}),
-						/* @__PURE__ */ (0, J.jsx)(tg, {
+						/* @__PURE__ */ (0, J.jsx)(og, {
 							label: e("inspector.zoneColor"),
 							value: R.floor_color,
 							defaultPreviewHex: "#0d9488",
-							presets: eg,
+							presets: ag,
 							resetLabel: e("inspector.colorReset"),
 							invalidHint: e("inspector.colorInvalid"),
 							customAriaLabel: e("inspector.colorCustomAria"),
@@ -28679,7 +28713,7 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								e ? t.floor_color = e : delete t.floor_color, C(t);
 							}
 						}),
-						/* @__PURE__ */ (0, J.jsx)(og, {
+						/* @__PURE__ */ (0, J.jsx)(dg, {
 							t: e,
 							temperatureEntityId: R.temperature_entity_id ?? null,
 							humidityEntityId: R.humidity_entity_id ?? null,
@@ -28705,6 +28739,7 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										}),
 										/* @__PURE__ */ (0, J.jsx)("input", {
 											type: "number",
+											enterKeyHint: "done",
 											className: "fm-input",
 											step: "0.05",
 											"aria-label": `X ${n + 1}`,
@@ -28720,10 +28755,12 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 													...R,
 													points: i
 												});
-											}
+											},
+											onKeyDown: Th
 										}, `${R.id}-${n}-x-${t.x}`),
 										/* @__PURE__ */ (0, J.jsx)("input", {
 											type: "number",
+											enterKeyHint: "done",
 											className: "fm-input",
 											step: "0.05",
 											"aria-label": `Y ${n + 1}`,
@@ -28739,7 +28776,8 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 													...R,
 													points: i
 												});
-											}
+											},
+											onKeyDown: Th
 										}, `${R.id}-${n}-y-${t.y}`),
 										/* @__PURE__ */ (0, J.jsx)("button", {
 											type: "button",
@@ -28792,19 +28830,21 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							onSubmit: (e) => {
 								e.preventDefault();
 								let t = G.trim();
-								t && t !== z.name && E(z, { name: t });
+								t && t !== z.name && E(z, { name: t }), Eh(e.currentTarget);
 							},
 							children: /* @__PURE__ */ (0, J.jsxs)("label", {
 								className: "fm-field",
 								children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.flowerName") }), /* @__PURE__ */ (0, J.jsx)("input", {
 									type: "text",
+									enterKeyHint: "done",
 									className: "fm-input",
 									value: G,
 									onChange: (e) => me(e.target.value),
 									onBlur: () => {
 										let e = G.trim();
 										e && e !== z.name && E(z, { name: e });
-									}
+									},
+									onKeyDown: Th
 								})]
 							})
 						}),
@@ -28841,6 +28881,7 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 									}
 								}), /* @__PURE__ */ (0, J.jsx)("input", {
 									type: "number",
+									enterKeyHint: "done",
 									className: "fm-input fm-input-num",
 									min: "0.05",
 									max: "5.0",
@@ -28850,7 +28891,8 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										K(e.target.value);
 										let t = Number.parseFloat(e.target.value);
 										Number.isFinite(t) && t >= .05 && t <= 5 && E(z, { diameter_m: t });
-									}
+									},
+									onKeyDown: Th
 								})]
 							})]
 						}),
@@ -28863,16 +28905,17 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 									min: .05,
 									max: 2.5,
 									step: "0.05",
-									value: Math.min(2.5, Kh(z)),
+									value: Math.min(2.5, Zh(z)),
 									onChange: (e) => {
 										let t = Number.parseFloat(e.target.value);
 										if (Number.isFinite(t)) {
-											let e = Uh(t);
+											let e = Jh(t);
 											q(e.toFixed(2)), E(z, { height_m: e });
 										}
 									}
 								}), /* @__PURE__ */ (0, J.jsx)("input", {
 									type: "number",
+									enterKeyHint: "done",
 									className: "fm-input fm-input-num",
 									min: .05,
 									max: 4,
@@ -28881,8 +28924,9 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 									onChange: (e) => {
 										q(e.target.value);
 										let t = Number.parseFloat(e.target.value);
-										Number.isFinite(t) && t >= .05 && t <= 4 && E(z, { height_m: Uh(t) });
-									}
+										Number.isFinite(t) && t >= .05 && t <= 4 && E(z, { height_m: Jh(t) });
+									},
+									onKeyDown: Th
 								})]
 							})]
 						}),
@@ -28904,6 +28948,7 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										}
 									}), /* @__PURE__ */ (0, J.jsx)("input", {
 										type: "number",
+										enterKeyHint: "done",
 										className: "fm-input fm-input-num",
 										min: "0",
 										max: t.wall_height_m,
@@ -28913,7 +28958,8 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 											ye(e.target.value);
 											let n = Number.parseFloat(e.target.value);
 											Number.isFinite(n) && n >= 0 && n <= t.wall_height_m && E(z, { z: n });
-										}
+										},
+										onKeyDown: Th
 									})]
 								}),
 								/* @__PURE__ */ (0, J.jsx)("div", {
@@ -28971,7 +29017,7 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						})
 					]
 				}),
-				B && j && M && /* @__PURE__ */ (0, J.jsx)(rg, {
+				B && j && M && /* @__PURE__ */ (0, J.jsx)(cg, {
 					t: e,
 					item: B,
 					onUpdate: j,
@@ -28981,7 +29027,7 @@ function ig({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		})]
 	}) : null;
 }
-function ag(e, t, n) {
+function ug(e, t, n) {
 	if (!t) return null;
 	if (!e || !e.available || e.value === null) return {
 		text: n("inspector.sensorUnavailable"),
@@ -28993,8 +29039,8 @@ function ag(e, t, n) {
 		unavailable: !1
 	};
 }
-function og({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureReading: r, humidityReading: i, temperatureSensors: a, humiditySensors: o, onChange: s }) {
-	let c = ag(r, t, e), l = ag(i, n, e), u = !!t && !a.some((e) => e.entity_id === t), d = !!n && !o.some((e) => e.entity_id === n);
+function dg({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureReading: r, humidityReading: i, temperatureSensors: a, humiditySensors: o, onChange: s }) {
+	let c = ug(r, t, e), l = ug(i, n, e), u = !!t && !a.some((e) => e.entity_id === t), d = !!n && !o.some((e) => e.entity_id === n);
 	return /* @__PURE__ */ (0, J.jsxs)("div", {
 		className: "fm-climate-fields",
 		children: [
@@ -29073,7 +29119,7 @@ function og({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureRead
 		]
 	});
 }
-var sg = (0, y.memo)(ig), cg = (0, y.memo)(function({ viewport: e, zoom: t, scale: n, pan: r, axisRulers: i, minorPatternRef: a, majorPatternRef: o }) {
+var fg = (0, y.memo)(lg), pg = (0, y.memo)(function({ viewport: e, zoom: t, scale: n, pan: r, axisRulers: i, minorPatternRef: a, majorPatternRef: o }) {
 	let s = (0, y.useId)(), c = `fm-grid-minor-${s}`, l = `fm-grid-major-${s}`, u = Math.max(4, (t >= .7 ? .2 : .5) * n), d = Math.max(8, n), f = `translate(${r.x}, ${r.y})`;
 	return /* @__PURE__ */ (0, J.jsxs)("g", {
 		className: "fm-grid-layer",
@@ -29132,19 +29178,19 @@ var sg = (0, y.memo)(ig), cg = (0, y.memo)(function({ viewport: e, zoom: t, scal
 			}, `hy-${e.y}`))
 		]
 	});
-}), lg = .25, ug = .55, dg = .55, fg = .45;
-function pg(e) {
-	return Math.max(lg, Math.min(4, e));
+}), mg = .25, hg = .55, gg = .55, _g = .45;
+function vg(e) {
+	return Math.max(mg, Math.min(4, e));
 }
-function mg(e) {
+function yg(e) {
 	return {
-		showDimPills: e >= ug,
-		showElevationBadges: e >= dg,
-		showFlowerLabels: e >= fg
+		showDimPills: e >= hg,
+		showElevationBadges: e >= gg,
+		showFlowerLabels: e >= _g
 	};
 }
-function hg(e, t, n, r, i, a) {
-	let o = Math.hypot(t.x - e.x, t.y - e.y), s = Math.hypot(r.x - n.x, r.y - n.y), c = Math.max(lg, a), l = pg(o > 1e-4 ? s / o * c : c), u = l / c, d = (e.x + t.x) / 2, f = (e.y + t.y) / 2, p = (n.x + r.x) / 2, m = (n.y + r.y) / 2, h = p - (d - i.x) * u, g = m - (f - i.y) * u;
+function bg(e, t, n, r, i, a) {
+	let o = Math.hypot(t.x - e.x, t.y - e.y), s = Math.hypot(r.x - n.x, r.y - n.y), c = Math.max(mg, a), l = vg(o > 1e-4 ? s / o * c : c), u = l / c, d = (e.x + t.x) / 2, f = (e.y + t.y) / 2, p = (n.x + r.x) / 2, m = (n.y + r.y) / 2, h = p - (d - i.x) * u, g = m - (f - i.y) * u;
 	return {
 		zoom: l,
 		pan: {
@@ -29156,7 +29202,7 @@ function hg(e, t, n, r, i, a) {
 		gestureTy: g
 	};
 }
-function gg(e, t, n) {
+function xg(e, t, n) {
 	let r = t >= 40 ? 1 : t >= 22 ? 2 : 5, i = -n.x / t, a = (e.width - n.x) / t, o = -n.y / t, s = (e.height - n.y) / t, c = Math.floor(i / r) * r, l = Math.ceil(a / r) * r, u = Math.floor(o / r) * r, d = Math.ceil(s / r) * r, f = [], p = [];
 	for (let i = c; i <= l; i += r) {
 		let r = i * t + n.x;
@@ -29178,15 +29224,15 @@ function gg(e, t, n) {
 		horizontals: p
 	};
 }
-function _g(e, t, n) {
+function Sg(e, t, n) {
 	if (!t) return oh(e);
 	let r = n ? .01 : .1;
 	return oh(Math.round(e / r) * r);
 }
-function vg(e) {
+function Cg(e) {
 	return e === "overdue" ? "var(--fm-status-overdue)" : e === "due_soon" ? "var(--fm-status-due)" : e === "ok" ? "var(--fm-status-ok)" : "var(--fm-status-unknown)";
 }
-function yg(e, t) {
+function wg(e, t) {
 	let n = Object.values(e);
 	if (n.length === 0) return {
 		zoom: 1,
@@ -29197,7 +29243,7 @@ function yg(e, t) {
 	};
 	let r = 1e400, i = 1e400, a = -1e400, o = -1e400;
 	for (let e of n) e.x < r && (r = e.x), e.y < i && (i = e.y), e.x > a && (a = e.x), e.y > o && (o = e.y);
-	let s = Math.max(2, a - r), c = Math.max(2, o - i), l = Math.max(200, t.width - 144), u = Math.max(200, t.height - 144), d = pg(Math.min(l / (s * 80), u / (c * 80), 1.35)), f = 80 * d, p = (r + a) / 2, m = (i + o) / 2;
+	let s = Math.max(2, a - r), c = Math.max(2, o - i), l = Math.max(200, t.width - 144), u = Math.max(200, t.height - 144), d = vg(Math.min(l / (s * 80), u / (c * 80), 1.35)), f = 80 * d, p = (r + a) / 2, m = (i + o) / 2;
 	return {
 		zoom: d,
 		pan: {
@@ -29206,7 +29252,7 @@ function yg(e, t) {
 		}
 	};
 }
-function bg(e) {
+function Tg(e) {
 	let { sx: t, sy: n, shiftKey: r, gridSnap: i, vertices: a, screenToWorld: o, worldToScreen: s, ignoreVertexId: c } = e, l = o(t, n), u = null, d = 12;
 	for (let e of Object.values(a)) {
 		if (e.id === c) continue;
@@ -29217,11 +29263,11 @@ function bg(e) {
 		});
 	}
 	return u || {
-		x: _g(l.x, i, r),
-		y: _g(l.y, i, r)
+		x: Sg(l.x, i, r),
+		y: Sg(l.y, i, r)
 	};
 }
-function xg(e) {
+function Eg(e) {
 	let { sx: t, sy: n, fine: r, gridSnap: i, floor: a, scale: o, screenToWorld: s } = e, c = s(t, n), l = null;
 	for (let e of Object.values(a.walls)) {
 		let t = a.vertices[e.start_vertex_id], n = a.vertices[e.end_vertex_id];
@@ -29234,14 +29280,14 @@ function xg(e) {
 			start: t,
 			end: n,
 			wallLen: s,
-			offsetM: _g(u.t * s, i, r),
+			offsetM: Sg(u.t * s, i, r),
 			pxDist: d
 		});
 	}
 	return l;
 }
 // src/components/editor/layers/EditorItemsLayer.tsx
-var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSelected: a, showElevationBadge: o, isCoarsePointer: s, activeTool: c, worldToCanvas: l, onStartFurnitureDrag: u, onStartFurnitureRotate: d }) {
+var Dg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSelected: a, showElevationBadge: o, isCoarsePointer: s, activeTool: c, worldToCanvas: l, onStartFurnitureDrag: u, onStartFurnitureRotate: d }) {
 	let f = Em(e.catalog_id);
 	if (!f) return null;
 	let p = r * 180 / Math.PI, m = l(t, n), h = -e.depth_m / 2 - .28, g = e.z ?? 0;
@@ -29324,8 +29370,8 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 			] })
 		]
 	});
-}), Cg = (0, y.memo)(function({ flower: e, statusState: t, scale: n, isSelected: r, showLabel: i, showElevationBadge: a, isCoarsePointer: o, activeTool: s, worldToCanvas: c, onStartFlowerDrag: l }) {
-	let u = c(e.x, e.y), d = Math.max(10, e.diameter_m / 2 * n), f = vg(t);
+}), Og = (0, y.memo)(function({ flower: e, statusState: t, scale: n, isSelected: r, showLabel: i, showElevationBadge: a, isCoarsePointer: o, activeTool: s, worldToCanvas: c, onStartFlowerDrag: l }) {
+	let u = c(e.x, e.y), d = Math.max(10, e.diameter_m / 2 * n), f = Cg(t);
 	return /* @__PURE__ */ (0, J.jsxs)("g", {
 		className: "fm-flower-node",
 		transform: `translate(${u.x}, ${u.y})`,
@@ -29392,13 +29438,13 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 			})
 		]
 	});
-}), wg = (0, y.memo)(function({ placeables: e, flowers: t, flowerStatuses: n, scale: r, lod: i, isCoarsePointer: a, activeTool: o, selection: s, draggingFurniture: c, rotatingFurniture: l, worldToCanvas: u, onStartFurnitureDrag: d, onStartFurnitureRotate: f, onStartFlowerDrag: p }) {
+}), kg = (0, y.memo)(function({ placeables: e, flowers: t, flowerStatuses: n, scale: r, lod: i, isCoarsePointer: a, activeTool: o, selection: s, draggingFurniture: c, rotatingFurniture: l, worldToCanvas: u, onStartFurnitureDrag: d, onStartFurnitureRotate: f, onStartFlowerDrag: p }) {
 	let m = (0, y.useMemo)(() => e.filter((e) => e.kind === "furniture"), [e]);
 	return /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsx)("g", {
 		className: "fm-furniture-layer",
 		children: m.map((e) => {
 			let t = s?.kind === "furniture" && s.id === e.id, n = c?.item.id === e.id ? c.x : e.x, p = c?.item.id === e.id ? c.y : e.y, m = l?.item.id === e.id ? l.rotationRad : c?.item.id === e.id ? c.rotationRad : e.rotation_rad;
-			return /* @__PURE__ */ (0, J.jsx)(Sg, {
+			return /* @__PURE__ */ (0, J.jsx)(Dg, {
 				item: e,
 				fx: n,
 				fy: p,
@@ -29417,7 +29463,7 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 		className: "fm-flowers-layer",
 		children: t.map((e) => {
 			let t = s?.kind === "flower" && s.id === e.id;
-			return /* @__PURE__ */ (0, J.jsx)(Cg, {
+			return /* @__PURE__ */ (0, J.jsx)(Og, {
 				flower: e,
 				statusState: n[e.id]?.state,
 				scale: r,
@@ -29431,7 +29477,7 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 			}, e.id);
 		})
 	})] });
-}), Tg = (0, y.memo)(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, selectedCatalogId: i, wallAnchor: a, cursorWorld: o, typedLength: s, roomDrag: c, zoneRectDrag: l, zonePolyDraft: u, worldToCanvas: d, validateZonePoints: f }) {
+}), Ag = (0, y.memo)(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, selectedCatalogId: i, wallAnchor: a, cursorWorld: o, typedLength: s, roomDrag: c, zoneRectDrag: l, zonePolyDraft: u, worldToCanvas: d, validateZonePoints: f }) {
 	return n === "select" ? null : /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [
 		n === "wall" && a && o && /* @__PURE__ */ (0, J.jsx)("g", {
 			pointerEvents: "none",
@@ -29560,7 +29606,7 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 		n === "furniture" && o && (() => {
 			let n = Em(i);
 			if (!n) return null;
-			let r = n.defaultCanWallMount ? Nh({
+			let r = n.defaultCanWallMount ? Rh({
 				x: o.x,
 				y: o.y,
 				depth_m: n.defaultDepthM,
@@ -29595,7 +29641,7 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 			})()
 		})
 	] });
-}), Eg = (0, y.memo)(function({ floor: e, effectiveVertices: t, scale: n, activeTool: r, selection: i, isCoarsePointer: a, draggingZoneVertex: o, draggingZoneBody: s, worldToCanvas: c, validateZonePoints: l, onSelectRoom: u, onStartZoneBodyDrag: d, onStartZoneVertexDrag: f, onUpdateZone: p }) {
+}), jg = (0, y.memo)(function({ floor: e, effectiveVertices: t, scale: n, activeTool: r, selection: i, isCoarsePointer: a, draggingZoneVertex: o, draggingZoneBody: s, worldToCanvas: c, validateZonePoints: l, onSelectRoom: u, onStartZoneBodyDrag: d, onStartZoneVertexDrag: f, onUpdateZone: p }) {
 	let m = (0, y.useMemo)(() => Object.values(e.rooms).map((e) => {
 		let n = mn(e, t);
 		if (n.length < 3) return null;
@@ -29737,7 +29783,7 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 			}, e.id);
 		})
 	})] });
-}), Dg = (0, y.memo)(function({ ax: e, ay: t, bx: n, by: r, wallLenM: i, scale: a, thicknessPx: o, opening: s, selected: c = !1, preview: l = !1, invalid: u = !1, onPointerDown: d }) {
+}), Mg = (0, y.memo)(function({ ax: e, ay: t, bx: n, by: r, wallLenM: i, scale: a, thicknessPx: o, opening: s, selected: c = !1, preview: l = !1, invalid: u = !1, onPointerDown: d }) {
 	if (i <= 1e-4) return null;
 	let f = s.offset_m / i, p = e + (n - e) * f, m = t + (r - t) * f, h = Math.atan2(r - t, n - e) * 180 / Math.PI, g = Math.max(8, s.width_m * a), _ = g / 2, v = Math.max(2, o / 2), y = s.swing_side === "right" ? 1 : -1, b = s.hinge === "end", x = u ? "fm-opening-invalid" : c ? "fm-opening-selected" : l ? "fm-opening-preview" : "", S = (e, t, n, r) => {
 		let i = y * v, a = i + y * n, o = e + t * n, s = +(t * y > 0);
@@ -29839,7 +29885,7 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 			] })
 		]
 	});
-}), Og = (0, y.memo)(function({ floor: e, effectiveVertices: t, scale: n, lod: r, isCoarsePointer: i, activeTool: a, selection: o, draggingOpening: s, hoverOpeningPreview: c, worldToCanvas: l, onSelectWall: u, onStartOpeningDrag: d, onStartVertexDrag: f }) {
+}), Ng = (0, y.memo)(function({ floor: e, effectiveVertices: t, scale: n, lod: r, isCoarsePointer: i, activeTool: a, selection: o, draggingOpening: s, hoverOpeningPreview: c, worldToCanvas: l, onSelectWall: u, onStartOpeningDrag: d, onStartVertexDrag: f }) {
 	let p = (0, y.useMemo)(() => Object.values(e.walls), [e.walls]), m = (0, y.useMemo)(() => Object.values(t), [t]);
 	return /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [
 		/* @__PURE__ */ (0, J.jsx)("g", {
@@ -29905,7 +29951,7 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 						...e,
 						offset_m: s.currentOffset
 					} : e, i = o?.kind === "opening" && o.wallId === r.id && o.id === e.id;
-					return /* @__PURE__ */ (0, J.jsx)(Dg, {
+					return /* @__PURE__ */ (0, J.jsx)(Mg, {
 						ax: u.x,
 						ay: u.y,
 						bx: f.x,
@@ -29924,7 +29970,7 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 				let r = e.walls[c.wallId], i = r ? t[r.start_vertex_id] : void 0, a = r ? t[r.end_vertex_id] : void 0;
 				if (!r || !i || !a) return null;
 				let o = l(i.x, i.y), s = l(a.x, a.y), u = sn(i, a), d = Math.max(4, (r.thickness_m ?? e.wall_thickness_m) * n);
-				return /* @__PURE__ */ (0, J.jsx)(Dg, {
+				return /* @__PURE__ */ (0, J.jsx)(Mg, {
 					ax: o.x,
 					ay: o.y,
 					bx: s.x,
@@ -29962,7 +30008,7 @@ var Sg = (0, y.memo)(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSe
 	] });
 });
 // src/components/editor/useEditorInteractions.ts
-function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewportRef: a, refreshSvgRect: o, getSvgRect: s, applyImperativePan: c, applyImperativeGesture: l, commitViewport: u, worldToScreen: d, screenToWorld: f, resolveSnappedPoint: p, findNearestWall: m, activeTool: h, setActiveTool: g, selectedCatalogId: _, openingKind: v, zoneDrawMode: b, gridSnap: x, selection: S, setSelection: C, setZoneError: w, commitGraph: T, commitWalls: E, commitNewZone: D, handleUpdateZone: O, handleDeleteZone: k, handleUpdateOpening: A, handleDeleteOpening: j, onUpsertFlower: M, onDeleteFlower: N, onUpsertPlaceable: P, onDeletePlaceable: F, canUndo: I, canRedo: L, onUndo: R, onRedo: z }) {
+function Pg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewportRef: a, refreshSvgRect: o, getSvgRect: s, applyImperativePan: c, applyImperativeGesture: l, commitViewport: u, worldToScreen: d, screenToWorld: f, resolveSnappedPoint: p, findNearestWall: m, activeTool: h, setActiveTool: g, selectedCatalogId: _, openingKind: v, zoneDrawMode: b, gridSnap: x, selection: S, setSelection: C, setZoneError: w, commitGraph: T, commitWalls: E, commitNewZone: D, handleUpdateZone: O, handleDeleteZone: k, handleUpdateOpening: A, handleDeleteOpening: j, onUpsertFlower: M, onDeleteFlower: N, onUpsertPlaceable: P, onDeletePlaceable: F, canUndo: I, canRedo: L, onUndo: R, onRedo: z }) {
 	let [B, V] = (0, y.useState)(null), [H, ee] = (0, y.useState)(null), [te, ne] = (0, y.useState)(""), [re, ie] = (0, y.useState)(null), [ae, oe] = (0, y.useState)(null), [se, U] = (0, y.useState)([]), [W, ce] = (0, y.useState)(null), [le, ue] = (0, y.useState)(null), [de, fe] = (0, y.useState)(null), [pe, G] = (0, y.useState)(null), [me, he] = (0, y.useState)(null), [ge, K] = (0, y.useState)(null), [_e, q] = (0, y.useState)(null), ve = (0, y.useRef)(/* @__PURE__ */ new Map()), ye = (0, y.useRef)(null), be = (0, y.useRef)(null), xe = (0, y.useRef)(null), Se = (0, y.useRef)(null), Ce = (0, y.useRef)(null), we = (0, y.useRef)(null), Te = (0, y.useCallback)((e) => {
 		we.current = e, Ce.current === null && (Ce.current = requestAnimationFrame(() => {
 			Ce.current = null;
@@ -29982,8 +30028,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 	}, []);
 	(0, y.useEffect)(() => {
 		let e = (e) => {
-			let n = e.target;
-			if (!n || n.tagName !== "INPUT" && n.tagName !== "TEXTAREA" && n.tagName !== "SELECT" && !n.isContentEditable) {
+			if (!wh(e)) {
 				if (e.ctrlKey || e.metaKey) {
 					let t = e.key.toLowerCase();
 					if (t === "z" && !e.shiftKey && R && I) {
@@ -30133,7 +30178,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		} else if (h === "furniture") {
 			let e = Em(_);
 			if (e && P) {
-				let n = e.defaultCanWallMount && !s.shiftKey ? Nh({
+				let n = e.defaultCanWallMount && !s.shiftKey ? Rh({
 					x: f.x,
 					y: f.y,
 					depth_m: e.defaultDepthM,
@@ -30142,7 +30187,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					snapped: !1,
 					x: f.x,
 					y: f.y
-				}, i = Oh({
+				}, i = Nh({
 					x: n.x,
 					y: n.y,
 					placeables: r,
@@ -30172,7 +30217,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				});
 			}
 		} else if (h === "flower") {
-			let i = n.length + 1, a = Ah(f.x, f.y, r);
+			let i = n.length + 1, a = Fh(f.x, f.y, r);
 			M({
 				floor_id: t.id,
 				name: `${e("editor.defaultFlowerName")} ${i}`,
@@ -30204,7 +30249,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		if (o) {
 			let e = ve.current.get(o.pointerIds[0]), t = ve.current.get(o.pointerIds[1]);
 			if (e && t) {
-				let n = hg(o.startP1, o.startP2, e, t, o.startPan, o.startZoom);
+				let n = bg(o.startP1, o.startP2, e, t, o.startPan, o.startZoom);
 				l(n.gestureTx, n.gestureTy, n.gestureRatio, n.zoom);
 			}
 			return;
@@ -30241,7 +30286,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			}
 			let s = f(r, i), c = s.x + g.offsetX, l = s.y + g.offsetY;
 			if (g.item.can_wall_mount && !e.shiftKey) {
-				let e = Nh({
+				let e = Rh({
 					x: c,
 					y: l,
 					depth_m: g.item.depth_m,
@@ -30264,7 +30309,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					return;
 				}
 			}
-			let u = _g(c, x, e.shiftKey), d = _g(l, x, e.shiftKey);
+			let u = Sg(c, x, e.shiftKey), d = Sg(l, x, e.shiftKey);
 			g.x = u, g.y = d, g.rotationRad = g.item.rotation_rad, g.snappedWallId = void 0;
 			let p = 80 * a.current.zoom, m = g.rotationRad * 180 / Math.PI;
 			Te(() => {
@@ -30273,7 +30318,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			return;
 		}
 		if (pe) {
-			let t = f(r, i), n = Fh(Math.atan2(t.y - pe.item.y, t.x - pe.item.x) + Math.PI / 2, e.shiftKey ? 1 : 15);
+			let t = f(r, i), n = Bh(Math.atan2(t.y - pe.item.y, t.x - pe.item.x) + Math.PI / 2, e.shiftKey ? 1 : 15);
 			Te(() => {
 				G({
 					...pe,
@@ -30304,7 +30349,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			return;
 		}
 		if (le) {
-			let t = f(r, i), n = t.x - le.startWorld.x, a = t.y - le.startWorld.y, o = x ? _g(n, !0, e.shiftKey) : oh(n), s = x ? _g(a, !0, e.shiftKey) : oh(a), c = le.origPoints.map((e) => ({
+			let t = f(r, i), n = t.x - le.startWorld.x, a = t.y - le.startWorld.y, o = x ? Sg(n, !0, e.shiftKey) : oh(n), s = x ? Sg(a, !0, e.shiftKey) : oh(a), c = le.origPoints.map((e) => ({
 				x: oh(e.x + o),
 				y: oh(e.y + s)
 			}));
@@ -30319,7 +30364,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		if (ge) {
 			let n = t.walls[ge.wallId], a = n ? t.vertices[n.start_vertex_id] : void 0, o = n ? t.vertices[n.end_vertex_id] : void 0, s = n?.openings?.find((e) => e.id === ge.openingId);
 			if (n && a && o && s) {
-				let t = sn(a, o), c = $m(_g(cn(f(r, i), a, o).t * t, x, e.shiftKey), s.width_m, t, n.openings ?? [], s.id);
+				let t = sn(a, o), c = $m(Sg(cn(f(r, i), a, o).t * t, x, e.shiftKey), s.width_m, t, n.openings ?? [], s.id);
 				c !== null && c !== ge.currentOffset && Te(() => {
 					K({
 						...ge,
@@ -30420,7 +30465,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					t?.setAttribute("transform", `translate(${e.x * s}, ${e.y * s})`);
 				};
 				if (o && (n !== e.x || i !== e.y)) {
-					let t = oh(n), a = oh(i), o = jh({
+					let t = oh(n), a = oh(i), o = Ih({
 						prevX: e.x,
 						prevY: e.y,
 						prevZ: e.z,
@@ -30449,7 +30494,7 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			if (Se.current) {
 				let { item: t, node: n, x: i, y: o, rotationRad: s, snappedWallId: c, started: l } = Se.current;
 				if (Se.current = null, fe(null), l && (i !== t.x || o !== t.y || s !== t.rotation_rad) && P) {
-					let n = kh({
+					let n = Ph({
 						item: t,
 						nextX: i,
 						nextY: o,
@@ -30652,8 +30697,8 @@ function kg({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 	};
 }
 // src/components/editor/useEditorViewport.ts
-var Ag = 120;
-function jg({ floor: e, gridSnap: t }) {
+var Fg = 120;
+function Ig({ floor: e, gridSnap: t }) {
 	let n = (0, y.useRef)(null), r = (0, y.useRef)(null), i = (0, y.useRef)(null), a = (0, y.useRef)(null), o = (0, y.useRef)(null), [s, c] = (0, y.useState)({
 		width: 900,
 		height: 600
@@ -30677,7 +30722,7 @@ function jg({ floor: e, gridSnap: t }) {
 	}, [d, l]), (0, y.useEffect)(() => () => {
 		g.current !== null && cancelAnimationFrame(g.current), _.current !== null && window.clearTimeout(_.current);
 	}, []);
-	let v = 80 * l, b = (0, y.useMemo)(() => mg(l), [l]), x = (0, y.useCallback)(() => {
+	let v = 80 * l, b = (0, y.useMemo)(() => yg(l), [l]), x = (0, y.useCallback)(() => {
 		g.current = null;
 		let e = h.current;
 		if (!e) return;
@@ -30729,17 +30774,17 @@ function jg({ floor: e, gridSnap: t }) {
 			y: (t - n.pan.y) / r
 		};
 	}, []), j = (0, y.useCallback)(() => {
-		let t = yg(e.vertices, s);
+		let t = wg(e.vertices, s);
 		T(t.pan, t.zoom);
 	}, [
 		e.vertices,
 		s,
 		T
 	]), M = (0, y.useCallback)(() => {
-		let e = pg(p.current.zoom * 1.2);
+		let e = vg(p.current.zoom * 1.2);
 		T(p.current.pan, e);
 	}, [T]), N = (0, y.useCallback)(() => {
-		let e = pg(p.current.zoom / 1.2);
+		let e = vg(p.current.zoom / 1.2);
 		T(p.current.pan, e);
 	}, [T]);
 	return (0, y.useEffect)(() => {
@@ -30785,10 +30830,10 @@ function jg({ floor: e, gridSnap: t }) {
 				pan: { ...p.current.pan },
 				zoom: p.current.zoom
 			};
-			let i = m.current, a = p.current, o = 80 * a.zoom, s = (n - a.pan.x) / o, c = (r - a.pan.y) / o, l = e.deltaY < 0 ? 1.12 : 1 / 1.12, u = pg(a.zoom * l), d = 80 * u, f = n - s * d, h = r - c * d, g = u / i.zoom;
+			let i = m.current, a = p.current, o = 80 * a.zoom, s = (n - a.pan.x) / o, c = (r - a.pan.y) / o, l = e.deltaY < 0 ? 1.12 : 1 / 1.12, u = vg(a.zoom * l), d = 80 * u, f = n - s * d, h = r - c * d, g = u / i.zoom;
 			w(f, h, g, u), _.current !== null && window.clearTimeout(_.current), _.current = window.setTimeout(() => {
 				_.current = null, T();
-			}, Ag);
+			}, Fg);
 		}, [
 			E,
 			w,
@@ -30796,7 +30841,7 @@ function jg({ floor: e, gridSnap: t }) {
 		]),
 		resolveSnappedPoint: (0, y.useCallback)((n, r, i, a) => {
 			let o = D();
-			return bg({
+			return Tg({
 				sx: o ? n - o.left : n,
 				sy: o ? r - o.top : r,
 				shiftKey: i,
@@ -30813,7 +30858,7 @@ function jg({ floor: e, gridSnap: t }) {
 			k,
 			D
 		]),
-		findNearestWall: (0, y.useCallback)((n, r, i) => xg({
+		findNearestWall: (0, y.useCallback)((n, r, i) => Eg({
 			sx: n,
 			sy: r,
 			fine: i,
@@ -30826,7 +30871,7 @@ function jg({ floor: e, gridSnap: t }) {
 			t,
 			A
 		]),
-		axisRulers: (0, y.useMemo)(() => gg(s, v, d), [
+		axisRulers: (0, y.useMemo)(() => xg(s, v, d), [
 			s,
 			v,
 			d
@@ -30834,7 +30879,7 @@ function jg({ floor: e, gridSnap: t }) {
 	};
 }
 // src/components/editor/useFloorplanMutations.ts
-function Mg({ t: e, floor: t, onSaveFloorplan: n, onUpsertFlower: r, setSelection: i, setActiveTool: a, setZoneError: o }) {
+function Lg({ t: e, floor: t, onSaveFloorplan: n, onUpsertFlower: r, setSelection: i, setActiveTool: a, setZoneError: o }) {
 	let s = (0, y.useCallback)((e) => {
 		n({
 			floor_id: t.id,
@@ -31090,11 +31135,11 @@ function Mg({ t: e, floor: t, onSaveFloorplan: n, onUpsertFlower: r, setSelectio
 	};
 }
 // src/components/editor/FloorplanEditor2D.tsx
-function Ng({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a, zoneClimate: o, openingStates: s = {}, temperatureSensors: c, humiditySensors: l, openingSensors: u = [], onSaveFloorplan: d, onUpsertFlower: f, onDeleteFlower: p, onUpsertPlaceable: m, onDeletePlaceable: h, canUndo: g = !1, canRedo: _ = !1, onUndo: v, onRedo: b, onWaterFlower: x, onOpenFlowerDetails: S, isDevMode: C, onResetDemo: w }) {
-	let [T, E] = (0, y.useState)("select"), [D, O] = (0, y.useState)("dining_table"), [k, A] = (0, y.useState)("window"), [j, M] = (0, y.useState)("rect"), [N, P] = (0, y.useState)(null), [F, I] = (0, y.useState)(!0), [L, R] = (0, y.useState)(null), z = (0, y.useMemo)(() => typeof window < "u" && window.matchMedia?.("(pointer: coarse)").matches === !0, []), B = jg({
+function Rg({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a, zoneClimate: o, openingStates: s = {}, temperatureSensors: c, humiditySensors: l, openingSensors: u = [], onSaveFloorplan: d, onUpsertFlower: f, onDeleteFlower: p, onUpsertPlaceable: m, onDeletePlaceable: h, canUndo: g = !1, canRedo: _ = !1, onUndo: v, onRedo: b, onWaterFlower: x, onOpenFlowerDetails: S, isDevMode: C, onResetDemo: w }) {
+	let [T, E] = (0, y.useState)("select"), [D, O] = (0, y.useState)("dining_table"), [k, A] = (0, y.useState)("window"), [j, M] = (0, y.useState)("rect"), [N, P] = (0, y.useState)(null), [F, I] = (0, y.useState)(!0), [L, R] = (0, y.useState)(null), z = (0, y.useMemo)(() => typeof window < "u" && window.matchMedia?.("(pointer: coarse)").matches === !0, []), B = Ig({
 		floor: t,
 		gridSnap: F
-	}), V = Mg({
+	}), V = Lg({
 		t: e,
 		floor: t,
 		onSaveFloorplan: d,
@@ -31102,7 +31147,7 @@ function Ng({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		setSelection: R,
 		setActiveTool: E,
 		setZoneError: P
-	}), H = kg({
+	}), H = Pg({
 		t: e,
 		floor: t,
 		flowers: n,
@@ -31217,7 +31262,7 @@ function Ng({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						onPointerCancel: H.handleCanvasPointerUp,
 						onDoubleClick: H.handleCanvasDoubleClick,
 						onPointerLeave: H.handleCanvasPointerLeave,
-						children: [/* @__PURE__ */ (0, J.jsx)(cg, {
+						children: [/* @__PURE__ */ (0, J.jsx)(pg, {
 							viewport: B.viewport,
 							zoom: B.zoom,
 							scale: B.scale,
@@ -31229,7 +31274,7 @@ function Ng({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 							ref: B.cameraGroupRef,
 							transform: `translate(${B.pan.x}, ${B.pan.y})`,
 							children: [
-								/* @__PURE__ */ (0, J.jsx)(Eg, {
+								/* @__PURE__ */ (0, J.jsx)(jg, {
 									floor: t,
 									effectiveVertices: H.effectiveVertices,
 									scale: B.scale,
@@ -31245,7 +31290,7 @@ function Ng({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 									onStartZoneVertexDrag: H.startZoneVertexDrag,
 									onUpdateZone: V.handleUpdateZone
 								}),
-								/* @__PURE__ */ (0, J.jsx)(Og, {
+								/* @__PURE__ */ (0, J.jsx)(Ng, {
 									floor: t,
 									effectiveVertices: H.effectiveVertices,
 									scale: B.scale,
@@ -31260,7 +31305,7 @@ function Ng({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 									onStartOpeningDrag: H.startOpeningDrag,
 									onStartVertexDrag: H.startVertexDrag
 								}),
-								/* @__PURE__ */ (0, J.jsx)(wg, {
+								/* @__PURE__ */ (0, J.jsx)(kg, {
 									placeables: r,
 									flowers: n,
 									flowerStatuses: i,
@@ -31277,7 +31322,7 @@ function Ng({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 									onStartFurnitureRotate: H.startFurnitureRotate,
 									onStartFlowerDrag: H.startFlowerDrag
 								}),
-								/* @__PURE__ */ (0, J.jsx)(Tg, {
+								/* @__PURE__ */ (0, J.jsx)(Ag, {
 									floor: t,
 									scale: B.scale,
 									activeTool: T,
@@ -31330,7 +31375,7 @@ function Ng({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						role: "alert",
 						children: N
 					}),
-					ue && /* @__PURE__ */ (0, J.jsx)(sg, {
+					ue && /* @__PURE__ */ (0, J.jsx)(fg, {
 						t: e,
 						floor: t,
 						flowers: n,
@@ -31369,7 +31414,7 @@ function Ng({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	});
 }
 // src/components/editor/StarterChecklistCard.tsx
-function Pg({ t: e, hasRoom: t, hasOpening: n, hasPlant: r, onDismiss: i }) {
+function zg({ t: e, hasRoom: t, hasOpening: n, hasPlant: r, onDismiss: i }) {
 	let a = [
 		{
 			id: "room",
@@ -31434,19 +31479,19 @@ function Pg({ t: e, hasRoom: t, hasOpening: n, hasPlant: r, onDismiss: i }) {
 	});
 }
 // src/geometry/sunPosition.ts
-var Fg = Math.PI / 180, Ig = 180 / Math.PI;
-function Lg(e) {
+var Bg = Math.PI / 180, Vg = 180 / Math.PI;
+function Hg(e) {
 	let t = (e % 360 + 360) % 360;
 	return t === 0 ? 0 : t;
 }
-function Rg(e) {
+function Ug(e) {
 	return e.getTime() / 864e5 + 2440587.5;
 }
-function zg(e, t, n) {
-	let r = (Rg(e) - 2451545) / 36525, i = Lg(280.46646 + r * (36000.76983 + r * 3032e-7)), a = 357.52911 + r * (35999.05029 - 1537e-7 * r), o = .016708634 - r * (42037e-9 + 1.267e-7 * r), s = a * Fg, c = i + (Math.sin(s) * (1.914602 - r * (.004817 + 14e-6 * r)) + Math.sin(2 * s) * (.019993 - 101e-6 * r) + Math.sin(3 * s) * 289e-6), l = (125.04 - 1934.136 * r) * Fg, u = c - .00569 - .00478 * Math.sin(l), d = (23 + (26 + (21.448 - r * (46.815 + r * (59e-5 - r * .001813))) / 60) / 60 + .00256 * Math.cos(l)) * Fg, f = u * Fg, p = Math.sin(d) * Math.sin(f), m = Math.asin(Math.max(-1, Math.min(1, p))), h = Math.tan(d / 2) ** 2, g = i * Fg, _ = 4 * Ig * (h * Math.sin(2 * g) - 2 * o * Math.sin(s) + 4 * o * h * Math.sin(s) * Math.cos(2 * g) - .5 * h * h * Math.sin(4 * g) - 1.25 * o * o * Math.sin(2 * s)), v = ((e.getUTCHours() * 60 + e.getUTCMinutes() + e.getUTCSeconds() / 60 + e.getUTCMilliseconds() / 6e4 + _ + 4 * n) % 1440 + 1440) % 1440, y = v / 4 < 0 ? v / 4 + 180 : v / 4 - 180, b = y * Fg, x = Math.max(-89.99, Math.min(89.99, t)) * Fg, S = Math.max(-1, Math.min(1, Math.sin(x) * Math.sin(m) + Math.cos(x) * Math.cos(m) * Math.cos(b))), C = Math.acos(S), w = 90 - C * Ig, T = Math.sin(C), E = 180;
+function Wg(e, t, n) {
+	let r = (Ug(e) - 2451545) / 36525, i = Hg(280.46646 + r * (36000.76983 + r * 3032e-7)), a = 357.52911 + r * (35999.05029 - 1537e-7 * r), o = .016708634 - r * (42037e-9 + 1.267e-7 * r), s = a * Bg, c = i + (Math.sin(s) * (1.914602 - r * (.004817 + 14e-6 * r)) + Math.sin(2 * s) * (.019993 - 101e-6 * r) + Math.sin(3 * s) * 289e-6), l = (125.04 - 1934.136 * r) * Bg, u = c - .00569 - .00478 * Math.sin(l), d = (23 + (26 + (21.448 - r * (46.815 + r * (59e-5 - r * .001813))) / 60) / 60 + .00256 * Math.cos(l)) * Bg, f = u * Bg, p = Math.sin(d) * Math.sin(f), m = Math.asin(Math.max(-1, Math.min(1, p))), h = Math.tan(d / 2) ** 2, g = i * Bg, _ = 4 * Vg * (h * Math.sin(2 * g) - 2 * o * Math.sin(s) + 4 * o * h * Math.sin(s) * Math.cos(2 * g) - .5 * h * h * Math.sin(4 * g) - 1.25 * o * o * Math.sin(2 * s)), v = ((e.getUTCHours() * 60 + e.getUTCMinutes() + e.getUTCSeconds() / 60 + e.getUTCMilliseconds() / 6e4 + _ + 4 * n) % 1440 + 1440) % 1440, y = v / 4 < 0 ? v / 4 + 180 : v / 4 - 180, b = y * Bg, x = Math.max(-89.99, Math.min(89.99, t)) * Bg, S = Math.max(-1, Math.min(1, Math.sin(x) * Math.sin(m) + Math.cos(x) * Math.cos(m) * Math.cos(b))), C = Math.acos(S), w = 90 - C * Vg, T = Math.sin(C), E = 180;
 	if (T > 1e-6) {
-		let e = (Math.sin(x) * S - Math.sin(m)) / (Math.cos(x) * T), t = Math.acos(Math.max(-1, Math.min(1, e))) * Ig;
-		E = Lg(y > 0 ? t + 180 : 540 - t);
+		let e = (Math.sin(x) * S - Math.sin(m)) / (Math.cos(x) * T), t = Math.acos(Math.max(-1, Math.min(1, e))) * Vg;
+		E = Hg(y > 0 ? t + 180 : 540 - t);
 	}
 	return {
 		azimuthDeg: E,
@@ -31454,19 +31499,19 @@ function zg(e, t, n) {
 		isDaylight: w > 0
 	};
 }
-function Bg(e, t) {
-	let n = e.elevationDeg * Fg, r = Math.cos(n), i = Lg(e.azimuthDeg + t) * Fg;
+function Gg(e, t) {
+	let n = e.elevationDeg * Bg, r = Math.cos(n), i = Hg(e.azimuthDeg + t) * Bg;
 	return {
 		x: r * Math.sin(i),
 		y: Math.sin(n),
 		z: -r * Math.cos(i)
 	};
 }
-function Vg(e) {
+function Kg(e) {
 	let t = Math.max(0, Math.min(1439, Math.round(e)));
 	return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 }
-function Hg(e, t) {
+function qg(e, t) {
 	try {
 		let n = new Intl.DateTimeFormat("en-CA", {
 			timeZone: t || void 0,
@@ -31494,20 +31539,20 @@ function Hg(e, t) {
 		};
 	}
 }
-function Ug(e) {
-	let t = Hg(/* @__PURE__ */ new Date(), e);
+function Jg(e) {
+	let t = qg(/* @__PURE__ */ new Date(), e);
 	return {
 		dateIso: `${String(t.year).padStart(4, "0")}-${String(t.month).padStart(2, "0")}-${String(t.day).padStart(2, "0")}`,
 		minutes: t.hour * 60 + t.minute
 	};
 }
-function Wg(e, t, n) {
+function Yg(e, t, n) {
 	let r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e);
 	if (!r) return /* @__PURE__ */ new Date();
-	let i = Number.parseInt(r[1], 10), a = Number.parseInt(r[2], 10), o = Number.parseInt(r[3], 10), s = Math.max(0, Math.min(1439, Math.round(t))), c = Math.floor(s / 60), l = s % 60, u = Date.UTC(i, a - 1, o, c, l, 0, 0), d = Hg(new Date(u), n), f = Date.UTC(d.year, d.month - 1, d.day, d.hour, d.minute, 0, 0) - u, p = new Date(u - f), m = Hg(p, n), h = Date.UTC(m.year, m.month - 1, m.day, m.hour, m.minute, 0, 0) - u;
+	let i = Number.parseInt(r[1], 10), a = Number.parseInt(r[2], 10), o = Number.parseInt(r[3], 10), s = Math.max(0, Math.min(1439, Math.round(t))), c = Math.floor(s / 60), l = s % 60, u = Date.UTC(i, a - 1, o, c, l, 0, 0), d = qg(new Date(u), n), f = Date.UTC(d.year, d.month - 1, d.day, d.hour, d.minute, 0, 0) - u, p = new Date(u - f), m = qg(p, n), h = Date.UTC(m.year, m.month - 1, m.day, m.hour, m.minute, 0, 0) - u;
 	return new Date(p.getTime() - h);
 }
-var Gg = .001, Kg = .55, qg = 32, Jg = .16, Yg = Math.PI / 180, Xg = [
+var Xg = .001, Zg = .55, Qg = 32, $g = .16, e_ = Math.PI / 180, t_ = [
 	{
 		key: "spring",
 		monthDay: "03-20"
@@ -31525,10 +31570,10 @@ var Gg = .001, Kg = .55, qg = 32, Jg = .16, Yg = Math.PI / 180, Xg = [
 		monthDay: "12-21"
 	}
 ];
-function Zg(e) {
+function n_(e) {
 	return !Number.isFinite(e) || e <= 0 ? 0 : Math.ceil(e / 60);
 }
-function Qg(e, t, n, r, i, a, o, s, c) {
+function r_(e, t, n, r, i, a, o, s, c) {
 	let l = a - i, u = s - o;
 	if (l < .005 || u < .005 || c < .005) return null;
 	let d = (i + a) / 2, f = e + d * n, p = t + d * r;
@@ -31544,7 +31589,7 @@ function Qg(e, t, n, r, i, a, o, s, c) {
 		skipIfInside: !1
 	};
 }
-function $g(e, t = [], n) {
+function i_(e, t = [], n) {
 	let r = [], i = [], a = [], o = e.wall_height_m > 0 ? e.wall_height_m : 2.5, s = e.wall_thickness_m > 0 ? e.wall_thickness_m : .15, c = [], l = /* @__PURE__ */ new Map();
 	for (let t of Object.values(e.rooms)) {
 		let n = mn(t, e.vertices);
@@ -31576,7 +31621,7 @@ function $g(e, t = [], n) {
 			};
 		}).filter((e) => e.endM - e.startM > .05).sort((e, t) => e.startM - t.startM);
 		if (_.length === 0) {
-			let e = Qg(i.x, i.y, m, h, 0, p, 0, o, g);
+			let e = r_(i.x, i.y, m, h, 0, p, 0, o, g);
 			e && r.push(e);
 			continue;
 		}
@@ -31585,20 +31630,20 @@ function $g(e, t = [], n) {
 			let f = Math.max(v, u);
 			if (d <= f + .05) continue;
 			if (f > v + .005) {
-				let e = Qg(i.x, i.y, m, h, v, f, 0, o, g);
+				let e = r_(i.x, i.y, m, h, v, f, 0, o, g);
 				e && r.push(e);
 			}
 			let p = s.sill_height_m, _ = Math.min(o, p + s.height_m);
 			if (p > .01) {
-				let e = Qg(i.x, i.y, m, h, f, d, 0, p, g);
+				let e = r_(i.x, i.y, m, h, f, d, 0, p, g);
 				e && r.push(e);
 			}
 			if (_ < o - .01) {
-				let e = Qg(i.x, i.y, m, h, f, d, _, o, g);
+				let e = r_(i.x, i.y, m, h, f, d, _, o, g);
 				e && r.push(e);
 			}
 			if (e.kind === "door" && !Xm(e, n)) {
-				let e = Qg(i.x, i.y, m, h, f, d, p, _, Math.min(g, .05));
+				let e = r_(i.x, i.y, m, h, f, d, p, _, Math.min(g, .05));
 				e && r.push(e);
 			} else {
 				let e = d - f, n = Math.max(0, _ - p);
@@ -31631,7 +31676,7 @@ function $g(e, t = [], n) {
 			v = d;
 		}
 		if (v < p - .005) {
-			let e = Qg(i.x, i.y, m, h, v, p, 0, o, g);
+			let e = r_(i.x, i.y, m, h, v, p, 0, o, g);
 			e && r.push(e);
 		}
 	}
@@ -31656,7 +31701,7 @@ function $g(e, t = [], n) {
 		portals: a
 	};
 }
-function e_(e, t, n, r, i, a, o) {
+function a_(e, t, n, r, i, a, o) {
 	let s = e - o.cx, c = t - o.cy, l = n - o.cz, u = s * o.invCos - l * o.invSin, d = s * o.invSin + l * o.invCos, f = r * o.invCos - a * o.invSin, p = r * o.invSin + a * o.invCos, m = -1e400, h = 1e400;
 	if (Math.abs(f) < 1e-8) {
 		if (u < -o.hx || u > o.hx) return null;
@@ -31688,27 +31733,27 @@ function e_(e, t, n, r, i, a, o) {
 		}
 		if (e > m && (m = e), t < h && (h = t), m > h) return null;
 	}
-	if (o.skipIfInside) return m > Gg && h >= m ? m : null;
-	let g = Math.max(Gg, m);
+	if (o.skipIfInside) return m > Xg && h >= m ? m : null;
+	let g = Math.max(Xg, m);
 	return h >= g ? g : null;
 }
-function t_(e, t, n, r, i, a, o) {
-	return e_(e, t, n, r, i, a, o) !== null;
+function o_(e, t, n, r, i, a, o) {
+	return a_(e, t, n, r, i, a, o) !== null;
 }
-function n_(e, t, n) {
+function s_(e, t, n) {
 	let r = t.x - e.x, i = t.y - e.y, a = t.z - e.z, o = Math.hypot(r, i, a);
 	if (o < .05) return !1;
 	let s = r / o, c = i / o, l = a / o, u = o - .04;
 	for (let t = 0; t < n.boxes.length; t++) {
-		let r = e_(e.x, e.y, e.z, s, c, l, n.boxes[t]);
+		let r = a_(e.x, e.y, e.z, s, c, l, n.boxes[t]);
 		if (r !== null && r < u) return !0;
 	}
 	return !1;
 }
-var r_ = (() => {
+var c_ = (() => {
 	let e = [], t = Math.PI * (3 - Math.sqrt(5));
-	for (let n = 0; n < qg; n++) {
-		let r = .14 + (n + .5) / qg * .85, i = Math.sqrt(Math.max(0, 1 - r * r)), a = n * t;
+	for (let n = 0; n < Qg; n++) {
+		let r = .14 + (n + .5) / Qg * .85, i = Math.sqrt(Math.max(0, 1 - r * r)), a = n * t;
 		e.push({
 			dir: {
 				x: i * Math.cos(a),
@@ -31720,15 +31765,15 @@ var r_ = (() => {
 	}
 	return e;
 })();
-function i_(e, t) {
+function l_(e, t) {
 	let n = 0, r = 0;
-	for (let i = 0; i < r_.length; i++) {
-		let a = r_[i];
-		r += a.weight, c_(e, a.dir, t) || (n += a.weight);
+	for (let i = 0; i < c_.length; i++) {
+		let a = c_[i];
+		r += a.weight, p_(e, a.dir, t) || (n += a.weight);
 	}
 	return r > 0 ? n / r : 0;
 }
-function a_(e, t, n) {
+function u_(e, t, n) {
 	let r = /* @__PURE__ */ new Set();
 	for (let i = 0; i < n.ceilings.length; i++) {
 		let a = n.ceilings[i];
@@ -31739,12 +31784,12 @@ function a_(e, t, n) {
 	}
 	return r;
 }
-function o_(e, t, n) {
+function d_(e, t, n) {
 	let r = [];
 	for (let i = 0; i < n.portals.length; i++) {
 		let a = n.portals[i];
 		if (!a.isExterior) continue;
-		let o = a.cx - e.x, s = a.cy - e.y, c = a.cz - e.z, l = Math.max(.5, Math.hypot(o, s, c)), u = a.outwardSign === 0 ? 0 : -.18 * a.outwardSign, d = !n_(e, {
+		let o = a.cx - e.x, s = a.cy - e.y, c = a.cz - e.z, l = Math.max(.5, Math.hypot(o, s, c)), u = a.outwardSign === 0 ? 0 : -.18 * a.outwardSign, d = !s_(e, {
 			x: a.cx + a.nx * u,
 			y: a.cy,
 			z: a.cz + a.nz * u
@@ -31758,28 +31803,28 @@ function o_(e, t, n) {
 	}
 	return r;
 }
-function s_(e) {
+function f_(e) {
 	let t = (e.spring_min + e.summer_min + e.autumn_min + e.winter_min) / 4, n = t + ((e.spring_indirect_min ?? 0) + (e.summer_indirect_min ?? 0) + (e.autumn_indirect_min ?? 0) + (e.winter_indirect_min ?? 0)) / 4;
 	return t >= 240 ? "full_sun" : t >= 90 || n >= 300 ? "bright_indirect" : n >= 120 ? "medium_indirect" : "low_light";
 }
-function c_(e, t, n) {
+function p_(e, t, n) {
 	let { x: r, y: i, z: a } = e, { x: o, y: s, z: c } = t;
 	if (s > 1e-6) for (let e = 0; e < n.ceilings.length; e++) {
 		let t = n.ceilings[e], l = (t.y - i) / s;
-		if (!(l <= Gg) && ln({
+		if (!(l <= Xg) && ln({
 			x: r + l * o,
 			y: a + l * c
 		}, t.points)) return !0;
 	}
-	for (let e = 0; e < n.boxes.length; e++) if (t_(r, i, a, o, s, c, n.boxes[e])) return !0;
+	for (let e = 0; e < n.boxes.length; e++) if (o_(r, i, a, o, s, c, n.boxes[e])) return !0;
 	return !1;
 }
-function l_(e, t, n, r, i, a) {
+function m_(e, t, n, r, i, a) {
 	let o = Math.max(1, Math.round(a?.stepMinutes ?? 10)), s = a?.year ?? (/* @__PURE__ */ new Date()).getUTCFullYear(), c = t.north_angle_deg ?? 0, l = Math.max(.18, Math.min(4, (e.diameter_m > 0 ? e.diameter_m : .35) * 1.4)), u = a?.effectiveHeightM !== void 0 && Number.isFinite(a.effectiveHeightM) && a.effectiveHeightM > 0 ? a.effectiveHeightM : typeof e.height_m == "number" && Number.isFinite(e.height_m) ? Math.max(.05, Math.min(4, e.height_m)) : l, d = {
 		x: e.x,
-		y: Math.max(0, e.z ?? 0) + u * Kg,
+		y: Math.max(0, e.z ?? 0) + u * Zg,
 		z: e.y
-	}, f = $g(t, n, i), p = i_(d, f), m = o_(d, a_(d.x, d.z, f), f), h = {
+	}, f = i_(t, n, i), p = l_(d, f), m = d_(d, u_(d.x, d.z, f), f), h = {
 		spring: 0,
 		summer: 0,
 		autumn: 0,
@@ -31790,22 +31835,22 @@ function l_(e, t, n, r, i, a) {
 		autumn: 0,
 		winter: 0
 	};
-	for (let { key: e, monthDay: t } of Xg) {
+	for (let { key: e, monthDay: t } of t_) {
 		let n = `${String(s).padStart(4, "0")}-${t}`, i = 0, a = 0;
 		for (let e = 0; e < 1440; e += o) {
-			let t = zg(Wg(n, e, r.time_zone), r.latitude, r.longitude);
+			let t = Wg(Yg(n, e, r.time_zone), r.latitude, r.longitude);
 			if (!t.isDaylight) continue;
-			let s = Bg(t, c);
-			if (!c_(d, s, f)) {
+			let s = Gg(t, c);
+			if (!p_(d, s, f)) {
 				i += o;
 				continue;
 			}
-			let l = Math.max(0, Math.sin(t.elevationDeg * Yg)), u = p * l ** .55 * 1.4, h = 0, g = l ** .5;
+			let l = Math.max(0, Math.sin(t.elevationDeg * e_)), u = p * l ** .55 * 1.4, h = 0, g = l ** .5;
 			for (let e = 0; e < m.length; e++) {
 				let { portal: t, geoFactor: n } = m[e], r = t.nx * s.x + t.nz * s.z, i = t.outwardSign === 0 ? Math.abs(r) : Math.max(0, r * t.outwardSign);
 				h += n * g * (.3 + .7 * i);
 			}
-			u + h >= Jg && (a += o);
+			u + h >= $g && (a += o);
 		}
 		h[e] = Math.max(0, Math.min(1440, Math.round(i))), g[e] = Math.max(0, Math.min(1440, Math.round(a)));
 	}
@@ -31820,25 +31865,25 @@ function l_(e, t, n, r, i, a) {
 		winter_indirect_min: g.winter,
 		computed_at: a?.computedAt ?? (/* @__PURE__ */ new Date()).toISOString()
 	};
-	return _.light_level = s_(_), _;
+	return _.light_level = f_(_), _;
 }
 // src/components/plant/flowerDetailsHelpers.ts
-function u_(e, t, n) {
+function h_(e, t, n) {
 	let r = e.zone_id && t?.zones ? t.zones[e.zone_id] : void 0, i = e.room_id && t?.rooms ? t.rooms[e.room_id] : void 0;
 	return r && i ? `${r.name} · ${i.name}` : r ? r.name : i ? i.name : n;
 }
-function d_(e, t, n) {
+function g_(e, t, n) {
 	let r = e.zone_id ? n?.[e.zone_id] : void 0, i = e.room_id ? t?.[e.room_id] : void 0, a = (e, t) => e && e.available && e.value !== null ? e : t && t.available && t.value !== null ? t : null, o = a(r?.temperature, i?.temperature), s = a(r?.humidity, i?.humidity);
 	return !o && !s ? null : {
 		temperature: o,
 		humidity: s
 	};
 }
-function f_(e) {
+function __(e) {
 	let t = e.value === null ? "" : Number.isInteger(e.value) ? String(e.value) : e.value.toFixed(1);
 	return e.unit ? e.unit === "%" ? `${t}%` : `${t} ${e.unit}` : t;
 }
-function p_(e, t, n = "en") {
+function v_(e, t, n = "en") {
 	if (t?.is_snoozed) {
 		if (t.snoozed_until) {
 			let r = new Date(t.snoozed_until);
@@ -31860,7 +31905,7 @@ function p_(e, t, n = "en") {
 	}
 	return r === "due_soon" ? t?.hours_until_water !== null && t?.hours_until_water !== void 0 ? e("plant.statusDueSoonHours", { hours: Math.max(1, Math.round(t.hours_until_water)) }) : e("status.due_soon") : r === "ok" ? t?.hours_until_water !== null && t?.hours_until_water !== void 0 ? t.hours_until_water >= 24 ? e("plant.statusOkDays", { days: Math.round(t.hours_until_water / 24) }) : e("plant.statusOkHours", { hours: Math.max(1, Math.round(t.hours_until_water)) }) : e("status.ok") : e("status.unknown");
 }
-function m_(e, t, n = 480) {
+function y_(e, t, n = 480) {
 	let r = Math.max(1, n), i = Math.max(0, Number.isFinite(e) ? e : 0), a = typeof t == "number" && Number.isFinite(t) ? Math.max(0, t) : 0, o = Math.min(100, i / r * 100), s = Math.min(Math.max(0, 100 - o), a / r * 100);
 	return {
 		directPct: Math.round(o * 10) / 10,
@@ -31868,14 +31913,14 @@ function m_(e, t, n = 480) {
 	};
 }
 // src/components/plant/PhotoLightbox.tsx
-function h_(e, t) {
+function b_(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short"
 	}).format(n);
 }
-function g_(e, t) {
+function x_(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		month: "short",
@@ -31884,12 +31929,12 @@ function g_(e, t) {
 		minute: "2-digit"
 	}).format(n);
 }
-function __(e, t, n) {
+function S_(e, t, n) {
 	if (e.length <= 1) return null;
 	let r = e.findIndex((e) => e.id === t);
 	return r < 0 ? e[0]?.id ?? null : e[(r + n + e.length) % e.length]?.id ?? null;
 }
-function v_({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
+function C_({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
 	let c = (0, y.useRef)(null), l = (0, y.useRef)(null), u = Math.max(0, n.findIndex((e) => e.id === r)), d = n[u], f = n.length > 1;
 	if ((0, y.useEffect)(() => {
 		l.current?.focus();
@@ -31898,10 +31943,10 @@ function v_({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			if (e.key === "Escape") e.stopPropagation(), e.preventDefault(), s();
 			else if (f) {
 				if (e.key === "ArrowLeft") {
-					let t = __(n, r, -1);
+					let t = S_(n, r, -1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				} else if (e.key === "ArrowRight") {
-					let t = __(n, r, 1);
+					let t = S_(n, r, 1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				}
 			}
@@ -31920,8 +31965,8 @@ function v_({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			inline: "center"
 		});
 	}, [r, f]), !d) return null;
-	let p = h_(d.timestamp, t), m = (e) => {
-		let t = __(n, r, e);
+	let p = b_(d.timestamp, t), m = (e) => {
+		let t = S_(n, r, e);
 		t && o(t);
 	};
 	return /* @__PURE__ */ (0, J.jsxs)("div", {
@@ -32007,7 +32052,7 @@ function v_({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 				role: "list",
 				"aria-label": e("plant.photoTimelineAria"),
 				children: n.map((n) => {
-					let r = n.id === d.id, i = a[n.id], s = h_(n.timestamp, t), l = g_(n.timestamp, t);
+					let r = n.id === d.id, i = a[n.id], s = b_(n.timestamp, t), l = x_(n.timestamp, t);
 					return /* @__PURE__ */ (0, J.jsxs)("button", {
 						ref: r ? c : null,
 						type: "button",
@@ -32036,7 +32081,7 @@ function v_({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 	});
 }
 // src/api/MockApiClient.ts
-function y_(e) {
+function w_(e) {
 	let t = [];
 	for (let n = 0; n < e.leafCount; n++) {
 		let r = -42 + n * 84 / Math.max(1, e.leafCount - 1), i = Math.round((78 + n % 2 * 18) * e.leafScale);
@@ -32045,13 +32090,13 @@ function y_(e) {
 	let n = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${e.bgTop}"/><stop offset="100%" stop-color="${e.bgBottom}"/></linearGradient></defs><rect width="640" height="400" fill="url(#g)"/><ellipse cx="320" cy="342" rx="95" ry="16" fill="rgba(0,0,0,0.14)"/>` + t.join("") + `<path d="M262 260 L378 260 L362 340 L278 340 Z" fill="#c47a57"/><rect x="254" y="248" width="132" height="16" rx="6" fill="#d38b68"/><text x="28" y="42" font-family="system-ui,sans-serif" font-size="18" font-weight="600" fill="#244032" opacity="0.82">${e.label}</text></svg>`;
 	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(n)}`;
 }
-y_({
+w_({
 	bgTop: "#edf4ef",
 	bgBottom: "#d7e5db",
 	leafScale: .72,
 	leafCount: 3,
 	label: "Monstera · Day 1"
-}), y_({
+}), w_({
 	bgTop: "#e6f2ea",
 	bgBottom: "#c8dfd0",
 	leafScale: 1.05,
@@ -32059,10 +32104,10 @@ y_({
 	label: "Monstera · +6 Weeks"
 });
 // src/components/plant/growthComparison.ts
-function b_(e) {
+function T_(e) {
 	return e.filter((e) => !!e.is_milestone);
 }
-function x_(e) {
+function E_(e) {
 	if (e.length < 2) return {
 		beforeId: null,
 		afterId: null
@@ -32081,22 +32126,22 @@ function x_(e) {
 		afterId: t.id
 	};
 }
-function S_(e) {
+function D_(e) {
 	return Number.isFinite(e) ? Math.max(0, Math.min(100, e)) : 50;
 }
-function C_(e, t) {
+function O_(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		month: "short",
 		day: "numeric"
 	}).format(n);
 }
-function w_(e, t) {
-	let n = C_(e.timestamp, t), r = e.milestone_label?.trim();
+function k_(e, t) {
+	let n = O_(e.timestamp, t), r = e.milestone_label?.trim();
 	return r ? `${n} · ${r}` : n;
 }
 // src/components/plant/GrowthComparisonSlider.tsx
-function T_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBefore: a, onChangeAfter: o, onSwap: s, getPhotoUrl: c }) {
+function A_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBefore: a, onChangeAfter: o, onSwap: s, getPhotoUrl: c }) {
 	let l = (0, y.useRef)(null), u = (0, y.useRef)(!1), [d, f] = (0, y.useState)(50), [p, m] = (0, y.useState)(""), [h, g] = (0, y.useState)(""), _ = n.find((e) => e.id === r) ?? n[0], v = n.find((e) => e.id === i) ?? n[n.length - 1];
 	(0, y.useEffect)(() => {
 		let e = !1;
@@ -32121,7 +32166,7 @@ function T_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 		let n = t.getBoundingClientRect();
 		if (n.width <= 0) return;
 		let r = (e - n.left) / n.width * 100;
-		f(S_(r));
+		f(D_(r));
 	}, x = (e) => {
 		u.current = !0, e.currentTarget.setPointerCapture?.(e.pointerId), b(e.clientX);
 	}, S = (e) => {
@@ -32130,8 +32175,8 @@ function T_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 		u.current = !1, e.currentTarget.releasePointerCapture?.(e.pointerId);
 	}, w = (e) => {
 		let t = e.shiftKey ? 1 : 5;
-		e.key === "ArrowLeft" ? (e.preventDefault(), f((e) => S_(e - t))) : e.key === "ArrowRight" ? (e.preventDefault(), f((e) => S_(e + t))) : e.key === "Home" ? (e.preventDefault(), f(0)) : e.key === "End" && (e.preventDefault(), f(100));
-	}, T = Math.round(d), E = _ ? _.milestone_label?.trim() || C_(_.timestamp, t) : "", O = v ? v.milestone_label?.trim() || C_(v.timestamp, t) : "";
+		e.key === "ArrowLeft" ? (e.preventDefault(), f((e) => D_(e - t))) : e.key === "ArrowRight" ? (e.preventDefault(), f((e) => D_(e + t))) : e.key === "Home" ? (e.preventDefault(), f(0)) : e.key === "End" && (e.preventDefault(), f(100));
+	}, T = Math.round(d), E = _ ? _.milestone_label?.trim() || O_(_.timestamp, t) : "", O = v ? v.milestone_label?.trim() || O_(v.timestamp, t) : "";
 	return /* @__PURE__ */ (0, J.jsxs)("div", {
 		className: "fm-compare-wrap",
 		children: [/* @__PURE__ */ (0, J.jsxs)("div", {
@@ -32213,7 +32258,7 @@ function T_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 						onChange: (e) => a(e.target.value),
 						children: n.map((e) => /* @__PURE__ */ (0, J.jsxs)("option", {
 							value: e.id,
-							children: [e.is_milestone ? "★ " : "", w_(e, t)]
+							children: [e.is_milestone ? "★ " : "", k_(e, t)]
 						}, e.id))
 					})]
 				}),
@@ -32240,7 +32285,7 @@ function T_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 						onChange: (e) => o(e.target.value),
 						children: n.map((e) => /* @__PURE__ */ (0, J.jsxs)("option", {
 							value: e.id,
-							children: [e.is_milestone ? "★ " : "", w_(e, t)]
+							children: [e.is_milestone ? "★ " : "", k_(e, t)]
 						}, e.id))
 					})]
 				})
@@ -32249,8 +32294,8 @@ function T_({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 	});
 }
 // src/components/plant/PhotoTimeline.tsx
-function E_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onUpdatePhoto: o, onDeletePhoto: s }) {
-	let c = (0, y.useRef)(null), [l, u] = (0, y.useState)(r.length > 0 ? r[r.length - 1]?.id ?? null : null), [d, f] = (0, y.useState)(""), [p, m] = (0, y.useState)({}), [h, g] = (0, y.useState)(!1), [_, v] = (0, y.useState)(!1), [b, x] = (0, y.useState)(!1), [S, C] = (0, y.useState)(!1), [w, T] = (0, y.useState)(null), [E, D] = (0, y.useState)(null), [O, k] = (0, y.useState)(""), A = (0, y.useMemo)(() => b_(r), [r]), j = r.length - A.length, M = A.length >= 12;
+function j_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onUpdatePhoto: o, onDeletePhoto: s }) {
+	let c = (0, y.useRef)(null), [l, u] = (0, y.useState)(r.length > 0 ? r[r.length - 1]?.id ?? null : null), [d, f] = (0, y.useState)(""), [p, m] = (0, y.useState)({}), [h, g] = (0, y.useState)(!1), [_, v] = (0, y.useState)(!1), [b, x] = (0, y.useState)(!1), [S, C] = (0, y.useState)(!1), [w, T] = (0, y.useState)(null), [E, D] = (0, y.useState)(null), [O, k] = (0, y.useState)(""), A = (0, y.useMemo)(() => T_(r), [r]), j = r.length - A.length, M = A.length >= 12;
 	(0, y.useEffect)(() => {
 		r.length === 0 ? (u(null), x(!1), C(!1)) : (r.length < 2 && C(!1), u((e) => e && r.some((t) => t.id === e) ? e : r[r.length - 1]?.id ?? null));
 	}, [r]), (0, y.useEffect)(() => {
@@ -32258,11 +32303,11 @@ function E_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 			T(null), D(null);
 			return;
 		}
-		let e = x_(r);
+		let e = E_(r);
 		T((t) => t && r.some((e) => e.id === t) ? t : e.beforeId), D((t) => t && r.some((e) => e.id === t) ? t : e.afterId);
 	}, [r]), (0, y.useEffect)(() => {
 		C(!1);
-		let e = x_(r);
+		let e = E_(r);
 		T(e.beforeId), D(e.afterId);
 	}, [n]);
 	let N = r.find((e) => e.id === l) ?? (r.length > 0 ? r[r.length - 1] : void 0);
@@ -32335,7 +32380,7 @@ function E_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 		if (!(r.length < 2)) {
 			if (S) C(!1);
 			else {
-				let e = x_(r);
+				let e = E_(r);
 				T((t) => t && r.some((e) => e.id === t) ? t : e.beforeId), D((t) => t && r.some((e) => e.id === t) ? t : e.afterId), C(!0);
 			}
 		}
@@ -32385,7 +32430,7 @@ function E_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					}), /* @__PURE__ */ (0, J.jsx)("span", { children: e(h ? "plant.uploadingPhoto" : "plant.uploadShort") })]
 				})]
 			}),
-			S && H && w && E ? /* @__PURE__ */ (0, J.jsx)(T_, {
+			S && H && w && E ? /* @__PURE__ */ (0, J.jsx)(A_, {
 				t: e,
 				language: t,
 				photos: r,
@@ -32405,7 +32450,7 @@ function E_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					onClick: () => x(!0),
 					children: [/* @__PURE__ */ (0, J.jsx)("img", {
 						src: d,
-						alt: h_(N.timestamp, t)
+						alt: b_(N.timestamp, t)
 					}), /* @__PURE__ */ (0, J.jsx)("span", {
 						className: "fm-photo-expand-badge",
 						"aria-hidden": "true",
@@ -32419,7 +32464,7 @@ function E_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 							size: 11,
 							className: "fm-photo-date-pin",
 							"aria-hidden": "true"
-						}), h_(N.timestamp, t)]
+						}), b_(N.timestamp, t)]
 					}), /* @__PURE__ */ (0, J.jsxs)("div", {
 						className: "fm-photo-hero-btns",
 						children: [/* @__PURE__ */ (0, J.jsx)("button", {
@@ -32496,7 +32541,7 @@ function E_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					role: "list",
 					"aria-label": e("plant.milestonesStripAria"),
 					children: A.map((e) => {
-						let n = !S && e.id === N?.id, r = p[e.id], i = w_(e, t);
+						let n = !S && e.id === N?.id, r = p[e.id], i = k_(e, t);
 						return /* @__PURE__ */ (0, J.jsxs)("button", {
 							type: "button",
 							role: "listitem",
@@ -32536,12 +32581,12 @@ function E_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 							type: "button",
 							role: "listitem",
 							className: `fm-photo-thumb ${r ? "fm-photo-thumb-active" : ""}`,
-							title: w_(n, t),
+							title: k_(n, t),
 							onClick: () => B(n.id),
 							children: [
 								i && /* @__PURE__ */ (0, J.jsx)("img", {
 									src: i,
-									alt: h_(n.timestamp, t)
+									alt: b_(n.timestamp, t)
 								}),
 								n.is_milestone && /* @__PURE__ */ (0, J.jsx)("span", {
 									className: "fm-photo-pin-badge",
@@ -32565,7 +32610,7 @@ function E_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				hidden: !0,
 				onChange: (e) => void P(e)
 			}),
-			b && N && /* @__PURE__ */ (0, J.jsx)(v_, {
+			b && N && /* @__PURE__ */ (0, J.jsx)(C_, {
 				t: e,
 				language: t,
 				photos: V,
@@ -32579,44 +32624,44 @@ function E_({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 	});
 }
 // src/components/plant/plantDeepLink.ts
-var D_ = /* @__PURE__ */ new Set([
+var M_ = /* @__PURE__ */ new Set([
 	"overview",
 	"photos",
 	"setup"
 ]);
-function O_(e) {
+function N_(e) {
 	if (!e || typeof e != "string") return null;
 	let t = new URLSearchParams(e.startsWith("?") ? e.slice(1) : e), n = t.get("flower")?.trim();
 	if (!n) return null;
 	let r = t.get("tab")?.trim().toLowerCase();
-	return r && D_.has(r) ? {
+	return r && M_.has(r) ? {
 		flowerId: n,
 		tab: r
 	} : { flowerId: n };
 }
-function k_(e, t) {
+function P_(e, t) {
 	let n = new URLSearchParams({ flower: e });
-	return t && D_.has(t) && n.set("tab", t), `/flower-management?${n.toString()}`;
+	return t && M_.has(t) && n.set("tab", t), `/flower-management?${n.toString()}`;
 }
-function A_(e, t, n) {
+function F_(e, t, n) {
 	let r = n.trim();
 	if (!r) return null;
 	for (let n of e) if (n.id !== t && n.nfc_tag_id?.trim() === r) return n;
 	return null;
 }
 // src/components/plant/FlowerDetailsDrawer.tsx
-var j_ = .05, M_ = 3;
-function N_(e, t) {
+var I_ = .05, L_ = 3;
+function R_(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short"
 	}).format(n);
 }
-function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openingStates: a, location: o, roomName: s, climate: c, status: l, aiAvailable: u, moistureSensors: d, initialTab: f = "overview", allFlowers: p = [], lastScannedTag: m = null, onSimulateTagScan: h, onClose: g, onUpsertFlower: _, onWaterFlower: v, onUnwaterFlower: b, onSnoozeFlower: x, onUnsnoozeFlower: S, onUploadPhoto: C, onUpdatePhoto: w, onDeletePhoto: T, getPhotoUrl: E, onAskAi: D }) {
-	let [O, k] = (0, y.useState)(f), [A, j] = (0, y.useState)(!1), [M, N] = (0, y.useState)(n.name), [P, I] = (0, y.useState)(n.species ?? ""), [L, R] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [B, H] = (0, y.useState)(String(n.due_soon_hours)), [ee, te] = (0, y.useState)(n.moisture_entity_id ?? ""), [ne, re] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [ie, ae] = (0, y.useState)(n.diameter_m.toFixed(2)), [oe, se] = (0, y.useState)(Kh(n).toFixed(2)), [W, le] = (0, y.useState)((n.z ?? 0).toFixed(2)), [ue, de] = (0, y.useState)(n.nfc_tag_id ?? ""), [fe, pe] = (0, y.useState)(!1), G = (0, y.useRef)(null), [me, ge] = (0, y.useState)(null), [K, _e] = (0, y.useState)(!1), [q, ve] = (0, y.useState)(""), [ye, be] = (0, y.useState)(!1), [xe, Se] = (0, y.useState)(!1), [Ce, we] = (0, y.useState)(!1), Te = (0, y.useRef)(null), [Ee, Oe] = (0, y.useState)(!1), [Ae, je] = (0, y.useState)(!1), [Me, Ne] = (0, y.useState)(!1), [Pe, Ie] = (0, y.useState)(null), [Le, Re] = (0, y.useState)(null), ze = (0, y.useRef)(null), [Be, Ve] = (0, y.useState)(!1), [He, Ue] = (0, y.useState)(""), [We, Ke] = (0, y.useState)(!1), [qe, Je] = (0, y.useState)(null), [Xe, Ze] = (0, y.useState)(""), [Qe, $e] = (0, y.useState)({}), et = n.photos.length > 0 ? n.photos[n.photos.length - 1] : void 0, tt = (0, y.useMemo)(() => [...n.photos].reverse(), [n.photos]);
+function z_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openingStates: a, location: o, roomName: s, climate: c, status: l, aiAvailable: u, moistureSensors: d, initialTab: f = "overview", allFlowers: p = [], lastScannedTag: m = null, onSimulateTagScan: h, onClose: g, onUpsertFlower: _, onWaterFlower: v, onUnwaterFlower: b, onSnoozeFlower: x, onUnsnoozeFlower: S, onUploadPhoto: C, onUpdatePhoto: w, onDeletePhoto: T, getPhotoUrl: E, onAskAi: D }) {
+	let [O, k] = (0, y.useState)(f), [A, j] = (0, y.useState)(!1), [M, N] = (0, y.useState)(n.name), [P, I] = (0, y.useState)(n.species ?? ""), [L, R] = (0, y.useState)(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), [B, H] = (0, y.useState)(String(n.due_soon_hours)), [ee, te] = (0, y.useState)(n.moisture_entity_id ?? ""), [ne, re] = (0, y.useState)(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), [ie, ae] = (0, y.useState)(n.diameter_m.toFixed(2)), [oe, se] = (0, y.useState)(Zh(n).toFixed(2)), [W, le] = (0, y.useState)((n.z ?? 0).toFixed(2)), [ue, de] = (0, y.useState)(n.nfc_tag_id ?? ""), [fe, pe] = (0, y.useState)(!1), G = (0, y.useRef)(null), [me, ge] = (0, y.useState)(null), [K, _e] = (0, y.useState)(!1), [q, ve] = (0, y.useState)(""), [ye, be] = (0, y.useState)(!1), [xe, Se] = (0, y.useState)(!1), [Ce, we] = (0, y.useState)(!1), Te = (0, y.useRef)(null), [Ee, Oe] = (0, y.useState)(!1), [Ae, je] = (0, y.useState)(!1), [Me, Ne] = (0, y.useState)(!1), [Pe, Ie] = (0, y.useState)(null), [Le, Re] = (0, y.useState)(null), ze = (0, y.useRef)(null), [Be, Ve] = (0, y.useState)(!1), [He, Ue] = (0, y.useState)(""), [We, Ke] = (0, y.useState)(!1), [qe, Je] = (0, y.useState)(null), [Xe, Ze] = (0, y.useState)(""), [Qe, $e] = (0, y.useState)({}), et = n.photos.length > 0 ? n.photos[n.photos.length - 1] : void 0, tt = (0, y.useMemo)(() => [...n.photos].reverse(), [n.photos]);
 	(0, y.useEffect)(() => {
-		N(n.name), I(n.species ?? ""), R(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), H(String(n.due_soon_hours)), te(n.moisture_entity_id ?? ""), re(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), ae(n.diameter_m.toFixed(2)), se(Kh(n).toFixed(2)), le((n.z ?? 0).toFixed(2)), de(n.nfc_tag_id ?? ""), ge(null);
+		N(n.name), I(n.species ?? ""), R(n.watering_interval_days === null ? "" : String(n.watering_interval_days)), H(String(n.due_soon_hours)), te(n.moisture_entity_id ?? ""), re(n.moisture_low_threshold === null ? "" : String(n.moisture_low_threshold)), ae(n.diameter_m.toFixed(2)), se(Zh(n).toFixed(2)), le((n.z ?? 0).toFixed(2)), de(n.nfc_tag_id ?? ""), ge(null);
 	}, [
 		n.id,
 		n.name,
@@ -32634,7 +32679,7 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 	}, [n.id, f]), (0, y.useEffect)(() => {
 		fe && m?.tag_id && m.scanned_at !== G.current && (de(m.tag_id), ge(null), pe(!1));
 	}, [fe, m]);
-	let nt = (0, y.useMemo)(() => A_(p, n.id, ue), [
+	let nt = (0, y.useMemo)(() => F_(p, n.id, ue), [
 		p,
 		n.id,
 		ue
@@ -32735,8 +32780,8 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 			try {
 				let e = L.trim() ? Number.parseFloat(L) : null, t = Number.parseFloat(B), r = ne.trim() ? Number.parseFloat(ne) : null, i = Number.parseFloat(ie), a = Number.parseFloat(oe), o = Number.parseFloat(W), s = ue.trim();
 				await _(at({
-					diameter_m: Number.isFinite(i) && i >= j_ ? Math.min(M_, Math.round(i * 1e3) / 1e3) : n.diameter_m,
-					height_m: Number.isFinite(a) && a >= .05 && a <= 4 ? Uh(a) : n.height_m ?? null,
+					diameter_m: Number.isFinite(i) && i >= I_ ? Math.min(L_, Math.round(i * 1e3) / 1e3) : n.diameter_m,
+					height_m: Number.isFinite(a) && a >= .05 && a <= 4 ? Jh(a) : n.height_m ?? null,
 					z: Number.isFinite(o) && o >= 0 ? Math.min(20, o) : n.z,
 					watering_interval_days: e !== null && Number.isFinite(e) && e > 0 ? e : null,
 					due_soon_hours: Number.isFinite(t) && t >= 0 ? t : n.due_soon_hours,
@@ -32753,7 +32798,7 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 	}, lt = () => {
 		fe ? pe(!1) : (G.current = m?.scanned_at ?? null, ge(null), pe(!0));
 	}, ut = async () => {
-		let e = k_(n.id), t = typeof window < "u" && window.location?.origin ? `${window.location.origin}${e}` : e;
+		let e = P_(n.id), t = typeof window < "u" && window.location?.origin ? `${window.location.origin}${e}` : e;
 		try {
 			navigator.clipboard?.writeText && await navigator.clipboard.writeText(t), _e(!0), window.setTimeout(() => _e(!1), 2e3);
 		} catch {
@@ -32806,18 +32851,18 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		if (r) {
 			Ne(!0);
 			try {
-				let e = l_(n, r, i, o ?? {
+				let e = m_(n, r, i, o ?? {
 					latitude: 52.52,
 					longitude: 13.405,
 					time_zone: "UTC",
 					configured: !1
-				}, a, { effectiveHeightM: Kh(n) });
+				}, a, { effectiveHeightM: Zh(n) });
 				await _(at({ sunlight_estimate: e }));
 			} finally {
 				Ne(!1);
 			}
 		}
-	}, bt = l?.state ?? "unknown", xt = !!l?.is_snoozed, St = p_(e, l, t), wt = u_(n, r, s || e("summary.unassigned")), Et = Le?.suggested_watering_interval_days ?? n.care_info?.suggested_watering_interval_days, Dt = typeof Et == "number" && Et > 0 && Et !== n.watering_interval_days, Ot = !!Le?.suggested_name && Le?.suggested_name?.trim().toLowerCase() !== n.name.trim().toLowerCase(), kt = [...n.watering_history].reverse(), At = c?.temperature?.available && c.temperature.value !== null ? c.temperature : null, Mt = c?.humidity?.available && c.humidity.value !== null ? c.humidity : null, Nt = !!(At || Mt);
+	}, bt = l?.state ?? "unknown", xt = !!l?.is_snoozed, St = v_(e, l, t), wt = h_(n, r, s || e("summary.unassigned")), Et = Le?.suggested_watering_interval_days ?? n.care_info?.suggested_watering_interval_days, Dt = typeof Et == "number" && Et > 0 && Et !== n.watering_interval_days, Ot = !!Le?.suggested_name && Le?.suggested_name?.trim().toLowerCase() !== n.name.trim().toLowerCase(), kt = [...n.watering_history].reverse(), At = c?.temperature?.available && c.temperature.value !== null ? c.temperature : null, Mt = c?.humidity?.available && c.humidity.value !== null ? c.humidity : null, Nt = !!(At || Mt);
 	return /* @__PURE__ */ (0, J.jsxs)("div", {
 		className: "fm-drawer-backdrop",
 		onClick: (e) => {
@@ -33172,7 +33217,7 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 											n.sunlight_estimate.winter_indirect_min
 										]
 									].map(([t, n, r]) => {
-										let i = Zg(n), a = typeof r == "number", o = a ? Zg(r) : null, { directPct: s, indirectPct: c } = m_(n, r), l = a ? e("plant.sunlightDirectIndirectTooltip", {
+										let i = n_(n), a = typeof r == "number", o = a ? n_(r) : null, { directPct: s, indirectPct: c } = y_(n, r), l = a ? e("plant.sunlightDirectIndirectTooltip", {
 											direct: n,
 											indirect: r
 										}) : e("plant.sunlightMinutesTooltip", { minutes: n });
@@ -33244,7 +33289,7 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 											children: [/* @__PURE__ */ (0, J.jsx)(Tt, {
 												size: 13,
 												"aria-hidden": "true"
-											}), /* @__PURE__ */ (0, J.jsx)("span", { children: f_(At) })]
+											}), /* @__PURE__ */ (0, J.jsx)("span", { children: __(At) })]
 										}),
 										At && Mt && /* @__PURE__ */ (0, J.jsx)("span", {
 											"aria-hidden": "true",
@@ -33255,7 +33300,7 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 											children: [/* @__PURE__ */ (0, J.jsx)(he, {
 												size: 13,
 												"aria-hidden": "true"
-											}), /* @__PURE__ */ (0, J.jsx)("span", { children: f_(Mt) })]
+											}), /* @__PURE__ */ (0, J.jsx)("span", { children: __(Mt) })]
 										})
 									]
 								})
@@ -33397,7 +33442,7 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 									className: "fm-history-list",
 									children: kt.map((r) => /* @__PURE__ */ (0, J.jsxs)("li", {
 										className: "fm-history-item",
-										children: [/* @__PURE__ */ (0, J.jsxs)("div", { children: [/* @__PURE__ */ (0, J.jsx)("span", { children: N_(r.timestamp, t) }), r.note && /* @__PURE__ */ (0, J.jsx)("span", {
+										children: [/* @__PURE__ */ (0, J.jsxs)("div", { children: [/* @__PURE__ */ (0, J.jsx)("span", { children: R_(r.timestamp, t) }), r.note && /* @__PURE__ */ (0, J.jsx)("span", {
 											className: "fm-history-note",
 											children: r.note
 										})] }), /* @__PURE__ */ (0, J.jsxs)("button", {
@@ -33414,7 +33459,7 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 							]
 						})
 					] }),
-					O === "photos" && /* @__PURE__ */ (0, J.jsx)(E_, {
+					O === "photos" && /* @__PURE__ */ (0, J.jsx)(j_, {
 						t: e,
 						language: t,
 						flowerId: n.id,
@@ -33506,8 +33551,8 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 										className: "fm-form-field",
 										children: [/* @__PURE__ */ (0, J.jsx)("span", { children: e("inspector.flowerDiameter") }), /* @__PURE__ */ (0, J.jsx)("input", {
 											type: "number",
-											min: j_,
-											max: M_,
+											min: I_,
+											max: L_,
 											step: .05,
 											className: "fm-input",
 											value: ie,
@@ -33666,7 +33711,7 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 					})
 				]
 			})]
-		}), We && et && /* @__PURE__ */ (0, J.jsx)(v_, {
+		}), We && et && /* @__PURE__ */ (0, J.jsx)(C_, {
 			t: e,
 			language: t,
 			photos: tt,
@@ -33679,8 +33724,8 @@ function P_({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 	});
 }
 // src/components/plant/FlowerQuickMenu.tsx
-var F_ = 268, I_ = 320;
-function L_({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
+var B_ = 268, V_ = 320;
+function H_({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
 	let m = (0, y.useRef)(null), [h, g] = (0, y.useState)(!1), [_, v] = (0, y.useState)(t.name), [b, x] = (0, y.useState)(!1);
 	(0, y.useEffect)(() => {
 		v(t.name);
@@ -33690,7 +33735,7 @@ function L_({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [o]);
-	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - F_ - 12)), T = Math.max(12, Math.min(a.y + 8, C - I_ - 12)), E = r?.state ?? "unknown", D = async () => {
+	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - B_ - 12)), T = Math.max(12, Math.min(a.y + 8, C - V_ - 12)), E = r?.state ?? "unknown", D = async () => {
 		let e = _.trim();
 		e && (await l(t, e), g(!1));
 	}, O = async (e) => {
@@ -33703,10 +33748,10 @@ function L_({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 				x(!1);
 			}
 		}
-	}, k = Kh(t), A = (e) => {
+	}, k = Zh(t), A = (e) => {
 		d && d(t, Math.max(.1, Math.min(3, Math.round((t.diameter_m + e) * 100) / 100)));
 	}, j = (e) => {
-		f && f(t, Uh(Math.round((k + e) * 100) / 100));
+		f && f(t, Jh(Math.round((k + e) * 100) / 100));
 	};
 	return /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsx)("div", {
 		className: "fm-quickmenu-backdrop",
@@ -33879,16 +33924,16 @@ function L_({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 	})] });
 }
 // src/geometry/wateringRun.ts
-function R_(e) {
+function U_(e) {
 	return !e || e.is_snoozed || e.snoozed_until ? !1 : e.state === "overdue" || e.state === "due_soon";
 }
-function z_(e, t) {
-	return e.filter((e) => R_(t[e.id]));
+function W_(e, t) {
+	return e.filter((e) => U_(t[e.id]));
 }
-function B_(e, t, n, r) {
+function G_(e, t, n, r) {
 	if (e.length === 0) return null;
 	let i = /* @__PURE__ */ new Map();
-	for (let e of t) R_(n[e.id]) && i.set(e.floor_id, (i.get(e.floor_id) ?? 0) + 1);
+	for (let e of t) U_(n[e.id]) && i.set(e.floor_id, (i.get(e.floor_id) ?? 0) + 1);
 	let a = r ? e.findIndex((e) => e.id === r) : -1;
 	for (let t = 1; t <= e.length; t++) {
 		let n = e[(a + t + e.length) % e.length];
@@ -33901,7 +33946,7 @@ function B_(e, t, n, r) {
 	}
 	return null;
 }
-function V_(e, t, n) {
+function K_(e, t, n) {
 	let r = Math.max(e, t), i = Math.min(r, t);
 	return {
 		completed: i,
@@ -33910,7 +33955,7 @@ function V_(e, t, n) {
 	};
 }
 // node_modules/.pnpm/three@0.187.0/node_modules/three/examples/jsm/controls/OrbitControls.js
-var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = new os(), K_ = new $o(), q_ = Math.cos(70 * qi.DEG2RAD), J_ = new X(), Y_ = 2 * Math.PI, X_ = {
+var q_ = { type: "change" }, J_ = { type: "start" }, Y_ = { type: "end" }, X_ = new os(), Z_ = new $o(), Q_ = Math.cos(70 * qi.DEG2RAD), $_ = new X(), e1 = 2 * Math.PI, t1 = {
 	NONE: -1,
 	ROTATE: 0,
 	DOLLY: 1,
@@ -33919,9 +33964,9 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 	TOUCH_PAN: 4,
 	TOUCH_DOLLY_PAN: 5,
 	TOUCH_DOLLY_ROTATE: 6
-}, Z_ = 1e-6, Q_ = class extends wu {
+}, n1 = 1e-6, r1 = class extends wu {
 	constructor(e, t = null) {
-		super(e, t), this.state = X_.NONE, this.target = new X(), this.cursor = new X(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
+		super(e, t), this.state = t1.NONE, this.target = new X(), this.cursor = new X(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
 			LEFT: "ArrowLeft",
 			UP: "ArrowUp",
 			RIGHT: "ArrowRight",
@@ -33933,7 +33978,7 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 		}, this.touches = {
 			ONE: jn.ROTATE,
 			TWO: jn.DOLLY_PAN
-		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new X(), this._lastQuaternion = new Ji(), this._lastTargetPosition = new X(), this._quat = new Ji().setFromUnitVectors(e.up, new X(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new Cu(), this._sphericalDelta = new Cu(), this._scale = 1, this._panOffset = new X(), this._rotateStart = new Y(), this._rotateEnd = new Y(), this._rotateDelta = new Y(), this._panStart = new Y(), this._panEnd = new Y(), this._panDelta = new Y(), this._dollyStart = new Y(), this._dollyEnd = new Y(), this._dollyDelta = new Y(), this._dollyDirection = new X(), this._mouse = new Y(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = e1.bind(this), this._onPointerDown = $_.bind(this), this._onPointerUp = t1.bind(this), this._onContextMenu = c1.bind(this), this._onMouseWheel = i1.bind(this), this._onKeyDown = a1.bind(this), this._onTouchStart = o1.bind(this), this._onTouchMove = s1.bind(this), this._onMouseDown = n1.bind(this), this._onMouseMove = r1.bind(this), this._interceptControlDown = l1.bind(this), this._interceptControlUp = u1.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
+		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new X(), this._lastQuaternion = new Ji(), this._lastTargetPosition = new X(), this._quat = new Ji().setFromUnitVectors(e.up, new X(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new Cu(), this._sphericalDelta = new Cu(), this._scale = 1, this._panOffset = new X(), this._rotateStart = new Y(), this._rotateEnd = new Y(), this._rotateDelta = new Y(), this._panStart = new Y(), this._panEnd = new Y(), this._panDelta = new Y(), this._dollyStart = new Y(), this._dollyEnd = new Y(), this._dollyDelta = new Y(), this._dollyDirection = new X(), this._mouse = new Y(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = a1.bind(this), this._onPointerDown = i1.bind(this), this._onPointerUp = o1.bind(this), this._onContextMenu = p1.bind(this), this._onMouseWheel = l1.bind(this), this._onKeyDown = u1.bind(this), this._onTouchStart = d1.bind(this), this._onTouchMove = f1.bind(this), this._onMouseDown = s1.bind(this), this._onMouseMove = c1.bind(this), this._interceptControlDown = m1.bind(this), this._interceptControlUp = h1.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
 	}
 	set cursorStyle(e) {
 		this._cursorStyle = e, e === "grab" ? this.domElement.style.cursor = "grab" : this.domElement.style.cursor = "auto";
@@ -33948,7 +33993,7 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 		}), this.domElement.style.touchAction = "none";
 	}
 	disconnect() {
-		this.state = X_.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
+		this.state = t1.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
 	}
 	dispose() {
 		this.disconnect();
@@ -33972,7 +34017,7 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 		this.target0.copy(this.target), this.position0.copy(this.object.position), this.zoom0 = this.object.zoom;
 	}
 	reset() {
-		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(H_), this.update(), this.state = X_.NONE;
+		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(q_), this.update(), this.state = t1.NONE;
 	}
 	pan(e, t) {
 		this._pan(e, t), this.update();
@@ -33991,19 +34036,19 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 	}
 	update(e = null) {
 		let t = this.object.position;
-		J_.copy(t).sub(this.target), J_.applyQuaternion(this._quat), this._spherical.setFromVector3(J_), this.autoRotate && this.state === X_.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
+		$_.copy(t).sub(this.target), $_.applyQuaternion(this._quat), this._spherical.setFromVector3($_), this.autoRotate && this.state === t1.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
 		let n = this.minAzimuthAngle, r = this.maxAzimuthAngle;
-		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += Y_ : n > Math.PI && (n -= Y_), r < -Math.PI ? r += Y_ : r > Math.PI && (r -= Y_), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
+		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += e1 : n > Math.PI && (n -= e1), r < -Math.PI ? r += e1 : r > Math.PI && (r -= e1), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
 		let i = !1;
 		if (this.zoomToCursor && this._performCursorZoom || this.object.isOrthographicCamera) this._spherical.radius = this._clampDistance(this._spherical.radius);
 		else {
 			let e = this._spherical.radius;
 			this._spherical.radius = this._clampDistance(this._spherical.radius * this._scale), i = e != this._spherical.radius;
 		}
-		if (J_.setFromSpherical(this._spherical), J_.applyQuaternion(this._quatInverse), t.copy(this.target).add(J_), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
+		if ($_.setFromSpherical(this._spherical), $_.applyQuaternion(this._quatInverse), t.copy(this.target).add($_), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
 			let e = null;
 			if (this.object.isPerspectiveCamera) {
-				let t = J_.length();
+				let t = $_.length();
 				e = this._clampDistance(t * this._scale);
 				let n = t - e;
 				this.object.position.addScaledVector(this._dollyDirection, n), this.object.updateMatrixWorld(), i = !!n;
@@ -34013,17 +34058,17 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 				let n = this.object.zoom;
 				this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), this.object.updateProjectionMatrix(), i = n !== this.object.zoom;
 				let r = new X(this._mouse.x, this._mouse.y, 0);
-				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = J_.length();
+				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = $_.length();
 			} else console.warn("WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled."), this.zoomToCursor = !1;
-			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (G_.origin.copy(this.object.position), G_.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(G_.direction)) < q_ ? this.object.lookAt(this.target) : (K_.setFromNormalAndCoplanarPoint(this.object.up, this.target), G_.intersectPlane(K_, this.target))));
+			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (X_.origin.copy(this.object.position), X_.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(X_.direction)) < Q_ ? this.object.lookAt(this.target) : (Z_.setFromNormalAndCoplanarPoint(this.object.up, this.target), X_.intersectPlane(Z_, this.target))));
 		} else if (this.object.isOrthographicCamera) {
 			let e = this.object.zoom;
 			this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), e !== this.object.zoom && (this.object.updateProjectionMatrix(), i = !0);
 		}
-		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > Z_ || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > Z_ || this._lastTargetPosition.distanceToSquared(this.target) > Z_ ? (this.dispatchEvent(H_), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
+		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > n1 || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > n1 || this._lastTargetPosition.distanceToSquared(this.target) > n1 ? (this.dispatchEvent(q_), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
 	}
 	_getAutoRotationAngle(e) {
-		return e === null ? Y_ / 60 / 60 * this.autoRotateSpeed : Y_ / 60 * this.autoRotateSpeed * e;
+		return e === null ? e1 / 60 / 60 * this.autoRotateSpeed : e1 / 60 * this.autoRotateSpeed * e;
 	}
 	_getZoomScale(e) {
 		let t = Math.abs(e * .01);
@@ -34036,17 +34081,17 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 		this._sphericalDelta.phi -= e;
 	}
 	_panLeft(e, t) {
-		J_.setFromMatrixColumn(t, 0), J_.multiplyScalar(-e), this._panOffset.add(J_);
+		$_.setFromMatrixColumn(t, 0), $_.multiplyScalar(-e), this._panOffset.add($_);
 	}
 	_panUp(e, t) {
-		this.screenSpacePanning === !0 ? J_.setFromMatrixColumn(t, 1) : (J_.setFromMatrixColumn(t, 0), J_.crossVectors(this.object.up, J_)), J_.multiplyScalar(e), this._panOffset.add(J_);
+		this.screenSpacePanning === !0 ? $_.setFromMatrixColumn(t, 1) : ($_.setFromMatrixColumn(t, 0), $_.crossVectors(this.object.up, $_)), $_.multiplyScalar(e), this._panOffset.add($_);
 	}
 	_pan(e, t) {
 		let n = this.domElement;
 		if (this.object.isPerspectiveCamera) {
 			let r = this.object.position;
-			J_.copy(r).sub(this.target);
-			let i = J_.length();
+			$_.copy(r).sub(this.target);
+			let i = $_.length();
 			i *= Math.tan(this.object.fov / 2 * Math.PI / 180), this._panLeft(2 * e * i / n.clientHeight, this.object.matrix), this._panUp(2 * t * i / n.clientHeight, this.object.matrix);
 		} else this.object.isOrthographicCamera ? (this._panLeft(e * (this.object.right - this.object.left) / this.object.zoom / n.clientWidth, this.object.matrix), this._panUp(t * (this.object.top - this.object.bottom) / this.object.zoom / n.clientHeight, this.object.matrix)) : (console.warn("WARNING: OrbitControls.js encountered an unknown camera type - pan disabled."), this.enablePan = !1);
 	}
@@ -34077,7 +34122,7 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 	_handleMouseMoveRotate(e) {
 		this._rotateEnd.set(e.clientX, e.clientY), this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(Y_ * this._rotateDelta.x / t.clientHeight), this._rotateUp(Y_ * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
+		this._rotateLeft(e1 * this._rotateDelta.x / t.clientHeight), this._rotateUp(e1 * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
 	}
 	_handleMouseMoveDolly(e) {
 		this._dollyEnd.set(e.clientX, e.clientY), this._dollyDelta.subVectors(this._dollyEnd, this._dollyStart), this._dollyDelta.y > 0 ? this._dollyOut(this._getZoomScale(this._dollyDelta.y)) : this._dollyDelta.y < 0 && this._dollyIn(this._getZoomScale(this._dollyDelta.y)), this._dollyStart.copy(this._dollyEnd), this.zoomToCursor && (this._performCursorZoom = !0, this._dollyDirection.set(this._mouse.x, this._mouse.y, 1).unproject(this.object).sub(this.object.position).normalize()), this.update();
@@ -34092,15 +34137,15 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 		let t = !1;
 		switch (e.code) {
 			case this.keys.UP:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(Y_ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(e1 * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.BOTTOM:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-Y_ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-e1 * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.LEFT:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(Y_ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(e1 * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
 				break;
-			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-Y_ * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
+			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-e1 * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
 		}
 		t && (e.preventDefault(), this.update());
 	}
@@ -34136,7 +34181,7 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 		}
 		this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(Y_ * this._rotateDelta.x / t.clientHeight), this._rotateUp(Y_ * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
+		this._rotateLeft(e1 * this._rotateDelta.x / t.clientHeight), this._rotateUp(e1 * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
 	}
 	_handleTouchMovePan(e) {
 		if (this._pointers.length === 1) this._panEnd.set(e.pageX, e.pageY);
@@ -34195,16 +34240,16 @@ var H_ = { type: "change" }, U_ = { type: "start" }, W_ = { type: "end" }, G_ = 
 		return e.ctrlKey && !this._controlActive && (n.deltaY *= 10), n;
 	}
 };
-function $_(e) {
+function i1(e) {
 	this.enabled !== !1 && (this._pointers.length === 0 && (this.domElement.setPointerCapture(e.pointerId), this.domElement.ownerDocument.addEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.addEventListener("pointerup", this._onPointerUp)), this._isTrackingPointer(e) || (this._addPointer(e), e.pointerType === "touch" ? this._onTouchStart(e) : this._onMouseDown(e), this._cursorStyle === "grab" && (this.domElement.style.cursor = "grabbing")));
 }
-function e1(e) {
+function a1(e) {
 	this.enabled !== !1 && (e.pointerType === "touch" ? this._onTouchMove(e) : this._onMouseMove(e));
 }
-function t1(e) {
+function o1(e) {
 	switch (this._removePointer(e), this._pointers.length) {
 		case 0:
-			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(W_), this.state = X_.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
+			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(Y_), this.state = t1.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
 			break;
 		case 1:
 			let t = this._pointers[0], n = this._pointerPositions[t];
@@ -34215,7 +34260,7 @@ function t1(e) {
 			});
 	}
 }
-function n1(e) {
+function s1(e) {
 	let t;
 	switch (e.button) {
 		case 0:
@@ -34232,131 +34277,131 @@ function n1(e) {
 	switch (t) {
 		case An.DOLLY:
 			if (this.enableZoom === !1) return;
-			this._handleMouseDownDolly(e), this.state = X_.DOLLY;
+			this._handleMouseDownDolly(e), this.state = t1.DOLLY;
 			break;
 		case An.ROTATE:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = X_.PAN;
+				this._handleMouseDownPan(e), this.state = t1.PAN;
 			} else {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = X_.ROTATE;
+				this._handleMouseDownRotate(e), this.state = t1.ROTATE;
 			}
 			break;
 		case An.PAN:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = X_.ROTATE;
+				this._handleMouseDownRotate(e), this.state = t1.ROTATE;
 			} else {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = X_.PAN;
+				this._handleMouseDownPan(e), this.state = t1.PAN;
 			}
 			break;
-		default: this.state = X_.NONE;
+		default: this.state = t1.NONE;
 	}
-	this.state !== X_.NONE && this.dispatchEvent(U_);
+	this.state !== t1.NONE && this.dispatchEvent(J_);
 }
-function r1(e) {
+function c1(e) {
 	switch (this.state) {
-		case X_.ROTATE:
+		case t1.ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleMouseMoveRotate(e);
 			break;
-		case X_.DOLLY:
+		case t1.DOLLY:
 			if (this.enableZoom === !1) return;
 			this._handleMouseMoveDolly(e);
 			break;
-		case X_.PAN:
+		case t1.PAN:
 			if (this.enablePan === !1) return;
 			this._handleMouseMovePan(e);
 	}
 }
-function i1(e) {
-	this.enabled !== !1 && this.enableZoom !== !1 && this.state === X_.NONE && (e.preventDefault(), this.dispatchEvent(U_), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(W_));
+function l1(e) {
+	this.enabled !== !1 && this.enableZoom !== !1 && this.state === t1.NONE && (e.preventDefault(), this.dispatchEvent(J_), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(Y_));
 }
-function a1(e) {
+function u1(e) {
 	this.enabled !== !1 && this._handleKeyDown(e);
 }
-function o1(e) {
+function d1(e) {
 	switch (this._trackPointer(e), this._pointers.length) {
 		case 1:
 			switch (this.touches.ONE) {
 				case jn.ROTATE:
 					if (this.enableRotate === !1) {
-						this.state = X_.NONE;
+						this.state = t1.NONE;
 						break;
 					}
-					this._handleTouchStartRotate(e), this.state = X_.TOUCH_ROTATE;
+					this._handleTouchStartRotate(e), this.state = t1.TOUCH_ROTATE;
 					break;
 				case jn.PAN:
 					if (this.enablePan === !1) {
-						this.state = X_.NONE;
+						this.state = t1.NONE;
 						break;
 					}
-					this._handleTouchStartPan(e), this.state = X_.TOUCH_PAN;
+					this._handleTouchStartPan(e), this.state = t1.TOUCH_PAN;
 					break;
-				default: this.state = X_.NONE;
+				default: this.state = t1.NONE;
 			}
 			break;
 		case 2:
 			switch (this.touches.TWO) {
 				case jn.DOLLY_PAN:
 					if (this.enableZoom === !1 && this.enablePan === !1) return;
-					this._handleTouchStartDollyPan(e), this.state = X_.TOUCH_DOLLY_PAN;
+					this._handleTouchStartDollyPan(e), this.state = t1.TOUCH_DOLLY_PAN;
 					break;
 				case jn.DOLLY_ROTATE:
 					if (this.enableZoom === !1 && this.enableRotate === !1) return;
-					this._handleTouchStartDollyRotate(e), this.state = X_.TOUCH_DOLLY_ROTATE;
+					this._handleTouchStartDollyRotate(e), this.state = t1.TOUCH_DOLLY_ROTATE;
 					break;
-				default: this.state = X_.NONE;
+				default: this.state = t1.NONE;
 			}
 			break;
-		default: this.state = X_.NONE;
+		default: this.state = t1.NONE;
 	}
-	this.state !== X_.NONE && this.dispatchEvent(U_);
+	this.state !== t1.NONE && this.dispatchEvent(J_);
 }
-function s1(e) {
+function f1(e) {
 	switch (this._trackPointer(e), this.state) {
-		case X_.TOUCH_ROTATE:
+		case t1.TOUCH_ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleTouchMoveRotate(e), this.update();
 			break;
-		case X_.TOUCH_PAN:
+		case t1.TOUCH_PAN:
 			if (this.enablePan === !1) return;
 			this._handleTouchMovePan(e), this.update();
 			break;
-		case X_.TOUCH_DOLLY_PAN:
+		case t1.TOUCH_DOLLY_PAN:
 			if (this.enableZoom === !1 && this.enablePan === !1) return;
 			this._handleTouchMoveDollyPan(e), this.update();
 			break;
-		case X_.TOUCH_DOLLY_ROTATE:
+		case t1.TOUCH_DOLLY_ROTATE:
 			if (this.enableZoom === !1 && this.enableRotate === !1) return;
 			this._handleTouchMoveDollyRotate(e), this.update();
 			break;
-		default: this.state = X_.NONE;
+		default: this.state = t1.NONE;
 	}
 }
-function c1(e) {
+function p1(e) {
 	this.enabled !== !1 && e.preventDefault();
 }
-function l1(e) {
+function m1(e) {
 	e.key === "Control" && (this._controlActive = !0, this.domElement.ownerDocument.addEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
-function u1(e) {
+function h1(e) {
 	e.key === "Control" && (this._controlActive = !1, this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
 // src/geometry/wallCutaway.ts
-var d1 = .8, f1 = .3, p1 = .15;
-function m1(e) {
+var g1 = .8, _1 = .3, v1 = .15;
+function y1(e) {
 	return e === 0 ? 0 : e;
 }
-function h1(e, t, n) {
+function b1(e, t, n) {
 	let r = e.walls[n];
 	if (!r) return null;
 	let i = e.vertices[r.start_vertex_id], a = e.vertices[r.end_vertex_id];
@@ -34366,11 +34411,11 @@ function h1(e, t, n) {
 	let l = mn(t, e.vertices);
 	if (l.length < 3) return null;
 	let u = {
-		x: m1(s / c),
-		y: m1(-o / c)
+		x: y1(s / c),
+		y: y1(-o / c)
 	}, d = {
-		x: m1(-s / c),
-		y: m1(o / c)
+		x: y1(-s / c),
+		y: y1(o / c)
 	}, f = (i.x + a.x) / 2, p = (i.y + a.y) / 2, m = Math.min(.01, c * .1), h = ln({
 		x: f + u.x * m,
 		y: p + u.y * m
@@ -34394,7 +34439,7 @@ function h1(e, t, n) {
 	}
 	return u;
 }
-function g1(e) {
+function x1(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of Object.values(e.rooms)) for (let e of n.wall_ids) {
 		let r = t.get(e);
@@ -34407,14 +34452,14 @@ function g1(e) {
 		let s = o.x - a.x, c = o.y - a.y, l = Math.hypot(s, c);
 		if (l < 1e-6) continue;
 		let u = {
-			x: m1(c / l),
-			y: m1(-s / l)
+			x: y1(c / l),
+			y: y1(-s / l)
 		}, d = {
-			x: m1(-c / l),
-			y: m1(s / l)
+			x: y1(-c / l),
+			y: y1(s / l)
 		}, f = t.get(i.id), p;
 		if (f && f.length === 1) {
-			let t = h1(e, f[0], i.id);
+			let t = b1(e, f[0], i.id);
 			p = t ? [t] : [u, d];
 		} else p = [u, d];
 		n.push({
@@ -34431,12 +34476,12 @@ function g1(e) {
 		vertexIds: Array.from(r)
 	};
 }
-function _1(e, t, n, r, i, a = p1) {
+function S1(e, t, n, r, i, a = v1) {
 	if (r.clear(), i.clear(), n === "all_low") {
-		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, f1);
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], f1);
+		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, _1);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], _1);
 	} else {
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], d1);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], g1);
 		for (let n = 0; n < e.walls.length; n++) {
 			let o = e.walls[n], s = t.x - o.midX, c = t.y - o.midY, l = Math.hypot(s, c), u = !1;
 			if (l >= 1e-6) {
@@ -34449,17 +34494,17 @@ function _1(e, t, n, r, i, a = p1) {
 					}
 				}
 			}
-			let d = u ? f1 : d1;
+			let d = u ? _1 : g1;
 			r.set(o.id, d), d < (i.get(o.startVertexId) ?? .8) && i.set(o.startVertexId, d), d < (i.get(o.endVertexId) ?? .8) && i.set(o.endVertexId, d);
 		}
 	}
 }
-function v1(e, t, n, r = 14) {
+function C1(e, t, n, r = 14) {
 	let i = Math.max(0, Math.min(n, .1)), a = e + (t - e) * (1 - Math.exp(-r * i));
 	return Math.abs(t - a) < .002 ? t : a;
 }
 // src/components/three/lightmapUvAtlas.ts
-function y1(e, t = 2, n = 512) {
+function w1(e, t = 2, n = 512) {
 	let r = /* @__PURE__ */ new Map();
 	if (e.length === 0) return r;
 	let i = [...e].sort((e, t) => {
@@ -34491,7 +34536,7 @@ function y1(e, t = 2, n = 512) {
 	});
 	return r;
 }
-function b1(e, t, n = 512) {
+function T1(e, t, n = 512) {
 	let r = [], i = [];
 	for (let t of e) {
 		let e = t.geometry.getAttribute("position");
@@ -34545,7 +34590,7 @@ function b1(e, t, n = 512) {
 			});
 		}
 	}
-	let o = y1(r, 2, n);
+	let o = w1(r, 2, n);
 	for (let e of i) {
 		let t = o.get(`f_${e.target.id}`);
 		if (!t) continue;
@@ -34571,7 +34616,7 @@ function b1(e, t, n = 512) {
 	}
 }
 // src/components/three/FloorplanMeshBuilder.ts
-var x1 = {
+var E1 = {
 	wallColor: 0xf1ede5,
 	pillarColor: 0xeae4da,
 	groundColor: 0xe6e2da,
@@ -34581,7 +34626,7 @@ var x1 = {
 	doorLeafColor: 0xd9cbb8,
 	thresholdColor: 0xc2bab0,
 	glassColor: 0x9fd0f0
-}, S1 = {
+}, D1 = {
 	wallColor: 3883855,
 	pillarColor: 3423303,
 	groundColor: 1711652,
@@ -34592,7 +34637,7 @@ var x1 = {
 	thresholdColor: 4542043,
 	glassColor: 6064821
 };
-function C1(e, t, n = .52) {
+function O1(e, t, n = .52) {
 	let r = new Z(e), i = {
 		h: 0,
 		s: 0,
@@ -34605,14 +34650,14 @@ function C1(e, t, n = .52) {
 		dark: new Z(t).lerp(a, n)
 	};
 }
-function w1(e) {
+function k1(e) {
 	let t = wn(e.floor_color);
-	return t ? C1(t, S1.defaultRoomFloor, .58) : {
-		light: new Z(x1.defaultRoomFloor),
-		dark: new Z(S1.defaultRoomFloor)
+	return t ? O1(t, D1.defaultRoomFloor, .58) : {
+		light: new Z(E1.defaultRoomFloor),
+		dark: new Z(D1.defaultRoomFloor)
 	};
 }
-function T1(e) {
+function A1(e) {
 	let t = Object.values(e.vertices);
 	if (t.length === 0) return {
 		minX: -3,
@@ -34636,7 +34681,7 @@ function T1(e) {
 		radius: u
 	};
 }
-function E1(e, t, n) {
+function j1(e, t, n) {
 	if (e.currentRatio = t, e.singleMesh) {
 		e.singleMesh.scale.y = t;
 		return;
@@ -34649,7 +34694,7 @@ function E1(e, t, n) {
 		t.yBottom >= i - 1e-4 ? t.mesh.visible = !1 : t.yTop <= i ? (t.mesh.visible = !0, t.mesh.scale.y = 1) : (t.mesh.visible = !0, t.mesh.scale.y = Math.max(.001, (i - t.yBottom) / (t.yTop - t.yBottom)));
 	}
 }
-function D1(e, t, n) {
+function M1(e, t, n) {
 	let r = new Ka();
 	r.name = `floorplan_${e.id}`;
 	let i = new Ka();
@@ -34661,7 +34706,7 @@ function D1(e, t, n) {
 		shadowSide: 2
 	});
 	o.push(d);
-	let f = t === "dark" ? S1 : x1, p = new ml({ color: f.wallColor }), m = new ml({ color: f.pillarColor }), h = new ml({ color: f.groundColor }), g = new ml({ color: f.frameColor }), _ = new ml({ color: f.doorLeafColor }), v = new ml({ color: f.thresholdColor }), y = new ml({
+	let f = t === "dark" ? D1 : E1, p = new ml({ color: f.wallColor }), m = new ml({ color: f.pillarColor }), h = new ml({ color: f.groundColor }), g = new ml({ color: f.frameColor }), _ = new ml({ color: f.doorLeafColor }), v = new ml({ color: f.thresholdColor }), y = new ml({
 		color: f.glassColor,
 		transparent: !0,
 		opacity: .42,
@@ -34671,7 +34716,7 @@ function D1(e, t, n) {
 	let b = e.wall_height_m > 0 ? e.wall_height_m : 2.5, x = e.wall_thickness_m > 0 ? e.wall_thickness_m : .15, S = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map(), w = /* @__PURE__ */ new Map(), T = /* @__PURE__ */ new Map(), E = /* @__PURE__ */ new Map(), D = /* @__PURE__ */ new Map(), O = /* @__PURE__ */ new Map(), k = /* @__PURE__ */ new Map(), A = (e) => {
 		let n = E.get(e);
 		if (!n) {
-			let { light: r, dark: i } = C1(e, S1.wallColor, .68), a = new ml({ color: t === "dark" ? i : r });
+			let { light: r, dark: i } = O1(e, D1.wallColor, .68), a = new ml({ color: t === "dark" ? i : r });
 			o.push(a), n = {
 				mat: a,
 				light: r,
@@ -34705,9 +34750,9 @@ function D1(e, t, n) {
 			let e = new Ps(m, b, h);
 			e.translate(0, b / 2, 0), a.push(e);
 			let n = new ys(e, T);
-			n.name = `wall_${t.id}`, n.position.set((o.x + s.x) / 2, 0, (o.y + s.y) / 2), n.rotation.y = -Math.atan2(f, l), n.scale.y = d1, n.userData.wallId = t.id, r.add(n), S.set(t.id, n), C.set(t.id, {
+			n.name = `wall_${t.id}`, n.position.set((o.x + s.x) / 2, 0, (o.y + s.y) / 2), n.rotation.y = -Math.atan2(f, l), n.scale.y = g1, n.userData.wallId = t.id, r.add(n), S.set(t.id, n), C.set(t.id, {
 				id: t.id,
-				currentRatio: d1,
+				currentRatio: g1,
 				singleMesh: n,
 				masonryMeshes: [n]
 			});
@@ -34832,11 +34877,11 @@ function D1(e, t, n) {
 		z < m - .005 && F(z, m, 0, b, h, T, !0);
 		let B = {
 			id: t.id,
-			currentRatio: d1,
+			currentRatio: g1,
 			slices: N,
 			masonryMeshes: P
 		};
-		E1(B, d1, b), C.set(t.id, B), P[0] && S.set(t.id, P[0]);
+		j1(B, g1, b), C.set(t.id, B), P[0] && S.set(t.id, P[0]);
 	}
 	let M = new Is(.5, .5, b, 10), N = M.attributes.uv;
 	if (N) {
@@ -34852,7 +34897,7 @@ function D1(e, t, n) {
 		let c = new ys(M, s);
 		c.name = `pillar_${t}`, c.position.set(i.x, 0, i.y);
 		let l = n + .002;
-		c.scale.set(l, d1, l), c.userData.vertexId = t, r.add(c), w.set(t, c);
+		c.scale.set(l, g1, l), c.userData.vertexId = t, r.add(c), w.set(t, c);
 	}
 	for (let n of Object.values(e.rooms)) {
 		let s = mn(n, e.vertices);
@@ -34863,7 +34908,7 @@ function D1(e, t, n) {
 		c.closePath();
 		let u = new nl(c);
 		a.push(u);
-		let { light: f, dark: p } = w1(n), m = new ml({ color: t === "dark" ? p : f });
+		let { light: f, dark: p } = k1(n), m = new ml({ color: t === "dark" ? p : f });
 		o.push(m);
 		let h = new ys(u, m);
 		h.name = `room_${n.id}`, h.rotation.x = -Math.PI / 2, h.position.y = .002, h.userData.roomId = n.id, r.add(h);
@@ -34891,7 +34936,7 @@ function D1(e, t, n) {
 		i.closePath();
 		let s = new nl(i);
 		a.push(s);
-		let { light: c, dark: l } = C1(e, S1.defaultRoomFloor, .62), u = new ml({
+		let { light: c, dark: l } = O1(e, D1.defaultRoomFloor, .62), u = new ml({
 			color: t === "dark" ? l : c,
 			transparent: !0,
 			opacity: t === "dark" ? .58 : .65,
@@ -34906,18 +34951,18 @@ function D1(e, t, n) {
 			dark: l
 		});
 	}
-	let F = T1(e), I = Math.max(3, F.radius * .65), L = new el(Math.max(8, F.maxX - F.minX + I * 2), Math.max(8, F.maxZ - F.minZ + I * 2));
+	let F = A1(e), I = Math.max(3, F.radius * .65), L = new el(Math.max(8, F.maxX - F.minX + I * 2), Math.max(8, F.maxZ - F.minZ + I * 2));
 	a.push(L);
 	let R = new ys(L, h);
 	R.name = "floorplan_ground", R.rotation.x = -Math.PI / 2, R.position.set(F.centerX, 0, F.centerZ), r.add(R);
 	let z = t, B = null, V = new Z(), H = () => {
-		V.setHex(z === "dark" ? S1.activeRoomTint : x1.activeRoomTint);
+		V.setHex(z === "dark" ? D1.activeRoomTint : E1.activeRoomTint);
 		for (let e of T.values()) {
 			let t = z === "dark" ? e.baseColorDark : e.baseColorLight;
 			e.id === B ? e.plainMat.color.copy(t).lerp(V, .55) : e.plainMat.color.copy(t);
 		}
 	}, ee = () => {
-		let e = z === "dark" ? S1 : x1;
+		let e = z === "dark" ? D1 : E1;
 		g.color.setHex(e.frameColor), _.color.setHex(e.doorLeafColor), v.color.setHex(e.thresholdColor), y.color.setHex(e.glassColor);
 	}, te = () => {
 		for (let e of E.values()) e.mat.color.copy(z === "dark" ? e.dark : e.light);
@@ -34937,7 +34982,7 @@ function D1(e, t, n) {
 		id: e.id,
 		geometry: e.geometry
 	});
-	b1(re, ae, 512);
+	T1(re, ae, 512);
 	let oe = {
 		floorMeshes: ne,
 		wallReceivers: ie,
@@ -34963,7 +35008,7 @@ function D1(e, t, n) {
 		lightmapReceivers: oe,
 		setWallHeightRatio(e, t) {
 			let n = C.get(e);
-			n && E1(n, t, b);
+			n && j1(n, t, b);
 		},
 		setActiveRoomHighlight(e) {
 			B !== e && (B = e, H());
@@ -34978,7 +35023,7 @@ function D1(e, t, n) {
 		},
 		applyTheme(e) {
 			z = e;
-			let t = e === "dark" ? S1 : x1;
+			let t = e === "dark" ? D1 : E1;
 			p.color.setHex(t.wallColor), m.color.setHex(t.pillarColor), h.color.setHex(t.groundColor), ee(), te(), H(), se && W(se, U);
 		},
 		dispose() {
@@ -34990,7 +35035,7 @@ function D1(e, t, n) {
 	};
 }
 // src/components/three/FurnitureSceneBuilder.ts
-function O1(e, t) {
+function N1(e, t) {
 	let n = new Ka();
 	n.name = "furniture_root";
 	let r = [];
@@ -35023,7 +35068,7 @@ function O1(e, t) {
 		}
 	};
 }
-var k1 = Math.PI / 180, A1 = (() => {
+var P1 = Math.PI / 180, F1 = (() => {
 	let e = Math.PI * (3 - Math.sqrt(5)), t = [];
 	for (let n = 0; n < 32; n++) {
 		let r = .24 + (n + .5) / 32 * .74, i = Math.sqrt(Math.max(0, 1 - r * r)), a = n * e;
@@ -35034,7 +35079,7 @@ var k1 = Math.PI / 180, A1 = (() => {
 		});
 	}
 	return t;
-})(), j1 = [
+})(), I1 = [
 	[0, 0],
 	[.032, .014],
 	[-.028, .024],
@@ -35047,7 +35092,7 @@ var k1 = Math.PI / 180, A1 = (() => {
 	[.008, .022],
 	[-.018, .006],
 	[.02, -.018]
-], M1 = class {
+], L1 = class {
 	renderer;
 	res;
 	rtA;
@@ -35158,7 +35203,7 @@ var k1 = Math.PI / 180, A1 = (() => {
 			let s = new ys(o, this.occluderMat);
 			s.position.set(t.x, a + i / 2, t.y), s.rotation.y = -(t.rotation_rad ?? 0), s.castShadow = !0, s.receiveShadow = !1, s.frustumCulled = !1, this.bakeScene.add(s);
 		}
-		let r = $g(e.floor, e.placeables, e.openingStates);
+		let r = i_(e.floor, e.placeables, e.openingStates);
 		this.exteriorPortals = r.portals.filter((e) => e.isExterior), this.reset();
 	}
 	clearGeometry() {
@@ -35205,12 +35250,12 @@ var k1 = Math.PI / 180, A1 = (() => {
 		let i = Math.max(18, this.bounds.radius * 2.8);
 		if (this.bakeDirLight.target.position.set(this.bounds.centerX, 0, this.bounds.centerZ), this.bakeDirLight.target.updateMatrixWorld(), !this.solarPos.isDaylight) this.bakeDirLight.intensity = 0, this.bakeDirLight.castShadow = !1, this.bakeBounceLight.intensity = 0, this.bakeBounceLight.castShadow = !1, this.bakeAmbient.intensity = r;
 		else {
-			let t = Math.max(0, Math.min(1, this.solarPos.elevationDeg / 22)), n = Math.max(.05, Math.sin(this.solarPos.elevationDeg * k1));
+			let t = Math.max(0, Math.min(1, this.solarPos.elevationDeg / 22)), n = Math.max(.05, Math.sin(this.solarPos.elevationDeg * P1));
 			if (this.bakeAmbient.intensity = r * .7, e % 5 < 2) {
-				let [n, r] = j1[e % j1.length], a = this.sunDir.x + n, o = Math.max(.05, this.sunDir.y + r * .4), s = this.sunDir.z + r, c = 1 / Math.hypot(a, o, s);
+				let [n, r] = I1[e % I1.length], a = this.sunDir.x + n, o = Math.max(.05, this.sunDir.y + r * .4), s = this.sunDir.z + r, c = 1 / Math.hypot(a, o, s);
 				this.bakeDirLight.position.set(this.bounds.centerX + a * c * i, o * c * i, this.bounds.centerZ + s * c * i), this.bakeDirLight.color.copy(this.sunLowColor).lerp(this.sunHighColor, t), this.bakeDirLight.intensity = 2.2 + t * 2, this.bakeDirLight.castShadow = !0;
 			} else {
-				let t = A1[e % A1.length];
+				let t = F1[e % F1.length];
 				this.bakeDirLight.position.set(this.bounds.centerX + t.x * i, t.y * i, this.bounds.centerZ + t.z * i), this.bakeDirLight.color.copy(this.skyColor), this.bakeDirLight.intensity = 1.1 + 1.1 * Math.sqrt(n), this.bakeDirLight.castShadow = !0;
 			}
 			if (this.exteriorPortals.length > 0) {
@@ -35225,14 +35270,14 @@ var k1 = Math.PI / 180, A1 = (() => {
 	dispose() {
 		this.disposed || (this.disposed = !0, this.clearGeometry(), this.rtA.dispose(), this.rtB.dispose(), this.bakeMat.dispose(), this.occluderMat.dispose(), this.dilateMat.dispose(), this.dilateQuadGeom.dispose());
 	}
-}, N1 = 1.5, P1 = 1, F1 = 8, I1 = 14, L1 = 380;
-function R1() {
+}, R1 = 1.5, z1 = 1, B1 = 8, V1 = 14, H1 = 380;
+function U1() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(pointer: coarse)").matches;
 }
-function z1() {
+function W1() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-var B1 = class {
+var G1 = class {
 	container;
 	callbacks;
 	isTouchDevice;
@@ -35305,13 +35350,13 @@ var B1 = class {
 	width = 1;
 	height = 1;
 	constructor(e, t, n) {
-		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = R1(), this.realisticSunLighting = !this.isTouchDevice, this.maxPixelRatio = this.isTouchDevice ? P1 : N1, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new Rp({
+		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = U1(), this.realisticSunLighting = !this.isTouchDevice, this.maxPixelRatio = this.isTouchDevice ? z1 : R1, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new Rp({
 			antialias: !this.isTouchDevice,
 			alpha: !1,
 			powerPreference: "high-performance"
 		}), this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio)), this.renderer.setSize(this.width, this.height, !1), this.renderer.shadowMap.enabled = !1, this.renderer.toneMapping = 4, this.renderer.toneMappingExposure = 1.04;
 		let r = this.renderer.domElement;
-		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new eo(), this.camera = new Xl(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new Q_(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new Rl(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new tu(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new nu(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
+		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new eo(), this.camera = new Xl(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new r1(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new Rl(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new tu(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new nu(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
 	}
 	registerRoomLabelElement(e, t) {
 		t ? (this.roomLabelEls.set(e, t), this.overlaysDirty = !0, this.requestRender()) : this.roomLabelEls.delete(e);
@@ -35346,7 +35391,7 @@ var B1 = class {
 			centerX: 0,
 			centerZ: 0,
 			radius: 5
-		}, t = this.floor?.north_angle_deg ?? 0, n = zg(this.sunDate, this.sunLocation.latitude, this.sunLocation.longitude);
+		}, t = this.floor?.north_angle_deg ?? 0, n = Wg(this.sunDate, this.sunLocation.latitude, this.sunLocation.longitude);
 		this.renderer.shadowMap.enabled = !0, this.renderer.shadowMap.type = 2, this.floorplanHandles?.setShadowCastingEnabled(!0), this.furnitureHandles?.setShadowsEnabled(!0), this.plantsHandles?.setShadowsEnabled(!0), this.fitShadowCameraToBounds();
 		let r = !this.isTouchDevice && this.realisticSunLighting;
 		if (r || (this.floorplanHandles?.setLightmap(null, 1), this.disablePortalBounceLights()), !n.isDaylight) {
@@ -35357,7 +35402,7 @@ var B1 = class {
 			}, this.theme);
 			return;
 		}
-		let i = Bg(n, t), a = Math.max(18, e.radius * 2.8);
+		let i = Gg(n, t), a = Math.max(18, e.radius * 2.8);
 		this.dirLight.target.position.set(e.centerX, 0, e.centerZ), this.dirLight.target.updateMatrixWorld(), this.dirLight.position.set(e.centerX + i.x * a, i.y * a, e.centerZ + i.z * a), this.dirLight.castShadow = !0;
 		let o = Math.max(0, Math.min(1, n.elevationDeg / 18));
 		this.dirLight.color.copy(this.sunLowColor).lerp(this.sunHighColor, o), this.dirLight.intensity = .65 + o * 1.15, this.theme === "dark" ? (this.scene.background = new Z(1448998), this.hemiLight.color.setHex(0xcbd8ec), this.hemiLight.groundColor.setHex(2304048), this.hemiLight.intensity = r ? .32 + o * .14 : .48 + o * .16, this.ambientLight.intensity = r ? .14 : .2) : (this.scene.background = new Z(0xd9d2c9).lerp(new Z(0xe9eef4), o), this.hemiLight.color.setHex(0xf4f7fc), this.hemiLight.groundColor.setHex(0xc5bdb1), this.hemiLight.intensity = r ? .34 + o * .14 : .5 + o * .22, this.ambientLight.intensity = r ? .12 : .18), r && (this.ensureSunlightBaker(), this.sunlightBaker && (this.bakerGeometryDirty && this.syncBakerGeometry(), this.sunlightBaker.setLightingState(n, i, this.theme)), this.updatePortalBounceLights(n.elevationDeg, i));
@@ -35394,11 +35439,11 @@ var B1 = class {
 		}
 	}
 	ensureSunlightBaker() {
-		!this.isTouchDevice && this.realisticSunLighting && (this.sunlightBaker || (this.sunlightBaker = new M1(this.renderer), this.bakerGeometryDirty = !0));
+		!this.isTouchDevice && this.realisticSunLighting && (this.sunlightBaker || (this.sunlightBaker = new L1(this.renderer), this.bakerGeometryDirty = !0));
 	}
 	syncBakerGeometry() {
 		if (!this.floor || !this.floorplanHandles) return;
-		let e = $g(this.floor, this.placeables, this.openingStates);
+		let e = i_(this.floor, this.placeables, this.openingStates);
 		this.exteriorPortals = e.portals.filter((e) => e.isExterior), this.sunlightBaker && this.sunlightBaker.setGeometry({
 			floor: this.floor,
 			bounds: this.floorplanHandles.bounds,
@@ -35444,14 +35489,14 @@ var B1 = class {
 		return n.sort(), n.join("|");
 	}
 	rebuildFloorplanMeshes() {
-		this.floor && (this.sunlightBaker &&= (this.sunlightBaker.dispose(), null), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.floorplanHandles = D1(this.floor, this.theme, this.openingStates), this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates), this.scene.add(this.floorplanHandles.root), this.cutawayDirty = !0, this.bakerGeometryDirty = !0, this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0);
+		this.floor && (this.sunlightBaker &&= (this.sunlightBaker.dispose(), null), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.floorplanHandles = M1(this.floor, this.theme, this.openingStates), this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates), this.scene.add(this.floorplanHandles.root), this.cutawayDirty = !0, this.bakerGeometryDirty = !0, this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0);
 	}
 	setOpeningStates(e) {
 		this.openingStates = e, this.floor && this.computeOpeningStatesKey(this.floor, e) !== this.openingStatesKey && (this.rebuildFloorplanMeshes(), this.requestRender());
 	}
 	setFloorplan(e) {
 		let t = !this.floor || this.floor.id !== e.id;
-		this.floor = e, this.cutawayCache = g1(e), this.hiddenRoomLabelIds = bn(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
+		this.floor = e, this.cutawayCache = x1(e), this.hiddenRoomLabelIds = bn(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
 			let t = fn(e.points);
 			return {
 				id: e.id,
@@ -35461,10 +35506,10 @@ var B1 = class {
 		}), this.cutawayDirty = !0, this.overlaysDirty = !0, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.rebuildFloorplanMeshes(), t ? this.resetCamera() : this.requestRender();
 	}
 	setPlaceables(e) {
-		this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = O1(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.bakerGeometryDirty = !0, this.sunMode && this.realisticSunLighting && !this.isTouchDevice && this.syncBakerGeometry(), this.requestRender();
+		this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = N1(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.bakerGeometryDirty = !0, this.sunMode && this.realisticSunLighting && !this.isTouchDevice && this.syncBakerGeometry(), this.requestRender();
 	}
 	rebuildPlants() {
-		this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.plantsHandles = Qh(this.flowers, this.flowerStatuses, this.theme, this.placeables), this.plantsHandles.setShadowsEnabled(this.sunMode), this.plantsHandles.setWateringRunMode(this.wateringRunMode), this.plantsHandles.setWateringRunWateredIds(this.wateringRunWateredIds), this.scene.add(this.plantsHandles.root);
+		this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.plantsHandles = rg(this.flowers, this.flowerStatuses, this.theme, this.placeables), this.plantsHandles.setShadowsEnabled(this.sunMode), this.plantsHandles.setWateringRunMode(this.wateringRunMode), this.plantsHandles.setWateringRunWateredIds(this.wateringRunWateredIds), this.scene.add(this.plantsHandles.root);
 	}
 	setFlowers(e, t) {
 		this.flowers = e, this.flowerStatuses = t, this.flowerById = new Map(e.map((e) => [e.id, e])), this.overlaysDirty = !0, this.rebuildPlants(), this.hoveredFlowerId && !this.flowerById.has(this.hoveredFlowerId) && (this.hoveredFlowerId = null, this.callbacks.onHoverChange(null)), this.requestRender();
@@ -35527,7 +35572,7 @@ var B1 = class {
 		let t = this.pointerDownInfo;
 		if (this.pointerDownInfo = null, !t) return;
 		let n = Math.hypot(e.clientX - t.x, e.clientY - t.y), r = performance.now() - t.time;
-		if (n > (t.pointerType === "mouse" ? F1 : I1) || r > L1) return;
+		if (n > (t.pointerType === "mouse" ? B1 : V1) || r > H1) return;
 		let i = this.raycastFlower(e.clientX, e.clientY);
 		i && this.callbacks.onSelectFlower(i, {
 			x: e.clientX,
@@ -35596,21 +35641,21 @@ var B1 = class {
 			}
 			if (this.cutawayCache && this.floorplanHandles) {
 				let e = this.camera.position.x, t = this.camera.position.z;
-				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, _1(this.cutawayCache, {
+				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, S1(this.cutawayCache, {
 					x: e,
 					y: t
 				}, this.wallMode, this.wallTargetMap, this.pillarTargetMap));
-				let r = z1();
+				let r = W1();
 				for (let [e, t] of this.floorplanHandles.wallHandles.entries()) {
-					let i = this.wallTargetMap.get(e) ?? .8, o = r ? i : v1(t.currentRatio, i, a);
+					let i = this.wallTargetMap.get(e) ?? .8, o = r ? i : C1(t.currentRatio, i, a);
 					this.floorplanHandles.setWallHeightRatio(e, o), Math.abs(i - o) >= .002 && (n = !0);
 				}
 				for (let [e, t] of this.floorplanHandles.pillarMeshes.entries()) {
-					let i = this.pillarTargetMap.get(e) ?? .8, o = r ? i : v1(t.scale.y, i, a);
+					let i = this.pillarTargetMap.get(e) ?? .8, o = r ? i : C1(t.scale.y, i, a);
 					t.scale.y = o, Math.abs(i - o) >= .002 && (n = !0);
 				}
 			}
-			this.wateringRunMode && this.plantsHandles && (i = this.plantsHandles.updatePulse(e / 1e3, z1())), this.renderer.render(this.scene, this.camera), this.syncOverlayPositions();
+			this.wateringRunMode && this.plantsHandles && (i = this.plantsHandles.updatePulse(e / 1e3, W1())), this.renderer.render(this.scene, this.camera), this.syncOverlayPositions();
 		} finally {
 			this.inTick = !1;
 		}
@@ -35623,17 +35668,17 @@ var B1 = class {
 		for (let e of this.portalBounceLights) this.scene.remove(e), this.scene.remove(e.target), e.dispose();
 		this.portalBounceLights.length = 0, this.sunlightBaker &&= (this.sunlightBaker.dispose(), null), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.renderer.dispose(), e.parentElement === this.container && this.container.removeChild(e);
 	}
-}, V1 = {
+}, K1 = {
 	latitude: 52.52,
 	longitude: 13.405,
 	time_zone: "UTC",
 	configured: !1
-}, H1 = 6e3;
-function U1(e) {
+}, q1 = 6e3;
+function J1(e) {
 	let t = Number.isInteger(e.value) || e.value === null ? String(e.value) : e.value.toFixed(1);
 	return e.unit ? `${t} ${e.unit}` : t;
 }
-function W1({ climate: e }) {
+function Y1({ climate: e }) {
 	let t = e?.temperature?.available && e.temperature.value !== null ? e.temperature : null, n = e?.humidity?.available && e.humidity.value !== null ? e.humidity : null;
 	return !t && !n ? null : /* @__PURE__ */ (0, J.jsxs)("span", {
 		className: "fm-3d-label-climate",
@@ -35643,7 +35688,7 @@ function W1({ climate: e }) {
 				children: [/* @__PURE__ */ (0, J.jsx)(Tt, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, J.jsx)("span", { children: U1(t) })]
+				}), /* @__PURE__ */ (0, J.jsx)("span", { children: J1(t) })]
 			}),
 			t && n && /* @__PURE__ */ (0, J.jsx)("span", {
 				className: "fm-3d-label-sep",
@@ -35655,19 +35700,19 @@ function W1({ climate: e }) {
 				children: [/* @__PURE__ */ (0, J.jsx)(he, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, J.jsx)("span", { children: U1(n) })]
+				}), /* @__PURE__ */ (0, J.jsx)("span", { children: J1(n) })]
 			})
 		]
 	});
 }
-function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [], placeables: a = [], flowerStatuses: o, roomClimate: s = {}, zoneClimate: c = {}, openingStates: l = {}, location: u, theme: d, activeLens: f, onLensChange: p, onOpenFlowerDetails: m, onSwitchFloor: h, onWaterFlowersBatch: g, onUnwaterFlower: _ }) {
-	let v = u ?? V1, b = (0, y.useRef)(null), x = (0, y.useRef)(null), S = (0, y.useRef)(/* @__PURE__ */ new Map()), C = (0, y.useRef)(/* @__PURE__ */ new Map()), w = (0, y.useRef)(/* @__PURE__ */ new Map()), T = (0, y.useRef)(m), E = (0, y.useRef)(null), D = (0, y.useRef)(/* @__PURE__ */ new Set()), [O, A] = (0, y.useState)("auto"), [j, M] = (0, y.useState)("overview"), N = f ?? j, P = (0, y.useCallback)((e) => {
+function X1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [], placeables: a = [], flowerStatuses: o, roomClimate: s = {}, zoneClimate: c = {}, openingStates: l = {}, location: u, theme: d, activeLens: f, onLensChange: p, onOpenFlowerDetails: m, onSwitchFloor: h, onWaterFlowersBatch: g, onUnwaterFlower: _ }) {
+	let v = u ?? K1, b = (0, y.useRef)(null), x = (0, y.useRef)(null), S = (0, y.useRef)(/* @__PURE__ */ new Map()), C = (0, y.useRef)(/* @__PURE__ */ new Map()), w = (0, y.useRef)(/* @__PURE__ */ new Map()), T = (0, y.useRef)(m), E = (0, y.useRef)(null), D = (0, y.useRef)(/* @__PURE__ */ new Set()), [O, A] = (0, y.useState)("auto"), [j, M] = (0, y.useState)("overview"), N = f ?? j, P = (0, y.useCallback)((e) => {
 		p ? p(e) : M(e);
-	}, [p]), F = N === "sun", I = N === "watering", [L, R] = (0, y.useState)(null), [B, V] = (0, y.useState)(null), [H, ee] = (0, y.useState)(() => Ug(v.time_zone).dateIso), [te, ne] = (0, y.useState)(() => Ug(v.time_zone).minutes), [re, ie] = (0, y.useState)(null), [ae, oe] = (0, y.useState)(!1), se = (0, y.useMemo)(() => Wg(H, te, v.time_zone), [
+	}, [p]), F = N === "sun", I = N === "watering", [L, R] = (0, y.useState)(null), [B, V] = (0, y.useState)(null), [H, ee] = (0, y.useState)(() => Jg(v.time_zone).dateIso), [te, ne] = (0, y.useState)(() => Jg(v.time_zone).minutes), [re, ie] = (0, y.useState)(null), [ae, oe] = (0, y.useState)(!1), se = (0, y.useMemo)(() => Yg(H, te, v.time_zone), [
 		H,
 		te,
 		v.time_zone
-	]), U = (0, y.useMemo)(() => zg(se, v.latitude, v.longitude), [
+	]), U = (0, y.useMemo)(() => Wg(se, v.latitude, v.longitude), [
 		se,
 		v.latitude,
 		v.longitude
@@ -35679,7 +35724,7 @@ function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 		} catch {
 			return !0;
 		}
-	}), de = (0, y.useMemo)(() => Object.values(t.rooms), [t.rooms]), fe = (0, y.useMemo)(() => Object.values(t.zones ?? {}), [t.zones]), pe = (0, y.useMemo)(() => z_(r, o), [r, o]), G = (0, y.useRef)(pe);
+	}), de = (0, y.useMemo)(() => Object.values(t.rooms), [t.rooms]), fe = (0, y.useMemo)(() => Object.values(t.zones ?? {}), [t.zones]), pe = (0, y.useMemo)(() => W_(r, o), [r, o]), G = (0, y.useRef)(pe);
 	G.current = pe;
 	let me = (0, y.useMemo)(() => I && L?.floorId === t.id ? new Set(L.wateredIds) : /* @__PURE__ */ new Set(), [
 		t.id,
@@ -35728,7 +35773,7 @@ function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 						key: Date.now()
 					}), E.current = window.setTimeout(() => {
 						E.current = null, V(null);
-					}, H1);
+					}, q1);
 				}
 			} finally {
 				D.current.delete(e);
@@ -35753,11 +35798,11 @@ function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 		B
 	]);
 	T.current = (e) => {
-		I && !me.has(e) && R_(o[e]) ? ve(e) : m(e);
+		I && !me.has(e) && U_(o[e]) ? ve(e) : m(e);
 	}, (0, y.useEffect)(() => {
 		let e = b.current;
 		if (!e) return;
-		let t = new B1(e, d, {
+		let t = new G1(e, d, {
 			onSelectFlower: (e) => {
 				T.current(e);
 			},
@@ -35810,14 +35855,14 @@ function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 		}
 	}, [ce, W]);
 	let be = () => {
-		let e = Ug(v.time_zone);
+		let e = Jg(v.time_zone);
 		ee(e.dateIso), ne(e.minutes);
-	}, xe = Object.keys(t.walls).length > 0 || r.length > 0, Se = (0, y.useMemo)(() => V_(L?.floorId === t.id ? L.totalDue : pe.length, L?.floorId === t.id ? L.wateredIds.length : 0, ge.length), [
+	}, xe = Object.keys(t.walls).length > 0 || r.length > 0, Se = (0, y.useMemo)(() => K_(L?.floorId === t.id ? L.totalDue : pe.length, L?.floorId === t.id ? L.wateredIds.length : 0, ge.length), [
 		pe.length,
 		t.id,
 		L,
 		ge.length
-	]), Ce = (0, y.useMemo)(() => B_(n, i, o, t.id), [
+	]), Ce = (0, y.useMemo)(() => G_(n, i, o, t.id), [
 		n,
 		i,
 		o,
@@ -35843,7 +35888,7 @@ function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 					children: [/* @__PURE__ */ (0, J.jsx)("span", {
 						className: "fm-3d-label-name",
 						children: e.name
-					}), /* @__PURE__ */ (0, J.jsx)(W1, { climate: s[e.id] })]
+					}), /* @__PURE__ */ (0, J.jsx)(Y1, { climate: s[e.id] })]
 				}, e.id)), fe.map((e) => /* @__PURE__ */ (0, J.jsxs)("div", {
 					ref: (t) => {
 						t ? C.current.set(e.id, t) : C.current.delete(e.id), x.current?.registerZoneLabelElement(e.id, t);
@@ -35853,7 +35898,7 @@ function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 					children: [/* @__PURE__ */ (0, J.jsx)("span", {
 						className: "fm-3d-label-name",
 						children: e.name
-					}), /* @__PURE__ */ (0, J.jsx)(W1, { climate: c[e.id] })]
+					}), /* @__PURE__ */ (0, J.jsx)(Y1, { climate: c[e.id] })]
 				}, e.id))]
 			}),
 			/* @__PURE__ */ (0, J.jsx)("div", {
@@ -35870,7 +35915,7 @@ function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 						title: `${t.name} — ${e(`status.${n}`)}`,
 						"aria-label": `${t.name}: ${e(`status.${n}`)}`,
 						onClick: (e) => {
-							e.stopPropagation(), I && R_(o[t.id]) ? ve(t.id) : m(t.id);
+							e.stopPropagation(), I && U_(o[t.id]) ? ve(t.id) : m(t.id);
 						},
 						children: /* @__PURE__ */ (0, J.jsx)(he, {
 							size: 14,
@@ -36022,7 +36067,7 @@ function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 									onChange: (e) => ne(Number(e.target.value))
 								}), /* @__PURE__ */ (0, J.jsx)("span", {
 									className: "fm-sun-time",
-									children: Vg(te)
+									children: Kg(te)
 								})]
 							}),
 							/* @__PURE__ */ (0, J.jsx)("button", {
@@ -36131,7 +36176,7 @@ function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 						className: `fm-pill fm-pill-${re.statusState}`,
 						children: e(`status.${re.statusState}`)
 					}),
-					I && !me.has(re.id) && R_(o[re.id]) && /* @__PURE__ */ (0, J.jsx)("span", {
+					I && !me.has(re.id) && U_(o[re.id]) && /* @__PURE__ */ (0, J.jsx)("span", {
 						className: "fm-3d-tooltip-hint",
 						children: e("scene3d.wateringTapToWater")
 					})
@@ -36150,7 +36195,7 @@ function G1({ t: e, floor: t, allFloors: n = [], flowers: r, allFlowers: i = [],
 	});
 }
 // src/i18n/index.ts
-var K1 = {
+var Z1 = {
 	en: {
 		"app.title": "Flower Management",
 		"app.loading": "Loading floorplan…",
@@ -37020,22 +37065,22 @@ var K1 = {
 		"furniture.item.washing_machine": "Waschmaschine"
 	}
 };
-function q1(e) {
+function Q1(e) {
 	return e && e.toLowerCase().startsWith("de") ? "de" : "en";
 }
-function J1(e, t, n) {
-	let r = (K1[e] ?? K1.en)[t] ?? K1.en[t] ?? t;
+function $1(e, t, n) {
+	let r = (Z1[e] ?? Z1.en)[t] ?? Z1.en[t] ?? t;
 	if (n) for (let [e, t] of Object.entries(n)) r = r.replaceAll(`{${e}}`, String(t));
 	return r;
 }
-function Y1(e) {
-	return (t, n) => J1(e, t, n);
+function e0(e) {
+	return (t, n) => $1(e, t, n);
 }
-function X1(e) {
+function t0(e) {
 	return JSON.parse(JSON.stringify(e));
 }
-function Z1(e) {
-	return X1({
+function n0(e) {
+	return t0({
 		floor_id: e.id,
 		vertices: e.vertices,
 		walls: e.walls,
@@ -37044,8 +37089,8 @@ function Z1(e) {
 		north_angle_deg: e.north_angle_deg ?? 0
 	});
 }
-function Q1(e) {
-	return X1({
+function r0(e) {
+	return t0({
 		flower_id: e.id,
 		floor_id: e.floor_id,
 		name: e.name,
@@ -37062,8 +37107,8 @@ function Q1(e) {
 		care_info: e.care_info
 	});
 }
-function $1(e) {
-	return X1({
+function i0(e) {
+	return t0({
 		placeable_id: e.id,
 		kind: e.kind,
 		floor_id: e.floor_id,
@@ -37082,17 +37127,17 @@ function $1(e) {
 		metadata: e.metadata ?? {}
 	});
 }
-function e0() {
+function a0() {
 	return {};
 }
-function t0(e, t) {
+function o0(e, t) {
 	return e[t] ?? {
 		past: [],
 		future: []
 	};
 }
-function n0(e, t, n = 10, r = 600) {
-	let i = t0(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
+function s0(e, t, n = 10, r = 600) {
+	let i = o0(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
 	if (o && a) {
 		let e = t.kind === "floorplan" && a.kind === "floorplan" || t.kind === "flower_upsert" && a.kind === "flower_upsert" || t.kind === "placeable_upsert" && a.kind === "placeable_upsert" ? {
 			...a,
@@ -37109,8 +37154,8 @@ function n0(e, t, n = 10, r = 600) {
 		}
 	};
 }
-function r0(e, t) {
-	let n = t0(e, t);
+function c0(e, t) {
+	let n = o0(e, t);
 	if (n.past.length === 0) return {
 		nextState: e,
 		entry: null
@@ -37127,8 +37172,8 @@ function r0(e, t) {
 		}
 	};
 }
-function i0(e, t) {
-	let n = t0(e, t);
+function l0(e, t) {
+	let n = o0(e, t);
 	if (n.future.length === 0) return {
 		nextState: e,
 		entry: null
@@ -37145,14 +37190,14 @@ function i0(e, t) {
 		}
 	};
 }
-function a0(e, t) {
+function u0(e, t) {
 	return (e[t]?.past.length ?? 0) > 0;
 }
-function o0(e, t) {
+function d0(e, t) {
 	return (e[t]?.future.length ?? 0) > 0;
 }
 // src/state/useFlowerStore.ts
-function s0(e) {
+function f0(e) {
 	let [t, n] = (0, y.useState)(null), [r, i] = (0, y.useState)(!0), [a, o] = (0, y.useState)(null), [s, c] = (0, y.useState)("3d"), [l, u] = (0, y.useState)(!1), d = (0, y.useRef)(!1), [f, p] = (0, y.useState)(null), m = (0, y.useCallback)((e) => {
 		if (n(e), !d.current) {
 			d.current = !0;
@@ -37362,14 +37407,14 @@ function s0(e) {
 	};
 }
 // src/App.tsx
-function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, onToggleMenu: a, onToggleTheme: o, onToggleLanguage: s, onResetDemo: c }) {
-	let l = (0, y.useMemo)(() => Y1(n), [n]), u = s0(e), [d, f] = (0, y.useState)(null), [p, m] = (0, y.useState)(null), [h, g] = (0, y.useState)("overview"), [_, v] = (0, y.useState)(() => typeof window < "u" ? O_(window.location.search) : null), [b, x] = (0, y.useState)("overview"), S = (0, y.useCallback)((e, t = "overview") => {
+function p0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, onToggleMenu: a, onToggleTheme: o, onToggleLanguage: s, onResetDemo: c }) {
+	let l = (0, y.useMemo)(() => e0(n), [n]), u = f0(e), [d, f] = (0, y.useState)(null), [p, m] = (0, y.useState)(null), [h, g] = (0, y.useState)("overview"), [_, v] = (0, y.useState)(() => typeof window < "u" ? N_(window.location.search) : null), [b, x] = (0, y.useState)("overview"), S = (0, y.useCallback)((e, t = "overview") => {
 		f(null), g(t), m(e);
 	}, []);
 	(0, y.useEffect)(() => {
 		if (typeof window > "u") return;
 		let e = () => {
-			let e = O_(window.location.search);
+			let e = N_(window.location.search);
 			e && v(e);
 		};
 		return window.addEventListener("popstate", e), () => window.removeEventListener("popstate", e);
@@ -37380,35 +37425,35 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	}, [_, u]), (0, y.useEffect)(() => {
 		f(null);
 	}, [u.activeView]);
-	let [C, w] = (0, y.useState)(null), [T, E] = (0, y.useState)(!1), [D, O] = (0, y.useState)(() => e0()), k = (0, y.useRef)(D);
+	let [C, w] = (0, y.useState)(null), [T, E] = (0, y.useState)(!1), [D, O] = (0, y.useState)(() => a0()), k = (0, y.useRef)(D);
 	k.current = D;
 	let A = (0, y.useRef)(!1), j = (0, y.useCallback)((e) => {
 		k.current = e, O(e);
 	}, []), M = (0, y.useCallback)((e) => {
-		A.current || j(n0(k.current, e));
+		A.current || j(s0(k.current, e));
 	}, [j]), N = (0, y.useCallback)(async (e) => {
-		let t = u.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? Z1(t) : null;
+		let t = u.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? n0(t) : null;
 		await u.saveFloorplan(e), n && M({
 			kind: "floorplan",
 			floorId: e.floor_id,
 			before: n,
-			after: X1(e),
+			after: t0(e),
 			coalesceKey: `floorplan:${e.floor_id}`,
 			timestamp: Date.now()
 		});
 	}, [M, u]), P = (0, y.useCallback)(async (e) => {
-		let t = e.flower_id ? u.state?.data.flowers[e.flower_id] : void 0, n = t ? Q1(t) : null, r = await u.upsertFlower(e);
+		let t = e.flower_id ? u.state?.data.flowers[e.flower_id] : void 0, n = t ? r0(t) : null, r = await u.upsertFlower(e);
 		return r && M({
 			kind: "flower_upsert",
 			floorId: r.floor_id,
 			flowerId: r.id,
 			before: n,
-			after: Q1(r),
+			after: r0(r),
 			coalesceKey: `flower:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [M, u]), F = (0, y.useCallback)(async (e) => {
-		let t = u.state?.data.flowers[e], n = t ? Q1(t) : null;
+		let t = u.state?.data.flowers[e], n = t ? r0(t) : null;
 		await u.deleteFlower(e), t && n && M({
 			kind: "flower_delete",
 			floorId: t.floor_id,
@@ -37418,18 +37463,18 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			timestamp: Date.now()
 		});
 	}, [M, u]), I = (0, y.useCallback)(async (e) => {
-		let t = e.placeable_id ? u.state?.data.placeables[e.placeable_id] : void 0, n = t ? $1(t) : null, r = await u.upsertPlaceable(e);
+		let t = e.placeable_id ? u.state?.data.placeables[e.placeable_id] : void 0, n = t ? i0(t) : null, r = await u.upsertPlaceable(e);
 		return r && M({
 			kind: "placeable_upsert",
 			floorId: r.floor_id,
 			placeableId: r.id,
 			before: n,
-			after: $1(r),
+			after: i0(r),
 			coalesceKey: `placeable:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [M, u]), L = (0, y.useCallback)(async (e) => {
-		let t = u.state?.data.placeables[e], n = t ? $1(t) : null;
+		let t = u.state?.data.placeables[e], n = t ? i0(t) : null;
 		await u.deletePlaceable(e), t && n && M({
 			kind: "placeable_delete",
 			floorId: t.floor_id,
@@ -37448,7 +37493,7 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	}, [u]), z = (0, y.useCallback)(() => {
 		let e = u.activeFloorId;
 		if (!e || A.current) return;
-		let { nextState: t, entry: n } = r0(k.current, e);
+		let { nextState: t, entry: n } = c0(k.current, e);
 		n && (j(t), R(n, "undo"));
 	}, [
 		R,
@@ -37457,7 +37502,7 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	]), B = (0, y.useCallback)(() => {
 		let e = u.activeFloorId;
 		if (!e || A.current) return;
-		let { nextState: t, entry: n } = i0(k.current, e);
+		let { nextState: t, entry: n } = l0(k.current, e);
 		n && (j(t), R(n, "redo"));
 	}, [
 		R,
@@ -37529,8 +37574,8 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 		u.deleteFloor(e);
 	}, se = (0, y.useMemo)(() => Object.values(u.state?.data.flowers ?? {}), [u.state?.data.flowers]), U = (0, y.useCallback)(() => {
 		let e = u.state?.flower_statuses ?? {}, t = u.state?.data.floors ?? [];
-		if (z_(u.activeFloorFlowers, e).length === 0) {
-			let n = B_(t, se, e, u.activeFloorId);
+		if (W_(u.activeFloorFlowers, e).length === 0) {
+			let n = G_(t, se, e, u.activeFloorId);
 			n && u.setActiveFloorId(n.floor.id);
 		}
 		x("watering"), u.setActiveView("3d");
@@ -37608,7 +37653,7 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				getPhotoUrl: u.getPhotoUrl
 			}) : u.activeView === "editor" ? /* @__PURE__ */ (0, J.jsxs)("div", {
 				className: "fm-editor-host",
-				children: [/* @__PURE__ */ (0, J.jsx)(Ng, {
+				children: [/* @__PURE__ */ (0, J.jsx)(Rg, {
 					t: l,
 					floor: u.activeFloor,
 					flowers: u.activeFloorFlowers,
@@ -37625,22 +37670,22 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					onDeleteFlower: F,
 					onUpsertPlaceable: I,
 					onDeletePlaceable: L,
-					canUndo: u.activeFloorId ? a0(D, u.activeFloorId) : !1,
-					canRedo: u.activeFloorId ? o0(D, u.activeFloorId) : !1,
+					canUndo: u.activeFloorId ? u0(D, u.activeFloorId) : !1,
+					canRedo: u.activeFloorId ? d0(D, u.activeFloorId) : !1,
 					onUndo: z,
 					onRedo: B,
 					onWaterFlower: (e) => u.waterFlower({ flower_id: e }),
 					onOpenFlowerDetails: S,
 					isDevMode: r,
 					onResetDemo: c
-				}), de && /* @__PURE__ */ (0, J.jsx)(Pg, {
+				}), de && /* @__PURE__ */ (0, J.jsx)(zg, {
 					t: l,
 					hasRoom: ce,
 					hasOpening: le,
 					hasPlant: ue,
 					onDismiss: () => E(!0)
 				})]
-			}) : /* @__PURE__ */ (0, J.jsx)(G1, {
+			}) : /* @__PURE__ */ (0, J.jsx)(X1, {
 				t: l,
 				floor: u.activeFloor,
 				flowers: u.activeFloorFlowers,
@@ -37660,7 +37705,7 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				onWaterFlowersBatch: (e) => u.waterFlowersBatch({ flower_ids: e }),
 				onUnwaterFlower: u.unwaterFlower
 			}),
-			d && ne && /* @__PURE__ */ (0, J.jsx)(L_, {
+			d && ne && /* @__PURE__ */ (0, J.jsx)(H_, {
 				t: l,
 				flower: ne,
 				roomName: V(ne),
@@ -37682,7 +37727,7 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					await u.deleteFlower(e), p === e && m(null);
 				}
 			}),
-			re && /* @__PURE__ */ (0, J.jsx)(P_, {
+			re && /* @__PURE__ */ (0, J.jsx)(z_, {
 				t: l,
 				language: n,
 				flower: re,
@@ -37691,7 +37736,7 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				openingStates: u.state?.opening_states ?? {},
 				location: u.state?.location,
 				roomName: V(re),
-				climate: d_(re, u.state?.room_climate, u.state?.zone_climate),
+				climate: g_(re, u.state?.room_climate, u.state?.zone_climate),
 				status: u.state?.flower_statuses[re.id],
 				aiAvailable: u.state?.ai_available ?? !1,
 				moistureSensors: u.listMoistureSensors(),
@@ -37741,7 +37786,7 @@ function c0({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	});
 }
 // src/api/HaApiClient.ts
-var l0 = "flower_management", u0 = class {
+var m0 = "flower_management", h0 = class {
 	hass;
 	photoObjectUrls = /* @__PURE__ */ new Map();
 	constructor(e) {
@@ -37755,14 +37800,14 @@ var l0 = "flower_management", u0 = class {
 		this.photoObjectUrls.clear();
 	}
 	async getState() {
-		return this.hass.callWS({ type: `${l0}/get_state` });
+		return this.hass.callWS({ type: `${m0}/get_state` });
 	}
 	async subscribe(e) {
-		return this.hass.connection?.subscribeMessage ? this.hass.connection.subscribeMessage((t) => e(t), { type: `${l0}/subscribe` }) : () => void 0;
+		return this.hass.connection?.subscribeMessage ? this.hass.connection.subscribeMessage((t) => e(t), { type: `${m0}/subscribe` }) : () => void 0;
 	}
 	async saveFloorplan(e) {
 		let t = {
-			type: `${l0}/save_floorplan`,
+			type: `${m0}/save_floorplan`,
 			floor_id: e.floor_id,
 			vertices: e.vertices,
 			walls: e.walls,
@@ -37772,20 +37817,20 @@ var l0 = "flower_management", u0 = class {
 	}
 	async upsertFloor(e) {
 		let t = {
-			type: `${l0}/floor/upsert`,
+			type: `${m0}/floor/upsert`,
 			name: e.name
 		};
 		return e.floor_id !== void 0 && (t.floor_id = e.floor_id), e.order !== void 0 && (t.order = e.order), e.wall_height_m !== void 0 && (t.wall_height_m = e.wall_height_m), e.wall_thickness_m !== void 0 && (t.wall_thickness_m = e.wall_thickness_m), e.north_angle_deg !== void 0 && (t.north_angle_deg = e.north_angle_deg), this.hass.callWS(t);
 	}
 	async deleteFloor(e) {
 		return this.hass.callWS({
-			type: `${l0}/floor/delete`,
+			type: `${m0}/floor/delete`,
 			floor_id: e
 		});
 	}
 	async upsertFlower(e) {
 		let t = {
-			type: `${l0}/flower/upsert`,
+			type: `${m0}/flower/upsert`,
 			floor_id: e.floor_id,
 			name: e.name,
 			x: e.x,
@@ -37796,13 +37841,13 @@ var l0 = "flower_management", u0 = class {
 	}
 	async deleteFlower(e) {
 		return this.hass.callWS({
-			type: `${l0}/flower/delete`,
+			type: `${m0}/flower/delete`,
 			flower_id: e
 		});
 	}
 	async upsertPlaceable(e) {
 		let t = {
-			type: `${l0}/placeable/upsert`,
+			type: `${m0}/placeable/upsert`,
 			floor_id: e.floor_id,
 			x: e.x,
 			y: e.y
@@ -37811,41 +37856,41 @@ var l0 = "flower_management", u0 = class {
 	}
 	async deletePlaceable(e) {
 		return this.hass.callWS({
-			type: `${l0}/placeable/delete`,
+			type: `${m0}/placeable/delete`,
 			placeable_id: e
 		});
 	}
 	async waterFlower(e) {
 		let t = {
-			type: `${l0}/flower/water`,
+			type: `${m0}/flower/water`,
 			flower_id: e.flower_id
 		};
 		return e.timestamp !== void 0 && (t.timestamp = e.timestamp), e.note !== void 0 && (t.note = e.note), this.hass.callWS(t);
 	}
 	async unwaterFlower(e, t) {
 		return this.hass.callWS({
-			type: `${l0}/flower/unwater`,
+			type: `${m0}/flower/unwater`,
 			flower_id: e,
 			event_id: t
 		});
 	}
 	async snoozeFlower(e) {
 		let t = {
-			type: `${l0}/flower/snooze`,
+			type: `${m0}/flower/snooze`,
 			flower_id: e.flower_id
 		};
 		return e.days !== void 0 && (t.days = e.days), e.clear !== void 0 && (t.clear = e.clear), this.hass.callWS(t);
 	}
 	async waterFlowersBatch(e) {
 		let t = {
-			type: `${l0}/flower/water_batch`,
+			type: `${m0}/flower/water_batch`,
 			flower_ids: e.flower_ids
 		};
 		return e.timestamp !== void 0 && (t.timestamp = e.timestamp), e.note !== void 0 && (t.note = e.note), this.hass.callWS(t);
 	}
 	async unwaterFlowersBatch(e) {
 		return this.hass.callWS({
-			type: `${l0}/flower/unwater_batch`,
+			type: `${m0}/flower/unwater_batch`,
 			events: e
 		});
 	}
@@ -37860,7 +37905,7 @@ var l0 = "flower_management", u0 = class {
 	async uploadPhoto(e, t) {
 		let n = new FormData();
 		n.append("file", t);
-		let r = await this.authenticatedFetch(`/api/${l0}/flowers/${encodeURIComponent(e)}/photos`, {
+		let r = await this.authenticatedFetch(`/api/${m0}/flowers/${encodeURIComponent(e)}/photos`, {
 			method: "POST",
 			body: n
 		});
@@ -37869,13 +37914,13 @@ var l0 = "flower_management", u0 = class {
 	}
 	async updatePhoto(e) {
 		let t = {
-			type: `${l0}/photo/update`,
+			type: `${m0}/photo/update`,
 			photo_id: e.photo_id
 		};
 		return e.is_milestone !== void 0 && (t.is_milestone = e.is_milestone), e.milestone_label !== void 0 && (t.milestone_label = e.milestone_label), this.hass.callWS(t);
 	}
 	async deletePhoto(e) {
-		let t = await this.authenticatedFetch(`/api/${l0}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
+		let t = await this.authenticatedFetch(`/api/${m0}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
 		if (!t.ok) throw Error(`Photo delete failed (${t.status})`);
 		for (let t of ["full", "thumb"]) {
 			let n = `${e}:${t}`, r = this.photoObjectUrls.get(n);
@@ -37885,14 +37930,14 @@ var l0 = "flower_management", u0 = class {
 	async getPhotoUrl(e, t = "full") {
 		let n = `${e}:${t}`, r = this.photoObjectUrls.get(n);
 		if (r) return r;
-		let i = await this.authenticatedFetch(`/api/${l0}/photos/${encodeURIComponent(e)}?size=${t}`);
+		let i = await this.authenticatedFetch(`/api/${m0}/photos/${encodeURIComponent(e)}?size=${t}`);
 		if (!i.ok) throw Error(`Failed to fetch photo (${i.status})`);
 		let a = await i.blob(), o = URL.createObjectURL(a);
 		return this.photoObjectUrls.set(n, o), o;
 	}
 	async askAi(e) {
 		return this.hass.callWS({
-			type: `${l0}/flower/ask_ai`,
+			type: `${m0}/flower/ask_ai`,
 			flower_id: e.flower_id,
 			language: e.language,
 			apply_care_info: e.apply_care_info ?? !0
@@ -37952,7 +37997,7 @@ var l0 = "flower_management", u0 = class {
 			return r === i ? t.friendly_name.localeCompare(n.friendly_name) : r - i;
 		});
 	}
-}, d0 = ":host{width:100%;height:calc(100vh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));height:calc(100dvh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-emerald:#2e7d4f;--fm-emerald-soft:#2e7d4f1f;--fm-emerald-contrast:#fff;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e7d4f;--fm-status-ok-bg:#2e7d4f1f;--fm-status-due:#b86e00;--fm-status-due-bg:#b86e0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-emerald:#4caf76;--fm-emerald-soft:#4caf7629;--fm-emerald-contrast:#0d1510;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4caf76;--fm-status-ok-bg:#4caf7629;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-root *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--fm-text-muted) 40%, transparent) transparent}.fm-root ::-webkit-scrollbar{width:6px;height:6px}.fm-root ::-webkit-scrollbar-track{background:0 0}.fm-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--fm-text-muted) 38%, transparent);border-radius:999px}.fm-root ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--fm-emerald) 65%, var(--fm-text-muted))}.fm-root ::-webkit-scrollbar-corner{background:0 0;display:none}.fm-root ::-webkit-scrollbar-button{background:0 0;display:none}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);min-height:52px;box-shadow:var(--fm-shadow);z-index:40;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;display:flex;position:relative;overflow:visible}.fm-topbar-left,.fm-topbar-right{flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;display:flex}.fm-topbar-left{flex:auto}.fm-topbar-right{flex:none}.fm-brand{letter-spacing:-.01em;white-space:nowrap;flex-shrink:0;align-items:center;gap:7px;font-size:14px;font-weight:650;display:inline-flex}.fm-brand-title{white-space:nowrap}@media (width<=1020px){.fm-brand-title{display:none}}.fm-menu-btn{width:34px;height:34px;color:var(--fm-text);cursor:pointer;background:0 0;border:none;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;margin-left:-4px;padding:0;transition:background .15s;display:inline-flex}.fm-menu-btn:hover{background:var(--fm-surface-elevated)}.fm-menu-btn:active{background:var(--fm-divider)}.fm-brand-icon{color:var(--fm-emerald);flex-shrink:0;align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:600}@media (width<=1120px){.fm-dev-badge{display:none}}@media (width<=900px){.fm-topbar{gap:6px;padding:6px 10px}.fm-topbar-left,.fm-topbar-right{gap:5px}.fm-tab{gap:4px;padding:5px 7px;font-size:12px}.fm-floor-trigger{max-width:150px;padding:5px 8px;font-size:12px}.fm-due-pill{padding:4px 8px;font-size:11px}}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-shrink:0;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:5px;padding:5px 10px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-tab-badge{background:var(--fm-status-due-bg);min-width:18px;height:18px;color:var(--fm-status-due);border-radius:999px;justify-content:center;align-items:center;padding:0 5px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-tab-badge-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-tab[aria-selected=true] .fm-tab-badge{color:#fff;background:#ffffff3d}.fm-due-pill{white-space:nowrap;cursor:pointer;border:1px solid #0000;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:650;transition:opacity .15s,border-color .15s;display:inline-flex}.fm-due-pill:hover{opacity:.9}.fm-due-pill-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-due-pill-due_soon{background:var(--fm-status-due-bg);color:var(--fm-status-due);border-color:var(--fm-status-due-bg)}.fm-due-pill-count,.fm-bottom-nav{display:none}.fm-editor-host{flex-direction:column;flex:auto;min-height:0;display:flex;position:relative;overflow:hidden}.fm-starter-card{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:25;border-radius:12px;flex-direction:column;gap:8px;width:248px;max-width:calc(100% - 32px);padding:12px 14px;display:flex;position:absolute;bottom:70px;left:16px;box-shadow:0 10px 24px #00000024,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-starter-card{box-shadow:0 12px 28px #00000073,0 2px 6px #0000004d}.fm-starter-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-starter-heading{align-items:center;gap:8px;display:inline-flex}.fm-starter-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-starter-progress{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}.fm-starter-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-starter-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-starter-list{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}.fm-starter-step{color:var(--fm-text);align-items:center;gap:8px;font-size:12.5px;display:flex}.fm-starter-step-icon{width:18px;height:18px;color:var(--fm-text-muted);background:var(--fm-surface-elevated);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-starter-step-done .fm-starter-step-icon{color:var(--fm-emerald-contrast);background:var(--fm-emerald)}.fm-starter-step-done .fm-starter-step-label{color:var(--fm-text-muted);text-decoration:line-through}@media (width<=767px){.fm-desktop-only{display:none!important}.fm-topbar{grid-template-columns:minmax(36px,1fr) auto minmax(36px,1fr);align-items:center;gap:8px;min-height:48px;padding:6px 10px;display:grid}.fm-topbar-left{flex:initial;justify-content:flex-start}.fm-topbar-right{display:contents}.fm-floor-switcher{grid-column:2;justify-self:center}.fm-floor-trigger{max-width:180px;padding:5px 10px;font-size:13px}.fm-due-pill{grid-column:3;justify-self:end;padding:5px 9px;font-size:12px}.fm-due-pill-text{display:none}.fm-due-pill-count{display:inline}.fm-bottom-nav{background:var(--fm-surface);border-top:1px solid var(--fm-divider);padding:6px 8px calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:35;flex-shrink:0;grid-template-columns:repeat(3,1fr);display:grid}.fm-bottom-tab{min-height:44px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:10px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px 8px;font-size:11px;font-weight:600;transition:color .15s,background .15s;display:flex}.fm-bottom-tab[aria-selected=true]{color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-bottom-tab-icon{justify-content:center;align-items:center;display:inline-flex;position:relative}.fm-bottom-badge{text-align:center;background:var(--fm-status-due);color:#111614;border-radius:999px;min-width:16px;height:16px;padding:0 4px;font-size:10px;font-weight:700;line-height:16px;position:absolute;top:-4px;right:-10px}.fm-bottom-badge-overdue{background:var(--fm-status-overdue);color:#fff}.fm-starter-card{width:auto;max-width:none;bottom:62px;left:10px;right:10px}}.fm-floor-switcher{flex-shrink:0;align-items:center;display:inline-flex;position:relative}.fm-floor-trigger{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);max-width:210px;color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:5px 10px;font-size:13px;font-weight:550;transition:border-color .15s,background .15s;display:inline-flex}.fm-floor-trigger:hover,.fm-floor-trigger[aria-expanded=true]{border-color:var(--fm-emerald)}.fm-floor-trigger-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-floor-trigger-label{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .15s}.fm-floor-chevron-open{transform:rotate(180deg)}.fm-floor-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:60;border-radius:12px;flex-direction:column;gap:2px;min-width:256px;max-width:min(320px,100vw - 24px);padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 12px 28px #0000002e,0 2px 6px #00000014}.fm-root[data-theme=dark] .fm-floor-popover{box-shadow:0 14px 32px #00000080,0 2px 8px #00000059}.fm-floor-list{flex-direction:column;gap:2px;max-height:280px;display:flex;overflow-y:auto}.fm-floor-item{border-radius:8px;align-items:center;gap:2px;padding-right:4px;display:flex}.fm-floor-item:hover{background:var(--fm-surface-elevated)}.fm-floor-item-active{background:var(--fm-emerald-soft)}.fm-floor-option{min-width:0;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:8px;flex:auto;align-items:center;gap:8px;padding:7px 8px;font-size:13px;font-weight:500;display:flex}.fm-floor-option:hover{background:var(--fm-surface-elevated)}.fm-floor-item .fm-floor-option:hover{background:0 0}.fm-floor-option-active,.fm-floor-item-active .fm-floor-option{color:var(--fm-emerald);font-weight:600}.fm-floor-option-active{background:var(--fm-emerald-soft)}.fm-floor-check{width:16px;height:16px;color:var(--fm-emerald);flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-floor-option-name{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-item-actions{flex-shrink:0;align-items:center;gap:2px;display:inline-flex}.fm-floor-action-btn{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:background .12s,color .12s;display:inline-flex}.fm-floor-action-btn:hover:not(:disabled){background:var(--fm-divider);color:var(--fm-text)}.fm-floor-action-danger:hover:not(:disabled){background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-floor-action-btn:disabled{opacity:.35;cursor:not-allowed}.fm-floor-inline-edit{align-items:center;gap:4px;padding:4px;display:flex}.fm-floor-rename-input{flex:auto;min-width:0;padding:5px 8px;font-size:13px}.fm-floor-confirm-delete{background:var(--fm-status-overdue-bg);border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-floor-confirm-text{color:var(--fm-status-overdue);white-space:nowrap;font-size:12px;font-weight:600}.fm-floor-confirm-actions{flex-shrink:0;align-items:center;gap:4px;display:inline-flex}.fm-floor-confirm-btn{padding:4px 8px;font-size:11px;font-weight:600}.fm-floor-popover-divider{background:var(--fm-divider);height:1px;margin:4px}.fm-floor-add-btn{width:100%;color:var(--fm-emerald);cursor:pointer;background:0 0;border:none;border-radius:8px;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:600;transition:background .12s;display:flex}.fm-floor-add-btn:hover{background:var(--fm-emerald-soft)}@media (width<=767px){.fm-floor-popover{min-width:0;max-width:none;position:fixed;top:52px;left:12px;right:12px}}.fm-lang-btn{white-space:nowrap;padding:5px 7px;font-size:11px;font-weight:650}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-emerald)}.fm-btn-primary{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-careview{align-items:center;padding:20px 20px 32px;overflow-y:auto}.fm-careview-shell{grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:20px;width:100%;max-width:1120px;display:grid}.fm-careview-sidebar{flex-direction:column;gap:16px;display:flex;position:sticky;top:0}.fm-care-forecast-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-forecast-header{align-items:center;gap:8px;display:flex}.fm-care-forecast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-forecast-header h2{color:var(--fm-text);margin:0;font-size:14.5px;font-weight:700}.fm-care-forecast-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;display:grid}.fm-care-forecast-day{color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;transition:background .14s,border-color .14s;display:flex}.fm-care-forecast-day:hover{background:var(--fm-surface-elevated)}.fm-care-forecast-day.is-today{background:var(--fm-emerald-soft);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-care-forecast-day.is-selected{border-color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-care-forecast-label{color:var(--fm-text-muted);white-space:nowrap;font-size:11px;font-weight:600}.fm-care-forecast-day.is-today .fm-care-forecast-label,.fm-care-forecast-day.is-selected .fm-care-forecast-label{color:var(--fm-emerald)}.fm-care-forecast-dots{min-height:14px;color:var(--fm-emerald);flex-direction:row;justify-content:center;align-items:center;gap:2px;display:inline-flex}.fm-care-forecast-dots.is-empty{color:var(--fm-text-muted)}.fm-care-forecast-empty-dot{background:var(--fm-divider);border-radius:50%;width:5px;height:5px}.fm-care-forecast-preview{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:10px;display:flex}.fm-care-forecast-preview-head{color:var(--fm-text);justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;display:flex}.fm-care-forecast-preview-count{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-care-forecast-preview-empty{color:var(--fm-text-muted);margin:0;font-size:12px}.fm-care-forecast-preview-list{flex-direction:column;gap:4px;max-height:220px;margin:0;padding:0;list-style:none;display:flex;overflow-y:auto}.fm-care-forecast-preview-item{background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;border-radius:8px;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;display:flex}.fm-care-forecast-preview-item:hover{background:var(--fm-emerald-soft)}.fm-care-forecast-preview-name{font-size:12.5px;font-weight:650}.fm-care-forecast-preview-species{color:var(--fm-text-muted);font-size:11px}.fm-careview-main{flex-direction:column;gap:16px;min-width:0;display:flex}.fm-careview-header{justify-content:space-between;align-items:flex-end;gap:12px;display:flex}.fm-careview-header h1{color:var(--fm-text);margin:0 0 2px;font-size:22px;font-weight:700}.fm-careview-header p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-chips{flex-wrap:wrap;gap:8px;display:flex}.fm-careview-chip{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:6px;padding:6px 12px;font-size:12.5px;font-weight:600;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-careview-chip:hover{border-color:var(--fm-emerald);color:var(--fm-text)}.fm-careview-chip-active{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-careview-chip-active:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-careview-chip-count{font-variant-numeric:tabular-nums;opacity:.9}.fm-careview-empty{background:var(--fm-surface);border:1px solid var(--fm-divider);text-align:center;border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:44px 24px;display:flex}.fm-careview-empty-icon{color:var(--fm-emerald)}.fm-careview-empty h2{color:var(--fm-text);margin:0;font-size:17px;font-weight:650}.fm-careview-empty p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-groups{flex-direction:column;gap:14px;display:flex}.fm-careview-group{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;overflow:hidden}.fm-careview-group-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;display:flex}.fm-careview-group-title-wrap{align-items:center;gap:7px;min-width:0;display:flex}.fm-careview-group-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-careview-group-title{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;margin:0;font-size:14.5px;font-weight:700;overflow:hidden}.fm-careview-group-sub{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;overflow:hidden}.fm-careview-group-floor{color:var(--fm-text-muted);background:var(--fm-surface-elevated);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 8px;font-size:11.5px;font-weight:600}.fm-careview-list{margin:0;padding:0;list-style:none}.fm-careview-row{border-bottom:1px solid var(--fm-divider);align-items:center;gap:12px;padding:12px 16px;display:flex}.fm-careview-row:last-child{border-bottom:none}.fm-careview-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex:auto;align-items:center;gap:12px;padding:0;display:flex}.fm-careview-row-main:hover .fm-careview-row-title{color:var(--fm-emerald)}.fm-careview-thumb{background:var(--fm-emerald-soft);width:44px;height:44px;color:var(--fm-emerald);border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-careview-thumb-img{object-fit:cover;width:100%;height:100%;display:block}.fm-careview-row-body{flex-direction:column;gap:4px;min-width:0;display:flex}.fm-careview-row-title-line{flex-wrap:wrap;align-items:baseline;gap:5px;min-width:0;display:flex}.fm-careview-row-title{color:var(--fm-text);font-size:14px;font-weight:650;transition:color .14s}.fm-careview-row-species{color:var(--fm-text-muted);font-size:12px}.fm-careview-row-meta{flex-wrap:wrap;align-items:center;gap:6px 8px;display:flex}.fm-careview-row-hint{color:var(--fm-text-muted);font-size:12px}.fm-careview-group-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-batch-btn{white-space:nowrap;color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 40%, var(--fm-divider));background:var(--fm-emerald-soft);border-radius:8px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-careview-batch-btn:hover:not(:disabled){border-color:var(--fm-emerald)}.fm-careview-row-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-snooze-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-snoozed{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider)}.fm-careview-water-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 13px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-careview-water-btn:disabled,.fm-careview-snooze-btn:disabled,.fm-careview-batch-btn:disabled{opacity:.65;cursor:wait}.fm-careview-toast{z-index:40;background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text);border-radius:12px;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 14px;font-size:13px;display:flex;position:fixed;bottom:24px;left:50%;transform:translate(-50%);box-shadow:0 10px 28px #0000002e}.fm-careview-toast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-careview-toast-msg{font-weight:550}.fm-careview-toast-undo{background:var(--fm-emerald-soft);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border:none;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700}.fm-careview-toast-undo:hover:not(:disabled){filter:brightness(.96)}.fm-careview-toast-close{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:4px;display:inline-flex}.fm-careview-toast-close:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}@media (width<=767px){.fm-careview{padding:14px 12px 24px}.fm-careview-shell{grid-template-columns:minmax(0,1fr);gap:16px}.fm-careview-sidebar{position:static}.fm-careview-header h1{font-size:20px}.fm-careview-group-header{flex-wrap:wrap;padding:10px 12px}.fm-careview-row{flex-wrap:wrap;gap:10px;padding:10px 12px}.fm-careview-row-main{flex-basis:100%}.fm-careview-row-actions{justify-content:flex-end;width:100%}.fm-careview-thumb{width:40px;height:40px}.fm-careview-water-btn{padding:7px 11px;font-size:12px}.fm-careview-toast{bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));padding:9px 12px;font-size:12.5px}}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-rail{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;align-items:center;gap:6px;width:64px;max-height:calc(100% - 88px);padding:8px 6px;display:flex;position:absolute;top:16px;left:16px;overflow:hidden auto;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-editor-rail,.fm-root[data-theme=dark] .fm-editor-subpill,.fm-root[data-theme=dark] .fm-exact-room-popover,.fm-root[data-theme=dark] .fm-canvas-pill,.fm-root[data-theme=dark] .fm-furniture-catalog-bar{box-shadow:0 10px 28px #00000070,0 2px 6px #00000047}.fm-rail-group{flex-direction:column;align-items:center;gap:4px;width:100%;display:flex}.fm-rail-group-label{letter-spacing:.01em;color:var(--fm-text-muted);text-overflow:ellipsis;white-space:nowrap;-webkit-user-select:none;user-select:none;max-width:100%;padding:1px 0 2px;font-size:9.5px;font-weight:600;line-height:1.2;overflow:hidden}.fm-rail-divider{background:var(--fm-divider);flex-shrink:0;width:28px;height:1px}.fm-rail-btn{width:38px;height:38px;color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-rail-btn:hover{background:var(--fm-surface-elevated)}.fm-rail-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:var(--fm-emerald)}.fm-rail-btn-label{display:none}.fm-editor-subpill-anchor{z-index:21;pointer-events:none;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 108px);display:flex;position:absolute;top:16px;left:92px}.fm-editor-subpill-anchor>*{pointer-events:auto}.fm-room-subpill-wrap{flex-direction:column;align-items:flex-start;gap:8px;display:flex;position:relative}.fm-editor-subpill{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:4px;max-width:100%;padding:4px;display:inline-flex;overflow-x:auto;box-shadow:0 8px 22px #0000001f,0 2px 6px #0000000f}.fm-subpill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:18px;margin:0 2px}.fm-subpill-btn{height:30px;color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:8px;flex-shrink:0;align-items:center;gap:5px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-subpill-btn:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-subpill-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-exact-room-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:248px;max-width:calc(100vw - 32px);padding:12px;display:flex;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-exact-room-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-exact-room-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-exact-room-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-exact-room-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-live-length-floating{z-index:22;pointer-events:none;position:absolute;top:14px;left:50%;transform:translate(-50%)}.fm-live-length-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;display:inline-block;box-shadow:0 6px 18px #0000002e}.fm-canvas-pill{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:3px;padding:4px 6px;display:inline-flex;position:absolute;bottom:16px;left:16px;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-canvas-pill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:20px;margin:0 3px}.fm-canvas-pill-zoom{align-items:center;gap:2px;display:inline-flex}.fm-canvas-pill-btn{height:32px;color:var(--fm-text);cursor:pointer;white-space:nowrap;background:0 0;border:1px solid #0000;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-canvas-pill-icon{width:32px;padding:0}.fm-canvas-pill-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-canvas-pill-btn:disabled{opacity:.38;cursor:default}.fm-canvas-pill-snap.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;font-variant-numeric:tabular-nums;min-width:40px;font-size:12px;font-weight:600}@media (width<=767px){.fm-editor-rail{scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-direction:row;align-items:center;gap:4px;width:auto;max-width:calc(100% - 16px);max-height:none;padding:5px 6px;inset:auto 8px 8px;overflow:auto hidden}.fm-editor-rail::-webkit-scrollbar{display:none}.fm-rail-group{flex-direction:row;flex-shrink:0;gap:4px;width:auto}.fm-rail-group-label{display:none}.fm-rail-divider{width:1px;height:22px;margin:0 2px}.fm-rail-btn{border-radius:9px;gap:5px;width:auto;height:34px;padding:0 10px}.fm-rail-btn svg{width:15px;height:15px}.fm-rail-btn-label{white-space:nowrap;font-size:12px;display:inline}.fm-editor-subpill-anchor{max-width:calc(100% - 16px);inset:auto 8px 64px}.fm-room-subpill-wrap{flex-direction:column-reverse;width:100%}.fm-exact-room-popover{width:100%;max-width:280px}.fm-canvas-pill{border-radius:10px;gap:2px;padding:3px 4px;top:10px;bottom:auto;left:10px}.fm-canvas-pill-btn{height:30px;padding:0 7px}.fm-canvas-pill-icon{width:30px;padding:0}.fm-canvas-pill-snap-label,.fm-canvas-pill-zoom{display:none}.fm-live-length-floating{top:52px}}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-compass-widget{z-index:19;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;transition:right .2s;display:flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}@media (width>=768px){.fm-canvas-wrap.is-inspector-open .fm-compass-widget{right:326px}}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=767px){.fm-compass-widget{gap:6px;padding:4px 6px;top:10px;right:10px}.fm-compass-dial{width:40px;height:40px}}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px}.fm-flower-selected-ring{fill:none;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:4 3;opacity:.9}.fm-touch-hit{fill:#0000;stroke:none;pointer-events:all}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-furniture-catalog-bar{width:var(--fm-catalog-width,540px);background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:6px;max-width:100%;padding:8px 10px 14px;display:flex;position:relative;box-shadow:0 10px 26px #00000024,0 2px 6px #0000000f}.fm-furniture-catalog-bar.is-resizing{-webkit-user-select:none;user-select:none;border-color:var(--fm-emerald)}.fm-furniture-catalog-cats{flex-wrap:nowrap;gap:4px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-cats .fm-btn{white-space:nowrap;flex-shrink:0}.fm-furniture-catalog-items{gap:8px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-items.is-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));align-content:start;gap:8px;max-height:calc(100vh - 210px);padding-bottom:14px;padding-right:4px;display:grid;overflow:hidden auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;height:86px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;justify-content:center;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-resize-footer{pointer-events:none;align-items:center;gap:5px;display:inline-flex;position:absolute;bottom:3px;right:3px}.fm-catalog-size-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;line-height:1.4;box-shadow:0 2px 8px #0003}.fm-catalog-resize-handle{pointer-events:auto;width:22px;height:22px;color:var(--fm-text-muted);cursor:nwse-resize;touch-action:none;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:color .14s,background .14s;display:inline-flex}.fm-catalog-resize-handle:hover,.fm-furniture-catalog-bar.is-resizing .fm-catalog-resize-handle{color:var(--fm-emerald);background:var(--fm-surface-elevated)}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}@media (width<=767px){.fm-furniture-catalog-bar{width:100%;padding:8px 8px 6px}.fm-furniture-catalog-cats{margin-right:32px}.fm-furniture-catalog-items.is-grid{max-height:calc(100dvh - 260px);padding-bottom:4px}.fm-catalog-resize-footer{top:6px;bottom:auto;right:6px}.fm-catalog-resize-handle{cursor:ns-resize;width:26px;height:26px}.fm-catalog-resize-handle svg{transform:scaleY(-1)}}.fm-inspector{z-index:25;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;width:300px;max-width:calc(100% - 28px);display:flex;position:absolute;top:14px;bottom:14px;right:14px;overflow:hidden;box-shadow:0 12px 30px #00000029,0 2px 8px #00000014}.fm-root[data-theme=dark] .fm-inspector{box-shadow:0 14px 36px #00000080,0 2px 8px #00000052}.fm-inspector-topbar{border-bottom:1px solid var(--fm-divider);background:var(--fm-surface);flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 16px;display:flex}.fm-inspector-topbar-title{color:var(--fm-text);letter-spacing:.01em;font-size:13px;font-weight:700}.fm-inspector-close{width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .14s,color .14s;display:inline-flex}.fm-inspector-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-inspector-body{flex-direction:column;flex:auto;min-height:0;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-section:last-child{border-bottom:none}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}@media (width<=767px){.fm-inspector{z-index:28;border-bottom:none;border-left:none;border-right:none;border-radius:16px 16px 0 0;width:100%;max-width:none;height:50%;max-height:calc(100% - 56px);inset:auto 0 0;box-shadow:0 -10px 28px #00000038}}.fm-opening-status-wrap{align-items:center;gap:6px;display:inline-flex}.fm-opening-state-source{color:var(--fm-text-secondary);font-size:11px}.fm-drawer-backdrop{z-index:65;background:#00000061;justify-content:flex-end;animation:.18s ease-out fm-backdrop-fade-in;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-surface);width:clamp(360px,32vw,460px);max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;animation:.22s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-right;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000038}.fm-drawer-sheet-handle{display:none}@keyframes fm-backdrop-fade-in{0%{background-color:#0000}to{background-color:#00000061}}@keyframes fm-backdrop-fade-in-mobile{0%{background-color:#0000}to{background-color:#00000075}}@keyframes fm-drawer-slide-in-right{0%{transform:translate(28px)}to{transform:translate(0)}}@keyframes fm-drawer-slide-in-up{0%{transform:translateY(32px)}to{transform:translateY(0)}}.fm-drawer-sticky-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;gap:12px;padding:14px 16px 0;display:flex}.fm-drawer-hero{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-shrink:0;width:100%;height:150px;position:relative;overflow:hidden}.fm-drawer-hero-photo-btn{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-drawer-hero-photo-btn:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-drawer-hero-photo-btn img{object-fit:cover;width:100%;height:100%;display:block}.fm-drawer-hero-expand{color:#fff;opacity:0;background:#0f14119e;border-radius:8px;justify-content:center;align-items:center;width:26px;height:26px;transition:opacity .15s;display:inline-flex;position:absolute;bottom:8px;left:8px}.fm-drawer-hero-photo-btn:hover .fm-drawer-hero-expand,.fm-drawer-hero-photo-btn:focus-visible .fm-drawer-hero-expand{opacity:1}.fm-drawer-hero-camera-btn{color:#fff;cursor:pointer;background:#0f1411ad;border:1px solid #ffffff47;border-radius:999px;justify-content:center;align-items:center;width:30px;height:30px;transition:background .15s;display:inline-flex;position:absolute;bottom:8px;right:8px}.fm-drawer-hero-camera-btn:hover:not(:disabled),.fm-drawer-hero-camera-btn:focus-visible{background:#0f1411e0;outline:none}.fm-drawer-hero-empty{border:1px dashed var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:12px;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:13px;font-weight:600;transition:border-color .15s,color .15s,background .15s;display:flex}.fm-drawer-hero-empty:hover:not(:disabled),.fm-drawer-hero-empty:focus-visible{border-color:var(--fm-primary);color:var(--fm-primary);background:var(--fm-emerald-soft);outline:none}.fm-drawer-close-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);width:30px;height:30px;color:var(--fm-text);cursor:pointer;z-index:2;border-radius:999px;justify-content:center;align-items:center;transition:background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-drawer-close-btn:hover,.fm-drawer-close-btn:focus-visible{background:var(--fm-surface-elevated);outline:none}.fm-drawer-close-btn.is-over-photo{color:#fff;background:#0f1411ad;border-color:#ffffff47}.fm-drawer-close-btn.is-over-photo:hover,.fm-drawer-close-btn.is-over-photo:focus-visible{background:#0f1411e0}.fm-drawer-identity{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-drawer-identity-top{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-name-group{flex:auto;align-items:center;gap:4px;min-width:0;display:flex}.fm-drawer-title{text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow:hidden}.fm-drawer-edit-btn{opacity:.72;flex-shrink:0;width:26px;height:26px}.fm-drawer-edit-btn:hover,.fm-drawer-edit-btn:focus-visible{opacity:1}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;margin:0;font-size:12.5px;display:flex}.fm-drawer-species{font-style:italic}.fm-drawer-actions{align-items:center;gap:8px;display:flex}.fm-drawer-action-water{white-space:nowrap;border-radius:10px;flex:auto;justify-content:center;padding:8px 12px;font-weight:650}.fm-drawer-action-ai{white-space:nowrap;border-radius:10px;flex:none;padding:8px 12px}.fm-drawer-tabs{align-items:stretch;gap:4px;margin-top:2px;display:flex}.fm-drawer-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:0;border-bottom:2px solid #0000;flex:none;padding:8px 12px 10px;font-size:13px;font-weight:600;transition:color .15s,border-color .15s;position:relative}.fm-drawer-tab:hover{color:var(--fm-text)}.fm-drawer-tab:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px;border-radius:6px 6px 0 0}.fm-drawer-tab-active{color:var(--fm-primary);border-bottom-color:var(--fm-primary)}.fm-drawer-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--fm-bg);scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;flex:1;gap:14px;min-height:0;padding:14px 16px 28px;display:flex;overflow-y:auto}.fm-drawer-body::-webkit-scrollbar{width:6px}.fm-drawer-body::-webkit-scrollbar-track{background:0 0}.fm-drawer-body::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-drawer-climate-chip{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);color:var(--fm-text);font-variant-numeric:tabular-nums;border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-drawer-climate-item{align-items:center;gap:4px;display:inline-flex}.fm-drawer-setup-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-drawer-setup-actions{justify-content:flex-end;padding-top:4px;display:flex}@media (width<=767px){.fm-drawer-backdrop{background:#00000075;justify-content:center;align-items:flex-end;animation:.18s ease-out fm-backdrop-fade-in-mobile}.fm-drawer{border-left:0;border-top:1px solid var(--fm-divider);border-radius:18px 18px 0 0;width:100%;max-width:100%;height:92dvh;max-height:92dvh;animation:.24s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-up;box-shadow:0 -10px 36px #00000047}.fm-drawer-sheet-handle{background:var(--fm-divider);border-radius:999px;flex-shrink:0;width:38px;height:4px;margin:8px auto 2px;display:block}.fm-drawer-sticky-header{gap:10px;padding:0 14px}.fm-drawer-hero{height:136px}.fm-drawer-body{padding:12px 14px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));gap:12px}}@media (prefers-reduced-motion:reduce){.fm-drawer-backdrop,.fm-drawer{animation:none}}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{color:var(--fm-text);margin:0;font-size:13.5px;font-weight:650}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-suggestion-chip{border:1px dashed var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-text);cursor:pointer;border-radius:10px;align-self:flex-start;align-items:center;gap:6px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex}.fm-suggestion-chip:hover{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;gap:6px;max-height:264px;margin:0;padding:0 4px 0 0;list-style:none;display:flex;overflow-y:auto}.fm-history-list::-webkit-scrollbar{width:6px}.fm-history-list::-webkit-scrollbar-track{background:0 0}.fm-history-list::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-item .fm-btn{flex-shrink:0}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}.fm-spin{animation:.9s linear infinite fm-spin-kf}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-nfc-input-row{align-items:center;gap:6px;display:flex}.fm-nfc-input-row .fm-input{flex:auto;min-width:0}.fm-nfc-actions{flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;display:flex}.fm-nfc-listening{color:var(--fm-primary);align-items:center;gap:6px;margin-top:6px;font-size:12px;display:inline-flex}.fm-nfc-error{color:var(--fm-danger,#c62828);margin:4px 0 0;font-size:12px}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;align-items:center;gap:5px;padding:3px 8px;font-size:11px;font-weight:550;display:inline-flex}.fm-photo-date-pin{color:#f6c453}.fm-photo-toolbar{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-photo-toolbar-spacer{flex:auto}.fm-photo-mode-switch{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;align-items:center;gap:2px;padding:2px;display:inline-flex}.fm-photo-mode-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:0;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:background .15s,color .15s;display:inline-flex}.fm-photo-mode-btn:hover{color:var(--fm-text)}.fm-photo-mode-btn.is-active{background:var(--fm-surface);color:var(--fm-text);box-shadow:0 1px 2px #00000014}.fm-photo-upload-btn{white-space:nowrap;flex-shrink:0}.fm-photo-hero-btns{align-items:center;gap:6px;display:inline-flex}.fm-photo-pin-btn.is-pinned{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-photo-pin-btn:disabled{opacity:.45;cursor:not-allowed}.fm-milestone-label-row{align-items:center;gap:8px;display:flex}.fm-milestone-label-icon{color:var(--fm-primary);flex:none}.fm-milestone-label-input{flex:auto;min-width:0;font-size:12.5px}.fm-milestone-cap-hint{color:var(--fm-text-muted);margin:0;font-size:11.5px}.fm-milestones-section{flex-direction:column;gap:6px;display:flex}.fm-milestones-header,.fm-photo-group-header{color:var(--fm-text-muted);align-items:center;gap:6px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-photo-thumb-milestone{border-color:color-mix(in srgb, var(--fm-primary) 40%, transparent)}.fm-photo-thumb-milestone.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-pin-badge{background:var(--fm-primary);color:#fff;border-radius:999px;justify-content:center;align-items:center;width:18px;height:18px;display:inline-flex;position:absolute;top:4px;left:4px;box-shadow:0 1px 4px #0000004d}.fm-compare-wrap{flex-direction:column;gap:10px;display:flex}.fm-compare-stage{aspect-ratio:16/10;background:var(--fm-surface-elevated);touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize;border-radius:12px;width:100%;position:relative}.fm-compare-media{border:1px solid var(--fm-divider);border-radius:12px;position:absolute;inset:0;overflow:hidden}.fm-compare-img{object-fit:cover;pointer-events:none;width:100%;height:100%;display:block;position:absolute;inset:0}.fm-compare-divider{pointer-events:none;background:#fff;width:2px;margin-left:-1px;position:absolute;top:0;bottom:0;box-shadow:0 0 6px #00000073}.fm-compare-handle{color:#1f2937;border:2px solid var(--fm-primary);pointer-events:auto;cursor:ew-resize;background:#fff;border-radius:999px;justify-content:center;align-items:center;width:32px;height:32px;display:inline-flex;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 2px 10px #00000052}.fm-compare-handle:focus-visible{outline:2px solid var(--fm-primary);outline-offset:2px}.fm-compare-badge{color:#fff;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;background:#000000ad;border-radius:999px;align-items:center;gap:4px;max-width:44%;padding:3px 8px;font-size:10.5px;line-height:1.3;display:inline-flex;position:absolute;bottom:8px;overflow:hidden}.fm-compare-badge-before{left:8px}.fm-compare-badge-after{right:8px}.fm-compare-pickers{align-items:flex-end;gap:6px;display:flex}.fm-compare-picker{flex-direction:column;flex:1 1 0;gap:3px;min-width:0;display:flex}.fm-compare-picker-label{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-compare-select{white-space:nowrap;text-overflow:ellipsis;width:100%;min-width:0;font-size:12px;overflow:hidden}.fm-compare-swap-btn{flex:none;margin-bottom:2px}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-sunlight-card{flex-direction:column;gap:10px;display:flex}.fm-sunlight-title-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-light-level-badge{border:1px solid #0000;border-radius:999px;align-items:center;padding:2px 7px;font-size:10.5px;font-weight:600;line-height:1.4;display:inline-flex}.fm-light-level-full_sun{color:#b45309;background:#f59e0b29;border-color:#f59e0b59}.fm-light-level-bright_indirect{color:#047857;background:#10b98124;border-color:#10b98152}.fm-light-level-medium_indirect{color:#1d4ed8;background:#3b82f624;border-color:#3b82f64d}.fm-light-level-low_light{color:var(--fm-text-secondary);border-color:var(--fm-divider);background:#6b728024}[data-theme=dark] .fm-light-level-full_sun{color:#fbbf24}[data-theme=dark] .fm-light-level-bright_indirect{color:#34d399}[data-theme=dark] .fm-light-level-medium_indirect{color:#60a5fa}.fm-sunlight-bars-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;display:grid}.fm-sunlight-bar-item{flex-direction:column;gap:5px;min-width:0;display:flex}.fm-sunlight-bar-head{justify-content:space-between;align-items:baseline;gap:6px;display:flex}.fm-sunlight-bar-values{font-variant-numeric:tabular-nums;align-items:baseline;gap:4px;display:inline-flex}.fm-sunlight-bar-track{background:var(--fm-surface-elevated);border-radius:999px;width:100%;height:7px;display:flex;position:relative;overflow:hidden}.fm-sunlight-bar-direct{background:#d97706;border-radius:999px 0 0 999px;height:100%}[data-theme=dark] .fm-sunlight-bar-direct{background:#fbbf24}.fm-sunlight-bar-direct:last-child{border-radius:999px}.fm-sunlight-bar-indirect{opacity:.78;background:#0284c7;height:100%}[data-theme=dark] .fm-sunlight-bar-indirect{background:#38bdf8}.fm-sunlight-season{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-icon-direct{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-direct{color:#fbbf24}.fm-sunlight-icon-indirect{color:#0284c7;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-indirect{color:#38bdf8}.fm-sunlight-hours{font-variant-numeric:tabular-nums;color:var(--fm-text);font-size:14px}.fm-sunlight-indirect-hours{font-variant-numeric:tabular-nums;color:var(--fm-text-secondary);font-size:12px;font-weight:500}.fm-sunlight-legend{color:var(--fm-text-secondary);align-items:center;gap:12px;font-size:11px;display:flex}.fm-sunlight-legend-item{align-items:center;gap:4px;display:inline-flex}.fm-sunlight-hint{color:var(--fm-text-secondary);margin:0;font-size:11.5px}.fm-drawer-snooze-wrap{flex:none;position:relative}.fm-drawer-action-snooze{white-space:nowrap;border-radius:10px;align-items:center;gap:4px;padding:8px 10px;font-weight:600;display:inline-flex}.fm-drawer-action-snooze.is-snoozed{border-color:color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider));color:var(--fm-emerald)}.fm-drawer-snooze-menu{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:30;border-radius:10px;flex-direction:column;gap:2px;min-width:148px;padding:4px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 10px 26px #0003}.fm-drawer-snooze-item{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:6px;padding:7px 10px;font-size:12.5px;font-weight:550;display:flex}.fm-drawer-snooze-item:hover,.fm-drawer-snooze-item:focus-visible{background:var(--fm-emerald-soft);color:var(--fm-emerald);outline:none}.fm-drawer-snooze-sep{background:var(--fm-divider);height:1px;margin:3px 6px}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:2px;padding:3px;display:inline-flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}.fm-3d-hud-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:16px;margin:0 2px}.fm-3d-hud-btn{color:var(--fm-text);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;align-items:center;gap:6px;padding:5px 11px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-hud-btn:hover{background:var(--fm-surface-elevated)}.fm-3d-hud-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-hud-btn-active:hover{background:var(--fm-emerald);filter:brightness(1.06)}.fm-3d-bottom-dock{z-index:6;pointer-events:none;flex-direction:column;align-items:center;gap:8px;width:calc(100% - 24px);max-width:720px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%)}.fm-3d-lens-switcher{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:4px;padding:4px;display:inline-flex;box-shadow:0 4px 14px #00000029}.fm-3d-lens-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;gap:6px;padding:7px 14px;font-size:12.5px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-lens-btn:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}.fm-3d-lens-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-lens-btn-active:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=767px){.fm-3d-hint{display:none}.fm-3d-bottom-dock{width:calc(100% - 16px);bottom:10px}}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:5px 9px;font-size:11.5px}.fm-3d-lens-btn{padding:7px 12px;font-size:12px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-sun-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;width:40px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:4px;padding:3px 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-sun-btn-active:hover{color:#fff;filter:brightness(1.06)}.fm-sun-readout{width:98px;color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px}.fm-sun-slider{width:110px}}.fm-3d-lens-badge{color:#fff;font-variant-numeric:tabular-nums;background:#dc4c46;border-radius:999px;justify-content:center;align-items:center;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;font-weight:700;line-height:1;display:inline-flex}.fm-3d-lens-btn-active .fm-3d-lens-badge{color:var(--fm-emerald-contrast);background:#ffffff40}.fm-3d-tooltip-hint{color:var(--fm-emerald);font-size:11px;font-weight:500}.fm-watering-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:8px 10px 8px 12px;font-size:12.5px;display:inline-flex;box-shadow:0 4px 14px #0000002e}.fm-watering-bar-icon{background:color-mix(in srgb, var(--fm-emerald) 16%, transparent);width:28px;height:28px;color:var(--fm-emerald);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-watering-bar-icon-done{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-progress-wrap{flex-direction:column;gap:4px;min-width:140px;display:flex}.fm-watering-progress-label{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.2}.fm-watering-progress-track{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;width:100%;height:5px;overflow:hidden}.fm-watering-progress-fill{background:var(--fm-emerald);border-radius:999px;height:100%;transition:width .22s}.fm-watering-caught-up{white-space:nowrap;font-weight:650}.fm-watering-bar-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;justify-content:center;align-items:center;gap:5px;padding:5px 11px;font-size:12px;font-weight:600;transition:filter .12s,border-color .12s;display:inline-flex}.fm-watering-bar-btn:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-watering-bar-close{width:28px;height:28px;padding:0}.fm-watering-bar-next{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-bar-next:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-watering-toast{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:7px 10px 7px 14px;font-size:12.5px;font-weight:550;display:inline-flex;box-shadow:0 6px 18px #00000038}.fm-watering-toast-text{white-space:nowrap}.fm-watering-toast-undo{border:1px solid var(--fm-emerald);background:color-mix(in srgb, var(--fm-emerald) 14%, transparent);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:4px;padding:4px 10px;font-size:12px;font-weight:650;display:inline-flex}.fm-watering-toast-undo:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}@media (prefers-reduced-motion:reduce){.fm-3d-droplet-overdue{animation:none}.fm-watering-progress-fill{transition:none}}@media (width<=640px){.fm-watering-bar{gap:8px;padding:7px 8px 7px 10px}.fm-watering-progress-wrap{min-width:112px}.fm-watering-bar-btn{padding:5px 9px;font-size:11.5px}}", f0 = "flower-management-panel", p0 = class extends HTMLElement {
+}, g0 = ":host{width:100%;height:calc(100vh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));height:calc(100dvh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-emerald:#2e7d4f;--fm-emerald-soft:#2e7d4f1f;--fm-emerald-contrast:#fff;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e7d4f;--fm-status-ok-bg:#2e7d4f1f;--fm-status-due:#b86e00;--fm-status-due-bg:#b86e0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-emerald:#4caf76;--fm-emerald-soft:#4caf7629;--fm-emerald-contrast:#0d1510;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4caf76;--fm-status-ok-bg:#4caf7629;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-root *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--fm-text-muted) 40%, transparent) transparent}.fm-root ::-webkit-scrollbar{width:6px;height:6px}.fm-root ::-webkit-scrollbar-track{background:0 0}.fm-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--fm-text-muted) 38%, transparent);border-radius:999px}.fm-root ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--fm-emerald) 65%, var(--fm-text-muted))}.fm-root ::-webkit-scrollbar-corner{background:0 0;display:none}.fm-root ::-webkit-scrollbar-button{background:0 0;display:none}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);min-height:52px;box-shadow:var(--fm-shadow);z-index:40;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;display:flex;position:relative;overflow:visible}.fm-topbar-left,.fm-topbar-right{flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;display:flex}.fm-topbar-left{flex:auto}.fm-topbar-right{flex:none}.fm-brand{letter-spacing:-.01em;white-space:nowrap;flex-shrink:0;align-items:center;gap:7px;font-size:14px;font-weight:650;display:inline-flex}.fm-brand-title{white-space:nowrap}@media (width<=1020px){.fm-brand-title{display:none}}.fm-menu-btn{width:34px;height:34px;color:var(--fm-text);cursor:pointer;background:0 0;border:none;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;margin-left:-4px;padding:0;transition:background .15s;display:inline-flex}.fm-menu-btn:hover{background:var(--fm-surface-elevated)}.fm-menu-btn:active{background:var(--fm-divider)}.fm-brand-icon{color:var(--fm-emerald);flex-shrink:0;align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:600}@media (width<=1120px){.fm-dev-badge{display:none}}@media (width<=900px){.fm-topbar{gap:6px;padding:6px 10px}.fm-topbar-left,.fm-topbar-right{gap:5px}.fm-tab{gap:4px;padding:5px 7px;font-size:12px}.fm-floor-trigger{max-width:150px;padding:5px 8px;font-size:12px}.fm-due-pill{padding:4px 8px;font-size:11px}}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-shrink:0;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:5px;padding:5px 10px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-tab-badge{background:var(--fm-status-due-bg);min-width:18px;height:18px;color:var(--fm-status-due);border-radius:999px;justify-content:center;align-items:center;padding:0 5px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-tab-badge-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-tab[aria-selected=true] .fm-tab-badge{color:#fff;background:#ffffff3d}.fm-due-pill{white-space:nowrap;cursor:pointer;border:1px solid #0000;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:650;transition:opacity .15s,border-color .15s;display:inline-flex}.fm-due-pill:hover{opacity:.9}.fm-due-pill-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-due-pill-due_soon{background:var(--fm-status-due-bg);color:var(--fm-status-due);border-color:var(--fm-status-due-bg)}.fm-due-pill-count,.fm-bottom-nav{display:none}.fm-editor-host{flex-direction:column;flex:auto;min-height:0;display:flex;position:relative;overflow:hidden}.fm-starter-card{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:25;border-radius:12px;flex-direction:column;gap:8px;width:248px;max-width:calc(100% - 32px);padding:12px 14px;display:flex;position:absolute;bottom:70px;left:16px;box-shadow:0 10px 24px #00000024,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-starter-card{box-shadow:0 12px 28px #00000073,0 2px 6px #0000004d}.fm-starter-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-starter-heading{align-items:center;gap:8px;display:inline-flex}.fm-starter-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-starter-progress{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}.fm-starter-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-starter-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-starter-list{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}.fm-starter-step{color:var(--fm-text);align-items:center;gap:8px;font-size:12.5px;display:flex}.fm-starter-step-icon{width:18px;height:18px;color:var(--fm-text-muted);background:var(--fm-surface-elevated);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-starter-step-done .fm-starter-step-icon{color:var(--fm-emerald-contrast);background:var(--fm-emerald)}.fm-starter-step-done .fm-starter-step-label{color:var(--fm-text-muted);text-decoration:line-through}@media (width<=767px){.fm-desktop-only{display:none!important}.fm-topbar{grid-template-columns:minmax(36px,1fr) auto minmax(36px,1fr);align-items:center;gap:8px;min-height:48px;padding:6px 10px;display:grid}.fm-topbar-left{flex:initial;justify-content:flex-start}.fm-topbar-right{display:contents}.fm-floor-switcher{grid-column:2;justify-self:center}.fm-floor-trigger{max-width:180px;padding:5px 10px;font-size:13px}.fm-due-pill{grid-column:3;justify-self:end;padding:5px 9px;font-size:12px}.fm-due-pill-text{display:none}.fm-due-pill-count{display:inline}.fm-bottom-nav{background:var(--fm-surface);border-top:1px solid var(--fm-divider);padding:6px 8px calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:35;flex-shrink:0;grid-template-columns:repeat(3,1fr);display:grid}.fm-bottom-tab{min-height:44px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:10px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px 8px;font-size:11px;font-weight:600;transition:color .15s,background .15s;display:flex}.fm-bottom-tab[aria-selected=true]{color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-bottom-tab-icon{justify-content:center;align-items:center;display:inline-flex;position:relative}.fm-bottom-badge{text-align:center;background:var(--fm-status-due);color:#111614;border-radius:999px;min-width:16px;height:16px;padding:0 4px;font-size:10px;font-weight:700;line-height:16px;position:absolute;top:-4px;right:-10px}.fm-bottom-badge-overdue{background:var(--fm-status-overdue);color:#fff}.fm-starter-card{width:auto;max-width:none;bottom:62px;left:10px;right:10px}}.fm-floor-switcher{flex-shrink:0;align-items:center;display:inline-flex;position:relative}.fm-floor-trigger{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);max-width:210px;color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:5px 10px;font-size:13px;font-weight:550;transition:border-color .15s,background .15s;display:inline-flex}.fm-floor-trigger:hover,.fm-floor-trigger[aria-expanded=true]{border-color:var(--fm-emerald)}.fm-floor-trigger-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-floor-trigger-label{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .15s}.fm-floor-chevron-open{transform:rotate(180deg)}.fm-floor-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:60;border-radius:12px;flex-direction:column;gap:2px;min-width:256px;max-width:min(320px,100vw - 24px);padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 12px 28px #0000002e,0 2px 6px #00000014}.fm-root[data-theme=dark] .fm-floor-popover{box-shadow:0 14px 32px #00000080,0 2px 8px #00000059}.fm-floor-list{flex-direction:column;gap:2px;max-height:280px;display:flex;overflow-y:auto}.fm-floor-item{border-radius:8px;align-items:center;gap:2px;padding-right:4px;display:flex}.fm-floor-item:hover{background:var(--fm-surface-elevated)}.fm-floor-item-active{background:var(--fm-emerald-soft)}.fm-floor-option{min-width:0;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:8px;flex:auto;align-items:center;gap:8px;padding:7px 8px;font-size:13px;font-weight:500;display:flex}.fm-floor-option:hover{background:var(--fm-surface-elevated)}.fm-floor-item .fm-floor-option:hover{background:0 0}.fm-floor-option-active,.fm-floor-item-active .fm-floor-option{color:var(--fm-emerald);font-weight:600}.fm-floor-option-active{background:var(--fm-emerald-soft)}.fm-floor-check{width:16px;height:16px;color:var(--fm-emerald);flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-floor-option-name{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-item-actions{flex-shrink:0;align-items:center;gap:2px;display:inline-flex}.fm-floor-action-btn{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:background .12s,color .12s;display:inline-flex}.fm-floor-action-btn:hover:not(:disabled){background:var(--fm-divider);color:var(--fm-text)}.fm-floor-action-danger:hover:not(:disabled){background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-floor-action-btn:disabled{opacity:.35;cursor:not-allowed}.fm-floor-inline-edit{align-items:center;gap:4px;padding:4px;display:flex}.fm-floor-rename-input{flex:auto;min-width:0;padding:5px 8px;font-size:13px}.fm-floor-confirm-delete{background:var(--fm-status-overdue-bg);border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-floor-confirm-text{color:var(--fm-status-overdue);white-space:nowrap;font-size:12px;font-weight:600}.fm-floor-confirm-actions{flex-shrink:0;align-items:center;gap:4px;display:inline-flex}.fm-floor-confirm-btn{padding:4px 8px;font-size:11px;font-weight:600}.fm-floor-popover-divider{background:var(--fm-divider);height:1px;margin:4px}.fm-floor-add-btn{width:100%;color:var(--fm-emerald);cursor:pointer;background:0 0;border:none;border-radius:8px;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:600;transition:background .12s;display:flex}.fm-floor-add-btn:hover{background:var(--fm-emerald-soft)}@media (width<=767px){.fm-floor-popover{min-width:0;max-width:none;position:fixed;top:52px;left:12px;right:12px}}.fm-lang-btn{white-space:nowrap;padding:5px 7px;font-size:11px;font-weight:650}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-emerald)}.fm-btn-primary{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-careview{align-items:center;padding:20px 20px 32px;overflow-y:auto}.fm-careview-shell{grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:20px;width:100%;max-width:1120px;display:grid}.fm-careview-sidebar{flex-direction:column;gap:16px;display:flex;position:sticky;top:0}.fm-care-forecast-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-forecast-header{align-items:center;gap:8px;display:flex}.fm-care-forecast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-forecast-header h2{color:var(--fm-text);margin:0;font-size:14.5px;font-weight:700}.fm-care-forecast-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;display:grid}.fm-care-forecast-day{color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;transition:background .14s,border-color .14s;display:flex}.fm-care-forecast-day:hover{background:var(--fm-surface-elevated)}.fm-care-forecast-day.is-today{background:var(--fm-emerald-soft);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-care-forecast-day.is-selected{border-color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-care-forecast-label{color:var(--fm-text-muted);white-space:nowrap;font-size:11px;font-weight:600}.fm-care-forecast-day.is-today .fm-care-forecast-label,.fm-care-forecast-day.is-selected .fm-care-forecast-label{color:var(--fm-emerald)}.fm-care-forecast-dots{min-height:14px;color:var(--fm-emerald);flex-direction:row;justify-content:center;align-items:center;gap:2px;display:inline-flex}.fm-care-forecast-dots.is-empty{color:var(--fm-text-muted)}.fm-care-forecast-empty-dot{background:var(--fm-divider);border-radius:50%;width:5px;height:5px}.fm-care-forecast-preview{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:10px;display:flex}.fm-care-forecast-preview-head{color:var(--fm-text);justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;display:flex}.fm-care-forecast-preview-count{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-care-forecast-preview-empty{color:var(--fm-text-muted);margin:0;font-size:12px}.fm-care-forecast-preview-list{flex-direction:column;gap:4px;max-height:220px;margin:0;padding:0;list-style:none;display:flex;overflow-y:auto}.fm-care-forecast-preview-item{background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;border-radius:8px;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;display:flex}.fm-care-forecast-preview-item:hover{background:var(--fm-emerald-soft)}.fm-care-forecast-preview-name{font-size:12.5px;font-weight:650}.fm-care-forecast-preview-species{color:var(--fm-text-muted);font-size:11px}.fm-careview-main{flex-direction:column;gap:16px;min-width:0;display:flex}.fm-careview-header{justify-content:space-between;align-items:flex-end;gap:12px;display:flex}.fm-careview-header h1{color:var(--fm-text);margin:0 0 2px;font-size:22px;font-weight:700}.fm-careview-header p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-chips{flex-wrap:wrap;gap:8px;display:flex}.fm-careview-chip{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:6px;padding:6px 12px;font-size:12.5px;font-weight:600;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-careview-chip:hover{border-color:var(--fm-emerald);color:var(--fm-text)}.fm-careview-chip-active{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-careview-chip-active:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-careview-chip-count{font-variant-numeric:tabular-nums;opacity:.9}.fm-careview-empty{background:var(--fm-surface);border:1px solid var(--fm-divider);text-align:center;border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:44px 24px;display:flex}.fm-careview-empty-icon{color:var(--fm-emerald)}.fm-careview-empty h2{color:var(--fm-text);margin:0;font-size:17px;font-weight:650}.fm-careview-empty p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-groups{flex-direction:column;gap:14px;display:flex}.fm-careview-group{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;overflow:hidden}.fm-careview-group-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;display:flex}.fm-careview-group-title-wrap{align-items:center;gap:7px;min-width:0;display:flex}.fm-careview-group-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-careview-group-title{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;margin:0;font-size:14.5px;font-weight:700;overflow:hidden}.fm-careview-group-sub{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;overflow:hidden}.fm-careview-group-floor{color:var(--fm-text-muted);background:var(--fm-surface-elevated);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 8px;font-size:11.5px;font-weight:600}.fm-careview-list{margin:0;padding:0;list-style:none}.fm-careview-row{border-bottom:1px solid var(--fm-divider);align-items:center;gap:12px;padding:12px 16px;display:flex}.fm-careview-row:last-child{border-bottom:none}.fm-careview-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex:auto;align-items:center;gap:12px;padding:0;display:flex}.fm-careview-row-main:hover .fm-careview-row-title{color:var(--fm-emerald)}.fm-careview-thumb{background:var(--fm-emerald-soft);width:44px;height:44px;color:var(--fm-emerald);border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-careview-thumb-img{object-fit:cover;width:100%;height:100%;display:block}.fm-careview-row-body{flex-direction:column;gap:4px;min-width:0;display:flex}.fm-careview-row-title-line{flex-wrap:wrap;align-items:baseline;gap:5px;min-width:0;display:flex}.fm-careview-row-title{color:var(--fm-text);font-size:14px;font-weight:650;transition:color .14s}.fm-careview-row-species{color:var(--fm-text-muted);font-size:12px}.fm-careview-row-meta{flex-wrap:wrap;align-items:center;gap:6px 8px;display:flex}.fm-careview-row-hint{color:var(--fm-text-muted);font-size:12px}.fm-careview-group-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-batch-btn{white-space:nowrap;color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 40%, var(--fm-divider));background:var(--fm-emerald-soft);border-radius:8px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-careview-batch-btn:hover:not(:disabled){border-color:var(--fm-emerald)}.fm-careview-row-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-snooze-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-snoozed{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider)}.fm-careview-water-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 13px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-careview-water-btn:disabled,.fm-careview-snooze-btn:disabled,.fm-careview-batch-btn:disabled{opacity:.65;cursor:wait}.fm-careview-toast{z-index:40;background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text);border-radius:12px;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 14px;font-size:13px;display:flex;position:fixed;bottom:24px;left:50%;transform:translate(-50%);box-shadow:0 10px 28px #0000002e}.fm-careview-toast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-careview-toast-msg{font-weight:550}.fm-careview-toast-undo{background:var(--fm-emerald-soft);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border:none;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700}.fm-careview-toast-undo:hover:not(:disabled){filter:brightness(.96)}.fm-careview-toast-close{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:4px;display:inline-flex}.fm-careview-toast-close:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}@media (width<=767px){.fm-careview{padding:14px 12px 24px}.fm-careview-shell{grid-template-columns:minmax(0,1fr);gap:16px}.fm-careview-sidebar{position:static}.fm-careview-header h1{font-size:20px}.fm-careview-group-header{flex-wrap:wrap;padding:10px 12px}.fm-careview-row{flex-wrap:wrap;gap:10px;padding:10px 12px}.fm-careview-row-main{flex-basis:100%}.fm-careview-row-actions{justify-content:flex-end;width:100%}.fm-careview-thumb{width:40px;height:40px}.fm-careview-water-btn{padding:7px 11px;font-size:12px}.fm-careview-toast{bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));padding:9px 12px;font-size:12.5px}}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-rail{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;align-items:center;gap:6px;width:64px;max-height:calc(100% - 88px);padding:8px 6px;display:flex;position:absolute;top:16px;left:16px;overflow:hidden auto;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-editor-rail,.fm-root[data-theme=dark] .fm-editor-subpill,.fm-root[data-theme=dark] .fm-exact-room-popover,.fm-root[data-theme=dark] .fm-canvas-pill,.fm-root[data-theme=dark] .fm-furniture-catalog-bar{box-shadow:0 10px 28px #00000070,0 2px 6px #00000047}.fm-rail-group{flex-direction:column;align-items:center;gap:4px;width:100%;display:flex}.fm-rail-group-label{letter-spacing:.01em;color:var(--fm-text-muted);text-overflow:ellipsis;white-space:nowrap;-webkit-user-select:none;user-select:none;max-width:100%;padding:1px 0 2px;font-size:9.5px;font-weight:600;line-height:1.2;overflow:hidden}.fm-rail-divider{background:var(--fm-divider);flex-shrink:0;width:28px;height:1px}.fm-rail-btn{width:38px;height:38px;color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-rail-btn:hover{background:var(--fm-surface-elevated)}.fm-rail-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:var(--fm-emerald)}.fm-rail-btn-label{display:none}.fm-editor-subpill-anchor{z-index:21;pointer-events:none;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 108px);display:flex;position:absolute;top:16px;left:92px}.fm-editor-subpill-anchor>*{pointer-events:auto}.fm-room-subpill-wrap{flex-direction:column;align-items:flex-start;gap:8px;display:flex;position:relative}.fm-editor-subpill{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:4px;max-width:100%;padding:4px;display:inline-flex;overflow-x:auto;box-shadow:0 8px 22px #0000001f,0 2px 6px #0000000f}.fm-subpill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:18px;margin:0 2px}.fm-subpill-btn{height:30px;color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:8px;flex-shrink:0;align-items:center;gap:5px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-subpill-btn:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-subpill-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-exact-room-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:248px;max-width:calc(100vw - 32px);padding:12px;display:flex;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-exact-room-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-exact-room-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-exact-room-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-exact-room-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-live-length-floating{z-index:22;pointer-events:none;position:absolute;top:14px;left:50%;transform:translate(-50%)}.fm-live-length-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;display:inline-block;box-shadow:0 6px 18px #0000002e}.fm-canvas-pill{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:3px;padding:4px 6px;display:inline-flex;position:absolute;bottom:16px;left:16px;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-canvas-pill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:20px;margin:0 3px}.fm-canvas-pill-zoom{align-items:center;gap:2px;display:inline-flex}.fm-canvas-pill-btn{height:32px;color:var(--fm-text);cursor:pointer;white-space:nowrap;background:0 0;border:1px solid #0000;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-canvas-pill-icon{width:32px;padding:0}.fm-canvas-pill-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-canvas-pill-btn:disabled{opacity:.38;cursor:default}.fm-canvas-pill-snap.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;font-variant-numeric:tabular-nums;min-width:40px;font-size:12px;font-weight:600}@media (width<=767px){.fm-editor-rail{scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-direction:row;align-items:center;gap:4px;width:auto;max-width:calc(100% - 16px);max-height:none;padding:5px 6px;inset:auto 8px 8px;overflow:auto hidden}.fm-editor-rail::-webkit-scrollbar{display:none}.fm-rail-group{flex-direction:row;flex-shrink:0;gap:4px;width:auto}.fm-rail-group-label{display:none}.fm-rail-divider{width:1px;height:22px;margin:0 2px}.fm-rail-btn{border-radius:9px;gap:5px;width:auto;height:34px;padding:0 10px}.fm-rail-btn svg{width:15px;height:15px}.fm-rail-btn-label{white-space:nowrap;font-size:12px;display:inline}.fm-editor-subpill-anchor{max-width:calc(100% - 16px);inset:auto 8px 64px}.fm-room-subpill-wrap{flex-direction:column-reverse;width:100%}.fm-exact-room-popover{width:100%;max-width:280px}.fm-canvas-pill{border-radius:10px;gap:2px;padding:3px 4px;top:10px;bottom:auto;left:10px}.fm-canvas-pill-btn{height:30px;padding:0 7px}.fm-canvas-pill-icon{width:30px;padding:0}.fm-canvas-pill-snap-label,.fm-canvas-pill-zoom{display:none}.fm-live-length-floating{top:52px}}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-compass-widget{z-index:19;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;transition:right .2s;display:flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}@media (width>=768px){.fm-canvas-wrap.is-inspector-open .fm-compass-widget{right:326px}}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=767px){.fm-compass-widget{gap:6px;padding:4px 6px;top:10px;right:10px}.fm-compass-dial{width:40px;height:40px}}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px}.fm-flower-selected-ring{fill:none;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:4 3;opacity:.9}.fm-touch-hit{fill:#0000;stroke:none;pointer-events:all}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-furniture-catalog-bar{width:var(--fm-catalog-width,540px);background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:6px;max-width:100%;padding:8px 10px 14px;display:flex;position:relative;box-shadow:0 10px 26px #00000024,0 2px 6px #0000000f}.fm-furniture-catalog-bar.is-resizing{-webkit-user-select:none;user-select:none;border-color:var(--fm-emerald)}.fm-furniture-catalog-cats{flex-wrap:nowrap;gap:4px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-cats .fm-btn{white-space:nowrap;flex-shrink:0}.fm-furniture-catalog-items{gap:8px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-items.is-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));align-content:start;gap:8px;max-height:calc(100vh - 210px);padding-bottom:14px;padding-right:4px;display:grid;overflow:hidden auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;height:86px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;justify-content:center;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-resize-footer{pointer-events:none;align-items:center;gap:5px;display:inline-flex;position:absolute;bottom:3px;right:3px}.fm-catalog-size-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;line-height:1.4;box-shadow:0 2px 8px #0003}.fm-catalog-resize-handle{pointer-events:auto;width:22px;height:22px;color:var(--fm-text-muted);cursor:nwse-resize;touch-action:none;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:color .14s,background .14s;display:inline-flex}.fm-catalog-resize-handle:hover,.fm-furniture-catalog-bar.is-resizing .fm-catalog-resize-handle{color:var(--fm-emerald);background:var(--fm-surface-elevated)}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}@media (width<=767px){.fm-furniture-catalog-bar{width:100%;padding:8px 8px 6px}.fm-furniture-catalog-cats{margin-right:32px}.fm-furniture-catalog-items.is-grid{max-height:calc(100dvh - 260px);padding-bottom:4px}.fm-catalog-resize-footer{top:6px;bottom:auto;right:6px}.fm-catalog-resize-handle{cursor:ns-resize;width:26px;height:26px}.fm-catalog-resize-handle svg{transform:scaleY(-1)}}.fm-inspector{z-index:25;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;width:300px;max-width:calc(100% - 28px);display:flex;position:absolute;top:14px;bottom:14px;right:14px;overflow:hidden;box-shadow:0 12px 30px #00000029,0 2px 8px #00000014}.fm-root[data-theme=dark] .fm-inspector{box-shadow:0 14px 36px #00000080,0 2px 8px #00000052}.fm-inspector-topbar{border-bottom:1px solid var(--fm-divider);background:var(--fm-surface);flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 16px;display:flex}.fm-inspector-topbar-title{color:var(--fm-text);letter-spacing:.01em;font-size:13px;font-weight:700}.fm-inspector-close{width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .14s,color .14s;display:inline-flex}.fm-inspector-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-inspector-body{flex-direction:column;flex:auto;min-height:0;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-section:last-child{border-bottom:none}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}@media (width<=767px){.fm-inspector{z-index:28;border-bottom:none;border-left:none;border-right:none;border-radius:16px 16px 0 0;width:100%;max-width:none;height:50%;max-height:calc(100% - 56px);inset:auto 0 0;box-shadow:0 -10px 28px #00000038}}.fm-opening-status-wrap{align-items:center;gap:6px;display:inline-flex}.fm-opening-state-source{color:var(--fm-text-secondary);font-size:11px}.fm-drawer-backdrop{z-index:65;background:#00000061;justify-content:flex-end;animation:.18s ease-out fm-backdrop-fade-in;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-surface);width:clamp(360px,32vw,460px);max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;animation:.22s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-right;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000038}.fm-drawer-sheet-handle{display:none}@keyframes fm-backdrop-fade-in{0%{background-color:#0000}to{background-color:#00000061}}@keyframes fm-backdrop-fade-in-mobile{0%{background-color:#0000}to{background-color:#00000075}}@keyframes fm-drawer-slide-in-right{0%{transform:translate(28px)}to{transform:translate(0)}}@keyframes fm-drawer-slide-in-up{0%{transform:translateY(32px)}to{transform:translateY(0)}}.fm-drawer-sticky-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;gap:12px;padding:14px 16px 0;display:flex}.fm-drawer-hero{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-shrink:0;width:100%;height:150px;position:relative;overflow:hidden}.fm-drawer-hero-photo-btn{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-drawer-hero-photo-btn:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-drawer-hero-photo-btn img{object-fit:cover;width:100%;height:100%;display:block}.fm-drawer-hero-expand{color:#fff;opacity:0;background:#0f14119e;border-radius:8px;justify-content:center;align-items:center;width:26px;height:26px;transition:opacity .15s;display:inline-flex;position:absolute;bottom:8px;left:8px}.fm-drawer-hero-photo-btn:hover .fm-drawer-hero-expand,.fm-drawer-hero-photo-btn:focus-visible .fm-drawer-hero-expand{opacity:1}.fm-drawer-hero-camera-btn{color:#fff;cursor:pointer;background:#0f1411ad;border:1px solid #ffffff47;border-radius:999px;justify-content:center;align-items:center;width:30px;height:30px;transition:background .15s;display:inline-flex;position:absolute;bottom:8px;right:8px}.fm-drawer-hero-camera-btn:hover:not(:disabled),.fm-drawer-hero-camera-btn:focus-visible{background:#0f1411e0;outline:none}.fm-drawer-hero-empty{border:1px dashed var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:12px;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:13px;font-weight:600;transition:border-color .15s,color .15s,background .15s;display:flex}.fm-drawer-hero-empty:hover:not(:disabled),.fm-drawer-hero-empty:focus-visible{border-color:var(--fm-primary);color:var(--fm-primary);background:var(--fm-emerald-soft);outline:none}.fm-drawer-close-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);width:30px;height:30px;color:var(--fm-text);cursor:pointer;z-index:2;border-radius:999px;justify-content:center;align-items:center;transition:background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-drawer-close-btn:hover,.fm-drawer-close-btn:focus-visible{background:var(--fm-surface-elevated);outline:none}.fm-drawer-close-btn.is-over-photo{color:#fff;background:#0f1411ad;border-color:#ffffff47}.fm-drawer-close-btn.is-over-photo:hover,.fm-drawer-close-btn.is-over-photo:focus-visible{background:#0f1411e0}.fm-drawer-identity{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-drawer-identity-top{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-name-group{flex:auto;align-items:center;gap:4px;min-width:0;display:flex}.fm-drawer-title{text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow:hidden}.fm-drawer-edit-btn{opacity:.72;flex-shrink:0;width:26px;height:26px}.fm-drawer-edit-btn:hover,.fm-drawer-edit-btn:focus-visible{opacity:1}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;margin:0;font-size:12.5px;display:flex}.fm-drawer-species{font-style:italic}.fm-drawer-actions{align-items:center;gap:8px;display:flex}.fm-drawer-action-water{white-space:nowrap;border-radius:10px;flex:auto;justify-content:center;padding:8px 12px;font-weight:650}.fm-drawer-action-ai{white-space:nowrap;border-radius:10px;flex:none;padding:8px 12px}.fm-drawer-tabs{align-items:stretch;gap:4px;margin-top:2px;display:flex}.fm-drawer-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:0;border-bottom:2px solid #0000;flex:none;padding:8px 12px 10px;font-size:13px;font-weight:600;transition:color .15s,border-color .15s;position:relative}.fm-drawer-tab:hover{color:var(--fm-text)}.fm-drawer-tab:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px;border-radius:6px 6px 0 0}.fm-drawer-tab-active{color:var(--fm-primary);border-bottom-color:var(--fm-primary)}.fm-drawer-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--fm-bg);scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;flex:1;gap:14px;min-height:0;padding:14px 16px 28px;display:flex;overflow-y:auto}.fm-drawer-body::-webkit-scrollbar{width:6px}.fm-drawer-body::-webkit-scrollbar-track{background:0 0}.fm-drawer-body::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-drawer-climate-chip{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);color:var(--fm-text);font-variant-numeric:tabular-nums;border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-drawer-climate-item{align-items:center;gap:4px;display:inline-flex}.fm-drawer-setup-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-drawer-setup-actions{justify-content:flex-end;padding-top:4px;display:flex}@media (width<=767px){.fm-drawer-backdrop{background:#00000075;justify-content:center;align-items:flex-end;animation:.18s ease-out fm-backdrop-fade-in-mobile}.fm-drawer{border-left:0;border-top:1px solid var(--fm-divider);border-radius:18px 18px 0 0;width:100%;max-width:100%;height:92dvh;max-height:92dvh;animation:.24s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-up;box-shadow:0 -10px 36px #00000047}.fm-drawer-sheet-handle{background:var(--fm-divider);border-radius:999px;flex-shrink:0;width:38px;height:4px;margin:8px auto 2px;display:block}.fm-drawer-sticky-header{gap:10px;padding:0 14px}.fm-drawer-hero{height:136px}.fm-drawer-body{padding:12px 14px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));gap:12px}}@media (prefers-reduced-motion:reduce){.fm-drawer-backdrop,.fm-drawer{animation:none}}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{color:var(--fm-text);margin:0;font-size:13.5px;font-weight:650}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-suggestion-chip{border:1px dashed var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-text);cursor:pointer;border-radius:10px;align-self:flex-start;align-items:center;gap:6px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex}.fm-suggestion-chip:hover{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;gap:6px;max-height:264px;margin:0;padding:0 4px 0 0;list-style:none;display:flex;overflow-y:auto}.fm-history-list::-webkit-scrollbar{width:6px}.fm-history-list::-webkit-scrollbar-track{background:0 0}.fm-history-list::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-item .fm-btn{flex-shrink:0}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}.fm-spin{animation:.9s linear infinite fm-spin-kf}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-nfc-input-row{align-items:center;gap:6px;display:flex}.fm-nfc-input-row .fm-input{flex:auto;min-width:0}.fm-nfc-actions{flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;display:flex}.fm-nfc-listening{color:var(--fm-primary);align-items:center;gap:6px;margin-top:6px;font-size:12px;display:inline-flex}.fm-nfc-error{color:var(--fm-danger,#c62828);margin:4px 0 0;font-size:12px}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;align-items:center;gap:5px;padding:3px 8px;font-size:11px;font-weight:550;display:inline-flex}.fm-photo-date-pin{color:#f6c453}.fm-photo-toolbar{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-photo-toolbar-spacer{flex:auto}.fm-photo-mode-switch{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;align-items:center;gap:2px;padding:2px;display:inline-flex}.fm-photo-mode-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:0;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:background .15s,color .15s;display:inline-flex}.fm-photo-mode-btn:hover{color:var(--fm-text)}.fm-photo-mode-btn.is-active{background:var(--fm-surface);color:var(--fm-text);box-shadow:0 1px 2px #00000014}.fm-photo-upload-btn{white-space:nowrap;flex-shrink:0}.fm-photo-hero-btns{align-items:center;gap:6px;display:inline-flex}.fm-photo-pin-btn.is-pinned{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-photo-pin-btn:disabled{opacity:.45;cursor:not-allowed}.fm-milestone-label-row{align-items:center;gap:8px;display:flex}.fm-milestone-label-icon{color:var(--fm-primary);flex:none}.fm-milestone-label-input{flex:auto;min-width:0;font-size:12.5px}.fm-milestone-cap-hint{color:var(--fm-text-muted);margin:0;font-size:11.5px}.fm-milestones-section{flex-direction:column;gap:6px;display:flex}.fm-milestones-header,.fm-photo-group-header{color:var(--fm-text-muted);align-items:center;gap:6px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-photo-thumb-milestone{border-color:color-mix(in srgb, var(--fm-primary) 40%, transparent)}.fm-photo-thumb-milestone.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-pin-badge{background:var(--fm-primary);color:#fff;border-radius:999px;justify-content:center;align-items:center;width:18px;height:18px;display:inline-flex;position:absolute;top:4px;left:4px;box-shadow:0 1px 4px #0000004d}.fm-compare-wrap{flex-direction:column;gap:10px;display:flex}.fm-compare-stage{aspect-ratio:16/10;background:var(--fm-surface-elevated);touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize;border-radius:12px;width:100%;position:relative}.fm-compare-media{border:1px solid var(--fm-divider);border-radius:12px;position:absolute;inset:0;overflow:hidden}.fm-compare-img{object-fit:cover;pointer-events:none;width:100%;height:100%;display:block;position:absolute;inset:0}.fm-compare-divider{pointer-events:none;background:#fff;width:2px;margin-left:-1px;position:absolute;top:0;bottom:0;box-shadow:0 0 6px #00000073}.fm-compare-handle{color:#1f2937;border:2px solid var(--fm-primary);pointer-events:auto;cursor:ew-resize;background:#fff;border-radius:999px;justify-content:center;align-items:center;width:32px;height:32px;display:inline-flex;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 2px 10px #00000052}.fm-compare-handle:focus-visible{outline:2px solid var(--fm-primary);outline-offset:2px}.fm-compare-badge{color:#fff;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;background:#000000ad;border-radius:999px;align-items:center;gap:4px;max-width:44%;padding:3px 8px;font-size:10.5px;line-height:1.3;display:inline-flex;position:absolute;bottom:8px;overflow:hidden}.fm-compare-badge-before{left:8px}.fm-compare-badge-after{right:8px}.fm-compare-pickers{align-items:flex-end;gap:6px;display:flex}.fm-compare-picker{flex-direction:column;flex:1 1 0;gap:3px;min-width:0;display:flex}.fm-compare-picker-label{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-compare-select{white-space:nowrap;text-overflow:ellipsis;width:100%;min-width:0;font-size:12px;overflow:hidden}.fm-compare-swap-btn{flex:none;margin-bottom:2px}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-sunlight-card{flex-direction:column;gap:10px;display:flex}.fm-sunlight-title-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-light-level-badge{border:1px solid #0000;border-radius:999px;align-items:center;padding:2px 7px;font-size:10.5px;font-weight:600;line-height:1.4;display:inline-flex}.fm-light-level-full_sun{color:#b45309;background:#f59e0b29;border-color:#f59e0b59}.fm-light-level-bright_indirect{color:#047857;background:#10b98124;border-color:#10b98152}.fm-light-level-medium_indirect{color:#1d4ed8;background:#3b82f624;border-color:#3b82f64d}.fm-light-level-low_light{color:var(--fm-text-secondary);border-color:var(--fm-divider);background:#6b728024}[data-theme=dark] .fm-light-level-full_sun{color:#fbbf24}[data-theme=dark] .fm-light-level-bright_indirect{color:#34d399}[data-theme=dark] .fm-light-level-medium_indirect{color:#60a5fa}.fm-sunlight-bars-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;display:grid}.fm-sunlight-bar-item{flex-direction:column;gap:5px;min-width:0;display:flex}.fm-sunlight-bar-head{justify-content:space-between;align-items:baseline;gap:6px;display:flex}.fm-sunlight-bar-values{font-variant-numeric:tabular-nums;align-items:baseline;gap:4px;display:inline-flex}.fm-sunlight-bar-track{background:var(--fm-surface-elevated);border-radius:999px;width:100%;height:7px;display:flex;position:relative;overflow:hidden}.fm-sunlight-bar-direct{background:#d97706;border-radius:999px 0 0 999px;height:100%}[data-theme=dark] .fm-sunlight-bar-direct{background:#fbbf24}.fm-sunlight-bar-direct:last-child{border-radius:999px}.fm-sunlight-bar-indirect{opacity:.78;background:#0284c7;height:100%}[data-theme=dark] .fm-sunlight-bar-indirect{background:#38bdf8}.fm-sunlight-season{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-icon-direct{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-direct{color:#fbbf24}.fm-sunlight-icon-indirect{color:#0284c7;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-indirect{color:#38bdf8}.fm-sunlight-hours{font-variant-numeric:tabular-nums;color:var(--fm-text);font-size:14px}.fm-sunlight-indirect-hours{font-variant-numeric:tabular-nums;color:var(--fm-text-secondary);font-size:12px;font-weight:500}.fm-sunlight-legend{color:var(--fm-text-secondary);align-items:center;gap:12px;font-size:11px;display:flex}.fm-sunlight-legend-item{align-items:center;gap:4px;display:inline-flex}.fm-sunlight-hint{color:var(--fm-text-secondary);margin:0;font-size:11.5px}.fm-drawer-snooze-wrap{flex:none;position:relative}.fm-drawer-action-snooze{white-space:nowrap;border-radius:10px;align-items:center;gap:4px;padding:8px 10px;font-weight:600;display:inline-flex}.fm-drawer-action-snooze.is-snoozed{border-color:color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider));color:var(--fm-emerald)}.fm-drawer-snooze-menu{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:30;border-radius:10px;flex-direction:column;gap:2px;min-width:148px;padding:4px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 10px 26px #0003}.fm-drawer-snooze-item{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:6px;padding:7px 10px;font-size:12.5px;font-weight:550;display:flex}.fm-drawer-snooze-item:hover,.fm-drawer-snooze-item:focus-visible{background:var(--fm-emerald-soft);color:var(--fm-emerald);outline:none}.fm-drawer-snooze-sep{background:var(--fm-divider);height:1px;margin:3px 6px}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:2px;padding:3px;display:inline-flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}.fm-3d-hud-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:16px;margin:0 2px}.fm-3d-hud-btn{color:var(--fm-text);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;align-items:center;gap:6px;padding:5px 11px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-hud-btn:hover{background:var(--fm-surface-elevated)}.fm-3d-hud-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-hud-btn-active:hover{background:var(--fm-emerald);filter:brightness(1.06)}.fm-3d-bottom-dock{z-index:6;pointer-events:none;flex-direction:column;align-items:center;gap:8px;width:calc(100% - 24px);max-width:720px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%)}.fm-3d-lens-switcher{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:4px;padding:4px;display:inline-flex;box-shadow:0 4px 14px #00000029}.fm-3d-lens-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;gap:6px;padding:7px 14px;font-size:12.5px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-lens-btn:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}.fm-3d-lens-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-lens-btn-active:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=767px){.fm-3d-hint{display:none}.fm-3d-bottom-dock{width:calc(100% - 16px);bottom:10px}}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:5px 9px;font-size:11.5px}.fm-3d-lens-btn{padding:7px 12px;font-size:12px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-sun-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;width:40px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:4px;padding:3px 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-sun-btn-active:hover{color:#fff;filter:brightness(1.06)}.fm-sun-readout{width:98px;color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px}.fm-sun-slider{width:110px}}.fm-3d-lens-badge{color:#fff;font-variant-numeric:tabular-nums;background:#dc4c46;border-radius:999px;justify-content:center;align-items:center;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;font-weight:700;line-height:1;display:inline-flex}.fm-3d-lens-btn-active .fm-3d-lens-badge{color:var(--fm-emerald-contrast);background:#ffffff40}.fm-3d-tooltip-hint{color:var(--fm-emerald);font-size:11px;font-weight:500}.fm-watering-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:8px 10px 8px 12px;font-size:12.5px;display:inline-flex;box-shadow:0 4px 14px #0000002e}.fm-watering-bar-icon{background:color-mix(in srgb, var(--fm-emerald) 16%, transparent);width:28px;height:28px;color:var(--fm-emerald);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-watering-bar-icon-done{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-progress-wrap{flex-direction:column;gap:4px;min-width:140px;display:flex}.fm-watering-progress-label{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.2}.fm-watering-progress-track{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;width:100%;height:5px;overflow:hidden}.fm-watering-progress-fill{background:var(--fm-emerald);border-radius:999px;height:100%;transition:width .22s}.fm-watering-caught-up{white-space:nowrap;font-weight:650}.fm-watering-bar-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;justify-content:center;align-items:center;gap:5px;padding:5px 11px;font-size:12px;font-weight:600;transition:filter .12s,border-color .12s;display:inline-flex}.fm-watering-bar-btn:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-watering-bar-close{width:28px;height:28px;padding:0}.fm-watering-bar-next{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-bar-next:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-watering-toast{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:7px 10px 7px 14px;font-size:12.5px;font-weight:550;display:inline-flex;box-shadow:0 6px 18px #00000038}.fm-watering-toast-text{white-space:nowrap}.fm-watering-toast-undo{border:1px solid var(--fm-emerald);background:color-mix(in srgb, var(--fm-emerald) 14%, transparent);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:4px;padding:4px 10px;font-size:12px;font-weight:650;display:inline-flex}.fm-watering-toast-undo:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}@media (prefers-reduced-motion:reduce){.fm-3d-droplet-overdue{animation:none}.fm-watering-progress-fill{transition:none}}@media (width<=640px){.fm-watering-bar{gap:8px;padding:7px 8px 7px 10px}.fm-watering-progress-wrap{min-width:112px}.fm-watering-bar-btn{padding:5px 9px;font-size:11.5px}}", _0 = "flower-management-panel", v0 = class extends HTMLElement {
 	_hass;
 	_root = null;
 	_mountPoint = null;
@@ -37976,8 +38021,8 @@ var l0 = "flower_management", u0 = class {
 		return this._narrow;
 	}
 	set hass(e) {
-		this._hass = e, this._client ? this._client.setHass(e) : this._client = new u0(e);
-		let t = e.themes?.darkMode ? "dark" : "light", n = q1(e.locale?.language ?? e.language);
+		this._hass = e, this._client ? this._client.setHass(e) : this._client = new h0(e);
+		let t = e.themes?.darkMode ? "dark" : "light", n = Q1(e.locale?.language ?? e.language);
 		this._hasRendered && t === this._lastTheme && n === this._lastLanguage || this.render();
 	}
 	get hass() {
@@ -37986,7 +38031,7 @@ var l0 = "flower_management", u0 = class {
 	connectedCallback() {
 		if (!this.shadowRoot) {
 			let e = this.attachShadow({ mode: "open" }), t = document.createElement("style");
-			t.textContent = d0, e.appendChild(t);
+			t.textContent = g0, e.appendChild(t);
 			let n = document.createElement("div");
 			n.style.display = "flex", n.style.flexDirection = "column", n.style.flex = "1 1 auto", n.style.width = "100%", n.style.height = "100%", n.style.minHeight = "0", e.appendChild(n), this._mountPoint = n;
 		}
@@ -37997,8 +38042,8 @@ var l0 = "flower_management", u0 = class {
 	}
 	render() {
 		if (!this._root || !this._hass || !this._client) return;
-		let e = this._hass.themes?.darkMode ? "dark" : "light", t = q1(this._hass.locale?.language ?? this._hass.language);
-		this._lastTheme = e, this._lastLanguage = t, this._lastNarrow = this._narrow, this._hasRendered = !0, this._root.render(/* @__PURE__ */ (0, J.jsx)(y.StrictMode, { children: /* @__PURE__ */ (0, J.jsx)(c0, {
+		let e = this._hass.themes?.darkMode ? "dark" : "light", t = Q1(this._hass.locale?.language ?? this._hass.language);
+		this._lastTheme = e, this._lastLanguage = t, this._lastNarrow = this._narrow, this._hasRendered = !0, this._root.render(/* @__PURE__ */ (0, J.jsx)(y.StrictMode, { children: /* @__PURE__ */ (0, J.jsx)(p0, {
 			client: this._client,
 			theme: e,
 			language: t,
@@ -38008,5 +38053,5 @@ var l0 = "flower_management", u0 = class {
 		}) }));
 	}
 };
-customElements.get(f0) || customElements.define(f0, p0);
-export { p0 as FlowerManagementPanelElement };
+customElements.get(_0) || customElements.define(_0, v0);
+export { v0 as FlowerManagementPanelElement };

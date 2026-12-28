@@ -34,6 +34,7 @@ import {
   MIN_OPENING_WIDTH_M,
 } from "../../geometry/wallOpenings";
 import type { Translator } from "../../i18n";
+import { blurActiveInputInForm, blurOnEnter } from "../../utils/keyboard";
 import {
   clampPlantHeight,
   getEffectivePlantHeightM,
@@ -282,12 +283,14 @@ function InspectorPanelInner({
               if (Number.isFinite(parsed) && parsed >= 0.05) {
                 onResizeWall(selectedWall.id, parsed, keepRectAligned);
               }
+              blurActiveInputInForm(e.currentTarget);
             }}
           >
             <label className="fm-field">
               <span>{t("inspector.wallLength")}</span>
               <input
                 type="number"
+                enterKeyHint="done"
                 className="fm-input"
                 min="0.05"
                 max="100"
@@ -401,6 +404,7 @@ function InspectorPanelInner({
               <span>{t("inspector.openingWidth")}</span>
               <input
                 type="number"
+                enterKeyHint="done"
                 className="fm-input"
                 min={MIN_OPENING_WIDTH_M}
                 max={Math.min(
@@ -419,12 +423,14 @@ function InspectorPanelInner({
                     });
                   }
                 }}
+                onKeyDown={blurOnEnter}
               />
             </label>
             <label className="fm-field">
               <span>{t("inspector.openingOffset")}</span>
               <input
                 type="number"
+                enterKeyHint="done"
                 className="fm-input"
                 min="0"
                 max={openingWallLength ?? 100}
@@ -440,6 +446,7 @@ function InspectorPanelInner({
                     });
                   }
                 }}
+                onKeyDown={blurOnEnter}
               />
             </label>
           </div>
@@ -449,6 +456,7 @@ function InspectorPanelInner({
               <span>{t("inspector.openingHeight")}</span>
               <input
                 type="number"
+                enterKeyHint="done"
                 className="fm-input"
                 min="0.1"
                 max={floor.wall_height_m}
@@ -480,12 +488,14 @@ function InspectorPanelInner({
                     });
                   }
                 }}
+                onKeyDown={blurOnEnter}
               />
             </label>
             <label className="fm-field">
               <span>{t("inspector.openingSill")}</span>
               <input
                 type="number"
+                enterKeyHint="done"
                 className="fm-input"
                 min="0"
                 max={Math.max(0, floor.wall_height_m - 0.1)}
@@ -517,6 +527,7 @@ function InspectorPanelInner({
                     });
                   }
                 }}
+                onKeyDown={blurOnEnter}
               />
             </label>
           </div>
@@ -692,12 +703,14 @@ function InspectorPanelInner({
               if (roomNameDraft.trim()) {
                 onRenameRoom(selectedRoom.id, roomNameDraft.trim());
               }
+              blurActiveInputInForm(e.currentTarget);
             }}
           >
             <label className="fm-field">
               <span>{t("inspector.roomName")}</span>
               <input
                 type="text"
+                enterKeyHint="done"
                 className="fm-input"
                 value={roomNameDraft}
                 onChange={(e) => setRoomNameDraft(e.target.value)}
@@ -751,12 +764,14 @@ function InspectorPanelInner({
               if (trimmed && trimmed !== selectedZone.name) {
                 onUpdateZone({ ...selectedZone, name: trimmed });
               }
+              blurActiveInputInForm(e.currentTarget);
             }}
           >
             <label className="fm-field">
               <span>{t("inspector.zoneName")}</span>
               <input
                 type="text"
+                enterKeyHint="done"
                 className="fm-input"
                 value={zoneNameDraft}
                 onChange={(e) => setZoneNameDraft(e.target.value)}
@@ -827,6 +842,7 @@ function InspectorPanelInner({
                   <span className="fm-zone-vertex-idx">{idx + 1}</span>
                   <input
                     type="number"
+                    enterKeyHint="done"
                     className="fm-input"
                     step="0.05"
                     aria-label={`X ${idx + 1}`}
@@ -840,9 +856,11 @@ function InspectorPanelInner({
                       );
                       onUpdateZone({ ...selectedZone, points: nextPoints });
                     }}
+                    onKeyDown={blurOnEnter}
                   />
                   <input
                     type="number"
+                    enterKeyHint="done"
                     className="fm-input"
                     step="0.05"
                     aria-label={`Y ${idx + 1}`}
@@ -856,6 +874,7 @@ function InspectorPanelInner({
                       );
                       onUpdateZone({ ...selectedZone, points: nextPoints });
                     }}
+                    onKeyDown={blurOnEnter}
                   />
                   <button
                     type="button"
@@ -911,12 +930,14 @@ function InspectorPanelInner({
               if (trimmed && trimmed !== selectedFlower.name) {
                 onUpdateFlower(selectedFlower, { name: trimmed });
               }
+              blurActiveInputInForm(e.currentTarget);
             }}
           >
             <label className="fm-field">
               <span>{t("inspector.flowerName")}</span>
               <input
                 type="text"
+                enterKeyHint="done"
                 className="fm-input"
                 value={flowerNameDraft}
                 onChange={(e) => setFlowerNameDraft(e.target.value)}
@@ -926,6 +947,7 @@ function InspectorPanelInner({
                     onUpdateFlower(selectedFlower, { name: trimmed });
                   }
                 }}
+                onKeyDown={blurOnEnter}
               />
             </label>
           </form>
@@ -978,6 +1000,7 @@ function InspectorPanelInner({
               />
               <input
                 type="number"
+                enterKeyHint="done"
                 className="fm-input fm-input-num"
                 min="0.05"
                 max="5.0"
@@ -990,6 +1013,7 @@ function InspectorPanelInner({
                     onUpdateFlower(selectedFlower, { diameter_m: val });
                   }
                 }}
+                onKeyDown={blurOnEnter}
               />
             </div>
           </label>
@@ -1017,6 +1041,7 @@ function InspectorPanelInner({
               />
               <input
                 type="number"
+                enterKeyHint="done"
                 className="fm-input fm-input-num"
                 min={MIN_PLANT_HEIGHT_M}
                 max={MAX_PLANT_HEIGHT_M}
@@ -1035,6 +1060,7 @@ function InspectorPanelInner({
                     });
                   }
                 }}
+                onKeyDown={blurOnEnter}
               />
             </div>
           </label>
@@ -1058,6 +1084,7 @@ function InspectorPanelInner({
               />
               <input
                 type="number"
+                enterKeyHint="done"
                 className="fm-input fm-input-num"
                 min="0"
                 max={floor.wall_height_m}
@@ -1074,6 +1101,7 @@ function InspectorPanelInner({
                     onUpdateFlower(selectedFlower, { z: val });
                   }
                 }}
+                onKeyDown={blurOnEnter}
               />
             </div>
             <div className="fm-preset-row">

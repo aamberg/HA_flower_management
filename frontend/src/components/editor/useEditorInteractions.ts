@@ -11,6 +11,7 @@ import {
   type SetStateAction,
 } from "react";
 import { DEFAULT_FLOWER_DIAMETER_M } from "../../api/status";
+import { isEditableKeyboardEvent } from "../../utils/keyboard";
 import type {
   Floor,
   Flower,
@@ -271,14 +272,7 @@ export function useEditorInteractions({
   // Keyboard shortcuts: live meter length typing while drawing wall + Esc/Delete/Undo/Redo
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
+      if (isEditableKeyboardEvent(e)) {
         return;
       }
 
