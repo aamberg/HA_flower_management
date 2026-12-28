@@ -24,8 +24,8 @@ export interface EditorRoomsZonesLayerProps {
   worldToCanvas: (wx: number, wy: number) => Point2D;
   validateZonePoints: (points: Point2D[], excludeZoneId?: string) => ZoneValidationResult;
   onSelectRoom: (roomId: string) => void;
-  onStartZoneBodyDrag: (zone: Zone, clientX: number, clientY: number) => void;
-  onStartZoneVertexDrag: (zone: Zone, index: number) => void;
+  onStartZoneBodyDrag: (zone: Zone, clientX: number, clientY: number, pointerId?: number) => void;
+  onStartZoneVertexDrag: (zone: Zone, index: number, pointerId?: number) => void;
   onUpdateZone: (updated: Zone) => boolean;
 }
 
@@ -140,7 +140,7 @@ export const EditorRoomsZonesLayer = memo(function EditorRoomsZonesLayer({
               onPointerDown={(e) => {
                 if (activeTool !== "select") return;
                 e.stopPropagation();
-                onStartZoneBodyDrag(zone, e.clientX, e.clientY);
+                onStartZoneBodyDrag(zone, e.clientX, e.clientY, e.pointerId);
               }}
             >
               <polygon
@@ -214,9 +214,9 @@ export const EditorRoomsZonesLayer = memo(function EditorRoomsZonesLayer({
                   {/* Corner vertex handles (drag to reshape) */}
                   {points.map((pt, idx) => {
                     const sv = worldToCanvas(pt.x, pt.y);
-                    const startDrag = (e: { stopPropagation: () => void }) => {
+                    const startDrag = (e: { stopPropagation: () => void; pointerId: number }) => {
                       e.stopPropagation();
-                      onStartZoneVertexDrag(zone, idx);
+                      onStartZoneVertexDrag(zone, idx, e.pointerId);
                     };
                     return (
                       <g key={`zv-${zone.id}-${pt.x}-${pt.y}`}>

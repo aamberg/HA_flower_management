@@ -19,8 +19,8 @@ export interface EditorWallsLayerProps {
   hoverOpeningPreview: OpeningPreviewState | null;
   worldToCanvas: (wx: number, wy: number) => Point2D;
   onSelectWall: (wallId: string) => void;
-  onStartOpeningDrag: (wallId: string, opening: WallOpening) => void;
-  onStartVertexDrag: (vertexId: string, x: number, y: number) => void;
+  onStartOpeningDrag: (wallId: string, opening: WallOpening, pointerId?: number) => void;
+  onStartVertexDrag: (vertexId: string, x: number, y: number, pointerId?: number) => void;
 }
 
 export const EditorWallsLayer = memo(function EditorWallsLayer({
@@ -144,7 +144,7 @@ export const EditorWallsLayer = memo(function EditorWallsLayer({
                 onPointerDown={(e) => {
                   if (activeTool !== "select") return;
                   e.stopPropagation();
-                  onStartOpeningDrag(wall.id, op);
+                  onStartOpeningDrag(wall.id, op, e.pointerId);
                 }}
               />
             );
@@ -183,10 +183,10 @@ export const EditorWallsLayer = memo(function EditorWallsLayer({
       <g className="fm-vertices-layer">
         {vertices.map((v) => {
           const sv = worldToCanvas(v.x, v.y);
-          const startDrag = (e: { stopPropagation: () => void }) => {
+          const startDrag = (e: { stopPropagation: () => void; pointerId: number }) => {
             if (activeTool !== "select") return;
             e.stopPropagation();
-            onStartVertexDrag(v.id, v.x, v.y);
+            onStartVertexDrag(v.id, v.x, v.y, e.pointerId);
           };
           return (
             <g key={v.id}>

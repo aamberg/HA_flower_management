@@ -30,8 +30,9 @@ interface FurnitureItemNodeProps {
     clientY: number,
     node: SVGGElement | null,
     pointerType?: string,
+    pointerId?: number,
   ) => void;
-  onStartFurnitureRotate: (item: PlaceableItem) => void;
+  onStartFurnitureRotate: (item: PlaceableItem, pointerId?: number) => void;
 }
 
 const FurnitureItemNode = memo(function FurnitureItemNode({
@@ -63,7 +64,14 @@ const FurnitureItemNode = memo(function FurnitureItemNode({
       onPointerDown={(e) => {
         if (activeTool !== "select") return;
         e.stopPropagation();
-        onStartFurnitureDrag(item, e.clientX, e.clientY, e.currentTarget, e.pointerType);
+        onStartFurnitureDrag(
+          item,
+          e.clientX,
+          e.clientY,
+          e.currentTarget,
+          e.pointerType,
+          e.pointerId,
+        );
       }}
     >
       <FurnitureSymbol2D
@@ -111,7 +119,7 @@ const FurnitureItemNode = memo(function FurnitureItemNode({
               className="fm-touch-hit"
               onPointerDown={(e) => {
                 e.stopPropagation();
-                onStartFurnitureRotate(item);
+                onStartFurnitureRotate(item, e.pointerId);
               }}
             />
           )}
@@ -148,6 +156,7 @@ interface FlowerItemNodeProps {
     clientY: number,
     node: SVGGElement | null,
     pointerType?: string,
+    pointerId?: number,
   ) => void;
 }
 
@@ -174,7 +183,14 @@ const FlowerItemNode = memo(function FlowerItemNode({
       onPointerDown={(e) => {
         if (activeTool !== "select") return;
         e.stopPropagation();
-        onStartFlowerDrag(flower, e.clientX, e.clientY, e.currentTarget, e.pointerType);
+        onStartFlowerDrag(
+          flower,
+          e.clientX,
+          e.clientY,
+          e.currentTarget,
+          e.pointerType,
+          e.pointerId,
+        );
       }}
     >
       {isCoarsePointer && radiusPx < 20 && <circle cx={0} cy={0} r={20} className="fm-touch-hit" />}
@@ -256,14 +272,16 @@ export interface EditorItemsLayerProps {
     clientY: number,
     node: SVGGElement | null,
     pointerType?: string,
+    pointerId?: number,
   ) => void;
-  onStartFurnitureRotate: (item: PlaceableItem) => void;
+  onStartFurnitureRotate: (item: PlaceableItem, pointerId?: number) => void;
   onStartFlowerDrag: (
     flower: Flower,
     clientX: number,
     clientY: number,
     node: SVGGElement | null,
     pointerType?: string,
+    pointerId?: number,
   ) => void;
 }
 
