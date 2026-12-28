@@ -4,10 +4,12 @@ import {
   buildCreateFlowerAtSpotInput,
   buildMoveFlowerToSpotInput,
   computeFlowerCurrentFit,
+  filterPinsExcludingCurrentSpot,
   filterSpotFinderOptions,
   formatBestMatchSummary,
   formatSpotLocationLabel,
   formatSpotPinBadgeLabel,
+  getSpotScoreTier,
   pickDefaultSpotFinderTarget,
   resolveSpotFinderTarget,
 } from "../components/three/spotFinderHelpers";
@@ -407,5 +409,85 @@ describe("spotFinderHelpers", () => {
     expect(createPayload.z).toBe(0.75);
     expect(createPayload.care_info?.light_level).toBe(preset.light_level);
     expect(createPayload.care_info?.humidity_min_pct).toBe(preset.humidity_min_pct);
+  });
+
+  it("classifies score tiers, sorts plants ascending by score (current floor first), and deduplicates current spot pins", () => {
+    expect(getSpotScoreTier(100)).toBe("high");
+    expect(getSpotScoreTier(90)).toBe("high");
+    expect(getSpotScoreTier(89)).toBe("mid");
+    expect(getSpotScoreTier(70)).toBe("mid");
+    expect(getSpotScoreTier(69)).toBe("low");
+    expect(getSpotScoreTier(0)).toBe("low");
+
+    const floors = makeFloors();
+    const flHigh = makeFlower({ id: "fl_high", name: "Happy Plant", floor_id: "floor_1" });
+    const flLow = makeFlower({ id: "fl_low", name: "Struggling Plant", floor_id: "floor_1" });
+    const flNull = makeFlower({ id: "fl_null", name: "Unknown Plant", floor_id: "floor_1" });
+    const flOtherLow = makeFlower({
+      id: "fl_other_low",
+      name: "Upstairs Sad",
+      floor_id: "floor_2",
+    });
+    const flOtherHigh = makeFlower({
+      id: "fl_other_high",
+      name: "Upstairs Happy",
+      floor_id: "floor_2",
+    });
+
+    const scores = new Map<string, number | null>([
+      ["fl_high", 96],
+      ["fl_low", 52],
+      ["fl_null", null],
+      ["fl_other_low", 40],
+      ["fl_other_high", 92],
+    ]);
+
+    const sorted = filterSpotFinderOptions(
+      "",
+      [flOtherHigh, flHigh, flNull, flOtherLow, flLow],
+      floors,
+      "floor_1",
+      "en",
+      scores,
+    );
+    expect(sorted.plants.map((p) => p.flower.id)).toEqual([
+      "fl_low",
+      "fl_high",
+      "fl_null",
+      "fl_other_low",
+      "fl_other_high",
+    ]);
+
+    const basePin: RankedSpotPin = {
+      rank: 1,
+      score: 98,
+      sample: {
+        id: "pin_same",
+        x: 2.0,
+        y: 2.0,
+        z: 0,
+        surface: "floor",
+        room_id: "r1",
+        zone_id: null,
+        placeable_id: null,
+        sunlight: {
+          spring_min: 30,
+          summer_min: 30,
+          autumn_min: 30,
+          winter_min: 30,
+          computed_at: "2026-01-01T00:00:00Z",
+        },
+        suitability: { score: 98, band: "great", factors: null, warnings: [], has_issue: false },
+      },
+    };
+    const farPin: RankedSpotPin = {
+      ...basePin,
+      rank: 2,
+      sample: { ...basePin.sample, id: "pin_far", x: 4.5, y: 2.0 },
+    };
+
+    const selected = makeFlower({ id: "fl_sel", name: "Sel", floor_id: "floor_1", x: 2.2, y: 2.1 });
+    const filteredPins = filterPinsExcludingCurrentSpot([basePin, farPin], selected, "floor_1");
+    expect(filteredPins.map((p) => p.sample.id)).toEqual(["pin_far"]);
   });
 });

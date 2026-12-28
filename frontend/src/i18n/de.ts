@@ -439,6 +439,7 @@ export const de: Record<TranslationKey, string> = {
   "scene3d.spotFinderMetricHumidity": "{pct}% rF",
   "scene3d.spotFinderMetricTemp": "{temp} °C",
   "scene3d.spotFinderCurrentFit": "Aktueller Platz · {score}%",
+  "scene3d.spotPinCurrent": "Aktueller Platz",
   "scene3d.spotFinderOpenDetails": "Pflanzendetails",
   "scene3d.spotFinderTapToSelect": "Klicken für Standort-Check",
   "scene3d.spotPinBest": "Bester Platz · {score}%",

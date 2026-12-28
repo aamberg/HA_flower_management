@@ -6,6 +6,7 @@ import {
   Droplets,
   Home,
   Layers,
+  MapPin,
   Moon,
   Sparkles,
   Sun,
@@ -51,9 +52,12 @@ import {
   type SpotFinderTarget,
   buildCreateFlowerAtSpotInput,
   buildMoveFlowerToSpotInput,
+  computeFlowerCurrentFit,
+  filterPinsExcludingCurrentSpot,
   formatSpotLocationLabel,
   formatSpotPinBadgeLabel,
   getPresetLocalizedName,
+  getSpotScoreTier,
   pickDefaultSpotFinderTarget,
   resolveSpotFinderTarget,
 } from "./spotFinderHelpers";
@@ -556,9 +560,29 @@ export function SceneView3D({
     controllerRef.current?.setWateringRunWateredIds(sessionWateredIds);
   }, [sessionWateredIds]);
 
+  const currentSpotFlower =
+    spotFinderMode && resolvedSpotTarget?.flower && resolvedSpotTarget.flower.floor_id === floor.id
+      ? resolvedSpotTarget.flower
+      : null;
+
+  const currentSpotFit = useMemo(
+    () =>
+      computeFlowerCurrentFit(
+        currentSpotFlower,
+        resolvedSpotTarget?.needs ?? null,
+        spotMap,
+        roomClimate,
+        zoneClimate,
+      ),
+    [currentSpotFlower, resolvedSpotTarget?.needs, spotMap, roomClimate, zoneClimate],
+  );
+
   const rankedSpotPins = useMemo(
-    () => (spotFinderMode && spotMap ? spotMap.best_spots : []),
-    [spotFinderMode, spotMap],
+    () =>
+      spotFinderMode && spotMap
+        ? filterPinsExcludingCurrentSpot(spotMap.best_spots, currentSpotFlower, floor.id)
+        : [],
+    [spotFinderMode, spotMap, currentSpotFlower, floor.id],
   );
 
   const activeSpotPin = useMemo(
@@ -579,8 +603,16 @@ export function SceneView3D({
       y: pin.sample.z,
       z: pin.sample.y,
     }));
+    if (currentSpotFlower) {
+      anchors.push({
+        id: "__current_spot__",
+        x: currentSpotFlower.x,
+        y: (currentSpotFlower.z ?? 0) + Math.max(0.35, currentSpotFlower.height_m ?? 0.45),
+        z: currentSpotFlower.y,
+      });
+    }
     controller.setSpotPinAnchors(anchors);
-  }, [rankedSpotPins]);
+  }, [rankedSpotPins, currentSpotFlower]);
 
   useEffect(() => {
     const controller = controllerRef.current;
@@ -767,9 +799,38 @@ export function SceneView3D({
         })}
       </div>
 
-      {/* Projected 2D HTML Ranked Spot Finder Callout Pins (positions updated imperatively) */}
-      {spotFinderMode && rankedSpotPins.length > 0 && (
+      {/* Projected 2D HTML Ranked Spot Finder Callout Pins & Current Spot Marker */}
+      {spotFinderMode && (rankedSpotPins.length > 0 || currentSpotFlower) && (
         <div className="fm-scene3d-spot-pins-layer">
+          {currentSpotFlower && (
+            <div
+              key="__current_spot__"
+              ref={(el) => {
+                if (el) {
+                  spotPinNodesRef.current.set("__current_spot__", el);
+                } else {
+                  spotPinNodesRef.current.delete("__current_spot__");
+                }
+                controllerRef.current?.registerSpotPinElement("__current_spot__", el);
+              }}
+              className={`fm-spot-pin is-current ${
+                currentSpotFit ? `fm-spot-tier-${getSpotScoreTier(currentSpotFit.score)}` : ""
+              }`}
+              style={{ visibility: "hidden" }}
+              data-testid="spot-current-pin"
+            >
+              <span className="fm-spot-pin-pill">
+                <MapPin size={13} aria-hidden="true" />
+                <span>
+                  {currentSpotFit
+                    ? t("scene3d.spotFinderCurrentFit", { score: currentSpotFit.score })
+                    : t("scene3d.spotPinCurrent")}
+                </span>
+              </span>
+              <span className="fm-spot-pin-stem" aria-hidden="true" />
+              <span className="fm-spot-pin-dot" aria-hidden="true" />
+            </div>
+          )}
           {rankedSpotPins.map((pin) => {
             const pinId = pin.sample.id;
             const isActive = activeSpotPinId === pinId;

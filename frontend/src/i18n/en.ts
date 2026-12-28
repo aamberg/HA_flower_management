@@ -432,6 +432,7 @@ export const en = {
   "scene3d.spotFinderMetricHumidity": "{pct}% RH",
   "scene3d.spotFinderMetricTemp": "{temp} °C",
   "scene3d.spotFinderCurrentFit": "Current spot · {score}%",
+  "scene3d.spotPinCurrent": "Current spot",
   "scene3d.spotFinderOpenDetails": "Plant Details",
   "scene3d.spotFinderTapToSelect": "Click to check fit",
   "scene3d.spotPinBest": "Best Spot · {score}%",

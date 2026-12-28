@@ -42,11 +42,26 @@ export interface ResolvedSpotFinderTarget {
   highlightFlowerId: string | null;
 }
 
+export type SpotScoreTier = "high" | "mid" | "low";
+
+/**
+ * Classify a 0..100 suitability score into visual highlight tiers:
+ * - `high` (green): 90–100%
+ * - `mid` (yellow): 70–89%
+ * - `low` (red): < 70%
+ */
+export function getSpotScoreTier(score: number): SpotScoreTier {
+  if (score >= 90) return "high";
+  if (score >= 70) return "mid";
+  return "low";
+}
+
 export interface SpotFinderPlantOption {
   flower: Flower;
   floorName: string;
   locationLabel: string | null;
   isCurrentFloor: boolean;
+  score: number | null;
 }
 
 export interface FilteredSpotFinderOptions {
@@ -127,7 +142,8 @@ export function resolveSpotFinderTarget(
 
 /**
  * Filter and sort `"Your Plants"` and `"Species Presets"` for the searchable
- * grouped picker. Current-floor plants appear first.
+ * grouped picker. Current-floor plants appear first, sorted by ascending fit
+ * score (lowest-scoring / most-mismatched plants first; unknown scores last).
  */
 export function filterSpotFinderOptions(
   query: string,
@@ -135,6 +151,7 @@ export function filterSpotFinderOptions(
   allFloors: readonly Floor[],
   currentFloorId: string,
   language: Language,
+  flowerScores?: ReadonlyMap<string, number | null>,
 ): FilteredSpotFinderOptions {
   const q = query.trim().toLowerCase();
   const floorById = new Map<string, Floor>();
@@ -162,12 +179,21 @@ export function filterSpotFinderOptions(
       floorName,
       locationLabel,
       isCurrentFloor: flower.floor_id === currentFloorId,
+      score: flowerScores?.get(flower.id) ?? null,
     });
   }
 
   plants.sort((a, b) => {
     if (a.isCurrentFloor !== b.isCurrentFloor) {
       return a.isCurrentFloor ? -1 : 1;
+    }
+    const aHas = a.score !== null;
+    const bHas = b.score !== null;
+    if (aHas !== bHas) {
+      return aHas ? -1 : 1;
+    }
+    if (a.score !== null && b.score !== null && a.score !== b.score) {
+      return a.score - b.score;
     }
     return a.flower.name.localeCompare(b.flower.name);
   });
@@ -324,6 +350,44 @@ export function computeFlowerCurrentFit(
     score: result.score,
     band: result.band,
   };
+}
+
+/**
+ * Compute current fit scores (0..100 or null) for every plant in `allFlowers`.
+ */
+export function computeAllFlowerFitScores(
+  allFlowers: readonly Flower[],
+  spotMap: FloorSpotMap | null,
+  roomClimate: Record<string, RoomClimateReadings>,
+  zoneClimate: Record<string, ZoneClimateReadings>,
+): Map<string, number | null> {
+  const scores = new Map<string, number | null>();
+  for (const flower of allFlowers) {
+    const needs = resolveFlowerEnvironmentNeeds(flower);
+    const fit = computeFlowerCurrentFit(flower, needs, spotMap, roomClimate, zoneClimate);
+    scores.set(flower.id, fit ? fit.score : null);
+  }
+  return scores;
+}
+
+export const CURRENT_SPOT_DEDUP_RADIUS_M = 0.65;
+
+/**
+ * Exclude any ranked Best/Great/Good callout pin that sits at the same spot
+ * as the selected flower's Current Spot marker on `currentFloorId`.
+ */
+export function filterPinsExcludingCurrentSpot(
+  pins: readonly RankedSpotPin[],
+  flower: Flower | null,
+  currentFloorId: string,
+  minDistM: number = CURRENT_SPOT_DEDUP_RADIUS_M,
+): RankedSpotPin[] {
+  if (!flower || flower.floor_id !== currentFloorId) {
+    return [...pins];
+  }
+  return pins.filter(
+    (pin) => Math.hypot(pin.sample.x - flower.x, pin.sample.y - flower.y) >= minDistM,
+  );
 }
 
 /**
