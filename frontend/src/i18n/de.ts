@@ -295,6 +295,7 @@ export const de: Record<TranslationKey, string> = {
   "plant.statusOkHours": "Versorgt · noch {hours} Std.",
   "plant.statusDueSoonHours": "Bald fällig · noch {hours} Std.",
   "plant.sunlightMicroclimateTitle": "Sonnenlicht & Mikroklima",
+  "plant.findBetterSpotShort": "Platz in 3D",
   "plant.dimensionsTitle": "Abmessungen",
   "plant.askAi": "AskAI",
   "plant.askingAi": "Analysiere…",

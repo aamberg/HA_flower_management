@@ -1,9 +1,12 @@
 import {
+  AlertTriangle,
+  ArrowRight,
   Camera,
   Check,
   ChevronDown,
   Clock,
   CloudSun,
+  Compass,
   Droplets,
   Link2,
   Loader2,
@@ -77,6 +80,11 @@ import {
 } from "./flowerDrawerState";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { PhotoTimeline } from "./PhotoTimeline";
+import {
+  evaluateFlowerPlacementHealthWithFallback,
+  formatPlacementIssueSummary,
+  formatSpotMatchBadgeLabel,
+} from "./placementHealthHelpers";
 import { buildPlantDeepLink, findConflictingNfcTagFlower } from "./plantDeepLink";
 
 export type DrawerTab = "overview" | "photos" | "setup";
@@ -109,6 +117,7 @@ export interface FlowerDetailsDrawerProps {
   onDeletePhoto: (photoId: string) => Promise<void>;
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
   onAskAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
+  onFindBetterSpot?: (flowerId: string) => void;
 }
 
 const MIN_DIAMETER_M = 0.05;
@@ -151,6 +160,7 @@ export function FlowerDetailsDrawer({
   onDeletePhoto,
   getPhotoUrl,
   onAskAi,
+  onFindBetterSpot,
 }: FlowerDetailsDrawerProps) {
   const [activeTab, setActiveTab] = useState<DrawerTab>(initialTab);
   const [editingName, setEditingName] = useState(false);
@@ -694,6 +704,27 @@ export function FlowerDetailsDrawer({
     climate?.humidity?.available && climate.humidity.value !== null ? climate.humidity : null;
   const hasClimate = Boolean(activeTemp || activeHumidity);
 
+  const placementHealth = useMemo(
+    () =>
+      evaluateFlowerPlacementHealthWithFallback(flower, {
+        floors: floor ? [floor] : [],
+        placeables,
+        climate,
+        location,
+        openingStates,
+      }),
+    [flower, floor, placeables, climate, location, openingStates],
+  );
+
+  const spotMatchBadgeLabel = formatSpotMatchBadgeLabel(placementHealth.suitability, t);
+  const hasPlacementIssue = placementHealth.suitability.has_issue;
+  const placementIssueSummary = hasPlacementIssue
+    ? formatPlacementIssueSummary(placementHealth.suitability, t)
+    : null;
+  const hasCriticalPlacementWarning = placementHealth.suitability.warnings.some(
+    (w) => w.severity === "critical",
+  );
+
   const adaptivePreview = useMemo(() => {
     const parsedBase = drafts.interval.trim() ? Number.parseFloat(drafts.interval) : Number.NaN;
     if (!drafts.adaptiveWatering || !Number.isFinite(parsedBase) || parsedBase <= 0) {
@@ -947,6 +978,31 @@ export function FlowerDetailsDrawer({
             </button>
           </div>
 
+          {hasPlacementIssue && placementIssueSummary && (
+            <div
+              className={`fm-drawer-placement-banner ${hasCriticalPlacementWarning ? "is-critical" : ""}`}
+              role="status"
+              data-testid="drawer-placement-warning"
+            >
+              <AlertTriangle
+                size={14}
+                className="fm-drawer-placement-banner-icon"
+                aria-hidden="true"
+              />
+              <span className="fm-drawer-placement-banner-text">{placementIssueSummary}</span>
+              {onFindBetterSpot && (
+                <button
+                  type="button"
+                  className="fm-drawer-placement-banner-cta"
+                  onClick={() => onFindBetterSpot(flower.id)}
+                >
+                  <span>{t("plant.findBetterSpotShort")}</span>
+                  <ArrowRight size={12} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          )}
+
           {/* 3-Tab Underline Switcher */}
           <div className="fm-drawer-tabs" role="tablist" aria-label={t("plant.tabsAria")}>
             <button
@@ -1027,6 +1083,14 @@ export function FlowerDetailsDrawer({
                       <h3 className="fm-drawer-section-title">
                         {t("plant.sunlightMicroclimateTitle")}
                       </h3>
+                      {spotMatchBadgeLabel && (
+                        <span
+                          className={`fm-spot-match-badge fm-spot-match-${placementHealth.suitability.band}`}
+                          data-testid="drawer-spot-match-badge"
+                        >
+                          {spotMatchBadgeLabel}
+                        </span>
+                      )}
                       {flower.sunlight_estimate?.light_level && (
                         <span
                           className={`fm-light-level-badge fm-light-level-${flower.sunlight_estimate.light_level}`}
@@ -1036,23 +1100,36 @@ export function FlowerDetailsDrawer({
                       )}
                     </div>
                     {floor && (
-                      <button
-                        type="button"
-                        className="fm-btn fm-btn-compact"
-                        disabled={calculatingSun}
-                        onClick={() => void handleCalculateSunlight()}
-                      >
-                        {calculatingSun ? (
-                          <Loader2 size={13} className="fm-spin" aria-hidden="true" />
-                        ) : (
-                          <Sun size={13} aria-hidden="true" />
+                      <div className="fm-sunlight-header-actions">
+                        {onFindBetterSpot && (
+                          <button
+                            type="button"
+                            className="fm-btn fm-btn-compact fm-spot-finder-shortcut"
+                            onClick={() => onFindBetterSpot(flower.id)}
+                            data-testid="drawer-spot-finder-shortcut"
+                          >
+                            <Compass size={13} aria-hidden="true" />
+                            <span>{t("scene3d.lensSpotFinder")}</span>
+                          </button>
                         )}
-                        <span>
-                          {flower.sunlight_estimate
-                            ? t("plant.sunlightRecalculate")
-                            : t("plant.sunlightCalculate")}
-                        </span>
-                      </button>
+                        <button
+                          type="button"
+                          className="fm-btn fm-btn-compact"
+                          disabled={calculatingSun}
+                          onClick={() => void handleCalculateSunlight()}
+                        >
+                          {calculatingSun ? (
+                            <Loader2 size={13} className="fm-spin" aria-hidden="true" />
+                          ) : (
+                            <Sun size={13} aria-hidden="true" />
+                          )}
+                          <span>
+                            {flower.sunlight_estimate
+                              ? t("plant.sunlightRecalculate")
+                              : t("plant.sunlightCalculate")}
+                          </span>
+                        </button>
+                      </div>
                     )}
                   </div>
 
