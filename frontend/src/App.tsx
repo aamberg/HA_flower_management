@@ -19,6 +19,7 @@ import { resolveFlowerClimate } from "./components/plant/flowerDetailsHelpers";
 import { FlowerQuickMenu } from "./components/plant/FlowerQuickMenu";
 import { parsePlantDeepLink, type PlantDeepLink } from "./components/plant/plantDeepLink";
 import { SceneView3D, type SceneLens } from "./components/three/SceneView3D";
+import type { SpotFinderTarget } from "./components/three/spotFinderHelpers";
 import { findNextFloorWithDuePlants, getDueFlowersOnFloor } from "./geometry/wateringRun";
 import { createTranslator } from "./i18n";
 import {
@@ -72,6 +73,7 @@ export function App({
     typeof window !== "undefined" ? parsePlantDeepLink(window.location.search) : null,
   );
   const [sceneLens, setSceneLens] = useState<SceneLens>("overview");
+  const [spotFinderTarget, setSpotFinderTarget] = useState<SpotFinderTarget | null>(null);
   const openFlowerDetails = useCallback((flowerId: string, tab: DrawerTab = "overview") => {
     setQuickMenu(null);
     setDetailsInitialTab(tab);
@@ -410,6 +412,21 @@ export function App({
     store.setActiveView("3d");
   }, [allFlowers, store]);
 
+  const handleFindBetterSpot = useCallback(
+    (flowerId: string) => {
+      const targetFlower = store.state?.data.flowers[flowerId];
+      if (targetFlower) {
+        store.setActiveFloorId(targetFlower.floor_id);
+      }
+      setQuickMenu(null);
+      setDetailsFlowerId(null);
+      setSpotFinderTarget({ kind: "flower", flowerId });
+      setSceneLens("spot_finder");
+      store.setActiveView("3d");
+    },
+    [store],
+  );
+
   const handleSimulateTagScan = useMemo(() => {
     if (
       "simulateTagScan" in client &&
@@ -514,7 +531,12 @@ export function App({
           floors={store.state.data.floors}
           selectedFloorId={activeCareFloorFilterId}
           flowers={Object.values(store.state.data.flowers)}
+          placeables={allPlaceables}
           flowerStatuses={store.state.flower_statuses}
+          roomClimate={store.state.room_climate ?? {}}
+          zoneClimate={store.state.zone_climate ?? {}}
+          openingStates={store.state.opening_states ?? {}}
+          location={store.state.location}
           onWaterFlower={(flowerId) => store.waterFlower({ flower_id: flowerId })}
           onUnwaterFlower={store.unwaterFlower}
           onSnoozeFlower={async (flowerId, days) => {
@@ -526,6 +548,7 @@ export function App({
           onWaterFlowersBatch={(flowerIds) => store.waterFlowersBatch({ flower_ids: flowerIds })}
           onUnwaterFlowersBatch={(events) => store.unwaterFlowersBatch(events)}
           onOpenFlowerDetails={openFlowerDetails}
+          onFindBetterSpot={handleFindBetterSpot}
           getPhotoUrl={store.getPhotoUrl}
         />
       ) : store.activeView === "editor" ? (
@@ -581,6 +604,7 @@ export function App({
           location={store.state.location}
           theme={theme}
           activeLens={sceneLens}
+          initialSpotFinderTarget={spotFinderTarget}
           onLensChange={setSceneLens}
           allFloors={store.state.data.floors}
           allFlowers={allFlowers}
