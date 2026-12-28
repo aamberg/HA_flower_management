@@ -665,3 +665,143 @@ async def test_nfc_tag_scanned_event_and_auto_water_option(
     hass.bus.async_fire(EVENT_TAG_SCANNED, {"tag_id": "nfc-fern-01"})
     await asyncio.sleep(0)
     assert len(coordinator.data["flowers"]["f_nfc"]["watering_history"]) == 1
+
+
+async def test_status_transition_timer_notifies_and_cleans_up_on_unload(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    # Timer is armed on initial load (at least for UTC midnight rollover)
+    assert len(hass._point_in_time_listeners) == 1
+
+    notified = 0
+
+    def _on_update() -> None:
+        nonlocal notified
+        notified += 1
+
+    unsub = coordinator.async_add_listener(_on_update)
+    try:
+        # Upserting a flower with an upcoming snooze expiry reschedules to that timestamp
+        now_utc = datetime.now(UTC)
+        snooze_target = (now_utc + timedelta(minutes=15)).replace(microsecond=0)
+        await coordinator.async_upsert_flower(
+            {
+                "id": "f_timer",
+                "floor_id": DEFAULT_FLOOR_ID,
+                "name": "Timer Plant",
+                "x": 1.0,
+                "y": 1.0,
+                "diameter_m": 0.3,
+                "watering_interval_days": 7,
+                "due_soon_hours": 24,
+            }
+        )
+        coordinator.data["flowers"]["f_timer"]["snoozed_until"] = format_iso_utc(snooze_target)
+        coordinator._schedule_next_status_transition(now=now_utc)
+
+        assert len(hass._point_in_time_listeners) == 1
+        scheduled_at, timer_cb = hass._point_in_time_listeners.pop(0)
+        assert scheduled_at == snooze_target
+
+        # Firing the timer notifies listeners and arms the next transition
+        before = notified
+        timer_cb(snooze_target)
+        assert notified == before + 1
+        assert len(hass._point_in_time_listeners) == 1
+        next_at, _ = hass._point_in_time_listeners[0]
+        assert next_at > snooze_target
+    finally:
+        unsub()
+
+    # Unloading cancels the timer so no dangling callbacks remain
+    assert await async_unload_entry(hass, config_entry) is True
+    assert len(hass._point_in_time_listeners) == 0
+
+
+async def test_moisture_non_finite_rejected_and_future_watering_clamped(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    for bad_state in ("nan", "NaN", "inf", "-inf", "Infinity"):
+        hass.states.async_set("sensor.bad_moisture", bad_state)
+        assert coordinator.get_moisture_value("sensor.bad_moisture") is None
+
+    hass.states.async_set("sensor.soil_low", "10")
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_future",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Future Plant",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 7,
+            "due_soon_hours": 24,
+            "moisture_entity_id": "sensor.soil_low",
+            "moisture_low_threshold": 25.0,
+        }
+    )
+
+    future_ts = format_iso_utc(datetime.now(UTC) + timedelta(days=5))
+    ev = await coordinator.async_water_flower("f_future", timestamp=future_ts)
+    assert datetime.fromisoformat(ev["timestamp"].replace("Z", "+00:00")) <= datetime.now(
+        UTC
+    ) + timedelta(seconds=2)
+
+    # Moisture grace window is active (not broken by a future timestamp)
+    status = coordinator.get_flower_statuses()["f_future"]
+    assert status["state"] == "ok"
+    assert status["reason"] == "schedule"
+
+    # Batch watering also clamps future timestamps
+    batch = await coordinator.async_water_flowers_batch(["f_future"], timestamp=future_ts)
+    assert len(batch) == 1
+    latest_ts = coordinator.data["flowers"]["f_future"]["watering_history"][-1]["timestamp"]
+    assert datetime.fromisoformat(latest_ts.replace("Z", "+00:00")) <= datetime.now(
+        UTC
+    ) + timedelta(seconds=2)
+
+
+async def test_calendar_snooze_label_matches_effective_date(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    cal = FlowerWateringCalendarEntity(coordinator, config_entry.entry_id)
+
+    now = datetime(2026, 12, 21, 12, 0, 0, tzinfo=UTC)
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_early_snooze",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Early Snooze",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 7,
+            "due_soon_hours": 24,
+        }
+    )
+    # Watered Dec 20 -> scheduled Dec 27; snoozed only until Dec 22 (< Dec 27)
+    coordinator.data["flowers"]["f_early_snooze"]["watering_history"] = [
+        {"id": "w1", "timestamp": "2026-12-20T12:00:00Z"}
+    ]
+    coordinator.data["flowers"]["f_early_snooze"]["snoozed_until"] = "2026-12-22T12:00:00Z"
+
+    events = cal._project_events(now.date(), (now + timedelta(days=10)).date(), now=now)
+    assert len(events) == 1
+    assert events[0].description == "Scheduled watering (every 7d)"
+
+    # When snoozed_until pushes past scheduled date -> labeled "Snoozed watering"
+    coordinator.data["flowers"]["f_early_snooze"]["snoozed_until"] = "2026-12-29T12:00:00Z"
+    events_pushed = cal._project_events(now.date(), (now + timedelta(days=10)).date(), now=now)
+    assert len(events_pushed) == 1
+    assert events_pushed[0].description == "Snoozed watering"

@@ -714,7 +714,28 @@ def _install_ha_stubs() -> None:
 
         return _unsub
 
+    def async_track_point_in_time(
+        hass: HomeAssistant,
+        action: Callable[[datetime], None],
+        point_in_time: datetime,
+    ) -> Callable[[], None]:
+        bucket: list[tuple[datetime, Callable[[datetime], None]]] = getattr(
+            hass, "_point_in_time_listeners", None
+        )
+        if bucket is None:
+            bucket = []
+            hass._point_in_time_listeners = bucket
+        entry = (point_in_time, action)
+        bucket.append(entry)
+
+        def _unsub() -> None:
+            if entry in bucket:
+                bucket.remove(entry)
+
+        return _unsub
+
     ha_event.async_track_state_change_event = async_track_state_change_event
+    ha_event.async_track_point_in_time = async_track_point_in_time
 
     # homeassistant.helpers.selector
     class SelectSelectorMode:

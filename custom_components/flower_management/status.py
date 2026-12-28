@@ -6,6 +6,7 @@ can be tested directly and kept in strict parity with frontend/src/api/MockApiCl
 
 from __future__ import annotations
 
+import math
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -134,9 +135,18 @@ def compute_flower_status(
         except (TypeError, ValueError):
             due_soon_hours = float(DEFAULT_DUE_SOON_HOURS)
 
-    in_moisture_grace = last_watered_dt is not None and timedelta(0) <= (
-        now_utc - last_watered_dt
-    ) < timedelta(hours=MOISTURE_GRACE_HOURS)
+    valid_moisture: float | None = None
+    if moisture_value is not None:
+        try:
+            candidate_moisture = float(moisture_value)
+            if math.isfinite(candidate_moisture):
+                valid_moisture = candidate_moisture
+        except (TypeError, ValueError):
+            valid_moisture = None
+
+    in_moisture_grace = last_watered_dt is not None and (now_utc - last_watered_dt) < timedelta(
+        hours=MOISTURE_GRACE_HOURS
+    )
 
     if is_snoozed and snoozed_dt is not None:
         state = STATUS_OK
@@ -147,9 +157,9 @@ def compute_flower_status(
             hours_until_water = round((next_dt - now_utc).total_seconds() / 3600.0, 2)
     elif (
         not in_moisture_grace
-        and moisture_value is not None
+        and valid_moisture is not None
         and moisture_threshold is not None
-        and float(moisture_value) < moisture_threshold
+        and valid_moisture < moisture_threshold
     ):
         state = STATUS_OVERDUE
         reason = REASON_LOW_MOISTURE
@@ -171,10 +181,80 @@ def compute_flower_status(
         "last_watered_at": last_watered_at,
         "next_water_at": next_water_at,
         "hours_until_water": hours_until_water,
-        "moisture_value": float(moisture_value) if moisture_value is not None else None,
+        "moisture_value": valid_moisture,
         "is_snoozed": is_snoozed,
         "snoozed_until": snoozed_until,
     }
+
+
+def compute_next_status_transition(
+    flowers: dict[str, dict[str, Any]],
+    now: datetime | None = None,
+) -> datetime:
+    """Return the earliest upcoming UTC datetime when any flower or calendar state changes.
+
+    Considers:
+    - Next UTC midnight (Calendar entity rollover)
+    - Active `snoozed_until` expiries
+    - Post-watering `MOISTURE_GRACE_HOURS` expiries (for flowers with a moisture sensor)
+    - Scheduled `due_soon` and `overdue` boundaries
+    """
+    now_utc = (
+        datetime.now(UTC)
+        if now is None
+        else (now.replace(tzinfo=UTC) if now.tzinfo is None else now.astimezone(UTC))
+    )
+
+    next_midnight = datetime(now_utc.year, now_utc.month, now_utc.day, tzinfo=UTC) + timedelta(
+        days=1
+    )
+    candidates: list[datetime] = [next_midnight]
+
+    for flower in flowers.values():
+        snoozed_dt = parse_iso_datetime(flower.get("snoozed_until"))
+        if snoozed_dt is not None and snoozed_dt > now_utc:
+            candidates.append(snoozed_dt)
+
+        _, last_watered_dt = get_last_watered(flower.get("watering_history"))
+        if last_watered_dt is None:
+            continue
+
+        if flower.get("moisture_entity_id") and flower.get("moisture_low_threshold") is not None:
+            grace_end = last_watered_dt + timedelta(hours=MOISTURE_GRACE_HOURS)
+            if grace_end > now_utc:
+                candidates.append(grace_end)
+
+        interval_raw = flower.get("watering_interval_days")
+        interval_days: float | None = None
+        if interval_raw is not None:
+            try:
+                candidate_interval = float(interval_raw)
+                if math.isfinite(candidate_interval) and candidate_interval > 0:
+                    interval_days = candidate_interval
+            except (TypeError, ValueError):
+                interval_days = None
+
+        if interval_days is None:
+            continue
+
+        due_soon_raw = flower.get("due_soon_hours")
+        due_soon_hours = float(DEFAULT_DUE_SOON_HOURS)
+        if due_soon_raw is not None:
+            try:
+                candidate_due = float(due_soon_raw)
+                if math.isfinite(candidate_due):
+                    due_soon_hours = max(0.0, candidate_due)
+            except (TypeError, ValueError):
+                due_soon_hours = float(DEFAULT_DUE_SOON_HOURS)
+
+        overdue_dt = last_watered_dt + timedelta(days=interval_days)
+        if overdue_dt > now_utc:
+            candidates.append(overdue_dt)
+        due_soon_dt = overdue_dt - timedelta(hours=due_soon_hours)
+        if due_soon_dt > now_utc:
+            candidates.append(due_soon_dt)
+
+    return min(candidates)
 
 
 def _compute_container_status(
@@ -211,8 +291,10 @@ def _compute_container_status(
         state = STATUS_OVERDUE
     elif due_soon_count > 0:
         state = STATUS_DUE_SOON
-    else:
+    elif ok_count > 0:
         state = STATUS_OK
+    else:
+        state = STATUS_UNKNOWN
 
     return {
         "state": state,

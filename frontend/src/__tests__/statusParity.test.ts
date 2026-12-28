@@ -164,6 +164,34 @@ describe("status parity with custom_components/flower_management/status.py", () 
       state: "empty",
       total_flowers: 0,
     });
+
+    const unknownFlowers: Record<string, Flower> = {
+      u1: makeFlower({
+        id: "u1",
+        room_id: "r_unknown",
+        zone_id: "z_unknown",
+        watering_history: [],
+      }),
+      u2: makeFlower({ id: "u2", room_id: "r_mixed", zone_id: "z_mixed", watering_history: [] }),
+      ok1: makeFlower({ id: "ok1", room_id: "r_mixed", zone_id: "z_mixed" }),
+    };
+    const unknownStatuses = {
+      u1: computeFlowerStatus(unknownFlowers.u1!, null, BASE_NOW),
+      u2: computeFlowerStatus(unknownFlowers.u2!, null, BASE_NOW),
+      ok1: computeFlowerStatus(unknownFlowers.ok1!, null, BASE_NOW),
+    };
+    expect(computeRoomStatus("r_unknown", unknownFlowers, unknownStatuses)).toMatchObject({
+      state: "unknown",
+      total_flowers: 1,
+      unknown_count: 1,
+    });
+    expect(computeZoneStatus("z_unknown", unknownFlowers, unknownStatuses)).toMatchObject({
+      state: "unknown",
+      total_flowers: 1,
+      unknown_count: 1,
+    });
+    expect(computeRoomStatus("r_mixed", unknownFlowers, unknownStatuses).state).toBe("ok");
+    expect(computeZoneStatus("z_mixed", unknownFlowers, unknownStatuses).state).toBe("ok");
   });
 
   it("checks point-in-polygon and room containment accurately", () => {

@@ -53,7 +53,10 @@ def _build_event_description(
                 return "Overdue (low soil moisture)"
             return "Overdue"
         if status.get("is_snoozed"):
-            return "Snoozed watering"
+            snoozed_dt = parse_iso_datetime(status.get("snoozed_until"))
+            next_dt = parse_iso_datetime(status.get("next_water_at"))
+            if snoozed_dt is not None and (next_dt is None or next_dt <= snoozed_dt):
+                return "Snoozed watering"
         if step_days is not None:
             return f"Scheduled watering (every {step_days}d)"
         return "Scheduled watering"

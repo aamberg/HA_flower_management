@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 
 from custom_components.flower_management.status import (
     compute_flower_status,
+    compute_next_status_transition,
     compute_room_status,
     compute_zone_status,
     find_room_for_point,
@@ -315,3 +316,96 @@ def test_status_snooze_preserves_later_scheduled_next_water() -> None:
     assert status["is_snoozed"] is True
     assert status["next_water_at"] == "2026-12-27T12:00:00Z"
     assert status["hours_until_water"] == 144.0
+
+
+def test_container_status_unknown_when_all_flowers_unknown() -> None:
+    flowers = {
+        "f1": {"id": "f1", "room_id": "r_unk", "zone_id": "z_unk"},
+        "f2": {"id": "f2", "room_id": "r_unk", "zone_id": "z_unk"},
+        "f3": {"id": "f3", "room_id": "r_mix", "zone_id": "z_mix"},
+        "f4": {"id": "f4", "room_id": "r_mix", "zone_id": "z_mix"},
+    }
+    statuses = {
+        "f1": {"state": "unknown"},
+        "f2": {"state": "unknown"},
+        "f3": {"state": "ok"},
+        "f4": {"state": "unknown"},
+    }
+
+    assert compute_room_status("r_unk", flowers, statuses)["state"] == "unknown"
+    assert compute_zone_status("z_unk", flowers, statuses)["state"] == "unknown"
+    assert compute_room_status("r_mix", flowers, statuses)["state"] == "ok"
+    assert compute_zone_status("z_mix", flowers, statuses)["state"] == "ok"
+
+
+def test_status_ignores_non_finite_moisture_and_preserves_grace_for_future_timestamp() -> None:
+    flower = {
+        "id": "f1",
+        "watering_interval_days": 7,
+        "due_soon_hours": 24,
+        "moisture_entity_id": "sensor.soil",
+        "moisture_low_threshold": 25.0,
+        "watering_history": [{"id": "w1", "timestamp": "2026-12-20T12:00:00Z"}],
+    }
+    for bad_value in (float("nan"), float("inf"), float("-inf")):
+        status = compute_flower_status(flower, moisture_value=bad_value, now=NOW)
+        assert status["state"] == "ok"
+        assert status["moisture_value"] is None
+
+    future_watered = {
+        **flower,
+        "watering_history": [{"id": "w2", "timestamp": "2026-12-21T13:00:00Z"}],
+    }
+    status_future = compute_flower_status(future_watered, moisture_value=10.0, now=NOW)
+    assert status_future["state"] == "ok"
+    assert status_future["reason"] == "schedule"
+
+
+def test_compute_next_status_transition_picks_earliest_event() -> None:
+    # No flowers -> next UTC midnight
+    assert compute_next_status_transition({}, now=NOW) == datetime(
+        2026, 12, 22, 0, 0, 0, tzinfo=UTC
+    )
+
+    # Moisture grace expiry (30 min from NOW) beats midnight and schedule
+    grace_flower = {
+        "f_grace": {
+            "id": "f_grace",
+            "watering_interval_days": 7,
+            "due_soon_hours": 24,
+            "moisture_entity_id": "sensor.soil",
+            "moisture_low_threshold": 25.0,
+            "watering_history": [{"id": "w1", "timestamp": "2026-12-21T11:30:00Z"}],
+        }
+    }
+    assert compute_next_status_transition(grace_flower, now=NOW) == datetime(
+        2026, 12, 21, 12, 30, 0, tzinfo=UTC
+    )
+
+    # Snooze expiry (2h from NOW) beats due_soon and midnight
+    snooze_flower = {
+        "f_snooze": {
+            "id": "f_snooze",
+            "watering_interval_days": 7,
+            "due_soon_hours": 24,
+            "watering_history": [{"id": "w1", "timestamp": "2026-12-15T12:00:00Z"}],
+            "snoozed_until": "2026-12-21T14:00:00Z",
+        }
+    }
+    assert compute_next_status_transition(snooze_flower, now=NOW) == datetime(
+        2026, 12, 21, 14, 0, 0, tzinfo=UTC
+    )
+
+    # due_soon transition (3h from NOW) beats overdue (27h) and midnight (12h)
+    due_soon_flower = {
+        "f_due": {
+            "id": "f_due",
+            "watering_interval_days": 7,
+            "due_soon_hours": 24,
+            # watered Dec 15 15:00 -> overdue Dec 22 15:00 -> due_soon Dec 21 15:00 (+3h)
+            "watering_history": [{"id": "w1", "timestamp": "2026-12-15T15:00:00Z"}],
+        }
+    }
+    assert compute_next_status_transition(due_soon_flower, now=NOW) == datetime(
+        2026, 12, 21, 15, 0, 0, tzinfo=UTC
+    )

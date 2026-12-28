@@ -171,9 +171,7 @@ export function computeFlowerStatus(
   const msSinceWatered =
     lastWateredDate !== null ? now.getTime() - lastWateredDate.getTime() : null;
   const inMoistureGrace =
-    msSinceWatered !== null &&
-    msSinceWatered >= 0 &&
-    msSinceWatered < MOISTURE_GRACE_HOURS * 3_600_000;
+    msSinceWatered !== null && msSinceWatered < MOISTURE_GRACE_HOURS * 3_600_000;
 
   let state: FlowerStatusState;
   let reason: FlowerStatusReason;
@@ -257,8 +255,10 @@ function computeContainerStatus(
     state = "overdue";
   } else if (dueSoonCount > 0) {
     state = "due_soon";
-  } else {
+  } else if (okCount > 0) {
     state = "ok";
+  } else {
+    state = "unknown";
   }
 
   return {

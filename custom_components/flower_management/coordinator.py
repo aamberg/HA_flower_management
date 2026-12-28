@@ -13,7 +13,7 @@ from uuid import uuid4
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_track_point_in_time, async_track_state_change_event
 
 from .ai_service import async_generate_plant_advice
 from .const import (
@@ -55,6 +55,7 @@ from .const import (
 from .photo_store import PhotoNotFoundError, PhotoStore, PhotoValidationError
 from .status import (
     compute_flower_status,
+    compute_next_status_transition,
     compute_room_status,
     compute_zone_status,
     find_room_for_point,
@@ -91,15 +92,19 @@ class FlowerManagementCoordinator:
         self.data: dict[str, Any] = {}
         self.last_scanned_tag: dict[str, str] | None = None
         self._lock = asyncio.Lock()
+        self._unloaded = False
         self._listeners: set[Callable[[], None]] = set()
         self._unsub_moisture: Callable[[], None] | None = None
         self._unsub_tag_scanned: Callable[[], None] | None = None
+        self._unsub_status_timer: Callable[[], None] | None = None
 
     async def async_load(self) -> dict[str, Any]:
-        """Load persisted data and attach moisture & NFC tag listeners."""
+        """Load persisted data and attach moisture, NFC tag, and status transition listeners."""
         async with self._lock:
+            self._unloaded = False
             self.data = await self.storage.async_load()
             self._refresh_moisture_listeners()
+            self._schedule_next_status_transition()
             if self._unsub_tag_scanned is None:
                 self._unsub_tag_scanned = self.hass.bus.async_listen(
                     EVENT_TAG_SCANNED, self._handle_tag_scanned
@@ -107,14 +112,48 @@ class FlowerManagementCoordinator:
         return self.data
 
     async def async_unload(self) -> None:
-        """Detach listeners on integration unload."""
-        if self._unsub_moisture is not None:
-            self._unsub_moisture()
-            self._unsub_moisture = None
-        if self._unsub_tag_scanned is not None:
-            self._unsub_tag_scanned()
-            self._unsub_tag_scanned = None
-        self._listeners.clear()
+        """Detach listeners and timers on integration unload."""
+        async with self._lock:
+            self._unloaded = True
+            if self._unsub_status_timer is not None:
+                self._unsub_status_timer()
+                self._unsub_status_timer = None
+            if self._unsub_moisture is not None:
+                self._unsub_moisture()
+                self._unsub_moisture = None
+            if self._unsub_tag_scanned is not None:
+                self._unsub_tag_scanned()
+                self._unsub_tag_scanned = None
+            self._listeners.clear()
+
+    @callback
+    def _schedule_next_status_transition(self, now: datetime | None = None) -> None:
+        """Schedule a one-shot timer for the earliest upcoming time-driven status change."""
+        if self._unsub_status_timer is not None:
+            self._unsub_status_timer()
+            self._unsub_status_timer = None
+        if self._unloaded:
+            return
+        flowers = self.data.get("flowers", {})
+        target = compute_next_status_transition(flowers, now=now)
+        self._unsub_status_timer = async_track_point_in_time(
+            self.hass,
+            self._handle_status_transition_timer,
+            target,
+        )
+
+    @callback
+    def _handle_status_transition_timer(self, fired_at: datetime) -> None:
+        """Notify entities on a time-driven status transition and arm the next timer."""
+        self._unsub_status_timer = None
+        if self._unloaded:
+            return
+        self._notify_listeners()
+        fired_utc = (
+            fired_at.replace(tzinfo=UTC) if fired_at.tzinfo is None else fired_at.astimezone(UTC)
+        )
+        base_now = max(fired_utc, datetime.now(UTC))
+        self._schedule_next_status_transition(now=base_now)
 
     @callback
     def async_add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
@@ -259,9 +298,12 @@ class FlowerManagementCoordinator:
         if raw_state in (None, "", "unknown", "unavailable"):
             return None
         try:
-            return float(raw_state)
+            value = float(raw_state)
         except (TypeError, ValueError):
             return None
+        if not math.isfinite(value):
+            return None
+        return value
 
     def get_climate_reading(self, entity_id: str | None) -> dict[str, Any] | None:
         """Read a live climate sensor reading (temperature/humidity) from HA state."""
@@ -513,9 +555,12 @@ class FlowerManagementCoordinator:
         }
 
     async def _async_persist_and_notify(self) -> None:
-        """Save current state, refresh moisture subscriptions, and notify listeners."""
+        """Save current state, refresh subscriptions/timers, and notify listeners."""
         self.data = await self.storage.async_save(self.data)
+        if self._unloaded:
+            return
         self._refresh_moisture_listeners()
+        self._schedule_next_status_transition()
         self._notify_listeners()
 
     async def async_save_floorplan(
@@ -982,8 +1027,10 @@ class FlowerManagementCoordinator:
             if flower is None:
                 raise KeyError(f"Unknown flower_id: {flower_id}")
 
+            now_utc = datetime.now(UTC)
             parsed = parse_iso_datetime(timestamp) if timestamp else None
-            ts_iso = format_iso_utc(parsed or datetime.now(UTC))
+            effective_dt = min(parsed, now_utc) if parsed is not None else now_utc
+            ts_iso = format_iso_utc(effective_dt)
             event: dict[str, Any] = {
                 "id": f"water_{uuid4().hex[:8]}",
                 "timestamp": ts_iso,
@@ -996,7 +1043,7 @@ class FlowerManagementCoordinator:
             if len(history) > MAX_WATERING_HISTORY_PER_FLOWER:
                 del history[: len(history) - MAX_WATERING_HISTORY_PER_FLOWER]
             flower.pop("snoozed_until", None)
-            flower["updated_at"] = format_iso_utc(datetime.now(UTC))
+            flower["updated_at"] = format_iso_utc(now_utc)
             await self._async_persist_and_notify()
             return event
 
@@ -1035,9 +1082,10 @@ class FlowerManagementCoordinator:
         """
         async with self._lock:
             flowers = self.data.get("flowers", {})
-            parsed = parse_iso_datetime(timestamp) if timestamp else None
             now_utc = datetime.now(UTC)
-            ts_iso = format_iso_utc(parsed or now_utc)
+            parsed = parse_iso_datetime(timestamp) if timestamp else None
+            effective_dt = min(parsed, now_utc) if parsed is not None else now_utc
+            ts_iso = format_iso_utc(effective_dt)
             updated_iso = format_iso_utc(now_utc)
 
             seen: set[str] = set()
