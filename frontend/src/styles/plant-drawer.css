@@ -433,7 +433,9 @@
   }
 
   .fm-drawer-body {
-    padding: 12px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 14px calc(
+      24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+    );
     gap: 12px;
   }
 }

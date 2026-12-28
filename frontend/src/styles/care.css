@@ -626,7 +626,9 @@
   }
 
   .fm-careview-toast {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(
+      76px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+    );
     font-size: 12.5px;
     padding: 9px 12px;
   }
