@@ -240,8 +240,8 @@ export function saveMockToStorage(
     return;
   }
   try {
-    globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     globalThis.localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(photoDataUrls));
+    globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
     // Ignore quota errors in dev mode.
   }

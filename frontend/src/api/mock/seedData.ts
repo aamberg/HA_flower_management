@@ -20,7 +20,7 @@ function hoursAgoIso(hours: number, now: Date = new Date()): string {
 }
 
 function earlierTodayIso(now: Date = new Date()): string {
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 1, 0, 0);
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
   const twoHoursAgo = new Date(now.getTime() - 2 * 3_600_000);
   return formatIsoUtc(twoHoursAgo > startOfToday ? twoHoursAgo : startOfToday);
 }
@@ -303,7 +303,7 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
         updated_at: nowIso,
         source: "ai",
       },
-      created_at: hoursAgoIso(240, now),
+      created_at: hoursAgoIso(1080, now),
       updated_at: nowIso,
     },
     flower_fiddle: {
