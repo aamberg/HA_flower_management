@@ -138,7 +138,7 @@ class FlowerManagementCoordinator:
         self._unsub_tag_scanned: Callable[[], None] | None = None
         self._unsub_status_timer: Callable[[], None] | None = None
         self._moisture_history: dict[str, tuple[str, deque[tuple[datetime, float]]]] = {}
-        self._pending_auto_water_flowers: set[str] = set()
+        self._pending_auto_water_flowers: dict[str, object] = {}
 
     def _now_utc(self) -> datetime:
         """Return current UTC datetime (overridable in tests)."""
@@ -278,7 +278,7 @@ class FlowerManagementCoordinator:
         now_utc = self._now_utc()
         for flower_id, flower in flowers.items():
             entity_id = flower.get("moisture_entity_id")
-            if not entity_id:
+            if not entity_id or not flower.get("auto_water_detection_enabled"):
                 self._moisture_history.pop(flower_id, None)
                 continue
             entity_str = str(entity_id)
@@ -306,6 +306,9 @@ class FlowerManagementCoordinator:
             for flower_id, flower in self.data.get("flowers", {}).items():
                 if flower.get("moisture_entity_id") != entity_id:
                     continue
+                if not flower.get("auto_water_detection_enabled"):
+                    self._moisture_history.pop(flower_id, None)
+                    continue
                 entry = self._moisture_history.get(flower_id)
                 if entry is None or entry[0] != entity_id:
                     buf: deque[tuple[datetime, float]] = deque()
@@ -322,8 +325,7 @@ class FlowerManagementCoordinator:
                     buf.popleft()
 
                 if (
-                    not flower.get("auto_water_detection_enabled")
-                    or prev_min is None
+                    prev_min is None
                     or (reading - prev_min) < AUTO_WATER_MOISTURE_JUMP_PCT
                     or flower_id in self._pending_auto_water_flowers
                     or _is_in_auto_water_cooldown(flower, now_utc)
@@ -332,9 +334,12 @@ class FlowerManagementCoordinator:
 
                 buf.clear()
                 buf.append((now_utc, reading))
-                self._pending_auto_water_flowers.add(flower_id)
+                pending_token = object()
+                self._pending_auto_water_flowers[flower_id] = pending_token
                 self.hass.async_create_task(
-                    self._async_record_auto_watering(flower_id, prev_min, reading, now_utc)
+                    self._async_record_auto_watering(
+                        flower_id, prev_min, reading, now_utc, pending_token
+                    )
                 )
 
         if any(
@@ -350,8 +355,9 @@ class FlowerManagementCoordinator:
         prev_min: float,
         current_value: float,
         recorded_at: datetime,
+        pending_token: object,
     ) -> None:
-        """Persist an auto-detected watering event under lock with cooldown re-check."""
+        """Persist an auto-detected watering event under lock with rollback on save error."""
         try:
             async with self._lock:
                 if self._unloaded:
@@ -362,6 +368,7 @@ class FlowerManagementCoordinator:
                 if _is_in_auto_water_cooldown(flower, recorded_at):
                     return
 
+                previous_flower = deepcopy(flower)
                 ts_iso = format_iso_utc(recorded_at)
                 event: dict[str, Any] = {
                     "id": f"water_{uuid4().hex[:8]}",
@@ -378,9 +385,14 @@ class FlowerManagementCoordinator:
                     del history[: len(history) - MAX_WATERING_HISTORY_PER_FLOWER]
                 flower.pop("snoozed_until", None)
                 flower["updated_at"] = format_iso_utc(self._now_utc())
-                await self._async_persist_and_notify()
+                try:
+                    await self._async_persist_and_notify()
+                except Exception:
+                    self.data.get("flowers", {})[flower_id] = previous_flower
+                    raise
         finally:
-            self._pending_auto_water_flowers.discard(flower_id)
+            if self._pending_auto_water_flowers.get(flower_id) is pending_token:
+                self._pending_auto_water_flowers.pop(flower_id, None)
 
     @callback
     def _handle_tag_scanned(self, event: Event) -> None:
@@ -465,19 +477,7 @@ class FlowerManagementCoordinator:
         """Read numeric soil moisture value from Home Assistant state machine."""
         if not entity_id:
             return None
-        state_obj = self.hass.states.get(entity_id)
-        if state_obj is None:
-            return None
-        raw_state = state_obj.state
-        if raw_state in (None, "", "unknown", "unavailable"):
-            return None
-        try:
-            value = float(raw_state)
-        except (TypeError, ValueError):
-            return None
-        if not math.isfinite(value):
-            return None
-        return value
+        return _parse_numeric_state(self.hass.states.get(entity_id))
 
     def get_climate_reading(self, entity_id: str | None) -> dict[str, Any] | None:
         """Read a live climate sensor reading (temperature/humidity) from HA state."""

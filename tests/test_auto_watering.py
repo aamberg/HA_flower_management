@@ -6,6 +6,8 @@ import asyncio
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import pytest
+
 from custom_components.flower_management import async_setup_entry, async_unload_entry
 from custom_components.flower_management.const import (
     CONF_NFC_AUTO_WATER,
@@ -463,4 +465,130 @@ async def test_auto_water_handles_unavailable_states_and_cleanup(
     assert "f_unload" in coordinator._moisture_history
     assert await async_unload_entry(hass, config_entry) is True
     assert coordinator._moisture_history == {}
-    assert coordinator._pending_auto_water_flowers == set()
+    assert coordinator._pending_auto_water_flowers == {}
+
+
+async def test_auto_water_rolls_back_in_memory_flower_on_save_failure(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    """If storage.async_save raises, in-memory flower state is rolled back."""
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator: FlowerManagementCoordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    current_time = datetime(2026, 7, 10, 12, 0, 0, tzinfo=UTC)
+    coordinator._now_utc = lambda: current_time  # type: ignore[method-assign]
+
+    hass.states.async_set("sensor.rollback_soil", "20")
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_rollback",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Rollback Plant",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 7,
+            "moisture_entity_id": "sensor.rollback_soil",
+            "auto_water_detection_enabled": True,
+        }
+    )
+    await coordinator.async_snooze_flower("f_rollback", days=2)
+    snoozed_before = coordinator.data["flowers"]["f_rollback"]["snoozed_until"]
+    updated_before = coordinator.data["flowers"]["f_rollback"]["updated_at"]
+
+    async def _failing_save(_data: dict[str, Any]) -> dict[str, Any]:
+        raise OSError("disk full")
+
+    coordinator.storage.async_save = _failing_save  # type: ignore[method-assign]
+
+    token = object()
+    coordinator._pending_auto_water_flowers["f_rollback"] = token
+    with pytest.raises(OSError, match="disk full"):
+        await coordinator._async_record_auto_watering(
+            "f_rollback", 20.0, 42.0, current_time + timedelta(minutes=5), token
+        )
+
+    flower_after = coordinator.data["flowers"]["f_rollback"]
+    assert flower_after["watering_history"] == []
+    assert flower_after["snoozed_until"] == snoozed_before
+    assert flower_after["updated_at"] == updated_before
+    assert "f_rollback" not in coordinator._pending_auto_water_flowers
+
+    assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_auto_water_ignores_readings_collected_before_enabling(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    """Readings recorded while detection is disabled must not trigger after enabling."""
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator: FlowerManagementCoordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    current_time = datetime(2026, 7, 10, 15, 0, 0, tzinfo=UTC)
+    coordinator._now_utc = lambda: current_time  # type: ignore[method-assign]
+
+    hass.states.async_set("sensor.pre_enable_soil", "20")
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_pre_enable",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Pre-Enable Plant",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 7,
+            "moisture_entity_id": "sensor.pre_enable_soil",
+            "auto_water_detection_enabled": False,
+        }
+    )
+
+    # Moisture jumps while detection is OFF
+    current_time += timedelta(minutes=5)
+    hass.states.async_set("sensor.pre_enable_soil", "45")
+    await _drain_tasks()
+    assert coordinator.data["flowers"]["f_pre_enable"]["watering_history"] == []
+    assert "f_pre_enable" not in coordinator._moisture_history
+
+    # User enables detection 5 minutes later; a tiny +1% tick must NOT compare against old 20%
+    current_time += timedelta(minutes=5)
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_pre_enable",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Pre-Enable Plant",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 7,
+            "moisture_entity_id": "sensor.pre_enable_soil",
+            "auto_water_detection_enabled": True,
+        }
+    )
+    current_time += timedelta(minutes=2)
+    hass.states.async_set("sensor.pre_enable_soil", "46")
+    await _drain_tasks()
+    assert coordinator.data["flowers"]["f_pre_enable"]["watering_history"] == []
+
+    assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_auto_water_stale_task_does_not_clear_newer_pending_guard(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    """An older task's finally block must not clear a newer task's pending guard token."""
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator: FlowerManagementCoordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    now = datetime(2026, 7, 10, 16, 0, 0, tzinfo=UTC)
+    old_token = object()
+    new_token = object()
+    coordinator._pending_auto_water_flowers["f_guard"] = new_token
+
+    # Simulate an older task finishing after unload/reload when new_token is now active
+    await coordinator._async_record_auto_watering("f_guard", 20.0, 40.0, now, old_token)
+    assert coordinator._pending_auto_water_flowers.get("f_guard") is new_token
+
+    assert await async_unload_entry(hass, config_entry) is True
