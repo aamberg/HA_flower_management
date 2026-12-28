@@ -37,18 +37,31 @@ from tests.conftest import dispatch_ws_command
 
 
 class _FakeContentStream:
-    def __init__(self, raw: bytes) -> None:
+    def __init__(self, raw: bytes, chunk_size: int | None = None) -> None:
         self._raw = raw
+        self._pos = 0
+        self._chunk_size = chunk_size
 
     async def read(self, n: int = -1) -> bytes:
-        return self._raw if n < 0 else self._raw[:n]
+        if self._pos >= len(self._raw):
+            return b""
+        if n < 0:
+            end = len(self._raw)
+        else:
+            step = min(n, self._chunk_size) if self._chunk_size is not None else n
+            end = min(len(self._raw), self._pos + step)
+        chunk = self._raw[self._pos : end]
+        self._pos = end
+        return chunk
 
 
 class _FakeHttpResponse:
-    def __init__(self, status: int, body: bytes | str) -> None:
+    def __init__(
+        self, status: int, body: bytes | str, *, chunk_size: int | None = None
+    ) -> None:
         self.status = status
         raw = body.encode("utf-8") if isinstance(body, str) else body
-        self.content = _FakeContentStream(raw)
+        self.content = _FakeContentStream(raw, chunk_size=chunk_size)
 
     async def __aenter__(self) -> _FakeHttpResponse:
         return self
@@ -607,3 +620,38 @@ async def test_openai_compatible_timeout_reports_clear_message(
 
     with pytest.raises(AiServiceError, match=r"timed out after 300s"):
         await coordinator.async_ask_ai("f_monstera", language="de")
+
+
+@pytest.mark.asyncio
+async def test_openai_compatible_reads_multi_chunk_reasoning_response(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    """Multi-chunk aiohttp streams (>8KB with reasoning_content) are read to EOF before JSON parse."""
+    config_entry.options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+        CONF_AI_API_KEY: "lm-studio",
+        CONF_AI_BASE_URL: "http://localhost:1234",
+        CONF_AI_MODEL: "google/gemma-4-12b-qat",
+    }
+    coordinator = await _setup_flower_with_photo(hass, config_entry)
+    big_payload = json.dumps(
+        {
+            "choices": [
+                {
+                    "message": {
+                        "role": "assistant",
+                        "reasoning_content": "thinking... " * 1200,
+                        "content": '```json\n{"care_summary": "Helles indirektes Licht.", "suggested_watering_interval_days": 7}\n```',
+                    }
+                }
+            ]
+        }
+    )
+    hass._http_session = _FakeClientSession(
+        response=_FakeHttpResponse(200, big_payload, chunk_size=1024)
+    )
+
+    result = await coordinator.async_ask_ai("f_monstera", language="de")
+    assert result["care_summary"] == "Helles indirektes Licht."
+    assert result["suggested_watering_interval_days"] == 7

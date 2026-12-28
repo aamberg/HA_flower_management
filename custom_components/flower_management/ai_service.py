@@ -343,8 +343,21 @@ async def _read_bounded_json(
     *,
     api_key: str | None = None,
 ) -> dict[str, Any]:
-    """Read an aiohttp response body up to AI_MAX_RESPONSE_BYTES and parse JSON."""
-    raw = await response.content.read(AI_MAX_RESPONSE_BYTES + 1)
+    """Read an aiohttp response body up to AI_MAX_RESPONSE_BYTES and parse JSON.
+
+    Loops until EOF because aiohttp.StreamReader.read(n) with n > 0 may return
+    a partial chunk rather than the full response body.
+    """
+    chunks: list[bytes] = []
+    total = 0
+    limit = AI_MAX_RESPONSE_BYTES + 1
+    while total < limit:
+        chunk = await response.content.read(min(65536, limit - total))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        total += len(chunk)
+    raw = b"".join(chunks)
     if len(raw) > AI_MAX_RESPONSE_BYTES:
         raise AiServiceError("AI provider response exceeded maximum allowed size")
 
