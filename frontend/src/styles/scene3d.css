@@ -333,9 +333,20 @@
     padding: 5px 9px;
     font-size: 11.5px;
   }
+  .fm-3d-lens-switcher {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 2px;
+    padding: 3px;
+  }
+  .fm-3d-lens-switcher::-webkit-scrollbar {
+    display: none;
+  }
   .fm-3d-lens-btn {
-    padding: 7px 12px;
-    font-size: 12px;
+    padding: 6px 6px;
+    gap: 3px;
+    font-size: 10.5px;
   }
 }
 

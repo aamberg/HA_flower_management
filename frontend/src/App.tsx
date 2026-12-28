@@ -565,6 +565,7 @@ export function App({
       ) : (
         <SceneView3D
           t={t}
+          language={language}
           floor={store.activeFloor}
           flowers={store.activeFloorFlowers}
           placeables={store.activeFloorPlaceables}
@@ -582,6 +583,7 @@ export function App({
           onSwitchFloor={store.setActiveFloorId}
           onWaterFlowersBatch={(flowerIds) => store.waterFlowersBatch({ flower_ids: flowerIds })}
           onUnwaterFlower={store.unwaterFlower}
+          getPhotoUrl={store.getPhotoUrl}
         />
       )}
 

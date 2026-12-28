@@ -1,0 +1,326 @@
+/**
+ * Pure helpers for the 3D Spot Finder lens: target selection, searchable
+ * grouped picker filtering, resolved needs badges, and best-match summary
+ * formatting.
+ *
+ * Strictly zero DOM and zero Three.js imports for fast deterministic Vitest runs.
+ */
+
+import { resolveFlowerClimateMetrics } from "../../api/status";
+import type {
+  Floor,
+  Flower,
+  Language,
+  PlaceableItem,
+  RoomClimateReadings,
+  ZoneClimateReadings,
+} from "../../api/types";
+import { getFurnitureItem } from "../../furniture/catalog";
+import {
+  PLANT_SPECIES_PRESETS,
+  type PlantEnvironmentNeeds,
+  type PlantSpeciesPreset,
+  presetToEnvironmentNeeds,
+  resolveFlowerEnvironmentNeeds,
+} from "../../geometry/plantNeeds";
+import type { FloorSpotMap, RankedSpotPin } from "../../geometry/spotSampler";
+import { type SpotSuitabilityBand, scoreSpotSuitability } from "../../geometry/spotSuitability";
+import type { Translator } from "../../i18n";
+
+export type SpotFinderTarget =
+  { kind: "flower"; flowerId: string } | { kind: "species"; presetId: string };
+
+export interface ResolvedSpotFinderTarget {
+  target: SpotFinderTarget;
+  label: string;
+  subtitle: string | null;
+  needs: PlantEnvironmentNeeds | null;
+  flower: Flower | null;
+  preset: PlantSpeciesPreset | null;
+  /** Flower ID to highlight on the current floor, or null if not on this floor / species preset. */
+  highlightFlowerId: string | null;
+}
+
+export interface SpotFinderPlantOption {
+  flower: Flower;
+  floorName: string;
+  locationLabel: string | null;
+  isCurrentFloor: boolean;
+}
+
+export interface FilteredSpotFinderOptions {
+  plants: SpotFinderPlantOption[];
+  presets: PlantSpeciesPreset[];
+}
+
+export function getPresetLocalizedName(preset: PlantSpeciesPreset, language: Language): string {
+  return language === "de" ? preset.name_de : preset.name_en;
+}
+
+/**
+ * Choose a smart default target when entering the Spot Finder lens:
+ * 1. First plant on the current floor
+ * 2. Else first plant on any floor
+ * 3. Else first curated species preset
+ */
+export function pickDefaultSpotFinderTarget(
+  floorFlowers: readonly Flower[],
+  allFlowers: readonly Flower[],
+): SpotFinderTarget {
+  if (floorFlowers.length > 0) {
+    return { kind: "flower", flowerId: floorFlowers[0]!.id };
+  }
+  if (allFlowers.length > 0) {
+    return { kind: "flower", flowerId: allFlowers[0]!.id };
+  }
+  return { kind: "species", presetId: PLANT_SPECIES_PRESETS[0]!.id };
+}
+
+/**
+ * Resolve a `SpotFinderTarget` into display metadata, `PlantEnvironmentNeeds`,
+ * and optional current-floor highlight flower ID.
+ */
+export function resolveSpotFinderTarget(
+  target: SpotFinderTarget | null,
+  allFlowers: readonly Flower[],
+  allFloors: readonly Floor[],
+  currentFloorId: string,
+  language: Language,
+): ResolvedSpotFinderTarget | null {
+  if (!target) return null;
+
+  if (target.kind === "flower") {
+    const flower = allFlowers.find((f) => f.id === target.flowerId) ?? null;
+    if (!flower) return null;
+    const floor = allFloors.find((fl) => fl.id === flower.floor_id);
+    const roomName = flower.room_id ? floor?.rooms[flower.room_id]?.name : undefined;
+    const zoneName = flower.zone_id ? floor?.zones?.[flower.zone_id]?.name : undefined;
+    const locationPart = zoneName ?? roomName ?? null;
+    const subtitleParts = [flower.species || null, locationPart].filter((p): p is string =>
+      Boolean(p),
+    );
+    return {
+      target,
+      label: flower.name,
+      subtitle: subtitleParts.length > 0 ? subtitleParts.join(" · ") : null,
+      needs: resolveFlowerEnvironmentNeeds(flower),
+      flower,
+      preset: null,
+      highlightFlowerId: flower.floor_id === currentFloorId ? flower.id : null,
+    };
+  }
+
+  const preset = PLANT_SPECIES_PRESETS.find((p) => p.id === target.presetId) ?? null;
+  if (!preset) return null;
+  const localized = getPresetLocalizedName(preset, language);
+  return {
+    target,
+    label: localized,
+    subtitle: preset.botanical_name !== localized ? preset.botanical_name : null,
+    needs: presetToEnvironmentNeeds(preset),
+    flower: null,
+    preset,
+    highlightFlowerId: null,
+  };
+}
+
+/**
+ * Filter and sort `"Your Plants"` and `"Species Presets"` for the searchable
+ * grouped picker. Current-floor plants appear first.
+ */
+export function filterSpotFinderOptions(
+  query: string,
+  allFlowers: readonly Flower[],
+  allFloors: readonly Floor[],
+  currentFloorId: string,
+  language: Language,
+): FilteredSpotFinderOptions {
+  const q = query.trim().toLowerCase();
+  const floorById = new Map<string, Floor>();
+  for (const fl of allFloors) {
+    floorById.set(fl.id, fl);
+  }
+
+  const plants: SpotFinderPlantOption[] = [];
+  for (const flower of allFlowers) {
+    const floor = floorById.get(flower.floor_id);
+    const floorName = floor?.name ?? "";
+    const zoneName = flower.zone_id ? floor?.zones?.[flower.zone_id]?.name : undefined;
+    const roomName = flower.room_id ? floor?.rooms[flower.room_id]?.name : undefined;
+    const locationLabel = zoneName ?? roomName ?? null;
+
+    if (q.length > 0) {
+      const hay = [flower.name, flower.species ?? "", locationLabel ?? "", floorName]
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+
+    plants.push({
+      flower,
+      floorName,
+      locationLabel,
+      isCurrentFloor: flower.floor_id === currentFloorId,
+    });
+  }
+
+  plants.sort((a, b) => {
+    if (a.isCurrentFloor !== b.isCurrentFloor) {
+      return a.isCurrentFloor ? -1 : 1;
+    }
+    return a.flower.name.localeCompare(b.flower.name);
+  });
+
+  const presets = PLANT_SPECIES_PRESETS.filter((preset) => {
+    if (q.length === 0) return true;
+    const hay = [
+      preset.name_en,
+      preset.name_de,
+      preset.botanical_name,
+      ...preset.aliases,
+      getPresetLocalizedName(preset, language),
+    ]
+      .join(" ")
+      .toLowerCase();
+    return hay.includes(q);
+  });
+
+  return { plants, presets };
+}
+
+/**
+ * Resolve a human-readable location label for a ranked spot pin (e.g.
+ * `"Living Room · Window Nook"` or `"Living Room · Sideboard"`).
+ */
+export function formatSpotLocationLabel(
+  pin: RankedSpotPin,
+  floor: Floor,
+  placeables: readonly PlaceableItem[],
+  t: Translator,
+): string {
+  const { sample } = pin;
+  const roomName = sample.room_id ? (floor.rooms[sample.room_id]?.name ?? null) : null;
+  const zoneName = sample.zone_id ? (floor.zones?.[sample.zone_id]?.name ?? null) : null;
+
+  let furnitureLabel: string | null = null;
+  if (sample.surface === "furniture" && sample.placeable_id) {
+    const item = placeables.find((p) => p.id === sample.placeable_id);
+    if (item) {
+      const trimmed = item.label?.trim();
+      if (trimmed) {
+        furnitureLabel = trimmed;
+      } else if (item.catalog_id) {
+        const cat = getFurnitureItem(item.catalog_id);
+        furnitureLabel = cat ? t(cat.labelKey) : item.catalog_id;
+      }
+    }
+  }
+
+  const parts: string[] = [];
+  if (roomName) parts.push(roomName);
+  if (zoneName && zoneName !== roomName) parts.push(zoneName);
+  if (furnitureLabel) parts.push(furnitureLabel);
+
+  return parts.length > 0 ? parts.join(" · ") : floor.name;
+}
+
+/**
+ * Build the compact best-match summary string displayed in the Spot Finder card.
+ */
+export function formatBestMatchSummary(
+  spotMap: FloorSpotMap | null,
+  floor: Floor,
+  placeables: readonly PlaceableItem[],
+  roomClimate: Record<string, RoomClimateReadings>,
+  zoneClimate: Record<string, ZoneClimateReadings>,
+  t: Translator,
+): { location: string; metrics: string; score: number } | null {
+  const best = spotMap?.best_spots[0];
+  if (!best) return null;
+
+  const location = formatSpotLocationLabel(best, floor, placeables, t);
+  const { sample } = best;
+  const light = sample.suitability.factors?.light;
+
+  const metricParts: string[] = [];
+  if (light) {
+    const directH = light.avg_direct_min / 60;
+    const indirectH = light.avg_indirect_min / 60;
+    if (directH >= 1.0 && directH >= indirectH * 0.6) {
+      metricParts.push(t("scene3d.spotFinderMetricDirect", { hours: directH.toFixed(1) }));
+    } else if (indirectH >= 0.3) {
+      metricParts.push(t("scene3d.spotFinderMetricIndirect", { hours: indirectH.toFixed(1) }));
+    } else {
+      metricParts.push(
+        t("scene3d.spotFinderMetricTotal", { hours: (light.avg_total_min / 60).toFixed(1) }),
+      );
+    }
+  }
+
+  const climate = resolveFlowerClimateMetrics(
+    { room_id: sample.room_id, zone_id: sample.zone_id },
+    roomClimate,
+    zoneClimate,
+  );
+  if (climate.humidityPct !== null) {
+    metricParts.push(
+      t("scene3d.spotFinderMetricHumidity", { pct: Math.round(climate.humidityPct) }),
+    );
+  } else if (climate.temperatureC !== null) {
+    metricParts.push(t("scene3d.spotFinderMetricTemp", { temp: climate.temperatureC.toFixed(1) }));
+  }
+
+  return {
+    location,
+    metrics: metricParts.join(", "),
+    score: best.score,
+  };
+}
+
+export interface FlowerCurrentFit {
+  score: number;
+  band: SpotSuitabilityBand;
+}
+
+/**
+ * Compute the current placement suitability percentage for an existing flower.
+ * Uses the flower's persisted `sunlight_estimate` when available, or falls back
+ * to the nearest sample in the current floor's `FloorSpotMap`.
+ */
+export function computeFlowerCurrentFit(
+  flower: Flower | null,
+  needs: PlantEnvironmentNeeds | null,
+  spotMap: FloorSpotMap | null,
+  roomClimate: Record<string, RoomClimateReadings>,
+  zoneClimate: Record<string, ZoneClimateReadings>,
+): FlowerCurrentFit | null {
+  if (!flower || !needs) return null;
+
+  let sunlight = flower.sunlight_estimate ?? null;
+  if (!sunlight && spotMap && spotMap.floor_id === flower.floor_id && spotMap.samples.length > 0) {
+    const preferFurniture = (flower.z ?? 0) > 0.05;
+    let bestDist = Number.POSITIVE_INFINITY;
+    let bestSample = spotMap.samples[0]!;
+    for (const s of spotMap.samples) {
+      const d2d = Math.hypot(s.x - flower.x, s.y - flower.y);
+      const surfacePenalty = preferFurniture === (s.surface === "furniture") ? 0 : 0.35;
+      const d = d2d + surfacePenalty;
+      if (d < bestDist) {
+        bestDist = d;
+        bestSample = s;
+      }
+    }
+    sunlight = bestSample.sunlight;
+  }
+
+  if (!sunlight) return null;
+
+  const climate = resolveFlowerClimateMetrics(flower, roomClimate, zoneClimate);
+  const result = scoreSpotSuitability(sunlight, climate, needs);
+  if (result.score === null) return null;
+
+  return {
+    score: result.score,
+    band: result.band,
+  };
+}

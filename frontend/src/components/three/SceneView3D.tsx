@@ -19,6 +19,7 @@ import type {
   Floor,
   Flower,
   HomeLocation,
+  Language,
   OpeningStateReading,
   PlaceableItem,
   RoomClimateReadings,
@@ -26,6 +27,7 @@ import type {
   WaterBatchEventRef,
   ZoneClimateReadings,
 } from "../../api/types";
+import { evaluateFloorSpotMap } from "../../geometry/spotSampler";
 import {
   buildDateAtLocalMinutes,
   computeSolarPosition,
@@ -41,6 +43,13 @@ import {
 } from "../../geometry/wateringRun";
 import type { Translator } from "../../i18n";
 import { SceneController, type HoverTooltipState } from "./SceneController";
+import { SpotFinderCard } from "./SpotFinderCard";
+import {
+  type SpotFinderTarget,
+  pickDefaultSpotFinderTarget,
+  resolveSpotFinderTarget,
+} from "./spotFinderHelpers";
+import { useSpotFinderGrid } from "./useSpotFinderGrid";
 
 const FALLBACK_LOCATION: HomeLocation = {
   latitude: 52.52,
@@ -51,10 +60,11 @@ const FALLBACK_LOCATION: HomeLocation = {
 
 const UNDO_TOAST_DURATION_MS = 6000;
 
-export type SceneLens = "overview" | "sun" | "watering";
+export type SceneLens = "overview" | "sun" | "watering" | "spot_finder";
 
 export interface SceneView3DProps {
   t: Translator;
+  language?: Language;
   floor: Floor;
   allFloors?: Floor[];
   flowers: Flower[];
@@ -67,11 +77,13 @@ export interface SceneView3DProps {
   location?: HomeLocation;
   theme: ThemeMode;
   activeLens?: SceneLens;
+  initialSpotFinderTarget?: SpotFinderTarget | null;
   onLensChange?: (lens: SceneLens) => void;
   onOpenFlowerDetails: (flowerId: string) => void;
   onSwitchFloor?: (floorId: string) => void;
   onWaterFlowersBatch?: (flowerIds: string[]) => Promise<WaterBatchEventRef[]>;
   onUnwaterFlower?: (flowerId: string, eventId: string) => Promise<void>;
+  getPhotoUrl?: (photoId: string, size?: "full" | "thumb") => Promise<string>;
 }
 
 function formatChipValue(reading: ClimateReading): string {
@@ -116,6 +128,7 @@ function LabelClimateLine({ climate }: { climate?: RoomClimateReadings }) {
 
 export function SceneView3D({
   t,
+  language = "en",
   floor,
   allFloors = [],
   flowers,
@@ -128,11 +141,13 @@ export function SceneView3D({
   location,
   theme,
   activeLens: controlledLens,
+  initialSpotFinderTarget = null,
   onLensChange,
   onOpenFlowerDetails,
   onSwitchFloor,
   onWaterFlowersBatch,
   onUnwaterFlower,
+  getPhotoUrl,
 }: SceneView3DProps) {
   const effectiveLocation = location ?? FALLBACK_LOCATION;
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -159,6 +174,72 @@ export function SceneView3D({
   );
   const sunMode = activeLens === "sun";
   const wateringMode = activeLens === "watering";
+  const spotFinderMode = activeLens === "spot_finder";
+  const [spotTarget, setSpotTarget] = useState<SpotFinderTarget | null>(initialSpotFinderTarget);
+
+  useEffect(() => {
+    if (initialSpotFinderTarget) {
+      setSpotTarget(initialSpotFinderTarget);
+    }
+  }, [initialSpotFinderTarget]);
+
+  const effectiveAllFloors = useMemo(
+    () => (allFloors.length > 0 ? allFloors : [floor]),
+    [allFloors, floor],
+  );
+  const effectiveAllFlowers = useMemo(
+    () => (allFlowers.length > 0 ? allFlowers : flowers),
+    [allFlowers, flowers],
+  );
+
+  const effectiveSpotTarget = useMemo(() => {
+    if (spotTarget) {
+      if (spotTarget.kind === "species") return spotTarget;
+      if (effectiveAllFlowers.some((f) => f.id === spotTarget.flowerId)) {
+        return spotTarget;
+      }
+    }
+    return pickDefaultSpotFinderTarget(flowers, effectiveAllFlowers);
+  }, [spotTarget, flowers, effectiveAllFlowers]);
+
+  const resolvedSpotTarget = useMemo(
+    () =>
+      spotFinderMode
+        ? resolveSpotFinderTarget(
+            effectiveSpotTarget,
+            effectiveAllFlowers,
+            effectiveAllFloors,
+            floor.id,
+            language,
+          )
+        : null,
+    [
+      spotFinderMode,
+      effectiveSpotTarget,
+      effectiveAllFlowers,
+      effectiveAllFloors,
+      floor.id,
+      language,
+    ],
+  );
+
+  const spotGridState = useSpotFinderGrid({
+    enabled: spotFinderMode,
+    floor,
+    placeables,
+    location: effectiveLocation,
+    openingStates,
+  });
+
+  const spotMap = useMemo(() => {
+    if (!spotFinderMode || spotGridState.status !== "ready") return null;
+    return evaluateFloorSpotMap(
+      spotGridState.grid,
+      resolvedSpotTarget?.needs,
+      roomClimate,
+      zoneClimate,
+    );
+  }, [spotFinderMode, spotGridState, resolvedSpotTarget?.needs, roomClimate, zoneClimate]);
   const [runSession, setRunSession] = useState<{
     floorId: string;
     totalDue: number;
@@ -321,7 +402,24 @@ export function SceneView3D({
     });
   }, [clearUndoToast, floor.id, onUnwaterFlower, undoToast]);
 
+  const handleSelectSpotTarget = useCallback(
+    (nextTarget: SpotFinderTarget) => {
+      setSpotTarget(nextTarget);
+      if (nextTarget.kind === "flower" && onSwitchFloor) {
+        const targetFlower = effectiveAllFlowers.find((f) => f.id === nextTarget.flowerId);
+        if (targetFlower && targetFlower.floor_id !== floor.id) {
+          onSwitchFloor(targetFlower.floor_id);
+        }
+      }
+    },
+    [effectiveAllFlowers, floor.id, onSwitchFloor],
+  );
+
   onSelectPlantRef.current = (flowerId: string) => {
+    if (spotFinderMode) {
+      handleSelectSpotTarget({ kind: "flower", flowerId });
+      return;
+    }
     if (
       wateringMode &&
       !sessionWateredIds.has(flowerId) &&
@@ -419,6 +517,16 @@ export function SceneView3D({
   useEffect(() => {
     controllerRef.current?.setWateringRunWateredIds(sessionWateredIds);
   }, [sessionWateredIds]);
+
+  useEffect(() => {
+    const controller = controllerRef.current;
+    if (!controller) return;
+    if (spotFinderMode && spotMap) {
+      controller.setSpotFinderHeatmap(spotMap, resolvedSpotTarget?.highlightFlowerId ?? null);
+    } else {
+      controller.clearSpotFinderHeatmap();
+    }
+  }, [spotFinderMode, spotMap, resolvedSpotTarget?.highlightFlowerId]);
 
   useEffect(() => {
     if (isTouchDevice) return;
@@ -519,7 +627,9 @@ export function SceneView3D({
               aria-label={`${flower.name}: ${t(`status.${state}`)}`}
               onClick={(e) => {
                 e.stopPropagation();
-                if (wateringMode && isDueForWateringRun(flowerStatuses[flower.id])) {
+                if (spotFinderMode) {
+                  handleSelectSpotTarget({ kind: "flower", flowerId: flower.id });
+                } else if (wateringMode && isDueForWateringRun(flowerStatuses[flower.id])) {
                   void handleWaterPlantImmediate(flower.id);
                 } else {
                   onOpenFlowerDetails(flower.id);
@@ -531,6 +641,27 @@ export function SceneView3D({
           );
         })}
       </div>
+
+      {/* Floating Spot Finder Picker Card (top-left on desktop, above bottom dock on mobile) */}
+      {spotFinderMode && (
+        <SpotFinderCard
+          t={t}
+          language={language}
+          floor={floor}
+          allFloors={effectiveAllFloors}
+          allFlowers={effectiveAllFlowers}
+          placeables={placeables}
+          roomClimate={roomClimate}
+          zoneClimate={zoneClimate}
+          resolvedTarget={resolvedSpotTarget}
+          gridState={spotGridState}
+          spotMap={spotMap}
+          getPhotoUrl={getPhotoUrl}
+          onSelectTarget={handleSelectSpotTarget}
+          onOpenFlowerDetails={onOpenFlowerDetails}
+          onClose={() => setActiveLens("overview")}
+        />
+      )}
 
       {/* Compact 3D Utility Pill (top-right) */}
       <div className="fm-3d-hud">
@@ -752,6 +883,16 @@ export function SceneView3D({
               <span className="fm-3d-lens-badge">{visibleAlertFlowers.length}</span>
             )}
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeLens === "spot_finder"}
+            className={`fm-3d-lens-btn ${activeLens === "spot_finder" ? "fm-3d-lens-btn-active" : ""}`}
+            onClick={() => setActiveLens("spot_finder")}
+          >
+            <Sparkles size={14} aria-hidden="true" />
+            <span>{t("scene3d.lensSpotFinder")}</span>
+          </button>
         </div>
       </div>
 
@@ -782,6 +923,9 @@ export function SceneView3D({
             isDueForWateringRun(flowerStatuses[hover.id]) && (
               <span className="fm-3d-tooltip-hint">{t("scene3d.wateringTapToWater")}</span>
             )}
+          {spotFinderMode && (
+            <span className="fm-3d-tooltip-hint">{t("scene3d.spotFinderTapToSelect")}</span>
+          )}
         </div>
       )}
 
