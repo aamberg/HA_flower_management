@@ -181,6 +181,11 @@ export interface PlantPhoto {
 export interface PlantCareInfo {
   summary: string;
   light_needs?: string;
+  light_level?: "full_sun" | "bright_indirect" | "medium_indirect" | "low_light";
+  temp_min_c?: number;     // -10..45 °C
+  temp_max_c?: number;     // -10..50 °C (>= temp_min_c)
+  humidity_min_pct?: number; // 0..100 %
+  humidity_max_pct?: number; // 0..100 % (>= humidity_min_pct)
   watering_notes?: string;
   soil_needs?: string;
   suggested_watering_interval_days?: number;
@@ -291,6 +296,11 @@ Structured JSON output requested from both `ai_task.generate_data` and direct AP
   "suggested_name": "Monstera",
   "care_summary": "Bright indirect light; allow top 2-3 cm of soil to dry between waterings.",
   "light_needs": "Bright indirect light",
+  "light_level": "bright_indirect",
+  "temp_min_c": 18,
+  "temp_max_c": 29,
+  "humidity_min_pct": 50,
+  "humidity_max_pct": 80,
   "watering_notes": "Water thoroughly every 7-10 days; reduce in winter.",
   "soil_needs": "Well-draining aroid mix",
   "suggested_watering_interval_days": 7,

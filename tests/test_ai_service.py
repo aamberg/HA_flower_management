@@ -685,3 +685,104 @@ async def test_test_ai_connection_reports_success_and_hints(
     hass._http_session = _FakeClientSession(error=TimeoutError())
     with pytest.raises(AiServiceError, match=r"Hint:.*timeout"):
         await async_test_ai_connection(hass, options=options, language="en")
+
+
+def test_parse_and_clamp_structured_environmental_needs() -> None:
+    # Valid structured fields + space/hyphen normalization for light_level
+    parsed = parse_and_clamp_ai_result(
+        {
+            "care_summary": "Bright indirect light.",
+            "light_level": "Bright Indirect",
+            "temp_min_c": 18.24,
+            "temp_max_c": 27.66,
+            "humidity_min_pct": 45.4,
+            "humidity_max_pct": 75.6,
+        }
+    )
+    assert parsed["light_level"] == "bright_indirect"
+    assert parsed["temp_min_c"] == 18.2
+    assert parsed["temp_max_c"] == 27.7
+    assert parsed["humidity_min_pct"] == 45
+    assert parsed["humidity_max_pct"] == 76
+
+    # Clamping out-of-range values and swapping inverted min/max pairs
+    clamped = parse_and_clamp_ai_result(
+        {
+            "care_summary": "Desert cactus.",
+            "light_level": "full-sun",
+            "temp_min_c": 60,
+            "temp_max_c": -25,
+            "humidity_min_pct": 120,
+            "humidity_max_pct": -10,
+        }
+    )
+    assert clamped["light_level"] == "full_sun"
+    assert clamped["temp_min_c"] == -10.0
+    assert clamped["temp_max_c"] == 45.0
+    assert clamped["humidity_min_pct"] == 0
+    assert clamped["humidity_max_pct"] == 100
+
+    # Invalid types/enums are dropped cleanly without failing
+    dropped = parse_and_clamp_ai_result(
+        {
+            "care_summary": "Hardy plant.",
+            "light_level": "pitch_black",
+            "temp_min_c": True,
+            "temp_max_c": float("nan"),
+            "humidity_min_pct": "high",
+            "humidity_max_pct": float("inf"),
+        }
+    )
+    assert "light_level" not in dropped
+    assert "temp_min_c" not in dropped
+    assert "temp_max_c" not in dropped
+    assert "humidity_min_pct" not in dropped
+    assert "humidity_max_pct" not in dropped
+
+
+@pytest.mark.asyncio
+async def test_ask_ai_persists_structured_needs_on_care_info(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    from custom_components.flower_management.coordinator import FlowerManagementCoordinator
+
+    coordinator = FlowerManagementCoordinator(hass, config_entry)
+    await coordinator.async_load()
+    flower = await coordinator.async_upsert_flower(
+        {
+            "floor_id": "floor_1",
+            "name": "Calathea",
+            "species": "Goeppertia insignis",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.35,
+        }
+    )
+    flower_id = flower["id"]
+
+    async def _fake_ai_task(call: Any) -> dict[str, Any]:
+        return {
+            "data": {
+                "care_summary": "Medium indirect light and high humidity.",
+                "light_needs": "Medium indirect light",
+                "light_level": "medium_indirect",
+                "temp_min_c": 18,
+                "temp_max_c": 26,
+                "humidity_min_pct": 55,
+                "humidity_max_pct": 80,
+                "suggested_watering_interval_days": 5,
+            }
+        }
+
+    hass.services.async_register("ai_task", "generate_data", _fake_ai_task)
+
+    result = await coordinator.async_ask_ai(flower_id, language="en", apply_care_info=True)
+    assert result["light_level"] == "medium_indirect"
+    saved_care = coordinator.data["flowers"][flower_id]["care_info"]
+    assert saved_care["light_level"] == "medium_indirect"
+    assert saved_care["temp_min_c"] == 18.0
+    assert saved_care["temp_max_c"] == 26.0
+    assert saved_care["humidity_min_pct"] == 55
+    assert saved_care["humidity_max_pct"] == 80
+    await coordinator.async_unload()
