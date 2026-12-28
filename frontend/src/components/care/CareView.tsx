@@ -201,15 +201,25 @@ export function CareView({
     [floors, selectedFloorId, flowers, flowerStatuses, filter, t],
   );
 
-  // Load latest status-photo thumbnails for visible flowers.
+  const mountedRef = useRef(true);
+  const requestedThumbIdsRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
-    let cancelled = false;
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // Load latest status-photo thumbnails for visible flowers (without thumbUrls in deps).
+  useEffect(() => {
     const missing: string[] = [];
     for (const group of groups) {
       for (const item of group.items) {
         const latestPhoto =
           item.flower.photos.length > 0 ? item.flower.photos[item.flower.photos.length - 1] : null;
-        if (latestPhoto && !thumbUrls[latestPhoto.id]) {
+        if (latestPhoto && !requestedThumbIdsRef.current.has(latestPhoto.id)) {
+          requestedThumbIdsRef.current.add(latestPhoto.id);
           missing.push(latestPhoto.id);
         }
       }
@@ -219,17 +229,14 @@ export function CareView({
     for (const photoId of missing) {
       void getPhotoUrl(photoId, "thumb")
         .then((url) => {
-          if (cancelled || !url) return;
+          if (!mountedRef.current || !url) return;
           setThumbUrls((prev) => (prev[photoId] === url ? prev : { ...prev, [photoId]: url }));
         })
         .catch(() => {
-          // Fallback to botanical placeholder icon silently.
+          requestedThumbIdsRef.current.delete(photoId);
         });
     }
-    return () => {
-      cancelled = true;
-    };
-  }, [groups, getPhotoUrl, thumbUrls]);
+  }, [groups, getPhotoUrl]);
 
   const handleWater = async (flowerId: string) => {
     if (wateringIds[flowerId]) return;

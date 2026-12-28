@@ -165,12 +165,23 @@ export function FlowerDetailsDrawer({
 
   // Hero photo + lightbox state
   const heroFileInputRef = useRef<HTMLInputElement | null>(null);
+  const mountedRef = useRef(true);
+  const activeFlowerIdRef = useRef(flower.id);
+  activeFlowerIdRef.current = flower.id;
+  const requestedHeroThumbIdsRef = useRef<Set<string>>(new Set());
   const [uploadingHero, setUploadingHero] = useState(false);
   const [heroUrl, setHeroUrl] = useState("");
   const [heroLightboxOpen, setHeroLightboxOpen] = useState(false);
   const [heroLightboxId, setHeroLightboxId] = useState<string | null>(null);
   const [heroLightboxUrl, setHeroLightboxUrl] = useState("");
   const [heroThumbUrls, setHeroThumbUrls] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const latestPhoto =
     flower.photos.length > 0 ? flower.photos[flower.photos.length - 1] : undefined;
@@ -205,8 +216,10 @@ export function FlowerDetailsDrawer({
     setScanningNfc(false);
     setNfcSaveError(null);
     setLinkCopied(false);
+    requestedHeroThumbIdsRef.current.clear();
     setHeroLightboxOpen(false);
     setHeroLightboxId(null);
+    setHeroLightboxUrl("");
     setHeroThumbUrls({});
   }, [flower.id, initialTab]);
 
@@ -278,45 +291,64 @@ export function FlowerDetailsDrawer({
       setHeroLightboxOpen(false);
       return;
     }
-    void getPhotoUrl(latestPhotoId, "full").then((url) => {
-      if (!cancelled) {
-        setHeroUrl(url);
-      }
-    });
+    void getPhotoUrl(latestPhotoId, "full")
+      .then((url) => {
+        if (!cancelled) {
+          setHeroUrl(url);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHeroUrl("");
+        }
+      });
     return () => {
       cancelled = true;
     };
   }, [latestPhotoId, getPhotoUrl]);
 
-  // Load active full image & thumbnails when hero lightbox is open
+  // Load active full image when hero lightbox is open
   useEffect(() => {
     if (!heroLightboxOpen) return;
     let cancelled = false;
-    const targetId = heroLightboxId ?? latestPhoto?.id ?? null;
-    if (targetId) {
-      void getPhotoUrl(targetId, "full").then((url) => {
+    const targetId = heroLightboxId ?? latestPhotoId;
+    if (!targetId) {
+      setHeroLightboxUrl("");
+      return;
+    }
+    void getPhotoUrl(targetId, "full")
+      .then((url) => {
         if (!cancelled) setHeroLightboxUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setHeroLightboxUrl("");
       });
-    }
-    for (const photo of flower.photos) {
-      if (heroThumbUrls[photo.id]) continue;
-      void getPhotoUrl(photo.id, "thumb").then((url) => {
-        if (!cancelled && url) {
-          setHeroThumbUrls((prev) => ({ ...prev, [photo.id]: url }));
-        }
-      });
-    }
     return () => {
       cancelled = true;
     };
-  }, [
-    heroLightboxOpen,
-    heroLightboxId,
-    latestPhoto?.id,
-    flower.photos,
-    getPhotoUrl,
-    heroThumbUrls,
-  ]);
+  }, [heroLightboxOpen, heroLightboxId, latestPhotoId, getPhotoUrl]);
+
+  // Load lightbox thumbnails once per photo (without heroThumbUrls in deps)
+  useEffect(() => {
+    if (!heroLightboxOpen) return;
+    const targetFlowerId = flower.id;
+    for (const photo of flower.photos) {
+      if (requestedHeroThumbIdsRef.current.has(photo.id)) continue;
+      requestedHeroThumbIdsRef.current.add(photo.id);
+      void getPhotoUrl(photo.id, "thumb")
+        .then((url) => {
+          if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !url) return;
+          setHeroThumbUrls((prev) =>
+            prev[photo.id] === url ? prev : { ...prev, [photo.id]: url },
+          );
+        })
+        .catch(() => {
+          if (activeFlowerIdRef.current === targetFlowerId) {
+            requestedHeroThumbIdsRef.current.delete(photo.id);
+          }
+        });
+    }
+  }, [heroLightboxOpen, flower.id, flower.photos, getPhotoUrl]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

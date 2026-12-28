@@ -49,9 +49,13 @@ export function GrowthComparisonSlider({
       setBeforeUrl("");
       return;
     }
-    void getPhotoUrl(beforePhotoId, "full").then((url) => {
-      if (!cancelled) setBeforeUrl(url);
-    });
+    void getPhotoUrl(beforePhotoId, "full")
+      .then((url) => {
+        if (!cancelled) setBeforeUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setBeforeUrl("");
+      });
     return () => {
       cancelled = true;
     };
@@ -63,9 +67,13 @@ export function GrowthComparisonSlider({
       setAfterUrl("");
       return;
     }
-    void getPhotoUrl(afterPhotoId, "full").then((url) => {
-      if (!cancelled) setAfterUrl(url);
-    });
+    void getPhotoUrl(afterPhotoId, "full")
+      .then((url) => {
+        if (!cancelled) setAfterUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setAfterUrl("");
+      });
     return () => {
       cancelled = true;
     };
