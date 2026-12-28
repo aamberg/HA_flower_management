@@ -690,6 +690,7 @@ export function App({
           onDeletePhoto={store.deletePhoto}
           getPhotoUrl={store.getPhotoUrl}
           onAskAi={store.askAi}
+          onFindBetterSpot={handleFindBetterSpot}
         />
       )}
       <MobileBottomNav

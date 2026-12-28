@@ -121,6 +121,13 @@ describe("placementHealthHelpers", () => {
     expect(result.suitability.score).toBeGreaterThanOrEqual(80);
     expect(result.suitability.band).toBe("great");
     expect(result.suitability.has_issue).toBe(false);
+
+    // Direct climate prop (used by FlowerDetailsDrawer) matches roomClimate evaluation
+    const directClimateResult = evaluateFlowerPlacementHealthWithFallback(flower, {
+      climate: roomClimate.room_living,
+    });
+    expect(directClimateResult.suitability.score).toBe(result.suitability.score);
+    expect(directClimateResult.suitability.band).toBe("great");
   });
 
   it("falls back to in-memory single-point raycast when sunlight_estimate is missing and location is configured", () => {

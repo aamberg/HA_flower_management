@@ -47,6 +47,7 @@ interface FloorRaycastCacheEntry {
 export interface PlacementHealthEvalOptions {
   floors?: readonly Floor[];
   placeables?: readonly PlaceableItem[];
+  climate?: RoomClimateReadings | ZoneClimateReadings | null;
   roomClimate?: Record<string, RoomClimateReadings> | null;
   zoneClimate?: Record<string, ZoneClimateReadings> | null;
   location?: HomeLocation | null;
@@ -161,7 +162,10 @@ export function evaluateFlowerPlacementHealthWithFallback(
     options.openingStates,
     cache,
   );
-  const climate = resolveFlowerClimateMetrics(flower, options.roomClimate, options.zoneClimate);
+  const climate =
+    options.climate !== undefined
+      ? options.climate
+      : resolveFlowerClimateMetrics(flower, options.roomClimate, options.zoneClimate);
   return {
     flower_id: flower.id,
     needs,

@@ -292,6 +292,7 @@ export const en = {
   "plant.statusOkHours": "Healthy · {hours}h left",
   "plant.statusDueSoonHours": "Due Soon · {hours}h left",
   "plant.sunlightMicroclimateTitle": "Sunlight & Microclimate",
+  "plant.findBetterSpotShort": "Find spot in 3D",
   "plant.dimensionsTitle": "Physical Dimensions",
   "plant.askAi": "AskAI",
   "plant.askingAi": "Analyzing…",
