@@ -21,11 +21,15 @@ A **HACS-compatible Home Assistant Custom Integration** with a dedicated **Sideb
 
 ---
 
-## Screenshots
+## Demo
 
-| 3D Architectural View | 2D Floorplan Editor |
-| :---: | :---: |
-| ![3D Architectural View](docs/assets/view-3d.png) | ![2D Floorplan Editor](docs/assets/view-2d-editor.png) |
+<p align="center">
+  <img src="docs/assets/demo-preview.webp" alt="Flower Management for Home Assistant — 2D Editor, 3D Architectural View, Sunlight & Spot Finder, Care Dashboard, AskAI, and Dark Mode demo" width="100%" />
+</p>
+
+<p align="center">
+  <sub>2D Floorplan Editor · 3D Architectural View, Sunlight Simulation &amp; Spot Finder · Care Dashboard &amp; Photo Timeline · AskAI · Dark Mode &amp; EN/DE</sub>
+</p>
 
 ---
 
