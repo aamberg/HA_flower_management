@@ -605,5 +605,5 @@ async def test_openai_compatible_timeout_reports_clear_message(
     coordinator = await _setup_flower_with_photo(hass, config_entry)
     hass._http_session = _FakeClientSession(error=TimeoutError())
 
-    with pytest.raises(AiServiceError, match=r"timed out after 120s"):
+    with pytest.raises(AiServiceError, match=r"timed out after 300s"):
         await coordinator.async_ask_ai("f_monstera", language="de")

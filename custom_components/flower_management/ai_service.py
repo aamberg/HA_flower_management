@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import io
+import ipaddress
 import json
 import math
 import re
@@ -39,6 +40,7 @@ from .const import (
 )
 
 AI_HTTP_TIMEOUT_SECONDS = 120
+AI_LOCAL_HTTP_TIMEOUT_SECONDS = 300
 AI_MAX_RESPONSE_BYTES = 1 * 1024 * 1024  # 1 MB cap on upstream AI JSON responses
 AI_VISION_MAX_SIDE_PX = 768
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
@@ -116,12 +118,43 @@ class AiNotConfiguredError(AiServiceError):
     """Raised when neither HA ai_task nor a direct AI provider is configured."""
 
 
+def _is_local_ai_endpoint(url: str) -> bool:
+    """Return True for local/LAN AI endpoints (e.g. LM Studio, Ollama, vLLM)."""
+    parsed = urlparse(url)
+    if parsed.scheme == "http":
+        return True
+    host = (parsed.hostname or "").strip().lower()
+    if not host:
+        return False
+    if host in ("localhost", "host.docker.internal") or host.endswith(
+        (".local", ".lan", ".internal")
+    ):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return ip.is_loopback or ip.is_private or ip.is_link_local
+
+
+def _timeout_for_endpoint(url: str) -> int:
+    """Return 5 minutes for local/LAN models, 2 minutes for remote cloud APIs."""
+    return (
+        AI_LOCAL_HTTP_TIMEOUT_SECONDS
+        if _is_local_ai_endpoint(url)
+        else AI_HTTP_TIMEOUT_SECONDS
+    )
+
+
 def _format_request_error(
-    provider_label: str, err: Exception, api_key: str | None = None
+    provider_label: str,
+    err: Exception,
+    api_key: str | None = None,
+    timeout_seconds: int = AI_HTTP_TIMEOUT_SECONDS,
 ) -> str:
     """Format an HTTP client exception into a non-empty, secret-redacted message."""
     if isinstance(err, TimeoutError):
-        return f"{provider_label} request timed out after {AI_HTTP_TIMEOUT_SECONDS}s"
+        return f"{provider_label} request timed out after {timeout_seconds}s"
     detail = redact_secret(str(err).strip(), api_key)
     if not detail:
         detail = type(err).__name__
@@ -496,7 +529,8 @@ async def _call_openai_compatible_direct(
     }
 
     session = async_get_clientsession(hass)
-    timeout = aiohttp.ClientTimeout(total=AI_HTTP_TIMEOUT_SECONDS)
+    timeout_seconds = _timeout_for_endpoint(endpoint)
+    timeout = aiohttp.ClientTimeout(total=timeout_seconds)
 
     async def _post(payload: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -516,7 +550,12 @@ async def _call_openai_compatible_direct(
             raise
         except Exception as err:  # noqa: BLE001
             raise AiServiceError(
-                _format_request_error("OpenAI-compatible", err, api_key)
+                _format_request_error(
+                    "OpenAI-compatible",
+                    err,
+                    api_key,
+                    timeout_seconds=timeout_seconds,
+                )
             ) from err
 
     try:
