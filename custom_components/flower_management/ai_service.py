@@ -134,6 +134,24 @@ def validate_ai_base_url(url: str) -> str:
     return cleaned
 
 
+def resolve_openai_chat_completions_url(base_url: str | None) -> str:
+    """Resolve an OpenAI-compatible base URL into a /chat/completions endpoint.
+
+    - None/empty -> DEFAULT_OPENAI_BASE_URL + /chat/completions
+    - Bare origin (e.g. http://localhost:1234) -> <origin>/v1/chat/completions
+    - Already ends with /chat/completions -> unchanged
+    - Custom path (e.g. http://localhost:1234/v1, https://openrouter.ai/api/v1)
+      -> <url>/chat/completions
+    """
+    root_url = validate_ai_base_url(base_url or DEFAULT_OPENAI_BASE_URL)
+    path = urlparse(root_url).path.rstrip("/")
+    if path.endswith("/chat/completions"):
+        return root_url
+    if not path:
+        return f"{root_url}/v1/chat/completions"
+    return f"{root_url}/chat/completions"
+
+
 def _sanitize_untrusted_text(value: Any, max_len: int = 120) -> str:
     """Strip control characters and bound untrusted user text for AI prompts."""
     if value is None:
@@ -173,7 +191,15 @@ def parse_and_clamp_ai_result(raw: Any) -> dict[str, Any]:
         try:
             payload = json.loads(stripped)
         except json.JSONDecodeError as err:
-            raise AiServiceError("AI response was not valid JSON") from err
+            start = stripped.find("{")
+            end = stripped.rfind("}")
+            if start != -1 and end > start:
+                try:
+                    payload = json.loads(stripped[start : end + 1])
+                except json.JSONDecodeError:
+                    raise AiServiceError("AI response was not valid JSON") from err
+            else:
+                raise AiServiceError("AI response was not valid JSON") from err
 
     if not isinstance(payload, dict):
         raise AiServiceError("AI response must be a JSON object")
@@ -408,9 +434,8 @@ async def _call_openai_compatible_direct(
     base_url: str | None,
     photo_bytes: bytes | None,
 ) -> dict[str, Any]:
-    """Call an OpenAI-compatible /chat/completions endpoint (including local Ollama)."""
-    root_url = validate_ai_base_url(base_url or DEFAULT_OPENAI_BASE_URL)
-    endpoint = f"{root_url}/chat/completions"
+    """Call an OpenAI-compatible /chat/completions endpoint (including LM Studio / Ollama)."""
+    endpoint = resolve_openai_chat_completions_url(base_url)
 
     if photo_bytes:
         b64 = base64.b64encode(photo_bytes).decode("ascii")
@@ -424,7 +449,7 @@ async def _call_openai_compatible_direct(
     else:
         user_content = prompt
 
-    body = {
+    body: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "user", "content": user_content}],
         "response_format": {"type": "json_object"},
@@ -436,25 +461,39 @@ async def _call_openai_compatible_direct(
 
     session = async_get_clientsession(hass)
     timeout = aiohttp.ClientTimeout(total=AI_HTTP_TIMEOUT_SECONDS)
+
+    async def _post(payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            async with session.post(
+                endpoint,
+                json=payload,
+                headers=headers,
+                timeout=timeout,
+                allow_redirects=False,
+            ) as resp:
+                if 300 <= resp.status < 400:
+                    raise AiServiceError(
+                        "AI provider attempted an HTTP redirect (blocked for credential safety)"
+                    )
+                return await _read_bounded_json(resp, api_key=api_key)
+        except AiServiceError:
+            raise
+        except Exception as err:  # noqa: BLE001
+            raise AiServiceError(
+                f"OpenAI-compatible request failed: {redact_secret(str(err), api_key)}"
+            ) from err
+
     try:
-        async with session.post(
-            endpoint,
-            json=body,
-            headers=headers,
-            timeout=timeout,
-            allow_redirects=False,
-        ) as resp:
-            if 300 <= resp.status < 400:
-                raise AiServiceError(
-                    "AI provider attempted an HTTP redirect (blocked for credential safety)"
-                )
-            data = await _read_bounded_json(resp, api_key=api_key)
-    except AiServiceError:
-        raise
-    except Exception as err:  # noqa: BLE001
-        raise AiServiceError(
-            f"OpenAI-compatible request failed: {redact_secret(str(err), api_key)}"
-        ) from err
+        data = await _post(body)
+    except AiServiceError as err:
+        err_lower = str(err).lower()
+        if "http 400" in err_lower and (
+            "response_format" in err_lower or "json_object" in err_lower
+        ):
+            fallback_body = {k: v for k, v in body.items() if k != "response_format"}
+            data = await _post(fallback_body)
+        else:
+            raise
 
     try:
         choices = data.get("choices") or []

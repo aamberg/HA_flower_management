@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ApiClient } from "../api/ApiClient";
+import { extractErrorMessage } from "../api/errors";
 import type {
   AiPlantResult,
   AskAiInput,
@@ -99,7 +100,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
       const payload = await client.getState();
       applyPayload(payload);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(extractErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -122,7 +123,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         });
       } catch (err) {
         if (!active) return;
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
         setLoading(false);
       }
     })();
@@ -140,7 +141,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         const payload = await client.saveFloorplan(input);
         applyPayload(payload);
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
       }
     },
     [client, applyPayload],
@@ -164,7 +165,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
           }
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
       }
     },
     [client, applyPayload, state],
@@ -177,7 +178,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         const payload = await client.deleteFloor(floorId);
         applyPayload(payload);
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
       }
     },
     [client, applyPayload],
@@ -191,7 +192,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         applyPayload(result);
         return result.flower;
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
         return null;
       }
     },
@@ -205,7 +206,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         const payload = await client.deleteFlower(flowerId);
         applyPayload(payload);
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
       }
     },
     [client, applyPayload],
@@ -219,7 +220,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         applyPayload(result);
         return result.placeable;
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
         return null;
       }
     },
@@ -233,7 +234,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         const payload = await client.deletePlaceable(placeableId);
         applyPayload(payload);
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
       }
     },
     [client, applyPayload],
@@ -246,7 +247,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         const payload = await client.waterFlower(input);
         applyPayload(payload);
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
       }
     },
     [client, applyPayload],
@@ -259,7 +260,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         const payload = await client.unwaterFlower(flowerId, eventId);
         applyPayload(payload);
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
       }
     },
     [client, applyPayload],
@@ -273,7 +274,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         applyPayload(result);
         return result.flower;
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
         return null;
       }
     },
@@ -288,7 +289,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         applyPayload(result);
         return result.watered;
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
         return [];
       }
     },
@@ -303,7 +304,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         applyPayload(result);
         return result.removed_count;
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
         return 0;
       }
     },
@@ -319,7 +320,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         applyPayload(latest);
         return photo;
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
         return null;
       }
     },
@@ -334,7 +335,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         applyPayload(result);
         return result.photo;
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
         return null;
       }
     },
@@ -349,7 +350,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         const latest = await client.getState();
         applyPayload(latest);
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(extractErrorMessage(err));
       }
     },
     [client, applyPayload],
@@ -371,7 +372,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         applyPayload(latest);
         return result;
       } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
+        const message = extractErrorMessage(err);
         setError(message);
         throw new Error(message);
       }

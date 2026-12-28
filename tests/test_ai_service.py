@@ -18,6 +18,7 @@ from custom_components.flower_management.ai_service import (
     AiServiceError,
     parse_and_clamp_ai_result,
     redact_secret,
+    resolve_openai_chat_completions_url,
     validate_ai_base_url,
 )
 from custom_components.flower_management.const import (
@@ -463,3 +464,124 @@ def test_build_plant_prompt_includes_seasonal_sunlight_context() -> None:
     assert '"indirect_daylight"' in prompt
     assert '"summer_minutes": 420' in prompt
     assert '"light_level": "bright_indirect"' in prompt
+
+
+def test_resolve_openai_chat_completions_url_variants() -> None:
+    assert (
+        resolve_openai_chat_completions_url(None)
+        == "https://api.openai.com/v1/chat/completions"
+    )
+    assert (
+        resolve_openai_chat_completions_url("http://localhost:1234")
+        == "http://localhost:1234/v1/chat/completions"
+    )
+    assert (
+        resolve_openai_chat_completions_url("http://localhost:1234/")
+        == "http://localhost:1234/v1/chat/completions"
+    )
+    assert (
+        resolve_openai_chat_completions_url("http://localhost:1234/v1")
+        == "http://localhost:1234/v1/chat/completions"
+    )
+    assert (
+        resolve_openai_chat_completions_url("http://localhost:1234/v1/chat/completions")
+        == "http://localhost:1234/v1/chat/completions"
+    )
+    assert (
+        resolve_openai_chat_completions_url("https://openrouter.ai/api/v1")
+        == "https://openrouter.ai/api/v1/chat/completions"
+    )
+
+
+def test_parse_and_clamp_ai_result_extracts_embedded_json() -> None:
+    raw = (
+        "Sure! Here is the plant care advice:\n"
+        '{"care_summary": "Bright indirect light.", "suggested_watering_interval_days": 7}\n'
+        "Hope that helps!"
+    )
+    parsed = parse_and_clamp_ai_result(raw)
+    assert parsed["care_summary"] == "Bright indirect light."
+    assert parsed["suggested_watering_interval_days"] == 7
+
+
+@pytest.mark.asyncio
+async def test_openai_compatible_bare_origin_and_response_format_retry(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    """LM Studio bare origin resolves to /v1/chat/completions and retries without response_format."""
+    config_entry.options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+        CONF_AI_API_KEY: "lm-studio",
+        CONF_AI_BASE_URL: "http://localhost:1234",
+        CONF_AI_MODEL: "local-vision-model",
+    }
+    await _setup_flower_with_photo(hass, config_entry)
+
+    responses = [
+        _FakeHttpResponse(
+            400,
+            json.dumps(
+                {"error": "'response_format.type' must be 'json_schema' or 'text'"}
+            ),
+        ),
+        _FakeHttpResponse(
+            200,
+            json.dumps(
+                {
+                    "choices": [
+                        {
+                            "message": {
+                                "content": json.dumps(
+                                    {
+                                        "care_summary": "Keep soil evenly moist.",
+                                        "suggested_watering_interval_days": 8,
+                                    }
+                                )
+                            }
+                        }
+                    ]
+                }
+            ),
+        ),
+    ]
+
+    class _SequenceSession:
+        def __init__(self) -> None:
+            self.calls: list[dict[str, Any]] = []
+
+        def post(
+            self,
+            url: str,
+            *,
+            json: Any = None,
+            headers: dict[str, str] | None = None,
+            timeout: Any = None,
+            allow_redirects: bool = True,
+        ) -> _FakeHttpResponse:
+            self.calls.append({"url": url, "json": json, "allow_redirects": allow_redirects})
+            return responses.pop(0)
+
+    fake_session = _SequenceSession()
+    hass._http_session = fake_session
+
+    res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 99,
+            "type": f"{DOMAIN}/flower/ask_ai",
+            "flower_id": "f_monstera",
+            "language": "de",
+            "apply_care_info": True,
+        },
+    )
+
+    assert res["type"] == "result"
+    assert res["result"]["care_summary"] == "Keep soil evenly moist."
+    assert len(fake_session.calls) == 2
+    assert fake_session.calls[0]["url"] == "http://localhost:1234/v1/chat/completions"
+    assert "response_format" in fake_session.calls[0]["json"]
+    assert fake_session.calls[1]["url"] == "http://localhost:1234/v1/chat/completions"
+    assert "response_format" not in fake_session.calls[1]["json"]
