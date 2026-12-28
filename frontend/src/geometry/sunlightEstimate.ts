@@ -632,6 +632,131 @@ export function isSunlightRayOccluded(
   return false;
 }
 
+export interface SeasonalSolarRay {
+  dir: Vec3;
+  elevPow055: number;
+  elevPow050: number;
+}
+
+export interface SeasonalSolarTable {
+  stepMinutes: number;
+  seasons: Record<SeasonKey, SeasonalSolarRay[]>;
+}
+
+/**
+ * Precompute daylight solar ray directions for all four seasons once per floor
+ * so multi-point sampling (e.g. Spot Finder grid) avoids redundant solar math.
+ */
+export function buildSeasonalSolarTable(
+  location: HomeLocation,
+  northAngleDeg: number,
+  options?: Pick<EstimateSunlightOptions, "stepMinutes" | "year">,
+): SeasonalSolarTable {
+  const stepMin = Math.max(1, Math.round(options?.stepMinutes ?? SUNLIGHT_SAMPLE_STEP_MIN));
+  const year = options?.year ?? new Date().getUTCFullYear();
+  const seasons: Record<SeasonKey, SeasonalSolarRay[]> = {
+    spring: [],
+    summer: [],
+    autumn: [],
+    winter: [],
+  };
+
+  for (const { key, monthDay } of SEASON_DATES) {
+    const dateIso = `${String(year).padStart(4, "0")}-${monthDay}`;
+    const rays = seasons[key];
+    for (let minutes = 0; minutes < 1440; minutes += stepMin) {
+      const date = buildDateAtLocalMinutes(dateIso, minutes, location.time_zone);
+      const solarPos = computeSolarPosition(date, location.latitude, location.longitude);
+      if (!solarPos.isDaylight) continue;
+      const sinElev = Math.max(0, Math.sin(solarPos.elevationDeg * DEG_TO_RAD));
+      rays.push({
+        dir: solarPositionToLightDirection(solarPos, northAngleDeg),
+        elevPow055: Math.pow(sinElev, 0.55),
+        elevPow050: Math.pow(sinElev, 0.5),
+      });
+    }
+  }
+
+  return { stepMinutes: stepMin, seasons };
+}
+
+/**
+ * Evaluate seasonal direct and bright-indirect daily sunlight minutes at an
+ * arbitrary 3D canopy point using a pre-built occlusion scene and solar table.
+ */
+export function estimatePointSunlightWithScene(
+  origin: Vec3,
+  scene: SunlightOcclusionScene,
+  solarTable: SeasonalSolarTable,
+  computedAt?: string,
+): PlantSunlightEstimate {
+  const skyViewFactor = computeSkyViewFactor(origin, scene);
+  const plantRoomIds = findPlantRoomIds(origin.x, origin.z, scene);
+  const coupledPortals = precomputeCoupledPortals(origin, plantRoomIds, scene);
+  const stepMin = solarTable.stepMinutes;
+
+  const directResults: Record<SeasonKey, number> = {
+    spring: 0,
+    summer: 0,
+    autumn: 0,
+    winter: 0,
+  };
+  const indirectResults: Record<SeasonKey, number> = {
+    spring: 0,
+    summer: 0,
+    autumn: 0,
+    winter: 0,
+  };
+
+  for (const { key } of SEASON_DATES) {
+    const rays = solarTable.seasons[key];
+    let sunlitMinutes = 0;
+    let indirectMinutes = 0;
+
+    for (let i = 0; i < rays.length; i++) {
+      const ray = rays[i]!;
+      const lightDir = ray.dir;
+      if (!isSunlightRayOccluded(origin, lightDir, scene)) {
+        sunlitMinutes += stepMin;
+        continue;
+      }
+
+      // Shaded from direct sunbeam: estimate bright indirect daylight from
+      // sky-view factor + window/terrace portal bounce irradiance.
+      const skyScore = skyViewFactor * ray.elevPow055 * 1.4;
+      let bounceScore = 0;
+      for (let p = 0; p < coupledPortals.length; p++) {
+        const { portal, geoFactor } = coupledPortals[p]!;
+        const rawDot = portal.nx * lightDir.x + portal.nz * lightDir.z;
+        const sunIncidence =
+          portal.outwardSign === 0 ? Math.abs(rawDot) : Math.max(0, rawDot * portal.outwardSign);
+        bounceScore += geoFactor * ray.elevPow050 * (0.3 + 0.7 * sunIncidence);
+      }
+
+      if (skyScore + bounceScore >= INDIRECT_BRIGHT_THRESHOLD) {
+        indirectMinutes += stepMin;
+      }
+    }
+
+    directResults[key] = Math.max(0, Math.min(1440, Math.round(sunlitMinutes)));
+    indirectResults[key] = Math.max(0, Math.min(1440, Math.round(indirectMinutes)));
+  }
+
+  const estimate: PlantSunlightEstimate = {
+    spring_min: directResults.spring,
+    summer_min: directResults.summer,
+    autumn_min: directResults.autumn,
+    winter_min: directResults.winter,
+    spring_indirect_min: indirectResults.spring,
+    summer_indirect_min: indirectResults.summer,
+    autumn_indirect_min: indirectResults.autumn,
+    winter_indirect_min: indirectResults.winter,
+    computed_at: computedAt ?? new Date().toISOString(),
+  };
+  estimate.light_level = classifyPlantLightLevel(estimate);
+  return estimate;
+}
+
 /**
  * Estimate direct daily sunlight minutes for a plant across Spring, Summer,
  * Autumn, and Winter dates (Mar 20, Jun 21, Sep 22, Dec 21).
@@ -644,8 +769,6 @@ export function estimatePlantSeasonalSunlight(
   openingStates?: Record<string, OpeningStateReading>,
   options?: EstimateSunlightOptions,
 ): PlantSunlightEstimate {
-  const stepMin = Math.max(1, Math.round(options?.stepMinutes ?? SUNLIGHT_SAMPLE_STEP_MIN));
-  const year = options?.year ?? new Date().getUTCFullYear();
   const northAngleDeg = floor.north_angle_deg ?? 0;
 
   const fallbackHeight = Math.max(
@@ -668,73 +791,9 @@ export function estimatePlantSeasonalSunlight(
   };
 
   const scene = buildSunlightOcclusionScene(floor, placeables, openingStates);
-  const skyViewFactor = computeSkyViewFactor(origin, scene);
-  const plantRoomIds = findPlantRoomIds(origin.x, origin.z, scene);
-  const coupledPortals = precomputeCoupledPortals(origin, plantRoomIds, scene);
-
-  const directResults: Record<SeasonKey, number> = {
-    spring: 0,
-    summer: 0,
-    autumn: 0,
-    winter: 0,
-  };
-  const indirectResults: Record<SeasonKey, number> = {
-    spring: 0,
-    summer: 0,
-    autumn: 0,
-    winter: 0,
-  };
-
-  for (const { key, monthDay } of SEASON_DATES) {
-    const dateIso = `${String(year).padStart(4, "0")}-${monthDay}`;
-    let sunlitMinutes = 0;
-    let indirectMinutes = 0;
-
-    for (let minutes = 0; minutes < 1440; minutes += stepMin) {
-      const date = buildDateAtLocalMinutes(dateIso, minutes, location.time_zone);
-      const solarPos = computeSolarPosition(date, location.latitude, location.longitude);
-      if (!solarPos.isDaylight) continue;
-
-      const lightDir = solarPositionToLightDirection(solarPos, northAngleDeg);
-      if (!isSunlightRayOccluded(origin, lightDir, scene)) {
-        sunlitMinutes += stepMin;
-        continue;
-      }
-
-      // Shaded from direct sunbeam: estimate bright indirect daylight from
-      // sky-view factor + window/terrace portal bounce irradiance.
-      const sinElev = Math.max(0, Math.sin(solarPos.elevationDeg * DEG_TO_RAD));
-      const skyScore = skyViewFactor * Math.pow(sinElev, 0.55) * 1.4;
-      let bounceScore = 0;
-      const elevPow = Math.pow(sinElev, 0.5);
-      for (let p = 0; p < coupledPortals.length; p++) {
-        const { portal, geoFactor } = coupledPortals[p]!;
-        const rawDot = portal.nx * lightDir.x + portal.nz * lightDir.z;
-        const sunIncidence =
-          portal.outwardSign === 0 ? Math.abs(rawDot) : Math.max(0, rawDot * portal.outwardSign);
-        bounceScore += geoFactor * elevPow * (0.3 + 0.7 * sunIncidence);
-      }
-
-      if (skyScore + bounceScore >= INDIRECT_BRIGHT_THRESHOLD) {
-        indirectMinutes += stepMin;
-      }
-    }
-
-    directResults[key] = Math.max(0, Math.min(1440, Math.round(sunlitMinutes)));
-    indirectResults[key] = Math.max(0, Math.min(1440, Math.round(indirectMinutes)));
-  }
-
-  const estimate: PlantSunlightEstimate = {
-    spring_min: directResults.spring,
-    summer_min: directResults.summer,
-    autumn_min: directResults.autumn,
-    winter_min: directResults.winter,
-    spring_indirect_min: indirectResults.spring,
-    summer_indirect_min: indirectResults.summer,
-    autumn_indirect_min: indirectResults.autumn,
-    winter_indirect_min: indirectResults.winter,
-    computed_at: options?.computedAt ?? new Date().toISOString(),
-  };
-  estimate.light_level = classifyPlantLightLevel(estimate);
-  return estimate;
+  const solarTable = buildSeasonalSolarTable(location, northAngleDeg, {
+    stepMinutes: options?.stepMinutes,
+    year: options?.year,
+  });
+  return estimatePointSunlightWithScene(origin, scene, solarTable, options?.computedAt);
 }
