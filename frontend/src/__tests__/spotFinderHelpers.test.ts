@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { Floor, Flower, PlaceableItem, RoomClimateReadings } from "../api/types";
 import {
+  buildCreateFlowerAtSpotInput,
+  buildMoveFlowerToSpotInput,
+  computeAllFlowerFitScores,
   computeFlowerCurrentFit,
+  filterPinsExcludingCurrentSpot,
   filterSpotFinderOptions,
   formatBestMatchSummary,
   formatSpotLocationLabel,
+  formatSpotPinBadgeLabel,
+  getSpotScoreTier,
   pickDefaultSpotFinderTarget,
   resolveSpotFinderTarget,
 } from "../components/three/spotFinderHelpers";
@@ -323,5 +329,231 @@ describe("spotFinderHelpers", () => {
     const fitFromFallback = computeFlowerCurrentFit(flNoEstimate, needs, spotMap, roomClimate, {});
     expect(fitFromFallback).not.toBeNull();
     expect(fitFromFallback!.score).toBeGreaterThanOrEqual(80);
+  });
+
+  it("formats ranked callout pin labels and builds move/create flower payloads", () => {
+    const tEn = createTranslator("en");
+    const tDe = createTranslator("de");
+    const pin1: RankedSpotPin = {
+      rank: 1,
+      score: 95,
+      sample: {
+        id: "p1",
+        x: 3.1,
+        y: 1.5,
+        z: 0.75,
+        surface: "furniture",
+        room_id: "r1",
+        zone_id: null,
+        placeable_id: "furn_1",
+        sunlight: {
+          spring_min: 40,
+          summer_min: 50,
+          autumn_min: 30,
+          winter_min: 20,
+          spring_indirect_min: 200,
+          summer_indirect_min: 220,
+          autumn_indirect_min: 180,
+          winter_indirect_min: 140,
+          light_level: "bright_indirect",
+          computed_at: "2026-01-01T00:00:00Z",
+        },
+        suitability: { score: 95, band: "great", factors: null, warnings: [], has_issue: false },
+      },
+    };
+    const pin2: RankedSpotPin = {
+      ...pin1,
+      rank: 2,
+      score: 76,
+      sample: {
+        ...pin1.sample,
+        id: "p2",
+        suitability: { score: 76, band: "good", factors: null, warnings: [], has_issue: false },
+      },
+    };
+
+    expect(formatSpotPinBadgeLabel(pin1, tEn)).toBe("Best Spot · 95%");
+    expect(formatSpotPinBadgeLabel(pin2, tEn)).toBe("Good · 76%");
+    expect(formatSpotPinBadgeLabel(pin1, tDe)).toBe("Bester Platz · 95%");
+
+    const existing = makeFlower({
+      id: "fl_move",
+      name: "My Monstera",
+      floor_id: "floor_2",
+      watering_interval_days: 9,
+      adaptive_watering_enabled: true,
+      auto_water_detection_enabled: true,
+      moisture_entity_id: "sensor.soil_1",
+      moisture_low_threshold: 25,
+      nfc_tag_id: "tag_123",
+    });
+    const movePayload = buildMoveFlowerToSpotInput(existing, pin1, "floor_1");
+    expect(movePayload.flower_id).toBe("fl_move");
+    expect(movePayload.floor_id).toBe("floor_1");
+    expect(movePayload.x).toBe(3.1);
+    expect(movePayload.y).toBe(1.5);
+    expect(movePayload.z).toBe(0.75);
+    expect(movePayload.watering_interval_days).toBe(9);
+    expect(movePayload.adaptive_watering_enabled).toBe(true);
+    expect(movePayload.moisture_entity_id).toBe("sensor.soil_1");
+    expect(movePayload.nfc_tag_id).toBe("tag_123");
+    expect(movePayload.sunlight_estimate).toEqual(pin1.sample.sunlight);
+
+    const preset = PLANT_SPECIES_PRESETS.find((p) => p.id === "calathea")!;
+    const createPayload = buildCreateFlowerAtSpotInput(preset, pin1, "floor_1", "de");
+    expect(createPayload.flower_id).toBeUndefined();
+    expect(createPayload.floor_id).toBe("floor_1");
+    expect(createPayload.name).toBe("Korbmarante");
+    expect(createPayload.species).toBe(preset.botanical_name);
+    expect(createPayload.x).toBe(3.1);
+    expect(createPayload.y).toBe(1.5);
+    expect(createPayload.z).toBe(0.75);
+    expect(createPayload.care_info?.light_level).toBe(preset.light_level);
+    expect(createPayload.care_info?.humidity_min_pct).toBe(preset.humidity_min_pct);
+  });
+
+  it("classifies score tiers, sorts plants ascending by score (current floor first), and deduplicates current spot pins", () => {
+    expect(getSpotScoreTier(100)).toBe("high");
+    expect(getSpotScoreTier(90)).toBe("high");
+    expect(getSpotScoreTier(89)).toBe("mid");
+    expect(getSpotScoreTier(70)).toBe("mid");
+    expect(getSpotScoreTier(69)).toBe("low");
+    expect(getSpotScoreTier(0)).toBe("low");
+
+    const floors = makeFloors();
+    const flHigh = makeFlower({ id: "fl_high", name: "Happy Plant", floor_id: "floor_1" });
+    const flLow = makeFlower({ id: "fl_low", name: "Struggling Plant", floor_id: "floor_1" });
+    const flNull = makeFlower({ id: "fl_null", name: "Unknown Plant", floor_id: "floor_1" });
+    const flOtherLow = makeFlower({
+      id: "fl_other_low",
+      name: "Upstairs Sad",
+      floor_id: "floor_2",
+    });
+    const flOtherHigh = makeFlower({
+      id: "fl_other_high",
+      name: "Upstairs Happy",
+      floor_id: "floor_2",
+    });
+
+    const scores = new Map<string, number | null>([
+      ["fl_high", 96],
+      ["fl_low", 52],
+      ["fl_null", null],
+      ["fl_other_low", 40],
+      ["fl_other_high", 92],
+    ]);
+
+    const sorted = filterSpotFinderOptions(
+      "",
+      [flOtherHigh, flHigh, flNull, flOtherLow, flLow],
+      floors,
+      "floor_1",
+      "en",
+      scores,
+    );
+    expect(sorted.plants.map((p) => p.flower.id)).toEqual([
+      "fl_low",
+      "fl_high",
+      "fl_null",
+      "fl_other_low",
+      "fl_other_high",
+    ]);
+
+    const basePin: RankedSpotPin = {
+      rank: 1,
+      score: 98,
+      sample: {
+        id: "pin_same",
+        x: 2.0,
+        y: 2.0,
+        z: 0,
+        surface: "floor",
+        room_id: "r1",
+        zone_id: null,
+        placeable_id: null,
+        sunlight: {
+          spring_min: 30,
+          summer_min: 30,
+          autumn_min: 30,
+          winter_min: 30,
+          computed_at: "2026-01-01T00:00:00Z",
+        },
+        suitability: { score: 98, band: "great", factors: null, warnings: [], has_issue: false },
+      },
+    };
+    const farPin: RankedSpotPin = {
+      ...basePin,
+      rank: 2,
+      sample: { ...basePin.sample, id: "pin_far", x: 4.5, y: 2.0 },
+    };
+
+    const selected = makeFlower({ id: "fl_sel", name: "Sel", floor_id: "floor_1", x: 2.2, y: 2.1 });
+    const filteredPins = filterPinsExcludingCurrentSpot([basePin, farPin], selected, "floor_1");
+    expect(filteredPins.map((p) => p.sample.id)).toEqual(["pin_far"]);
+  });
+
+  it("computes fit scores for off-floor plants without persisted sunlight_estimate", () => {
+    const floor2: Floor = {
+      id: "floor_2",
+      name: "Upstairs",
+      order: 1,
+      wall_height_m: 2.5,
+      wall_thickness_m: 0.15,
+      north_angle_deg: 0,
+      vertices: {
+        v1: { id: "v1", x: 0, y: 0 },
+        v2: { id: "v2", x: 4, y: 0 },
+        v3: { id: "v3", x: 4, y: 4 },
+        v4: { id: "v4", x: 0, y: 4 },
+      },
+      walls: {
+        w1: {
+          id: "w1",
+          start_vertex_id: "v1",
+          end_vertex_id: "v2",
+          openings: [{ id: "op1", kind: "window", offset_m: 1.0, width_m: 1.8 }],
+        },
+        w2: { id: "w2", start_vertex_id: "v2", end_vertex_id: "v3", openings: [] },
+        w3: { id: "w3", start_vertex_id: "v3", end_vertex_id: "v4", openings: [] },
+        w4: { id: "w4", start_vertex_id: "v4", end_vertex_id: "v1", openings: [] },
+      },
+      rooms: {
+        r2: {
+          id: "r2",
+          name: "Upstairs Room",
+          vertex_ids: ["v1", "v2", "v3", "v4"],
+          wall_ids: ["w1", "w2", "w3", "w4"],
+        },
+      },
+      zones: {},
+    };
+    const offFloorPlant = makeFlower({
+      id: "fl_off",
+      name: "Upstairs Monstera",
+      species: "Monstera deliciosa",
+      floor_id: "floor_2",
+      room_id: "r2",
+      x: 2.0,
+      y: 1.2,
+      z: 0,
+      sunlight_estimate: null,
+    });
+
+    const scores = computeAllFlowerFitScores(
+      [offFloorPlant],
+      null,
+      {},
+      {},
+      {
+        allFloors: [floor2],
+        allPlaceables: [],
+        location: { latitude: 52.52, longitude: 13.405, time_zone: "UTC", configured: true },
+      },
+    );
+
+    const score = scores.get("fl_off");
+    expect(score).not.toBeNull();
+    expect(score).toBeGreaterThanOrEqual(0);
+    expect(score).toBeLessThanOrEqual(100);
   });
 });

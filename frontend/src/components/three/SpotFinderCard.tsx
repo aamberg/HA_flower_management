@@ -3,7 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   Floor,
   Flower,
+  HomeLocation,
   Language,
+  OpeningStateReading,
   PlaceableItem,
   RoomClimateReadings,
   ZoneClimateReadings,
@@ -15,10 +17,12 @@ import {
   type FilteredSpotFinderOptions,
   type ResolvedSpotFinderTarget,
   type SpotFinderTarget,
+  computeAllFlowerFitScores,
   computeFlowerCurrentFit,
   filterSpotFinderOptions,
   formatBestMatchSummary,
   getPresetLocalizedName,
+  getSpotScoreTier,
 } from "./spotFinderHelpers";
 import type { SpotGridState } from "./useSpotFinderGrid";
 
@@ -29,6 +33,9 @@ export interface SpotFinderCardProps {
   allFloors: Floor[];
   allFlowers: Flower[];
   placeables: PlaceableItem[];
+  allPlaceables?: PlaceableItem[];
+  openingStates?: Record<string, OpeningStateReading>;
+  location?: HomeLocation;
   roomClimate: Record<string, RoomClimateReadings>;
   zoneClimate: Record<string, ZoneClimateReadings>;
   resolvedTarget: ResolvedSpotFinderTarget | null;
@@ -205,9 +212,17 @@ function SpotFinderDropdown({
                     <span className="fm-spot-option-name">{opt.flower.name}</span>
                     {meta && <span className="fm-spot-option-meta">{meta}</span>}
                   </span>
-                  {isSelected && (
-                    <Check size={14} className="fm-spot-option-check" aria-hidden="true" />
+                  {opt.score !== null && (
+                    <span
+                      className={`fm-spot-option-score fm-spot-tier-${getSpotScoreTier(opt.score)}`}
+                      aria-label={`${opt.score}%`}
+                    >
+                      {opt.score}
+                    </span>
                   )}
+                  <span className="fm-spot-option-check-slot" aria-hidden="true">
+                    {isSelected && <Check size={14} className="fm-spot-option-check" />}
+                  </span>
                 </button>
               );
             })}
@@ -260,6 +275,9 @@ export function SpotFinderCard({
   allFloors,
   allFlowers,
   placeables,
+  allPlaceables,
+  openingStates,
+  location,
   roomClimate,
   zoneClimate,
   resolvedTarget,
@@ -343,9 +361,31 @@ export function SpotFinderCard({
     }
   }, [dropdownOpen]);
 
+  const flowerScores = useMemo(
+    () =>
+      computeAllFlowerFitScores(allFlowers, spotMap, roomClimate, zoneClimate, {
+        allFloors,
+        allPlaceables: allPlaceables ?? placeables,
+        location,
+        openingStates,
+      }),
+    [
+      allFlowers,
+      spotMap,
+      roomClimate,
+      zoneClimate,
+      allFloors,
+      allPlaceables,
+      placeables,
+      location,
+      openingStates,
+    ],
+  );
+
   const filtered = useMemo(
-    () => filterSpotFinderOptions(searchQuery, allFlowers, allFloors, floor.id, language),
-    [searchQuery, allFlowers, allFloors, floor.id, language],
+    () =>
+      filterSpotFinderOptions(searchQuery, allFlowers, allFloors, floor.id, language, flowerScores),
+    [searchQuery, allFlowers, allFloors, floor.id, language, flowerScores],
   );
 
   const bestMatch = useMemo(
@@ -446,7 +486,7 @@ export function SpotFinderCard({
           <div className="fm-spot-flower-footer">
             {currentFit && (
               <span
-                className={`fm-spot-current-fit fm-spot-fit-${currentFit.band}`}
+                className={`fm-spot-current-fit fm-spot-tier-${getSpotScoreTier(currentFit.score)}`}
                 data-testid="spot-finder-current-fit"
               >
                 {t("scene3d.spotFinderCurrentFit", { score: currentFit.score })}

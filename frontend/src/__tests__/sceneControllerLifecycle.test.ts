@@ -558,4 +558,46 @@ describe("SceneController lifecycle, sunlight baker, and pointer handling", () =
     controller.dispose();
     expect(controller.getLifecycleState()).toBe("disposed");
   });
+
+  it("hides room labels and projects Spot Finder callout pins when Spot Finder mode is active", () => {
+    const container = new FakeContainer();
+    const controller = new SceneController(container as unknown as HTMLElement, "light", {
+      onSelectFlower: vi.fn(),
+      onHoverChange: vi.fn(),
+    });
+    const floor1 = makeFloorWithWindow();
+    controller.setFloorplan(floor1);
+
+    // MockOrbitControls.update() doesn't orient the camera, so aim it at the room center
+    const cam = (controller as unknown as { camera: THREE.PerspectiveCamera }).camera;
+    cam.lookAt(2.5, 0.4, 2.0);
+    cam.updateMatrixWorld();
+
+    const roomEl = { style: { visibility: "hidden", transform: "" } } as unknown as HTMLElement;
+    const pinEl = { style: { visibility: "hidden", transform: "" } } as unknown as HTMLElement;
+    controller.registerRoomLabelElement("r1", roomEl);
+    controller.registerSpotPinElement("pin_1", pinEl);
+    controller.setSpotPinAnchors([{ id: "pin_1", x: 2.5, y: 0.75, z: 2.0 }]);
+
+    const tickFn = (controller as unknown as { tick: (ms: number) => void }).tick;
+
+    // Overview mode: room label visible
+    tickFn(performance.now());
+    expect(roomEl.style.visibility).toBe("visible");
+
+    // Spot Finder mode: room label hidden, callout pin projected & visible
+    controller.setSpotFinderMode(true);
+    tickFn(performance.now() + 16);
+    expect(roomEl.style.visibility).toBe("hidden");
+    expect(pinEl.style.visibility).toBe("visible");
+    expect(pinEl.style.transform).toContain("translate3d(");
+
+    // Leaving Spot Finder mode restores room labels
+    controller.setSpotFinderMode(false);
+    controller.setSpotPinAnchors([]);
+    tickFn(performance.now() + 32);
+    expect(roomEl.style.visibility).toBe("visible");
+
+    controller.dispose();
+  });
 });

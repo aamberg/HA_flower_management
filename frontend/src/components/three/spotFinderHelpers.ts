@@ -10,9 +10,12 @@ import { resolveFlowerClimateMetrics } from "../../api/status";
 import type {
   Floor,
   Flower,
+  HomeLocation,
   Language,
+  OpeningStateReading,
   PlaceableItem,
   RoomClimateReadings,
+  UpsertFlowerInput,
   ZoneClimateReadings,
 } from "../../api/types";
 import { getFurnitureItem } from "../../furniture/catalog";
@@ -23,8 +26,20 @@ import {
   presetToEnvironmentNeeds,
   resolveFlowerEnvironmentNeeds,
 } from "../../geometry/plantNeeds";
-import type { FloorSpotMap, RankedSpotPin } from "../../geometry/spotSampler";
+import {
+  DEFAULT_CANOPY_OFFSET_M,
+  DEFAULT_SPOT_SUNLIGHT_STEP_MIN,
+  type FloorSpotMap,
+  type RankedSpotPin,
+} from "../../geometry/spotSampler";
 import { type SpotSuitabilityBand, scoreSpotSuitability } from "../../geometry/spotSuitability";
+import {
+  type SeasonalSolarTable,
+  type SunlightOcclusionScene,
+  buildSeasonalSolarTable,
+  buildSunlightOcclusionScene,
+  estimatePointSunlightWithScene,
+} from "../../geometry/sunlightEstimate";
 import type { Translator } from "../../i18n";
 
 export type SpotFinderTarget =
@@ -41,11 +56,26 @@ export interface ResolvedSpotFinderTarget {
   highlightFlowerId: string | null;
 }
 
+export type SpotScoreTier = "high" | "mid" | "low";
+
+/**
+ * Classify a 0..100 suitability score into visual highlight tiers:
+ * - `high` (green): 90–100%
+ * - `mid` (yellow): 70–89%
+ * - `low` (red): < 70%
+ */
+export function getSpotScoreTier(score: number): SpotScoreTier {
+  if (score >= 90) return "high";
+  if (score >= 70) return "mid";
+  return "low";
+}
+
 export interface SpotFinderPlantOption {
   flower: Flower;
   floorName: string;
   locationLabel: string | null;
   isCurrentFloor: boolean;
+  score: number | null;
 }
 
 export interface FilteredSpotFinderOptions {
@@ -126,7 +156,8 @@ export function resolveSpotFinderTarget(
 
 /**
  * Filter and sort `"Your Plants"` and `"Species Presets"` for the searchable
- * grouped picker. Current-floor plants appear first.
+ * grouped picker. Current-floor plants appear first, sorted by ascending fit
+ * score (lowest-scoring / most-mismatched plants first; unknown scores last).
  */
 export function filterSpotFinderOptions(
   query: string,
@@ -134,6 +165,7 @@ export function filterSpotFinderOptions(
   allFloors: readonly Floor[],
   currentFloorId: string,
   language: Language,
+  flowerScores?: ReadonlyMap<string, number | null>,
 ): FilteredSpotFinderOptions {
   const q = query.trim().toLowerCase();
   const floorById = new Map<string, Floor>();
@@ -161,12 +193,21 @@ export function filterSpotFinderOptions(
       floorName,
       locationLabel,
       isCurrentFloor: flower.floor_id === currentFloorId,
+      score: flowerScores?.get(flower.id) ?? null,
     });
   }
 
   plants.sort((a, b) => {
     if (a.isCurrentFloor !== b.isCurrentFloor) {
       return a.isCurrentFloor ? -1 : 1;
+    }
+    const aHas = a.score !== null;
+    const bHas = b.score !== null;
+    if (aHas !== bHas) {
+      return aHas ? -1 : 1;
+    }
+    if (a.score !== null && b.score !== null && a.score !== b.score) {
+      return a.score - b.score;
     }
     return a.flower.name.localeCompare(b.flower.name);
   });
@@ -322,5 +363,190 @@ export function computeFlowerCurrentFit(
   return {
     score: result.score,
     band: result.band,
+  };
+}
+
+export interface ComputeAllFlowerScoresOptions {
+  allFloors?: readonly Floor[];
+  allPlaceables?: readonly PlaceableItem[];
+  location?: HomeLocation | null;
+  openingStates?: Record<string, OpeningStateReading>;
+}
+
+/**
+ * Compute current fit scores (0..100 or null) for every plant in `allFlowers`,
+ * including off-floor plants that do not yet have a persisted `sunlight_estimate`
+ * (lazily raycasting their single point once per off-floor floor).
+ */
+export function computeAllFlowerFitScores(
+  allFlowers: readonly Flower[],
+  spotMap: FloorSpotMap | null,
+  roomClimate: Record<string, RoomClimateReadings>,
+  zoneClimate: Record<string, ZoneClimateReadings>,
+  options?: ComputeAllFlowerScoresOptions,
+): Map<string, number | null> {
+  const scores = new Map<string, number | null>();
+  const floorById = new Map<string, Floor>();
+  for (const fl of options?.allFloors ?? []) {
+    floorById.set(fl.id, fl);
+  }
+  const offFloorCache = new Map<
+    string,
+    { scene: SunlightOcclusionScene; solarTable: SeasonalSolarTable; wallHeightM: number }
+  >();
+  const location = options?.location;
+
+  for (const flower of allFlowers) {
+    const needs = resolveFlowerEnvironmentNeeds(flower);
+    if (!needs) {
+      scores.set(flower.id, null);
+      continue;
+    }
+
+    const fit = computeFlowerCurrentFit(flower, needs, spotMap, roomClimate, zoneClimate);
+    if (fit) {
+      scores.set(flower.id, fit.score);
+      continue;
+    }
+
+    // Off-floor plant without a persisted sunlight_estimate: evaluate its single point
+    if (location?.configured) {
+      const targetFloor = floorById.get(flower.floor_id);
+      if (targetFloor) {
+        let cached = offFloorCache.get(targetFloor.id);
+        if (!cached) {
+          const floorPlaceables = (options?.allPlaceables ?? []).filter(
+            (p) => p.floor_id === targetFloor.id,
+          );
+          const scene = buildSunlightOcclusionScene(
+            targetFloor,
+            floorPlaceables,
+            options?.openingStates,
+          );
+          const solarTable = buildSeasonalSolarTable(location, targetFloor.north_angle_deg ?? 0, {
+            stepMinutes: DEFAULT_SPOT_SUNLIGHT_STEP_MIN,
+          });
+          const wallHeightM = targetFloor.wall_height_m > 0 ? targetFloor.wall_height_m : 2.5;
+          cached = { scene, solarTable, wallHeightM };
+          offFloorCache.set(targetFloor.id, cached);
+        }
+        const canopyY = Math.min(
+          cached.wallHeightM - 0.1,
+          Math.max(0.1, (flower.z ?? 0) + DEFAULT_CANOPY_OFFSET_M),
+        );
+        const sunlight = estimatePointSunlightWithScene(
+          { x: flower.x, y: canopyY, z: flower.y },
+          cached.scene,
+          cached.solarTable,
+        );
+        const climate = resolveFlowerClimateMetrics(flower, roomClimate, zoneClimate);
+        const result = scoreSpotSuitability(sunlight, climate, needs);
+        scores.set(flower.id, result.score);
+        continue;
+      }
+    }
+
+    scores.set(flower.id, null);
+  }
+  return scores;
+}
+
+export const CURRENT_SPOT_DEDUP_RADIUS_M = 0.65;
+
+/**
+ * Exclude any ranked Best/Great/Good callout pin that sits at the same spot
+ * as the selected flower's Current Spot marker on `currentFloorId`.
+ */
+export function filterPinsExcludingCurrentSpot(
+  pins: readonly RankedSpotPin[],
+  flower: Flower | null,
+  currentFloorId: string,
+  minDistM: number = CURRENT_SPOT_DEDUP_RADIUS_M,
+): RankedSpotPin[] {
+  if (!flower || flower.floor_id !== currentFloorId) {
+    return [...pins];
+  }
+  return pins.filter(
+    (pin) => Math.hypot(pin.sample.x - flower.x, pin.sample.y - flower.y) >= minDistM,
+  );
+}
+
+/**
+ * Format the compact callout pin pill text (e.g. "Best Spot · 95%", "Good · 84%").
+ */
+export function formatSpotPinBadgeLabel(pin: RankedSpotPin, t: Translator): string {
+  if (pin.rank === 1) {
+    return t("scene3d.spotPinBest", { score: pin.score });
+  }
+  const band = pin.sample.suitability.band;
+  if (band === "great") return t("scene3d.spotPinGreat", { score: pin.score });
+  if (band === "good") return t("scene3d.spotPinGood", { score: pin.score });
+  if (band === "fair") return t("scene3d.spotPinFair", { score: pin.score });
+  return t("scene3d.spotPinPoor", { score: pin.score });
+}
+
+/**
+ * Build an `UpsertFlowerInput` payload that moves an existing plant to a
+ * ranked Spot Finder candidate (preserving all care/sensor/schedule fields).
+ */
+export function buildMoveFlowerToSpotInput(
+  flower: Flower,
+  pin: RankedSpotPin,
+  floorId: string,
+): UpsertFlowerInput {
+  return {
+    flower_id: flower.id,
+    floor_id: floorId,
+    name: flower.name,
+    species: flower.species ?? null,
+    x: pin.sample.x,
+    y: pin.sample.y,
+    z: pin.sample.z,
+    diameter_m: flower.diameter_m,
+    height_m: flower.height_m ?? null,
+    watering_interval_days: flower.watering_interval_days,
+    adaptive_watering_enabled: flower.adaptive_watering_enabled,
+    auto_water_detection_enabled: flower.auto_water_detection_enabled,
+    due_soon_hours: flower.due_soon_hours,
+    moisture_entity_id: flower.moisture_entity_id,
+    moisture_low_threshold: flower.moisture_low_threshold,
+    care_info: flower.care_info,
+    sunlight_estimate: pin.sample.sunlight,
+    nfc_tag_id: flower.nfc_tag_id ?? null,
+  };
+}
+
+/**
+ * Build an `UpsertFlowerInput` payload that creates a new plant from a curated
+ * species preset at a ranked Spot Finder candidate.
+ */
+export function buildCreateFlowerAtSpotInput(
+  preset: PlantSpeciesPreset,
+  pin: RankedSpotPin,
+  floorId: string,
+  language: Language,
+): UpsertFlowerInput {
+  return {
+    floor_id: floorId,
+    name: getPresetLocalizedName(preset, language),
+    species: preset.botanical_name,
+    x: pin.sample.x,
+    y: pin.sample.y,
+    z: pin.sample.z,
+    diameter_m: 0.35,
+    watering_interval_days: 7,
+    due_soon_hours: 24,
+    care_info: {
+      summary: "",
+      language,
+      updated_at: new Date().toISOString(),
+      source: "manual",
+      light_level: preset.light_level,
+      temp_min_c: preset.temp_min_c,
+      temp_max_c: preset.temp_max_c,
+      humidity_min_pct: preset.humidity_min_pct,
+      humidity_max_pct: preset.humidity_max_pct,
+    },
+    sunlight_estimate: pin.sample.sunlight,
   };
 }
