@@ -25,11 +25,20 @@ import type {
 
 const DOMAIN = "flower_management";
 
+interface ManagedSubscription {
+  onUpdate: (state: FlowerManagementStatePayload) => void;
+  connection: NonNullable<HomeAssistant["connection"]> | null;
+  unsub: (() => void) | null;
+  connecting: boolean;
+  cancelled: boolean;
+}
+
 export class HaApiClient implements ApiClient {
   private hass: HomeAssistant;
   private photoObjectUrls = new Map<string, string>();
   private inFlightPhotoFetches = new Map<string, Promise<string>>();
   private deletedPhotoIds = new Set<string>();
+  private subscriptions = new Set<ManagedSubscription>();
   private disposed = false;
 
   constructor(hass: HomeAssistant) {
@@ -38,16 +47,68 @@ export class HaApiClient implements ApiClient {
 
   public setHass(hass: HomeAssistant): void {
     this.hass = hass;
+    if (this.disposed || !hass.connection?.subscribeMessage) {
+      return;
+    }
+    for (const entry of this.subscriptions) {
+      if (
+        !entry.cancelled &&
+        !entry.connecting &&
+        (!entry.unsub || entry.connection !== hass.connection)
+      ) {
+        void this.attachSubscription(entry).catch(() => undefined);
+      }
+    }
   }
 
   public dispose(): void {
     this.disposed = true;
+    for (const entry of this.subscriptions) {
+      entry.cancelled = true;
+      entry.unsub?.();
+      entry.unsub = null;
+      entry.connection = null;
+    }
+    this.subscriptions.clear();
     for (const url of this.photoObjectUrls.values()) {
       URL.revokeObjectURL(url);
     }
     this.photoObjectUrls.clear();
     this.inFlightPhotoFetches.clear();
     this.deletedPhotoIds.clear();
+  }
+
+  private async attachSubscription(entry: ManagedSubscription): Promise<void> {
+    if (this.disposed || entry.cancelled || entry.connecting) {
+      return;
+    }
+    const conn = this.hass.connection;
+    if (!conn?.subscribeMessage) {
+      return;
+    }
+    if (entry.unsub && entry.connection === conn) {
+      return;
+    }
+    entry.connecting = true;
+    try {
+      const unsub = await conn.subscribeMessage<FlowerManagementStatePayload>(
+        (msg) => {
+          if (!this.disposed && !entry.cancelled) {
+            entry.onUpdate(msg);
+          }
+        },
+        { type: `${DOMAIN}/subscribe` },
+      );
+      if (this.disposed || entry.cancelled) {
+        unsub();
+        return;
+      }
+      entry.unsub?.();
+      entry.connection = conn;
+      entry.unsub = unsub;
+    } finally {
+      entry.connecting = false;
+    }
   }
 
   async getState(): Promise<FlowerManagementStatePayload> {
@@ -57,13 +118,27 @@ export class HaApiClient implements ApiClient {
   }
 
   async subscribe(onUpdate: (state: FlowerManagementStatePayload) => void): Promise<() => void> {
-    if (!this.hass.connection?.subscribeMessage) {
+    if (this.disposed) {
       return () => undefined;
     }
-    return this.hass.connection.subscribeMessage<FlowerManagementStatePayload>(
-      (msg) => onUpdate(msg),
-      { type: `${DOMAIN}/subscribe` },
-    );
+    const entry: ManagedSubscription = {
+      onUpdate,
+      connection: null,
+      unsub: null,
+      connecting: false,
+      cancelled: false,
+    };
+    this.subscriptions.add(entry);
+    if (this.hass.connection?.subscribeMessage) {
+      await this.attachSubscription(entry);
+    }
+    return () => {
+      entry.cancelled = true;
+      this.subscriptions.delete(entry);
+      entry.unsub?.();
+      entry.unsub = null;
+      entry.connection = null;
+    };
   }
 
   async saveFloorplan(input: SaveFloorplanInput): Promise<FlowerManagementStatePayload> {

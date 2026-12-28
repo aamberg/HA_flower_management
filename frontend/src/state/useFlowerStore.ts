@@ -24,9 +24,19 @@ import type {
   WaterFlowerInput,
   WaterFlowersBatchInput,
 } from "../api/types";
+import {
+  MutationErrorTracker,
+  PayloadSyncGuard,
+  type StoreErrorRecord,
+  type StoreLoadState,
+  startStoreConnection,
+} from "./storeLifecycle";
+
+export type { StoreLoadState } from "./storeLifecycle";
 
 export interface FlowerStore {
   state: FlowerManagementStatePayload | null;
+  loadState: StoreLoadState;
   loading: boolean;
   error: string | null;
   activeView: ViewMode;
@@ -65,12 +75,28 @@ export interface FlowerStore {
 
 export function useFlowerStore(client: ApiClient): FlowerStore {
   const [state, setState] = useState<FlowerManagementStatePayload | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loadState, setLoadState] = useState<StoreLoadState>("loading");
+  const [errorRecord, setErrorRecord] = useState<StoreErrorRecord | null>(null);
   const [activeView, setActiveView] = useState<ViewMode>("3d");
   const [startedEmpty, setStartedEmpty] = useState<boolean>(false);
   const hasInitializedLandingRef = useRef<boolean>(false);
   const [activeFloorId, setActiveFloorId] = useState<string | null>(null);
+  const [connectEpoch, setConnectEpoch] = useState<number>(0);
+
+  const syncGuardRef = useRef<PayloadSyncGuard>(new PayloadSyncGuard());
+  const errorTrackerRef = useRef<MutationErrorTracker>(new MutationErrorTracker());
+  const loadStateRef = useRef<StoreLoadState>(loadState);
+  loadStateRef.current = loadState;
+
+  const recordError = useCallback((err: unknown): string => {
+    const message = extractErrorMessage(err);
+    setErrorRecord(errorTrackerRef.current.createError(message));
+    return message;
+  }, []);
+
+  const clearErrorOnSuccess = useCallback((opStartSeq: number) => {
+    setErrorRecord((prev) => errorTrackerRef.current.clearOnSuccess(prev, opStartSeq));
+  }, []);
 
   const applyPayload = useCallback((payload: FlowerManagementStatePayload) => {
     setState(payload);
@@ -91,67 +117,80 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     });
   }, []);
 
+  const applyPayloadIfFresh = useCallback(
+    (payload: FlowerManagementStatePayload, requestSeq: number) => {
+      if (syncGuardRef.current.shouldApply(requestSeq)) {
+        applyPayload(payload);
+      }
+    },
+    [applyPayload],
+  );
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: connectEpoch intentionally re-runs initial connect+subscribe on Retry
+  useEffect(() => {
+    setLoadState("loading");
+    const opStart = errorTrackerRef.current.beginOperation();
+    const session = startStoreConnection({
+      getState: () => client.getState(),
+      subscribe: (onUpdate) => client.subscribe(onUpdate),
+      syncGuard: syncGuardRef.current,
+      onPayload: applyPayload,
+      onReady: () => {
+        clearErrorOnSuccess(opStart);
+        setLoadState("ready");
+      },
+      onError: (err) => {
+        recordError(err);
+        setLoadState((prev) => (prev === "ready" ? "ready" : "error"));
+      },
+    });
+    return () => {
+      session.dispose();
+    };
+  }, [client, connectEpoch, applyPayload, clearErrorOnSuccess, recordError]);
+
   const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+    if (loadStateRef.current === "error") {
+      setErrorRecord(null);
+      setConnectEpoch((n) => n + 1);
+      return;
+    }
+    const opStart = errorTrackerRef.current.beginOperation();
+    const requestSeq = syncGuardRef.current.beginRequest();
     try {
       const payload = await client.getState();
-      applyPayload(payload);
+      applyPayloadIfFresh(payload, requestSeq);
+      clearErrorOnSuccess(opStart);
+      setLoadState("ready");
     } catch (err) {
-      setError(extractErrorMessage(err));
-    } finally {
-      setLoading(false);
+      recordError(err);
     }
-  }, [client, applyPayload]);
-
-  useEffect(() => {
-    let active = true;
-    let unsubscribe: (() => void) | undefined;
-
-    void (async () => {
-      try {
-        const payload = await client.getState();
-        if (!active) return;
-        applyPayload(payload);
-        setLoading(false);
-        unsubscribe = await client.subscribe((next) => {
-          if (active) {
-            applyPayload(next);
-          }
-        });
-      } catch (err) {
-        if (!active) return;
-        setError(extractErrorMessage(err));
-        setLoading(false);
-      }
-    })();
-
-    return () => {
-      active = false;
-      unsubscribe?.();
-    };
-  }, [client, applyPayload]);
+  }, [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError]);
 
   const saveFloorplan = useCallback(
     async (input: SaveFloorplanInput) => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const payload = await client.saveFloorplan(input);
-        applyPayload(payload);
+        applyPayloadIfFresh(payload, requestSeq);
+        clearErrorOnSuccess(opStart);
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const upsertFloor = useCallback(
     async (input: UpsertFloorInput) => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const prevIds = new Set(state?.data.floors.map((floor) => floor.id) ?? []);
         const payload = await client.upsertFloor(input);
-        applyPayload(payload);
+        applyPayloadIfFresh(payload, requestSeq);
+        clearErrorOnSuccess(opStart);
         if (!input.floor_id) {
           const added = payload.data.floors.find((floor) => !prevIds.has(floor.id));
           if (added) {
@@ -159,199 +198,224 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
           }
         }
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
       }
     },
-    [client, applyPayload, state],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError, state],
   );
 
   const deleteFloor = useCallback(
     async (floorId: string) => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const payload = await client.deleteFloor(floorId);
-        applyPayload(payload);
+        applyPayloadIfFresh(payload, requestSeq);
+        clearErrorOnSuccess(opStart);
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const upsertFlower = useCallback(
     async (input: UpsertFlowerInput, options?: { rethrow?: boolean }): Promise<Flower | null> => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const result = await client.upsertFlower(input);
-        applyPayload(result);
+        applyPayloadIfFresh(result, requestSeq);
+        clearErrorOnSuccess(opStart);
         return result.flower;
       } catch (err) {
-        const message = extractErrorMessage(err);
-        setError(message);
+        const message = recordError(err);
         if (options?.rethrow) {
           throw new Error(message);
         }
         return null;
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const deleteFlower = useCallback(
     async (flowerId: string) => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const payload = await client.deleteFlower(flowerId);
-        applyPayload(payload);
+        applyPayloadIfFresh(payload, requestSeq);
+        clearErrorOnSuccess(opStart);
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const upsertPlaceable = useCallback(
     async (input: UpsertPlaceableInput): Promise<PlaceableItem | null> => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const result = await client.upsertPlaceable(input);
-        applyPayload(result);
+        applyPayloadIfFresh(result, requestSeq);
+        clearErrorOnSuccess(opStart);
         return result.placeable;
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
         return null;
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const deletePlaceable = useCallback(
     async (placeableId: string) => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const payload = await client.deletePlaceable(placeableId);
-        applyPayload(payload);
+        applyPayloadIfFresh(payload, requestSeq);
+        clearErrorOnSuccess(opStart);
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const waterFlower = useCallback(
     async (input: WaterFlowerInput) => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const payload = await client.waterFlower(input);
-        applyPayload(payload);
+        applyPayloadIfFresh(payload, requestSeq);
+        clearErrorOnSuccess(opStart);
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const unwaterFlower = useCallback(
     async (flowerId: string, eventId: string) => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const payload = await client.unwaterFlower(flowerId, eventId);
-        applyPayload(payload);
+        applyPayloadIfFresh(payload, requestSeq);
+        clearErrorOnSuccess(opStart);
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const snoozeFlower = useCallback(
     async (input: SnoozeFlowerInput): Promise<Flower | null> => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const result = await client.snoozeFlower(input);
-        applyPayload(result);
+        applyPayloadIfFresh(result, requestSeq);
+        clearErrorOnSuccess(opStart);
         return result.flower;
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
         return null;
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const waterFlowersBatch = useCallback(
     async (input: WaterFlowersBatchInput): Promise<WaterBatchEventRef[]> => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const result = await client.waterFlowersBatch(input);
-        applyPayload(result);
+        applyPayloadIfFresh(result, requestSeq);
+        clearErrorOnSuccess(opStart);
         return result.watered;
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
         return [];
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const unwaterFlowersBatch = useCallback(
     async (events: WaterBatchEventRef[]): Promise<number> => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const result = await client.unwaterFlowersBatch(events);
-        applyPayload(result);
+        applyPayloadIfFresh(result, requestSeq);
+        clearErrorOnSuccess(opStart);
         return result.removed_count;
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
         return 0;
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const uploadPhoto = useCallback(
     async (flowerId: string, file: File): Promise<PlantPhoto | null> => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
       try {
         const photo = await client.uploadPhoto(flowerId, file);
+        const requestSeq = syncGuardRef.current.beginRequest();
         const latest = await client.getState();
-        applyPayload(latest);
+        applyPayloadIfFresh(latest, requestSeq);
+        clearErrorOnSuccess(opStart);
         return photo;
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
         return null;
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const updatePhoto = useCallback(
     async (input: UpdatePhotoInput): Promise<PlantPhoto | null> => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const result = await client.updatePhoto(input);
-        applyPayload(result);
+        applyPayloadIfFresh(result, requestSeq);
+        clearErrorOnSuccess(opStart);
         return result.photo;
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
         return null;
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const deletePhoto = useCallback(
     async (photoId: string) => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
       try {
         await client.deletePhoto(photoId);
+        const requestSeq = syncGuardRef.current.beginRequest();
         const latest = await client.getState();
-        applyPayload(latest);
+        applyPayloadIfFresh(latest, requestSeq);
+        clearErrorOnSuccess(opStart);
       } catch (err) {
-        setError(extractErrorMessage(err));
+        recordError(err);
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const getPhotoUrl = useCallback(
@@ -363,19 +427,20 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
 
   const askAi = useCallback(
     async (input: AskAiInput): Promise<AiPlantResult | null> => {
-      setError(null);
+      const opStart = errorTrackerRef.current.beginOperation();
       try {
         const result = await client.askAi(input);
+        const requestSeq = syncGuardRef.current.beginRequest();
         const latest = await client.getState();
-        applyPayload(latest);
+        applyPayloadIfFresh(latest, requestSeq);
+        clearErrorOnSuccess(opStart);
         return result;
       } catch (err) {
-        const message = extractErrorMessage(err);
-        setError(message);
+        const message = recordError(err);
         throw new Error(message);
       }
     },
-    [client, applyPayload],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
   const listMoistureSensors = useCallback(() => {
@@ -414,8 +479,9 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
 
   return {
     state,
-    loading,
-    error,
+    loadState,
+    loading: loadState === "loading",
+    error: errorRecord?.message ?? null,
     activeView,
     setActiveView,
     startedEmpty,

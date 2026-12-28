@@ -1,6 +1,8 @@
 export const en = {
   "app.title": "Flower Management",
   "app.loading": "Loading floorplan…",
+  "app.loadErrorTitle": "Could not load floorplan",
+  "app.retry": "Retry",
   "app.errorPrefix": "Error:",
   "app.devBadge": "Dev Mode",
   "app.openMenu": "Open menu",

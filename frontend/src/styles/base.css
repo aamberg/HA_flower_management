@@ -181,6 +181,30 @@
   border-radius: 12px;
 }
 
+.fm-load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  margin: 32px auto;
+  border-style: solid;
+  border-color: var(--fm-status-overdue-bg);
+}
+
+.fm-load-error-title {
+  margin: 0;
+  color: var(--fm-text);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.fm-load-error-detail {
+  margin: 0;
+  color: var(--fm-status-overdue);
+  font-size: 13px;
+}
+
 /* Inline forms, icon buttons & danger buttons */
 
 .fm-input {

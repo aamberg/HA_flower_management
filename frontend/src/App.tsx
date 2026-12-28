@@ -479,13 +479,27 @@ export function App({
         onToggleLanguage={onToggleLanguage}
       />
 
-      {store.error && (
+      {store.error && store.state && (
         <div className="fm-error-bar" role="alert">
           {t("app.errorPrefix")} {store.error}
         </div>
       )}
 
-      {store.loading || !store.state || !store.activeFloor ? (
+      {store.loadState === "error" && !store.state ? (
+        <main className="fm-main">
+          <div className="fm-empty fm-load-error" role="alert">
+            <p className="fm-load-error-title">{t("app.loadErrorTitle")}</p>
+            {store.error && <p className="fm-load-error-detail">{store.error}</p>}
+            <button
+              type="button"
+              className="fm-btn fm-btn-primary"
+              onClick={() => void store.refresh()}
+            >
+              {t("app.retry")}
+            </button>
+          </div>
+        </main>
+      ) : store.loadState === "loading" || !store.state || !store.activeFloor ? (
         <main className="fm-main">
           <div className="fm-empty">{t("app.loading")}</div>
         </main>
