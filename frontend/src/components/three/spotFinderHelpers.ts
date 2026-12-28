@@ -24,6 +24,7 @@ import {
   resolveFlowerEnvironmentNeeds,
 } from "../../geometry/plantNeeds";
 import type { FloorSpotMap, RankedSpotPin } from "../../geometry/spotSampler";
+import { type SpotSuitabilityBand, scoreSpotSuitability } from "../../geometry/spotSuitability";
 import type { Translator } from "../../i18n";
 
 export type SpotFinderTarget =
@@ -273,5 +274,53 @@ export function formatBestMatchSummary(
     location,
     metrics: metricParts.join(", "),
     score: best.score,
+  };
+}
+
+export interface FlowerCurrentFit {
+  score: number;
+  band: SpotSuitabilityBand;
+}
+
+/**
+ * Compute the current placement suitability percentage for an existing flower.
+ * Uses the flower's persisted `sunlight_estimate` when available, or falls back
+ * to the nearest sample in the current floor's `FloorSpotMap`.
+ */
+export function computeFlowerCurrentFit(
+  flower: Flower | null,
+  needs: PlantEnvironmentNeeds | null,
+  spotMap: FloorSpotMap | null,
+  roomClimate: Record<string, RoomClimateReadings>,
+  zoneClimate: Record<string, ZoneClimateReadings>,
+): FlowerCurrentFit | null {
+  if (!flower || !needs) return null;
+
+  let sunlight = flower.sunlight_estimate ?? null;
+  if (!sunlight && spotMap && spotMap.floor_id === flower.floor_id && spotMap.samples.length > 0) {
+    const preferFurniture = (flower.z ?? 0) > 0.05;
+    let bestDist = Number.POSITIVE_INFINITY;
+    let bestSample = spotMap.samples[0]!;
+    for (const s of spotMap.samples) {
+      const d2d = Math.hypot(s.x - flower.x, s.y - flower.y);
+      const surfacePenalty = preferFurniture === (s.surface === "furniture") ? 0 : 0.35;
+      const d = d2d + surfacePenalty;
+      if (d < bestDist) {
+        bestDist = d;
+        bestSample = s;
+      }
+    }
+    sunlight = bestSample.sunlight;
+  }
+
+  if (!sunlight) return null;
+
+  const climate = resolveFlowerClimateMetrics(flower, roomClimate, zoneClimate);
+  const result = scoreSpotSuitability(sunlight, climate, needs);
+  if (result.score === null) return null;
+
+  return {
+    score: result.score,
+    band: result.band,
   };
 }

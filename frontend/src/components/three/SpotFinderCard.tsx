@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Search, Sparkles, Sprout, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Search, Sparkles, Sprout, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   Floor,
@@ -15,6 +15,7 @@ import {
   type FilteredSpotFinderOptions,
   type ResolvedSpotFinderTarget,
   type SpotFinderTarget,
+  computeFlowerCurrentFit,
   filterSpotFinderOptions,
   formatBestMatchSummary,
   getPresetLocalizedName,
@@ -35,6 +36,7 @@ export interface SpotFinderCardProps {
   spotMap: FloorSpotMap | null;
   getPhotoUrl?: (photoId: string, size?: "full" | "thumb") => Promise<string>;
   onSelectTarget: (target: SpotFinderTarget) => void;
+  onOpenFlowerDetails?: (flowerId: string) => void;
   onClose: () => void;
 }
 
@@ -265,6 +267,7 @@ export function SpotFinderCard({
   spotMap,
   getPhotoUrl,
   onSelectTarget,
+  onOpenFlowerDetails,
   onClose,
 }: SpotFinderCardProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -353,6 +356,18 @@ export function SpotFinderCard({
     [gridState.status, spotMap, floor, placeables, roomClimate, zoneClimate, t],
   );
 
+  const currentFit = useMemo(
+    () =>
+      computeFlowerCurrentFit(
+        selectedFlower,
+        resolvedTarget?.needs ?? null,
+        spotMap,
+        roomClimate,
+        zoneClimate,
+      ),
+    [selectedFlower, resolvedTarget?.needs, spotMap, roomClimate, zoneClimate],
+  );
+
   return (
     <section
       className="fm-spot-card"
@@ -426,6 +441,29 @@ export function SpotFinderCard({
           needs={resolvedTarget?.needs ?? null}
           hasTarget={resolvedTarget !== null}
         />
+
+        {selectedFlower && (currentFit || onOpenFlowerDetails) && (
+          <div className="fm-spot-flower-footer">
+            {currentFit && (
+              <span
+                className={`fm-spot-current-fit fm-spot-fit-${currentFit.band}`}
+                data-testid="spot-finder-current-fit"
+              >
+                {t("scene3d.spotFinderCurrentFit", { score: currentFit.score })}
+              </span>
+            )}
+            {onOpenFlowerDetails && (
+              <button
+                type="button"
+                className="fm-spot-details-btn"
+                onClick={() => onOpenFlowerDetails(selectedFlower.id)}
+              >
+                <span>{t("scene3d.spotFinderOpenDetails")}</span>
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <SpotFinderSummary t={t} gridState={gridState} bestMatch={bestMatch} />

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Floor, Flower, PlaceableItem, RoomClimateReadings } from "../api/types";
 import {
+  computeFlowerCurrentFit,
   filterSpotFinderOptions,
   formatBestMatchSummary,
   formatSpotLocationLabel,
@@ -252,5 +253,75 @@ describe("spotFinderHelpers", () => {
       metrics: "2.8 h indirect light, 52% RH",
       score: 95,
     });
+  });
+
+  it("computes current flower fit from persisted sunlight_estimate or nearest spotMap sample", () => {
+    const flWithEstimate = makeFlower({
+      id: "fl_est",
+      name: "Monstera",
+      species: "Monstera deliciosa",
+      sunlight_estimate: {
+        spring_min: 30,
+        summer_min: 45,
+        autumn_min: 30,
+        winter_min: 15,
+        spring_indirect_min: 240,
+        summer_indirect_min: 270,
+        autumn_indirect_min: 210,
+        winter_indirect_min: 180,
+        light_level: "bright_indirect",
+        computed_at: "2026-01-01T00:00:00Z",
+      },
+    });
+    const needs = {
+      light_level: "bright_indirect" as const,
+      humidity_min_pct: 50,
+      humidity_max_pct: 80,
+      source: "species_preset" as const,
+    };
+    const roomClimate: Record<string, RoomClimateReadings> = {
+      r1: {
+        temperature: null,
+        humidity: { entity_id: "sensor.rh", value: 60, unit: "%", available: true },
+      },
+    };
+
+    const fitFromEstimate = computeFlowerCurrentFit(flWithEstimate, needs, null, roomClimate, {});
+    expect(fitFromEstimate).not.toBeNull();
+    expect(fitFromEstimate!.score).toBeGreaterThanOrEqual(80);
+    expect(fitFromEstimate!.band).toBe("great");
+
+    // Fallback to nearest spotMap sample when sunlight_estimate is absent
+    const flNoEstimate = makeFlower({
+      id: "fl_nearest",
+      name: "Monstera 2",
+      x: 2.1,
+      y: 2.0,
+      z: 0,
+      sunlight_estimate: null,
+    });
+    const spotMap: FloorSpotMap = {
+      floor_id: "floor_1",
+      cache_key: "k1",
+      grid_spacing_m: 0.5,
+      samples: [
+        {
+          id: "s_near",
+          x: 2.0,
+          y: 2.0,
+          z: 0,
+          surface: "floor",
+          room_id: "r1",
+          zone_id: null,
+          placeable_id: null,
+          sunlight: flWithEstimate.sunlight_estimate!,
+          suitability: { score: 92, band: "great", factors: null, warnings: [], has_issue: false },
+        },
+      ],
+      best_spots: [],
+    };
+    const fitFromFallback = computeFlowerCurrentFit(flNoEstimate, needs, spotMap, roomClimate, {});
+    expect(fitFromFallback).not.toBeNull();
+    expect(fitFromFallback!.score).toBeGreaterThanOrEqual(80);
   });
 });

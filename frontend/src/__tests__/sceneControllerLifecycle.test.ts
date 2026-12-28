@@ -529,6 +529,12 @@ describe("SceneController lifecycle, sunlight baker, and pointer handling", () =
     controller.setSpotFinderHeatmap(spotMap);
     expect(controller.hasSpotFinderHeatmap()).toBe(true);
 
+    // Regression: resize / render tick (syncOverlayPositions) must NOT clear the active heatmap
+    controller.resize(640, 480);
+    const tickFn = (controller as unknown as { tick: (ms: number) => void }).tick;
+    tickFn(performance.now());
+    expect(controller.hasSpotFinderHeatmap()).toBe(true);
+
     // WebGL context loss pauses GPU updates; restoration rebuilds the active heatmap
     canvas.dispatch("webglcontextlost", { preventDefault: vi.fn() });
     expect(controller.getLifecycleState()).toBe("context_lost");

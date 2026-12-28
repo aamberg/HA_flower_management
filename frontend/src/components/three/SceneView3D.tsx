@@ -402,7 +402,24 @@ export function SceneView3D({
     });
   }, [clearUndoToast, floor.id, onUnwaterFlower, undoToast]);
 
+  const handleSelectSpotTarget = useCallback(
+    (nextTarget: SpotFinderTarget) => {
+      setSpotTarget(nextTarget);
+      if (nextTarget.kind === "flower" && onSwitchFloor) {
+        const targetFlower = effectiveAllFlowers.find((f) => f.id === nextTarget.flowerId);
+        if (targetFlower && targetFlower.floor_id !== floor.id) {
+          onSwitchFloor(targetFlower.floor_id);
+        }
+      }
+    },
+    [effectiveAllFlowers, floor.id, onSwitchFloor],
+  );
+
   onSelectPlantRef.current = (flowerId: string) => {
+    if (spotFinderMode) {
+      handleSelectSpotTarget({ kind: "flower", flowerId });
+      return;
+    }
     if (
       wateringMode &&
       !sessionWateredIds.has(flowerId) &&
@@ -610,7 +627,9 @@ export function SceneView3D({
               aria-label={`${flower.name}: ${t(`status.${state}`)}`}
               onClick={(e) => {
                 e.stopPropagation();
-                if (wateringMode && isDueForWateringRun(flowerStatuses[flower.id])) {
+                if (spotFinderMode) {
+                  handleSelectSpotTarget({ kind: "flower", flowerId: flower.id });
+                } else if (wateringMode && isDueForWateringRun(flowerStatuses[flower.id])) {
                   void handleWaterPlantImmediate(flower.id);
                 } else {
                   onOpenFlowerDetails(flower.id);
@@ -638,7 +657,8 @@ export function SceneView3D({
           gridState={spotGridState}
           spotMap={spotMap}
           getPhotoUrl={getPhotoUrl}
-          onSelectTarget={setSpotTarget}
+          onSelectTarget={handleSelectSpotTarget}
+          onOpenFlowerDetails={onOpenFlowerDetails}
           onClose={() => setActiveLens("overview")}
         />
       )}
@@ -903,6 +923,9 @@ export function SceneView3D({
             isDueForWateringRun(flowerStatuses[hover.id]) && (
               <span className="fm-3d-tooltip-hint">{t("scene3d.wateringTapToWater")}</span>
             )}
+          {spotFinderMode && (
+            <span className="fm-3d-tooltip-hint">{t("scene3d.spotFinderTapToSelect")}</span>
+          )}
         </div>
       )}
 

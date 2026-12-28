@@ -730,10 +730,6 @@ export class SceneController {
       this.sunlightBaker = null;
     }
 
-    this.disposeSpotHeatmap();
-    this.spotMap = null;
-    this.spotHighlightFlowerId = null;
-
     if (this.floorplanHandles) {
       this.scene.remove(this.floorplanHandles.root);
       this.floorplanHandles.dispose();
@@ -1059,10 +1055,6 @@ export class SceneController {
     this.overlaysDirty = false;
     this.lastOverlayCamPos.copy(this.camera.position);
     this.lastOverlayTarget.copy(this.controls.target);
-
-    this.disposeSpotHeatmap();
-    this.spotMap = null;
-    this.spotHighlightFlowerId = null;
 
     if (this.floorplanHandles) {
       const camDist = this.camera.position.distanceTo(this.controls.target);
