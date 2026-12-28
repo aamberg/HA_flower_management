@@ -25,6 +25,7 @@ from .const import (
     CONF_DEFAULT_WALL_HEIGHT_M,
     CONF_DEFAULT_WALL_THICKNESS_M,
     CONF_NFC_AUTO_WATER,
+    CONF_PANEL_THEME,
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_FLOWER_DIAMETER_M,
     DEFAULT_FLOWER_Z_M,
@@ -45,6 +46,8 @@ from .const import (
     MAX_SNOOZE_DAYS,
     MAX_WATERING_HISTORY_PER_FLOWER,
     MIN_FLOWER_HEIGHT_M,
+    PANEL_THEME_AUTO,
+    PANEL_THEMES,
     PANEL_URL_PATH,
     PLACEABLE_KINDS,
     SIGNAL_STATE_UPDATED,
@@ -307,6 +310,12 @@ class FlowerManagementCoordinator:
             "available": True,
         }
 
+    def get_panel_theme(self) -> str:
+        """Return configured panel theme ('auto' | 'emerald_dark' | 'emerald_light')."""
+        options = self.entry.options or {}
+        raw = str(options.get(CONF_PANEL_THEME, PANEL_THEME_AUTO) or PANEL_THEME_AUTO)
+        return raw if raw in PANEL_THEMES else PANEL_THEME_AUTO
+
     def is_ai_available(self) -> bool:
         """Return True if either direct AI API fallback or HA ai_task is available."""
         options = self.entry.options or {}
@@ -511,6 +520,7 @@ class FlowerManagementCoordinator:
             "zone_climate": self.get_zone_climate(),
             "opening_states": self.get_opening_states(),
             "ai_available": self.is_ai_available(),
+            "panel_theme": self.get_panel_theme(),
             "location": self.get_location(),
             "last_scanned_tag": (
                 deepcopy(self.last_scanned_tag)

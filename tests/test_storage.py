@@ -1103,7 +1103,10 @@ async def test_options_flow_general_settings_and_local_ai_flow(
         CONF_ENABLE_CALENDAR,
         CONF_ENABLE_TODO,
         CONF_NFC_AUTO_WATER,
+        CONF_PANEL_THEME,
         DEFAULT_AI_TIMEOUT_SECONDS,
+        PANEL_THEME_AUTO,
+        PANEL_THEME_EMERALD_DARK,
     )
 
     flow = FlowerManagementOptionsFlow(config_entry)
@@ -1117,6 +1120,7 @@ async def test_options_flow_general_settings_and_local_ai_flow(
     assert validated_default[CONF_NFC_AUTO_WATER] is False
     assert validated_default[CONF_ENABLE_CALENDAR] is True
     assert validated_default[CONF_ENABLE_TODO] is True
+    assert validated_default[CONF_PANEL_THEME] == PANEL_THEME_AUTO
 
     due_soon_selector = next(
         val
@@ -1127,6 +1131,7 @@ async def test_options_flow_general_settings_and_local_ai_flow(
 
     gen_saved = await flow.async_step_general_settings(
         {
+            CONF_PANEL_THEME: PANEL_THEME_EMERALD_DARK,
             CONF_DEFAULT_DUE_SOON_HOURS: 36,
             CONF_NFC_AUTO_WATER: True,
             CONF_ENABLE_CALENDAR: False,
@@ -1134,6 +1139,7 @@ async def test_options_flow_general_settings_and_local_ai_flow(
         }
     )
     assert gen_saved["type"] == "create_entry"
+    assert gen_saved["data"][CONF_PANEL_THEME] == PANEL_THEME_EMERALD_DARK
     assert gen_saved["data"][CONF_DEFAULT_DUE_SOON_HOURS] == 36
     assert gen_saved["data"][CONF_NFC_AUTO_WATER] is True
     assert gen_saved["data"][CONF_ENABLE_CALENDAR] is False

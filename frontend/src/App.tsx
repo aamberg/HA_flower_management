@@ -483,8 +483,25 @@ export function App({
       ? careFloorFilterId
       : null;
 
+  const panelTheme = store.state?.panel_theme ?? "auto";
+  const effectiveTheme: ThemeMode =
+    panelTheme === "emerald_dark"
+      ? "dark"
+      : panelTheme === "emerald_light"
+        ? "light"
+        : theme;
+  const paletteAttr =
+    panelTheme === "emerald_dark" || panelTheme === "emerald_light"
+      ? "emerald"
+      : undefined;
+
   return (
-    <div className="fm-root" data-theme={theme} data-view={store.activeView}>
+    <div
+      className="fm-root"
+      data-theme={effectiveTheme}
+      data-palette={paletteAttr}
+      data-view={store.activeView}
+    >
       <TopBar
         t={t}
         activeView={store.activeView}

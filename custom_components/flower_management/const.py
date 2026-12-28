@@ -78,6 +78,16 @@ CONF_DEFAULT_WALL_THICKNESS_M = "default_wall_thickness_m"
 CONF_NFC_AUTO_WATER = "nfc_auto_water"
 CONF_ENABLE_CALENDAR = "enable_calendar"
 CONF_ENABLE_TODO = "enable_todo"
+CONF_PANEL_THEME = "panel_theme"
+
+PANEL_THEME_AUTO = "auto"
+PANEL_THEME_EMERALD_DARK = "emerald_dark"
+PANEL_THEME_EMERALD_LIGHT = "emerald_light"
+PANEL_THEMES = [
+    PANEL_THEME_AUTO,
+    PANEL_THEME_EMERALD_DARK,
+    PANEL_THEME_EMERALD_LIGHT,
+]
 
 AI_PROVIDER_HA_TASK = "ha_ai_task"
 AI_PROVIDER_GEMINI = "gemini"
