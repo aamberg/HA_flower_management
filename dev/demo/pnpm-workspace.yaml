@@ -1,0 +1,8 @@
+packages:
+  - "."
+
+# Enforce 7-day release cooldown (7 * 24 * 60 = 10080 minutes) per security-audit policy.
+minimumReleaseAge: 10080
+
+# pnpm v10+ blocks lifecycle scripts by default (no build scripts needed).
+onlyBuiltDependencies: []

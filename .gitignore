@@ -42,6 +42,10 @@ home-assistant_v2.db*
 deps/
 tts/
 
+# Isolated Playwright demo video runner (never bundled into frontend or HACS)
+dev/demo/node_modules/
+dev/demo/output/
+
 # Editor & IDE
 .vscode/
 .idea/

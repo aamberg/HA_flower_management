@@ -45,6 +45,7 @@ Do **not** deviate from these choices without explicit user confirmation:
 | Phased Planning, QA, Branching & Reviews | `.agents/skills/project-workflow/SKILL.md` |
 | Dependencies, CVE Audits & HA Hardening | `.agents/skills/security-audit/SKILL.md` |
 | Adding/Editing 2D/3D Furniture Items | `.agents/skills/furniture-catalog/SKILL.md` |
+| Generating Product/Milestone Demo Videos | `.agents/skills/demo-video/SKILL.md` |
 | Cutting a SemVer HACS Release | `.agents/skills/hacs-release/SKILL.md` |
 
 ---
