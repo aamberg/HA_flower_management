@@ -626,20 +626,4 @@
     width: 40px;
     height: 40px;
   }
-  .fm-furniture-catalog-bar {
-    width: 100% !important;
-    padding: 6px 8px;
-  }
-  .fm-furniture-catalog-items.is-grid {
-    display: flex;
-    height: auto !important;
-    max-height: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-right: 0;
-    padding-bottom: 4px;
-  }
-  .fm-catalog-resize-footer {
-    display: none;
-  }
 }
