@@ -35,23 +35,31 @@ A **HACS-compatible Home Assistant Custom Integration** with a dedicated **Sideb
   - Draw connected walls (with vertex snapping, T-junction splitting, and live exact meter entry) or drop rectangular rooms with exact `W × D` dimensions.
   - Add architectural **wall openings** (windows, doors, single/double terrace entries), draw custom **zones** (rectangle or polygon, inside rooms or open areas), and customize **wall, room, and zone colors**.
   - Link optional **temperature & humidity sensors** to rooms and zones with live readouts.
-  - Browse and place items from an extensible **Furniture Catalog** (10 starter items) with drag-to-move, rotation, custom colors, dimensions, wall-mountable `z` elevation with magnetic wall snapping, and automatic flower-on-top `z` snapping.
+  - Browse and place items from an extensible **Furniture Catalog** (living, kitchen, bedroom, bathroom, office & plant stands) with drag-to-move, rotation, custom colors, dimensions, wall-mountable `z` elevation with magnetic wall snapping, and automatic flower-on-top `z` snapping.
   - Automatic closed-loop room detection with stable room IDs across edits and multi-floor support.
-  - Place, drag, resize (`diameter_m`), and elevate (`z` height for tables, windowsills, shelves, and furniture) circular flower footprints, automatically assigned to their enclosing room and zone.
-- **Interactive 3D Architectural View (Three.js)**
-  - Full orbit/pan/zoom over `2.5 m` walls (`0.15 m` thick) with true hollow wall cutouts, frames, glass, custom colors (adapted for Dark Mode), and mobile-first rendering (idle-sleeping render loop, capped DPR, zero cast shadow-map overhead).
+  - Place, drag, resize (`diameter_m`, `height_m`), and elevate (`z` height for tables, windowsills, shelves, and furniture) circular flower footprints, automatically assigned to their enclosing room and zone.
+- **Interactive 3D Architectural View & Lens Switcher (Three.js)**
+  - Full orbit/pan/zoom over `2.5 m` walls (`0.15 m` thick) with true hollow wall cutouts, frames, glass, custom colors (adapted for Dark Mode), and mobile-first rendering (idle-sleeping render loop, capped DPR).
   - Smooth dynamic **wall cutaway (`80% → 30%`)** on all camera-facing walls automatically as you orbit, plus a **Walls: Auto / All Low** toggle and **Reset View** button.
-  - Procedural 3D **furniture** and **potted plants** scaled to each flower's footprint and `z` elevation, grounded surface contact shadows for plants on furniture, room/zone labels with live **temperature & humidity chips**, and clickable floating water-droplet badges for overdue and due-soon plants.
-- **Watering, Soil Moisture & Status Photo Timeline**
-  - Unified quick-action menu and rich details drawer shared across views.
-  - Schedule-based watering alerts (`ok`, `due_soon`, `overdue`, `unknown`) with full watering history and undo, plus optional Home Assistant soil moisture sensor linking.
+  - **4 Floating 3D Lenses**:
+    - **`Overview`**: Procedural 3D furniture & potted plants, room/zone climate chips, and clickable water-droplet alerts.
+    - **`Sun`**: Live date/time solar simulation with seasonal shadows and optional desktop Realistic Lighting.
+    - **`Watering Run`**: Highlights only due/overdue plants for 1-tap watering with progress tracking and Undo.
+    - **`Spot Finder`**: Translucent green-to-amber suitability heatmap across floors and `can_place_flowers` furniture surfaces with searchable plant/species picker, ranked callout pins (`Best Spot · 95%`), breakdown popover, and 1-click move/place.
+- **Daily Care View, Adaptive Watering & Placement Health**
+  - Dedicated **`Care`** view grouped cleanly by `Zone → Room → Unassigned` (`All Floors` default) with filter chips, `Still Moist` snooze (+1d/+2d/+3d), per-group `Water All Due` batch actions with Undo, and a **7-Day Forecast**.
+  - **Adaptive Seasonal Watering** (opt-in seasonal + room/zone climate interval adjustments) and **Automatic Watering Detection** from soil moisture sensor jumps (surfaced in a collapsed `Auto-Watered Today` bar).
+  - **Placement Health**: Combines seasonal direct/indirect sunlight with live room/zone temperature & humidity against plant needs to surface warnings in the `Care` sidebar (`Find Better Spot in 3D →`) and as an amber header banner + Spot Match badge in the Plant Details Drawer.
+- **Status Photo Timeline, Growth Milestones & NFC Tags**
   - Chronological status-update photo timeline processed server-side with `Pillow` (EXIF auto-orientation & metadata stripping, compact WebP full + thumbnail) and served exclusively over authenticated Home Assistant endpoints (`requires_auth = True`).
+  - Pin up to 12 **Milestone Photos** with labels and compare plant growth with an interactive **Before / After slider**.
+  - Bind **NFC tags** to plants for 1-scan watering and direct deep links to the Plant Details Drawer.
 - **AskAI Plant Care & Health Analysis**
-  - Uses Home Assistant's native `ai_task.generate_data` service (with structured output and latest status photo attachment) out of the box—no duplicate API keys needed if you already have an HA AI integration.
-  - Optional direct Gemini or OpenAI-compatible (including local Ollama) fallback configurable in the integration's Options Flow.
-- **Native Home Assistant Integration**
-  - Automatically syncs per-flower `sensor`, `button`, and `image` entities plus per-room summary `sensor` entities.
-  - Automatic Home Assistant Light & Dark theme support and **English (`en`)** + **German (`de`)** localization.
+  - Uses Home Assistant's native `ai_task.generate_data` service (with structured output, environmental needs enrichment, and latest status photo attachment) out of the box—no duplicate API keys needed if you already have an HA AI integration.
+  - Optional direct Gemini or OpenAI-compatible (including local/LAN Ollama & vLLM) fallback with model picker and `Test AI` in the integration's Options Flow.
+- **Native Home Assistant Integration & Theming**
+  - Automatically syncs per-flower `sensor`, `button`, and `image` entities, per-room/zone summary `sensor` entities, hub summary counters, plus optional `todo` and `calendar` entities.
+  - **Panel Theme** setting (`Auto` / `Dark Emerald` / `Light Emerald`) with automatic Home Assistant Light & Dark theme support and **English (`en`)** + **German (`de`)** localization.
 
 ---
 
@@ -91,6 +99,9 @@ A **HACS-compatible Home Assistant Custom Integration** with a dedicated **Sideb
 | `image.<flower>_latest` | Serves the latest uploaded status photo (`image/webp`). |
 | `sensor.<room>_flower_status` | Worst watering severity across all plants in the room (`overdue`, `due_soon`, `ok`, `empty`) with per-status counts. |
 | `sensor.<zone>_flower_status` | Worst watering severity across all plants in the zone (`overdue`, `due_soon`, `ok`, `empty`) with per-status counts. |
+| `sensor.flower_management_overdue_count` / `due_soon_count` / `total_plants` | Hub-level summary counters across all tracked plants. |
+| `todo.flower_management_care` | *(Optional)* Native HA To-Do list of due/overdue plants; checking an item off logs watering. |
+| `calendar.flower_management` | *(Optional)* Native HA Calendar projecting upcoming all-day watering schedules. |
 
 ### Services
 

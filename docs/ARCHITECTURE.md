@@ -154,11 +154,16 @@ export interface Flower {
 }
 
 export interface PlantSunlightEstimate {
-  spring_min: number;     // 0..1440 (Mar 20)
-  summer_min: number;     // 0..1440 (Jun 21)
-  autumn_min: number;     // 0..1440 (Sep 22)
-  winter_min: number;     // 0..1440 (Dec 21)
-  computed_at: string;    // ISO 8601 UTC
+  spring_min: number;            // 0..1440 direct sun (Mar 20)
+  summer_min: number;            // 0..1440 direct sun (Jun 21)
+  autumn_min: number;            // 0..1440 direct sun (Sep 22)
+  winter_min: number;            // 0..1440 direct sun (Dec 21)
+  spring_indirect_min?: number;  // 0..1440 bright indirect daylight
+  summer_indirect_min?: number;
+  autumn_indirect_min?: number;
+  winter_indirect_min?: number;
+  light_level?: "full_sun" | "bright_indirect" | "medium_indirect" | "low_light";
+  computed_at: string;           // ISO 8601 UTC
 }
 
 export interface WateringEvent {
@@ -231,6 +236,9 @@ export interface ComputedFlowerStatus {
   moisture_value: number | null;
   is_snoozed: boolean;
   snoozed_until: string | null;
+  effective_interval_days?: number | null;
+  adaptive_season?: "spring" | "summer" | "autumn" | "winter" | null;
+  adaptive_climate_applied?: boolean;
 }
 
 export interface ComputedRoomStatus {
@@ -254,7 +262,7 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 
 | Command Type | Payload | Response |
 | --- | --- | --- |
-| `flower_management/get_state` | `{}` | `{ data: FlowerManagementData, flower_statuses, room_statuses, zone_statuses, room_climate, zone_climate, ai_available: boolean, location: { latitude, longitude, time_zone, configured } }` |
+| `flower_management/get_state` | `{}` | `{ data: FlowerManagementData, flower_statuses, room_statuses, zone_statuses, room_climate, zone_climate, opening_states, ai_available: boolean, panel_theme, last_scanned_tag, location: { latitude, longitude, time_zone, configured } }` |
 | `flower_management/subscribe` | `{}` | Subscribes client to live state-change push events (watering, moisture/climate changes, edits from other tabs) |
 | `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms, zones?, north_angle_deg? }` | Saves floor geometry (preserving existing `zones` / `north_angle_deg` when omitted), recomputes `flower.room_id` & `flower.zone_id`, syncs room/zone HA entities, returns updated state |
 | `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m?, north_angle_deg? }` | Creates/updates floor |
