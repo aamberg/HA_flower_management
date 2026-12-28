@@ -1,0 +1,19 @@
+{
+  "name": "ha-flower-management-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated Playwright + ffmpeg demo video storyboard runner for HA Flower Management (never bundled into frontend or HACS).",
+  "scripts": {
+    "demo": "node --experimental-strip-types --no-warnings src/run-demo.ts",
+    "demo:en": "node --experimental-strip-types --no-warnings src/run-demo.ts --lang en",
+    "demo:de": "node --experimental-strip-types --no-warnings src/run-demo.ts --lang de",
+    "typecheck": "tsc --noEmit",
+    "install-browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}
