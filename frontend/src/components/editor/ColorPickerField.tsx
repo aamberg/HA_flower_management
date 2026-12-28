@@ -141,6 +141,7 @@ export function ColorPickerField({
         />
         <input
           type="text"
+          enterKeyHint="done"
           className={`fm-input fm-color-hex-input ${invalid ? "fm-input-invalid" : ""}`}
           value={draft}
           placeholder={defaultPreviewHex}
@@ -161,9 +162,10 @@ export function ColorPickerField({
           }}
           onBlur={() => commitDraft(draft)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === "Enter" || e.key === "Done") {
               e.preventDefault();
-              commitDraft(draft);
+              e.stopPropagation();
+              e.currentTarget.blur();
             }
           }}
         />

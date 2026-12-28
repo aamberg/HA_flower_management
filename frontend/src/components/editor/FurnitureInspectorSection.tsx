@@ -4,6 +4,7 @@ import type { PlaceableItem, UpsertPlaceableInput } from "../../api/types";
 import { getFurnitureItem } from "../../furniture/catalog";
 import { normalizeAngleRad } from "../../geometry/furnitureSnap";
 import type { Translator } from "../../i18n";
+import { blurOnEnter } from "../../utils/keyboard";
 import { ColorPickerField, type ColorPreset } from "./ColorPickerField";
 
 const FURNITURE_COLOR_PRESETS: ReadonlyArray<ColorPreset> = [
@@ -109,16 +110,13 @@ export function FurnitureInspectorSection({
         <span>{t("inspector.furnitureLabel")}</span>
         <input
           type="text"
+          enterKeyHint="done"
           className="fm-input"
           value={labelDraft}
           placeholder={catalog ? t(catalog.labelKey) : ""}
           onChange={(e) => setLabelDraft(e.target.value)}
           onBlur={() => emitPatch({ label: labelDraft.trim() || null })}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              emitPatch({ label: labelDraft.trim() || null });
-            }
-          }}
+          onKeyDown={blurOnEnter}
         />
       </label>
 
@@ -127,6 +125,7 @@ export function FurnitureInspectorSection({
           <span>{t("inspector.furnitureWidth")}</span>
           <input
             type="number"
+            enterKeyHint="done"
             step="0.05"
             min="0.1"
             max="10"
@@ -134,17 +133,14 @@ export function FurnitureInspectorSection({
             value={widthDraft}
             onChange={(e) => setWidthDraft(e.target.value)}
             onBlur={() => commitDimension("width_m", widthDraft, 0.1, 10)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                commitDimension("width_m", widthDraft, 0.1, 10);
-              }
-            }}
+            onKeyDown={blurOnEnter}
           />
         </label>
         <label className="fm-field">
           <span>{t("inspector.furnitureDepth")}</span>
           <input
             type="number"
+            enterKeyHint="done"
             step="0.05"
             min="0.1"
             max="10"
@@ -152,17 +148,14 @@ export function FurnitureInspectorSection({
             value={depthDraft}
             onChange={(e) => setDepthDraft(e.target.value)}
             onBlur={() => commitDimension("depth_m", depthDraft, 0.1, 10)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                commitDimension("depth_m", depthDraft, 0.1, 10);
-              }
-            }}
+            onKeyDown={blurOnEnter}
           />
         </label>
         <label className="fm-field">
           <span>{t("inspector.furnitureHeight")}</span>
           <input
             type="number"
+            enterKeyHint="done"
             step="0.05"
             min="0.05"
             max="4"
@@ -170,11 +163,7 @@ export function FurnitureInspectorSection({
             value={heightDraft}
             onChange={(e) => setHeightDraft(e.target.value)}
             onBlur={() => commitDimension("height_m", heightDraft, 0.05, 4)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                commitDimension("height_m", heightDraft, 0.05, 4);
-              }
-            }}
+            onKeyDown={blurOnEnter}
           />
         </label>
       </div>
@@ -194,16 +183,13 @@ export function FurnitureInspectorSection({
           </button>
           <input
             type="number"
+            enterKeyHint="done"
             step="15"
             className="fm-input fm-rotation-input"
             value={angleDraft}
             onChange={(e) => setAngleDraft(e.target.value)}
             onBlur={() => commitAngleDeg(Number.parseFloat(angleDraft))}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                commitAngleDeg(Number.parseFloat(angleDraft));
-              }
-            }}
+            onKeyDown={blurOnEnter}
           />
           <button
             type="button"
@@ -253,6 +239,7 @@ export function FurnitureInspectorSection({
         <span>{t("inspector.furnitureElevation")}</span>
         <input
           type="number"
+          enterKeyHint="done"
           step="0.05"
           min="0"
           max="20"
@@ -265,14 +252,7 @@ export function FurnitureInspectorSection({
               emitPatch({ z: Math.max(0, Math.min(20, val)) });
             }
           }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              const val = Number.parseFloat(zDraft);
-              if (Number.isFinite(val)) {
-                emitPatch({ z: Math.max(0, Math.min(20, val)) });
-              }
-            }
-          }}
+          onKeyDown={blurOnEnter}
         />
         <div className="fm-preset-row">
           <button

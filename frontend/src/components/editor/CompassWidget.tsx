@@ -203,6 +203,7 @@ export const CompassWidget = memo(function CompassWidget({ t, angleDeg, onChange
           <input
             type="text"
             inputMode="decimal"
+            enterKeyHint="done"
             className="fm-compass-input"
             aria-label={t("editor.compassInputAria")}
             value={inputValue}
