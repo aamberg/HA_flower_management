@@ -39,6 +39,7 @@ import {
   formatSunlightHours,
 } from "../../geometry/sunlightEstimate";
 import type { Translator } from "../../i18n";
+import { WaterNowButton } from "./WaterNowButton";
 import {
   clampPlantHeight,
   getEffectivePlantHeightM,
@@ -793,21 +794,14 @@ export function FlowerDetailsDrawer({
 
           {/* Primary Action Row: Water Now + Still Moist ▾ + AskAI */}
           <div className="fm-drawer-actions">
-            <button
-              type="button"
-              className="fm-btn fm-btn-primary fm-drawer-action-water"
-              disabled={watering}
-              onClick={() => void handleWaterNow(false)}
-            >
-              {watering ? (
-                <Loader2 size={15} className="fm-spin" aria-hidden="true" />
-              ) : (
-                <Droplets size={15} aria-hidden="true" />
-              )}
-              <span>
-                {watering ? t("care.watering") : t("plant.waterNowAction")}
-              </span>
-            </button>
+            <WaterNowButton
+              resetKey={flower.id}
+              className="fm-btn-primary fm-drawer-action-water"
+              iconSize={15}
+              label={t("plant.waterNowAction")}
+              doneLabel={t("plant.wateredDone")}
+              onWater={() => handleWaterNow(false)}
+            />
 
             <div className="fm-drawer-snooze-wrap" ref={snoozeMenuRef}>
               <button

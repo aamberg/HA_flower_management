@@ -369,3 +369,264 @@
   margin: 3px 6px;
   background: var(--fm-divider);
 }
+
+/* ===========================
+   Animated Water Now Button
+   =========================== */
+
+.fm-water-btn {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+  --fm-water-start: #38bdf8;
+  --fm-water-end: #0284c7;
+  --fm-water-text: #ffffff;
+  --fm-water-ripple: rgba(14, 165, 233, 0.55);
+  --fm-water-drop: #0ea5e9;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.fm-root[data-theme="dark"] .fm-water-btn {
+  --fm-water-start: #0284c7;
+  --fm-water-end: #0ea5e9;
+  --fm-water-text: #f0f9ff;
+  --fm-water-ripple: rgba(56, 189, 248, 0.62);
+  --fm-water-drop: #38bdf8;
+}
+
+.fm-water-btn-clip {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fm-water-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--fm-water-start) 0%,
+    var(--fm-water-end) 100%
+  );
+  transform: translateX(calc(-100% - 24px));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.fm-water-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 55% 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.fm-water-wave {
+  position: absolute;
+  top: -50%;
+  left: calc(100% - 1px);
+  width: 24px;
+  height: 200%;
+  fill: var(--fm-water-end);
+  display: block;
+}
+
+.fm-water-btn-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.fm-water-btn--filling {
+  border-color: var(--fm-water-end);
+  cursor: default;
+}
+
+.fm-water-btn--filling .fm-water-btn-content {
+  color: var(--fm-water-text);
+  text-shadow: 0 1px 2px rgba(2, 52, 84, 0.35);
+  transition: color 0.32s ease 0.2s;
+}
+
+.fm-water-btn--filling .fm-water-fill {
+  opacity: 1;
+  animation: fm-water-fill-sweep 950ms cubic-bezier(0.22, 0.68, 0.35, 1) forwards;
+}
+
+.fm-water-btn--filling .fm-water-wave {
+  animation: fm-water-wave-bob 420ms linear infinite;
+}
+
+.fm-water-btn--splashing {
+  border-color: var(--fm-water-end);
+  cursor: default;
+  animation: fm-water-btn-bounce 380ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.fm-water-btn--splashing .fm-water-btn-content {
+  color: var(--fm-water-text);
+  text-shadow: 0 1px 2px rgba(2, 52, 84, 0.35);
+}
+
+.fm-water-btn--splashing .fm-water-fill {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.fm-water-btn--fading {
+  cursor: default;
+}
+
+.fm-water-btn--fading .fm-water-fill {
+  transform: translateX(0);
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+
+.fm-water-icon-check {
+  animation: fm-water-check-pop 280ms cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+.fm-water-ripple {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid var(--fm-water-ripple);
+  pointer-events: none;
+  z-index: 0;
+  animation: fm-water-ripple-expand 540ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.fm-water-droplets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+.fm-water-droplet {
+  position: absolute;
+  border-radius: 50% 50% 50% 15%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    #bae6fd 0%,
+    var(--fm-water-drop) 70%
+  );
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.3);
+  animation: fm-water-droplet-burst 540ms cubic-bezier(0.14, 0.86, 0.32, 1)
+    var(--fm-drop-delay, 0ms) forwards;
+}
+
+@keyframes fm-water-fill-sweep {
+  0% {
+    transform: translateX(calc(-100% - 24px));
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fm-water-wave-bob {
+  0% {
+    transform: translateY(0%);
+  }
+  50% {
+    transform: translateY(-22%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes fm-water-btn-bounce {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.032);
+  }
+  70% {
+    transform: scale(0.988);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fm-water-ripple-expand {
+  0% {
+    opacity: 0.9;
+    transform: scale(1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08, 1.46);
+  }
+}
+
+@keyframes fm-water-droplet-burst {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) rotate(var(--fm-drop-rot, 0deg)) scale(0.55);
+  }
+  55% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + var(--fm-drop-dx, 14px)),
+        calc(-50% + var(--fm-drop-dy, -10px))
+      )
+      rotate(var(--fm-drop-rot, 0deg)) scale(0.25);
+  }
+}
+
+@keyframes fm-water-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fm-water-btn--splashing,
+  .fm-water-btn--filling .fm-water-fill,
+  .fm-water-btn--filling .fm-water-wave,
+  .fm-water-icon-check,
+  .fm-water-ripple,
+  .fm-water-droplet {
+    animation: none;
+  }
+
+  .fm-water-ripple,
+  .fm-water-droplets {
+    display: none;
+  }
+}

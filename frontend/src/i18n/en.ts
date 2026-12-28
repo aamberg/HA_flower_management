@@ -257,6 +257,7 @@ export const en = {
   "plant.tabSetup": "Setup",
   "plant.addHeroPhoto": "Add Photo",
   "plant.waterNowAction": "Water Now",
+  "plant.wateredDone": "Watered!",
   "plant.stillMoist": "Still Moist",
   "plant.snoozeOneDay": "+1 day",
   "plant.snoozeDays": "+{days} days",

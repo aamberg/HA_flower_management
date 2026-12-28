@@ -260,6 +260,7 @@ export const de: Record<TranslationKey, string> = {
   "plant.tabSetup": "Einrichtung",
   "plant.addHeroPhoto": "Foto hinzufügen",
   "plant.waterNowAction": "Jetzt gießen",
+  "plant.wateredDone": "Gegossen!",
   "plant.stillMoist": "Noch feucht",
   "plant.snoozeOneDay": "+1 Tag",
   "plant.snoozeDays": "+{days} Tage",
