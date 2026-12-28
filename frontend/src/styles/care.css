@@ -263,6 +263,110 @@
   opacity: 0.9;
 }
 
+/* Collapsed Auto-Watered Today bar */
+.fm-care-autowatered {
+  border-radius: 12px;
+  background: var(--fm-surface);
+  border: 1px solid color-mix(in srgb, var(--fm-emerald) 30%, var(--fm-divider));
+  overflow: hidden;
+}
+
+.fm-care-autowatered-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border: none;
+  background: var(--fm-emerald-soft);
+  color: var(--fm-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: filter 0.14s ease;
+}
+
+.fm-care-autowatered-toggle:hover {
+  filter: brightness(0.98);
+}
+
+.fm-care-autowatered-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.fm-care-autowatered-icon {
+  color: var(--fm-emerald);
+  flex-shrink: 0;
+}
+
+.fm-care-autowatered-chevron {
+  color: var(--fm-text-muted);
+  flex-shrink: 0;
+}
+
+.fm-care-autowatered-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--fm-divider);
+}
+
+.fm-care-autowatered-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--fm-divider);
+}
+
+.fm-care-autowatered-row:last-child {
+  border-bottom: none;
+}
+
+.fm-care-autowatered-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fm-care-autowatered-row-main:hover .fm-care-autowatered-name {
+  color: var(--fm-emerald);
+}
+
+.fm-care-autowatered-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fm-text);
+  transition: color 0.14s ease;
+}
+
+.fm-care-autowatered-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--fm-text-muted);
+}
+
+.fm-care-autowatered-undo {
+  flex-shrink: 0;
+}
+
 .fm-careview-empty {
   display: flex;
   flex-direction: column;
@@ -609,6 +713,14 @@
     padding: 10px 12px;
     gap: 10px;
     flex-wrap: wrap;
+  }
+
+  .fm-care-autowatered-toggle {
+    padding: 9px 12px;
+  }
+
+  .fm-care-autowatered-row {
+    padding: 8px 12px;
   }
 
   .fm-careview-row-main {

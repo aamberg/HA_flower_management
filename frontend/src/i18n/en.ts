@@ -70,6 +70,9 @@ export const en = {
   "care.forecastCountBadge": "{count} due",
   "care.forecastNoneDue": "Nothing scheduled for watering on this day.",
   "care.everyDaysAdaptiveHint": "Every {days}d · Adaptive",
+  "care.autoWateredToday": "Auto-watered today ({count})",
+  "care.autoWateredTodayAria": "Plants auto-watered today",
+  "care.autoWateredUndoing": "Undoing…",
 
   "floors.label": "Floor",
   "floors.allFloors": "All Floors",
@@ -341,6 +344,13 @@ export const en = {
   "plant.historyTitle": "Watering History",
   "plant.historyEmpty": "No watering events logged yet.",
   "plant.undoWatering": "Undo",
+  "plant.wateringSourceAuto": "Auto-detected",
+  "plant.wateringSourceNfc": "NFC",
+  "plant.autoWaterDetectionLabel": "Auto-detect watering",
+  "plant.autoWaterDetectionHint":
+    "Automatically logs watering when the linked soil moisture sensor jumps sharply.",
+  "plant.autoWaterDetectionNeedsSensor":
+    "Link a soil moisture sensor above to enable automatic watering detection.",
   "plant.sizeStep": "Footprint Size",
   "plant.decreaseDiameter": "Decrease diameter",
   "plant.increaseDiameter": "Increase diameter",

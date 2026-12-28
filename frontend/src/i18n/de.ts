@@ -72,6 +72,9 @@ export const de: Record<TranslationKey, string> = {
   "care.forecastCountBadge": "{count} fällig",
   "care.forecastNoneDue": "An diesem Tag ist kein Gießen geplant.",
   "care.everyDaysAdaptiveHint": "Alle {days} T. · Adaptiv",
+  "care.autoWateredToday": "Heute automatisch gegossen ({count})",
+  "care.autoWateredTodayAria": "Heute automatisch gegossene Pflanzen",
+  "care.autoWateredUndoing": "Rückgängig…",
 
   "floors.label": "Etage",
   "floors.allFloors": "Alle Etagen",
@@ -346,6 +349,13 @@ export const de: Record<TranslationKey, string> = {
   "plant.historyTitle": "Gießverlauf",
   "plant.historyEmpty": "Noch keine Gießvorgänge erfasst.",
   "plant.undoWatering": "Rückgängig",
+  "plant.wateringSourceAuto": "Automatisch",
+  "plant.wateringSourceNfc": "NFC",
+  "plant.autoWaterDetectionLabel": "Automatisches Gießen erkennen",
+  "plant.autoWaterDetectionHint":
+    "Erfasst Gießen automatisch, wenn der verknüpfte Bodenfeuchtesensor stark ansteigt.",
+  "plant.autoWaterDetectionNeedsSensor":
+    "Verknüpfe oben einen Bodenfeuchtesensor, um die automatische Gießerkennung zu aktivieren.",
   "plant.sizeStep": "Durchmesser",
   "plant.decreaseDiameter": "Durchmesser verringern",
   "plant.increaseDiameter": "Durchmesser vergrößern",

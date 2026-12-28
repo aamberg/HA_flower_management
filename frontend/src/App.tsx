@@ -512,6 +512,7 @@ export function App({
           flowers={Object.values(store.state.data.flowers)}
           flowerStatuses={store.state.flower_statuses}
           onWaterFlower={(flowerId) => store.waterFlower({ flower_id: flowerId })}
+          onUnwaterFlower={store.unwaterFlower}
           onSnoozeFlower={async (flowerId, days) => {
             await store.snoozeFlower({ flower_id: flowerId, days });
           }}

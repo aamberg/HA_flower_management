@@ -427,6 +427,50 @@
   cursor: pointer;
 }
 
+.fm-adaptive-toggle-card.is-disabled {
+  opacity: 0.72;
+}
+
+.fm-adaptive-toggle-card.is-disabled .fm-adaptive-toggle-row,
+.fm-adaptive-toggle-card.is-disabled input[type="checkbox"] {
+  cursor: not-allowed;
+}
+
+.fm-history-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.fm-history-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fm-history-source-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.fm-history-source-auto {
+  color: var(--fm-emerald);
+  background: var(--fm-emerald-soft);
+  border: 1px solid color-mix(in srgb, var(--fm-emerald) 30%, transparent);
+}
+
+.fm-history-source-nfc {
+  color: var(--fm-text-muted);
+  background: var(--fm-surface);
+  border: 1px solid var(--fm-divider);
+}
+
 .fm-adaptive-toggle-hint {
   margin: 0;
   font-size: 12px;

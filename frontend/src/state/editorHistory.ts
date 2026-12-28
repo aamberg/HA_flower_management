@@ -98,6 +98,8 @@ export function flowerToUpsertInput(flower: Flower): UpsertFlowerInput {
     diameter_m: flower.diameter_m,
     height_m: flower.height_m ?? null,
     watering_interval_days: flower.watering_interval_days,
+    adaptive_watering_enabled: Boolean(flower.adaptive_watering_enabled),
+    auto_water_detection_enabled: Boolean(flower.auto_water_detection_enabled),
     due_soon_hours: flower.due_soon_hours,
     moisture_entity_id: flower.moisture_entity_id,
     moisture_low_threshold: flower.moisture_low_threshold,
