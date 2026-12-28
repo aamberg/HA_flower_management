@@ -152,9 +152,9 @@ export function FloorplanEditor2D({
   const handleSelectTool = useCallback(
     (tool: EditorTool) => {
       setActiveTool(tool);
-      interactions.clearTransientState();
+      interactions.cancelInteraction();
     },
-    [interactions.clearTransientState],
+    [interactions.cancelInteraction],
   );
 
   const handleSelectOpeningKind = useCallback(
@@ -253,10 +253,10 @@ export function FloorplanEditor2D({
     if (lastFittedFloorRef.current !== floor.id) {
       lastFittedFloorRef.current = floor.id;
       setSelection(null);
-      interactions.clearTransientState();
+      interactions.cancelInteraction();
       viewportState.fitView();
     }
-  }, [floor.id, interactions.clearTransientState, viewportState.fitView]);
+  }, [floor.id, interactions.cancelInteraction, viewportState.fitView]);
 
   return (
     <div className="fm-editor-shell">
@@ -270,7 +270,7 @@ export function FloorplanEditor2D({
             onPointerDown={interactions.handleCanvasPointerDown}
             onPointerMove={interactions.handleCanvasPointerMove}
             onPointerUp={interactions.handleCanvasPointerUp}
-            onPointerCancel={interactions.handleCanvasPointerUp}
+            onPointerCancel={interactions.handleCanvasPointerCancel}
             onDoubleClick={interactions.handleCanvasDoubleClick}
             onPointerLeave={interactions.handleCanvasPointerLeave}
           >
@@ -377,8 +377,8 @@ export function FloorplanEditor2D({
             typedLengthBuffer={interactions.typedLength}
             canUndo={canUndo}
             canRedo={canRedo}
-            onUndo={onUndo}
-            onRedo={onRedo}
+            onUndo={interactions.handleUndo}
+            onRedo={interactions.handleRedo}
             isDevMode={isDevMode}
             onResetDemo={onResetDemo}
           />

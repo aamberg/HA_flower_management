@@ -69,3 +69,111 @@ export interface OpeningPreviewState {
   opening: WallOpening;
   valid: boolean;
 }
+
+export interface PinchGestureState {
+  pointerIds: [number, number];
+  startP1: Point2D;
+  startP2: Point2D;
+  startPan: Point2D;
+  startZoom: number;
+}
+
+export interface ImperativeTransformTarget {
+  setAttribute(name: string, value: string): void;
+}
+
+export type InteractionState =
+  | { kind: "idle" }
+  | ({ kind: "pinch" } & PinchGestureState)
+  | ({ kind: "pan"; pointerId: number | null } & PanDragState)
+  | { kind: "wallChain"; anchor: Point2D; typedLength: string }
+  | ({ kind: "roomRect"; pointerId: number | null } & RectDragState)
+  | ({ kind: "zoneRect"; pointerId: number | null } & RectDragState)
+  | { kind: "zonePoly"; points: Point2D[] }
+  | ({ kind: "dragZoneVertex"; pointerId: number | null } & ZoneVertexDragState)
+  | ({ kind: "dragZoneBody"; pointerId: number | null } & ZoneBodyDragState)
+  | ({ kind: "dragOpening"; pointerId: number | null } & OpeningDragState)
+  | ({ kind: "dragVertex"; pointerId: number | null } & VertexDragState)
+  | ({
+      kind: "dragFlower";
+      pointerId: number | null;
+      node: ImperativeTransformTarget | null;
+      started: boolean;
+      pointerType: string;
+    } & FlowerDragState)
+  | ({
+      kind: "dragFurniture";
+      pointerId: number | null;
+      node: ImperativeTransformTarget | null;
+      started: boolean;
+      pointerType: string;
+      /** True while React is rendering this drag (wall-snapped preview). */
+      isSnappedRender: boolean;
+    } & FurnitureDragState)
+  | ({ kind: "rotateFurniture"; pointerId: number | null } & FurnitureRotateState);
+
+export const IDLE_INTERACTION_STATE: InteractionState = { kind: "idle" };
+
+export function isPointerDragInteraction(state: InteractionState): boolean {
+  switch (state.kind) {
+    case "pinch":
+    case "pan":
+    case "roomRect":
+    case "zoneRect":
+    case "dragZoneVertex":
+    case "dragZoneBody":
+    case "dragOpening":
+    case "dragVertex":
+    case "dragFlower":
+    case "dragFurniture":
+    case "rotateFurniture":
+      return true;
+    case "idle":
+    case "wallChain":
+    case "zonePoly":
+      return false;
+  }
+}
+
+export function getInteractionPointerId(state: InteractionState): number | null {
+  switch (state.kind) {
+    case "pan":
+    case "roomRect":
+    case "zoneRect":
+    case "dragZoneVertex":
+    case "dragZoneBody":
+    case "dragOpening":
+    case "dragVertex":
+    case "dragFlower":
+    case "dragFurniture":
+    case "rotateFurniture":
+      return state.pointerId;
+    case "idle":
+    case "pinch":
+    case "wallChain":
+    case "zonePoly":
+      return null;
+  }
+}
+
+export function shouldRenderInteraction(state: InteractionState): boolean {
+  switch (state.kind) {
+    case "wallChain":
+    case "roomRect":
+    case "zoneRect":
+    case "zonePoly":
+    case "dragZoneVertex":
+    case "dragZoneBody":
+    case "dragOpening":
+    case "dragVertex":
+    case "rotateFurniture":
+      return true;
+    case "dragFurniture":
+      return state.isSnappedRender;
+    case "idle":
+    case "pinch":
+    case "pan":
+    case "dragFlower":
+      return false;
+  }
+}
