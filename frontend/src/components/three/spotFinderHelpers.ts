@@ -10,7 +10,9 @@ import { resolveFlowerClimateMetrics } from "../../api/status";
 import type {
   Floor,
   Flower,
+  HomeLocation,
   Language,
+  OpeningStateReading,
   PlaceableItem,
   RoomClimateReadings,
   UpsertFlowerInput,
@@ -24,8 +26,20 @@ import {
   presetToEnvironmentNeeds,
   resolveFlowerEnvironmentNeeds,
 } from "../../geometry/plantNeeds";
-import type { FloorSpotMap, RankedSpotPin } from "../../geometry/spotSampler";
+import {
+  DEFAULT_CANOPY_OFFSET_M,
+  DEFAULT_SPOT_SUNLIGHT_STEP_MIN,
+  type FloorSpotMap,
+  type RankedSpotPin,
+} from "../../geometry/spotSampler";
 import { type SpotSuitabilityBand, scoreSpotSuitability } from "../../geometry/spotSuitability";
+import {
+  type SeasonalSolarTable,
+  type SunlightOcclusionScene,
+  buildSeasonalSolarTable,
+  buildSunlightOcclusionScene,
+  estimatePointSunlightWithScene,
+} from "../../geometry/sunlightEstimate";
 import type { Translator } from "../../i18n";
 
 export type SpotFinderTarget =
@@ -352,20 +366,87 @@ export function computeFlowerCurrentFit(
   };
 }
 
+export interface ComputeAllFlowerScoresOptions {
+  allFloors?: readonly Floor[];
+  allPlaceables?: readonly PlaceableItem[];
+  location?: HomeLocation | null;
+  openingStates?: Record<string, OpeningStateReading>;
+}
+
 /**
- * Compute current fit scores (0..100 or null) for every plant in `allFlowers`.
+ * Compute current fit scores (0..100 or null) for every plant in `allFlowers`,
+ * including off-floor plants that do not yet have a persisted `sunlight_estimate`
+ * (lazily raycasting their single point once per off-floor floor).
  */
 export function computeAllFlowerFitScores(
   allFlowers: readonly Flower[],
   spotMap: FloorSpotMap | null,
   roomClimate: Record<string, RoomClimateReadings>,
   zoneClimate: Record<string, ZoneClimateReadings>,
+  options?: ComputeAllFlowerScoresOptions,
 ): Map<string, number | null> {
   const scores = new Map<string, number | null>();
+  const floorById = new Map<string, Floor>();
+  for (const fl of options?.allFloors ?? []) {
+    floorById.set(fl.id, fl);
+  }
+  const offFloorCache = new Map<
+    string,
+    { scene: SunlightOcclusionScene; solarTable: SeasonalSolarTable; wallHeightM: number }
+  >();
+  const location = options?.location;
+
   for (const flower of allFlowers) {
     const needs = resolveFlowerEnvironmentNeeds(flower);
+    if (!needs) {
+      scores.set(flower.id, null);
+      continue;
+    }
+
     const fit = computeFlowerCurrentFit(flower, needs, spotMap, roomClimate, zoneClimate);
-    scores.set(flower.id, fit ? fit.score : null);
+    if (fit) {
+      scores.set(flower.id, fit.score);
+      continue;
+    }
+
+    // Off-floor plant without a persisted sunlight_estimate: evaluate its single point
+    if (location?.configured) {
+      const targetFloor = floorById.get(flower.floor_id);
+      if (targetFloor) {
+        let cached = offFloorCache.get(targetFloor.id);
+        if (!cached) {
+          const floorPlaceables = (options?.allPlaceables ?? []).filter(
+            (p) => p.floor_id === targetFloor.id,
+          );
+          const scene = buildSunlightOcclusionScene(
+            targetFloor,
+            floorPlaceables,
+            options?.openingStates,
+          );
+          const solarTable = buildSeasonalSolarTable(location, targetFloor.north_angle_deg ?? 0, {
+            stepMinutes: DEFAULT_SPOT_SUNLIGHT_STEP_MIN,
+          });
+          const wallHeightM = targetFloor.wall_height_m > 0 ? targetFloor.wall_height_m : 2.5;
+          cached = { scene, solarTable, wallHeightM };
+          offFloorCache.set(targetFloor.id, cached);
+        }
+        const canopyY = Math.min(
+          cached.wallHeightM - 0.1,
+          Math.max(0.1, (flower.z ?? 0) + DEFAULT_CANOPY_OFFSET_M),
+        );
+        const sunlight = estimatePointSunlightWithScene(
+          { x: flower.x, y: canopyY, z: flower.y },
+          cached.scene,
+          cached.solarTable,
+        );
+        const climate = resolveFlowerClimateMetrics(flower, roomClimate, zoneClimate);
+        const result = scoreSpotSuitability(sunlight, climate, needs);
+        scores.set(flower.id, result.score);
+        continue;
+      }
+    }
+
+    scores.set(flower.id, null);
   }
   return scores;
 }

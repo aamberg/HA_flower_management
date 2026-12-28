@@ -3,7 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   Floor,
   Flower,
+  HomeLocation,
   Language,
+  OpeningStateReading,
   PlaceableItem,
   RoomClimateReadings,
   ZoneClimateReadings,
@@ -31,6 +33,9 @@ export interface SpotFinderCardProps {
   allFloors: Floor[];
   allFlowers: Flower[];
   placeables: PlaceableItem[];
+  allPlaceables?: PlaceableItem[];
+  openingStates?: Record<string, OpeningStateReading>;
+  location?: HomeLocation;
   roomClimate: Record<string, RoomClimateReadings>;
   zoneClimate: Record<string, ZoneClimateReadings>;
   resolvedTarget: ResolvedSpotFinderTarget | null;
@@ -270,6 +275,9 @@ export function SpotFinderCard({
   allFloors,
   allFlowers,
   placeables,
+  allPlaceables,
+  openingStates,
+  location,
   roomClimate,
   zoneClimate,
   resolvedTarget,
@@ -354,8 +362,24 @@ export function SpotFinderCard({
   }, [dropdownOpen]);
 
   const flowerScores = useMemo(
-    () => computeAllFlowerFitScores(allFlowers, spotMap, roomClimate, zoneClimate),
-    [allFlowers, spotMap, roomClimate, zoneClimate],
+    () =>
+      computeAllFlowerFitScores(allFlowers, spotMap, roomClimate, zoneClimate, {
+        allFloors,
+        allPlaceables: allPlaceables ?? placeables,
+        location,
+        openingStates,
+      }),
+    [
+      allFlowers,
+      spotMap,
+      roomClimate,
+      zoneClimate,
+      allFloors,
+      allPlaceables,
+      placeables,
+      location,
+      openingStates,
+    ],
   );
 
   const filtered = useMemo(

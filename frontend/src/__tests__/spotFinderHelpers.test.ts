@@ -3,6 +3,7 @@ import type { Floor, Flower, PlaceableItem, RoomClimateReadings } from "../api/t
 import {
   buildCreateFlowerAtSpotInput,
   buildMoveFlowerToSpotInput,
+  computeAllFlowerFitScores,
   computeFlowerCurrentFit,
   filterPinsExcludingCurrentSpot,
   filterSpotFinderOptions,
@@ -489,5 +490,70 @@ describe("spotFinderHelpers", () => {
     const selected = makeFlower({ id: "fl_sel", name: "Sel", floor_id: "floor_1", x: 2.2, y: 2.1 });
     const filteredPins = filterPinsExcludingCurrentSpot([basePin, farPin], selected, "floor_1");
     expect(filteredPins.map((p) => p.sample.id)).toEqual(["pin_far"]);
+  });
+
+  it("computes fit scores for off-floor plants without persisted sunlight_estimate", () => {
+    const floor2: Floor = {
+      id: "floor_2",
+      name: "Upstairs",
+      order: 1,
+      wall_height_m: 2.5,
+      wall_thickness_m: 0.15,
+      north_angle_deg: 0,
+      vertices: {
+        v1: { id: "v1", x: 0, y: 0 },
+        v2: { id: "v2", x: 4, y: 0 },
+        v3: { id: "v3", x: 4, y: 4 },
+        v4: { id: "v4", x: 0, y: 4 },
+      },
+      walls: {
+        w1: {
+          id: "w1",
+          start_vertex_id: "v1",
+          end_vertex_id: "v2",
+          openings: [{ id: "op1", kind: "window", offset_m: 1.0, width_m: 1.8 }],
+        },
+        w2: { id: "w2", start_vertex_id: "v2", end_vertex_id: "v3", openings: [] },
+        w3: { id: "w3", start_vertex_id: "v3", end_vertex_id: "v4", openings: [] },
+        w4: { id: "w4", start_vertex_id: "v4", end_vertex_id: "v1", openings: [] },
+      },
+      rooms: {
+        r2: {
+          id: "r2",
+          name: "Upstairs Room",
+          vertex_ids: ["v1", "v2", "v3", "v4"],
+          wall_ids: ["w1", "w2", "w3", "w4"],
+        },
+      },
+      zones: {},
+    };
+    const offFloorPlant = makeFlower({
+      id: "fl_off",
+      name: "Upstairs Monstera",
+      species: "Monstera deliciosa",
+      floor_id: "floor_2",
+      room_id: "r2",
+      x: 2.0,
+      y: 1.2,
+      z: 0,
+      sunlight_estimate: null,
+    });
+
+    const scores = computeAllFlowerFitScores(
+      [offFloorPlant],
+      null,
+      {},
+      {},
+      {
+        allFloors: [floor2],
+        allPlaceables: [],
+        location: { latitude: 52.52, longitude: 13.405, time_zone: "UTC", configured: true },
+      },
+    );
+
+    const score = scores.get("fl_off");
+    expect(score).not.toBeNull();
+    expect(score).toBeGreaterThanOrEqual(0);
+    expect(score).toBeLessThanOrEqual(100);
   });
 });

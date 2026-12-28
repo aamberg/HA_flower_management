@@ -82,6 +82,7 @@ export interface SceneView3DProps {
   flowers: Flower[];
   allFlowers?: Flower[];
   placeables?: PlaceableItem[];
+  allPlaceables?: PlaceableItem[];
   flowerStatuses: Record<string, ComputedFlowerStatus>;
   roomClimate?: Record<string, RoomClimateReadings>;
   zoneClimate?: Record<string, ZoneClimateReadings>;
@@ -147,6 +148,7 @@ export function SceneView3D({
   flowers,
   allFlowers = [],
   placeables = [],
+  allPlaceables,
   flowerStatuses,
   roomClimate = {},
   zoneClimate = {},
@@ -894,6 +896,9 @@ export function SceneView3D({
           allFloors={effectiveAllFloors}
           allFlowers={effectiveAllFlowers}
           placeables={placeables}
+          allPlaceables={allPlaceables ?? placeables}
+          openingStates={openingStates}
+          location={effectiveLocation}
           roomClimate={roomClimate}
           zoneClimate={zoneClimate}
           resolvedTarget={resolvedSpotTarget}

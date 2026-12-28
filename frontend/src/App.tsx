@@ -391,6 +391,10 @@ export function App({
     () => Object.values(store.state?.data.flowers ?? {}),
     [store.state?.data.flowers],
   );
+  const allPlaceables = useMemo(
+    () => Object.values(store.state?.data.placeables ?? {}),
+    [store.state?.data.placeables],
+  );
 
   const handleStartWateringRun = useCallback(() => {
     const statuses = store.state?.flower_statuses ?? {};
@@ -569,6 +573,7 @@ export function App({
           floor={store.activeFloor}
           flowers={store.activeFloorFlowers}
           placeables={store.activeFloorPlaceables}
+          allPlaceables={allPlaceables}
           flowerStatuses={store.state.flower_statuses}
           roomClimate={store.state.room_climate ?? {}}
           zoneClimate={store.state.zone_climate ?? {}}
