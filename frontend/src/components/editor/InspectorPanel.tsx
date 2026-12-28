@@ -28,6 +28,7 @@ import type {
 } from "../../api/types";
 import { getWallLength } from "../../geometry/planarGraph";
 import { getRoomPolygon, polygonArea } from "../../geometry/pointInPolygon";
+import { WaterNowButton } from "../plant/WaterNowButton";
 import {
   DEFAULT_OPENING_DIMENSIONS,
   MAX_OPENING_WIDTH_M,
@@ -95,7 +96,7 @@ export interface InspectorPanelProps {
     flower: Flower,
     patch: { name?: string; diameter_m?: number; height_m?: number; z?: number },
   ) => void;
-  onWaterFlower: (flowerId: string) => void;
+  onWaterFlower: (flowerId: string) => Promise<void> | void;
   onDeleteFlower: (flowerId: string) => void;
   onOpenFlowerDetails?: (flowerId: string) => void;
   onUpsertPlaceable?: (input: UpsertPlaceableInput) => void;
@@ -1142,14 +1143,12 @@ function InspectorPanelInner({
                 <span>{t("inspector.openPlantDetails")}</span>
               </button>
             )}
-            <button
-              type="button"
-              className="fm-btn"
-              onClick={() => onWaterFlower(selectedFlower.id)}
-            >
-              <Droplets size={14} aria-hidden="true" />
-              <span>{t("summary.waterNow")}</span>
-            </button>
+            <WaterNowButton
+              resetKey={selectedFlower.id}
+              label={t("summary.waterNow")}
+              doneLabel={t("plant.wateredDone")}
+              onWater={() => onWaterFlower(selectedFlower.id)}
+            />
             <button
               type="button"
               className="fm-btn fm-btn-danger"

@@ -200,9 +200,7 @@ export function FloorplanEditor2D({
   );
 
   const handleWaterFlower = useCallback(
-    (flowerId: string) => {
-      void onWaterFlower(flowerId);
-    },
+    (flowerId: string) => onWaterFlower(flowerId),
     [onWaterFlower],
   );
 
