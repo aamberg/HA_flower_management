@@ -366,12 +366,28 @@ def _install_ha_stubs() -> None:
             step_id: str,
             data_schema: Any = None,
             errors: dict[str, str] | None = None,
+            description_placeholders: dict[str, str] | None = None,
         ) -> dict[str, Any]:
             return {
                 "type": "form",
                 "step_id": step_id,
                 "data_schema": data_schema,
                 "errors": errors or {},
+                "description_placeholders": description_placeholders or {},
+            }
+
+        def async_show_menu(
+            self,
+            *,
+            step_id: str,
+            menu_options: list[str],
+            description_placeholders: dict[str, str] | None = None,
+        ) -> dict[str, Any]:
+            return {
+                "type": "menu",
+                "step_id": step_id,
+                "menu_options": menu_options,
+                "description_placeholders": description_placeholders or {},
             }
 
     ha_config_entries.ConfigEntry = ConfigEntry
@@ -745,12 +761,30 @@ def _install_ha_stubs() -> None:
         def __call__(self, value: Any) -> Any:
             return value
 
+    class NumberSelectorMode:
+        BOX = "box"
+        SLIDER = "slider"
+
+    class NumberSelectorConfig:
+        def __init__(self, **kwargs: Any) -> None:
+            self.config = kwargs
+
+    class NumberSelector:
+        def __init__(self, config: NumberSelectorConfig | None = None) -> None:
+            self.config = config
+
+        def __call__(self, value: Any) -> Any:
+            return value
+
     ha_selector.SelectSelector = SelectSelector
     ha_selector.SelectSelectorConfig = SelectSelectorConfig
     ha_selector.SelectSelectorMode = SelectSelectorMode
     ha_selector.TextSelector = TextSelector
     ha_selector.TextSelectorConfig = TextSelectorConfig
     ha_selector.TextSelectorType = TextSelectorType
+    ha_selector.NumberSelector = NumberSelector
+    ha_selector.NumberSelectorConfig = NumberSelectorConfig
+    ha_selector.NumberSelectorMode = NumberSelectorMode
 
     def async_get_clientsession(hass: HomeAssistant) -> Any:
         return getattr(hass, "_http_session", None)

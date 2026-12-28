@@ -655,3 +655,61 @@ async def test_openai_compatible_reads_multi_chunk_reasoning_response(
     result = await coordinator.async_ask_ai("f_monstera", language="de")
     assert result["care_summary"] == "Helles indirektes Licht."
     assert result["suggested_watering_interval_days"] == 7
+
+
+def test_resolve_openai_models_url_and_diagnose_hints() -> None:
+    from custom_components.flower_management.ai_service import (
+        diagnose_ai_error,
+        resolve_openai_models_url,
+    )
+
+    assert (
+        resolve_openai_models_url("http://localhost:1234")
+        == "http://localhost:1234/v1/models"
+    )
+    assert (
+        resolve_openai_models_url("http://localhost:1234/v1")
+        == "http://localhost:1234/v1/models"
+    )
+    assert (
+        resolve_openai_models_url("http://localhost:1234/v1/chat/completions")
+        == "http://localhost:1234/v1/models"
+    )
+    assert (
+        "120s"
+        in diagnose_ai_error("OpenAI-compatible request timed out after 60s", timeout_seconds=60)
+    )
+    assert "base URL" in diagnose_ai_error("AI provider returned HTTP 404: Unexpected endpoint")
+    assert "API key" in diagnose_ai_error("AI provider returned HTTP 401: Unauthorized")
+    assert "JSON" in diagnose_ai_error("AI provider returned non-JSON response")
+    assert "vision" in diagnose_ai_error("'url' field must be a base64 encoded image.")
+    assert "Local server unreachable" in diagnose_ai_error(
+        "Cannot connect to host", is_local=True
+    )
+
+
+@pytest.mark.asyncio
+async def test_test_ai_connection_reports_success_and_hints(
+    hass: Any,
+    config_entry: Any,
+) -> None:
+    from custom_components.flower_management.ai_service import async_test_ai_connection
+
+    options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+        CONF_AI_API_KEY: "lm-studio",
+        CONF_AI_BASE_URL: "http://localhost:1234",
+        CONF_AI_MODEL: "google/gemma-4-12b-qat",
+    }
+    ok_payload = json.dumps(
+        {"choices": [{"message": {"content": '{"care_summary": "OK test."}'}}]}
+    )
+    hass._http_session = _FakeClientSession(response=_FakeHttpResponse(200, ok_payload))
+    res = await async_test_ai_connection(hass, options=options, language="en")
+    assert res["ok"] is True
+    assert res["model"] == "google/gemma-4-12b-qat"
+    assert res["latency_ms"] >= 1
+
+    hass._http_session = _FakeClientSession(error=TimeoutError())
+    with pytest.raises(AiServiceError, match=r"Hint:.*timeout"):
+        await async_test_ai_connection(hass, options=options, language="en")

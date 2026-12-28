@@ -14,17 +14,47 @@
     "step": {
       "init": {
         "title": "Flower Management Options",
-        "description": "Configure AskAI provider settings and default floorplan or watering preferences.",
+        "description": "Choose a settings category or test your current AskAI configuration.",
+        "menu_options": {
+          "ai_settings": "AI Settings",
+          "test_ai": "Test AI Connection",
+          "general_settings": "General & Floorplan Settings"
+        }
+      },
+      "ai_settings": {
+        "title": "AI Settings",
+        "description": "Configure the AskAI provider, API credentials, and optional local server mode (LM Studio / Ollama).",
         "data": {
           "ai_provider": "AI provider",
+          "ai_is_local": "Local model server (fetch model list & configure timeout)",
           "ai_task_entity_id": "Home Assistant AI Task entity (optional)",
           "ai_api_key": "Direct API key (for Gemini or OpenAI-compatible)",
           "ai_base_url": "API base URL (for OpenAI-compatible)",
-          "ai_model": "Model name (optional)",
+          "ai_model": "Model name (optional)"
+        }
+      },
+      "ai_local": {
+        "title": "Local AI Model & Timeout",
+        "description": "{models_status}",
+        "data": {
+          "ai_model": "Model",
+          "ai_timeout_seconds": "Request timeout (seconds)"
+        }
+      },
+      "test_ai": {
+        "title": "Test AI Connection",
+        "description": "{test_result}"
+      },
+      "general_settings": {
+        "title": "General & Floorplan Settings",
+        "description": "Configure default watering thresholds, wall dimensions, NFC scanning, and native Home Assistant Calendar/To-Do entities.",
+        "data": {
           "default_due_soon_hours": "Default 'due soon' threshold (hours)",
           "default_wall_height_m": "Default wall height (meters)",
           "default_wall_thickness_m": "Default wall thickness (meters)",
-          "nfc_auto_water": "Automatically water plant when its NFC tag is scanned"
+          "nfc_auto_water": "Automatically water plant when its NFC tag is scanned",
+          "enable_calendar": "Enable native Calendar entity",
+          "enable_todo": "Enable native To-Do List entity"
         }
       }
     },

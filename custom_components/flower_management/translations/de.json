@@ -14,17 +14,47 @@
     "step": {
       "init": {
         "title": "Blumenverwaltung – Optionen",
-        "description": "Konfiguriere den AskAI-Anbieter sowie Standardwerte für Grundriss und Gießerinnerungen.",
+        "description": "Wähle eine Einstellungskategorie oder teste deine aktuelle AskAI-Konfiguration.",
+        "menu_options": {
+          "ai_settings": "KI-Einstellungen",
+          "test_ai": "KI-Verbindung testen",
+          "general_settings": "Allgemeine & Grundriss-Einstellungen"
+        }
+      },
+      "ai_settings": {
+        "title": "KI-Einstellungen",
+        "description": "Konfiguriere den AskAI-Anbieter, API-Zugangsdaten und optional den lokalen Server-Modus (LM Studio / Ollama).",
         "data": {
           "ai_provider": "KI-Anbieter",
+          "ai_is_local": "Lokaler Modell-Server (Modellliste laden & Timeout einstellen)",
           "ai_task_entity_id": "Home Assistant AI-Task-Entität (optional)",
           "ai_api_key": "Direkter API-Schlüssel (für Gemini oder OpenAI-kompatibel)",
           "ai_base_url": "API-Basis-URL (für OpenAI-kompatibel)",
-          "ai_model": "Modellname (optional)",
+          "ai_model": "Modellname (optional)"
+        }
+      },
+      "ai_local": {
+        "title": "Lokales KI-Modell & Timeout",
+        "description": "{models_status}",
+        "data": {
+          "ai_model": "Modell",
+          "ai_timeout_seconds": "Timeout (Sekunden)"
+        }
+      },
+      "test_ai": {
+        "title": "KI-Verbindung testen",
+        "description": "{test_result}"
+      },
+      "general_settings": {
+        "title": "Allgemeine & Grundriss-Einstellungen",
+        "description": "Konfiguriere Gießschwellen, Wandmaße, NFC-Scanning sowie native Home-Assistant-Kalender- und To-Do-Entitäten.",
+        "data": {
           "default_due_soon_hours": "Standard-Schwelle für „Bald fällig“ (Stunden)",
           "default_wall_height_m": "Standard-Wandhöhe (Meter)",
           "default_wall_thickness_m": "Standard-Wandstärke (Meter)",
-          "nfc_auto_water": "Pflanze beim Scannen ihres NFC-Tags automatisch gießen"
+          "nfc_auto_water": "Pflanze beim Scannen ihres NFC-Tags automatisch gießen",
+          "enable_calendar": "Nativen Kalender aktivieren",
+          "enable_todo": "Native To-Do-Liste aktivieren"
         }
       }
     },
