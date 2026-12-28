@@ -1,0 +1,256 @@
+import { describe, expect, it } from "vitest";
+import type { Floor, Flower, PlaceableItem, RoomClimateReadings } from "../api/types";
+import {
+  filterSpotFinderOptions,
+  formatBestMatchSummary,
+  formatSpotLocationLabel,
+  pickDefaultSpotFinderTarget,
+  resolveSpotFinderTarget,
+} from "../components/three/spotFinderHelpers";
+import { PLANT_SPECIES_PRESETS } from "../geometry/plantNeeds";
+import type { FloorSpotMap, RankedSpotPin } from "../geometry/spotSampler";
+import { createTranslator } from "../i18n";
+
+function makeFloors(): Floor[] {
+  return [
+    {
+      id: "floor_1",
+      name: "Ground Floor",
+      order: 0,
+      wall_height_m: 2.5,
+      wall_thickness_m: 0.15,
+      north_angle_deg: 0,
+      vertices: {},
+      walls: {},
+      rooms: {
+        r1: { id: "r1", name: "Living Room", vertex_ids: [], wall_ids: [] },
+      },
+      zones: {
+        z1: { id: "z1", name: "Window Nook", points: [] },
+      },
+    },
+    {
+      id: "floor_2",
+      name: "Upstairs",
+      order: 1,
+      wall_height_m: 2.5,
+      wall_thickness_m: 0.15,
+      north_angle_deg: 0,
+      vertices: {},
+      walls: {},
+      rooms: {
+        r2: { id: "r2", name: "Bedroom", vertex_ids: [], wall_ids: [] },
+      },
+      zones: {},
+    },
+  ];
+}
+
+function makeFlower(overrides: Partial<Flower> & { id: string; name: string }): Flower {
+  return {
+    floor_id: "floor_1",
+    room_id: "r1",
+    zone_id: null,
+    species: "Monstera deliciosa",
+    x: 1,
+    y: 1,
+    z: 0,
+    diameter_m: 0.35,
+    watering_interval_days: 7,
+    due_soon_hours: 24,
+    moisture_entity_id: null,
+    moisture_low_threshold: null,
+    watering_history: [],
+    photos: [],
+    care_info: null,
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
+    ...overrides,
+  };
+}
+
+describe("spotFinderHelpers", () => {
+  it("picks smart default target: current floor plant -> any plant -> first species preset", () => {
+    const fl1 = makeFlower({ id: "fl_1", name: "Monstera", floor_id: "floor_1" });
+    const fl2 = makeFlower({ id: "fl_2", name: "Fern", floor_id: "floor_2" });
+
+    expect(pickDefaultSpotFinderTarget([fl1], [fl2, fl1])).toEqual({
+      kind: "flower",
+      flowerId: "fl_1",
+    });
+    expect(pickDefaultSpotFinderTarget([], [fl2])).toEqual({
+      kind: "flower",
+      flowerId: "fl_2",
+    });
+    expect(pickDefaultSpotFinderTarget([], [])).toEqual({
+      kind: "species",
+      presetId: PLANT_SPECIES_PRESETS[0]!.id,
+    });
+  });
+
+  it("resolves plant targets with highlightFlowerId only on the active floor, and localizes species presets", () => {
+    const floors = makeFloors();
+    const fl1 = makeFlower({ id: "fl_1", name: "Living Monstera", floor_id: "floor_1" });
+    const fl2 = makeFlower({
+      id: "fl_2",
+      name: "Upstairs Fern",
+      species: "Boston Fern",
+      floor_id: "floor_2",
+      room_id: "r2",
+    });
+
+    const onFloor = resolveSpotFinderTarget(
+      { kind: "flower", flowerId: "fl_1" },
+      [fl1, fl2],
+      floors,
+      "floor_1",
+      "en",
+    );
+    expect(onFloor?.label).toBe("Living Monstera");
+    expect(onFloor?.highlightFlowerId).toBe("fl_1");
+    expect(onFloor?.needs?.light_level).toBe("bright_indirect");
+
+    const otherFloor = resolveSpotFinderTarget(
+      { kind: "flower", flowerId: "fl_2" },
+      [fl1, fl2],
+      floors,
+      "floor_1",
+      "en",
+    );
+    expect(otherFloor?.highlightFlowerId).toBeNull();
+    expect(otherFloor?.needs?.light_level).toBe("medium_indirect");
+
+    const presetDe = resolveSpotFinderTarget(
+      { kind: "species", presetId: "monstera_deliciosa" },
+      [fl1, fl2],
+      floors,
+      "floor_1",
+      "de",
+    );
+    expect(presetDe?.label).toBe("Fensterblatt");
+    expect(presetDe?.subtitle).toBe("Monstera deliciosa");
+    expect(presetDe?.highlightFlowerId).toBeNull();
+    expect(presetDe?.needs?.humidity_min_pct).toBe(50);
+  });
+
+  it("filters and groups plants (current floor first) and localized species presets", () => {
+    const floors = makeFloors();
+    const fl1 = makeFlower({ id: "fl_1", name: "Zeta Plant", floor_id: "floor_1" });
+    const fl2 = makeFlower({ id: "fl_2", name: "Alpha Plant", floor_id: "floor_2", room_id: "r2" });
+
+    const all = filterSpotFinderOptions("", [fl2, fl1], floors, "floor_1", "en");
+    expect(all.plants.map((p) => p.flower.id)).toEqual(["fl_1", "fl_2"]);
+    expect(all.presets.length).toBe(PLANT_SPECIES_PRESETS.length);
+
+    const searchDe = filterSpotFinderOptions("korbmarante", [fl2, fl1], floors, "floor_1", "de");
+    expect(searchDe.plants.length).toBe(0);
+    expect(searchDe.presets.some((p) => p.id === "calathea")).toBe(true);
+  });
+
+  it("formats best-match location (room, zone, furniture) and light/climate metrics", () => {
+    const t = createTranslator("en");
+    const floor = makeFloors()[0]!;
+    const placeables: PlaceableItem[] = [
+      {
+        id: "furn_1",
+        kind: "furniture",
+        floor_id: "floor_1",
+        room_id: "r1",
+        catalog_id: "sideboard",
+        label: "Oak Sideboard",
+        x: 2,
+        y: 2,
+        z: 0,
+        rotation_rad: 0,
+        width_m: 1.4,
+        depth_m: 0.45,
+        height_m: 0.8,
+        can_place_flowers: true,
+        can_wall_mount: false,
+        metadata: {},
+      },
+    ];
+    const roomClimate: Record<string, RoomClimateReadings> = {
+      r1: {
+        temperature: null,
+        humidity: {
+          entity_id: "sensor.living_rh",
+          value: 52.4,
+          unit: "%",
+          available: true,
+        },
+      },
+    };
+
+    const pin: RankedSpotPin = {
+      rank: 1,
+      score: 95,
+      sample: {
+        id: "s1",
+        x: 2,
+        y: 2,
+        z: 0.8,
+        surface: "furniture",
+        room_id: "r1",
+        zone_id: "z1",
+        placeable_id: "furn_1",
+        sunlight: {
+          spring_min: 20,
+          summer_min: 30,
+          autumn_min: 20,
+          winter_min: 10,
+          spring_indirect_min: 180,
+          summer_indirect_min: 200,
+          autumn_indirect_min: 160,
+          winter_indirect_min: 132,
+          light_level: "bright_indirect",
+          computed_at: "2026-01-01T00:00:00Z",
+        },
+        suitability: {
+          score: 95,
+          band: "great",
+          factors: {
+            light: {
+              score: 96,
+              weight: 0.65,
+              avg_direct_min: 20,
+              avg_indirect_min: 168,
+              avg_total_min: 188,
+              summer_direct_min: 30,
+              observed_level: "bright_indirect",
+            },
+            temperature: null,
+            humidity: {
+              score: 93,
+              weight: 0.35,
+              observed_pct: 52.4,
+              target_min_pct: 50,
+              target_max_pct: 80,
+            },
+          },
+          warnings: [],
+          has_issue: false,
+        },
+      },
+    };
+
+    const spotMap: FloorSpotMap = {
+      floor_id: "floor_1",
+      cache_key: "k1",
+      grid_spacing_m: 0.5,
+      samples: [pin.sample],
+      best_spots: [pin],
+    };
+
+    expect(formatSpotLocationLabel(pin, floor, placeables, t)).toBe(
+      "Living Room · Window Nook · Oak Sideboard",
+    );
+
+    const summary = formatBestMatchSummary(spotMap, floor, placeables, roomClimate, {}, t);
+    expect(summary).toEqual({
+      location: "Living Room · Window Nook · Oak Sideboard",
+      metrics: "2.8 h indirect light, 52% RH",
+      score: 95,
+    });
+  });
+});
