@@ -29,6 +29,19 @@ export const FLOOR_COLOR_PRESETS: ReadonlyArray<ColorPreset> = [
   { hex: "#cbd5e1", label: "Cool Slate" },
 ];
 
+export const DEFAULT_POT_COLOR_HEX = "#c76f4a";
+
+export const POT_COLOR_PRESETS: ReadonlyArray<ColorPreset> = [
+  { hex: "#c76f4a", label: "Terracotta" },
+  { hex: "#e6dfd5", label: "Warm Ceramic" },
+  { hex: "#d8c3a5", label: "Sand" },
+  { hex: "#8ea18f", label: "Sage" },
+  { hex: "#4a5058", label: "Charcoal" },
+  { hex: "#6c8299", label: "Slate Blue" },
+  { hex: "#f4f1ea", label: "Cream White" },
+  { hex: "#3a5a47", label: "Deep Forest" },
+];
+
 export interface ColorPickerFieldProps {
   label: string;
   value?: string;

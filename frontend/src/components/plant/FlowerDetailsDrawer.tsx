@@ -33,6 +33,7 @@ import type {
   MoistureSensorOption,
   OpeningStateReading,
   PlaceableItem,
+  PlantArchetype,
   RoomClimateReadings,
   UpdatePhotoInput,
   UpsertFlowerInput,
@@ -50,6 +51,7 @@ import {
   getEffectivePlantHeightM,
   MAX_PLANT_HEIGHT_M,
   MIN_PLANT_HEIGHT_M,
+  selectArchetype,
 } from "../three/ProceduralPlantBuilder";
 import {
   computeSunlightBarPercents,
@@ -59,6 +61,7 @@ import {
 } from "./flowerDetailsHelpers";
 import {
   type AskAiState,
+  clearAskAiSuggestedArchetype,
   clearAskAiSuggestedName,
   commitSavedDraftFields,
   createFlowerDraftState,
@@ -75,9 +78,11 @@ import {
   resolveDrawerEscapeAction,
   SETUP_DRAFT_FIELDS,
   setDraftFieldValue,
+  shouldShowArchetypeSuggestion,
   startAskAiState,
   syncFlowerDraftState,
 } from "./flowerDrawerState";
+import { getArchetypeLabelKey, PlantAppearancePicker } from "./PlantAppearancePicker";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { PhotoTimeline } from "./PhotoTimeline";
 import {
@@ -410,6 +415,9 @@ export function FlowerDetailsDrawer({
     moisture_entity_id: flower.moisture_entity_id,
     moisture_low_threshold: flower.moisture_low_threshold,
     care_info: flower.care_info,
+    plant_archetype: flower.plant_archetype ?? null,
+    pot_style: flower.pot_style ?? null,
+    pot_color: flower.pot_color ?? null,
     ...overrides,
   });
 
@@ -485,6 +493,9 @@ export function FlowerDetailsDrawer({
               ? Math.max(0, Math.min(100, parsedThreshold))
               : null,
           nfc_tag_id: trimmedNfc || null,
+          plant_archetype: drafts.plantArchetype || null,
+          pot_style: drafts.potStyle,
+          pot_color: drafts.potColor || null,
         }),
       );
       if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId) return;
@@ -580,6 +591,22 @@ export function FlowerDetailsDrawer({
       if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !saved) return;
       setDraftState((prev) => commitSavedDraftFields(prev, saved, RENAME_DRAFT_FIELDS));
       setAskAiState((prev) => clearAskAiSuggestedName(prev, targetFlowerId));
+    } catch {
+      // Preserve suggestion chip if save fails
+    }
+  };
+
+  const handleApplySuggestedArchetype = async (suggested: PlantArchetype) => {
+    const targetFlowerId = flower.id;
+    try {
+      const saved = await onUpsertFlower(
+        buildUpsertPayload({
+          plant_archetype: suggested,
+        }),
+      );
+      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !saved) return;
+      setDraftState((prev) => commitSavedDraftFields(prev, saved, ["plantArchetype"]));
+      setAskAiState((prev) => clearAskAiSuggestedArchetype(prev, targetFlowerId));
     } catch {
       // Preserve suggestion chip if save fails
     }
@@ -693,6 +720,18 @@ export function FlowerDetailsDrawer({
   const showNameSuggestion =
     Boolean(lastAiResult?.suggested_name) &&
     lastAiResult?.suggested_name?.trim().toLowerCase() !== flower.name.trim().toLowerCase();
+
+  const showArchetypeSuggestion = shouldShowArchetypeSuggestion(flower, lastAiResult);
+  const inferredArchetype = useMemo(
+    () =>
+      selectArchetype({
+        id: flower.id,
+        name: flower.name,
+        species: flower.species,
+        plant_archetype: undefined,
+      }),
+    [flower.id, flower.name, flower.species],
+  );
 
   const historyNewestFirst = [...flower.watering_history].reverse();
 
@@ -1064,6 +1103,22 @@ export function FlowerDetailsDrawer({
               <span>
                 {t("plant.applySuggestedName", {
                   name: lastAiResult.suggested_name,
+                })}
+              </span>
+            </button>
+          )}
+
+          {showArchetypeSuggestion && lastAiResult?.suggested_archetype && (
+            <button
+              type="button"
+              className="fm-suggestion-chip"
+              data-testid="askai-archetype-suggestion"
+              onClick={() => void handleApplySuggestedArchetype(lastAiResult.suggested_archetype!)}
+            >
+              <Sparkles size={14} aria-hidden="true" />
+              <span>
+                {t("plant.applySuggestedArchetype", {
+                  archetype: t(getArchetypeLabelKey(lastAiResult.suggested_archetype)),
                 })}
               </span>
             </button>
@@ -1569,6 +1624,22 @@ export function FlowerDetailsDrawer({
                   </p>
                 </div>
               </div>
+
+              <div className="fm-drawer-setup-divider" />
+
+              <h3 className="fm-drawer-section-title">{t("plant.appearanceTitle")}</h3>
+
+              <PlantAppearancePicker
+                t={t}
+                variant="drawer"
+                archetype={drafts.plantArchetype}
+                inferredArchetype={inferredArchetype}
+                potStyle={drafts.potStyle}
+                potColor={drafts.potColor}
+                onChangeArchetype={(next) => updateDraft("plantArchetype", next ?? "")}
+                onChangePotStyle={(next) => updateDraft("potStyle", next)}
+                onChangePotColor={(next) => updateDraft("potColor", next ?? "")}
+              />
 
               <div className="fm-drawer-setup-divider" />
 

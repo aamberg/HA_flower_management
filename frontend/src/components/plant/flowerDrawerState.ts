@@ -1,5 +1,5 @@
-import type { AiPlantResult, Flower } from "../../api/types";
-import { getEffectivePlantHeightM } from "../three/ProceduralPlantBuilder";
+import type { AiPlantResult, Flower, PlantArchetype, PotStyle } from "../../api/types";
+import { getEffectivePlantHeightM, selectPotStyle } from "../three/ProceduralPlantBuilder";
 
 /**
  * Explicit keyed discriminated union for in-flight / settled AskAI requests.
@@ -75,6 +75,29 @@ export function clearAskAiSuggestedName(current: AskAiState, targetFlowerId: str
   };
 }
 
+export function clearAskAiSuggestedArchetype(
+  current: AskAiState,
+  targetFlowerId: string,
+): AskAiState {
+  if (current.status !== "success" || current.flowerId !== targetFlowerId) {
+    return current;
+  }
+  return {
+    ...current,
+    result: { ...current.result, suggested_archetype: undefined },
+  };
+}
+
+export function shouldShowArchetypeSuggestion(
+  flower: Pick<Flower, "plant_archetype">,
+  lastAiResult: AiPlantResult | null,
+): lastAiResult is AiPlantResult & { suggested_archetype: PlantArchetype } {
+  if (!lastAiResult?.suggested_archetype) return false;
+  return (
+    Boolean(flower.plant_archetype) && flower.plant_archetype !== lastAiResult.suggested_archetype
+  );
+}
+
 export function getAskAiView(state: AskAiState, activeFlowerId: string): AskAiView {
   if (state.flowerId !== activeFlowerId) {
     return { askingAi: false, aiError: null, lastAiResult: null };
@@ -102,6 +125,9 @@ export interface FlowerDraftValues {
   height: string;
   z: string;
   nfcTag: string;
+  plantArchetype: PlantArchetype | "";
+  potStyle: PotStyle;
+  potColor: string;
 }
 
 export type FlowerDraftField = keyof FlowerDraftValues;
@@ -119,6 +145,9 @@ export const SETUP_DRAFT_FIELDS: readonly FlowerDraftField[] = [
   "height",
   "z",
   "nfcTag",
+  "plantArchetype",
+  "potStyle",
+  "potColor",
 ];
 
 export function resolveAutoWaterDetectionPayload(
@@ -150,6 +179,9 @@ export function extractFlowerDraftValues(flower: Flower): FlowerDraftValues {
     height: getEffectivePlantHeightM(flower).toFixed(2),
     z: (flower.z ?? 0).toFixed(2),
     nfcTag: flower.nfc_tag_id ?? "",
+    plantArchetype: flower.plant_archetype ?? "",
+    potStyle: selectPotStyle(flower),
+    potColor: flower.pot_color ?? "",
   };
 }
 

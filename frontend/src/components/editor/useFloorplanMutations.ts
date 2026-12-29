@@ -3,6 +3,8 @@ import type {
   ClimateSensorKind,
   Floor,
   Flower,
+  PlantArchetype,
+  PotStyle,
   SaveFloorplanInput,
   UpsertFlowerInput,
   WallOpening,
@@ -355,23 +357,35 @@ export function useFloorplanMutations({
         diameter_m?: number;
         height_m?: number;
         z?: number;
+        plant_archetype?: PlantArchetype | null;
+        pot_style?: PotStyle | null;
+        pot_color?: string | null;
       },
     ) => {
       void onUpsertFlower({
         flower_id: flower.id,
         floor_id: flower.floor_id,
         name: patch.name ?? flower.name,
-        species: flower.species,
+        species: flower.species ?? null,
         x: flower.x,
         y: flower.y,
         z: patch.z ?? flower.z,
         diameter_m: patch.diameter_m ?? flower.diameter_m,
         height_m: patch.height_m ?? flower.height_m ?? null,
         watering_interval_days: flower.watering_interval_days,
+        adaptive_watering_enabled: Boolean(flower.adaptive_watering_enabled),
+        auto_water_detection_enabled: Boolean(flower.auto_water_detection_enabled),
         due_soon_hours: flower.due_soon_hours,
         moisture_entity_id: flower.moisture_entity_id,
         moisture_low_threshold: flower.moisture_low_threshold,
         care_info: flower.care_info,
+        nfc_tag_id: flower.nfc_tag_id ?? null,
+        plant_archetype:
+          patch.plant_archetype !== undefined
+            ? patch.plant_archetype
+            : (flower.plant_archetype ?? null),
+        pot_style: patch.pot_style !== undefined ? patch.pot_style : (flower.pot_style ?? null),
+        pot_color: patch.pot_color !== undefined ? patch.pot_color : (flower.pot_color ?? null),
       });
     },
     [onUpsertFlower],
