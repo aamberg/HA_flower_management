@@ -112,6 +112,8 @@ export function App({
   }, [store.activeView]);
   const [careFloorFilterId, setCareFloorFilterId] = useState<string | null>(null);
   const [starterDismissed, setStarterDismissed] = useState(false);
+  const [openBlueprintSignal, setOpenBlueprintSignal] = useState(0);
+  const [blueprintPopoverOpen, setBlueprintPopoverOpen] = useState(false);
   const [editorHistory, setEditorHistory] = useState<EditorHistoryState>(() =>
     createEmptyEditorHistory(),
   );
@@ -370,6 +372,18 @@ export function App({
   const detailsFlower =
     detailsFlowerId && store.state ? (store.state.data.flowers[detailsFlowerId] ?? null) : null;
 
+  const handleUploadBlueprint = useCallback(
+    (floorId: string, file: File) => store.uploadBlueprint(floorId, file, { rethrow: true }),
+    [store.uploadBlueprint],
+  );
+
+  const handleDeleteBlueprint = useCallback(
+    async (floorId: string) => {
+      await store.deleteBlueprint(floorId, { rethrow: true });
+    },
+    [store.deleteBlueprint],
+  );
+
   const handleDrawerUpsertFlower = useCallback(
     (input: UpsertFlowerInput) => store.upsertFlower(input, { rethrow: true }),
     [store.upsertFlower],
@@ -456,6 +470,7 @@ export function App({
     store.activeView === "editor" &&
     store.startedEmpty &&
     !starterDismissed &&
+    !blueprintPopoverOpen &&
     !(starterHasRoom && starterHasOpening && starterHasPlant);
 
   const activeCareFloorFilterId =
@@ -570,6 +585,12 @@ export function App({
             onDeleteFlower={handleDeleteFlowerWithHistory}
             onUpsertPlaceable={handleUpsertPlaceableWithHistory}
             onDeletePlaceable={handleDeletePlaceableWithHistory}
+            onUploadBlueprint={handleUploadBlueprint}
+            getBlueprintUrl={store.getBlueprintUrl}
+            onUpdateBlueprint={store.updateBlueprint}
+            onDeleteBlueprint={handleDeleteBlueprint}
+            openBlueprintSignal={openBlueprintSignal}
+            onBlueprintPopoverOpenChange={setBlueprintPopoverOpen}
             canUndo={store.activeFloorId ? canUndoFloor(editorHistory, store.activeFloorId) : false}
             canRedo={store.activeFloorId ? canRedoFloor(editorHistory, store.activeFloorId) : false}
             onUndo={handleUndo}
@@ -585,6 +606,8 @@ export function App({
               hasRoom={starterHasRoom}
               hasOpening={starterHasOpening}
               hasPlant={starterHasPlant}
+              hasBlueprint={Boolean(store.activeFloor.blueprint)}
+              onImportBlueprint={() => setOpenBlueprintSignal((n) => n + 1)}
               onDismiss={() => setStarterDismissed(true)}
             />
           )}

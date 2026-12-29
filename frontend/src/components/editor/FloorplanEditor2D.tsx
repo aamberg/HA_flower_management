@@ -4,11 +4,13 @@ import type {
   ClimateSensorOption,
   ComputedFlowerStatus,
   Floor,
+  FloorBlueprint,
   Flower,
   OpeningStateReading,
   PlaceableItem,
   RoomClimateReadings,
   SaveFloorplanInput,
+  UpdateBlueprintInput,
   UpsertFlowerInput,
   UpsertPlaceableInput,
   WallOpeningKind,
@@ -19,6 +21,7 @@ import { blurActiveEditableInRoot } from "../../utils/keyboard";
 import { CompassWidget } from "./CompassWidget";
 import { EditorToolbar, type EditorTool, type ZoneDrawMode } from "./EditorToolbar";
 import { InspectorPanel, type EditorSelection } from "./InspectorPanel";
+import { EditorBlueprintLayer } from "./layers/EditorBlueprintLayer";
 import { EditorGridLayer } from "./layers/EditorGridLayer";
 import { EditorItemsLayer } from "./layers/EditorItemsLayer";
 import { EditorPreviewLayer } from "./layers/EditorPreviewLayer";
@@ -45,6 +48,12 @@ export interface FloorplanEditor2DProps {
   onDeleteFlower: (flowerId: string) => Promise<void>;
   onUpsertPlaceable?: (input: UpsertPlaceableInput) => Promise<PlaceableItem | null>;
   onDeletePlaceable?: (placeableId: string) => Promise<void>;
+  onUploadBlueprint?: (floorId: string, file: File) => Promise<FloorBlueprint | null>;
+  getBlueprintUrl?: (blueprintId: string) => Promise<string>;
+  onUpdateBlueprint?: (input: UpdateBlueprintInput) => Promise<FloorBlueprint | null>;
+  onDeleteBlueprint?: (floorId: string) => Promise<void>;
+  openBlueprintSignal?: number;
+  onBlueprintPopoverOpenChange?: (open: boolean) => void;
   canUndo?: boolean;
   canRedo?: boolean;
   onUndo?: () => void;
@@ -72,6 +81,12 @@ export function FloorplanEditor2D({
   onDeleteFlower,
   onUpsertPlaceable,
   onDeletePlaceable,
+  onUploadBlueprint,
+  getBlueprintUrl,
+  onUpdateBlueprint,
+  onDeleteBlueprint,
+  openBlueprintSignal = 0,
+  onBlueprintPopoverOpenChange,
   canUndo = false,
   canRedo = false,
   onUndo,
@@ -88,6 +103,28 @@ export function FloorplanEditor2D({
   const [zoneError, setZoneError] = useState<string | null>(null);
   const [gridSnap, setGridSnap] = useState(true);
   const [selection, setSelection] = useState<EditorSelection>(null);
+  const [blueprintPopoverOpen, setBlueprintPopoverOpen] = useState(false);
+  const [blueprintOpacityOverride, setBlueprintOpacityOverride] = useState<number | null>(null);
+
+  useEffect(() => {
+    onBlueprintPopoverOpenChange?.(blueprintPopoverOpen);
+  }, [blueprintPopoverOpen, onBlueprintPopoverOpenChange]);
+
+  useEffect(() => {
+    return () => {
+      onBlueprintPopoverOpenChange?.(false);
+    };
+  }, [onBlueprintPopoverOpenChange]);
+
+  const lastBlueprintSignalRef = useRef(openBlueprintSignal);
+  useEffect(() => {
+    if (openBlueprintSignal !== lastBlueprintSignalRef.current) {
+      lastBlueprintSignalRef.current = openBlueprintSignal;
+      if (openBlueprintSignal > 0) {
+        setBlueprintPopoverOpen(true);
+      }
+    }
+  }, [openBlueprintSignal]);
 
   const isCoarsePointer = useMemo(
     () =>
@@ -143,6 +180,7 @@ export function FloorplanEditor2D({
     onDeleteFlower,
     onUpsertPlaceable,
     onDeletePlaceable,
+    onUpdateBlueprint,
     canUndo,
     canRedo,
     onUndo,
@@ -176,6 +214,15 @@ export function FloorplanEditor2D({
 
   const handleToggleGridSnap = useCallback(() => {
     setGridSnap((prev) => !prev);
+  }, []);
+
+  const handleToggleBlueprintPopover = useCallback(() => {
+    setBlueprintPopoverOpen((prev) => !prev);
+  }, []);
+
+  const handleCloseBlueprintPopover = useCallback(() => {
+    setBlueprintPopoverOpen(false);
+    setBlueprintOpacityOverride(null);
   }, []);
 
   const handleSelectRoom = useCallback((roomId: string) => {
@@ -254,6 +301,7 @@ export function FloorplanEditor2D({
     if (lastFittedFloorRef.current !== floor.id) {
       lastFittedFloorRef.current = floor.id;
       setSelection(null);
+      setBlueprintOpacityOverride(null);
       interactions.cancelInteraction();
       viewportState.fitView();
     }
@@ -290,6 +338,19 @@ export function FloorplanEditor2D({
               ref={viewportState.cameraGroupRef}
               transform={`translate(${viewportState.pan.x}, ${viewportState.pan.y})`}
             >
+              {getBlueprintUrl && (
+                <EditorBlueprintLayer
+                  floorId={floor.id}
+                  blueprint={floor.blueprint}
+                  scale={viewportState.scale}
+                  activeTool={activeTool}
+                  isBlueprintPopoverOpen={blueprintPopoverOpen}
+                  opacityOverride={blueprintOpacityOverride}
+                  getBlueprintUrl={getBlueprintUrl}
+                  onStartBlueprintDrag={interactions.startBlueprintDrag}
+                />
+              )}
+
               <EditorRoomsZonesLayer
                 floor={floor}
                 effectiveVertices={interactions.effectiveVertices}
@@ -377,6 +438,15 @@ export function FloorplanEditor2D({
             onZoomOut={viewportState.zoomOut}
             onFitView={viewportState.fitView}
             typedLengthBuffer={interactions.typedLength}
+            floorId={floor.id}
+            blueprint={floor.blueprint}
+            blueprintPopoverOpen={blueprintPopoverOpen}
+            onToggleBlueprintPopover={handleToggleBlueprintPopover}
+            onCloseBlueprintPopover={handleCloseBlueprintPopover}
+            onUploadBlueprint={onUploadBlueprint}
+            onUpdateBlueprint={onUpdateBlueprint}
+            onDeleteBlueprint={onDeleteBlueprint}
+            onPreviewBlueprintOpacity={setBlueprintOpacityOverride}
             canUndo={canUndo}
             canRedo={canRedo}
             onUndo={interactions.handleUndo}

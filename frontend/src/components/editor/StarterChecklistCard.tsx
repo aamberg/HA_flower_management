@@ -1,4 +1,4 @@
-import { Check, Circle, X } from "lucide-react";
+import { Check, Circle, Image as ImageIcon, X } from "lucide-react";
 import type { Translator } from "../../i18n";
 
 export interface StarterChecklistCardProps {
@@ -6,6 +6,8 @@ export interface StarterChecklistCardProps {
   hasRoom: boolean;
   hasOpening: boolean;
   hasPlant: boolean;
+  hasBlueprint?: boolean;
+  onImportBlueprint?: () => void;
   onDismiss: () => void;
 }
 
@@ -14,6 +16,8 @@ export function StarterChecklistCard({
   hasRoom,
   hasOpening,
   hasPlant,
+  hasBlueprint = false,
+  onImportBlueprint,
   onDismiss,
 }: StarterChecklistCardProps) {
   const steps = [
@@ -56,6 +60,13 @@ export function StarterChecklistCard({
           </li>
         ))}
       </ol>
+
+      {onImportBlueprint && !hasBlueprint && (
+        <button type="button" className="fm-starter-blueprint-btn" onClick={onImportBlueprint}>
+          <ImageIcon size={13} aria-hidden="true" />
+          <span>{t("starter.importBlueprint")}</span>
+        </button>
+      )}
     </aside>
   );
 }

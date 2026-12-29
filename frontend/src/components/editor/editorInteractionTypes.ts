@@ -1,4 +1,4 @@
-import type { Flower, PlaceableItem, WallOpening } from "../../api/types";
+import type { FloorBlueprint, Flower, PlaceableItem, WallOpening } from "../../api/types";
 import type { Point2D } from "../../geometry/pointInPolygon";
 
 export interface RectDragState {
@@ -30,6 +30,16 @@ export interface FlowerDragState {
   flower: Flower;
   x: number;
   y: number;
+  startClientX: number;
+  startClientY: number;
+}
+
+export interface BlueprintDragState {
+  blueprint: FloorBlueprint;
+  offsetX: number;
+  offsetY: number;
+  grabOffsetX: number;
+  grabOffsetY: number;
   startClientX: number;
   startClientY: number;
 }
@@ -102,6 +112,13 @@ export type InteractionState =
       pointerType: string;
     } & FlowerDragState)
   | ({
+      kind: "dragBlueprint";
+      pointerId: number | null;
+      node: ImperativeTransformTarget | null;
+      started: boolean;
+      pointerType: string;
+    } & BlueprintDragState)
+  | ({
       kind: "dragFurniture";
       pointerId: number | null;
       node: ImperativeTransformTarget | null;
@@ -125,6 +142,7 @@ export function isPointerDragInteraction(state: InteractionState): boolean {
     case "dragOpening":
     case "dragVertex":
     case "dragFlower":
+    case "dragBlueprint":
     case "dragFurniture":
     case "rotateFurniture":
       return true;
@@ -145,6 +163,7 @@ export function getInteractionPointerId(state: InteractionState): number | null 
     case "dragOpening":
     case "dragVertex":
     case "dragFlower":
+    case "dragBlueprint":
     case "dragFurniture":
     case "rotateFurniture":
       return state.pointerId;
@@ -174,6 +193,7 @@ export function shouldRenderInteraction(state: InteractionState): boolean {
     case "pinch":
     case "pan":
     case "dragFlower":
+    case "dragBlueprint":
       return false;
   }
 }
