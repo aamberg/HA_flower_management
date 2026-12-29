@@ -12,19 +12,21 @@ Always use `TypeName: "research"` (read-only sandbox, least privilege) with an e
 
 | PR Scope | `invoke_subagent` Model |
 | --- | --- |
-| Any code, architecture, schema, test, CI, config, or security change (`custom_components/`, `frontend/`, `tests/`, `scripts/`, `.github/`, `pyproject.toml`, `package.json`) | `Gemini Helium (High)` |
-| Docs, skills, or trivial chore-only PRs (`.md` files only, no runtime/test/CI code changes) | `Gemini Helium (Medium)` |
+| Iteration 1 of any code, architecture, schema, test, CI, config, or security change (`custom_components/`, `frontend/`, `tests/`, `scripts/`, `.github/`, `pyproject.toml`, `package.json`) | `Gemini Helium (High)` |
+| Docs, skills, or trivial chore-only PRs (`.md` files only, no runtime/test/CI code changes), **and all Iteration 2–3 follow-up reviews** | `Gemini Helium (Medium)` |
 
 ---
 
 ## Step-by-Step Loop (Maximum 3 Review Iterations)
 
-### Step 0: Prepare Review Context & Notify User in Parallel
+### Step 0: Prepare Patch-First Review Context & Notify User in Parallel
 1. Gather the Issue title & acceptance criteria (if tied to a GitHub Issue), the changed-file summary (`git diff --stat main...HEAD`), and a **filtered diff** that excludes generated bundles and lockfiles:
    ```powershell
    git diff main...HEAD -- . ':(exclude)custom_components/flower_management/frontend/flower-management-panel.js' ':(exclude)uv.lock' ':(exclude,glob)**/pnpm-lock.yaml'
    ```
-   *(If the filtered diff exceeds ~1,500 lines, write it to `<Artifact Directory>/scratch/pr-<number>-diff.patch` or pass the `--stat` list plus a concise per-file summary and instruct the subagent to inspect changed files directly with `read_file`. Also note the current commit via `git rev-parse HEAD` as `<prev_head>` before applying any review fixups so Step 3 can compute incremental diffs.)*
+   - If the filtered diff is `<= 400` lines, inline it directly in the reviewer prompt.
+   - If the filtered diff is `> 400` lines, **always write it to `<Artifact Directory>/scratch/pr-<number>-diff.patch`** and pass that file path (plus `git diff --stat main...HEAD`) to the reviewer. **Never** tell the reviewer to read entire unchanged monoliths instead of a patch file.
+   - Record the current commit via `git rev-parse HEAD` as `<prev_head>` before applying any review fixups so Step 3 can compute incremental diffs.
 2. Keep the GitHub Issue in `status:in-progress` while the automated loop runs (do **not** swap to `status:in-review` yet).
 3. In the **same turn** where you call `invoke_subagent` (Step 1), output the **GitHub PR link**, branch/commit, and pre-review verification summary to the user so they can review in parallel while the subagent runs.
 
@@ -62,7 +64,7 @@ Read every finding returned by the subagent. Only **`BLOCKING`** and **`MAJOR`**
   - Break out of the loop, swap the Issue to `status:in-review` (if tied to an Issue), and report the declined findings with your technical justifications in **chat only** so the user can double-check them.
 - **If code changes were pushed** (`iteration < 3`):
   - Increment `iteration` by 1.
-  - Resume the **same** `research` subagent via `send_message` (using its `conversationId`) with the **Follow-Up Review Prompt** below, passing the incremental fix diff (`git diff <prev_head>..HEAD` filtered the same way) and the disposition of every prior finding.
+  - Spawn a **fresh** `research` subagent via `invoke_subagent` (`Model: "Gemini Helium (Medium)"`, `Role: "PR Follow-Up Reviewer"`) with the **Follow-Up Review Prompt** below, passing the prior findings list + dispositions and *only* the incremental fix diff (`git diff <prev_head>..HEAD` filtered the same way; write to `scratch/pr-<number>-iter-<iteration>.patch` if `> 400` lines). Using a fresh `Medium` subagent resets accumulated Iteration 1 context and cuts follow-up token cost sharply.
   - Wait for the reply and repeat from **Step 2**.
 
 ---
@@ -85,7 +87,8 @@ You are a senior software engineer performing a strict, practical code review on
   <FILTERED_DIFF_OR_FILE_INSPECTION_NOTE>
 
 **Instructions:**
-- Read surrounding files in the repository with `read_file` before flagging any defect — never guess from diff hunks alone.
+- Start by reviewing the filtered diff (inline or via `read_file` on `<PATCH_PATH>`).
+- **Token-budget discipline:** Only use `read_file` on repository source files with targeted `StartLine` / `EndLine` windows (~50–150 lines around a suspicious hunk) to verify surrounding invariants before flagging a defect. **Never** read entire unchanged `> 400`-line files when the patch already shows the changes.
 - Focus on real defects with concrete failure scenarios: bugs, edge cases, race conditions, security flaws, broken contracts, missing error handling, performance regressions, missing acceptance criteria, and violations of repository invariants:
   - Meters-only spatial persistence (no pixel coords persisted); preserve `floors` & `placeables`.
   - No React Three Fiber (R3F); no Three.js/DOM imports in `geometry/`; Three.js resources disposed.
@@ -112,19 +115,19 @@ STATUS: APPROVED | CHANGES_REQUESTED
 - **Suggested Fix:** concrete code or wording change
 ```
 
-### Follow-Up Review Prompt (Iterations 2–3 via `send_message`)
+### Follow-Up Review Prompt (Iterations 2–3 via fresh `invoke_subagent` on `Gemini Helium (Medium)`)
 
 ```markdown
-Iteration <ITERATION> of 3 — please re-review the updates pushed to PR #<PR_NUMBER>.
+Iteration <ITERATION> of 3 — please verify the fixes pushed to PR #<PR_NUMBER> (<PR_URL>).
 
-**Disposition of Prior Findings:**
-<LIST_OF_FIXED_AND_DECLINED_FINDINGS_WITH_JUSTIFICATIONS>
+**Prior Findings & Dispositions:**
+<LIST_OF_PRIOR_FINDINGS_AND_DISPOSITIONS>
 
 **Incremental Fix Diff (excluding generated bundles/lockfiles):**
-<INCREMENTAL_FILTERED_DIFF>
+<INCREMENTAL_FILTERED_DIFF_OR_PATCH_PATH>
 
 **Instructions:**
-- Inspect the updated files with `read_file` as needed.
+- Review the incremental fix diff first; only read targeted `StartLine`/`EndLine` slices (~50–150 lines) if needed to verify a fix.
 - For each prior `BLOCKING` / `MAJOR` finding (F1, F2, ...), report its status: `RESOLVED`, `STILL OPEN`, or `ACCEPTED JUSTIFICATION`.
 - Only raise **new** findings if they are genuine `BLOCKING` / `MAJOR` regressions introduced by the fixup diff — do not introduce unrelated new nitpicks.
 - Return `STATUS: APPROVED` if zero `BLOCKING` / `MAJOR` findings remain open; otherwise return `STATUS: CHANGES_REQUESTED` with only the still-open or newly-introduced `BLOCKING` / `MAJOR` items using the same format.

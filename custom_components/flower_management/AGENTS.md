@@ -35,9 +35,13 @@ Applies to all Python 3.12+ Home Assistant integration code under `custom_compon
 
 ---
 
-## 5. Verification Commands (from repo root)
-- `uv run --no-sync ruff check custom_components tests scripts`
-- `uv run --no-sync ruff format --check custom_components tests scripts`
-- `uv run --no-sync mypy` (targets Python `3.12` to match `requires-python`)
-- `uv run --no-sync pytest tests/ -q`
-- `uv run --no-sync python scripts/security_check.py` & `uv run pip-audit --strict --desc`
+## 5. Verification, Lint Ceilings & Test Harness Conventions (from repo root)
+- **Format before checking:** Run `uv run --no-sync ruff format custom_components tests scripts` before `ruff check` / `mypy` / `pytest`.
+- **Ruff strict ceilings:** `max-args = 7` (`PLR0913` — group optional update fields into a dict/TypedDict), no `assert` in production code (`S101`), never `pytest.raises(Exception)` (`B017`/`PT011` — assert specific types like `vol.Invalid`), `max-complexity = 20` (`C901`), `max-statements = 80` (`PLR0915`).
+- **HA test stub (`tests/conftest.py`):** Invoke WebSocket commands via `dispatch_ws_command(hass, ws_connection, msg)` and inspect pushed WS events via `ws_connection.sent_messages` (never access `hass.data["ws_commands"]` or `.events`). When adding new HTTP views, update the view-count assertion in `tests/test_http_api.py`.
+- **Commands:**
+  - `uv run --no-sync ruff format custom_components tests scripts`
+  - `uv run --no-sync ruff check custom_components tests scripts`
+  - `uv run --no-sync mypy` (targets Python `3.12` to match `requires-python`)
+  - `uv run --no-sync pytest tests/ -q`
+  - `uv run --no-sync python scripts/security_check.py` & `uv run pip-audit --strict --desc`

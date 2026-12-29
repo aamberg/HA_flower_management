@@ -36,7 +36,10 @@ Applies to all TypeScript, React 19, Three.js, CSS, and Vitest code under `front
 
 ---
 
-## 5. Verification Commands (from `frontend/`)
-- `pnpm run check` (`biome lint --diagnostic-level=error`, `biome format`, `tsc --noEmit`, `vitest run`)
-- `pnpm run build` (must match committed `custom_components/flower_management/frontend/flower-management-panel.js`)
-- `pnpm audit --audit-level=moderate`
+## 5. Verification, Lint Ceilings & Test Conventions (from `frontend/`)
+- **Format before checking:** Run `pnpm exec biome format --write src/` before `pnpm run check`.
+- **Biome & Vitest gotchas:** Keep new/refactored functions at cognitive complexity `<= 25` (`noExcessiveCognitiveComplexity`, split parsers/branches early). Vitest runs in the **`node` environment** (no `FileReader`, `window`, or DOM APIs unless stubbed — use `arrayBuffer()` / pure byte helpers with `FileReader` fallback in mock utilities).
+- **Commands:**
+  - `pnpm run check` (`biome lint --diagnostic-level=error`, `biome format`, `tsc --noEmit`, `vitest run`)
+  - `pnpm run build` (must match committed `custom_components/flower_management/frontend/flower-management-panel.js`)
+  - `pnpm audit --audit-level=moderate`
