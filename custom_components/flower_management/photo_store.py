@@ -78,20 +78,28 @@ def _strip_metadata_and_convert(image: Image.Image) -> Image.Image:
     return clean
 
 
-def _encode_webp(image: Image.Image, max_side_px: int, quality: int) -> bytes:
-    """Resize down to max_side_px (preserving aspect ratio) and encode as WebP."""
+def _encode_webp_with_size(
+    image: Image.Image, max_side_px: int, quality: int
+) -> tuple[bytes, int, int]:
+    """Resize down to max_side_px (preserving aspect ratio) and encode as WebP.
+
+    Returns (webp_bytes, width_px, height_px).
+    """
     resized = image.copy()
     resized.thumbnail((max_side_px, max_side_px), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
     resized.save(buf, format="WEBP", quality=quality, method=4)
-    return buf.getvalue()
+    return buf.getvalue(), resized.width, resized.height
 
 
-def process_photo_bytes(raw_bytes: bytes) -> tuple[bytes, bytes]:
-    """Validate, orient, strip EXIF, and encode full + thumbnail WebP bytes.
+def _encode_webp(image: Image.Image, max_side_px: int, quality: int) -> bytes:
+    """Resize down to max_side_px (preserving aspect ratio) and encode as WebP."""
+    data, _, _ = _encode_webp_with_size(image, max_side_px, quality)
+    return data
 
-    Returns (full_webp_bytes, thumb_webp_bytes).
-    """
+
+def load_and_sanitize_image(raw_bytes: bytes) -> Image.Image:
+    """Validate size, format, and pixel count, EXIF-orient, and strip metadata."""
     if not raw_bytes:
         raise PhotoValidationError("Uploaded file is empty")
     if len(raw_bytes) > PHOTO_MAX_UPLOAD_BYTES:
@@ -118,7 +126,7 @@ def process_photo_bytes(raw_bytes: bytes) -> tuple[bytes, bytes]:
                     )
 
                 img.load()
-                clean = _strip_metadata_and_convert(img)
+                return _strip_metadata_and_convert(img)
     except PhotoValidationError:
         raise
     except (Image.DecompressionBombError, Image.DecompressionBombWarning) as err:
@@ -126,6 +134,13 @@ def process_photo_bytes(raw_bytes: bytes) -> tuple[bytes, bytes]:
     except (UnidentifiedImageError, OSError, ValueError) as err:
         raise PhotoValidationError("Invalid or corrupted image file") from err
 
+
+def process_photo_bytes(raw_bytes: bytes) -> tuple[bytes, bytes]:
+    """Validate, orient, strip EXIF, and encode full + thumbnail WebP bytes.
+
+    Returns (full_webp_bytes, thumb_webp_bytes).
+    """
+    clean = load_and_sanitize_image(raw_bytes)
     full_bytes = _encode_webp(clean, PHOTO_FULL_MAX_SIDE_PX, PHOTO_FULL_QUALITY)
     thumb_bytes = _encode_webp(clean, PHOTO_THUMB_MAX_SIDE_PX, PHOTO_THUMB_QUALITY)
     return full_bytes, thumb_bytes

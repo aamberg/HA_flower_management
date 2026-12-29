@@ -11,6 +11,15 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import (
+    BLUEPRINT_DEFAULT_OPACITY,
+    BLUEPRINT_DEFAULT_SPAN_M,
+    BLUEPRINT_MAX_METERS_PER_PX,
+    BLUEPRINT_MAX_OFFSET_M,
+    BLUEPRINT_MAX_OPACITY,
+    BLUEPRINT_MIN_METERS_PER_PX,
+    BLUEPRINT_MIN_OFFSET_M,
+    BLUEPRINT_MIN_OPACITY,
+    BLUEPRINT_VALID_ROTATIONS,
     CARE_HUMIDITY_MAX_PCT,
     CARE_HUMIDITY_MIN_PCT,
     CARE_TEMP_MAX_LOWER_C,
@@ -267,6 +276,100 @@ def _normalize_wall_opening(opening: dict[str, Any]) -> dict[str, Any] | None:
     return normalized
 
 
+def _normalize_floor_blueprint(value: Any) -> dict[str, Any] | None:
+    """Normalize an optional FloorBlueprint record."""
+    if not isinstance(value, dict):
+        return None
+    raw_id = value.get("id")
+    raw_filename = value.get("filename")
+    if not isinstance(raw_id, str) or not raw_id.strip():
+        return None
+    if not isinstance(raw_filename, str) or not raw_filename.strip():
+        return None
+
+    raw_w = value.get("width_px")
+    raw_h = value.get("height_px")
+    if isinstance(raw_w, bool) or isinstance(raw_h, bool):
+        return None
+    try:
+        width_px = int(raw_w)  # type: ignore[arg-type]
+        height_px = int(raw_h)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    if width_px < 1 or height_px < 1:
+        return None
+
+    default_mpp = round(
+        max(
+            BLUEPRINT_MIN_METERS_PER_PX,
+            min(
+                BLUEPRINT_MAX_METERS_PER_PX,
+                BLUEPRINT_DEFAULT_SPAN_M / max(width_px, height_px),
+            ),
+        ),
+        6,
+    )
+    mpp = _clamp_optional_float(
+        value.get("meters_per_px"),
+        BLUEPRINT_MIN_METERS_PER_PX,
+        BLUEPRINT_MAX_METERS_PER_PX,
+        digits=6,
+    )
+    if mpp is None:
+        mpp = default_mpp
+
+    offset_x = _clamp_optional_float(
+        value.get("offset_x_m"),
+        BLUEPRINT_MIN_OFFSET_M,
+        BLUEPRINT_MAX_OFFSET_M,
+        digits=COORD_PRECISION,
+    )
+    offset_y = _clamp_optional_float(
+        value.get("offset_y_m"),
+        BLUEPRINT_MIN_OFFSET_M,
+        BLUEPRINT_MAX_OFFSET_M,
+        digits=COORD_PRECISION,
+    )
+
+    raw_rot = value.get("rotation_deg", 0)
+    if (
+        not isinstance(raw_rot, bool)
+        and isinstance(raw_rot, int)
+        and raw_rot in BLUEPRINT_VALID_ROTATIONS
+    ):
+        rotation_deg = raw_rot
+    else:
+        rotation_deg = 0
+
+    opacity = _clamp_optional_float(
+        value.get("opacity"),
+        BLUEPRINT_MIN_OPACITY,
+        BLUEPRINT_MAX_OPACITY,
+        digits=3,
+    )
+    if opacity is None:
+        opacity = BLUEPRINT_DEFAULT_OPACITY
+
+    raw_uploaded = value.get("uploaded_at")
+    uploaded_at = str(raw_uploaded).strip()[:64] if raw_uploaded else ""
+
+    return {
+        "id": raw_id.strip(),
+        "filename": raw_filename.strip(),
+        "width_px": width_px,
+        "height_px": height_px,
+        "meters_per_px": mpp,
+        "offset_x_m": round_m(offset_x) if offset_x is not None else 0.0,
+        "offset_y_m": round_m(offset_y) if offset_y is not None else 0.0,
+        "rotation_deg": rotation_deg,
+        "opacity": opacity,
+        "visible": bool(value.get("visible", True)),
+        "locked": bool(value.get("locked", False)),
+        "calibrated": bool(value.get("calibrated", False)),
+        "uploaded_at": uploaded_at,
+    }
+
+
 def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
     """Normalize a floor record and round all spatial measurements to 0.001 m."""
     vertices_out: dict[str, dict[str, Any]] = {}
@@ -364,7 +467,7 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
             normalized_zone["humidity_entity_id"] = zone_hum_entity
         zones_out[zone_id] = normalized_zone
 
-    return {
+    normalized_floor: dict[str, Any] = {
         "id": str(floor.get("id") or f"floor_{index + 1}"),
         "name": str(floor.get("name") or f"Floor {index + 1}"),
         "order": int(floor.get("order", index)),
@@ -376,6 +479,10 @@ def _normalize_floor(floor: dict[str, Any], index: int) -> dict[str, Any]:
         "rooms": rooms_out,
         "zones": zones_out,
     }
+    normalized_blueprint = _normalize_floor_blueprint(floor.get("blueprint"))
+    if normalized_blueprint is not None:
+        normalized_floor["blueprint"] = normalized_blueprint
+    return normalized_floor
 
 
 def _normalize_watering_event(event: dict[str, Any]) -> dict[str, Any]:

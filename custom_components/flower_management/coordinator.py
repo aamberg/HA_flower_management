@@ -18,6 +18,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_point_in_time, async_track_state_change_event
 
 from .ai_service import async_generate_plant_advice
+from .blueprint_store import BlueprintStore
 from .const import (
     AI_PROVIDER_GEMINI,
     AI_PROVIDER_OPENAI,
@@ -25,6 +26,13 @@ from .const import (
     AUTO_WATER_MAX_BUFFER_READINGS,
     AUTO_WATER_MOISTURE_JUMP_PCT,
     AUTO_WATER_WINDOW_MINUTES,
+    BLUEPRINT_MAX_METERS_PER_PX,
+    BLUEPRINT_MAX_OFFSET_M,
+    BLUEPRINT_MAX_OPACITY,
+    BLUEPRINT_MIN_METERS_PER_PX,
+    BLUEPRINT_MIN_OFFSET_M,
+    BLUEPRINT_MIN_OPACITY,
+    BLUEPRINT_VALID_ROTATIONS,
     CONF_AI_API_KEY,
     CONF_AI_PROVIDER,
     CONF_DEFAULT_DUE_SOON_HOURS,
@@ -125,12 +133,14 @@ class FlowerManagementCoordinator:
         entry: ConfigEntry,
         storage: FlowerManagementStorage | None = None,
         photo_store: PhotoStore | None = None,
+        blueprint_store: BlueprintStore | None = None,
     ) -> None:
         """Initialize the coordinator."""
         self.hass = hass
         self.entry = entry
         self.storage = storage or FlowerManagementStorage(hass)
         self.photo_store = photo_store or PhotoStore.from_hass(hass)
+        self.blueprint_store = blueprint_store or BlueprintStore.from_hass(hass)
         self.data: dict[str, Any] = {}
         self.last_scanned_tag: dict[str, str] | None = None
         self._lock = asyncio.Lock()
@@ -908,7 +918,149 @@ class FlowerManagementCoordinator:
             payload = self.get_state_payload()
         for removed_fid in removed_flower_ids:
             await self.photo_store.async_delete_flower_photos(self.hass, removed_fid)
+        await self.blueprint_store.async_delete_floor_blueprints(self.hass, floor_id)
         return payload
+
+    def find_blueprint(self, blueprint_id: str) -> tuple[str, dict[str, Any]] | None:
+        """Look up (floor_id, blueprint_dict) by blueprint_id in persisted metadata."""
+        for floor in self.data.get("floors", []):
+            blueprint = floor.get("blueprint")
+            if isinstance(blueprint, dict) and blueprint.get("id") == blueprint_id:
+                return str(floor["id"]), deepcopy(blueprint)
+        return None
+
+    async def async_set_blueprint(
+        self,
+        floor_id: str,
+        blueprint: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Persist a floor's blueprint metadata, cleaning up any replaced file."""
+        old_blueprint: dict[str, Any] | None = None
+        async with self._transaction():
+            floor = self.get_floor(floor_id)
+            if floor is None:
+                raise KeyError(f"Unknown floor_id: {floor_id}")
+
+            prev = floor.get("blueprint")
+            if isinstance(prev, dict):
+                old_blueprint = deepcopy(prev)
+
+            floor["blueprint"] = deepcopy(blueprint)
+            await self._async_persist_and_notify()
+            updated_floor = self.get_floor(floor_id)
+            saved = (
+                deepcopy(updated_floor["blueprint"])
+                if updated_floor is not None and isinstance(updated_floor.get("blueprint"), dict)
+                else deepcopy(blueprint)
+            )
+
+        if old_blueprint is not None and old_blueprint.get("filename") != saved.get("filename"):
+            await self.blueprint_store.async_delete_blueprint_file(
+                self.hass, floor_id, old_blueprint
+            )
+        return cast(dict[str, Any], saved)
+
+    async def async_update_blueprint(
+        self,
+        floor_id: str,
+        updates: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Update bounded transform/display metadata on a floor's existing blueprint."""
+        async with self._transaction():
+            floor = self.get_floor(floor_id)
+            if floor is None:
+                raise KeyError(f"Unknown floor_id: {floor_id}")
+
+            blueprint = floor.get("blueprint")
+            if not isinstance(blueprint, dict):
+                raise KeyError(f"Floor {floor_id} has no blueprint")
+
+            meters_per_px = updates.get("meters_per_px")
+            if meters_per_px is not None:
+                if (
+                    isinstance(meters_per_px, bool)
+                    or not math.isfinite(float(meters_per_px))
+                    or not (
+                        BLUEPRINT_MIN_METERS_PER_PX
+                        <= float(meters_per_px)
+                        <= BLUEPRINT_MAX_METERS_PER_PX
+                    )
+                ):
+                    raise ValueError("meters_per_px is out of bounds")
+                blueprint["meters_per_px"] = round(float(meters_per_px), 6)
+
+            offset_x_m = updates.get("offset_x_m")
+            if offset_x_m is not None:
+                if (
+                    isinstance(offset_x_m, bool)
+                    or not math.isfinite(float(offset_x_m))
+                    or not (BLUEPRINT_MIN_OFFSET_M <= float(offset_x_m) <= BLUEPRINT_MAX_OFFSET_M)
+                ):
+                    raise ValueError("offset_x_m is out of bounds")
+                blueprint["offset_x_m"] = round_m(offset_x_m)
+
+            offset_y_m = updates.get("offset_y_m")
+            if offset_y_m is not None:
+                if (
+                    isinstance(offset_y_m, bool)
+                    or not math.isfinite(float(offset_y_m))
+                    or not (BLUEPRINT_MIN_OFFSET_M <= float(offset_y_m) <= BLUEPRINT_MAX_OFFSET_M)
+                ):
+                    raise ValueError("offset_y_m is out of bounds")
+                blueprint["offset_y_m"] = round_m(offset_y_m)
+
+            rotation_deg = updates.get("rotation_deg")
+            if rotation_deg is not None:
+                if (
+                    isinstance(rotation_deg, bool)
+                    or not isinstance(rotation_deg, int)
+                    or rotation_deg not in BLUEPRINT_VALID_ROTATIONS
+                ):
+                    raise ValueError("rotation_deg must be one of 0, 90, 180, 270")
+                blueprint["rotation_deg"] = rotation_deg
+
+            opacity = updates.get("opacity")
+            if opacity is not None:
+                if (
+                    isinstance(opacity, bool)
+                    or not math.isfinite(float(opacity))
+                    or not (BLUEPRINT_MIN_OPACITY <= float(opacity) <= BLUEPRINT_MAX_OPACITY)
+                ):
+                    raise ValueError("opacity is out of bounds")
+                blueprint["opacity"] = round(float(opacity), 3)
+
+            if updates.get("visible") is not None:
+                blueprint["visible"] = bool(updates["visible"])
+            if updates.get("locked") is not None:
+                blueprint["locked"] = bool(updates["locked"])
+            if updates.get("calibrated") is not None:
+                blueprint["calibrated"] = bool(updates["calibrated"])
+
+            await self._async_persist_and_notify()
+            updated_floor = self.get_floor(floor_id)
+            saved = (
+                updated_floor["blueprint"]
+                if updated_floor is not None and isinstance(updated_floor.get("blueprint"), dict)
+                else blueprint
+            )
+            return cast(dict[str, Any], deepcopy(saved))
+
+    async def async_delete_blueprint(self, floor_id: str) -> dict[str, Any] | None:
+        """Remove a floor's blueprint metadata and delete its file from disk."""
+        removed: dict[str, Any] | None = None
+        async with self._transaction():
+            floor = self.get_floor(floor_id)
+            if floor is None:
+                raise KeyError(f"Unknown floor_id: {floor_id}")
+
+            prev = floor.pop("blueprint", None)
+            if isinstance(prev, dict):
+                removed = deepcopy(prev)
+                await self._async_persist_and_notify()
+
+        if removed is not None:
+            await self.blueprint_store.async_delete_blueprint_file(self.hass, floor_id, removed)
+        return removed
 
     async def async_upsert_flower(
         self,

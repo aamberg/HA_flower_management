@@ -1,6 +1,12 @@
 import type { ApiClient } from "./ApiClient";
 import { buildMockAiAdvice } from "./mock/ai";
+import { applyBlueprintUpdate, createMockBlueprint, readBlueprintFile } from "./mock/blueprint";
 import { buildMockStatePayload } from "./mock/payload";
+import {
+  appendPhotoWithEviction,
+  applyPhotoMilestoneUpdate,
+  readFileAsDataUrl,
+} from "./mock/photos";
 import { SEED_MONSTERA_PHOTOS, createSeededMockData } from "./mock/seedData";
 import {
   listMockClimateSensors,
@@ -8,11 +14,9 @@ import {
   listMockOpeningSensors,
 } from "./mock/sensors";
 import {
-  MAX_MILESTONE_LABEL_LENGTH,
-  MAX_MILESTONE_PHOTOS_PER_FLOWER,
-  MAX_PHOTOS_PER_FLOWER,
   MAX_WATERING_HISTORY_PER_FLOWER,
   hasLocalStorage,
+  loadMockBlueprintsFromStorage,
   loadMockDataFromStorage,
   loadMockPhotosFromStorage,
   normalizeRoomRecord,
@@ -39,6 +43,7 @@ import type {
   ClimateSensorKind,
   ClimateSensorOption,
   Floor,
+  FloorBlueprint,
   Flower,
   FlowerManagementData,
   FlowerManagementStatePayload,
@@ -48,6 +53,7 @@ import type {
   PlantPhoto,
   SaveFloorplanInput,
   SnoozeFlowerInput,
+  UpdateBlueprintInput,
   UpdatePhotoInput,
   UpsertFloorInput,
   UpsertFlowerInput,
@@ -74,6 +80,7 @@ function generateId(prefix: string): string {
 export class MockApiClient implements ApiClient {
   private data: FlowerManagementData;
   private photoDataUrls: Record<string, string> = {};
+  private blueprintDataUrls: Record<string, string> = {};
   private lastScannedTag: LastScannedTag | null = null;
   private listeners = new Set<(state: FlowerManagementStatePayload) => void>();
   private persistToStorage: boolean;
@@ -89,15 +96,17 @@ export class MockApiClient implements ApiClient {
       this.data = loadMockDataFromStorage(this.persistToStorage) ?? createSeededMockData();
     }
     this.photoDataUrls = loadMockPhotosFromStorage(this.persistToStorage);
+    this.blueprintDataUrls = loadMockBlueprintsFromStorage(this.persistToStorage);
   }
 
   private saveToStorage(): void {
-    saveMockToStorage(this.persistToStorage, this.data, this.photoDataUrls);
+    saveMockToStorage(this.persistToStorage, this.data, this.photoDataUrls, this.blueprintDataUrls);
   }
 
   public resetDemo(): FlowerManagementStatePayload {
     this.data = createSeededMockData();
     this.photoDataUrls = { ...SEED_MONSTERA_PHOTOS };
+    this.blueprintDataUrls = {};
     this.lastScannedTag = null;
     this.saveToStorage();
     const payload = this.buildPayload();
@@ -120,6 +129,29 @@ export class MockApiClient implements ApiClient {
     return payload;
   }
 
+  private appendWateringEvent(
+    flower: Flower,
+    timestamp: string,
+    source: WateringEvent["source"],
+    note?: string,
+  ): WateringEvent {
+    const event: WateringEvent = {
+      id: generateId("evt"),
+      timestamp,
+      source,
+      ...(note ? { note } : {}),
+    };
+    flower.watering_history.push(event);
+    if (flower.watering_history.length > MAX_WATERING_HISTORY_PER_FLOWER) {
+      flower.watering_history.splice(
+        0,
+        flower.watering_history.length - MAX_WATERING_HISTORY_PER_FLOWER,
+      );
+    }
+    delete flower.snoozed_until;
+    return event;
+  }
+
   /** Simulate an auto-detected watering event from a moisture sensor jump. */
   public simulateAutoWater(
     flowerId: string,
@@ -130,20 +162,12 @@ export class MockApiClient implements ApiClient {
       throw new Error(`Unknown flower_id: ${flowerId}`);
     }
     const nowIso = options?.timestamp ?? formatIsoUtc(new Date());
-    const event: WateringEvent = {
-      id: generateId("evt"),
-      timestamp: nowIso,
-      source: "auto",
-      note: options?.note ?? "Auto-detected from moisture sensor",
-    };
-    flower.watering_history.push(event);
-    if (flower.watering_history.length > MAX_WATERING_HISTORY_PER_FLOWER) {
-      flower.watering_history.splice(
-        0,
-        flower.watering_history.length - MAX_WATERING_HISTORY_PER_FLOWER,
-      );
-    }
-    delete flower.snoozed_until;
+    const event = this.appendWateringEvent(
+      flower,
+      nowIso,
+      "auto",
+      options?.note ?? "Auto-detected from moisture sensor",
+    );
     flower.updated_at = nowIso;
     this.saveToStorage();
     const payload = this.buildPayload();
@@ -278,7 +302,10 @@ export class MockApiClient implements ApiClient {
     if (idx === -1) {
       throw new Error(`Unknown floor_id: ${floorId}`);
     }
-    this.data.floors.splice(idx, 1);
+    const [removedFloor] = this.data.floors.splice(idx, 1);
+    if (removedFloor?.blueprint?.id) {
+      delete this.blueprintDataUrls[removedFloor.blueprint.id];
+    }
     for (const [fid, flower] of Object.entries(this.data.flowers)) {
       if (flower.floor_id === floorId) {
         delete this.data.flowers[fid];
@@ -503,20 +530,7 @@ export class MockApiClient implements ApiClient {
       throw new Error(`Unknown flower_id: ${input.flower_id}`);
     }
     const nowIso = input.timestamp ?? formatIsoUtc(new Date());
-    const event: WateringEvent = {
-      id: generateId("evt"),
-      timestamp: nowIso,
-      source: "manual",
-      ...(input.note ? { note: input.note } : {}),
-    };
-    flower.watering_history.push(event);
-    if (flower.watering_history.length > MAX_WATERING_HISTORY_PER_FLOWER) {
-      flower.watering_history.splice(
-        0,
-        flower.watering_history.length - MAX_WATERING_HISTORY_PER_FLOWER,
-      );
-    }
-    delete flower.snoozed_until;
+    const event = this.appendWateringEvent(flower, nowIso, "manual", input.note);
     flower.updated_at = nowIso;
     this.saveToStorage();
     const payload = this.buildPayload();
@@ -579,20 +593,7 @@ export class MockApiClient implements ApiClient {
       seen.add(flowerId);
       const flower = this.data.flowers[flowerId];
       if (!flower) continue;
-      const event: WateringEvent = {
-        id: generateId("evt"),
-        timestamp: tsIso,
-        source: "manual",
-        ...(input.note ? { note: input.note } : {}),
-      };
-      flower.watering_history.push(event);
-      if (flower.watering_history.length > MAX_WATERING_HISTORY_PER_FLOWER) {
-        flower.watering_history.splice(
-          0,
-          flower.watering_history.length - MAX_WATERING_HISTORY_PER_FLOWER,
-        );
-      }
-      delete flower.snoozed_until;
+      const event = this.appendWateringEvent(flower, tsIso, "manual", input.note);
       flower.updated_at = updatedIso;
       watered.push({ flower_id: flowerId, event_id: event.id });
     }
@@ -647,12 +648,7 @@ export class MockApiClient implements ApiClient {
     if (!flower) {
       throw new Error(`Unknown flower_id: ${flowerId}`);
     }
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error("Failed to read photo file"));
-      reader.readAsDataURL(file);
-    });
+    const dataUrl = await readFileAsDataUrl(file);
     const photoId = generateId("photo");
     const nowIso = formatIsoUtc(new Date());
     const photo: PlantPhoto = {
@@ -663,27 +659,7 @@ export class MockApiClient implements ApiClient {
       is_milestone: false,
     };
     this.photoDataUrls[photoId] = dataUrl;
-    flower.photos.push(photo);
-    const unpinnedIndices: number[] = [];
-    for (let i = 0; i < flower.photos.length; i++) {
-      if (!flower.photos[i]!.is_milestone) {
-        unpinnedIndices.push(i);
-      }
-    }
-    const overflow = unpinnedIndices.length - MAX_PHOTOS_PER_FLOWER;
-    if (overflow > 0) {
-      const evictSet = new Set(unpinnedIndices.slice(0, overflow));
-      const kept: PlantPhoto[] = [];
-      for (let i = 0; i < flower.photos.length; i++) {
-        const candidate = flower.photos[i]!;
-        if (evictSet.has(i)) {
-          delete this.photoDataUrls[candidate.id];
-        } else {
-          kept.push(candidate);
-        }
-      }
-      flower.photos = kept;
-    }
+    appendPhotoWithEviction(flower, photo, this.photoDataUrls);
     flower.updated_at = nowIso;
     this.saveToStorage();
     this.notify(this.buildPayload());
@@ -698,37 +674,7 @@ export class MockApiClient implements ApiClient {
       if (!photo) {
         continue;
       }
-      const currentlyPinned = Boolean(photo.is_milestone);
-      const targetPinned =
-        input.is_milestone !== undefined ? Boolean(input.is_milestone) : currentlyPinned;
-      if (targetPinned && !currentlyPinned) {
-        const milestoneCount = flower.photos.filter((p) => p.is_milestone).length;
-        if (milestoneCount >= MAX_MILESTONE_PHOTOS_PER_FLOWER) {
-          throw new Error(
-            `Maximum of ${MAX_MILESTONE_PHOTOS_PER_FLOWER} milestone photos reached.`,
-          );
-        }
-      }
-      photo.is_milestone = targetPinned;
-      if (!targetPinned) {
-        delete photo.milestone_label;
-      } else if (input.milestone_label !== undefined) {
-        if (input.milestone_label === null) {
-          delete photo.milestone_label;
-        } else {
-          const trimmed = input.milestone_label.trim();
-          if (trimmed.length > MAX_MILESTONE_LABEL_LENGTH) {
-            throw new Error(
-              `milestone_label must be at most ${MAX_MILESTONE_LABEL_LENGTH} characters.`,
-            );
-          }
-          if (trimmed) {
-            photo.milestone_label = trimmed;
-          } else {
-            delete photo.milestone_label;
-          }
-        }
-      }
+      applyPhotoMilestoneUpdate(flower, photo, input);
       flower.updated_at = formatIsoUtc(new Date());
       this.saveToStorage();
       const payload = this.buildPayload();
@@ -754,6 +700,54 @@ export class MockApiClient implements ApiClient {
 
   async getPhotoUrl(photoId: string): Promise<string> {
     return this.photoDataUrls[photoId] ?? "";
+  }
+
+  async uploadBlueprint(floorId: string, file: File): Promise<FloorBlueprint> {
+    const floor = this.getFloorOrThrow(floorId);
+    const { dataUrl, width_px, height_px } = await readBlueprintFile(file);
+    if (floor.blueprint?.id) {
+      delete this.blueprintDataUrls[floor.blueprint.id];
+    }
+    const blueprintId = generateId("bp");
+    const blueprint = createMockBlueprint(
+      blueprintId,
+      width_px,
+      height_px,
+      formatIsoUtc(new Date()),
+    );
+    this.blueprintDataUrls[blueprintId] = dataUrl;
+    floor.blueprint = blueprint;
+    this.saveToStorage();
+    this.notify(this.buildPayload());
+    return structuredClone(blueprint);
+  }
+
+  async getBlueprintUrl(blueprintId: string): Promise<string> {
+    return this.blueprintDataUrls[blueprintId] ?? "";
+  }
+
+  async updateBlueprint(
+    input: UpdateBlueprintInput,
+  ): Promise<{ blueprint: FloorBlueprint } & FlowerManagementStatePayload> {
+    const floor = this.getFloorOrThrow(input.floor_id);
+    if (!floor.blueprint) {
+      throw new Error(`Floor ${input.floor_id} has no blueprint`);
+    }
+    const updated = applyBlueprintUpdate(floor.blueprint, input);
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return { blueprint: structuredClone(updated), ...payload };
+  }
+
+  async deleteBlueprint(floorId: string): Promise<void> {
+    const floor = this.getFloorOrThrow(floorId);
+    if (floor.blueprint?.id) {
+      delete this.blueprintDataUrls[floor.blueprint.id];
+      delete floor.blueprint;
+      this.saveToStorage();
+      this.notify(this.buildPayload());
+    }
   }
 
   async askAi(input: AskAiInput): Promise<AiPlantResult> {

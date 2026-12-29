@@ -5,6 +5,7 @@ import type {
   BinarySensorOption,
   ClimateSensorKind,
   ClimateSensorOption,
+  FloorBlueprint,
   Flower,
   FlowerManagementStatePayload,
   HomeAssistant,
@@ -13,6 +14,7 @@ import type {
   PlantPhoto,
   SaveFloorplanInput,
   SnoozeFlowerInput,
+  UpdateBlueprintInput,
   UpdatePhotoInput,
   UpsertFloorInput,
   UpsertFlowerInput,
@@ -38,6 +40,10 @@ export class HaApiClient implements ApiClient {
   private photoObjectUrls = new Map<string, string>();
   private inFlightPhotoFetches = new Map<string, Promise<string>>();
   private deletedPhotoIds = new Set<string>();
+  private blueprintObjectUrls = new Map<string, string>();
+  private inFlightBlueprintFetches = new Map<string, Promise<string>>();
+  private deletedBlueprintIds = new Set<string>();
+  private floorBlueprintIds = new Map<string, string>();
   private subscriptions = new Set<ManagedSubscription>();
   private disposed = false;
 
@@ -76,6 +82,13 @@ export class HaApiClient implements ApiClient {
     this.photoObjectUrls.clear();
     this.inFlightPhotoFetches.clear();
     this.deletedPhotoIds.clear();
+    for (const url of this.blueprintObjectUrls.values()) {
+      URL.revokeObjectURL(url);
+    }
+    this.blueprintObjectUrls.clear();
+    this.inFlightBlueprintFetches.clear();
+    this.deletedBlueprintIds.clear();
+    this.floorBlueprintIds.clear();
   }
 
   private async attachSubscription(entry: ManagedSubscription): Promise<void> {
@@ -178,10 +191,16 @@ export class HaApiClient implements ApiClient {
   }
 
   async deleteFloor(floorId: string): Promise<FlowerManagementStatePayload> {
-    return this.hass.callWS<FlowerManagementStatePayload>({
+    const result = await this.hass.callWS<FlowerManagementStatePayload>({
       type: `${DOMAIN}/floor/delete`,
       floor_id: floorId,
     });
+    const prevBlueprintId = this.floorBlueprintIds.get(floorId);
+    if (prevBlueprintId) {
+      this.revokeBlueprintObjectUrl(prevBlueprintId);
+      this.floorBlueprintIds.delete(floorId);
+    }
+    return result;
   }
 
   async upsertFlower(
@@ -442,6 +461,119 @@ export class HaApiClient implements ApiClient {
       if (this.inFlightPhotoFetches.get(cacheKey) === fetchPromise) {
         this.inFlightPhotoFetches.delete(cacheKey);
       }
+    }
+  }
+
+  private revokeBlueprintObjectUrl(blueprintId: string): void {
+    this.deletedBlueprintIds.add(blueprintId);
+    this.inFlightBlueprintFetches.delete(blueprintId);
+    const existing = this.blueprintObjectUrls.get(blueprintId);
+    if (existing) {
+      URL.revokeObjectURL(existing);
+      this.blueprintObjectUrls.delete(blueprintId);
+    }
+  }
+
+  async uploadBlueprint(floorId: string, file: File): Promise<FloorBlueprint> {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await this.authenticatedFetch(
+      `/api/${DOMAIN}/floors/${encodeURIComponent(floorId)}/blueprint`,
+      {
+        method: "POST",
+        body: formData,
+      },
+    );
+    if (!response.ok) {
+      throw new Error(`Blueprint upload failed (${response.status})`);
+    }
+    const created = (await response.json()) as FloorBlueprint;
+    const prevBlueprintId = this.floorBlueprintIds.get(floorId);
+    if (prevBlueprintId && prevBlueprintId !== created.id) {
+      this.revokeBlueprintObjectUrl(prevBlueprintId);
+    }
+    this.deletedBlueprintIds.delete(created.id);
+    this.floorBlueprintIds.set(floorId, created.id);
+    return created;
+  }
+
+  async getBlueprintUrl(blueprintId: string): Promise<string> {
+    if (this.disposed || this.deletedBlueprintIds.has(blueprintId)) {
+      throw new Error(`Blueprint ${blueprintId} is no longer available`);
+    }
+    const cached = this.blueprintObjectUrls.get(blueprintId);
+    if (cached) {
+      return cached;
+    }
+    const existingFetch = this.inFlightBlueprintFetches.get(blueprintId);
+    if (existingFetch) {
+      return existingFetch;
+    }
+
+    const fetchPromise = (async () => {
+      const response = await this.authenticatedFetch(
+        `/api/${DOMAIN}/blueprints/${encodeURIComponent(blueprintId)}`,
+      );
+      if (!response.ok) {
+        throw new Error(`Failed to fetch blueprint (${response.status})`);
+      }
+      const blob = await response.blob();
+      if (this.disposed || this.deletedBlueprintIds.has(blueprintId)) {
+        throw new Error(`Blueprint ${blueprintId} was deleted while loading`);
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      if (this.disposed || this.deletedBlueprintIds.has(blueprintId)) {
+        URL.revokeObjectURL(objectUrl);
+        throw new Error(`Blueprint ${blueprintId} was deleted while loading`);
+      }
+      const previous = this.blueprintObjectUrls.get(blueprintId);
+      if (previous && previous !== objectUrl) {
+        URL.revokeObjectURL(previous);
+      }
+      this.blueprintObjectUrls.set(blueprintId, objectUrl);
+      return objectUrl;
+    })();
+
+    this.inFlightBlueprintFetches.set(blueprintId, fetchPromise);
+    try {
+      return await fetchPromise;
+    } finally {
+      if (this.inFlightBlueprintFetches.get(blueprintId) === fetchPromise) {
+        this.inFlightBlueprintFetches.delete(blueprintId);
+      }
+    }
+  }
+
+  async updateBlueprint(
+    input: UpdateBlueprintInput,
+  ): Promise<{ blueprint: FloorBlueprint } & FlowerManagementStatePayload> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/update_blueprint`,
+      floor_id: input.floor_id,
+    };
+    if (input.meters_per_px !== undefined) payload.meters_per_px = input.meters_per_px;
+    if (input.offset_x_m !== undefined) payload.offset_x_m = input.offset_x_m;
+    if (input.offset_y_m !== undefined) payload.offset_y_m = input.offset_y_m;
+    if (input.rotation_deg !== undefined) payload.rotation_deg = input.rotation_deg;
+    if (input.opacity !== undefined) payload.opacity = input.opacity;
+    if (input.visible !== undefined) payload.visible = input.visible;
+    if (input.locked !== undefined) payload.locked = input.locked;
+    if (input.calibrated !== undefined) payload.calibrated = input.calibrated;
+    return this.hass.callWS<{ blueprint: FloorBlueprint } & FlowerManagementStatePayload>(payload);
+  }
+
+  async deleteBlueprint(floorId: string): Promise<void> {
+    const response = await this.authenticatedFetch(
+      `/api/${DOMAIN}/floors/${encodeURIComponent(floorId)}/blueprint`,
+      { method: "DELETE" },
+    );
+    if (!response.ok) {
+      throw new Error(`Blueprint delete failed (${response.status})`);
+    }
+    const prevBlueprintId = this.floorBlueprintIds.get(floorId);
+    if (prevBlueprintId) {
+      this.revokeBlueprintObjectUrl(prevBlueprintId);
+      this.floorBlueprintIds.delete(floorId);
     }
   }
 

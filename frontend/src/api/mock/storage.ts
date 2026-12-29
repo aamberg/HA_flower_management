@@ -9,10 +9,12 @@ import type {
   WallSegment,
   Zone,
 } from "../types";
+import { normalizeFloorBlueprint } from "./blueprint";
 import { SEED_MONSTERA_PHOTOS } from "./seedData";
 
 const STORAGE_KEY = "ha_flower_management_mock_v1";
 const PHOTO_STORAGE_KEY = "ha_flower_management_mock_photos_v1";
+const BLUEPRINT_STORAGE_KEY = "ha_flower_management_mock_blueprints_v1";
 
 export const MAX_WATERING_HISTORY_PER_FLOWER = 10;
 export const MAX_PHOTOS_PER_FLOWER = 5;
@@ -121,6 +123,12 @@ function normalizeFloorInPlace(floor: Floor): void {
   }
   for (const zone of Object.values(floor.zones ?? {})) {
     normalizeClimateFields(zone);
+  }
+  const normalizedBlueprint = normalizeFloorBlueprint(floor.blueprint);
+  if (normalizedBlueprint) {
+    floor.blueprint = normalizedBlueprint;
+  } else {
+    delete floor.blueprint;
   }
 }
 
@@ -231,16 +239,38 @@ export function loadMockPhotosFromStorage(persistToStorage: boolean): Record<str
   return { ...SEED_MONSTERA_PHOTOS };
 }
 
+export function loadMockBlueprintsFromStorage(persistToStorage: boolean): Record<string, string> {
+  if (!persistToStorage || !hasLocalStorage()) {
+    return {};
+  }
+  try {
+    const raw = globalThis.localStorage.getItem(BLUEPRINT_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as unknown;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return { ...(parsed as Record<string, string>) };
+      }
+    }
+  } catch {
+    // Ignore corrupt dev storage.
+  }
+  return {};
+}
+
 export function saveMockToStorage(
   persistToStorage: boolean,
   data: FlowerManagementData,
   photoDataUrls: Record<string, string>,
+  blueprintDataUrls?: Record<string, string>,
 ): void {
   if (!persistToStorage || !hasLocalStorage()) {
     return;
   }
   try {
     globalThis.localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(photoDataUrls));
+    if (blueprintDataUrls !== undefined) {
+      globalThis.localStorage.setItem(BLUEPRINT_STORAGE_KEY, JSON.stringify(blueprintDataUrls));
+    }
     globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
     // Ignore quota errors in dev mode.

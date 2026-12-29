@@ -4,6 +4,7 @@ import type {
   BinarySensorOption,
   ClimateSensorKind,
   ClimateSensorOption,
+  FloorBlueprint,
   Flower,
   FlowerManagementStatePayload,
   MoistureSensorOption,
@@ -11,6 +12,7 @@ import type {
   PlantPhoto,
   SaveFloorplanInput,
   SnoozeFlowerInput,
+  UpdateBlueprintInput,
   UpdatePhotoInput,
   UpsertFloorInput,
   UpsertFlowerInput,
@@ -54,6 +56,12 @@ export interface ApiClient {
   ): Promise<{ photo: PlantPhoto } & FlowerManagementStatePayload>;
   deletePhoto(photoId: string): Promise<void>;
   getPhotoUrl(photoId: string, size?: "full" | "thumb"): Promise<string>;
+  uploadBlueprint(floorId: string, file: File): Promise<FloorBlueprint>;
+  getBlueprintUrl(blueprintId: string): Promise<string>;
+  updateBlueprint(
+    input: UpdateBlueprintInput,
+  ): Promise<{ blueprint: FloorBlueprint } & FlowerManagementStatePayload>;
+  deleteBlueprint(floorId: string): Promise<void>;
   askAi(input: AskAiInput): Promise<AiPlantResult>;
   listMoistureSensors(): MoistureSensorOption[];
   listClimateSensors(kind: ClimateSensorKind): ClimateSensorOption[];

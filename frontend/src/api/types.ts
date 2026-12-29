@@ -18,6 +18,24 @@ export interface FlowerManagementData {
   placeables: Record<string, PlaceableItem>;
 }
 
+export type BlueprintRotationDeg = 0 | 90 | 180 | 270;
+
+export interface FloorBlueprint {
+  id: string;
+  filename: string;
+  width_px: number;
+  height_px: number;
+  meters_per_px: number;
+  offset_x_m: number;
+  offset_y_m: number;
+  rotation_deg: BlueprintRotationDeg;
+  opacity: number;
+  visible: boolean;
+  locked: boolean;
+  calibrated: boolean;
+  uploaded_at: string;
+}
+
 export interface Floor {
   id: string;
   name: string;
@@ -30,6 +48,7 @@ export interface Floor {
   walls: Record<string, WallSegment>;
   rooms: Record<string, Room>;
   zones: Record<string, Zone>;
+  blueprint?: FloorBlueprint | null;
 }
 
 export interface Vertex2D {
@@ -385,6 +404,18 @@ export interface UpdatePhotoInput {
   photo_id: string;
   is_milestone?: boolean;
   milestone_label?: string | null;
+}
+
+export interface UpdateBlueprintInput {
+  floor_id: string;
+  meters_per_px?: number;
+  offset_x_m?: number;
+  offset_y_m?: number;
+  rotation_deg?: BlueprintRotationDeg;
+  opacity?: number;
+  visible?: boolean;
+  locked?: boolean;
+  calibrated?: boolean;
 }
 
 export interface AiPlantResult {
