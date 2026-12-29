@@ -65,8 +65,8 @@ Use when splitting a specific file or module group.
 
 ### Step 5: Verify, Open PR & Run Patch-First Review Loop
 1. **Auto-format first**, then run full QA per `pre-review-gate.md`:
-   - Backend: `uv run --no-sync ruff format custom_components tests scripts` -> `ruff check` -> `mypy` -> `pytest tests/ -q` -> `python scripts/security_check.py`.
-   - Frontend: `pnpm exec biome format --write src/` -> `pnpm run check` -> `pnpm run build` -> `python scripts/security_check.py`.
+   - Backend (repo root): `uv run --no-sync ruff format custom_components tests scripts` -> `uv run --no-sync ruff check custom_components tests scripts` -> `uv run --no-sync mypy` -> `uv run --no-sync pytest tests/ -q` -> `uv run --no-sync python scripts/security_check.py`.
+   - Frontend (from `frontend/`): `pnpm exec biome format --write src/` -> `pnpm run check` -> `pnpm run build`, then from repo root `uv run --no-sync python scripts/security_check.py`.
 2. Verify resulting line counts of all touched/created files (`<= 800`).
 3. Commit with `refactor(<scope>): <imperative summary>`, push, and open a PR (`gh pr create --body-file -` via single-quoted PowerShell here-string).
 4. Run `.agents/skills/project-workflow/references/pr-review-loop.md` (always writing the filtered `.patch` to `scratch/` when `> 400` lines, and using fresh `Gemini Helium (Medium)` on iterations 2–3).
