@@ -4,7 +4,7 @@ Run these checks before committing and swapping any Issue to `status:in-review` 
 
 ## A. Testing, QA & Security Audit Gate
 
-Follow `.agents/skills/security-audit/SKILL.md` alongside functional verification:
+Auto-format **before** running checks (`uv run --no-sync ruff format custom_components tests scripts` and, from `frontend/`, `pnpm exec biome format --write src/`) so formatting never wastes a QA cycle, and check whether new HTTP views or entities affect existing test-count assertions (e.g., `tests/test_http_api.py`). Follow `.agents/skills/security-audit/SKILL.md` alongside functional verification:
 
 1. **Backend tests, SAST & CVE audit** (whenever `custom_components/`, `tests/`, `pyproject.toml`, or `uv.lock` changed):
    ```bash
@@ -34,10 +34,11 @@ Audit `git diff main...HEAD` and `git status -s` against:
 - **Parity & localization:** `status.py` matches `MockApiClient.ts`; `en.ts` and `de.ts` have identical key sets; HACS bundle is rebuilt and clean.
 - **Acceptance criteria:** Every acceptance criterion in the GitHub Issue is satisfied.
 
-## C. Docs & `AGENTS.md` Sync Check (Pre-Review & Milestone Close)
+## C. Docs, `AGENTS.md` & Gotcha Memory Sync Check (Pre-Review & Milestone Close)
 
 Check **before** moving every Issue to `status:in-review` (so doc edits are committed and reviewed on the same branch) and run a final sweep when closing a **Milestone**:
 
+- **Avoidable-Mistake Retrospective:** If any avoidable lint, typecheck, test-harness, or PR-review mistake occurred during this task, evaluate whether future tasks would hit it again. If so, record it concisely in the most fitting place: scoped `AGENTS.md` (`custom_components/flower_management/AGENTS.md` or `frontend/AGENTS.md`) for universal domain rules, or Graphify `remember` for file/symbol-anchored gotchas.
 - **`AGENTS.md` (High-signal only — prevent prompt bloat):** Update *only* for durable, high-signal changes (new/changed architectural invariants, repo layout, tech stack, feature flags, or operational gotchas). **Never** log routine bugfixes, minor UI tweaks, or per-Issue changelogs in `AGENTS.md`.
 - **`docs/ARCHITECTURE.md`:** Update whenever persisted data schemas, WS/HTTP/AI/entity contracts, or core algorithms change.
 - **`docs/DECISIONS.md`:** Append a new `ADR-XXX` using [adr-template.md](./adr-template.md) for non-trivial technical or design choices.
