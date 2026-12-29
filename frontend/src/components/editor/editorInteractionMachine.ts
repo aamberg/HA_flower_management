@@ -1,4 +1,4 @@
-import type { Flower, PlaceableItem } from "../../api/types";
+import type { FloorBlueprint, Flower, PlaceableItem } from "../../api/types";
 import type { Point2D } from "../../geometry/pointInPolygon";
 import {
   getInteractionPointerId,
@@ -10,6 +10,14 @@ import {
 
 export function formatFlowerNodeTransform(x: number, y: number, liveScale: number): string {
   return `translate(${x * liveScale}, ${y * liveScale})`;
+}
+
+export function formatBlueprintNodeTransform(
+  offsetX: number,
+  offsetY: number,
+  liveScale: number,
+): string {
+  return `translate(${offsetX * liveScale}, ${offsetY * liveScale})`;
 }
 
 export function formatFurnitureNodeTransform(
@@ -28,6 +36,17 @@ export function restoreFlowerNodeTransform(
   liveScale: number,
 ): void {
   node?.setAttribute("transform", formatFlowerNodeTransform(flower.x, flower.y, liveScale));
+}
+
+export function restoreBlueprintNodeTransform(
+  node: ImperativeTransformTarget | null,
+  blueprint: Pick<FloorBlueprint, "offset_x_m" | "offset_y_m">,
+  liveScale: number,
+): void {
+  node?.setAttribute(
+    "transform",
+    formatBlueprintNodeTransform(blueprint.offset_x_m, blueprint.offset_y_m, liveScale),
+  );
 }
 
 export function restoreFurnitureNodeTransform(
@@ -144,6 +163,9 @@ export function createEditorInteractionMachine({
     switch (prev.kind) {
       case "dragFlower":
         restoreFlowerNodeTransform(prev.node, prev.flower, getLiveScale());
+        break;
+      case "dragBlueprint":
+        restoreBlueprintNodeTransform(prev.node, prev.blueprint, getLiveScale());
         break;
       case "dragFurniture":
         restoreFurnitureNodeTransform(prev.node, prev.item, getLiveScale());

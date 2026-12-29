@@ -11,6 +11,7 @@ import {
   Armchair,
   DoorOpen,
   Flower2,
+  Image as ImageIcon,
   Magnet,
   Maximize2,
   MousePointer2,
@@ -26,8 +27,9 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import type { WallOpeningKind } from "../../api/types";
+import type { FloorBlueprint, UpdateBlueprintInput, WallOpeningKind } from "../../api/types";
 import type { Translator } from "../../i18n";
+import { BlueprintPopover } from "./BlueprintPopover";
 import { FurnitureCatalogBar } from "./FurnitureCatalogBar";
 
 export type EditorTool = "select" | "room" | "wall" | "opening" | "zone" | "furniture" | "flower";
@@ -55,6 +57,16 @@ export interface EditorToolbarProps {
   onUndo?: () => void;
   onRedo?: () => void;
   typedLengthBuffer: string;
+  floorId?: string;
+  blueprint?: FloorBlueprint | null;
+  blueprintPopoverOpen?: boolean;
+  onToggleBlueprintPopover?: () => void;
+  onCloseBlueprintPopover?: () => void;
+  onUploadBlueprint?: (floorId: string, file: File) => Promise<FloorBlueprint | null>;
+  onUpdateBlueprint?: (input: UpdateBlueprintInput) => Promise<FloorBlueprint | null>;
+  onDeleteBlueprint?: (floorId: string) => Promise<void>;
+  onPreviewBlueprintOpacity?: (opacity: number | null) => void;
+  onStartBlueprintCalibration?: () => void;
   isDevMode?: boolean;
   onResetDemo?: () => void;
 }
@@ -89,6 +101,16 @@ export const EditorToolbar = memo(function EditorToolbar({
   onUndo,
   onRedo,
   typedLengthBuffer,
+  floorId,
+  blueprint,
+  blueprintPopoverOpen = false,
+  onToggleBlueprintPopover,
+  onCloseBlueprintPopover,
+  onUploadBlueprint,
+  onUpdateBlueprint,
+  onDeleteBlueprint,
+  onPreviewBlueprintOpacity,
+  onStartBlueprintCalibration,
   isDevMode = false,
   onResetDemo,
 }: EditorToolbarProps) {
@@ -97,6 +119,48 @@ export const EditorToolbar = memo(function EditorToolbar({
   const [exactDepth, setExactDepth] = useState("3.5");
   const [exactRoomName, setExactRoomName] = useState("");
   const exactRoomContainerRef = useRef<HTMLDivElement | null>(null);
+  const blueprintContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Dismiss blueprint popover on outside click or Escape
+  useEffect(() => {
+    if (!blueprintPopoverOpen || !onCloseBlueprintPopover) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const container = blueprintContainerRef.current;
+      if (!container) return;
+      const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+      if (
+        path.includes(container) ||
+        (event.target instanceof Node && container.contains(event.target))
+      ) {
+        return;
+      }
+      // Keep the popover open when grabbing an unlocked blueprint on the canvas
+      const isBlueprintDragTarget = path.some(
+        (el) =>
+          el instanceof Element &&
+          el.classList.contains("fm-blueprint-layer") &&
+          el.classList.contains("is-draggable"),
+      );
+      if (isBlueprintDragTarget) {
+        return;
+      }
+      onCloseBlueprintPopover();
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onCloseBlueprintPopover();
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [blueprintPopoverOpen, onCloseBlueprintPopover]);
 
   // Close the exact-room popover when switching away from the Room tool
   useEffect(() => {
@@ -466,6 +530,51 @@ export const EditorToolbar = memo(function EditorToolbar({
           <Magnet size={15} aria-hidden="true" />
           <span className="fm-canvas-pill-snap-label">{t("editor.gridSnap")}</span>
         </button>
+
+        {floorId &&
+          onToggleBlueprintPopover &&
+          onCloseBlueprintPopover &&
+          onUploadBlueprint &&
+          onUpdateBlueprint &&
+          onDeleteBlueprint && (
+            <div ref={blueprintContainerRef} className="fm-blueprint-pill-anchor">
+              <button
+                type="button"
+                className={`fm-canvas-pill-btn fm-canvas-pill-icon fm-canvas-pill-blueprint ${
+                  blueprintPopoverOpen || blueprint ? "is-active" : ""
+                }`}
+                aria-expanded={blueprintPopoverOpen}
+                aria-haspopup="dialog"
+                onClick={onToggleBlueprintPopover}
+                title={t("blueprint.buttonTooltip")}
+                aria-label={t("blueprint.title")}
+              >
+                <ImageIcon size={15} aria-hidden="true" />
+                {blueprint && (
+                  <span
+                    className={`fm-blueprint-pill-dot ${
+                      blueprint.calibrated ? "is-calibrated" : "is-uncalibrated"
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+
+              {blueprintPopoverOpen && (
+                <BlueprintPopover
+                  t={t}
+                  floorId={floorId}
+                  blueprint={blueprint}
+                  onClose={onCloseBlueprintPopover}
+                  onUploadBlueprint={onUploadBlueprint}
+                  onUpdateBlueprint={onUpdateBlueprint}
+                  onDeleteBlueprint={onDeleteBlueprint}
+                  onPreviewOpacity={onPreviewBlueprintOpacity}
+                  onStartCalibration={onStartBlueprintCalibration}
+                />
+              )}
+            </div>
+          )}
 
         <span className="fm-canvas-pill-divider" aria-hidden="true" />
 

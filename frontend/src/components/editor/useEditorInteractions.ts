@@ -13,8 +13,10 @@ import {
 import { DEFAULT_FLOWER_DIAMETER_M } from "../../api/status";
 import type {
   Floor,
+  FloorBlueprint,
   Flower,
   PlaceableItem,
+  UpdateBlueprintInput,
   UpsertFlowerInput,
   UpsertPlaceableInput,
   WallOpening,
@@ -54,8 +56,10 @@ import type { EditorSelection } from "./InspectorPanel";
 import {
   type EditorInteractionMachine,
   createEditorInteractionMachine,
+  formatBlueprintNodeTransform,
   formatFlowerNodeTransform,
   formatFurnitureNodeTransform,
+  restoreBlueprintNodeTransform,
   restoreFlowerNodeTransform,
   restoreFurnitureNodeTransform,
 } from "./editorInteractionMachine";
@@ -129,6 +133,7 @@ export interface UseEditorInteractionsParams {
   onDeleteFlower: (flowerId: string) => Promise<void>;
   onUpsertPlaceable?: (input: UpsertPlaceableInput) => Promise<PlaceableItem | null>;
   onDeletePlaceable?: (placeableId: string) => Promise<void>;
+  onUpdateBlueprint?: (input: UpdateBlueprintInput) => Promise<FloorBlueprint | null>;
   canUndo: boolean;
   canRedo: boolean;
   onUndo?: () => void;
@@ -171,6 +176,7 @@ export function useEditorInteractions({
   onDeleteFlower,
   onUpsertPlaceable,
   onDeletePlaceable,
+  onUpdateBlueprint,
   canUndo,
   canRedo,
   onUndo,
@@ -384,6 +390,42 @@ export function useEditorInteractions({
           }
           break;
         }
+        case "dragBlueprint": {
+          const { blueprint, node, offsetX, offsetY, started } = finished;
+          const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
+          if (
+            started &&
+            (offsetX !== blueprint.offset_x_m || offsetY !== blueprint.offset_y_m) &&
+            onUpdateBlueprint
+          ) {
+            void onUpdateBlueprint({
+              floor_id: floor.id,
+              offset_x_m: roundMeters(offsetX),
+              offset_y_m: roundMeters(offsetY),
+            })
+              .then((saved) => {
+                if (!saved && mountedRef.current) {
+                  restoreBlueprintNodeTransform(
+                    node,
+                    blueprint,
+                    BASE_PX_PER_METER * liveViewportRef.current.zoom,
+                  );
+                }
+              })
+              .catch(() => {
+                if (mountedRef.current) {
+                  restoreBlueprintNodeTransform(
+                    node,
+                    blueprint,
+                    BASE_PX_PER_METER * liveViewportRef.current.zoom,
+                  );
+                }
+              });
+          } else {
+            restoreBlueprintNodeTransform(node, blueprint, liveScale);
+          }
+          break;
+        }
         case "dragFurniture": {
           const { item, node, x, y, rotationRad, snappedWallId, started } = finished;
           const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
@@ -500,6 +542,7 @@ export function useEditorInteractions({
       placeables,
       onUpsertFlower,
       onUpsertPlaceable,
+      onUpdateBlueprint,
       handleUpdateOpening,
     ],
   );
@@ -971,6 +1014,35 @@ export function useEditorInteractions({
         });
         return;
       }
+      case "dragBlueprint": {
+        const movedPx = Math.hypot(
+          e.clientX - current.startClientX,
+          e.clientY - current.startClientY,
+        );
+        const threshold = current.pointerType === "touch" ? 8 : 3;
+        if (!current.started && movedPx < threshold) return;
+
+        const raw = screenToWorld(sx, sy);
+        const nextOffsetX = roundMeters(raw.x + current.grabOffsetX);
+        const nextOffsetY = roundMeters(raw.y + current.grabOffsetY);
+        machine.updateInteraction({
+          ...current,
+          started: true,
+          offsetX: nextOffsetX,
+          offsetY: nextOffsetY,
+        });
+        const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
+        machine.scheduleDragRaf(() => {
+          const live = machine.getState();
+          if (live.kind === "dragBlueprint") {
+            live.node?.setAttribute(
+              "transform",
+              formatBlueprintNodeTransform(live.offsetX, live.offsetY, liveScale),
+            );
+          }
+        });
+        return;
+      }
       case "dragFurniture": {
         const movedPx = Math.hypot(
           e.clientX - current.startClientX,
@@ -1311,6 +1383,36 @@ export function useEditorInteractions({
     [machine, refreshSvgRect, setSelection],
   );
 
+  const startBlueprintDrag = useCallback(
+    (
+      blueprint: FloorBlueprint,
+      clientX: number,
+      clientY: number,
+      node: SVGGElement | null,
+      pointerType = "mouse",
+      pointerId?: number,
+    ) => {
+      const rect = refreshSvgRect();
+      if (!rect) return;
+      const raw = screenToWorld(clientX - rect.left, clientY - rect.top);
+      machine.beginInteraction({
+        kind: "dragBlueprint",
+        pointerId: pointerId ?? null,
+        blueprint,
+        node,
+        started: false,
+        pointerType,
+        offsetX: blueprint.offset_x_m,
+        offsetY: blueprint.offset_y_m,
+        grabOffsetX: blueprint.offset_x_m - raw.x,
+        grabOffsetY: blueprint.offset_y_m - raw.y,
+        startClientX: clientX,
+        startClientY: clientY,
+      });
+    },
+    [machine, refreshSvgRect, screenToWorld],
+  );
+
   // Derived projections from the single discriminated union renderState
   const wallAnchor = renderState.kind === "wallChain" ? renderState.anchor : null;
   const typedLength = renderState.kind === "wallChain" ? renderState.typedLength : "";
@@ -1379,5 +1481,6 @@ export function useEditorInteractions({
     startFurnitureDrag,
     startFurnitureRotate,
     startFlowerDrag,
+    startBlueprintDrag,
   };
 }

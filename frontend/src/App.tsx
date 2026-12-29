@@ -112,6 +112,7 @@ export function App({
   }, [store.activeView]);
   const [careFloorFilterId, setCareFloorFilterId] = useState<string | null>(null);
   const [starterDismissed, setStarterDismissed] = useState(false);
+  const [openBlueprintSignal, setOpenBlueprintSignal] = useState(0);
   const [editorHistory, setEditorHistory] = useState<EditorHistoryState>(() =>
     createEmptyEditorHistory(),
   );
@@ -570,6 +571,11 @@ export function App({
             onDeleteFlower={handleDeleteFlowerWithHistory}
             onUpsertPlaceable={handleUpsertPlaceableWithHistory}
             onDeletePlaceable={handleDeletePlaceableWithHistory}
+            onUploadBlueprint={store.uploadBlueprint}
+            getBlueprintUrl={store.getBlueprintUrl}
+            onUpdateBlueprint={store.updateBlueprint}
+            onDeleteBlueprint={store.deleteBlueprint}
+            openBlueprintSignal={openBlueprintSignal}
             canUndo={store.activeFloorId ? canUndoFloor(editorHistory, store.activeFloorId) : false}
             canRedo={store.activeFloorId ? canRedoFloor(editorHistory, store.activeFloorId) : false}
             onUndo={handleUndo}
@@ -585,6 +591,8 @@ export function App({
               hasRoom={starterHasRoom}
               hasOpening={starterHasOpening}
               hasPlant={starterHasPlant}
+              hasBlueprint={Boolean(store.activeFloor.blueprint)}
+              onImportBlueprint={() => setOpenBlueprintSignal((n) => n + 1)}
               onDismiss={() => setStarterDismissed(true)}
             />
           )}

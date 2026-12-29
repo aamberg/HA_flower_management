@@ -8,6 +8,7 @@ import type {
   ClimateSensorKind,
   ClimateSensorOption,
   Floor,
+  FloorBlueprint,
   Flower,
   FlowerManagementStatePayload,
   MoistureSensorOption,
@@ -15,6 +16,7 @@ import type {
   PlantPhoto,
   SaveFloorplanInput,
   SnoozeFlowerInput,
+  UpdateBlueprintInput,
   UpdatePhotoInput,
   UpsertFloorInput,
   UpsertFlowerInput,
@@ -67,6 +69,14 @@ export interface FlowerStore {
   updatePhoto: (input: UpdatePhotoInput) => Promise<PlantPhoto | null>;
   deletePhoto: (photoId: string) => Promise<void>;
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
+  uploadBlueprint: (
+    floorId: string,
+    file: File,
+    options?: { rethrow?: boolean },
+  ) => Promise<FloorBlueprint | null>;
+  getBlueprintUrl: (blueprintId: string) => Promise<string>;
+  updateBlueprint: (input: UpdateBlueprintInput) => Promise<FloorBlueprint | null>;
+  deleteBlueprint: (floorId: string) => Promise<void>;
   askAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
   listMoistureSensors: () => MoistureSensorOption[];
   listClimateSensors: (kind: ClimateSensorKind) => ClimateSensorOption[];
@@ -425,6 +435,71 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     [client],
   );
 
+  const uploadBlueprint = useCallback(
+    async (
+      floorId: string,
+      file: File,
+      options?: { rethrow?: boolean },
+    ): Promise<FloorBlueprint | null> => {
+      const opStart = errorTrackerRef.current.beginOperation();
+      try {
+        const created = await client.uploadBlueprint(floorId, file);
+        const requestSeq = syncGuardRef.current.beginRequest();
+        const latest = await client.getState();
+        applyPayloadIfFresh(latest, requestSeq);
+        clearErrorOnSuccess(opStart);
+        return created;
+      } catch (err) {
+        const message = recordError(err);
+        if (options?.rethrow) {
+          throw new Error(message);
+        }
+        return null;
+      }
+    },
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
+  );
+
+  const getBlueprintUrl = useCallback(
+    async (blueprintId: string) => {
+      return client.getBlueprintUrl(blueprintId);
+    },
+    [client],
+  );
+
+  const updateBlueprint = useCallback(
+    async (input: UpdateBlueprintInput): Promise<FloorBlueprint | null> => {
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
+      try {
+        const result = await client.updateBlueprint(input);
+        applyPayloadIfFresh(result, requestSeq);
+        clearErrorOnSuccess(opStart);
+        return result.blueprint;
+      } catch (err) {
+        recordError(err);
+        return null;
+      }
+    },
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
+  );
+
+  const deleteBlueprint = useCallback(
+    async (floorId: string) => {
+      const opStart = errorTrackerRef.current.beginOperation();
+      try {
+        await client.deleteBlueprint(floorId);
+        const requestSeq = syncGuardRef.current.beginRequest();
+        const latest = await client.getState();
+        applyPayloadIfFresh(latest, requestSeq);
+        clearErrorOnSuccess(opStart);
+      } catch (err) {
+        recordError(err);
+      }
+    },
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
+  );
+
   const askAi = useCallback(
     async (input: AskAiInput): Promise<AiPlantResult | null> => {
       const opStart = errorTrackerRef.current.beginOperation();
@@ -507,6 +582,10 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     updatePhoto,
     deletePhoto,
     getPhotoUrl,
+    uploadBlueprint,
+    getBlueprintUrl,
+    updateBlueprint,
+    deleteBlueprint,
     askAi,
     listMoistureSensors,
     listClimateSensors,
