@@ -118,11 +118,9 @@ function addTrailingFoliage(
   }
 
   // Max downward drape below pot rim (world Y of rim is elevationZ + potHeight)
-  const leafRadius = diameter * (isHigh ? 0.11 : 0.14);
-  const maxDropM = Math.max(
-    0.03,
-    elevationZ + potHeight - MIN_TRAILING_FLOOR_CLEARANCE_M - leafRadius,
-  );
+  const leafHalfHeight = diameter * (isHigh ? 0.14 : 0.18);
+  const minLocalY = MIN_TRAILING_FLOOR_CLEARANCE_M + leafHalfHeight - (elevationZ + potHeight);
+  const maxDropM = Math.max(0, -minLocalY);
   const desiredDropM =
     elevationZ > 0.05 ? potHeight + Math.min(0.45, elevationZ * 0.55) : potHeight * 0.72;
   const effectiveDropM = Math.min(maxDropM, desiredDropM);
@@ -133,13 +131,13 @@ function addTrailingFoliage(
 
   for (let s = 0; s < strandCount; s++) {
     const angle = (s / strandCount) * Math.PI * 2 + 0.25;
-    const strandFactor = 0.65 + ((s * 37) % 35) / 100;
+    const strandFactor = 0.65 + ((s * 19 + 7) % 35) / 100;
     const strandDrop = Math.min(effectiveDropM, effectiveDropM * strandFactor);
 
     for (let k = 0; k < leavesPerStrand; k++) {
       const t = (k + 1) / leavesPerStrand;
       const radialOut = rimRadius + diameter * (0.04 + t * 0.06);
-      const y = -t * strandDrop;
+      const y = Math.max(minLocalY, -t * strandDrop);
       const sway = (k % 2 === 0 ? 1 : -1) * diameter * 0.035;
       const leaf = new THREE.Mesh(cache.vineLeafGeom, pickToneMat(ctx, isHigh, s + k));
       leaf.name = "trailing_vine_leaf";

@@ -30383,12 +30383,12 @@ var rE = [
 		pattern: /\b(pothos|epipremnum|ivy|hedera|vine|string of|trailing|tradescantia|hoya|senecio)\b/
 	},
 	{
-		archetype: "tree",
-		pattern: /\b(ficus|fig|rubber|tree|olive|dracaena|yucca|schefflera|pachira|citrus|lemon|benjamina|lyrata)\b/
-	},
-	{
 		archetype: "palm_fern",
 		pattern: /\b(palm|fern|areca|kentia|boston|maidenhair|parlor|chamaedorea|nephrolepis|asplenium)\b/
+	},
+	{
+		archetype: "tree",
+		pattern: /\b(ficus|fig|rubber|tree|olive|dracaena|yucca|schefflera|pachira|citrus|lemon|benjamina|lyrata)\b/
 	},
 	{
 		archetype: "succulent",
@@ -30477,14 +30477,14 @@ function CE(e, t, n, r) {
 		let i = t / 4 * Math.PI * 2 + .4, a = new ay(r.vineLeafGeom, xE(n, !0, t));
 		a.position.set(Math.cos(i) * o * .22, o * .18, Math.sin(i) * o * .22), a.scale.set(o * .34, o * .22, o * .34), e.add(a);
 	}
-	let u = o * (i ? .11 : .14), d = Math.max(.03, c + s - bE - u), f = c > .05 ? s + Math.min(.45, c * .55) : s * .72, p = Math.min(d, f), m = i ? 7 : 4, h = i ? 5 : 2, g = o * .34;
+	let u = bE + o * (i ? .14 : .18) - (c + s), d = Math.max(0, -u), f = c > .05 ? s + Math.min(.45, c * .55) : s * .72, p = Math.min(d, f), m = i ? 7 : 4, h = i ? 5 : 2, g = o * .34;
 	for (let e = 0; e < m; e++) {
-		let s = e / m * Math.PI * 2 + .25, c = .65 + e * 37 % 35 / 100, l = Math.min(p, p * c);
+		let s = e / m * Math.PI * 2 + .25, c = .65 + (e * 19 + 7) % 35 / 100, l = Math.min(p, p * c);
 		for (let c = 0; c < h; c++) {
-			let u = (c + 1) / h, d = g + o * (.04 + u * .06), f = -u * l, p = (c % 2 == 0 ? 1 : -1) * o * .035, m = new ay(r.vineLeafGeom, xE(n, i, e + c));
-			m.name = "trailing_vine_leaf", m.position.set(Math.cos(s) * d - Math.sin(s) * p, f, Math.sin(s) * d + Math.cos(s) * p);
-			let _ = o * (i ? .22 - u * .04 : .28 - u * .04);
-			m.scale.set(_, _ * 1.15, _ * .78), m.rotation.y = -s, m.rotation.z = .25 + a, t.add(m);
+			let d = (c + 1) / h, f = g + o * (.04 + d * .06), p = Math.max(u, -d * l), m = (c % 2 == 0 ? 1 : -1) * o * .035, _ = new ay(r.vineLeafGeom, xE(n, i, e + c));
+			_.name = "trailing_vine_leaf", _.position.set(Math.cos(s) * f - Math.sin(s) * m, p, Math.sin(s) * f + Math.cos(s) * m);
+			let v = o * (i ? .22 - d * .04 : .28 - d * .04);
+			_.scale.set(v, v * 1.15, v * .78), _.rotation.y = -s, _.rotation.z = .25 + a, t.add(_);
 		}
 	}
 	return _E("trailing", o);
@@ -30777,7 +30777,7 @@ function mD(e) {
 	}
 	for (let e = 0; e < 4; e++) {
 		let t = e * 3, r = (e + 1) * 3;
-		n.push(t, r, t + 1), n.push(t + 1, r, r + 1), n.push(t + 1, r + 1, t + 2), n.push(t + 2, r + 1, r + 2);
+		n.push(t, t + 1, r), n.push(t + 1, r + 1, r), n.push(t + 1, t + 2, r + 1), n.push(t + 2, r + 2, r + 1);
 	}
 	let a = new cv();
 	return a.setAttribute("position", new C0(t, 3)), a.setIndex(n), a.computeVertexNormals(), a;
@@ -30790,7 +30790,7 @@ function hD(e) {
 	}
 	for (let e = 0; e < t; e++) {
 		let t = e * 3, n = (e + 1) * 3;
-		r.push(t, n, t + 1), r.push(t + 1, n, n + 1), r.push(t + 1, n + 1, t + 2), r.push(t + 2, n + 1, n + 2);
+		r.push(t, t + 1, n), r.push(t + 1, n + 1, n), r.push(t + 1, t + 2, n + 1), r.push(t + 2, n + 2, n + 1);
 	}
 	let i = new cv();
 	return i.setAttribute("position", new C0(n, 3)), i.setIndex(r), i.computeVertexNormals(), i;

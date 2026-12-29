@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type ComputedFlowerStatus, type Flower, PLANT_ARCHETYPES, POT_STYLES } from "../api/types";
 import {
   HIGH_DETAIL_MAX_FLOWERS,
+  POT_COLORS,
   buildPlantsMeshes,
   detectPlantDetailTier,
   getDefaultPlantHeightM,
@@ -100,7 +101,7 @@ describe("Archetype & pot style resolution and default heights", () => {
       ["Living Room Monstera", "Monstera deliciosa", "broadleaf"],
       ["Golden Pothos", "Epipremnum aureum", "trailing"],
       ["Fiddle Leaf Fig", "Ficus lyrata", "tree"],
-      ["Areca Palm", "Dypsis lutescens", "palm_fern"],
+      ["Areca Palm Tree", "Dypsis lutescens", "palm_fern"],
       ["Aloe Vera", "Aloe barbadensis", "succulent"],
       ["White Orchid", "Phalaenopsis", "orchid"],
       ["Kitchen Basil", "Ocimum basilicum", "bushy_herb"],
@@ -165,10 +166,20 @@ describe("Dual-tier 3D plant silhouettes, pot styles, custom colors, and invaria
       );
     }
 
-    // Custom pot_color applied accurately to broadleaf pot
+    // Custom pot_color applied accurately to broadleaf pot; invalid/unset falls back to POT_COLORS
     const potMesh = highScene.handles.get("f_broadleaf")!.root.getObjectByName("pot") as THREE.Mesh;
     const potMat = potMesh.material as THREE.MeshLambertMaterial;
     expect(potMat.color.getHexString()).toBe("c85a32");
+
+    const fallbackPotMesh = highScene.handles
+      .get("f_trailing")!
+      .root.getObjectByName("pot") as THREE.Mesh;
+    const fallbackPotMat = fallbackPotMesh.material as THREE.MeshLambertMaterial;
+    expect(POT_COLORS).toContain(fallbackPotMat.color.getHex());
+
+    // Spy on geometry & custom material disposal
+    const potGeomDisposeSpy = vi.spyOn(potMesh.geometry, "dispose");
+    const potMatDisposeSpy = vi.spyOn(potMat, "dispose");
 
     // raised_stand includes 4 wooden legs
     const standRoot = highScene.handles.get("f_palm_fern")!.root;
@@ -180,6 +191,8 @@ describe("Dual-tier 3D plant silhouettes, pot styles, custom colors, and invaria
 
     lowScene.dispose();
     highScene.dispose();
+    expect(potGeomDisposeSpy).toHaveBeenCalled();
+    expect(potMatDisposeSpy).toHaveBeenCalled();
   });
 
   it("clamps trailing vine leaves above floor y = 0.01 and drapes deeper when elevated", () => {
@@ -189,6 +202,13 @@ describe("Dual-tier 3D plant silhouettes, pot styles, custom colors, and invaria
       z: 0,
       diameter_m: 0.35,
     });
+    const shortFloorVine = makeFlower({
+      id: "vine_short",
+      plant_archetype: "trailing",
+      z: 0,
+      diameter_m: 0.35,
+      height_m: 0.1,
+    });
     const shelfVine = makeFlower({
       id: "vine_shelf",
       plant_archetype: "trailing",
@@ -196,26 +216,34 @@ describe("Dual-tier 3D plant silhouettes, pot styles, custom colors, and invaria
       diameter_m: 0.35,
     });
 
-    const scene = buildPlantsMeshes([floorVine, shelfVine], {}, "light", [], "high");
+    const scene = buildPlantsMeshes(
+      [floorVine, shortFloorVine, shelfVine],
+      {},
+      "light",
+      [],
+      "high",
+    );
     scene.root.updateMatrixWorld(true);
 
-    const minVineWorldY = (flowerId: string): number => {
+    const minVineBoxBottomY = (flowerId: string): number => {
       const root = scene.handles.get(flowerId)!.root;
       let minY = Number.POSITIVE_INFINITY;
-      const pos = new THREE.Vector3();
+      const box = new THREE.Box3();
       root.traverse((obj) => {
         if (obj.name === "trailing_vine_leaf") {
-          obj.getWorldPosition(pos);
-          if (pos.y < minY) minY = pos.y;
+          box.setFromObject(obj);
+          if (box.min.y < minY) minY = box.min.y;
         }
       });
       return minY;
     };
 
-    const floorMinY = minVineWorldY("vine_floor");
-    const shelfMinY = minVineWorldY("vine_shelf");
+    const floorMinY = minVineBoxBottomY("vine_floor");
+    const shortFloorMinY = minVineBoxBottomY("vine_short");
+    const shelfMinY = minVineBoxBottomY("vine_shelf");
 
     expect(floorMinY).toBeGreaterThanOrEqual(0.01);
+    expect(shortFloorMinY).toBeGreaterThanOrEqual(0.01);
     expect(shelfMinY).toBeGreaterThanOrEqual(0.01);
     // Elevated shelf vine drapes below the shelf surface (y < z)
     expect(shelfMinY).toBeLessThan(0.85);

@@ -33,14 +33,14 @@ const ARCHETYPE_KEYWORD_RULES: ReadonlyArray<{ archetype: PlantArchetype; patter
     pattern: /\b(pothos|epipremnum|ivy|hedera|vine|string of|trailing|tradescantia|hoya|senecio)\b/,
   },
   {
-    archetype: "tree",
-    pattern:
-      /\b(ficus|fig|rubber|tree|olive|dracaena|yucca|schefflera|pachira|citrus|lemon|benjamina|lyrata)\b/,
-  },
-  {
     archetype: "palm_fern",
     pattern:
       /\b(palm|fern|areca|kentia|boston|maidenhair|parlor|chamaedorea|nephrolepis|asplenium)\b/,
+  },
+  {
+    archetype: "tree",
+    pattern:
+      /\b(ficus|fig|rubber|tree|olive|dracaena|yucca|schefflera|pachira|citrus|lemon|benjamina|lyrata)\b/,
   },
   {
     archetype: "succulent",

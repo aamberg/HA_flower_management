@@ -112,12 +112,12 @@ function createArchedLeafGeometry(detail: PlantDetailTier): THREE.BufferGeometry
   for (let i = 0; i < lengthSegs; i++) {
     const row = i * 3;
     const next = (i + 1) * 3;
-    // Left half
-    indices.push(row, next, row + 1);
-    indices.push(row + 1, next, next + 1);
-    // Right half
-    indices.push(row + 1, next + 1, row + 2);
-    indices.push(row + 2, next + 1, next + 2);
+    // Left half (+Y upward normal)
+    indices.push(row, row + 1, next);
+    indices.push(row + 1, next + 1, next);
+    // Right half (+Y upward normal)
+    indices.push(row + 1, row + 2, next + 1);
+    indices.push(row + 2, next + 2, next + 1);
   }
 
   const geom = new THREE.BufferGeometry();
@@ -150,10 +150,10 @@ function createArchedFrondGeometry(detail: PlantDetailTier): THREE.BufferGeometr
   for (let i = 0; i < lengthSegs; i++) {
     const row = i * 3;
     const next = (i + 1) * 3;
-    indices.push(row, next, row + 1);
-    indices.push(row + 1, next, next + 1);
-    indices.push(row + 1, next + 1, row + 2);
-    indices.push(row + 2, next + 1, next + 2);
+    indices.push(row, row + 1, next);
+    indices.push(row + 1, next + 1, next);
+    indices.push(row + 1, row + 2, next + 1);
+    indices.push(row + 2, next + 2, next + 1);
   }
 
   const geom = new THREE.BufferGeometry();
