@@ -7815,9 +7815,9 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	}
 	r8.prototype.getClientRects = function() {
 		var e = [];
-		return m(this._fragmentFiber.child, !1, Q, e, void 0, void 0), e;
+		return m(this._fragmentFiber.child, !1, _8, e, void 0, void 0), e;
 	};
-	function Q(e, t) {
+	function _8(e, t) {
 		if (e.tag === 6) {
 			e = e.stateNode;
 			var n = e.ownerDocument.createRange();
@@ -7858,9 +7858,9 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		if (a == null) return Node.DOCUMENT_POSITION_DISCONNECTED;
 		r = a.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_CONTAINED_BY, a = a.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_CONTAINED_BY;
 		var o = t.compareDocumentPosition(e), s = i.compareDocumentPosition(e), c = o & Node.DOCUMENT_POSITION_CONTAINED_BY || s & Node.DOCUMENT_POSITION_CONTAINED_BY;
-		return s = r && a && o & Node.DOCUMENT_POSITION_FOLLOWING && s & Node.DOCUMENT_POSITION_PRECEDING, (t = r && t === e || a && i === e || c || s ? Node.DOCUMENT_POSITION_CONTAINED_BY : !r && t === e || !a && i === e ? Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC : o) & Node.DOCUMENT_POSITION_DISCONNECTED || t & Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC || _8(t, this._fragmentFiber, n[0], n[n.length - 1], e) ? t : Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC;
+		return s = r && a && o & Node.DOCUMENT_POSITION_FOLLOWING && s & Node.DOCUMENT_POSITION_PRECEDING, (t = r && t === e || a && i === e || c || s ? Node.DOCUMENT_POSITION_CONTAINED_BY : !r && t === e || !a && i === e ? Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC : o) & Node.DOCUMENT_POSITION_DISCONNECTED || t & Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC || v8(t, this._fragmentFiber, n[0], n[n.length - 1], e) ? t : Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC;
 	};
-	function _8(e, t, n, r, i) {
+	function v8(e, t, n, r, i) {
 		var a = xn(i);
 		if (e & Node.DOCUMENT_POSITION_CONTAINED_BY) {
 			if (n = !!a) e: {
@@ -7891,7 +7891,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		return e & Node.DOCUMENT_POSITION_PRECEDING ? ((t = !!a) && !(t = a === n) && ((t = T(n, a, w)) === null ? t = !1 : (m(t, !0, S, a, n), a = b, b = null, t = a !== null)), t) : e & Node.DOCUMENT_POSITION_FOLLOWING ? ((t = !!a) && !(t = a === r) && ((t = T(r, a, w)) === null ? t = !1 : (m(t, !0, C, a, r), a = b, x = b = null, t = a !== null)), t) : !1;
 	}
-	function v8(e, t) {
+	function Q(e, t) {
 		var n = e.ownerDocument.createRange();
 		n.selectNodeContents(e), e = n.getBoundingClientRect(), window.scrollTo(window.scrollX + e.left, t ? window.scrollY + e.top : window.scrollY + e.bottom - window.innerHeight);
 	}
@@ -7904,7 +7904,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			var r = _(this._fragmentFiber);
 			if ((r = n ? r[1] || r[0] || h(this._fragmentFiber) : r[0] || r[1]) === null) return;
 			if (r.tag === 6) {
-				e = y(r), v8(e, n);
+				e = y(r), Q(e, n);
 				return;
 			}
 			if ((r = y(r)).nodeType !== 9) {
@@ -7917,7 +7917,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		for (r = n ? t.length - 1 : 0; r !== (n ? -1 : t.length);) {
 			var i = t[r];
-			i.tag === 6 ? (i = y(i), v8(i, n)) : y(i).scrollIntoView(e), r += n ? -1 : 1;
+			i.tag === 6 ? (i = y(i), Q(i, n)) : y(i).scrollIntoView(e), r += n ? -1 : 1;
 		}
 	};
 	function y8(e, t) {
@@ -20231,7 +20231,116 @@ function h3(e) {
 function g3(e, t) {
 	for (let n = 0; n < t.length; n++) e.push(t[n].x), e.push(t[n].y);
 }
-var _3 = class e extends cv {
+var _3 = class e extends c2 {
+	constructor(e = 1, t = 0) {
+		let n = (1 + Math.sqrt(5)) / 2, r = [
+			-1,
+			n,
+			0,
+			1,
+			n,
+			0,
+			-1,
+			-n,
+			0,
+			1,
+			-n,
+			0,
+			0,
+			-1,
+			n,
+			0,
+			1,
+			n,
+			0,
+			-1,
+			-n,
+			0,
+			1,
+			-n,
+			n,
+			0,
+			-1,
+			n,
+			0,
+			1,
+			-n,
+			0,
+			-1,
+			-n,
+			0,
+			1
+		];
+		super(r, [
+			0,
+			11,
+			5,
+			0,
+			5,
+			1,
+			0,
+			1,
+			7,
+			0,
+			7,
+			10,
+			0,
+			10,
+			11,
+			1,
+			5,
+			9,
+			5,
+			11,
+			4,
+			11,
+			10,
+			2,
+			10,
+			7,
+			6,
+			7,
+			1,
+			8,
+			3,
+			9,
+			4,
+			3,
+			4,
+			2,
+			3,
+			2,
+			6,
+			3,
+			6,
+			8,
+			3,
+			8,
+			9,
+			4,
+			9,
+			5,
+			2,
+			4,
+			11,
+			6,
+			2,
+			10,
+			8,
+			6,
+			7,
+			9,
+			8,
+			1
+		], e, t), this.type = "IcosahedronGeometry", this.parameters = {
+			radius: e,
+			detail: t
+		};
+	}
+	static fromJSON(t) {
+		return new e(t.radius, t.detail);
+	}
+}, v3 = class e extends cv {
 	constructor(e = 1, t = 1, n = 1, r = 1) {
 		super(), this.type = "PlaneGeometry", this.parameters = {
 			width: e,
@@ -20259,7 +20368,7 @@ var _3 = class e extends cv {
 	static fromJSON(t) {
 		return new e(t.width, t.height, t.widthSegments, t.heightSegments);
 	}
-}, v3 = class e extends cv {
+}, y3 = class e extends cv {
 	constructor(e = .5, t = 1, n = 32, r = 1, i = 0, a = Math.PI * 2) {
 		super(), this.type = "RingGeometry", this.parameters = {
 			innerRadius: e,
@@ -20292,7 +20401,7 @@ var _3 = class e extends cv {
 	static fromJSON(t) {
 		return new e(t.innerRadius, t.outerRadius, t.thetaSegments, t.phiSegments, t.thetaStart, t.thetaLength);
 	}
-}, y3 = class e extends cv {
+}, b3 = class e extends cv {
 	constructor(e = new o4([
 		new X(0, .5),
 		new X(-.5, -.5),
@@ -20333,7 +20442,7 @@ var _3 = class e extends cv {
 	}
 	toJSON() {
 		let e = super.toJSON();
-		return b3(this.parameters.shapes, e);
+		return x3(this.parameters.shapes, e);
 	}
 	static fromJSON(t, n) {
 		let r = [];
@@ -20344,7 +20453,7 @@ var _3 = class e extends cv {
 		return new e(r, t.curveSegments);
 	}
 };
-function b3(e, t) {
+function x3(e, t) {
 	if (t.shapes = [], Array.isArray(e)) for (let n = 0, r = e.length; n < r; n++) {
 		let r = e[n];
 		t.shapes.push(r.uuid);
@@ -20352,15 +20461,49 @@ function b3(e, t) {
 	else t.shapes.push(e.uuid);
 	return t;
 }
-function x3(e) {
+var S3 = class e extends cv {
+	constructor(e = 1, t = 32, n = 16, r = 0, i = Math.PI * 2, a = 0, o = Math.PI) {
+		super(), this.type = "SphereGeometry", this.parameters = {
+			radius: e,
+			widthSegments: t,
+			heightSegments: n,
+			phiStart: r,
+			phiLength: i,
+			thetaStart: a,
+			thetaLength: o
+		}, t = Math.max(3, Math.floor(t)), n = Math.max(2, Math.floor(n));
+		let s = Math.min(a + o, Math.PI), c = 0, l = [], u = new Z(), d = new Z(), f = [], p = [], m = [], h = [];
+		for (let f = 0; f <= n; f++) {
+			let g = [], _ = f / n, v = a + _ * o, y = e * Math.cos(v), b = Math.sqrt(e * e - y * y), x = 0;
+			f === 0 && a === 0 ? x = .5 / t : f === n && s === Math.PI && (x = -.5 / t);
+			for (let e = 0; e <= t; e++) {
+				let n = e / t, a = r + n * i;
+				u.x = -b * Math.cos(a), u.y = y, u.z = b * Math.sin(a), p.push(u.x, u.y, u.z), d.copy(u).normalize(), m.push(d.x, d.y, d.z), h.push(n + x, 1 - _), g.push(c++);
+			}
+			l.push(g);
+		}
+		for (let e = 0; e < n; e++) for (let r = 0; r < t; r++) {
+			let t = l[e][r + 1], i = l[e][r], o = l[e + 1][r], c = l[e + 1][r + 1];
+			(e !== 0 || a > 0) && f.push(t, i, c), (e !== n - 1 || s < Math.PI) && f.push(i, o, c);
+		}
+		this.setIndex(f), this.setAttribute("position", new C0(p, 3)), this.setAttribute("normal", new C0(m, 3)), this.setAttribute("uv", new C0(h, 2));
+	}
+	copy(e) {
+		return super.copy(e), this.parameters = Object.assign({}, e.parameters), this;
+	}
+	static fromJSON(t) {
+		return new e(t.radius, t.widthSegments, t.heightSegments, t.phiStart, t.phiLength, t.thetaStart, t.thetaLength);
+	}
+};
+function C3(e) {
 	let t = {};
 	for (let n in e) {
 		t[n] = {};
 		for (let r in e[n]) {
 			let i = e[n][r];
-			if (C3(i)) i.isRenderTargetTexture ? (gh("UniformsUtils: Textures of render targets cannot be cloned via cloneUniforms() or mergeUniforms()."), t[n][r] = null) : t[n][r] = i.clone();
+			if (T3(i)) i.isRenderTargetTexture ? (gh("UniformsUtils: Textures of render targets cannot be cloned via cloneUniforms() or mergeUniforms()."), t[n][r] = null) : t[n][r] = i.clone();
 			else if (Array.isArray(i)) {
-				if (C3(i[0])) {
+				if (T3(i[0])) {
 					let e = [];
 					for (let t = 0, n = i.length; t < n; t++) e[t] = i[t].clone();
 					t[n][r] = e;
@@ -20370,32 +20513,32 @@ function x3(e) {
 	}
 	return t;
 }
-function S3(e) {
+function w3(e) {
 	let t = {};
 	for (let n = 0; n < e.length; n++) {
-		let r = x3(e[n]);
+		let r = C3(e[n]);
 		for (let e in r) t[e] = r[e];
 	}
 	return t;
 }
-function C3(e) {
+function T3(e) {
 	return e && (e.isColor || e.isMatrix3 || e.isMatrix4 || e.isVector2 || e.isVector3 || e.isVector4 || e.isTexture || e.isQuaternion);
 }
-function w3(e) {
+function E3(e) {
 	let t = [];
 	for (let n = 0; n < e.length; n++) t.push(e[n].clone());
 	return t;
 }
-function T3(e) {
+function e6(e) {
 	let t = e.getRenderTarget();
 	return t === null ? e.outputColorSpace : t.isXRRenderTarget === !0 ? t.texture.colorSpace : hg.workingColorSpace;
 }
-var E3 = {
-	clone: x3,
-	merge: S3
-}, e6 = "void main() {\n	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\n}", t6 = "void main() {\n	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );\n}", n6 = class extends mv {
+var t6 = {
+	clone: C3,
+	merge: w3
+}, n6 = "void main() {\n	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\n}", r6 = "void main() {\n	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );\n}", i6 = class extends mv {
 	constructor(e) {
-		super(), this.isShaderMaterial = !0, this.type = "ShaderMaterial", this.defines = {}, this.uniforms = {}, this.uniformsGroups = [], this.vertexShader = e6, this.fragmentShader = t6, this.linewidth = 1, this.wireframe = !1, this.wireframeLinewidth = 1, this.fog = !1, this.lights = !1, this.clipping = !1, this.forceSinglePass = !0, this.extensions = {
+		super(), this.isShaderMaterial = !0, this.type = "ShaderMaterial", this.defines = {}, this.uniforms = {}, this.uniformsGroups = [], this.vertexShader = n6, this.fragmentShader = r6, this.linewidth = 1, this.wireframe = !1, this.wireframeLinewidth = 1, this.fog = !1, this.lights = !1, this.clipping = !1, this.forceSinglePass = !0, this.extensions = {
 			clipCullDistance: !1,
 			multiDraw: !1
 		}, this.defaultAttributeValues = {
@@ -20409,7 +20552,7 @@ var E3 = {
 		}, this.index0AttributeName = void 0, this.uniformsNeedUpdate = !1, this.glslVersion = null, e !== void 0 && this.setValues(e);
 	}
 	copy(e) {
-		return super.copy(e), this.fragmentShader = e.fragmentShader, this.vertexShader = e.vertexShader, this.uniforms = x3(e.uniforms), this.uniformsGroups = w3(e.uniformsGroups), this.defines = Object.assign({}, e.defines), this.wireframe = e.wireframe, this.wireframeLinewidth = e.wireframeLinewidth, this.fog = e.fog, this.lights = e.lights, this.clipping = e.clipping, this.extensions = Object.assign({}, e.extensions), this.glslVersion = e.glslVersion, this.defaultAttributeValues = Object.assign({}, e.defaultAttributeValues), this.index0AttributeName = e.index0AttributeName, this.uniformsNeedUpdate = e.uniformsNeedUpdate, this;
+		return super.copy(e), this.fragmentShader = e.fragmentShader, this.vertexShader = e.vertexShader, this.uniforms = C3(e.uniforms), this.uniformsGroups = E3(e.uniformsGroups), this.defines = Object.assign({}, e.defines), this.wireframe = e.wireframe, this.wireframeLinewidth = e.wireframeLinewidth, this.fog = e.fog, this.lights = e.lights, this.clipping = e.clipping, this.extensions = Object.assign({}, e.extensions), this.glslVersion = e.glslVersion, this.defaultAttributeValues = Object.assign({}, e.defaultAttributeValues), this.index0AttributeName = e.index0AttributeName, this.uniformsNeedUpdate = e.uniformsNeedUpdate, this;
 	}
 	toJSON(e) {
 		let t = super.toJSON(e);
@@ -20475,25 +20618,25 @@ var E3 = {
 		if (e.defines !== void 0 && (this.defines = e.defines), e.vertexShader !== void 0 && (this.vertexShader = e.vertexShader), e.fragmentShader !== void 0 && (this.fragmentShader = e.fragmentShader), e.glslVersion !== void 0 && (this.glslVersion = e.glslVersion), e.extensions !== void 0) for (let t in e.extensions) this.extensions[t] = e.extensions[t];
 		return e.lights !== void 0 && (this.lights = e.lights), e.clipping !== void 0 && (this.clipping = e.clipping), this;
 	}
-}, r6 = class extends n6 {
+}, a6 = class extends i6 {
 	constructor(e) {
 		super(e), this.isRawShaderMaterial = !0, this.type = "RawShaderMaterial";
 	}
-}, i6 = class extends mv {
+}, o6 = class extends mv {
 	constructor(e) {
 		super(), this.isMeshLambertMaterial = !0, this.type = "MeshLambertMaterial", this.color = new f1(0xffffff), this.map = null, this.lightMap = null, this.lightMapIntensity = 1, this.aoMap = null, this.aoMapIntensity = 1, this.emissive = new f1(0), this.emissiveIntensity = 1, this.emissiveMap = null, this.bumpMap = null, this.bumpScale = 1, this.normalMap = null, this.normalMapType = 0, this.normalScale = new X(1, 1), this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.specularMap = null, this.alphaMap = null, this.envMap = null, this.envMapRotation = new m_(), this.combine = 0, this.reflectivity = 1, this.envMapIntensity = 1, this.refractionRatio = .98, this.wireframe = !1, this.wireframeLinewidth = 1, this.wireframeLinecap = "round", this.wireframeLinejoin = "round", this.flatShading = !1, this.fog = !0, this.setValues(e);
 	}
 	copy(e) {
 		return super.copy(e), this.color.copy(e.color), this.map = e.map, this.lightMap = e.lightMap, this.lightMapIntensity = e.lightMapIntensity, this.aoMap = e.aoMap, this.aoMapIntensity = e.aoMapIntensity, this.emissive.copy(e.emissive), this.emissiveMap = e.emissiveMap, this.emissiveIntensity = e.emissiveIntensity, this.bumpMap = e.bumpMap, this.bumpScale = e.bumpScale, this.normalMap = e.normalMap, this.normalMapType = e.normalMapType, this.normalScale.copy(e.normalScale), this.displacementMap = e.displacementMap, this.displacementScale = e.displacementScale, this.displacementBias = e.displacementBias, this.specularMap = e.specularMap, this.alphaMap = e.alphaMap, this.envMap = e.envMap, this.envMapRotation.copy(e.envMapRotation), this.combine = e.combine, this.reflectivity = e.reflectivity, this.envMapIntensity = e.envMapIntensity, this.refractionRatio = e.refractionRatio, this.wireframe = e.wireframe, this.wireframeLinewidth = e.wireframeLinewidth, this.wireframeLinecap = e.wireframeLinecap, this.wireframeLinejoin = e.wireframeLinejoin, this.flatShading = e.flatShading, this.fog = e.fog, this;
 	}
-}, a6 = class extends mv {
+}, s6 = class extends mv {
 	constructor(e) {
 		super(), this.isMeshDepthMaterial = !0, this.type = "MeshDepthMaterial", this.depthPacking = th, this.map = null, this.alphaMap = null, this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.wireframe = !1, this.wireframeLinewidth = 1, this.setValues(e);
 	}
 	copy(e) {
 		return super.copy(e), this.depthPacking = e.depthPacking, this.map = e.map, this.alphaMap = e.alphaMap, this.displacementMap = e.displacementMap, this.displacementScale = e.displacementScale, this.displacementBias = e.displacementBias, this.wireframe = e.wireframe, this.wireframeLinewidth = e.wireframeLinewidth, this;
 	}
-}, o6 = class extends mv {
+}, c6 = class extends mv {
 	constructor(e) {
 		super(), this.isMeshDistanceMaterial = !0, this.type = "MeshDistanceMaterial", this.map = null, this.alphaMap = null, this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.setValues(e);
 	}
@@ -20501,13 +20644,13 @@ var E3 = {
 		return super.copy(e), this.map = e.map, this.alphaMap = e.alphaMap, this.displacementMap = e.displacementMap, this.displacementScale = e.displacementScale, this.displacementBias = e.displacementBias, this;
 	}
 };
-function s6(e, t) {
+function l6(e, t) {
 	return !e || e.constructor === t ? e : typeof t.BYTES_PER_ELEMENT == "number" ? new t(e) : Array.prototype.slice.call(e);
 }
-function c6(e) {
+function u6(e) {
 	return e !== void 0 && e.inTangents !== void 0 && e.outTangents !== void 0;
 }
-var l6 = class {
+var d6 = class {
 	constructor(e, t, n, r) {
 		this.parameterPositions = e, this._cachedIndex = 0, this.resultBuffer = r === void 0 ? new t.constructor(n) : r, this.sampleValues = t, this.valueSize = n, this.settings = null, this.DefaultSettings_ = {};
 	}
@@ -20565,7 +20708,7 @@ var l6 = class {
 		throw Error("THREE.Interpolant: Call to abstract method.");
 	}
 	intervalChanged_() {}
-}, u6 = class extends l6 {
+}, f6 = class extends d6 {
 	constructor(e, t, n, r) {
 		super(e, t, n, r), this._weightPrev = -0, this._offsetPrev = -0, this._weightNext = -0, this._offsetNext = -0, this.DefaultSettings_ = {
 			endingStart: Tm,
@@ -20600,7 +20743,7 @@ var l6 = class {
 		for (let e = 0; e !== o; ++e) i[e] = g * a[l + e] + _ * a[c + e] + v * a[s + e] + y * a[u + e];
 		return i;
 	}
-}, d6 = class extends l6 {
+}, p6 = class extends d6 {
 	constructor(e, t, n, r) {
 		super(e, t, n, r);
 	}
@@ -20609,14 +20752,14 @@ var l6 = class {
 		for (let e = 0; e !== o; ++e) i[e] = a[c + e] * u + a[s + e] * l;
 		return i;
 	}
-}, f6 = class extends l6 {
+}, m6 = class extends d6 {
 	constructor(e, t, n, r) {
 		super(e, t, n, r);
 	}
 	interpolate_(e) {
 		return this.copySampleValue_(e - 1);
 	}
-}, p6 = class extends l6 {
+}, h6 = class extends d6 {
 	interpolate_(e, t, n, r) {
 		let i = this.resultBuffer, a = this.sampleValues, o = this.valueSize, s = e * o, c = s - o, l = this.inTangents, u = this.outTangents;
 		if (!l || !u) {
@@ -20626,36 +20769,36 @@ var l6 = class {
 		}
 		let d = o * 2, f = e - 1;
 		for (let p = 0; p !== o; ++p) {
-			let o = a[c + p], m = a[s + p], h = f * d + p * 2, g = u[h], _ = u[h + 1], v = e * d + p * 2, y = l[v], b = l[v + 1], x = g6(n, t, g, y, r);
-			i[p] = m6(x, o, _, b, m);
+			let o = a[c + p], m = a[s + p], h = f * d + p * 2, g = u[h], _ = u[h + 1], v = e * d + p * 2, y = l[v], b = l[v + 1], x = v6(n, t, g, y, r);
+			i[p] = g6(x, o, _, b, m);
 		}
 		return i;
 	}
 };
-function m6(e, t, n, r, i) {
+function g6(e, t, n, r, i) {
 	let a = 1 - e;
 	return a * a * a * t + 3 * a * a * e * n + 3 * a * e * e * r + e * e * e * i;
 }
-function h6(e, t, n, r, i) {
+function _6(e, t, n, r, i) {
 	let a = 1 - e;
 	return 3 * a * a * (n - t) + 6 * a * e * (r - n) + 3 * e * e * (i - r);
 }
-function g6(e, t, n, r, i) {
+function v6(e, t, n, r, i) {
 	let a = (e - t) / (i - t);
 	for (let o = 0; o < 8; o++) {
-		let o = m6(a, t, n, r, i) - e;
+		let o = g6(a, t, n, r, i) - e;
 		if (Math.abs(o) < 1e-10) break;
-		let s = h6(a, t, n, r, i);
+		let s = _6(a, t, n, r, i);
 		if (Math.abs(s) < 1e-10) break;
 		a = Math.max(0, Math.min(1, a - o / s));
 	}
 	return a;
 }
-var _6 = class {
+var y6 = class {
 	constructor(e, t, n, r) {
 		if (e === void 0) throw Error("THREE.KeyframeTrack: track name is undefined");
 		if (t === void 0 || t.length === 0) throw Error("THREE.KeyframeTrack: no keyframes in track named " + e);
-		this.name = e, this.times = s6(t, this.TimeBufferType), this.values = s6(n, this.ValueBufferType), this.setInterpolation(r || this.DefaultInterpolation);
+		this.name = e, this.times = l6(t, this.TimeBufferType), this.values = l6(n, this.ValueBufferType), this.setInterpolation(r || this.DefaultInterpolation);
 	}
 	static toJSON(e) {
 		let t = e.constructor, n;
@@ -20663,28 +20806,28 @@ var _6 = class {
 		else {
 			n = {
 				name: e.name,
-				times: s6(e.times, Array),
-				values: s6(e.values, Array)
+				times: l6(e.times, Array),
+				values: l6(e.values, Array)
 			};
 			let t = e.getInterpolation();
-			t !== e.DefaultInterpolation && (n.interpolation = t), c6(e.settings) && (n.settings = {
-				inTangents: s6(e.settings.inTangents, Array),
-				outTangents: s6(e.settings.outTangents, Array)
+			t !== e.DefaultInterpolation && (n.interpolation = t), u6(e.settings) && (n.settings = {
+				inTangents: l6(e.settings.inTangents, Array),
+				outTangents: l6(e.settings.outTangents, Array)
 			});
 		}
 		return n.type = e.ValueTypeName, n;
 	}
 	InterpolantFactoryMethodDiscrete(e) {
-		return new f6(this.times, this.values, this.getValueSize(), e);
+		return new m6(this.times, this.values, this.getValueSize(), e);
 	}
 	InterpolantFactoryMethodLinear(e) {
-		return new d6(this.times, this.values, this.getValueSize(), e);
+		return new p6(this.times, this.values, this.getValueSize(), e);
 	}
 	InterpolantFactoryMethodSmooth(e) {
-		return new u6(this.times, this.values, this.getValueSize(), e);
+		return new f6(this.times, this.values, this.getValueSize(), e);
 	}
 	InterpolantFactoryMethodBezier(e) {
-		let t = new p6(this.times, this.values, this.getValueSize(), e);
+		let t = new h6(this.times, this.values, this.getValueSize(), e);
 		return this.settings && (t.inTangents = this.settings.inTangents, t.outTangents = this.settings.outTangents), t;
 	}
 	setInterpolation(e) {
@@ -20726,7 +20869,7 @@ var _6 = class {
 		if (e !== 0) {
 			let t = this.times;
 			for (let n = 0, r = t.length; n !== r; ++n) t[n] += e;
-			c6(this.settings) && (v6(this.settings.inTangents, e), v6(this.settings.outTangents, e));
+			u6(this.settings) && (b6(this.settings.inTangents, e), b6(this.settings.outTangents, e));
 		}
 		return this;
 	}
@@ -20734,7 +20877,7 @@ var _6 = class {
 		if (e !== 1) {
 			let t = this.times;
 			for (let n = 0, r = t.length; n !== r; ++n) t[n] *= e;
-			c6(this.settings) && (y6(this.settings.inTangents, e), y6(this.settings.outTangents, e));
+			u6(this.settings) && (x6(this.settings.inTangents, e), x6(this.settings.outTangents, e));
 		}
 		return this;
 	}
@@ -20811,38 +20954,38 @@ var _6 = class {
 	}
 	clone() {
 		let e = this.times.slice(), t = this.values.slice(), n = new this.constructor(this.name, e, t);
-		return n.createInterpolant = this.createInterpolant, c6(this.settings) && (n.settings = {
+		return n.createInterpolant = this.createInterpolant, u6(this.settings) && (n.settings = {
 			inTangents: this.settings.inTangents.slice(),
 			outTangents: this.settings.outTangents.slice()
 		}), n;
 	}
 };
-function v6(e, t) {
+function b6(e, t) {
 	for (let n = 0, r = e.length; n !== r; n += 2) e[n] += t;
 }
-function y6(e, t) {
+function x6(e, t) {
 	for (let n = 0, r = e.length; n !== r; n += 2) e[n] *= t;
 }
-_6.prototype.ValueTypeName = "", _6.prototype.TimeBufferType = Float32Array, _6.prototype.ValueBufferType = Float32Array, _6.prototype.DefaultInterpolation = Sm;
-var b6 = class extends _6 {
+y6.prototype.ValueTypeName = "", y6.prototype.TimeBufferType = Float32Array, y6.prototype.ValueBufferType = Float32Array, y6.prototype.DefaultInterpolation = Sm;
+var S6 = class extends y6 {
 	constructor(e, t, n) {
 		super(e, t, n);
 	}
 };
-b6.prototype.ValueTypeName = "bool", b6.prototype.ValueBufferType = Array, b6.prototype.DefaultInterpolation = xm, b6.prototype.InterpolantFactoryMethodLinear = void 0, b6.prototype.InterpolantFactoryMethodSmooth = void 0;
-var x6 = class extends _6 {
+S6.prototype.ValueTypeName = "bool", S6.prototype.ValueBufferType = Array, S6.prototype.DefaultInterpolation = xm, S6.prototype.InterpolantFactoryMethodLinear = void 0, S6.prototype.InterpolantFactoryMethodSmooth = void 0;
+var C6 = class extends y6 {
 	constructor(e, t, n, r) {
 		super(e, t, n, r);
 	}
 };
-x6.prototype.ValueTypeName = "color";
-var S6 = class extends _6 {
+C6.prototype.ValueTypeName = "color";
+var w6 = class extends y6 {
 	constructor(e, t, n, r) {
 		super(e, t, n, r);
 	}
 };
-S6.prototype.ValueTypeName = "number";
-var C6 = class extends l6 {
+w6.prototype.ValueTypeName = "number";
+var T6 = class extends d6 {
 	constructor(e, t, n, r) {
 		super(e, t, n, r);
 	}
@@ -20851,28 +20994,28 @@ var C6 = class extends l6 {
 		for (let e = c + o; c !== e; c += 4) cg.slerpFlat(i, 0, a, c - o, a, c, s);
 		return i;
 	}
-}, w6 = class extends _6 {
+}, E6 = class extends y6 {
 	constructor(e, t, n, r) {
 		super(e, t, n, r);
 	}
 	InterpolantFactoryMethodLinear(e) {
-		return new C6(this.times, this.values, this.getValueSize(), e);
+		return new T6(this.times, this.values, this.getValueSize(), e);
 	}
 };
-w6.prototype.ValueTypeName = "quaternion", w6.prototype.InterpolantFactoryMethodSmooth = void 0;
-var T6 = class extends _6 {
+E6.prototype.ValueTypeName = "quaternion", E6.prototype.InterpolantFactoryMethodSmooth = void 0;
+var eb = class extends y6 {
 	constructor(e, t, n) {
 		super(e, t, n);
 	}
 };
-T6.prototype.ValueTypeName = "string", T6.prototype.ValueBufferType = Array, T6.prototype.DefaultInterpolation = xm, T6.prototype.InterpolantFactoryMethodLinear = void 0, T6.prototype.InterpolantFactoryMethodSmooth = void 0;
-var E6 = class extends _6 {
+eb.prototype.ValueTypeName = "string", eb.prototype.ValueBufferType = Array, eb.prototype.DefaultInterpolation = xm, eb.prototype.InterpolantFactoryMethodLinear = void 0, eb.prototype.InterpolantFactoryMethodSmooth = void 0;
+var tb = class extends y6 {
 	constructor(e, t, n, r) {
 		super(e, t, n, r);
 	}
 };
-E6.prototype.ValueTypeName = "vector";
-var eb = class extends i1 {
+tb.prototype.ValueTypeName = "vector";
+var nb = class extends i1 {
 	static registerNode(e) {
 		this.prototype._lightNode = e;
 	}
@@ -20886,7 +21029,7 @@ var eb = class extends i1 {
 		let t = super.toJSON(e);
 		return t.object.color = this.color.getHex(), t.object.intensity = this.intensity, t;
 	}
-}, tb = class extends eb {
+}, rb = class extends nb {
 	constructor(e, t, n) {
 		super(e, n), this.isHemisphereLight = !0, this.type = "HemisphereLight", this.position.copy(i1.DEFAULT_UP), this.updateMatrix(), this.groundColor = new f1(t);
 	}
@@ -20897,7 +21040,7 @@ var eb = class extends i1 {
 		let t = super.toJSON(e);
 		return t.object.groundColor = this.groundColor.getHex(), t;
 	}
-}, nb = /*@__PURE__*/ new i_(), rb = /*@__PURE__*/ new Z(), ib = /*@__PURE__*/ new Z(), ab = class {
+}, ib = /*@__PURE__*/ new i_(), ab = /*@__PURE__*/ new Z(), ob = /*@__PURE__*/ new Z(), sb = class {
 	constructor(e) {
 		this.camera = e, this.intensity = 1, this.bias = 0, this.biasNode = null, this.normalBias = 0, this.radius = 1, this.blurSamples = 8, this.mapSize = new X(512, 512), this.mapType = gf, this.map = null, this.mapPass = null, this.matrix = new i_(), this.autoUpdate = !0, this.needsUpdate = !1, this._frustum = new fy(), this._frameExtents = new X(1, 1), this._viewportCount = 1, this._viewports = [new Eg(0, 0, 1, 1)];
 	}
@@ -20912,12 +21055,12 @@ var eb = class extends i1 {
 	}
 	updateMatrices(e) {
 		let t = this.camera;
-		rb.setFromMatrixPosition(e.matrixWorld), t.position.copy(rb), ib.setFromMatrixPosition(e.target.matrixWorld), t.lookAt(ib), t.updateMatrixWorld(), this._updateMatrix(t, this.matrix, this._frustum);
+		ab.setFromMatrixPosition(e.matrixWorld), t.position.copy(ab), ob.setFromMatrixPosition(e.target.matrixWorld), t.lookAt(ob), t.updateMatrixWorld(), this._updateMatrix(t, this.matrix, this._frustum);
 	}
 	_updateMatrix(e, t, n, r) {
-		nb.multiplyMatrices(e.projectionMatrix, e.matrixWorldInverse), n.setFromProjectionMatrix(nb, e.coordinateSystem, e.reversedDepth);
+		ib.multiplyMatrices(e.projectionMatrix, e.matrixWorldInverse), n.setFromProjectionMatrix(ib, e.coordinateSystem, e.reversedDepth);
 		let i = this._frameExtents, a = r ? r.z / i.x : 1, o = r ? r.w / i.y : 1, s = r ? r.x / i.x : 0, c = r ? r.y / i.y : 0;
-		e.coordinateSystem === 2001 || e.reversedDepth ? t.set(.5 * a, 0, 0, .5 * a + s, 0, .5 * o, 0, .5 * o + c, 0, 0, 1, 0, 0, 0, 0, 1) : t.set(.5 * a, 0, 0, .5 * a + s, 0, .5 * o, 0, .5 * o + c, 0, 0, .5, .5, 0, 0, 0, 1), t.multiply(nb);
+		e.coordinateSystem === 2001 || e.reversedDepth ? t.set(.5 * a, 0, 0, .5 * a + s, 0, .5 * o, 0, .5 * o + c, 0, 0, 1, 0, 0, 0, 0, 1) : t.set(.5 * a, 0, 0, .5 * a + s, 0, .5 * o, 0, .5 * o + c, 0, 0, .5, .5, 0, 0, 0, 1), t.multiply(ib);
 	}
 	getViewport(e) {
 		return this._viewports[e];
@@ -20938,7 +21081,7 @@ var eb = class extends i1 {
 		let e = {};
 		return e.intensity = this.intensity, e.bias = this.bias, e.normalBias = this.normalBias, e.radius = this.radius, e.blurSamples = this.blurSamples, e.mapSize = this.mapSize.toArray(), e.mapType = this.mapType, e.camera = this.camera.toJSON(!1).object, delete e.camera.matrix, e;
 	}
-}, ob = /*@__PURE__*/ new Z(), sb = /*@__PURE__*/ new cg(), cb = /*@__PURE__*/ new Z(), lb = class extends i1 {
+}, cb = /*@__PURE__*/ new Z(), lb = /*@__PURE__*/ new cg(), ub = /*@__PURE__*/ new Z(), db = class extends i1 {
 	constructor() {
 		super(), this.isCamera = !0, this.type = "Camera", this.matrixWorldInverse = new i_(), this.projectionMatrix = new i_(), this.projectionMatrixInverse = new i_(), this.coordinateSystem = ch, this._reversedDepth = !1;
 	}
@@ -20952,15 +21095,15 @@ var eb = class extends i1 {
 		return super.getWorldDirection(e).negate();
 	}
 	updateMatrixWorld(e) {
-		super.updateMatrixWorld(e), this.matrixWorld.decompose(ob, sb, cb), cb.x === 1 && cb.y === 1 && cb.z === 1 ? this.matrixWorldInverse.copy(this.matrixWorld).invert() : this.matrixWorldInverse.compose(ob, sb, cb.set(1, 1, 1)).invert();
+		super.updateMatrixWorld(e), this.matrixWorld.decompose(cb, lb, ub), ub.x === 1 && ub.y === 1 && ub.z === 1 ? this.matrixWorldInverse.copy(this.matrixWorld).invert() : this.matrixWorldInverse.compose(cb, lb, ub.set(1, 1, 1)).invert();
 	}
 	updateWorldMatrix(e, t, n = !1) {
-		super.updateWorldMatrix(e, t, n), this.matrixWorld.decompose(ob, sb, cb), cb.x === 1 && cb.y === 1 && cb.z === 1 ? this.matrixWorldInverse.copy(this.matrixWorld).invert() : this.matrixWorldInverse.compose(ob, sb, cb.set(1, 1, 1)).invert();
+		super.updateWorldMatrix(e, t, n), this.matrixWorld.decompose(cb, lb, ub), ub.x === 1 && ub.y === 1 && ub.z === 1 ? this.matrixWorldInverse.copy(this.matrixWorld).invert() : this.matrixWorldInverse.compose(cb, lb, ub.set(1, 1, 1)).invert();
 	}
 	clone() {
 		return new this.constructor().copy(this);
 	}
-}, ub = /*@__PURE__*/ new Z(), db = /*@__PURE__*/ new X(), fb = /*@__PURE__*/ new X(), pb = class extends lb {
+}, fb = /*@__PURE__*/ new Z(), pb = /*@__PURE__*/ new X(), mb = /*@__PURE__*/ new X(), hb = class extends db {
 	constructor(e = 50, t = 1, n = .1, r = 2e3) {
 		super(), this.isPerspectiveCamera = !0, this.type = "PerspectiveCamera", this.fov = e, this.zoom = 1, this.near = n, this.far = r, this.focus = 10, this.aspect = t, this.view = null, this.filmGauge = 35, this.filmOffset = 0, this.updateProjectionMatrix();
 	}
@@ -20985,10 +21128,10 @@ var eb = class extends i1 {
 		return this.filmGauge / Math.max(this.aspect, 1);
 	}
 	getViewBounds(e, t, n) {
-		ub.set(-1, -1, .5).applyMatrix4(this.projectionMatrixInverse), t.set(ub.x, ub.y).multiplyScalar(-e / ub.z), ub.set(1, 1, .5).applyMatrix4(this.projectionMatrixInverse), n.set(ub.x, ub.y).multiplyScalar(-e / ub.z);
+		fb.set(-1, -1, .5).applyMatrix4(this.projectionMatrixInverse), t.set(fb.x, fb.y).multiplyScalar(-e / fb.z), fb.set(1, 1, .5).applyMatrix4(this.projectionMatrixInverse), n.set(fb.x, fb.y).multiplyScalar(-e / fb.z);
 	}
 	getViewSize(e, t) {
-		return this.getViewBounds(e, db, fb), t.subVectors(fb, db);
+		return this.getViewBounds(e, pb, mb), t.subVectors(mb, pb);
 	}
 	setViewOffset(e, t, n, r, i, a) {
 		this.aspect = e / t, this.view === null && (this.view = {
@@ -21017,9 +21160,9 @@ var eb = class extends i1 {
 		let t = super.toJSON(e);
 		return t.object.fov = this.fov, t.object.zoom = this.zoom, t.object.near = this.near, t.object.far = this.far, t.object.focus = this.focus, t.object.aspect = this.aspect, this.view !== null && (t.object.view = Object.assign({}, this.view)), t.object.filmGauge = this.filmGauge, t.object.filmOffset = this.filmOffset, t;
 	}
-}, mb = class extends ab {
+}, gb = class extends sb {
 	constructor() {
-		super(new pb(50, 1, .5, 500)), this.isSpotLightShadow = !0, this.focus = 1, this.aspect = 1;
+		super(new hb(50, 1, .5, 500)), this.isSpotLightShadow = !0, this.focus = 1, this.aspect = 1;
 	}
 	updateMatrices(e) {
 		let t = this.camera, n = Th * 2 * e.angle * this.focus, r = this.mapSize.width / this.mapSize.height * this.aspect, i = e.distance || t.far;
@@ -21032,9 +21175,9 @@ var eb = class extends i1 {
 		let e = super.toJSON();
 		return e.focus = this.focus, e.aspect = this.aspect, e;
 	}
-}, hb = class extends eb {
+}, _b = class extends nb {
 	constructor(e, t, n = 0, r = Math.PI / 3, i = 0, a = 2) {
-		super(e, t), this.isSpotLight = !0, this.type = "SpotLight", this.position.copy(i1.DEFAULT_UP), this.updateMatrix(), this.target = new i1(), this.distance = n, this.angle = r, this.penumbra = i, this.decay = a, this.map = null, this.shadow = new mb();
+		super(e, t), this.isSpotLight = !0, this.type = "SpotLight", this.position.copy(i1.DEFAULT_UP), this.updateMatrix(), this.target = new i1(), this.distance = n, this.angle = r, this.penumbra = i, this.decay = a, this.map = null, this.shadow = new gb();
 	}
 	get power() {
 		return this.intensity * Math.PI;
@@ -21052,7 +21195,7 @@ var eb = class extends i1 {
 		let t = super.toJSON(e);
 		return t.object.distance = this.distance, t.object.angle = this.angle, t.object.decay = this.decay, t.object.penumbra = this.penumbra, t.object.target = this.target.uuid, this.map && this.map.isTexture && (t.object.map = this.map.toJSON(e).uuid), t.object.shadow = this.shadow.toJSON(), t;
 	}
-}, gb = class extends lb {
+}, vb = class extends db {
 	constructor(e = -1, t = 1, n = 1, r = -1, i = .1, a = 2e3) {
 		super(), this.isOrthographicCamera = !0, this.type = "OrthographicCamera", this.zoom = 1, this.view = null, this.left = e, this.right = t, this.top = n, this.bottom = r, this.near = i, this.far = a, this.updateProjectionMatrix();
 	}
@@ -21085,13 +21228,13 @@ var eb = class extends i1 {
 		let t = super.toJSON(e);
 		return t.object.zoom = this.zoom, t.object.left = this.left, t.object.right = this.right, t.object.top = this.top, t.object.bottom = this.bottom, t.object.near = this.near, t.object.far = this.far, this.view !== null && (t.object.view = Object.assign({}, this.view)), t;
 	}
-}, _b = class extends ab {
+}, yb = class extends sb {
 	constructor() {
-		super(new gb(-5, 5, 5, -5, .5, 500)), this.isDirectionalLightShadow = !0;
+		super(new vb(-5, 5, 5, -5, .5, 500)), this.isDirectionalLightShadow = !0;
 	}
-}, vb = class extends eb {
+}, bb = class extends nb {
 	constructor(e, t) {
-		super(e, t), this.isDirectionalLight = !0, this.type = "DirectionalLight", this.position.copy(i1.DEFAULT_UP), this.updateMatrix(), this.target = new i1(), this.shadow = new _b();
+		super(e, t), this.isDirectionalLight = !0, this.type = "DirectionalLight", this.position.copy(i1.DEFAULT_UP), this.updateMatrix(), this.target = new i1(), this.shadow = new yb();
 	}
 	dispose() {
 		super.dispose(), this.shadow.dispose();
@@ -21103,24 +21246,24 @@ var eb = class extends i1 {
 		let t = super.toJSON(e);
 		return t.object.shadow = this.shadow.toJSON(), t.object.target = this.target.uuid, t;
 	}
-}, yb = class extends eb {
+}, xb = class extends nb {
 	constructor(e, t) {
 		super(e, t), this.isAmbientLight = !0, this.type = "AmbientLight";
 	}
-}, bb = -90, xb = 1, Sb = class extends i1 {
+}, Sb = -90, Cb = 1, wb = class extends i1 {
 	constructor(e, t, n) {
 		super(), this.type = "CubeCamera", this.renderTarget = n, this.coordinateSystem = null, this.activeMipmapLevel = 0;
-		let r = new pb(bb, xb, e, t);
+		let r = new hb(Sb, Cb, e, t);
 		r.layers = this.layers, this.add(r);
-		let i = new pb(bb, xb, e, t);
+		let i = new hb(Sb, Cb, e, t);
 		i.layers = this.layers, this.add(i);
-		let a = new pb(bb, xb, e, t);
+		let a = new hb(Sb, Cb, e, t);
 		a.layers = this.layers, this.add(a);
-		let o = new pb(bb, xb, e, t);
+		let o = new hb(Sb, Cb, e, t);
 		o.layers = this.layers, this.add(o);
-		let s = new pb(bb, xb, e, t);
+		let s = new hb(Sb, Cb, e, t);
 		s.layers = this.layers, this.add(s);
-		let c = new pb(bb, xb, e, t);
+		let c = new hb(Sb, Cb, e, t);
 		c.layers = this.layers, this.add(c);
 	}
 	updateCoordinateSystem() {
@@ -21142,18 +21285,18 @@ var eb = class extends i1 {
 		let h = !1;
 		h = e.isWebGLRenderer === !0 ? e.state.buffers.depth.getReversed() : e.reversedDepthBuffer, e.setRenderTarget(n, 0, r), h && e.autoClear === !1 && e.clearDepth(), e.render(t, i), e.setRenderTarget(n, 1, r), h && e.autoClear === !1 && e.clearDepth(), e.render(t, a), e.setRenderTarget(n, 2, r), h && e.autoClear === !1 && e.clearDepth(), e.render(t, o), e.setRenderTarget(n, 3, r), h && e.autoClear === !1 && e.clearDepth(), e.render(t, s), e.setRenderTarget(n, 4, r), h && e.autoClear === !1 && e.clearDepth(), e.render(t, c), n.texture.mipmapsAutoUpdate = m, e.setRenderTarget(n, 5, r), h && e.autoClear === !1 && e.clearDepth(), e.render(t, l), e.setRenderTarget(u, d, f), e.xr.enabled = p, n.texture.needsPMREMUpdate = !0;
 	}
-}, Cb = class extends pb {
+}, Tb = class extends hb {
 	constructor(e = []) {
 		super(), this.isArrayCamera = !0, this.isMultiViewCamera = !1, this.cameras = e, this.perCameraFrustumCulled = !1;
 	}
-}, wb = /* @__PURE__ */ RegExp("[\\[\\]\\.:\\/]", "g"), Tb = "[^\\[\\]\\.:\\/]", Eb = /*@__PURE__*/ "((?:WC+[\\/:])*)".replace("WC", Tb), e8 = /*@__PURE__*/ "(?:\\.(WC+)(?:\\[(.+)\\])?)?".replace("WC", Tb), t8 = /*@__PURE__*/ "\\.(WC+)(?:\\[(.+)\\])?".replace("WC", Tb), n8 = RegExp("^" + Eb + "([^\\[\\]:\\/]+)?" + e8 + t8 + "$"), r8 = [
+}, Eb = /* @__PURE__ */ RegExp("[\\[\\]\\.:\\/]", "g"), e8 = "[^\\[\\]\\.:\\/]", t8 = /*@__PURE__*/ "((?:WC+[\\/:])*)".replace("WC", e8), n8 = /*@__PURE__*/ "(?:\\.(WC+)(?:\\[(.+)\\])?)?".replace("WC", e8), r8 = /*@__PURE__*/ "\\.(WC+)(?:\\[(.+)\\])?".replace("WC", e8), i8 = RegExp("^" + t8 + "([^\\[\\]:\\/]+)?" + n8 + r8 + "$"), a8 = [
 	"material",
 	"materials",
 	"bones",
 	"map"
-], i8 = class {
+], o8 = class {
 	constructor(e, t, n) {
-		let r = n || a8.parseTrackName(t);
+		let r = n || s8.parseTrackName(t);
 		this._targetGroup = e, this._bindings = e.subscribe_(t, r);
 	}
 	getValue(e, t) {
@@ -21173,7 +21316,7 @@ var eb = class extends i1 {
 		let e = this._bindings;
 		for (let t = this._targetGroup.nCachedObjects_, n = e.length; t !== n; ++t) e[t].unbind();
 	}
-}, a8 = class e {
+}, s8 = class e {
 	constructor(t, n, r) {
 		this.path = n, this.parsedPath = r || e.parseTrackName(n), this.node = e.findNode(t, this.parsedPath.nodeName), this.rootNode = t, this.getValue = this._getValue_unbound, this.setValue = this._setValue_unbound;
 	}
@@ -21181,10 +21324,10 @@ var eb = class extends i1 {
 		return t && t.isAnimationObjectGroup ? new e.Composite(t, n, r) : new e(t, n, r);
 	}
 	static sanitizeNodeName(e) {
-		return e.replace(/\s/g, "_").replace(wb, "");
+		return e.replace(/\s/g, "_").replace(Eb, "");
 	}
 	static parseTrackName(e) {
-		let t = n8.exec(e);
+		let t = i8.exec(e);
 		if (t === null) throw Error("THREE.PropertyBinding: Cannot parse trackName: " + e);
 		let n = {
 			nodeName: t[2],
@@ -21195,7 +21338,7 @@ var eb = class extends i1 {
 		}, r = n.nodeName && n.nodeName.lastIndexOf(".");
 		if (r !== void 0 && r !== -1) {
 			let e = n.nodeName.substring(r + 1);
-			r8.indexOf(e) !== -1 && (n.nodeName = n.nodeName.substring(0, r), n.objectName = e);
+			a8.indexOf(e) !== -1 && (n.nodeName = n.nodeName.substring(0, r), n.objectName = e);
 		}
 		if (n.propertyName === null || n.propertyName.length === 0) throw Error("THREE.PropertyBinding: can not parse propertyName from trackName: " + e);
 		return n;
@@ -21371,43 +21514,43 @@ var eb = class extends i1 {
 		this.node = null, this.getValue = this._getValue_unbound, this.setValue = this._setValue_unbound;
 	}
 };
-a8.Composite = i8, a8.prototype.BindingType = {
+s8.Composite = o8, s8.prototype.BindingType = {
 	Direct: 0,
 	EntireArray: 1,
 	ArrayElement: 2,
 	HasFromToArray: 3
-}, a8.prototype.Versioning = {
+}, s8.prototype.Versioning = {
 	None: 0,
 	NeedsUpdate: 1,
 	MatrixWorldNeedsUpdate: 2
-}, a8.prototype.GetterByBindingType = [
-	a8.prototype._getValue_direct,
-	a8.prototype._getValue_array,
-	a8.prototype._getValue_arrayElement,
-	a8.prototype._getValue_toArray
-], a8.prototype.SetterByBindingTypeAndVersioning = [
+}, s8.prototype.GetterByBindingType = [
+	s8.prototype._getValue_direct,
+	s8.prototype._getValue_array,
+	s8.prototype._getValue_arrayElement,
+	s8.prototype._getValue_toArray
+], s8.prototype.SetterByBindingTypeAndVersioning = [
 	[
-		a8.prototype._setValue_direct,
-		a8.prototype._setValue_direct_setNeedsUpdate,
-		a8.prototype._setValue_direct_setMatrixWorldNeedsUpdate
+		s8.prototype._setValue_direct,
+		s8.prototype._setValue_direct_setNeedsUpdate,
+		s8.prototype._setValue_direct_setMatrixWorldNeedsUpdate
 	],
 	[
-		a8.prototype._setValue_array,
-		a8.prototype._setValue_array_setNeedsUpdate,
-		a8.prototype._setValue_array_setMatrixWorldNeedsUpdate
+		s8.prototype._setValue_array,
+		s8.prototype._setValue_array_setNeedsUpdate,
+		s8.prototype._setValue_array_setMatrixWorldNeedsUpdate
 	],
 	[
-		a8.prototype._setValue_arrayElement,
-		a8.prototype._setValue_arrayElement_setNeedsUpdate,
-		a8.prototype._setValue_arrayElement_setMatrixWorldNeedsUpdate
+		s8.prototype._setValue_arrayElement,
+		s8.prototype._setValue_arrayElement_setNeedsUpdate,
+		s8.prototype._setValue_arrayElement_setMatrixWorldNeedsUpdate
 	],
 	[
-		a8.prototype._setValue_fromArray,
-		a8.prototype._setValue_fromArray_setNeedsUpdate,
-		a8.prototype._setValue_fromArray_setMatrixWorldNeedsUpdate
+		s8.prototype._setValue_fromArray,
+		s8.prototype._setValue_fromArray_setNeedsUpdate,
+		s8.prototype._setValue_fromArray_setMatrixWorldNeedsUpdate
 	]
 ];
-var o8 = /*@__PURE__*/ new i_(), s8 = class {
+var c8 = /*@__PURE__*/ new i_(), l8 = class {
 	constructor(e, t, n = 0, r = 1e400) {
 		this.ray = new yv(e, t), this.near = n, this.far = r, this.camera = null, this.layers = new h_(), this.params = {
 			Mesh: {},
@@ -21424,27 +21567,27 @@ var o8 = /*@__PURE__*/ new i_(), s8 = class {
 		t.isPerspectiveCamera ? (this.ray.origin.setFromMatrixPosition(t.matrixWorld), this.ray.direction.set(e.x, e.y, .5).unproject(t).sub(this.ray.origin).normalize(), this.camera = t) : t.isOrthographicCamera ? (this.ray.origin.set(e.x, e.y, t.projectionMatrix.elements[14]).unproject(t), this.ray.direction.set(0, 0, -1).transformDirection(t.matrixWorld), this.camera = t) : _h("Raycaster: Unsupported camera type: " + t.type);
 	}
 	setFromXRController(e) {
-		return o8.identity().extractRotation(e.matrixWorld), this.ray.origin.setFromMatrixPosition(e.matrixWorld), this.ray.direction.set(0, 0, -1).applyMatrix4(o8), this;
+		return c8.identity().extractRotation(e.matrixWorld), this.ray.origin.setFromMatrixPosition(e.matrixWorld), this.ray.direction.set(0, 0, -1).applyMatrix4(c8), this;
 	}
 	intersectObject(e, t = !0, n = []) {
-		return l8(e, this, n, t), n.sort(c8), n;
+		return d8(e, this, n, t), n.sort(u8), n;
 	}
 	intersectObjects(e, t = !0, n = []) {
-		for (let r = 0, i = e.length; r < i; r++) l8(e[r], this, n, t);
-		return n.sort(c8), n;
+		for (let r = 0, i = e.length; r < i; r++) d8(e[r], this, n, t);
+		return n.sort(u8), n;
 	}
 };
-function c8(e, t) {
+function u8(e, t) {
 	return e.distance - t.distance;
 }
-function l8(e, t, n, r) {
+function d8(e, t, n, r) {
 	let i = !0;
 	if (e.layers.test(t.layers) && e.raycast(t, n) === !1 && (i = !1), i === !0 && r === !0) {
 		let r = e.children;
-		for (let e = 0, i = r.length; e < i; e++) l8(r[e], t, n, !0);
+		for (let e = 0, i = r.length; e < i; e++) d8(r[e], t, n, !0);
 	}
 }
-var u8 = class {
+var f8 = class {
 	constructor(e = 1, t = 0, n = 0) {
 		this.radius = e, this.phi = t, this.theta = n;
 	}
@@ -21492,7 +21635,7 @@ var u8 = class {
 		return i[0] = e, i[2] = t, i[1] = n, i[3] = r, this;
 	}
 });
-var d8 = class extends xh {
+var p8 = class extends xh {
 	constructor(e, t = null) {
 		super(), this.object = e, this.domElement = t, this.enabled = !0, this.state = -1, this.keys = {}, this.mouseButtons = {
 			LEFT: null,
@@ -21510,8 +21653,8 @@ var d8 = class extends xh {
 	dispose() {}
 	update() {}
 };
-function f8(e, t, n, r) {
-	let i = p8(r);
+function m8(e, t, n, r) {
+	let i = h8(r);
 	switch (n) {
 		case np: return e * t;
 		case sp:
@@ -21560,7 +21703,7 @@ function f8(e, t, n, r) {
 	}
 	throw Error(`Unable to determine texture byte length for ${n} format.`);
 }
-function p8(e) {
+function h8(e) {
 	switch (e) {
 		case gf:
 		case _f: return {
@@ -21594,7 +21737,7 @@ function p8(e) {
 }
 typeof __THREE_DEVTOOLS__ < "u" && __THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("register", { detail: { revision: "187" } })), typeof window < "u" && (window.__THREE__ ? gh("WARNING: Multiple instances of Three.js being imported.") : window.__THREE__ = "187");
 // node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.module.js
-function m8() {
+function g8() {
 	let e = null, t = !1, n = null, r = null;
 	function i(t, a) {
 		r = e.requestAnimationFrame(i), n(t, a);
@@ -21614,7 +21757,7 @@ function m8() {
 		}
 	};
 }
-function h8(e) {
+function _8(e) {
 	let t = /* @__PURE__ */ new WeakMap();
 	function n(t, n) {
 		let r = t.array, i = t.usage, a = r.byteLength, o = e.createBuffer(), s;
@@ -21684,7 +21827,7 @@ function h8(e) {
 		}
 	};
 }
-var g8 = {
+var v8 = {
 	alphahash_fragment: "#ifdef USE_ALPHAHASH\n	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;\n#endif",
 	alphahash_pars_fragment: "#ifdef USE_ALPHAHASH\n	const float ALPHA_HASH_SCALE = 0.05;\n	float hash2D( vec2 value ) {\n		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );\n	}\n	float hash3D( vec3 value ) {\n		return hash2D( vec2( hash2D( value.xy ), value.z ) );\n	}\n	float getAlphaHashThreshold( vec3 position ) {\n		float maxDeriv = max(\n			length( dFdx( position.xyz ) ),\n			length( dFdy( position.xyz ) )\n		);\n		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );\n		vec2 pixScales = vec2(\n			exp2( floor( log2( pixScale ) ) ),\n			exp2( ceil( log2( pixScale ) ) )\n		);\n		vec2 alpha = vec2(\n			hash3D( floor( pixScales.x * position.xyz ) ),\n			hash3D( floor( pixScales.y * position.xyz ) )\n		);\n		float lerpFactor = fract( log2( pixScale ) );\n		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;\n		float a = min( lerpFactor, 1.0 - lerpFactor );\n		vec3 cases = vec3(\n			x * x / ( 2.0 * a * ( 1.0 - a ) ),\n			( x - 0.5 * a ) / ( 1.0 - a ),\n			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )\n		);\n		float threshold = ( x < ( 1.0 - a ) )\n			? ( ( x < a ) ? cases.x : cases.y )\n			: cases.z;\n		return clamp( threshold , 1.0e-6, 1.0 );\n	}\n#endif",
 	alphamap_fragment: "#ifdef USE_ALPHAMAP\n	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;\n#endif",
@@ -22025,9 +22168,9 @@ var g8 = {
 		alphaMapTransform: { value: /*@__PURE__*/ new dg() },
 		alphaTest: { value: 0 }
 	}
-}, _8 = {
+}, y8 = {
 	basic: {
-		uniforms: /*@__PURE__*/ S3([
+		uniforms: /*@__PURE__*/ w3([
 			Q.common,
 			Q.specularmap,
 			Q.envmap,
@@ -22035,11 +22178,11 @@ var g8 = {
 			Q.lightmap,
 			Q.fog
 		]),
-		vertexShader: g8.meshbasic_vert,
-		fragmentShader: g8.meshbasic_frag
+		vertexShader: v8.meshbasic_vert,
+		fragmentShader: v8.meshbasic_frag
 	},
 	lambert: {
-		uniforms: /*@__PURE__*/ S3([
+		uniforms: /*@__PURE__*/ w3([
 			Q.common,
 			Q.specularmap,
 			Q.envmap,
@@ -22056,11 +22199,11 @@ var g8 = {
 				envMapIntensity: { value: 1 }
 			}
 		]),
-		vertexShader: g8.meshlambert_vert,
-		fragmentShader: g8.meshlambert_frag
+		vertexShader: v8.meshlambert_vert,
+		fragmentShader: v8.meshlambert_frag
 	},
 	phong: {
-		uniforms: /*@__PURE__*/ S3([
+		uniforms: /*@__PURE__*/ w3([
 			Q.common,
 			Q.specularmap,
 			Q.envmap,
@@ -22079,11 +22222,11 @@ var g8 = {
 				envMapIntensity: { value: 1 }
 			}
 		]),
-		vertexShader: g8.meshphong_vert,
-		fragmentShader: g8.meshphong_frag
+		vertexShader: v8.meshphong_vert,
+		fragmentShader: v8.meshphong_frag
 	},
 	standard: {
-		uniforms: /*@__PURE__*/ S3([
+		uniforms: /*@__PURE__*/ w3([
 			Q.common,
 			Q.envmap,
 			Q.aomap,
@@ -22103,11 +22246,11 @@ var g8 = {
 				envMapIntensity: { value: 1 }
 			}
 		]),
-		vertexShader: g8.meshphysical_vert,
-		fragmentShader: g8.meshphysical_frag
+		vertexShader: v8.meshphysical_vert,
+		fragmentShader: v8.meshphysical_frag
 	},
 	toon: {
-		uniforms: /*@__PURE__*/ S3([
+		uniforms: /*@__PURE__*/ w3([
 			Q.common,
 			Q.aomap,
 			Q.lightmap,
@@ -22120,11 +22263,11 @@ var g8 = {
 			Q.lights,
 			{ emissive: { value: /*@__PURE__*/ new f1(0) } }
 		]),
-		vertexShader: g8.meshtoon_vert,
-		fragmentShader: g8.meshtoon_frag
+		vertexShader: v8.meshtoon_vert,
+		fragmentShader: v8.meshtoon_frag
 	},
 	matcap: {
-		uniforms: /*@__PURE__*/ S3([
+		uniforms: /*@__PURE__*/ w3([
 			Q.common,
 			Q.bumpmap,
 			Q.normalmap,
@@ -22132,16 +22275,16 @@ var g8 = {
 			Q.fog,
 			{ matcap: { value: null } }
 		]),
-		vertexShader: g8.meshmatcap_vert,
-		fragmentShader: g8.meshmatcap_frag
+		vertexShader: v8.meshmatcap_vert,
+		fragmentShader: v8.meshmatcap_frag
 	},
 	points: {
-		uniforms: /*@__PURE__*/ S3([Q.points, Q.fog]),
-		vertexShader: g8.points_vert,
-		fragmentShader: g8.points_frag
+		uniforms: /*@__PURE__*/ w3([Q.points, Q.fog]),
+		vertexShader: v8.points_vert,
+		fragmentShader: v8.points_frag
 	},
 	dashed: {
-		uniforms: /*@__PURE__*/ S3([
+		uniforms: /*@__PURE__*/ w3([
 			Q.common,
 			Q.fog,
 			{
@@ -22150,29 +22293,29 @@ var g8 = {
 				totalSize: { value: 2 }
 			}
 		]),
-		vertexShader: g8.linedashed_vert,
-		fragmentShader: g8.linedashed_frag
+		vertexShader: v8.linedashed_vert,
+		fragmentShader: v8.linedashed_frag
 	},
 	depth: {
-		uniforms: /*@__PURE__*/ S3([Q.common, Q.displacementmap]),
-		vertexShader: g8.depth_vert,
-		fragmentShader: g8.depth_frag
+		uniforms: /*@__PURE__*/ w3([Q.common, Q.displacementmap]),
+		vertexShader: v8.depth_vert,
+		fragmentShader: v8.depth_frag
 	},
 	normal: {
-		uniforms: /*@__PURE__*/ S3([
+		uniforms: /*@__PURE__*/ w3([
 			Q.common,
 			Q.bumpmap,
 			Q.normalmap,
 			Q.displacementmap,
 			{ opacity: { value: 1 } }
 		]),
-		vertexShader: g8.meshnormal_vert,
-		fragmentShader: g8.meshnormal_frag
+		vertexShader: v8.meshnormal_vert,
+		fragmentShader: v8.meshnormal_frag
 	},
 	sprite: {
-		uniforms: /*@__PURE__*/ S3([Q.sprite, Q.fog]),
-		vertexShader: g8.sprite_vert,
-		fragmentShader: g8.sprite_frag
+		uniforms: /*@__PURE__*/ w3([Q.sprite, Q.fog]),
+		vertexShader: v8.sprite_vert,
+		fragmentShader: v8.sprite_frag
 	},
 	background: {
 		uniforms: {
@@ -22180,8 +22323,8 @@ var g8 = {
 			t2D: { value: null },
 			backgroundIntensity: { value: 1 }
 		},
-		vertexShader: g8.background_vert,
-		fragmentShader: g8.background_frag
+		vertexShader: v8.background_vert,
+		fragmentShader: v8.background_frag
 	},
 	backgroundCube: {
 		uniforms: {
@@ -22190,8 +22333,8 @@ var g8 = {
 			backgroundIntensity: { value: 1 },
 			backgroundRotation: { value: /*@__PURE__*/ new dg() }
 		},
-		vertexShader: g8.backgroundCube_vert,
-		fragmentShader: g8.backgroundCube_frag
+		vertexShader: v8.backgroundCube_vert,
+		fragmentShader: v8.backgroundCube_frag
 	},
 	cube: {
 		uniforms: {
@@ -22199,16 +22342,16 @@ var g8 = {
 			tFlip: { value: -1 },
 			opacity: { value: 1 }
 		},
-		vertexShader: g8.cube_vert,
-		fragmentShader: g8.cube_frag
+		vertexShader: v8.cube_vert,
+		fragmentShader: v8.cube_frag
 	},
 	equirect: {
 		uniforms: { tEquirect: { value: null } },
-		vertexShader: g8.equirect_vert,
-		fragmentShader: g8.equirect_frag
+		vertexShader: v8.equirect_vert,
+		fragmentShader: v8.equirect_frag
 	},
 	distance: {
-		uniforms: /*@__PURE__*/ S3([
+		uniforms: /*@__PURE__*/ w3([
 			Q.common,
 			Q.displacementmap,
 			{
@@ -22217,11 +22360,11 @@ var g8 = {
 				farDistance: { value: 1e3 }
 			}
 		]),
-		vertexShader: g8.distance_vert,
-		fragmentShader: g8.distance_frag
+		vertexShader: v8.distance_vert,
+		fragmentShader: v8.distance_frag
 	},
 	shadow: {
-		uniforms: /*@__PURE__*/ S3([
+		uniforms: /*@__PURE__*/ w3([
 			Q.lights,
 			Q.fog,
 			{
@@ -22229,12 +22372,12 @@ var g8 = {
 				opacity: { value: 1 }
 			}
 		]),
-		vertexShader: g8.shadow_vert,
-		fragmentShader: g8.shadow_frag
+		vertexShader: v8.shadow_vert,
+		fragmentShader: v8.shadow_frag
 	}
 };
-_8.physical = {
-	uniforms: /*@__PURE__*/ S3([_8.standard.uniforms, {
+y8.physical = {
+	uniforms: /*@__PURE__*/ w3([y8.standard.uniforms, {
 		clearcoat: { value: 0 },
 		clearcoatMap: { value: null },
 		clearcoatMapTransform: { value: /*@__PURE__*/ new dg() },
@@ -22284,16 +22427,16 @@ _8.physical = {
 		anisotropyMap: { value: null },
 		anisotropyMapTransform: { value: /*@__PURE__*/ new dg() }
 	}]),
-	vertexShader: g8.meshphysical_vert,
-	fragmentShader: g8.meshphysical_frag
+	vertexShader: v8.meshphysical_vert,
+	fragmentShader: v8.meshphysical_frag
 };
-var v8 = {
+var b8 = {
 	r: 0,
 	b: 0,
 	g: 0
-}, y8 = /*@__PURE__*/ new i_(), b8 = /*@__PURE__*/ new dg();
-b8.set(-1, 0, 0, 0, 1, 0, 0, 0, 1);
-function x8(e, t, n, r, i, a) {
+}, x8 = /*@__PURE__*/ new i_(), S8 = /*@__PURE__*/ new dg();
+S8.set(-1, 0, 0, 0, 1, 0, 0, 0, 1);
+function C8(e, t, n, r, i, a) {
 	let o = new f1(0), s = i === !0 ? 0 : 1, c, l, u = null, d = 0, f = null;
 	function p(e) {
 		let n = e.isScene === !0 ? e.background : null;
@@ -22304,7 +22447,7 @@ function x8(e, t, n, r, i, a) {
 		return n;
 	}
 	function m(t, r) {
-		t.getRGB(v8, T3(e)), n.buffers.color.setClear(v8.r, v8.g, v8.b, r, a);
+		t.getRGB(b8, e6(e)), n.buffers.color.setClear(b8.r, b8.g, b8.b, r, a);
 	}
 	return {
 		getClearColor: function() {
@@ -22327,11 +22470,11 @@ function x8(e, t, n, r, i, a) {
 		},
 		addToRenderList: function(t, n) {
 			let i = p(n);
-			i && i.isCubeTexture ? (l === void 0 && (l = new ay(new i2(1, 1, 1), new n6({
+			i && i.isCubeTexture ? (l === void 0 && (l = new ay(new i2(1, 1, 1), new i6({
 				name: "BackgroundCubeMaterial",
-				uniforms: x3(_8.backgroundCube.uniforms),
-				vertexShader: _8.backgroundCube.vertexShader,
-				fragmentShader: _8.backgroundCube.fragmentShader,
+				uniforms: C3(y8.backgroundCube.uniforms),
+				vertexShader: y8.backgroundCube.vertexShader,
+				fragmentShader: y8.backgroundCube.fragmentShader,
 				side: 1,
 				depthTest: !1,
 				depthWrite: !1,
@@ -22341,11 +22484,11 @@ function x8(e, t, n, r, i, a) {
 				this.matrixWorld.copyPosition(n.matrixWorld);
 			}, Object.defineProperty(l.material, "envMap", { get: function() {
 				return this.uniforms.envMap.value;
-			} }), r.update(l)), l.material.uniforms.envMap.value = i, l.material.uniforms.backgroundBlurriness.value = n.backgroundBlurriness, l.material.uniforms.backgroundIntensity.value = n.backgroundIntensity, l.material.uniforms.backgroundRotation.value.setFromMatrix4(y8.makeRotationFromEuler(n.backgroundRotation)).transpose(), i.isRenderTargetTexture === !1 && l.material.uniforms.backgroundRotation.value.premultiply(b8), l.material.toneMapped = hg.getTransfer(i.colorSpace) !== ah, (u !== i || d !== i.version || f !== e.toneMapping) && (l.material.needsUpdate = !0, u = i, d = i.version, f = e.toneMapping), l.layers.enableAll(), t.unshift(l, l.geometry, l.material, 0, 0, null)) : i && i.isTexture && (c === void 0 && (c = new ay(new _3(2, 2), new n6({
+			} }), r.update(l)), l.material.uniforms.envMap.value = i, l.material.uniforms.backgroundBlurriness.value = n.backgroundBlurriness, l.material.uniforms.backgroundIntensity.value = n.backgroundIntensity, l.material.uniforms.backgroundRotation.value.setFromMatrix4(x8.makeRotationFromEuler(n.backgroundRotation)).transpose(), i.isRenderTargetTexture === !1 && l.material.uniforms.backgroundRotation.value.premultiply(S8), l.material.toneMapped = hg.getTransfer(i.colorSpace) !== ah, (u !== i || d !== i.version || f !== e.toneMapping) && (l.material.needsUpdate = !0, u = i, d = i.version, f = e.toneMapping), l.layers.enableAll(), t.unshift(l, l.geometry, l.material, 0, 0, null)) : i && i.isTexture && (c === void 0 && (c = new ay(new v3(2, 2), new i6({
 				name: "BackgroundMaterial",
-				uniforms: x3(_8.background.uniforms),
-				vertexShader: _8.background.vertexShader,
-				fragmentShader: _8.background.fragmentShader,
+				uniforms: C3(y8.background.uniforms),
+				vertexShader: y8.background.vertexShader,
+				fragmentShader: y8.background.fragmentShader,
 				side: 0,
 				depthTest: !1,
 				depthWrite: !1,
@@ -22360,7 +22503,7 @@ function x8(e, t, n, r, i, a) {
 		}
 	};
 }
-function S8(e, t) {
+function w8(e, t) {
 	let n = e.getParameter(e.MAX_VERTEX_ATTRIBS), r = {}, i = u(null), a = i, o = !1;
 	function s(t) {
 		return e.bindVertexArray(t);
@@ -22547,7 +22690,7 @@ function S8(e, t) {
 		disableUnusedAttributes: g
 	};
 }
-function C8(e, t, n) {
+function T8(e, t, n) {
 	let r;
 	this.setMode = function(e) {
 		r = e;
@@ -22563,7 +22706,7 @@ function C8(e, t, n) {
 		n.update(o, r, 1);
 	};
 }
-function w8(e, t, n, r) {
+function E8(e, t, n, r) {
 	let i;
 	function a(t) {
 		if (t === "highp") {
@@ -22610,7 +22753,7 @@ function w8(e, t, n, r) {
 		samples: y
 	};
 }
-function T8(e) {
+function ex(e) {
 	let t = this, n = null, r = 0, i = !1, a = !1, o = new fv(), s = new dg(), c = {
 		value: null,
 		needsUpdate: !1
@@ -22647,7 +22790,7 @@ function T8(e) {
 		return t.numPlanes = a, t.numIntersection = 0, l;
 	}
 }
-var E8 = class extends t_ {
+var tx = class extends t_ {
 	constructor(e = 1, t = {}) {
 		super(e, e, t), this.isWebGLCubeRenderTarget = !0;
 		let n = {
@@ -22670,9 +22813,9 @@ var E8 = class extends t_ {
 			uniforms: { tEquirect: { value: null } },
 			vertexShader: "\n\n				varying vec3 vWorldDirection;\n\n				vec3 transformDirection( in vec3 dir, in mat4 matrix ) {\n\n					return normalize( ( matrix * vec4( dir, 0.0 ) ).xyz );\n\n				}\n\n				void main() {\n\n					vWorldDirection = transformDirection( position, modelMatrix );\n\n					#include <begin_vertex>\n					#include <project_vertex>\n\n				}\n			",
 			fragmentShader: "\n\n				uniform sampler2D tEquirect;\n\n				varying vec3 vWorldDirection;\n\n				#include <common>\n\n				void main() {\n\n					vec3 direction = normalize( vWorldDirection );\n\n					vec2 sampleUV = equirectUv( direction );\n\n					gl_FragColor = texture2D( tEquirect, sampleUV );\n\n				}\n			"
-		}, r = new i2(5, 5, 5), i = new n6({
+		}, r = new i2(5, 5, 5), i = new i6({
 			name: "CubemapFromEquirect",
-			uniforms: x3(n.uniforms),
+			uniforms: C3(n.uniforms),
 			vertexShader: n.vertexShader,
 			fragmentShader: n.fragmentShader,
 			side: 1,
@@ -22680,25 +22823,25 @@ var E8 = class extends t_ {
 		});
 		i.uniforms.tEquirect.value = t;
 		let a = new ay(r, i), o = t.minFilter;
-		return t.minFilter === 1008 && (t.minFilter = pf), new Sb(1, 10, this).update(e, a), t.minFilter = o, a.geometry.dispose(), a.material.dispose(), this;
+		return t.minFilter === 1008 && (t.minFilter = pf), new wb(1, 10, this).update(e, a), t.minFilter = o, a.geometry.dispose(), a.material.dispose(), this;
 	}
 	clear(e, t = !0, n = !0, r = !0) {
 		let i = e.getRenderTarget();
 		for (let i = 0; i < 6; i++) e.setRenderTarget(this, i), e.clear(t, n, r);
 		e.setRenderTarget(i);
 	}
-}, ex = 256, tx = 3, nx = 20, rx = 256, ix = 16, ax = 3, ox = /*@__PURE__*/ new Z(), sx = /*@__PURE__*/ new f1(), cx = class e {
+}, nx = 256, rx = 3, ix = 20, ax = 256, ox = 16, sx = 3, cx = /*@__PURE__*/ new Z(), lx = /*@__PURE__*/ new f1(), ux = class e {
 	constructor(e) {
-		this._renderer = e, this._cubeSize = 0, this._sourceTarget = null, this._cubeCamera = new Sb(1, 10, null), this._boxMesh = new ay(new i2(5, 5, 5), null), this._cubemapMaterial = null, this._equirectMaterial = null, this._blurMaterial = null, this._ggxMaterial = null, this._integrationMaterial = null;
+		this._renderer = e, this._cubeSize = 0, this._sourceTarget = null, this._cubeCamera = new wb(1, 10, null), this._boxMesh = new ay(new i2(5, 5, 5), null), this._cubemapMaterial = null, this._equirectMaterial = null, this._blurMaterial = null, this._ggxMaterial = null, this._integrationMaterial = null;
 	}
 	fromScene(e, t = 0, n = .1, r = 100, i = {}) {
-		let { size: a = 256, position: o = ox } = i, s = this._renderer;
+		let { size: a = 256, position: o = cx } = i, s = this._renderer;
 		this._setSize(a);
 		let c = this._allocateTarget(), l = this._getSourceTarget(!0);
 		t > 0 && (l.texture.mipmapsAutoUpdate = !1);
 		let u = s.autoClear, d = s.autoClearColor, f = s.autoClearDepth, p = s.autoClearStencil, m = e.background;
-		s.autoClear = !0, s.autoClearColor = !0, s.autoClearDepth = !0, s.autoClearStencil = !0, m === null && (e.background = s.getClearColor(sx));
-		let h = new Sb(n, r, l);
+		s.autoClear = !0, s.autoClearColor = !0, s.autoClearDepth = !0, s.autoClearStencil = !0, m === null && (e.background = s.getClearColor(lx));
+		let h = new wb(n, r, l);
 		return h.position.copy(o), h.update(s, e), s.autoClear = u, s.autoClearColor = d, s.autoClearDepth = f, s.autoClearStencil = p, e.background = m, t > 0 && (l.texture.mipmapsAutoUpdate = !0, this._blur(c, t)), this._applyPMREM(c), c;
 	}
 	fromEquirectangular(e, t = null) {
@@ -22708,10 +22851,10 @@ var E8 = class extends t_ {
 		return this._fromTexture(e, t);
 	}
 	compileCubemapShader() {
-		this._cubemapMaterial === null && (this._cubemapMaterial = hx(), this._compileMaterial(this._cubemapMaterial));
+		this._cubemapMaterial === null && (this._cubemapMaterial = _x(), this._compileMaterial(this._cubemapMaterial));
 	}
 	compileEquirectangularShader() {
-		this._equirectMaterial === null && (this._equirectMaterial = mx(), this._compileMaterial(this._equirectMaterial));
+		this._equirectMaterial === null && (this._equirectMaterial = gx(), this._compileMaterial(this._equirectMaterial));
 	}
 	dispose() {
 		this._sourceTarget !== null && this._sourceTarget.dispose(), this._cubemapMaterial !== null && this._cubemapMaterial.dispose(), this._equirectMaterial !== null && this._equirectMaterial.dispose(), this._blurMaterial !== null && this._blurMaterial.dispose(), this._ggxMaterial !== null && this._ggxMaterial.dispose(), this._integrationMaterial !== null && this._integrationMaterial.dispose(), this._boxMesh.geometry.dispose();
@@ -22720,15 +22863,15 @@ var E8 = class extends t_ {
 		return t > 0 ? 1 - Math.sqrt(1 - e / t) : 0;
 	}
 	_setSize(e) {
-		this._cubeSize = Math.max(ex, rg(e));
+		this._cubeSize = Math.max(nx, rg(e));
 	}
 	_fromTexture(e, t) {
-		e.mapping === 301 || e.mapping === 302 ? this._setSize(e.image.length === 0 ? ex : e.image[0].width || e.image[0].image.width) : this._setSize(e.image.width / 4);
+		e.mapping === 301 || e.mapping === 302 ? this._setSize(e.image.length === 0 ? nx : e.image[0].width || e.image[0].image.width) : this._setSize(e.image.width / 4);
 		let n = t || this._allocateTarget();
 		return this._textureToCubemap(e), this._applyPMREM(n), n;
 	}
 	_allocateTarget() {
-		let e = this._cubeSize, t = lx(e, !1, !1), n = Math.log2(e) - tx;
+		let e = this._cubeSize, t = dx(e, !1, !1), n = Math.log2(e) - rx;
 		for (let r = 0; r <= n; r++) t.texture.mipmaps.push({
 			width: e >> r,
 			height: e >> r
@@ -22737,7 +22880,7 @@ var E8 = class extends t_ {
 	}
 	_getSourceTarget(e = !1) {
 		let t = this._cubeSize, n = this._sourceTarget;
-		return (n === null || n.width !== t || e && n.depthBuffer === !1) && (n !== null && n.dispose(), this._sourceTarget = lx(t, !0, e)), this._sourceTarget;
+		return (n === null || n.width !== t || e && n.depthBuffer === !1) && (n !== null && n.dispose(), this._sourceTarget = dx(t, !0, e)), this._sourceTarget;
 	}
 	_compileMaterial(e) {
 		this._boxMesh.material = e, this._renderer.compile(this._boxMesh, this._cubeCamera.children[0]);
@@ -22750,31 +22893,31 @@ var E8 = class extends t_ {
 	}
 	_textureToCubemap(e) {
 		let t;
-		e.mapping === 301 || e.mapping === 302 ? (this._cubemapMaterial === null && (this._cubemapMaterial = hx()), t = this._cubemapMaterial, t.uniforms.flipEnvMap.value = e.isRenderTargetTexture === !1 ? -1 : 1) : (this._equirectMaterial === null && (this._equirectMaterial = mx()), t = this._equirectMaterial), t.uniforms.envMap.value = e, this._renderCube(this._getSourceTarget(), 0, t);
+		e.mapping === 301 || e.mapping === 302 ? (this._cubemapMaterial === null && (this._cubemapMaterial = _x()), t = this._cubemapMaterial, t.uniforms.flipEnvMap.value = e.isRenderTargetTexture === !1 ? -1 : 1) : (this._equirectMaterial === null && (this._equirectMaterial = gx()), t = this._equirectMaterial), t.uniforms.envMap.value = e, this._renderCube(this._getSourceTarget(), 0, t);
 	}
 	_applyPMREM(t) {
-		this._ggxMaterial === null && (this._ggxMaterial = dx(), this._integrationMaterial = fx());
+		this._ggxMaterial === null && (this._ggxMaterial = px(), this._integrationMaterial = mx());
 		let n = this._cubeSize, r = t.texture.mipmaps.length - 1, i = this._ggxMaterial.uniforms;
 		i.envMap.value = this._sourceTarget.texture;
 		let a = this._integrationMaterial.uniforms;
-		a.envMap.value = this._sourceTarget.texture, a.sourceLod.value = Math.log2(n / ix);
+		a.envMap.value = this._sourceTarget.texture, a.sourceLod.value = Math.log2(n / ox);
 		for (let o = 0; o <= r; o++) {
 			let s = e.lodToRoughness(o, r);
-			if (o > r - ax) a.roughness.value = s, this._renderCube(t, o, this._integrationMaterial);
+			if (o > r - sx) a.roughness.value = s, this._renderCube(t, o, this._integrationMaterial);
 			else {
-				let e = s > 0 ? Math.log2(n) + .5 * Math.log2(6 / (rx * s ** 4)) + .5 : 0;
+				let e = s > 0 ? Math.log2(n) + .5 * Math.log2(6 / (ax * s ** 4)) + .5 : 0;
 				i.roughness.value = s, i.lodBias.value = e, this._renderCube(t, o, this._ggxMaterial);
 			}
 		}
 	}
 	_blur(e, t) {
-		this._blurMaterial === null && (this._blurMaterial = px());
+		this._blurMaterial === null && (this._blurMaterial = hx());
 		let n = this._blurMaterial, r = n.uniforms, i = this._sourceTarget;
 		r.sigma.value = Math.min(t, Math.PI) / Math.SQRT2, r.envMap.value = i.texture, this._renderCube(e, 0, n), r.envMap.value = e.texture, this._renderCube(i, 0, n);
 	}
 };
-function lx(e, t, n) {
-	return new E8(e, {
+function dx(e, t, n) {
+	return new tx(e, {
 		minFilter: hf,
 		generateMipmaps: t,
 		type: Cf,
@@ -22782,11 +22925,11 @@ function lx(e, t, n) {
 		depthBuffer: n
 	});
 }
-function ux(e, t, n) {
-	return new n6({
+function fx(e, t, n) {
+	return new i6({
 		name: e,
 		uniforms: t,
-		vertexShader: g8.cube_vert,
+		vertexShader: v8.cube_vert,
 		fragmentShader: n,
 		side: 1,
 		blending: 0,
@@ -22794,14 +22937,14 @@ function ux(e, t, n) {
 		depthWrite: !1
 	});
 }
-function dx() {
-	return ux("PMREMGGXConvolution", {
+function px() {
+	return fx("PMREMGGXConvolution", {
 		envMap: { value: null },
 		roughness: { value: 0 },
 		lodBias: { value: 0 }
 	}, `
 
-		#define GGX_SAMPLES ${rx}u
+		#define GGX_SAMPLES ${ax}u
 
 		varying vec3 vWorldDirection;
 
@@ -22885,21 +23028,21 @@ function dx() {
 		}
 	`);
 }
-function fx() {
-	return ux("PMREMGGXIntegration", {
+function mx() {
+	return fx("PMREMGGXIntegration", {
 		envMap: { value: null },
 		roughness: { value: 0 },
 		sourceLod: { value: 0 },
-		sourceSize: { value: ix }
+		sourceSize: { value: ox }
 	}, "\n\n		varying vec3 vWorldDirection;\n\n		uniform samplerCube envMap;\n		uniform float roughness;\n		uniform float sourceLod;\n		uniform int sourceSize;\n\n		void main() {\n\n			vec3 N = normalize( vWorldDirection );\n\n			float alpha = roughness * roughness;\n			float alpha2 = alpha * alpha;\n\n			float texelSize = 2.0 / float( sourceSize );\n\n			vec3 prefilteredColor = vec3( 0.0 );\n			float totalWeight = 0.0;\n\n			// Pair opposite texels: only the one in N's hemisphere contributes.\n			for ( int face = 0; face < 3; face ++ ) {\n\n				for ( int y = 0; y < sourceSize; y ++ ) {\n\n					for ( int x = 0; x < sourceSize; x ++ ) {\n\n						vec2 uv = ( vec2( x, y ) + 0.5 ) * texelSize - 1.0;\n						vec3 texelDirection = face == 0 ? vec3( 1.0, uv ) : ( face == 1 ? vec3( uv.x, 1.0, uv.y ) : vec3( uv, 1.0 ) );\n\n						float invDistance = inversesqrt( 1.0 + dot( uv, uv ) );\n						float NdotL = dot( N, texelDirection );\n						texelDirection *= NdotL < 0.0 ? - 1.0 : 1.0;\n						NdotL = abs( NdotL ) * invDistance;\n\n						// With V = N, NdotH squared is ( 1 + NdotL ) / 2. Common factors\n						// in the GGX distribution and texel solid angle cancel when normalized.\n						float d = 1.0 + alpha2 + ( alpha2 - 1.0 ) * NdotL;\n						float weight = NdotL * invDistance * invDistance * invDistance / ( d * d );\n\n						prefilteredColor += textureLod( envMap, texelDirection, sourceLod ).rgb * weight;\n						totalWeight += weight;\n\n					}\n\n				}\n\n			}\n\n			gl_FragColor = vec4( prefilteredColor / totalWeight, 1.0 );\n\n		}\n	");
 }
-function px() {
-	return ux("PMREMSphericalGaussianBlur", {
+function hx() {
+	return fx("PMREMSphericalGaussianBlur", {
 		envMap: { value: null },
 		sigma: { value: 0 }
 	}, `
 
-		#define SAMPLES ${nx}
+		#define SAMPLES ${ix}
 		#define GOLDEN_ANGLE 2.39996322973
 
 		varying vec3 vWorldDirection;
@@ -22947,16 +23090,16 @@ function px() {
 		}
 	`);
 }
-function mx() {
-	return ux("PMREMEquirectangularToCubemap", { envMap: { value: null } }, "\n\n		varying vec3 vWorldDirection;\n\n		uniform sampler2D envMap;\n\n		#include <common>\n\n		void main() {\n\n			// Average four subpixel samples to preserve small, bright features.\n			vec3 direction = normalize( vWorldDirection );\n			vec3 dx = dFdx( direction ) * 0.25;\n			vec3 dy = dFdy( direction ) * 0.25;\n\n			vec3 color = textureLod( envMap, equirectUv( normalize( direction - dx - dy ) ), 0.0 ).rgb;\n			color += textureLod( envMap, equirectUv( normalize( direction + dx - dy ) ), 0.0 ).rgb;\n			color += textureLod( envMap, equirectUv( normalize( direction - dx + dy ) ), 0.0 ).rgb;\n			color += textureLod( envMap, equirectUv( normalize( direction + dx + dy ) ), 0.0 ).rgb;\n			gl_FragColor = vec4( color * 0.25, 1.0 );\n\n		}\n	");
+function gx() {
+	return fx("PMREMEquirectangularToCubemap", { envMap: { value: null } }, "\n\n		varying vec3 vWorldDirection;\n\n		uniform sampler2D envMap;\n\n		#include <common>\n\n		void main() {\n\n			// Average four subpixel samples to preserve small, bright features.\n			vec3 direction = normalize( vWorldDirection );\n			vec3 dx = dFdx( direction ) * 0.25;\n			vec3 dy = dFdy( direction ) * 0.25;\n\n			vec3 color = textureLod( envMap, equirectUv( normalize( direction - dx - dy ) ), 0.0 ).rgb;\n			color += textureLod( envMap, equirectUv( normalize( direction + dx - dy ) ), 0.0 ).rgb;\n			color += textureLod( envMap, equirectUv( normalize( direction - dx + dy ) ), 0.0 ).rgb;\n			color += textureLod( envMap, equirectUv( normalize( direction + dx + dy ) ), 0.0 ).rgb;\n			gl_FragColor = vec4( color * 0.25, 1.0 );\n\n		}\n	");
 }
-function hx() {
-	return ux("PMREMCubemapToCubemap", {
+function _x() {
+	return fx("PMREMCubemapToCubemap", {
 		envMap: { value: null },
 		flipEnvMap: { value: -1 }
 	}, "\n\n		varying vec3 vWorldDirection;\n\n		uniform samplerCube envMap;\n		uniform float flipEnvMap;\n\n		void main() {\n\n			gl_FragColor = vec4( textureCube( envMap, vec3( flipEnvMap * vWorldDirection.x, vWorldDirection.yz ) ).rgb, 1.0 );\n\n		}\n	");
 }
-function gx(e) {
+function vx(e) {
 	let t = /* @__PURE__ */ new WeakMap(), n = /* @__PURE__ */ new WeakMap(), r = null;
 	function i(n) {
 		if (n && n.isTexture) {
@@ -22966,7 +23109,7 @@ function gx(e) {
 				{
 					let r = n.image;
 					if (r && r.height > 0) {
-						let i = new E8(r.height);
+						let i = new tx(r.height);
 						return i.fromEquirectangularTexture(e, n), t.set(n, i), n.addEventListener("dispose", c), o(i.texture, n.mapping);
 					}
 					return null;
@@ -22980,11 +23123,11 @@ function gx(e) {
 			let i = t.mapping, a = i === 303 || i === 304, o = i === 301 || i === 302;
 			if (a || o) {
 				let i = n.get(t), c = i === void 0 ? 0 : i.texture.pmremVersion;
-				if (t.isRenderTargetTexture && t.pmremVersion !== c) return r === null && (r = new cx(e)), i = a ? r.fromEquirectangular(t, i) : r.fromCubemap(t, i), i.texture.pmremVersion = t.pmremVersion, n.set(t, i), i.texture;
+				if (t.isRenderTargetTexture && t.pmremVersion !== c) return r === null && (r = new ux(e)), i = a ? r.fromEquirectangular(t, i) : r.fromCubemap(t, i), i.texture.pmremVersion = t.pmremVersion, n.set(t, i), i.texture;
 				if (i !== void 0) return i.texture;
 				{
 					let c = t.image;
-					return a && c && c.height > 0 || o && c && s(c) ? (r === null && (r = new cx(e)), i = a ? r.fromEquirectangular(t) : r.fromCubemap(t), i.texture.pmremVersion = t.pmremVersion, n.set(t, i), t.addEventListener("dispose", l), i.texture) : null;
+					return a && c && c.height > 0 || o && c && s(c) ? (r === null && (r = new ux(e)), i = a ? r.fromEquirectangular(t) : r.fromCubemap(t), i.texture.pmremVersion = t.pmremVersion, n.set(t, i), t.addEventListener("dispose", l), i.texture) : null;
 				}
 			}
 		}
@@ -23019,7 +23162,7 @@ function gx(e) {
 		}
 	};
 }
-function _x(e) {
+function yx(e) {
 	let t = {};
 	function n(n) {
 		if (t[n] !== void 0) return t[n];
@@ -23039,7 +23182,7 @@ function _x(e) {
 		}
 	};
 }
-function vx(e, t, n, r) {
+function bx(e, t, n, r) {
 	let i = {}, a = /* @__PURE__ */ new WeakMap(), o = new FinalizationRegistry((e) => delete i[e]);
 	function s(e) {
 		c(e.target);
@@ -23097,7 +23240,7 @@ function vx(e, t, n, r) {
 		}
 	};
 }
-function yx(e, t, n) {
+function xx(e, t, n) {
 	let r, i, a;
 	this.setMode = function(e) {
 		r = e;
@@ -23115,7 +23258,7 @@ function yx(e, t, n) {
 		n.update(s, r, 1);
 	};
 }
-function bx(e) {
+function Sx(e) {
 	let t = {
 		geometries: 0,
 		textures: 0
@@ -23156,7 +23299,7 @@ function bx(e) {
 		}
 	};
 }
-function xx(e, t, n) {
+function Cx(e, t, n) {
 	let r = /* @__PURE__ */ new WeakMap(), i = new Eg();
 	return { update: function(a, o, s) {
 		let c = a.morphTargetInfluences, l = o.morphAttributes.position || o.morphAttributes.normal || o.morphAttributes.color, u = l === void 0 ? 0 : l.length, d = r.get(o);
@@ -23196,7 +23339,7 @@ function xx(e, t, n) {
 		s.getUniforms().setValue(e, "morphTargetsTexture", d.texture, n), s.getUniforms().setValue(e, "morphTargetsTextureSize", d.size);
 	} };
 }
-function Sx(e, t, n, r, i) {
+function wx(e, t, n, r, i) {
 	let a = /* @__PURE__ */ new WeakMap();
 	function o(e) {
 		let t = e.target;
@@ -23216,7 +23359,7 @@ function Sx(e, t, n, r, i) {
 		}
 	};
 }
-var Cx = {
+var Tx = {
 	1: "LINEAR_TONE_MAPPING",
 	2: "REINHARD_TONE_MAPPING",
 	3: "CINEON_TONE_MAPPING",
@@ -23225,7 +23368,7 @@ var Cx = {
 	7: "NEUTRAL_TONE_MAPPING",
 	5: "CUSTOM_TONE_MAPPING"
 };
-function wx(e, t, n, r, i, a) {
+function Ex(e, t, n, r, i, a) {
 	let o = new t_(t, n, {
 		type: e,
 		depthBuffer: i,
@@ -23254,13 +23397,13 @@ function wx(e, t, n, r, i, a) {
 		2,
 		0
 	], 2));
-	let d = new r6({
+	let d = new a6({
 		uniforms: { tDiffuse: { value: null } },
 		vertexShader: "\n			precision highp float;\n\n			uniform mat4 modelViewMatrix;\n			uniform mat4 projectionMatrix;\n\n			attribute vec3 position;\n			attribute vec2 uv;\n\n			varying vec2 vUv;\n\n			void main() {\n				vUv = uv;\n				gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\n			}",
 		fragmentShader: "\n			precision highp float;\n\n			uniform sampler2D tDiffuse;\n\n			varying vec2 vUv;\n\n			#include <tonemapping_pars_fragment>\n			#include <colorspace_pars_fragment>\n\n			void main() {\n				gl_FragColor = texture2D( tDiffuse, vUv );\n\n				#ifdef LINEAR_TONE_MAPPING\n					gl_FragColor.rgb = LinearToneMapping( gl_FragColor.rgb );\n				#elif defined( REINHARD_TONE_MAPPING )\n					gl_FragColor.rgb = ReinhardToneMapping( gl_FragColor.rgb );\n				#elif defined( CINEON_TONE_MAPPING )\n					gl_FragColor.rgb = CineonToneMapping( gl_FragColor.rgb );\n				#elif defined( ACES_FILMIC_TONE_MAPPING )\n					gl_FragColor.rgb = ACESFilmicToneMapping( gl_FragColor.rgb );\n				#elif defined( AGX_TONE_MAPPING )\n					gl_FragColor.rgb = AgXToneMapping( gl_FragColor.rgb );\n				#elif defined( NEUTRAL_TONE_MAPPING )\n					gl_FragColor.rgb = NeutralToneMapping( gl_FragColor.rgb );\n				#elif defined( CUSTOM_TONE_MAPPING )\n					gl_FragColor.rgb = CustomToneMapping( gl_FragColor.rgb );\n				#endif\n\n				#ifdef SRGB_TRANSFER\n					gl_FragColor = sRGBTransferOETF( gl_FragColor );\n				#endif\n			}",
 		depthTest: !1,
 		depthWrite: !1
-	}), f = new ay(u, d), p = new gb(-1, 1, 1, -1, 0, 1), m = null, h = null, g = !1, _, v = null, y = [], b = !1;
+	}), f = new ay(u, d), p = new vb(-1, 1, 1, -1, 0, 1), m = null, h = null, g = !1, _, v = null, y = [], b = !1;
 	this.setSize = function(e, t) {
 		o.setSize(e, t), s !== null && s.setSize(e, t), c !== null && c.setSize(e, t);
 		for (let n = 0; n < y.length; n++) {
@@ -23303,7 +23446,7 @@ function wx(e, t, n, r, i, a) {
 		}
 		if (m !== e.outputColorSpace || h !== e.toneMapping) {
 			m = e.outputColorSpace, h = e.toneMapping, d.defines = {}, hg.getTransfer(m) === "srgb" && (d.defines.SRGB_TRANSFER = "");
-			let t = Cx[h];
+			let t = Tx[h];
 			t && (d.defines[t] = ""), d.needsUpdate = !0;
 		}
 		d.uniforms.tDiffuse.value = n.texture, e.setRenderTarget(v), e.render(f, p), v = null, g = !1;
@@ -23313,323 +23456,323 @@ function wx(e, t, n, r, i, a) {
 		o.dispose(), s !== null && s.dispose(), c !== null && c.dispose(), u.dispose(), d.dispose();
 	};
 }
-var Tx = /*@__PURE__*/ new Tg(), Ex = /*@__PURE__*/ new t2(1, 1), e5 = /*@__PURE__*/ new n2(1), t5 = /*@__PURE__*/ new n_(), n5 = /*@__PURE__*/ new r_(), r5 = /*@__PURE__*/ new Ey(), i5 = [], a5 = [], o5 = /* @__PURE__ */ new Float32Array(16), s5 = /* @__PURE__ */ new Float32Array(9), c5 = /* @__PURE__ */ new Float32Array(4);
-function l5(e, t, n) {
+var e5 = /*@__PURE__*/ new Tg(), t5 = /*@__PURE__*/ new t2(1, 1), n5 = /*@__PURE__*/ new n2(1), r5 = /*@__PURE__*/ new n_(), i5 = /*@__PURE__*/ new r_(), a5 = /*@__PURE__*/ new Ey(), o5 = [], s5 = [], c5 = /* @__PURE__ */ new Float32Array(16), l5 = /* @__PURE__ */ new Float32Array(9), u5 = /* @__PURE__ */ new Float32Array(4);
+function d5(e, t, n) {
 	let r = e[0];
 	if (r <= 0 || r > 0) return e;
-	let i = t * n, a = i5[i];
-	if (a === void 0 && (a = new Float32Array(i), i5[i] = a), t !== 0) {
+	let i = t * n, a = o5[i];
+	if (a === void 0 && (a = new Float32Array(i), o5[i] = a), t !== 0) {
 		r.toArray(a, 0);
 		for (let r = 1, i = 0; r !== t; ++r) i += n, e[r].toArray(a, i);
 	}
 	return a;
 }
-function u5(e, t) {
+function f5(e, t) {
 	if (e.length !== t.length) return !1;
 	for (let n = 0, r = e.length; n < r; n++) if (e[n] !== t[n]) return !1;
 	return !0;
 }
-function d5(e, t) {
+function p5(e, t) {
 	for (let n = 0, r = t.length; n < r; n++) e[n] = t[n];
 }
-function f5(e, t) {
-	let n = a5[t];
-	n === void 0 && (n = new Int32Array(t), a5[t] = n);
+function m5(e, t) {
+	let n = s5[t];
+	n === void 0 && (n = new Int32Array(t), s5[t] = n);
 	for (let r = 0; r !== t; ++r) n[r] = e.allocateTextureUnit();
 	return n;
 }
-function p5(e, t) {
+function h5(e, t) {
 	let n = this.cache;
 	n[0] !== t && (e.uniform1f(this.addr, t), n[0] = t);
 }
-function m5(e, t) {
+function g5(e, t) {
 	let n = this.cache;
 	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y) && (e.uniform2f(this.addr, t.x, t.y), n[0] = t.x, n[1] = t.y);
 	else {
-		if (u5(n, t)) return;
-		e.uniform2fv(this.addr, t), d5(n, t);
+		if (f5(n, t)) return;
+		e.uniform2fv(this.addr, t), p5(n, t);
 	}
 }
-function h5(e, t) {
+function _5(e, t) {
 	let n = this.cache;
 	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z) && (e.uniform3f(this.addr, t.x, t.y, t.z), n[0] = t.x, n[1] = t.y, n[2] = t.z);
 	else if (t.r !== void 0) (n[0] !== t.r || n[1] !== t.g || n[2] !== t.b) && (e.uniform3f(this.addr, t.r, t.g, t.b), n[0] = t.r, n[1] = t.g, n[2] = t.b);
 	else {
-		if (u5(n, t)) return;
-		e.uniform3fv(this.addr, t), d5(n, t);
-	}
-}
-function g5(e, t) {
-	let n = this.cache;
-	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z || n[3] !== t.w) && (e.uniform4f(this.addr, t.x, t.y, t.z, t.w), n[0] = t.x, n[1] = t.y, n[2] = t.z, n[3] = t.w);
-	else {
-		if (u5(n, t)) return;
-		e.uniform4fv(this.addr, t), d5(n, t);
-	}
-}
-function _5(e, t) {
-	let n = this.cache, r = t.elements;
-	if (r === void 0) {
-		if (u5(n, t)) return;
-		e.uniformMatrix2fv(this.addr, !1, t), d5(n, t);
-	} else {
-		if (u5(n, r)) return;
-		c5.set(r), e.uniformMatrix2fv(this.addr, !1, c5), d5(n, r);
+		if (f5(n, t)) return;
+		e.uniform3fv(this.addr, t), p5(n, t);
 	}
 }
 function v5(e, t) {
-	let n = this.cache, r = t.elements;
-	if (r === void 0) {
-		if (u5(n, t)) return;
-		e.uniformMatrix3fv(this.addr, !1, t), d5(n, t);
-	} else {
-		if (u5(n, r)) return;
-		s5.set(r), e.uniformMatrix3fv(this.addr, !1, s5), d5(n, r);
+	let n = this.cache;
+	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z || n[3] !== t.w) && (e.uniform4f(this.addr, t.x, t.y, t.z, t.w), n[0] = t.x, n[1] = t.y, n[2] = t.z, n[3] = t.w);
+	else {
+		if (f5(n, t)) return;
+		e.uniform4fv(this.addr, t), p5(n, t);
 	}
 }
 function y5(e, t) {
 	let n = this.cache, r = t.elements;
 	if (r === void 0) {
-		if (u5(n, t)) return;
-		e.uniformMatrix4fv(this.addr, !1, t), d5(n, t);
+		if (f5(n, t)) return;
+		e.uniformMatrix2fv(this.addr, !1, t), p5(n, t);
 	} else {
-		if (u5(n, r)) return;
-		o5.set(r), e.uniformMatrix4fv(this.addr, !1, o5), d5(n, r);
+		if (f5(n, r)) return;
+		u5.set(r), e.uniformMatrix2fv(this.addr, !1, u5), p5(n, r);
 	}
 }
 function b5(e, t) {
-	let n = this.cache;
-	n[0] !== t && (e.uniform1i(this.addr, t), n[0] = t);
+	let n = this.cache, r = t.elements;
+	if (r === void 0) {
+		if (f5(n, t)) return;
+		e.uniformMatrix3fv(this.addr, !1, t), p5(n, t);
+	} else {
+		if (f5(n, r)) return;
+		l5.set(r), e.uniformMatrix3fv(this.addr, !1, l5), p5(n, r);
+	}
 }
 function x5(e, t) {
-	let n = this.cache;
-	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y) && (e.uniform2i(this.addr, t.x, t.y), n[0] = t.x, n[1] = t.y);
-	else {
-		if (u5(n, t)) return;
-		e.uniform2iv(this.addr, t), d5(n, t);
+	let n = this.cache, r = t.elements;
+	if (r === void 0) {
+		if (f5(n, t)) return;
+		e.uniformMatrix4fv(this.addr, !1, t), p5(n, t);
+	} else {
+		if (f5(n, r)) return;
+		c5.set(r), e.uniformMatrix4fv(this.addr, !1, c5), p5(n, r);
 	}
 }
 function S5(e, t) {
 	let n = this.cache;
-	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z) && (e.uniform3i(this.addr, t.x, t.y, t.z), n[0] = t.x, n[1] = t.y, n[2] = t.z);
-	else {
-		if (u5(n, t)) return;
-		e.uniform3iv(this.addr, t), d5(n, t);
-	}
+	n[0] !== t && (e.uniform1i(this.addr, t), n[0] = t);
 }
 function C5(e, t) {
 	let n = this.cache;
-	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z || n[3] !== t.w) && (e.uniform4i(this.addr, t.x, t.y, t.z, t.w), n[0] = t.x, n[1] = t.y, n[2] = t.z, n[3] = t.w);
+	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y) && (e.uniform2i(this.addr, t.x, t.y), n[0] = t.x, n[1] = t.y);
 	else {
-		if (u5(n, t)) return;
-		e.uniform4iv(this.addr, t), d5(n, t);
+		if (f5(n, t)) return;
+		e.uniform2iv(this.addr, t), p5(n, t);
 	}
 }
 function w5(e, t) {
 	let n = this.cache;
-	n[0] !== t && (e.uniform1ui(this.addr, t), n[0] = t);
+	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z) && (e.uniform3i(this.addr, t.x, t.y, t.z), n[0] = t.x, n[1] = t.y, n[2] = t.z);
+	else {
+		if (f5(n, t)) return;
+		e.uniform3iv(this.addr, t), p5(n, t);
+	}
 }
 function T5(e, t) {
 	let n = this.cache;
-	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y) && (e.uniform2ui(this.addr, t.x, t.y), n[0] = t.x, n[1] = t.y);
+	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z || n[3] !== t.w) && (e.uniform4i(this.addr, t.x, t.y, t.z, t.w), n[0] = t.x, n[1] = t.y, n[2] = t.z, n[3] = t.w);
 	else {
-		if (u5(n, t)) return;
-		e.uniform2uiv(this.addr, t), d5(n, t);
+		if (f5(n, t)) return;
+		e.uniform4iv(this.addr, t), p5(n, t);
 	}
 }
 function E5(e, t) {
 	let n = this.cache;
-	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z) && (e.uniform3ui(this.addr, t.x, t.y, t.z), n[0] = t.x, n[1] = t.y, n[2] = t.z);
-	else {
-		if (u5(n, t)) return;
-		e.uniform3uiv(this.addr, t), d5(n, t);
-	}
+	n[0] !== t && (e.uniform1ui(this.addr, t), n[0] = t);
 }
 function e7(e, t) {
 	let n = this.cache;
-	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z || n[3] !== t.w) && (e.uniform4ui(this.addr, t.x, t.y, t.z, t.w), n[0] = t.x, n[1] = t.y, n[2] = t.z, n[3] = t.w);
+	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y) && (e.uniform2ui(this.addr, t.x, t.y), n[0] = t.x, n[1] = t.y);
 	else {
-		if (u5(n, t)) return;
-		e.uniform4uiv(this.addr, t), d5(n, t);
+		if (f5(n, t)) return;
+		e.uniform2uiv(this.addr, t), p5(n, t);
 	}
 }
-function t7(e) {
+function t7(e, t) {
+	let n = this.cache;
+	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z) && (e.uniform3ui(this.addr, t.x, t.y, t.z), n[0] = t.x, n[1] = t.y, n[2] = t.z);
+	else {
+		if (f5(n, t)) return;
+		e.uniform3uiv(this.addr, t), p5(n, t);
+	}
+}
+function n7(e, t) {
+	let n = this.cache;
+	if (t.x !== void 0) (n[0] !== t.x || n[1] !== t.y || n[2] !== t.z || n[3] !== t.w) && (e.uniform4ui(this.addr, t.x, t.y, t.z, t.w), n[0] = t.x, n[1] = t.y, n[2] = t.z, n[3] = t.w);
+	else {
+		if (f5(n, t)) return;
+		e.uniform4uiv(this.addr, t), p5(n, t);
+	}
+}
+function r7(e) {
 	return e.version === 0 && (e.compareFunction = 519, e.needsUpdate = !0), e;
-}
-function n7(e, t, n) {
-	let r = this.cache, i = n.allocateTextureUnit(), a;
-	r[0] !== i && (e.uniform1i(this.addr, i), r[0] = i), a = this.type === e.SAMPLER_2D_SHADOW ? t7(Ex) : Tx, n.setTexture2D(t || a, i);
-}
-function r7(e, t, n) {
-	let r = this.cache, i = n.allocateTextureUnit();
-	r[0] !== i && (e.uniform1i(this.addr, i), r[0] = i), n.setTexture3D(t || n5, i);
 }
 function i7(e, t, n) {
 	let r = this.cache, i = n.allocateTextureUnit(), a;
-	r[0] !== i && (e.uniform1i(this.addr, i), r[0] = i), a = this.type === e.SAMPLER_CUBE_SHADOW ? t7(e5) : r5, n.setTextureCube(t || a, i);
+	r[0] !== i && (e.uniform1i(this.addr, i), r[0] = i), a = this.type === e.SAMPLER_2D_SHADOW ? r7(t5) : e5, n.setTexture2D(t || a, i);
 }
 function a7(e, t, n) {
 	let r = this.cache, i = n.allocateTextureUnit();
-	r[0] !== i && (e.uniform1i(this.addr, i), r[0] = i), n.setTexture2DArray(t || t5, i);
+	r[0] !== i && (e.uniform1i(this.addr, i), r[0] = i), n.setTexture3D(t || i5, i);
 }
-function o7(e) {
+function o7(e, t, n) {
+	let r = this.cache, i = n.allocateTextureUnit(), a;
+	r[0] !== i && (e.uniform1i(this.addr, i), r[0] = i), a = this.type === e.SAMPLER_CUBE_SHADOW ? r7(n5) : a5, n.setTextureCube(t || a, i);
+}
+function s7(e, t, n) {
+	let r = this.cache, i = n.allocateTextureUnit();
+	r[0] !== i && (e.uniform1i(this.addr, i), r[0] = i), n.setTexture2DArray(t || r5, i);
+}
+function c7(e) {
 	switch (e) {
-		case 5126: return p5;
-		case 35664: return m5;
-		case 35665: return h5;
-		case 35666: return g5;
-		case 35674: return _5;
-		case 35675: return v5;
-		case 35676: return y5;
+		case 5126: return h5;
+		case 35664: return g5;
+		case 35665: return _5;
+		case 35666: return v5;
+		case 35674: return y5;
+		case 35675: return b5;
+		case 35676: return x5;
 		case 5124:
-		case 35670: return b5;
+		case 35670: return S5;
 		case 35667:
-		case 35671: return x5;
+		case 35671: return C5;
 		case 35668:
-		case 35672: return S5;
+		case 35672: return w5;
 		case 35669:
-		case 35673: return C5;
-		case 5125: return w5;
-		case 36294: return T5;
-		case 36295: return E5;
-		case 36296: return e7;
+		case 35673: return T5;
+		case 5125: return E5;
+		case 36294: return e7;
+		case 36295: return t7;
+		case 36296: return n7;
 		case 35678:
 		case 36198:
 		case 36298:
 		case 36306:
-		case 35682: return n7;
+		case 35682: return i7;
 		case 35679:
 		case 36299:
-		case 36307: return r7;
+		case 36307: return a7;
 		case 35680:
 		case 36300:
 		case 36308:
-		case 36293: return i7;
+		case 36293: return o7;
 		case 36289:
 		case 36303:
 		case 36311:
-		case 36292: return a7;
+		case 36292: return s7;
 	}
-}
-function s7(e, t) {
-	e.uniform1fv(this.addr, t);
-}
-function c7(e, t) {
-	let n = l5(t, this.size, 2);
-	e.uniform2fv(this.addr, n);
 }
 function l7(e, t) {
-	let n = l5(t, this.size, 3);
-	e.uniform3fv(this.addr, n);
+	e.uniform1fv(this.addr, t);
 }
 function u7(e, t) {
-	let n = l5(t, this.size, 4);
-	e.uniform4fv(this.addr, n);
+	let n = d5(t, this.size, 2);
+	e.uniform2fv(this.addr, n);
 }
 function d7(e, t) {
-	let n = l5(t, this.size, 4);
-	e.uniformMatrix2fv(this.addr, !1, n);
+	let n = d5(t, this.size, 3);
+	e.uniform3fv(this.addr, n);
 }
 function f7(e, t) {
-	let n = l5(t, this.size, 9);
-	e.uniformMatrix3fv(this.addr, !1, n);
+	let n = d5(t, this.size, 4);
+	e.uniform4fv(this.addr, n);
 }
 function p7(e, t) {
-	let n = l5(t, this.size, 16);
-	e.uniformMatrix4fv(this.addr, !1, n);
+	let n = d5(t, this.size, 4);
+	e.uniformMatrix2fv(this.addr, !1, n);
 }
 function m7(e, t) {
-	e.uniform1iv(this.addr, t);
+	let n = d5(t, this.size, 9);
+	e.uniformMatrix3fv(this.addr, !1, n);
 }
 function h7(e, t) {
-	e.uniform2iv(this.addr, t);
+	let n = d5(t, this.size, 16);
+	e.uniformMatrix4fv(this.addr, !1, n);
 }
 function g7(e, t) {
-	e.uniform3iv(this.addr, t);
+	e.uniform1iv(this.addr, t);
 }
 function _7(e, t) {
-	e.uniform4iv(this.addr, t);
+	e.uniform2iv(this.addr, t);
 }
 function v7(e, t) {
-	e.uniform1uiv(this.addr, t);
+	e.uniform3iv(this.addr, t);
 }
 function y7(e, t) {
-	e.uniform2uiv(this.addr, t);
+	e.uniform4iv(this.addr, t);
 }
 function b7(e, t) {
-	e.uniform3uiv(this.addr, t);
+	e.uniform1uiv(this.addr, t);
 }
 function x7(e, t) {
+	e.uniform2uiv(this.addr, t);
+}
+function S7(e, t) {
+	e.uniform3uiv(this.addr, t);
+}
+function C7(e, t) {
 	e.uniform4uiv(this.addr, t);
 }
-function S7(e, t, n) {
-	let r = this.cache, i = t.length, a = f5(n, i), o;
-	u5(r, a) || (e.uniform1iv(this.addr, a), d5(r, a)), o = this.type === e.SAMPLER_2D_SHADOW ? t7(Ex) : Tx;
+function w7(e, t, n) {
+	let r = this.cache, i = t.length, a = m5(n, i), o;
+	f5(r, a) || (e.uniform1iv(this.addr, a), p5(r, a)), o = this.type === e.SAMPLER_2D_SHADOW ? r7(t5) : e5;
 	for (let e = 0; e !== i; ++e) n.setTexture2D(t[e] || o, a[e]);
 }
-function C7(e, t, n) {
-	let r = this.cache, i = t.length, a = f5(n, i);
-	u5(r, a) || (e.uniform1iv(this.addr, a), d5(r, a));
-	for (let e = 0; e !== i; ++e) n.setTexture3D(t[e] || n5, a[e]);
+function T7(e, t, n) {
+	let r = this.cache, i = t.length, a = m5(n, i);
+	f5(r, a) || (e.uniform1iv(this.addr, a), p5(r, a));
+	for (let e = 0; e !== i; ++e) n.setTexture3D(t[e] || i5, a[e]);
 }
-function w7(e, t, n) {
-	let r = this.cache, i = t.length, a = f5(n, i), o;
-	u5(r, a) || (e.uniform1iv(this.addr, a), d5(r, a)), o = this.type === e.SAMPLER_CUBE_SHADOW ? t7(e5) : r5;
+function E7(e, t, n) {
+	let r = this.cache, i = t.length, a = m5(n, i), o;
+	f5(r, a) || (e.uniform1iv(this.addr, a), p5(r, a)), o = this.type === e.SAMPLER_CUBE_SHADOW ? r7(n5) : a5;
 	for (let e = 0; e !== i; ++e) n.setTextureCube(t[e] || o, a[e]);
 }
-function T7(e, t, n) {
-	let r = this.cache, i = t.length, a = f5(n, i);
-	u5(r, a) || (e.uniform1iv(this.addr, a), d5(r, a));
-	for (let e = 0; e !== i; ++e) n.setTexture2DArray(t[e] || t5, a[e]);
+function e9(e, t, n) {
+	let r = this.cache, i = t.length, a = m5(n, i);
+	f5(r, a) || (e.uniform1iv(this.addr, a), p5(r, a));
+	for (let e = 0; e !== i; ++e) n.setTexture2DArray(t[e] || r5, a[e]);
 }
-function E7(e) {
+function t9(e) {
 	switch (e) {
-		case 5126: return s7;
-		case 35664: return c7;
-		case 35665: return l7;
-		case 35666: return u7;
-		case 35674: return d7;
-		case 35675: return f7;
-		case 35676: return p7;
+		case 5126: return l7;
+		case 35664: return u7;
+		case 35665: return d7;
+		case 35666: return f7;
+		case 35674: return p7;
+		case 35675: return m7;
+		case 35676: return h7;
 		case 5124:
-		case 35670: return m7;
+		case 35670: return g7;
 		case 35667:
-		case 35671: return h7;
+		case 35671: return _7;
 		case 35668:
-		case 35672: return g7;
+		case 35672: return v7;
 		case 35669:
-		case 35673: return _7;
-		case 5125: return v7;
-		case 36294: return y7;
-		case 36295: return b7;
-		case 36296: return x7;
+		case 35673: return y7;
+		case 5125: return b7;
+		case 36294: return x7;
+		case 36295: return S7;
+		case 36296: return C7;
 		case 35678:
 		case 36198:
 		case 36298:
 		case 36306:
-		case 35682: return S7;
+		case 35682: return w7;
 		case 35679:
 		case 36299:
-		case 36307: return C7;
+		case 36307: return T7;
 		case 35680:
 		case 36300:
 		case 36308:
-		case 36293: return w7;
+		case 36293: return E7;
 		case 36289:
 		case 36303:
 		case 36311:
-		case 36292: return T7;
+		case 36292: return e9;
 	}
 }
-var e9 = class {
+var n9 = class {
 	constructor(e, t, n) {
-		this.id = e, this.addr = n, this.cache = [], this.type = t.type, this.setValue = o7(t.type);
+		this.id = e, this.addr = n, this.cache = [], this.type = t.type, this.setValue = c7(t.type);
 	}
-}, t9 = class {
+}, r9 = class {
 	constructor(e, t, n) {
-		this.id = e, this.addr = n, this.cache = [], this.type = t.type, this.size = t.size, this.setValue = E7(t.type);
+		this.id = e, this.addr = n, this.cache = [], this.type = t.type, this.size = t.size, this.setValue = t9(t.type);
 	}
-}, n9 = class {
+}, i9 = class {
 	constructor(e) {
 		this.id = e, this.seq = [], this.map = {};
 	}
@@ -23640,31 +23783,31 @@ var e9 = class {
 			a.setValue(e, t[a.id], n);
 		}
 	}
-}, r9 = /(\w+)(\])?(\[|\.)?/g;
-function i9(e, t) {
+}, a9 = /(\w+)(\])?(\[|\.)?/g;
+function o9(e, t) {
 	e.seq.push(t), e.map[t.id] = t;
 }
-function a9(e, t, n) {
+function s9(e, t, n) {
 	let r = e.name, i = r.length;
-	for (r9.lastIndex = 0;;) {
-		let a = r9.exec(r), o = r9.lastIndex, s = a[1], c = a[2] === "]", l = a[3];
+	for (a9.lastIndex = 0;;) {
+		let a = a9.exec(r), o = a9.lastIndex, s = a[1], c = a[2] === "]", l = a[3];
 		if (c && (s |= 0), l === void 0 || l === "[" && o + 2 === i) {
-			i9(n, l === void 0 ? new e9(s, e, t) : new t9(s, e, t));
+			o9(n, l === void 0 ? new n9(s, e, t) : new r9(s, e, t));
 			break;
 		}
 		{
 			let e = n.map[s];
-			e === void 0 && (e = new n9(s), i9(n, e)), n = e;
+			e === void 0 && (e = new i9(s), o9(n, e)), n = e;
 		}
 	}
 }
-var o9 = class {
+var c9 = class {
 	constructor(e, t) {
 		this.seq = [], this.map = {};
 		let n = e.getProgramParameter(t, e.ACTIVE_UNIFORMS);
 		for (let r = 0; r < n; ++r) {
 			let n = e.getActiveUniform(t, r);
-			a9(n, e.getUniformLocation(t, n.name), this);
+			s9(n, e.getUniformLocation(t, n.name), this);
 		}
 		let r = [], i = [];
 		for (let t of this.seq) t.type === e.SAMPLER_2D_SHADOW || t.type === e.SAMPLER_CUBE_SHADOW || t.type === e.SAMPLER_2D_ARRAY_SHADOW ? r.push(t) : i.push(t);
@@ -23693,12 +23836,12 @@ var o9 = class {
 		return n;
 	}
 };
-function s9(e, t, n) {
+function l9(e, t, n) {
 	let r = e.createShader(t);
 	return e.shaderSource(r, n), e.compileShader(r), r;
 }
-var c9 = 37297, l9 = 0;
-function u9(e, t) {
+var u9 = 37297, d9 = 0;
+function f9(e, t) {
 	let n = e.split("\n"), r = [], i = Math.max(t - 6, 0), a = Math.min(t + 6, n.length);
 	for (let e = i; e < a; e++) {
 		let i = e + 1;
@@ -23706,27 +23849,27 @@ function u9(e, t) {
 	}
 	return r.join("\n");
 }
-var d9 = /*@__PURE__*/ new dg();
-function f9(e) {
-	hg._getMatrix(d9, hg.workingColorSpace, e);
-	let t = `mat3( ${d9.elements.map((e) => e.toFixed(4))} )`;
+var p9 = /*@__PURE__*/ new dg();
+function m9(e) {
+	hg._getMatrix(p9, hg.workingColorSpace, e);
+	let t = `mat3( ${p9.elements.map((e) => e.toFixed(4))} )`;
 	switch (hg.getTransfer(e)) {
 		case ih: return [t, "LinearTransferOETF"];
 		case ah: return [t, "sRGBTransferOETF"];
 		default: return gh("WebGLProgram: Unsupported color space: ", e), [t, "LinearTransferOETF"];
 	}
 }
-function p9(e, t, n) {
+function h9(e, t, n) {
 	let r = e.getShaderParameter(t, e.COMPILE_STATUS), i = (e.getShaderInfoLog(t) || "").trim();
 	if (r && i === "") return "";
 	let a = /ERROR: 0:(\d+)/.exec(i);
 	if (a) {
 		let r = parseInt(a[1]);
-		return n.toUpperCase() + "\n\n" + i + "\n\n" + u9(e.getShaderSource(t), r);
+		return n.toUpperCase() + "\n\n" + i + "\n\n" + f9(e.getShaderSource(t), r);
 	}
 	return i;
 }
-var m9 = {
+var g9 = {
 	1: "Linear",
 	2: "Reinhard",
 	3: "Cineon",
@@ -23734,8 +23877,8 @@ var m9 = {
 	6: "AgX",
 	7: "Neutral",
 	5: "Custom"
-}, h9 = /*@__PURE__*/ new Z();
-function g9(e) {
+}, _9 = /*@__PURE__*/ new Z();
+function v9(e) {
 	let t = [];
 	for (let n in e) {
 		let r = e[n];
@@ -23743,7 +23886,7 @@ function g9(e) {
 	}
 	return t.join("\n");
 }
-function _9(e, t) {
+function y9(e, t) {
 	let n = {}, r = e.getProgramParameter(t, e.ACTIVE_ATTRIBUTES);
 	for (let i = 0; i < r; i++) {
 		let r = e.getActiveAttrib(t, i), a = r.name, o = 1;
@@ -23755,35 +23898,35 @@ function _9(e, t) {
 	}
 	return n;
 }
-function v9(e) {
+function b9(e) {
 	return e !== "";
 }
-function y9(e, t) {
+function x9(e, t) {
 	let n = t.numSpotLightShadows + t.numSpotLightMaps - t.numSpotLightShadowsWithMaps;
 	return e.replace(/NUM_SUN_LIGHTS/g, t.numSunLights).replace(/NUM_DIR_LIGHTS/g, t.numDirLights).replace(/NUM_SPOT_LIGHTS/g, t.numSpotLights).replace(/NUM_SPOT_LIGHT_MAPS/g, t.numSpotLightMaps).replace(/NUM_SPOT_LIGHT_COORDS/g, n).replace(/NUM_RECT_AREA_LIGHTS/g, t.numRectAreaLights).replace(/NUM_POINT_LIGHTS/g, t.numPointLights).replace(/NUM_HEMI_LIGHTS/g, t.numHemiLights).replace(/NUM_SUN_LIGHT_SHADOWS/g, t.numSunLightShadows).replace(/NUM_DIR_LIGHT_SHADOWS/g, t.numDirLightShadows).replace(/NUM_SPOT_LIGHT_SHADOWS_WITH_MAPS/g, t.numSpotLightShadowsWithMaps).replace(/NUM_SPOT_LIGHT_SHADOWS/g, t.numSpotLightShadows).replace(/NUM_POINT_LIGHT_SHADOWS/g, t.numPointLightShadows).replace(/NUM_LIGHT_PROBE_GRIDS/g, t.numLightProbeGrids);
 }
-function b9(e, t) {
+function S9(e, t) {
 	return e.replace(/NUM_CLIPPING_PLANES/g, t.numClippingPlanes).replace(/UNION_CLIPPING_PLANES/g, t.numClippingPlanes - t.numClipIntersection);
 }
-var x9 = /^[ \t]*#include +<([\w\d./]+)>/gm;
-function S9(e) {
-	return e.replace(x9, C9);
+var C9 = /^[ \t]*#include +<([\w\d./]+)>/gm;
+function w9(e) {
+	return e.replace(C9, T9);
 }
-function C9(e, t) {
-	let n = g8[t];
+function T9(e, t) {
+	let n = v8[t];
 	if (n === void 0) throw Error("THREE.WebGLProgram: Can not resolve #include <" + t + ">");
-	return S9(n);
+	return w9(n);
 }
-var w9 = /#pragma unroll_loop_start\s+for\s*\(\s*int\s+i\s*=\s*(\d+)\s*;\s*i\s*<\s*(\d+)\s*;\s*i\s*\+\+\s*\)\s*{([\s\S]+?)}\s+#pragma unroll_loop_end/g;
-function T9(e) {
-	return e.replace(w9, E9);
+var E9 = /#pragma unroll_loop_start\s+for\s*\(\s*int\s+i\s*=\s*(\d+)\s*;\s*i\s*<\s*(\d+)\s*;\s*i\s*\+\+\s*\)\s*{([\s\S]+?)}\s+#pragma unroll_loop_end/g;
+function eS(e) {
+	return e.replace(E9, tS);
 }
-function E9(e, t, n, r) {
+function tS(e, t, n, r) {
 	let i = "";
 	for (let e = parseInt(t); e < parseInt(n); e++) i += r.replace(/\[\s*i\s*\]/g, "[ " + e + " ]").replace(/UNROLLED_LOOP_INDEX/g, e);
 	return i;
 }
-function eS(e) {
+function nS(e) {
 	let t = `precision ${e.precision} float;
 	precision ${e.precision} int;
 	precision ${e.precision} sampler2D;
@@ -23804,28 +23947,28 @@ function eS(e) {
 	`;
 	return e.precision === "highp" ? t += "\n#define HIGH_PRECISION" : e.precision === "mediump" ? t += "\n#define MEDIUM_PRECISION" : e.precision === "lowp" && (t += "\n#define LOW_PRECISION"), t;
 }
-var tS = {
+var rS = {
 	1: "SHADOWMAP_TYPE_PCF",
 	3: "SHADOWMAP_TYPE_VSM"
-}, nS = { 302: "ENVMAP_MODE_REFRACTION" }, rS = {
+}, iS = { 302: "ENVMAP_MODE_REFRACTION" }, aS = {
 	0: "ENVMAP_BLENDING_MULTIPLY",
 	1: "ENVMAP_BLENDING_MIX",
 	2: "ENVMAP_BLENDING_ADD"
 };
-function iS(e, t, n, r) {
+function oS(e, t, n, r) {
 	let i = e.getContext(), a = n.defines, o = n.vertexShader, s = n.fragmentShader, c = function(e) {
-		return tS[e.shadowMapType] || "SHADOWMAP_TYPE_BASIC";
-	}(n), l = n.envMapPMREM === !0 ? "ENVMAP_TYPE_PMREM" : "ENVMAP_TYPE_CUBE", u = n.envMap === !1 ? "ENVMAP_MODE_REFLECTION" : nS[n.envMapMode] || "ENVMAP_MODE_REFLECTION", d = n.envMap === !1 ? "ENVMAP_BLENDING_NONE" : rS[n.combine] || "ENVMAP_BLENDING_NONE", f = [n.extensionClipCullDistance ? "#extension GL_ANGLE_clip_cull_distance : require" : "", n.extensionMultiDraw ? "#extension GL_ANGLE_multi_draw : require" : ""].filter(v9).join("\n"), p = g9(a), m = i.createProgram(), h, g, _ = n.glslVersion ? "#version " + n.glslVersion + "\n" : "";
+		return rS[e.shadowMapType] || "SHADOWMAP_TYPE_BASIC";
+	}(n), l = n.envMapPMREM === !0 ? "ENVMAP_TYPE_PMREM" : "ENVMAP_TYPE_CUBE", u = n.envMap === !1 ? "ENVMAP_MODE_REFLECTION" : iS[n.envMapMode] || "ENVMAP_MODE_REFLECTION", d = n.envMap === !1 ? "ENVMAP_BLENDING_NONE" : aS[n.combine] || "ENVMAP_BLENDING_NONE", f = [n.extensionClipCullDistance ? "#extension GL_ANGLE_clip_cull_distance : require" : "", n.extensionMultiDraw ? "#extension GL_ANGLE_multi_draw : require" : ""].filter(b9).join("\n"), p = v9(a), m = i.createProgram(), h, g, _ = n.glslVersion ? "#version " + n.glslVersion + "\n" : "";
 	n.isRawShaderMaterial ? ((h = [
 		"#define SHADER_TYPE " + n.shaderType,
 		"#define SHADER_NAME " + n.shaderName,
 		p
-	].filter(v9).join("\n")).length > 0 && (h += "\n"), (g = [
+	].filter(b9).join("\n")).length > 0 && (h += "\n"), (g = [
 		"#define SHADER_TYPE " + n.shaderType,
 		"#define SHADER_NAME " + n.shaderName,
 		p
-	].filter(v9).join("\n")).length > 0 && (g += "\n")) : (h = [
-		eS(n),
+	].filter(b9).join("\n")).length > 0 && (g += "\n")) : (h = [
+		nS(n),
 		"#define SHADER_TYPE " + n.shaderType,
 		"#define SHADER_NAME " + n.shaderName,
 		p,
@@ -23956,8 +24099,8 @@ function iS(e, t, n, r) {
 		"	attribute vec4 skinWeight;",
 		"#endif",
 		"\n"
-	].filter(v9).join("\n"), g = [
-		eS(n),
+	].filter(b9).join("\n"), g = [
+		nS(n),
 		"#define SHADER_TYPE " + n.shaderType,
 		"#define SHADER_NAME " + n.shaderName,
 		p,
@@ -24030,31 +24173,31 @@ function iS(e, t, n, r) {
 		"uniform vec3 cameraPosition;",
 		"uniform bool isOrthographic;",
 		n.toneMapping === 0 ? "" : "#define TONE_MAPPING",
-		n.toneMapping === 0 ? "" : g8.tonemapping_pars_fragment,
+		n.toneMapping === 0 ? "" : v8.tonemapping_pars_fragment,
 		n.toneMapping === 0 ? "" : function(e, t) {
-			let n = m9[t];
+			let n = g9[t];
 			return n === void 0 ? (gh("WebGLProgram: Unsupported toneMapping:", t), "vec3 toneMapping( vec3 color ) { return LinearToneMapping( color ); }") : "vec3 toneMapping( vec3 color ) { return " + n + "ToneMapping( color ); }";
 		}("toneMapping", n.toneMapping),
 		n.dithering ? "#define DITHERING" : "",
 		n.opaque ? "#define OPAQUE" : "",
-		g8.colorspace_pars_fragment,
+		v8.colorspace_pars_fragment,
 		function(e, t) {
-			let n = f9(t);
+			let n = m9(t);
 			return [
 				`vec4 ${e}( vec4 value ) {`,
 				`	return ${n[1]}( vec4( ${n[0]} * value.rgb, value.a ) );`,
 				"}"
 			].join("\n");
 		}("linearToOutputTexel", n.outputColorSpace),
-		(hg.getLuminanceCoefficients(h9), [
+		(hg.getLuminanceCoefficients(_9), [
 			"float luminance( const in vec3 rgb ) {",
-			`	const vec3 weights = vec3( ${h9.x.toFixed(4)}, ${h9.y.toFixed(4)}, ${h9.z.toFixed(4)} );`,
+			`	const vec3 weights = vec3( ${_9.x.toFixed(4)}, ${_9.y.toFixed(4)}, ${_9.z.toFixed(4)} );`,
 			"	return dot( weights, rgb );",
 			"}"
 		].join("\n")),
 		n.useDepthPacking ? "#define DEPTH_PACKING " + n.depthPacking : "",
 		"\n"
-	].filter(v9).join("\n")), o = S9(o), o = y9(o, n), o = b9(o, n), s = S9(s), s = y9(s, n), s = b9(s, n), o = T9(o), s = T9(s), n.isRawShaderMaterial !== !0 && (_ = "#version 300 es\n", h = [
+	].filter(b9).join("\n")), o = w9(o), o = x9(o, n), o = S9(o, n), s = w9(s), s = x9(s, n), s = S9(s, n), o = eS(o), s = eS(s), n.isRawShaderMaterial !== !0 && (_ = "#version 300 es\n", h = [
 		f,
 		"#define attribute in",
 		"#define varying out",
@@ -24074,7 +24217,7 @@ function iS(e, t, n, r) {
 		"#define texture2DProjGradEXT textureProjGrad",
 		"#define textureCubeGradEXT textureGrad"
 	].join("\n") + "\n" + g);
-	let v = _ + h + o, y = _ + g + s, b = s9(i, i.VERTEX_SHADER, v), x = s9(i, i.FRAGMENT_SHADER, y);
+	let v = _ + h + o, y = _ + g + s, b = l9(i, i.VERTEX_SHADER, v), x = l9(i, i.FRAGMENT_SHADER, y);
 	i.attachShader(m, b), i.attachShader(m, x), n.index0AttributeName === void 0 ? n.hasPositionAttribute === !0 && i.bindAttribLocation(m, 0, "position") : i.bindAttribLocation(m, 0, n.index0AttributeName), i.linkProgram(m);
 	function S(t) {
 		if (e.debug.checkShaderErrors) {
@@ -24082,7 +24225,7 @@ function iS(e, t, n, r) {
 			if (i.getProgramParameter(m, i.LINK_STATUS) === !1) {
 				if (l = !1, typeof e.debug.onShaderError == "function") e.debug.onShaderError(i, m, b, x);
 				else {
-					let e = p9(i, b, "vertex"), n = p9(i, x, "fragment");
+					let e = h9(i, b, "vertex"), n = h9(i, x, "fragment");
 					_h("WebGLProgram: Shader Error " + i.getError() + " - VALIDATE_STATUS " + i.getProgramParameter(m, i.VALIDATE_STATUS) + "\n\nMaterial Name: " + t.name + "\nMaterial Type: " + t.type + "\n\nProgram Info Log: " + o + "\n" + e + "\n" + n);
 				}
 			} else o === "" ? (s === "" || c === "") && (u = !1) : gh("WebGLProgram: Program Info Log:", o);
@@ -24099,7 +24242,7 @@ function iS(e, t, n, r) {
 				}
 			});
 		}
-		i.deleteShader(b), i.deleteShader(x), C = new o9(i, m), w = _9(i, m);
+		i.deleteShader(b), i.deleteShader(x), C = new c9(i, m), w = y9(i, m);
 	}
 	let C;
 	this.getUniforms = function() {
@@ -24111,12 +24254,12 @@ function iS(e, t, n, r) {
 	};
 	let T = n.rendererExtensionParallelShaderCompile === !1;
 	return this.isReady = function() {
-		return T === !1 && (T = i.getProgramParameter(m, c9)), T;
+		return T === !1 && (T = i.getProgramParameter(m, u9)), T;
 	}, this.destroy = function() {
 		r.releaseStatesOfProgram(this), i.deleteProgram(m), this.program = void 0;
-	}, this.type = n.shaderType, this.name = n.shaderName, this.id = l9++, this.cacheKey = t, this.usedTimes = 1, this.program = m, this.vertexShader = b, this.fragmentShader = x, this;
+	}, this.type = n.shaderType, this.name = n.shaderName, this.id = d9++, this.cacheKey = t, this.usedTimes = 1, this.program = m, this.vertexShader = b, this.fragmentShader = x, this;
 }
-var aS = 0, oS = class {
+var sS = 0, cS = class {
 	constructor() {
 		this.shaderCache = /* @__PURE__ */ new Map(), this.materialCache = /* @__PURE__ */ new Map();
 	}
@@ -24144,15 +24287,15 @@ var aS = 0, oS = class {
 	}
 	_getShaderStage(e) {
 		let t = this.shaderCache, n = t.get(e);
-		return n === void 0 && (n = new sS(e), t.set(e, n)), n;
+		return n === void 0 && (n = new lS(e), t.set(e, n)), n;
 	}
-}, sS = class {
+}, lS = class {
 	constructor(e) {
-		this.id = aS++, this.code = e, this.usedTimes = 0;
+		this.id = sS++, this.code = e, this.usedTimes = 0;
 	}
 };
-function cS(e, t, n, r, i, a) {
-	let o = new h_(), s = new oS(), c = /* @__PURE__ */ new Set(), l = [], u = /* @__PURE__ */ new Map(), d = r.logarithmicDepthBuffer, f = {
+function uS(e, t, n, r, i, a) {
+	let o = new h_(), s = new cS(), c = /* @__PURE__ */ new Set(), l = [], u = /* @__PURE__ */ new Map(), d = r.logarithmicDepthBuffer, f = {
 		MeshDepthMaterial: "depth",
 		MeshDistanceMaterial: "distance",
 		MeshNormalMaterial: "normal",
@@ -24185,7 +24328,7 @@ function cS(e, t, n, r, i, a) {
 			i.precision !== null && (C = r.getMaxPrecision(i.precision)) !== i.precision && gh("WebGLProgram.getParameters:", i.precision, "not supported, using", C, "instead.");
 			let w = v.morphAttributes.position || v.morphAttributes.normal || v.morphAttributes.color, T = w === void 0 ? 0 : w.length, E = 0, D, O, k, A;
 			if (v.morphAttributes.position !== void 0 && (E = 1), v.morphAttributes.normal !== void 0 && (E = 2), v.morphAttributes.color !== void 0 && (E = 3), S) {
-				let e = _8[S];
+				let e = y8[S];
 				D = e.vertexShader, O = e.fragmentShader;
 			} else {
 				D = i.vertexShader, O = i.fragmentShader;
@@ -24345,14 +24488,14 @@ function cS(e, t, n, r, i, a) {
 		getUniforms: function(e) {
 			let t = f[e.type], n;
 			if (t) {
-				let e = _8[t];
-				n = E3.clone(e.uniforms);
+				let e = y8[t];
+				n = t6.clone(e.uniforms);
 			} else n = e.uniforms;
 			return n;
 		},
 		acquireProgram: function(t, n) {
 			let r = u.get(n);
-			return r === void 0 ? (r = new iS(e, n, t, i), l.push(r), u.set(n, r)) : ++r.usedTimes, r;
+			return r === void 0 ? (r = new oS(e, n, t, i), l.push(r), u.set(n, r)) : ++r.usedTimes, r;
 		},
 		releaseProgram: function(e) {
 			if (--e.usedTimes === 0) {
@@ -24369,7 +24512,7 @@ function cS(e, t, n, r, i, a) {
 		}
 	};
 }
-function lS() {
+function dS() {
 	let e = /* @__PURE__ */ new WeakMap();
 	return {
 		has: function(t) {
@@ -24390,13 +24533,13 @@ function lS() {
 		}
 	};
 }
-function uS(e, t) {
+function fS(e, t) {
 	return e.groupOrder === t.groupOrder ? e.renderOrder === t.renderOrder ? e.material.id === t.material.id ? e.materialVariant === t.materialVariant ? e.z === t.z ? e.id - t.id : e.z - t.z : e.materialVariant - t.materialVariant : e.material.id - t.material.id : e.renderOrder - t.renderOrder : e.groupOrder - t.groupOrder;
 }
-function dS(e, t) {
+function pS(e, t) {
 	return e.groupOrder === t.groupOrder ? e.renderOrder === t.renderOrder ? e.z === t.z ? e.id - t.id : t.z - e.z : e.renderOrder - t.renderOrder : e.groupOrder - t.groupOrder;
 }
-function fS() {
+function mS() {
 	let e = [], t = 0, n = [], r = [], i = [];
 	function a(e) {
 		let t = 0;
@@ -24440,23 +24583,23 @@ function fS() {
 			}
 		},
 		sort: function(e, t) {
-			n.length > 1 && n.sort(e || uS), r.length > 1 && r.sort(t || dS), i.length > 1 && i.sort(t || dS);
+			n.length > 1 && n.sort(e || fS), r.length > 1 && r.sort(t || pS), i.length > 1 && i.sort(t || pS);
 		}
 	};
 }
-function pS() {
+function hS() {
 	let e = /* @__PURE__ */ new WeakMap();
 	return {
 		get: function(t, n) {
 			let r = e.get(t), i;
-			return r === void 0 ? (i = new fS(), e.set(t, [i])) : n >= r.length ? (i = new fS(), r.push(i)) : i = r[n], i;
+			return r === void 0 ? (i = new mS(), e.set(t, [i])) : n >= r.length ? (i = new mS(), r.push(i)) : i = r[n], i;
 		},
 		dispose: function() {
 			e = /* @__PURE__ */ new WeakMap();
 		}
 	};
 }
-function mS() {
+function gS() {
 	let e = {};
 	return { get: function(t) {
 		if (e[t.id] !== void 0) return e[t.id];
@@ -24505,7 +24648,7 @@ function mS() {
 		return e[t.id] = n, n;
 	} };
 }
-function hS() {
+function _S() {
 	let e = {};
 	return { get: function(t) {
 		if (e[t.id] !== void 0) return e[t.id];
@@ -24535,12 +24678,12 @@ function hS() {
 		return e[t.id] = n, n;
 	} };
 }
-var gS = 0;
-function _S(e, t) {
+var vS = 0;
+function yS(e, t) {
 	return (t.castShadow ? 2 : 0) - (e.castShadow ? 2 : 0) + +!!t.map - !!e.map;
 }
-function vS(e) {
-	let t = new mS(), n = hS(), r = {
+function bS(e) {
+	let t = new gS(), n = _S(), r = {
 		version: 0,
 		hash: {
 			sunLength: -1,
@@ -24594,7 +24737,7 @@ function vS(e) {
 			let a = 0, o = 0, s = 0;
 			for (let e = 0; e < 9; e++) r.probe[e].set(0, 0, 0);
 			let c = 0, l = 0, u = 0, d = 0, f = 0, p = 0, m = 0, h = 0, g = 0, _ = 0, v = 0, y = 0, b = 0, x = 0;
-			i.sort(_S);
+			i.sort(yS);
 			for (let e = 0, S = i.length; e < S; e++) {
 				let S = i[e], C = S.color, w = S.intensity, T = S.distance, E = null;
 				if (S.shadow && S.shadow.map && (E = S.shadow.map.texture.format === 1030 ? S.shadow.map.texture : S.shadow.map.depthTexture || S.shadow.map.texture), S.isAmbientLight) a += C.r * w, o += C.g * w, s += C.b * w;
@@ -24644,7 +24787,7 @@ function vS(e) {
 			}
 			m > 0 && (e.has("OES_texture_float_linear") === !0 ? (r.rectAreaLTC1 = Q.LTC_FLOAT_1, r.rectAreaLTC2 = Q.LTC_FLOAT_2) : (r.rectAreaLTC1 = Q.LTC_HALF_1, r.rectAreaLTC2 = Q.LTC_HALF_2)), r.ambient[0] = a, r.ambient[1] = o, r.ambient[2] = s;
 			let S = r.hash;
-			(S.sunLength !== c || S.directionalLength !== d || S.pointLength !== f || S.spotLength !== p || S.rectAreaLength !== m || S.hemiLength !== h || S.numSunShadows !== l || S.numDirectionalShadows !== g || S.numPointShadows !== _ || S.numSpotShadows !== v || S.numSpotMaps !== y || S.numLightProbes !== x) && (r.sun.length = c, r.directional.length = d, r.spot.length = p, r.rectArea.length = m, r.point.length = f, r.hemi.length = h, r.sunShadow.length = l, r.sunShadowMap.length = l, r.sunShadowMatrix.length = u, r.sunShadowCascade.length = u, r.directionalShadow.length = g, r.directionalShadowMap.length = g, r.directionalShadowMatrix.length = g, r.pointShadow.length = _, r.pointShadowMap.length = _, r.pointShadowMatrix.length = _, r.spotShadow.length = v, r.spotShadowMap.length = v, r.spotLightMatrix.length = v + y - b, r.spotLightMap.length = y, r.numSpotLightShadowsWithMaps = b, r.numLightProbes = x, S.sunLength = c, S.directionalLength = d, S.pointLength = f, S.spotLength = p, S.rectAreaLength = m, S.hemiLength = h, S.numSunShadows = l, S.numDirectionalShadows = g, S.numPointShadows = _, S.numSpotShadows = v, S.numSpotMaps = y, S.numLightProbes = x, r.version = gS++);
+			(S.sunLength !== c || S.directionalLength !== d || S.pointLength !== f || S.spotLength !== p || S.rectAreaLength !== m || S.hemiLength !== h || S.numSunShadows !== l || S.numDirectionalShadows !== g || S.numPointShadows !== _ || S.numSpotShadows !== v || S.numSpotMaps !== y || S.numLightProbes !== x) && (r.sun.length = c, r.directional.length = d, r.spot.length = p, r.rectArea.length = m, r.point.length = f, r.hemi.length = h, r.sunShadow.length = l, r.sunShadowMap.length = l, r.sunShadowMatrix.length = u, r.sunShadowCascade.length = u, r.directionalShadow.length = g, r.directionalShadowMap.length = g, r.directionalShadowMatrix.length = g, r.pointShadow.length = _, r.pointShadowMap.length = _, r.pointShadowMatrix.length = _, r.spotShadow.length = v, r.spotShadowMap.length = v, r.spotLightMatrix.length = v + y - b, r.spotLightMap.length = y, r.numSpotLightShadowsWithMaps = b, r.numLightProbes = x, S.sunLength = c, S.directionalLength = d, S.pointLength = f, S.spotLength = p, S.rectAreaLength = m, S.hemiLength = h, S.numSunShadows = l, S.numDirectionalShadows = g, S.numPointShadows = _, S.numSpotShadows = v, S.numSpotMaps = y, S.numLightProbes = x, r.version = vS++);
 		},
 		setupView: function(e, t) {
 			let n = 0, s = 0, c = 0, l = 0, u = 0, d = 0, f = t.matrixWorldInverse;
@@ -24674,8 +24817,8 @@ function vS(e) {
 		state: r
 	};
 }
-function yS(e) {
-	let t = new vS(e), n = [], r = [], i = [], a = {
+function xS(e) {
+	let t = new bS(e), n = [], r = [], i = [], a = {
 		lightsArray: n,
 		shadowsArray: r,
 		lightProbeGridArray: i,
@@ -24703,47 +24846,47 @@ function yS(e) {
 		}
 	};
 }
-function bS(e) {
+function SS(e) {
 	let t = /* @__PURE__ */ new WeakMap();
 	return {
 		get: function(n, r = 0) {
 			let i = t.get(n), a;
-			return i === void 0 ? (a = new yS(e), t.set(n, [a])) : r >= i.length ? (a = new yS(e), i.push(a)) : a = i[r], a;
+			return i === void 0 ? (a = new xS(e), t.set(n, [a])) : r >= i.length ? (a = new xS(e), i.push(a)) : a = i[r], a;
 		},
 		dispose: function() {
 			t = /* @__PURE__ */ new WeakMap();
 		}
 	};
 }
-var xS = "void main() {\n	gl_Position = vec4( position, 1.0 );\n}", SS = "uniform sampler2D shadow_pass;\nuniform vec2 resolution;\nuniform float radius;\nvoid main() {\n	const float samples = float( VSM_SAMPLES );\n	float mean = 0.0;\n	float squared_mean = 0.0;\n	float uvStride = samples <= 1.0 ? 0.0 : 2.0 / ( samples - 1.0 );\n	float uvStart = samples <= 1.0 ? 0.0 : - 1.0;\n	for ( float i = 0.0; i < samples; i ++ ) {\n		float uvOffset = uvStart + i * uvStride;\n		#ifdef HORIZONTAL_PASS\n			vec2 distribution = texture2D( shadow_pass, ( gl_FragCoord.xy + vec2( uvOffset, 0.0 ) * radius ) / resolution ).rg;\n			mean += distribution.x;\n			squared_mean += distribution.y * distribution.y + distribution.x * distribution.x;\n		#else\n			float depth = texture2D( shadow_pass, ( gl_FragCoord.xy + vec2( 0.0, uvOffset ) * radius ) / resolution ).r;\n			mean += depth;\n			squared_mean += depth * depth;\n		#endif\n	}\n	mean = mean / samples;\n	squared_mean = squared_mean / samples;\n	float std_dev = sqrt( max( 0.0, squared_mean - mean * mean ) );\n	gl_FragColor = vec4( mean, std_dev, 0.0, 1.0 );\n}", CS = [
+var CS = "void main() {\n	gl_Position = vec4( position, 1.0 );\n}", wS = "uniform sampler2D shadow_pass;\nuniform vec2 resolution;\nuniform float radius;\nvoid main() {\n	const float samples = float( VSM_SAMPLES );\n	float mean = 0.0;\n	float squared_mean = 0.0;\n	float uvStride = samples <= 1.0 ? 0.0 : 2.0 / ( samples - 1.0 );\n	float uvStart = samples <= 1.0 ? 0.0 : - 1.0;\n	for ( float i = 0.0; i < samples; i ++ ) {\n		float uvOffset = uvStart + i * uvStride;\n		#ifdef HORIZONTAL_PASS\n			vec2 distribution = texture2D( shadow_pass, ( gl_FragCoord.xy + vec2( uvOffset, 0.0 ) * radius ) / resolution ).rg;\n			mean += distribution.x;\n			squared_mean += distribution.y * distribution.y + distribution.x * distribution.x;\n		#else\n			float depth = texture2D( shadow_pass, ( gl_FragCoord.xy + vec2( 0.0, uvOffset ) * radius ) / resolution ).r;\n			mean += depth;\n			squared_mean += depth * depth;\n		#endif\n	}\n	mean = mean / samples;\n	squared_mean = squared_mean / samples;\n	float std_dev = sqrt( max( 0.0, squared_mean - mean * mean ) );\n	gl_FragColor = vec4( mean, std_dev, 0.0, 1.0 );\n}", TS = [
 	/*@__PURE__*/ new Z(1, 0, 0),
 	/*@__PURE__*/ new Z(-1, 0, 0),
 	/*@__PURE__*/ new Z(0, 1, 0),
 	/*@__PURE__*/ new Z(0, -1, 0),
 	/*@__PURE__*/ new Z(0, 0, 1),
 	/*@__PURE__*/ new Z(0, 0, -1)
-], wS = [
+], ES = [
 	/*@__PURE__*/ new Z(0, -1, 0),
 	/*@__PURE__*/ new Z(0, -1, 0),
 	/*@__PURE__*/ new Z(0, 0, 1),
 	/*@__PURE__*/ new Z(0, 0, -1),
 	/*@__PURE__*/ new Z(0, -1, 0),
 	/*@__PURE__*/ new Z(0, -1, 0)
-], TS = /*@__PURE__*/ new i_(), ES = /*@__PURE__*/ new Z(), eC = /*@__PURE__*/ new Z();
-function tC(e, t, n) {
-	let r = new fy(), i = new X(), a = new X(), o = new Eg(), s = new a6(), c = new o6(), l = {}, u = n.maxTextureSize, d = {
+], eC = /*@__PURE__*/ new i_(), tC = /*@__PURE__*/ new Z(), nC = /*@__PURE__*/ new Z();
+function rC(e, t, n) {
+	let r = new fy(), i = new X(), a = new X(), o = new Eg(), s = new s6(), c = new c6(), l = {}, u = n.maxTextureSize, d = {
 		0: 1,
 		1: 0,
 		2: 2
-	}, f = new n6({
+	}, f = new i6({
 		defines: { VSM_SAMPLES: 8 },
 		uniforms: {
 			shadow_pass: { value: null },
 			resolution: { value: new X() },
 			radius: { value: 4 }
 		},
-		vertexShader: xS,
-		fragmentShader: SS
+		vertexShader: CS,
+		fragmentShader: wS
 	}), p = f.clone();
 	p.defines.HORIZONTAL_PASS = 1;
 	let m = new cv();
@@ -24794,7 +24937,7 @@ function tC(e, t, n) {
 						magFilter: pf,
 						generateMipmaps: !1
 					}), d.map.texture.name = l.name + ".shadowMap", d.map.depthTexture = new t2(i.x, i.y, Sf), d.map.depthTexture.name = l.name + ".shadowMapDepth", d.map.depthTexture.format = ap, d.map.depthTexture.compareFunction = null, d.map.depthTexture.minFilter = uf, d.map.depthTexture.magFilter = uf;
-				} else l.isPointLight ? (d.map = new E8(i.x), d.map.depthTexture = new n2(i.x, xf)) : (d.map = new t_(i.x, i.y), d.map.depthTexture = new t2(i.x, i.y, xf)), d.map.depthTexture.name = l.name + ".shadowMap", d.map.depthTexture.format = ap, this.type === 1 ? (d.map.depthTexture.compareFunction = h ? 518 : 515, d.map.depthTexture.minFilter = pf, d.map.depthTexture.magFilter = pf) : (d.map.depthTexture.compareFunction = null, d.map.depthTexture.minFilter = uf, d.map.depthTexture.magFilter = uf);
+				} else l.isPointLight ? (d.map = new tx(i.x), d.map.depthTexture = new n2(i.x, xf)) : (d.map = new t_(i.x, i.y), d.map.depthTexture = new t2(i.x, i.y, xf)), d.map.depthTexture.name = l.name + ".shadowMap", d.map.depthTexture.format = ap, this.type === 1 ? (d.map.depthTexture.compareFunction = h ? 518 : 515, d.map.depthTexture.minFilter = pf, d.map.depthTexture.magFilter = pf) : (d.map.depthTexture.compareFunction = null, d.map.depthTexture.minFilter = uf, d.map.depthTexture.magFilter = uf);
 				d.camera.updateProjectionMatrix();
 			}
 			d.map.isWebGLCubeRenderTarget !== !0 && (d.map.width !== i.x || d.map.height !== i.y) && d.map.setSize(i.x, i.y);
@@ -24805,7 +24948,7 @@ function tC(e, t, n) {
 				let i = d.getCamera(t);
 				if (l.isPointLight) {
 					let e = d.camera, n = d.matrix, r = l.distance || e.far;
-					r !== e.far && (e.far = r, e.updateProjectionMatrix()), ES.setFromMatrixPosition(l.matrixWorld), e.position.copy(ES), eC.copy(e.position), eC.add(CS[t]), e.up.copy(wS[t]), e.lookAt(eC), e.updateMatrixWorld(), n.makeTranslation(-ES.x, -ES.y, -ES.z), TS.multiplyMatrices(e.projectionMatrix, e.matrixWorldInverse), d._frustum.setFromProjectionMatrix(TS, e.coordinateSystem, e.reversedDepth);
+					r !== e.far && (e.far = r, e.updateProjectionMatrix()), tC.setFromMatrixPosition(l.matrixWorld), e.position.copy(tC), nC.copy(e.position), nC.add(TS[t]), e.up.copy(ES[t]), e.lookAt(nC), e.updateMatrixWorld(), n.makeTranslation(-tC.x, -tC.y, -tC.z), eC.multiplyMatrices(e.projectionMatrix, e.matrixWorldInverse), d._frustum.setFromProjectionMatrix(eC, e.coordinateSystem, e.reversedDepth);
 				}
 				if (d.map.isWebGLCubeRenderTarget) e.setRenderTarget(d.map, t), e.clear();
 				else {
@@ -24871,7 +25014,7 @@ function tC(e, t, n) {
 		}
 	}
 }
-function nC(e, t) {
+function iC(e, t) {
 	let n = new function() {
 		let t = !1, n = new Eg(), r = null, i = new Eg(0, 0, 0, 0);
 		return {
@@ -25217,7 +25360,7 @@ function nC(e, t) {
 		}
 	};
 }
-function rC(e, t, n, r, i, a, o) {
+function aC(e, t, n, r, i, a, o) {
 	let s = t.has("WEBGL_multisampled_render_to_texture") ? t.get("WEBGL_multisampled_render_to_texture") : null, c = typeof navigator > "u" ? !1 : /OculusBrowser/g.test(navigator.userAgent), l = new X(), u = /* @__PURE__ */ new WeakMap(), d = /* @__PURE__ */ new Set(), f, p = /* @__PURE__ */ new WeakMap(), m = /* @__PURE__ */ new Set(), h = new FinalizationRegistry((e) => m.delete(e)), g = !1;
 	try {
 		g = typeof OffscreenCanvas < "u" && new OffscreenCanvas(1, 1).getContext("2d") !== null;
@@ -25452,7 +25595,7 @@ function rC(e, t, n, r, i, a, o) {
 							if (_) {
 								if (T) {
 									if (o.layerUpdates.size > 0) {
-										let t = f8(h.width, h.height, o.format, o.type);
+										let t = m8(h.width, h.height, o.format, o.type);
 										for (let a of o.layerUpdates) {
 											let o = h.data.subarray(a * t / h.data.BYTES_PER_ELEMENT, (a + 1) * t / h.data.BYTES_PER_ELEMENT);
 											n.compressedTexSubImage3D(e.TEXTURE_2D_ARRAY, i, 0, 0, a, h.width, h.height, 1, r, o);
@@ -25471,7 +25614,7 @@ function rC(e, t, n, r, i, a, o) {
 				if (_) {
 					if (x && n.texStorage3D(e.TEXTURE_2D_ARRAY, E, m, t.width, t.height, t.depth), T) {
 						if (o.layerUpdates.size > 0) {
-							let i = f8(t.width, t.height, o.format, o.type);
+							let i = m8(t.width, t.height, o.format, o.type);
 							for (let a of o.layerUpdates) {
 								let o = t.data.subarray(a * i / t.data.BYTES_PER_ELEMENT, (a + 1) * i / t.data.BYTES_PER_ELEMENT);
 								n.texSubImage3D(e.TEXTURE_2D_ARRAY, 0, 0, 0, a, t.width, t.height, 1, r, p, o);
@@ -25759,7 +25902,7 @@ function rC(e, t, n, r, i, a, o) {
 		m.clear(), d.clear();
 	};
 }
-function iC(e, t) {
+function oC(e, t) {
 	return { convert: function(n, r = "") {
 		let i, a = hg.getTransfer(r);
 		if (n === 1009) return e.UNSIGNED_BYTE;
@@ -25853,7 +25996,7 @@ function iC(e, t) {
 		return n === 1020 ? e.UNSIGNED_INT_24_8 : e[n] === void 0 ? null : e[n];
 	} };
 }
-var aC = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", oC = "\nuniform sampler2DArray depthColor;\nuniform float depthWidth;\nuniform float depthHeight;\n\nvoid main() {\n\n	vec2 coord = vec2( gl_FragCoord.x / depthWidth, gl_FragCoord.y / depthHeight );\n\n	if ( coord.x >= 1.0 ) {\n\n		gl_FragDepth = texture( depthColor, vec3( coord.x - 1.0, coord.y, 1 ) ).r;\n\n	} else {\n\n		gl_FragDepth = texture( depthColor, vec3( coord.x, coord.y, 0 ) ).r;\n\n	}\n\n}", sC = class {
+var sC = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", cC = "\nuniform sampler2DArray depthColor;\nuniform float depthWidth;\nuniform float depthHeight;\n\nvoid main() {\n\n	vec2 coord = vec2( gl_FragCoord.x / depthWidth, gl_FragCoord.y / depthHeight );\n\n	if ( coord.x >= 1.0 ) {\n\n		gl_FragDepth = texture( depthColor, vec3( coord.x - 1.0, coord.y, 1 ) ).r;\n\n	} else {\n\n		gl_FragDepth = texture( depthColor, vec3( coord.x, coord.y, 0 ) ).r;\n\n	}\n\n}", lC = class {
 	constructor() {
 		this.texture = null, this.mesh = null, this.depthNear = 0, this.depthFar = 0;
 	}
@@ -25865,16 +26008,16 @@ var aC = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", oC = "
 	}
 	getMesh(e) {
 		if (this.texture !== null && this.mesh === null) {
-			let t = e.cameras[0].viewport, n = new n6({
-				vertexShader: aC,
-				fragmentShader: oC,
+			let t = e.cameras[0].viewport, n = new i6({
+				vertexShader: sC,
+				fragmentShader: cC,
 				uniforms: {
 					depthColor: { value: this.texture },
 					depthWidth: { value: t.z },
 					depthHeight: { value: t.w }
 				}
 			});
-			this.mesh = new ay(new _3(20, 20), n);
+			this.mesh = new ay(new v3(20, 20), n);
 		}
 		return this.mesh;
 	}
@@ -25884,14 +26027,14 @@ var aC = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", oC = "
 	getDepthTexture() {
 		return this.texture;
 	}
-}, cC = class extends xh {
+}, uC = class extends xh {
 	constructor(e, t) {
 		super();
-		let n = this, r = null, i = 1, a = null, o = "local-floor", s = 1, c = null, l = null, u = null, d = null, f = null, p = null, m = typeof XRWebGLBinding < "u", h = new sC(), g = {}, _ = t.getContextAttributes(), v = null, y = null, b = [], x = [], S = new X(), C = null, w = null, T = new pb();
+		let n = this, r = null, i = 1, a = null, o = "local-floor", s = 1, c = null, l = null, u = null, d = null, f = null, p = null, m = typeof XRWebGLBinding < "u", h = new lC(), g = {}, _ = t.getContextAttributes(), v = null, y = null, b = [], x = [], S = new X(), C = null, w = null, T = new hb();
 		T.viewport = new Eg();
-		let E = new pb();
+		let E = new hb();
 		E.viewport = new Eg();
-		let D = [T, E], O = new Cb(), k = null, A = null;
+		let D = [T, E], O = new Tb(), k = null, A = null;
 		this.cameraAutoUpdate = !0, this.enabled = !1, this.isPresenting = !1, this.getController = function(e) {
 			let t = b[e];
 			return t === void 0 && (t = new s1(), b[e] = t), t.getTargetRaySpace();
@@ -26045,7 +26188,7 @@ var aC = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", oC = "
 		}, this.getCameraTexture = function(e) {
 			return g[e];
 		};
-		let I = null, L = new m8();
+		let I = null, L = new g8();
 		L.setAnimationLoop(function(t, i) {
 			if (l = i.getViewerPose(c || a), p = i, l !== null) {
 				let t = l.views;
@@ -26060,7 +26203,7 @@ var aC = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", oC = "
 						a = t.viewport, n === 0 && (e.setRenderTargetTextures(y, t.colorTexture, t.depthStencilTexture), e.setRenderTarget(y));
 					}
 					let o = D[n];
-					o === void 0 && (o = new pb(), o.layers.enable(n), o.viewport = new Eg(), D[n] = o), o.matrix.fromArray(r.transform.matrix), o.matrix.decompose(o.position, o.quaternion, o.scale), o.projectionMatrix.fromArray(r.projectionMatrix), o.projectionMatrixInverse.copy(o.projectionMatrix).invert(), o.viewport.set(a.x, a.y, a.width, a.height), n === 0 && (O.matrix.copy(o.matrix), O.matrix.decompose(O.position, O.quaternion, O.scale)), i === !0 && O.cameras.push(o);
+					o === void 0 && (o = new hb(), o.layers.enable(n), o.viewport = new Eg(), D[n] = o), o.matrix.fromArray(r.transform.matrix), o.matrix.decompose(o.position, o.quaternion, o.scale), o.projectionMatrix.fromArray(r.projectionMatrix), o.projectionMatrixInverse.copy(o.projectionMatrix).invert(), o.viewport.set(a.x, a.y, a.width, a.height), n === 0 && (O.matrix.copy(o.matrix), O.matrix.decompose(O.position, O.quaternion, O.scale)), i === !0 && O.cameras.push(o);
 				}
 				let a = r.enabledFeatures;
 				if (a && a.includes("depth-sensing") && r.depthUsage == "gpu-optimized" && m) {
@@ -26093,16 +26236,16 @@ var aC = "\nvoid main() {\n\n	gl_Position = vec4( position, 1.0 );\n\n}", oC = "
 			I = e;
 		}, this.dispose = function() {};
 	}
-}, lC = /*@__PURE__*/ new i_(), uC = /*@__PURE__*/ new dg();
-uC.set(-1, 0, 0, 0, 1, 0, 0, 0, 1);
-function dC(e, t) {
+}, dC = /*@__PURE__*/ new i_(), fC = /*@__PURE__*/ new dg();
+fC.set(-1, 0, 0, 0, 1, 0, 0, 0, 1);
+function pC(e, t) {
 	function n(e, t) {
 		e.matrixAutoUpdate === !0 && e.updateMatrix(), t.value.copy(e.matrix);
 	}
 	function r(e, r) {
 		e.opacity.value = r.opacity, r.color && e.diffuse.value.copy(r.color), r.emissive && e.emissive.value.copy(r.emissive).multiplyScalar(r.emissiveIntensity), r.map && (e.map.value = r.map, n(r.map, e.mapTransform)), r.alphaMap && (e.alphaMap.value = r.alphaMap, n(r.alphaMap, e.alphaMapTransform)), r.bumpMap && (e.bumpMap.value = r.bumpMap, n(r.bumpMap, e.bumpMapTransform), e.bumpScale.value = r.bumpScale, r.side === 1 && (e.bumpScale.value *= -1)), r.normalMap && (e.normalMap.value = r.normalMap, n(r.normalMap, e.normalMapTransform), e.normalScale.value.copy(r.normalScale), r.side === 1 && e.normalScale.value.negate()), r.displacementMap && (e.displacementMap.value = r.displacementMap, n(r.displacementMap, e.displacementMapTransform), e.displacementScale.value = r.displacementScale, e.displacementBias.value = r.displacementBias), r.emissiveMap && (e.emissiveMap.value = r.emissiveMap, n(r.emissiveMap, e.emissiveMapTransform)), r.specularMap && (e.specularMap.value = r.specularMap, n(r.specularMap, e.specularMapTransform)), r.alphaTest > 0 && (e.alphaTest.value = r.alphaTest);
 		let i = t.get(r), a = i.envMap, o = i.envMapRotation;
-		a && (e.envMap.value = a, e.envMapRotation.value.setFromMatrix4(lC.makeRotationFromEuler(o)).transpose(), a.isCubeTexture && a.isRenderTargetTexture === !1 && e.envMapRotation.value.premultiply(uC), e.reflectivity.value = r.reflectivity, e.ior.value = r.ior, e.refractionRatio.value = r.refractionRatio), r.lightMap && (e.lightMap.value = r.lightMap, e.lightMapIntensity.value = r.lightMapIntensity, n(r.lightMap, e.lightMapTransform)), r.aoMap && (e.aoMap.value = r.aoMap, e.aoMapIntensity.value = r.aoMapIntensity, n(r.aoMap, e.aoMapTransform));
+		a && (e.envMap.value = a, e.envMapRotation.value.setFromMatrix4(dC.makeRotationFromEuler(o)).transpose(), a.isCubeTexture && a.isRenderTargetTexture === !1 && e.envMapRotation.value.premultiply(fC), e.reflectivity.value = r.reflectivity, e.ior.value = r.ior, e.refractionRatio.value = r.refractionRatio), r.lightMap && (e.lightMap.value = r.lightMap, e.lightMapIntensity.value = r.lightMapIntensity, n(r.lightMap, e.lightMapTransform)), r.aoMap && (e.aoMap.value = r.aoMap, e.aoMapIntensity.value = r.aoMapIntensity, n(r.aoMap, e.aoMapTransform));
 	}
 	function i(e, t, r, i) {
 		e.diffuse.value.copy(t.color), e.opacity.value = t.opacity, e.size.value = t.size * r, e.scale.value = i * .5, t.map && (e.map.value = t.map, n(t.map, e.uvTransform)), t.alphaMap && (e.alphaMap.value = t.alphaMap, n(t.alphaMap, e.alphaMapTransform)), t.alphaTest > 0 && (e.alphaTest.value = t.alphaTest);
@@ -26118,7 +26261,7 @@ function dC(e, t) {
 	}
 	return {
 		refreshFogUniforms: function(t, n) {
-			n.color.getRGB(t.fogColor.value, T3(e)), n.isFog ? (t.fogNear.value = n.near, t.fogFar.value = n.far) : n.isFogExp2 && (t.fogDensity.value = n.density);
+			n.color.getRGB(t.fogColor.value, e6(e)), n.isFog ? (t.fogNear.value = n.near, t.fogFar.value = n.far) : n.isFogExp2 && (t.fogDensity.value = n.density);
 		},
 		refreshMaterialUniforms: function(e, c, l, u, d) {
 			c.isNodeMaterial ? c.uniformsNeedUpdate = !1 : c.isMeshBasicMaterial ? r(e, c) : c.isMeshLambertMaterial ? (r(e, c), c.envMap && (e.envMapIntensity.value = c.envMapIntensity)) : c.isMeshToonMaterial ? (r(e, c), function(e, t) {
@@ -26138,7 +26281,7 @@ function dC(e, t) {
 		}
 	};
 }
-function fC(e, t, n, r) {
+function mC(e, t, n, r) {
 	let i = {}, a = {};
 	function o(t) {
 		let n = i[t.id], r = t.uniforms, a = t.__cache;
@@ -26236,7 +26379,7 @@ function fC(e, t, n, r) {
 		}
 	};
 }
-var pC = new Uint16Array([
+var hC = new Uint16Array([
 	12469,
 	15057,
 	12620,
@@ -26749,11 +26892,11 @@ var pC = new Uint16Array([
 	1398,
 	13702,
 	1183
-]), mC = null;
-function hC() {
-	return mC === null && (mC = new cy(pC, 16, 16, lp, Cf), mC.name = "DFG_LUT", mC.minFilter = pf, mC.magFilter = pf, mC.wrapS = cf, mC.wrapT = cf, mC.generateMipmaps = !1, mC.needsUpdate = !0), mC;
+]), gC = null;
+function _C() {
+	return gC === null && (gC = new cy(hC, 16, 16, lp, Cf), gC.name = "DFG_LUT", gC.minFilter = pf, gC.magFilter = pf, gC.wrapS = cf, gC.wrapT = cf, gC.generateMipmaps = !1, gC.needsUpdate = !0), gC;
 }
-var gC = class {
+var vC = class {
 	constructor(e = {}) {
 		let { canvas: t = fh(), context: n = null, depth: r = !0, stencil: i = !1, alpha: a = !1, antialias: o = !1, premultipliedAlpha: s = !0, preserveDrawingBuffer: c = !1, powerPreference: l = "default", failIfMajorPerformanceCaveat: u = !1, reversedDepthBuffer: d = !1, outputBufferType: f = gf } = e;
 		this.isWebGLRenderer = !0;
@@ -26821,10 +26964,10 @@ var gC = class {
 			throw t.removeEventListener("webglcontextlost", ut, !1), t.removeEventListener("webglcontextrestored", dt, !1), t.removeEventListener("webglcontextcreationerror", ft, !1), _h("WebGLRenderer: " + e.message), e;
 		}
 		function ct() {
-			me = new _x(K), me.init(), at = new iC(K, me), he = new w8(K, me, e, at), q = new nC(K, me), he.reversedDepthBuffer && d && q.buffers.depth.setReversed(!0), O = K.createFramebuffer(), k = K.createFramebuffer(), A = K.createFramebuffer(), ge = new bx(K), J = new lS(), _e = new rC(K, me, q, J, he, at, ge), ve = new gx(T), ye = new h8(K), ot = new S8(K, ye), be = new vx(K, ye, ge, ot), xe = new Sx(K, be, ye, ot, ge), nt = new xx(K, he, _e), Ee = new T8(J), Se = new cS(T, ve, me, he, ot, Ee), Ce = new dC(T, J), we = new pS(), Te = new bS(me), tt = new x8(T, ve, q, xe, p, s), et = new tC(T, xe, he), st = new fC(K, ge, he, q), rt = new C8(K, me, ge), it = new yx(K, me, ge), ge.programs = Se.programs, T.capabilities = he, T.extensions = me, T.properties = J, T.renderLists = we, T.shadowMap = et, T.state = q, T.info = ge;
+			me = new yx(K), me.init(), at = new oC(K, me), he = new E8(K, me, e, at), q = new iC(K, me), he.reversedDepthBuffer && d && q.buffers.depth.setReversed(!0), O = K.createFramebuffer(), k = K.createFramebuffer(), A = K.createFramebuffer(), ge = new Sx(K), J = new dS(), _e = new aC(K, me, q, J, he, at, ge), ve = new vx(T), ye = new _8(K), ot = new w8(K, ye), be = new bx(K, ye, ge, ot), xe = new wx(K, be, ye, ot, ge), nt = new Cx(K, he, _e), Ee = new ex(J), Se = new uS(T, ve, me, he, ot, Ee), Ce = new pC(T, J), we = new hS(), Te = new SS(me), tt = new C8(T, ve, q, xe, p, s), et = new rC(T, xe, he), st = new mC(K, ge, he, q), rt = new T8(K, me, ge), it = new xx(K, me, ge), ge.programs = Se.programs, T.capabilities = he, T.extensions = me, T.properties = J, T.renderLists = we, T.shadowMap = et, T.state = q, T.info = ge;
 		}
-		m !== 1009 && (w = new wx(m, t.width, t.height, o, r, i));
-		let lt = new cC(T, K);
+		m !== 1009 && (w = new Ex(m, t.width, t.height, o, r, i));
+		let lt = new uC(T, K);
 		this.xr = lt, this.getContext = function() {
 			return K;
 		}, this.getContextAttributes = function() {
@@ -27003,7 +27146,7 @@ var gC = class {
 		function _t() {
 			vt.start();
 		}
-		let vt = new m8();
+		let vt = new g8();
 		vt.setAnimationLoop(function(e) {
 			ht && ht(e);
 		}), typeof self < "u" && vt.setContext(self), this.setAnimationLoop = function(e) {
@@ -27142,7 +27285,7 @@ var gC = class {
 		function en(e) {
 			if (e.uniformsList === null) {
 				let t = e.currentProgram.getUniforms();
-				e.uniformsList = o9.seqWithValue(t.seq, e.uniforms);
+				e.uniformsList = c9.seqWithValue(t.seq, e.uniforms);
 			}
 			return e.uniformsList;
 		}
@@ -27176,16 +27319,16 @@ var gC = class {
 			}
 			i.isBatchedMesh && (A.setOptional(K, i, "batchingTexture"), A.setValue(K, "batchingTexture", i._matricesTexture, _e), A.setOptional(K, i, "batchingIdTexture"), A.setValue(K, "batchingIdTexture", i._indirectTexture, _e), A.setOptional(K, i, "batchingColorTexture"), i._colorsTexture !== null && A.setValue(K, "batchingColorTexture", i._colorsTexture, _e));
 			let M = n.morphAttributes;
-			if ((M.position !== void 0 || M.normal !== void 0 || M.color !== void 0) && nt.update(i, n, w), (O || v.receiveShadow !== i.receiveShadow) && (v.receiveShadow = i.receiveShadow, A.setValue(K, "receiveShadow", i.receiveShadow)), (r.isMeshStandardMaterial || r.isMeshLambertMaterial || r.isMeshPhongMaterial) && r.envMap === null && t.environment !== null && (j.envMapIntensity.value = t.environmentIntensity), j.dfgLUT !== void 0 && (j.dfgLUT.value = hC()), O) {
+			if ((M.position !== void 0 || M.normal !== void 0 || M.color !== void 0) && nt.update(i, n, w), (O || v.receiveShadow !== i.receiveShadow) && (v.receiveShadow = i.receiveShadow, A.setValue(K, "receiveShadow", i.receiveShadow)), (r.isMeshStandardMaterial || r.isMeshLambertMaterial || r.isMeshPhongMaterial) && r.envMap === null && t.environment !== null && (j.envMapIntensity.value = t.environmentIntensity), j.dfgLUT !== void 0 && (j.dfgLUT.value = _C()), O) {
 				if (A.setValue(K, "toneMappingExposure", T.toneMappingExposure), v.needsLights && rn(j, k), a && r.fog === !0 && Ce.refreshFogUniforms(j, a), Ce.refreshMaterialUniforms(j, r, ne, te, x.state.transmissionRenderTarget[e.id]), v.needsLights && v.numLightProbeGrids > 0) {
 					let e = y, t = 0;
 					for (let n of x.state.lightProbeGridArray) n.texture !== null && (e.textures[t] = n.texture, e.min[t] = n.boundingBox.min, e.max[t] = n.boundingBox.max, e.resolution[t] = n.resolution, t++);
 					for (let n in e) e[n].length = t;
 					j.probesSH.value = e.textures, j.probesMin.value = e.min, j.probesMax.value = e.max, j.probesResolution.value = e.resolution;
 				}
-				o9.upload(K, en(v), j, _e);
+				c9.upload(K, en(v), j, _e);
 			}
-			if (r.isShaderMaterial && r.uniformsNeedUpdate === !0 && (o9.upload(K, en(v), j, _e), r.uniformsNeedUpdate = !1), r.isSpriteMaterial && A.setValue(K, "center", i.center), A.setValue(K, "modelViewMatrix", i.modelViewMatrix), A.setValue(K, "normalMatrix", i.normalMatrix), A.setValue(K, "modelMatrix", i.matrixWorld), r.uniformsGroups !== void 0) {
+			if (r.isShaderMaterial && r.uniformsNeedUpdate === !0 && (c9.upload(K, en(v), j, _e), r.uniformsNeedUpdate = !1), r.isSpriteMaterial && A.setValue(K, "center", i.center), A.setValue(K, "modelViewMatrix", i.modelViewMatrix), A.setValue(K, "normalMatrix", i.normalMatrix), A.setValue(K, "modelMatrix", i.matrixWorld), r.uniformsGroups !== void 0) {
 				let e = r.uniformsGroups;
 				for (let t = 0, n = e.length; t < n; t++) {
 					let n = e[t];
@@ -27346,7 +27489,7 @@ var gC = class {
 	}
 };
 // src/furniture/materials.ts
-function _C(e) {
+function yC(e) {
 	let t = e.replace("#", ""), n = Number.parseInt(t, 16);
 	return [
 		n >> 16 & 255,
@@ -27354,8 +27497,8 @@ function _C(e) {
 		n & 255
 	];
 }
-function vC(e, t, n) {
-	let [r, i, a] = _C(e), [o, s, c] = _C(t), l = Math.max(0, Math.min(1, n));
+function bC(e, t, n) {
+	let [r, i, a] = yC(e), [o, s, c] = yC(t), l = Math.max(0, Math.min(1, n));
 	return function(e, t, n) {
 		let r = (e) => Math.max(0, Math.min(255, Math.round(e)));
 		return "#" + [
@@ -27365,24 +27508,24 @@ function vC(e, t, n) {
 		].map((e) => e.toString(16).padStart(2, "0")).join("");
 	}(r + (o - r) * l, i + (s - i) * l, a + (c - a) * l);
 }
-function yC(e, t = "#a47a51") {
+function xC(e, t = "#a47a51") {
 	let n = eo(e) ?? eo(t) ?? "#a47a51";
 	return {
 		primary: n,
-		accent: vC(n, "#2b241e", .34),
-		highlight: vC(n, "#ffffff", .22),
-		stroke: vC(n, "#1c1917", .58),
+		accent: bC(n, "#2b241e", .34),
+		highlight: bC(n, "#ffffff", .22),
+		stroke: bC(n, "#1c1917", .58),
 		neutralLight: "#efeae2",
 		neutralDark: "#454c54"
 	};
 }
-function bC(e, t) {
+function SC(e, t) {
 	let n = new f1(e);
 	return t === "light" ? n : new f1(2962237).clone().lerp(n, .58);
 }
-function xC(e, t, n) {
-	let r = yC(e, t), i = [], a = (e) => {
-		let t = new i6({ color: bC(e, n) });
+function CC(e, t, n) {
+	let r = xC(e, t), i = [], a = (e) => {
+		let t = new o6({ color: SC(e, n) });
 		return i.push({
 			mat: t,
 			hex: e
@@ -27396,7 +27539,7 @@ function xC(e, t, n) {
 		neutralDark: a(r.neutralDark),
 		custom: (e) => a(e),
 		applyTheme(e) {
-			for (let t of i) t.mat.color.copy(bC(t.hex, e));
+			for (let t of i) t.mat.color.copy(SC(t.hex, e));
 		},
 		dispose() {
 			for (let e of i) e.mat.dispose();
@@ -27408,11 +27551,11 @@ function $(e, t, n, r, i, a, o, s) {
 	let c = new ay(new i2(Math.max(.005, t), Math.max(.005, n), Math.max(.005, r)), s);
 	return c.position.set(i, a, o), e.add(c), c;
 }
-function SC(e, t, n, r, i, a, o, s, c = 10) {
+function wC(e, t, n, r, i, a, o, s, c = 10) {
 	let l = new ay(new o2(Math.max(.004, t), Math.max(.004, n), Math.max(.005, r), c), s);
 	return l.position.set(i, a, o), e.add(l), l;
 }
-function CC(e, t) {
+function TC(e, t) {
 	return {
 		group: e,
 		applyTheme: (e) => t.applyTheme(e),
@@ -27424,7 +27567,7 @@ function CC(e, t) {
 	};
 }
 // src/furniture/items/armchair.ts
-var wC = {
+var EC = {
 	id: "armchair",
 	labelKey: "furniture.item.armchair",
 	category: "seating",
@@ -27473,13 +27616,13 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#b8825e", i), s = Math.min(.12, n * .16), c = Math.min(.14, e * .18), l = n * .68, u = Math.min(.2, t * .24), d = n * .2, f = Math.max(.12, e - c * 2);
+		let a = new a1(), o = CC(r, "#b8825e", i), s = Math.min(.12, n * .16), c = Math.min(.14, e * .18), l = n * .68, u = Math.min(.2, t * .24), d = n * .2, f = Math.max(.12, e - c * 2);
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, .05, s, .05, n * (e / 2 - .08), s / 2, r * (t / 2 - .08), o.neutralDark);
 		$(a, e, d, t, 0, s + d / 2, 0, o.accent), $(a, c, l - s, t * .94, -e / 2 + c / 2, s + (l - s) / 2, 0, o.accent), $(a, c, l - s, t * .94, e / 2 - c / 2, s + (l - s) / 2, 0, o.accent);
 		let p = Math.max(.12, n - s - d);
-		return $(a, f + .02, p, u, 0, s + d + p / 2, -t / 2 + u / 2, o.primary), $(a, f - .02, n * .15, Math.max(.1, t - u - .04), 0, s + d + n * .075, u / 2 - .01, o.highlight), CC(a, o);
+		return $(a, f + .02, p, u, 0, s + d + p / 2, -t / 2 + u / 2, o.primary), $(a, f - .02, n * .15, Math.max(.1, t - u - .04), 0, s + d + n * .075, u / 2 - .01, o.highlight), TC(a, o);
 	}
-}, TC = {
+}, ew = {
 	id: "bathroom_cabinet",
 	labelKey: "furniture.item.bathroom_cabinet",
 	category: "bathroom",
@@ -27524,13 +27667,13 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#e6eaef", i), s = o.custom(i === "dark" ? "#5c758a" : "#c6dae8");
+		let a = new a1(), o = CC(r, "#e6eaef", i), s = o.custom(i === "dark" ? "#5c758a" : "#c6dae8");
 		$(a, e, n, t * .9, 0, n / 2, -t * .05, o.primary);
 		let c = e * .96 / 2;
 		for (let e of [-1, 1]) $(a, c - .012, n - .02, .018, c / 2 * e, n / 2, t * .4 + .01, s);
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, EC = {
+}, tw = {
 	id: "bathroom_sink",
 	labelKey: "furniture.item.bathroom_sink",
 	category: "bathroom",
@@ -27582,14 +27725,14 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#e8ecef", i), s = o.custom("#b8c2cc"), c = .08, l = .045, u = n - c - l;
+		let a = new a1(), o = CC(r, "#e8ecef", i), s = o.custom("#b8c2cc"), c = .08, l = .045, u = n - c - l;
 		$(a, e * .94, c, t * .84, 0, c / 2, -t * .05, o.neutralDark), $(a, e * .96, u, t * .92, 0, c + u / 2, -.01, o.primary);
 		for (let n of [-1, 1]) $(a, e * .45, u * .88, .016, n * e * .23, c + u / 2, t * .45 + .008, o.accent), $(a, .014, .08, .022, n * .04, c + u * .65, t * .45 + .024, s);
-		$(a, e, l, t, 0, n - l / 2, 0, o.highlight), SC(a, e * .32, e * .26, .014, 0, n + .003, .02, o.custom("#d8e3ec"), 14).scale.set(1, 1, .78), SC(a, .024, .024, .016, 0, n + .004, .02, o.neutralDark, 8);
+		$(a, e, l, t, 0, n - l / 2, 0, o.highlight), wC(a, e * .32, e * .26, .014, 0, n + .003, .02, o.custom("#d8e3ec"), 14).scale.set(1, 1, .78), wC(a, .024, .024, .016, 0, n + .004, .02, o.neutralDark, 8);
 		let d = -t * .32;
-		return SC(a, .014, .016, .12, 0, n + .06, d, s, 8), $(a, .02, .018, .11, 0, n + .11, d + .05, s), CC(a, o);
+		return wC(a, .014, .016, .12, 0, n + .06, d, s, 8), $(a, .02, .018, .11, 0, n + .11, d + .05, s), TC(a, o);
 	}
-}, ew = {
+}, nw = {
 	id: "bathtub",
 	labelKey: "furniture.item.bathtub",
 	category: "bathroom",
@@ -27634,10 +27777,10 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#f2f4f7", i), s = o.custom("#b0bac4"), c = o.custom("#cfe3f0"), l = Math.min(.08, e * .11);
-		return $(a, e, .12, t, 0, .06, 0, o.primary), $(a, l, n, t, -e / 2 + l / 2, n / 2, 0, o.primary), $(a, l, n, t, e / 2 - l / 2, n / 2, 0, o.primary), $(a, e - l * 2, n, l, 0, n / 2, -t / 2 + l / 2, o.primary), $(a, e - l * 2, n, l, 0, n / 2, t / 2 - l / 2, o.primary), $(a, e - l * 2, .02, t - l * 2, 0, .13, 0, c), SC(a, .03, .03, .024, 0, .135, -t * .3, o.neutralDark, 10), SC(a, .016, .018, .06, 0, n + .02, -t / 2 + l / 2, s, 8), $(a, .024, .02, .1, 0, n + .045, -t / 2 + l / 2 + .045, s), CC(a, o);
+		let a = new a1(), o = CC(r, "#f2f4f7", i), s = o.custom("#b0bac4"), c = o.custom("#cfe3f0"), l = Math.min(.08, e * .11);
+		return $(a, e, .12, t, 0, .06, 0, o.primary), $(a, l, n, t, -e / 2 + l / 2, n / 2, 0, o.primary), $(a, l, n, t, e / 2 - l / 2, n / 2, 0, o.primary), $(a, e - l * 2, n, l, 0, n / 2, -t / 2 + l / 2, o.primary), $(a, e - l * 2, n, l, 0, n / 2, t / 2 - l / 2, o.primary), $(a, e - l * 2, .02, t - l * 2, 0, .13, 0, c), wC(a, .03, .03, .024, 0, .135, -t * .3, o.neutralDark, 10), wC(a, .016, .018, .06, 0, n + .02, -t / 2 + l / 2, s, 8), $(a, .024, .02, .1, 0, n + .045, -t / 2 + l / 2 + .045, s), TC(a, o);
 	}
-}, tw = {
+}, rw = {
 	id: "bed",
 	labelKey: "furniture.item.bed",
 	category: "bedroom",
@@ -27703,13 +27846,13 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#8c9bb0", i), s = Math.min(.28, n * .34), c = Math.min(.1, n * .12), l = Math.min(.22, n * .28), u = Math.min(.1, t * .06), d = c + s * .72 + l;
+		let a = new a1(), o = CC(r, "#8c9bb0", i), s = Math.min(.28, n * .34), c = Math.min(.1, n * .12), l = Math.min(.22, n * .28), u = Math.min(.1, t * .06), d = c + s * .72 + l;
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, .07, c, .07, n * (e / 2 - .1), c / 2, r * (t / 2 - .1), o.neutralDark);
 		$(a, e, s, t, 0, c + s / 2, 0, o.accent), $(a, e, n, u, 0, n / 2, -t / 2 + u / 2, o.accent), $(a, e - .08, l, t - u - .06, 0, d - l / 2, u / 2, o.neutralLight), $(a, e - .04, .045, t * .6, 0, d + .015, t * .18, o.primary), $(a, e - .03, .05, Math.min(.18, t * .1), 0, d + .022, -t * .06, o.highlight);
 		let f = Math.min(.64, e * .68), p = Math.min(.34, t * .18);
-		return $(a, f, .1, p, 0, d + .05, -t / 2 + u + p * .65, o.neutralLight), CC(a, o);
+		return $(a, f, .1, p, 0, d + .05, -t / 2 + u + p * .65, o.neutralLight), TC(a, o);
 	}
-}, nw = {
+}, iw = {
 	id: "bookshelf",
 	labelKey: "furniture.item.bookshelf",
 	category: "storage",
@@ -27762,7 +27905,7 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#7a5e44", i), s = Math.min(.03, e * .06), c = .018, l = o.custom("#6e8772"), u = o.custom("#b87c60"), d = o.custom("#62778c");
+		let a = new a1(), o = CC(r, "#7a5e44", i), s = Math.min(.03, e * .06), c = .018, l = o.custom("#6e8772"), u = o.custom("#b87c60"), d = o.custom("#62778c");
 		$(a, s, n, t, -e / 2 + s / 2, n / 2, 0, o.primary), $(a, s, n, t, e / 2 - s / 2, n / 2, 0, o.primary), $(a, e - s * 2, n, c, 0, n / 2, -t / 2 + c / 2, o.accent);
 		let f = Math.max(.05, e - s * 2);
 		for (let e = 0; e < 5; e++) {
@@ -27772,9 +27915,9 @@ var wC = {
 				$(a, f * .34, o, t * .62, p, i + o / 2 + s, .01, c);
 			}
 		}
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, rw = {
+}, aw = {
 	id: "coffee_table",
 	labelKey: "furniture.item.coffee_table",
 	category: "tables",
@@ -27808,12 +27951,12 @@ var wC = {
 		}];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#b89066", i), s = Math.min(.04, n * .14), c = Math.min(.028, n * .1), l = n - s, u = Math.min(.045, Math.min(e, t) * .1), d = Math.min(.09, e * .15), f = Math.min(.09, t * .15);
+		let a = new a1(), o = CC(r, "#b89066", i), s = Math.min(.04, n * .14), c = Math.min(.028, n * .1), l = n - s, u = Math.min(.045, Math.min(e, t) * .1), d = Math.min(.09, e * .15), f = Math.min(.09, t * .15);
 		$(a, e, s, t, 0, n - s / 2, 0, o.primary), $(a, Math.max(.05, e - d * 1.6), c, Math.max(.05, t - f * 1.6), 0, n * .32, 0, o.accent);
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, u, l, u, n * (e / 2 - d), l / 2, r * (t / 2 - f), o.accent);
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, iw = {
+}, ow = {
 	id: "desk",
 	labelKey: "furniture.item.desk",
 	category: "tables",
@@ -27860,13 +28003,13 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#b5916b", i), s = Math.min(.04, n * .09), c = n - s, l = Math.min(.4, e * .3), u = .042, d = Math.min(.07, e * .12), f = Math.min(.07, t * .14);
+		let a = new a1(), o = CC(r, "#b5916b", i), s = Math.min(.04, n * .09), c = n - s, l = Math.min(.4, e * .3), u = .042, d = Math.min(.07, e * .12), f = Math.min(.07, t * .14);
 		$(a, e, s, t, 0, n - s / 2, 0, o.primary), $(a, l, c, t * .9, e / 2 - l / 2 - .03, c / 2, 0, o.accent);
 		for (let n of [.35, .72]) $(a, l * .38, .016, .02, e / 2 - l / 2 - .03, c * n, t * .45 + .01, o.neutralDark);
 		for (let n of [-1, 1]) $(a, u, c, u, -e / 2 + d, c / 2, n * (t / 2 - f), o.neutralDark);
-		return $(a, u * .6, .03, Math.max(.05, t - f * 2), -e / 2 + d, c * .25, 0, o.neutralDark), CC(a, o);
+		return $(a, u * .6, .03, Math.max(.05, t - f * 2), -e / 2 + d, c * .25, 0, o.neutralDark), TC(a, o);
 	}
-}, aw = {
+}, sw = {
 	id: "dining_chair",
 	labelKey: "furniture.item.dining_chair",
 	category: "seating",
@@ -27901,13 +28044,13 @@ var wC = {
 		}];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#a47a51", i), s = Math.min(.46, n * .54), c = .045, l = s - c, u = .032, d = Math.min(.045, e * .12), f = Math.min(.045, t * .12), p = .038, m = Math.max(.15, n - s);
+		let a = new a1(), o = CC(r, "#a47a51", i), s = Math.min(.46, n * .54), c = .045, l = s - c, u = .032, d = Math.min(.045, e * .12), f = Math.min(.045, t * .12), p = .038, m = Math.max(.15, n - s);
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, u, l, u, n * (e / 2 - d), l / 2, r * (t / 2 - f), o.accent);
 		$(a, e, c, t, 0, s - c / 2, 0, o.primary);
 		for (let n of [-1, 1]) $(a, u, m, u, n * (e / 2 - d), s + m / 2, -t / 2 + u / 2, o.accent);
-		return $(a, e * .94, m * .52, p, 0, n - m * .26, -t / 2 + p / 2, o.primary), CC(a, o);
+		return $(a, e * .94, m * .52, p, 0, n - m * .26, -t / 2 + p / 2, o.primary), TC(a, o);
 	}
-}, ow = {
+}, cw = {
 	id: "dining_table",
 	labelKey: "furniture.item.dining_table",
 	category: "tables",
@@ -27986,12 +28129,12 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#a47a51", i), s = Math.min(.055, n * .12), c = Math.min(.07, n * .14), l = n - s, u = Math.min(.065, Math.min(e, t) * .1), d = Math.min(.11, e * .14), f = Math.min(.11, t * .14);
+		let a = new a1(), o = CC(r, "#a47a51", i), s = Math.min(.055, n * .12), c = Math.min(.07, n * .14), l = n - s, u = Math.min(.065, Math.min(e, t) * .1), d = Math.min(.11, e * .14), f = Math.min(.11, t * .14);
 		$(a, e, s, t, 0, n - s / 2, 0, o.primary), $(a, Math.max(.04, e - d * 2), c, Math.max(.04, t - f * 2), 0, n - s - c / 2, 0, o.accent);
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, u, l, u, n * (e / 2 - d), l / 2, r * (t / 2 - f), o.accent);
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, sw = {
+}, lw = {
 	id: "double_bed",
 	labelKey: "furniture.item.double_bed",
 	category: "bedroom",
@@ -28068,14 +28211,14 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#7e8fa6", i), s = Math.min(.28, n * .34), c = Math.min(.1, n * .12), l = Math.min(.22, n * .28), u = Math.min(.12, t * .07), d = c + s * .72 + l;
+		let a = new a1(), o = CC(r, "#7e8fa6", i), s = Math.min(.28, n * .34), c = Math.min(.1, n * .12), l = Math.min(.22, n * .28), u = Math.min(.12, t * .07), d = c + s * .72 + l;
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, .07, c, .07, n * (e / 2 - .1), c / 2, r * (t / 2 - .1), o.neutralDark);
 		$(a, e, s, t, 0, c + s / 2, 0, o.accent), $(a, e + .08, n, u, 0, n / 2, -t / 2 + u / 2, o.accent), $(a, e - .08, l, t - u - .06, 0, d - l / 2, u / 2, o.neutralLight), $(a, e - .04, .045, t * .6, 0, d + .015, t * .18, o.primary), $(a, e - .03, .05, Math.min(.18, t * .1), 0, d + .022, -t * .06, o.highlight);
 		let f = Math.min(.64, e * .36), p = Math.min(.34, t * .18);
 		for (let n of [-1, 1]) $(a, f, .1, p, e * .22 * n, d + .05, -t / 2 + u + p * .65, o.neutralLight);
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, cw = {
+}, uw = {
 	id: "dresser",
 	labelKey: "furniture.item.dresser",
 	category: "storage",
@@ -28125,7 +28268,7 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#b58d63", i), s = Math.min(.1, n * .14), c = .032, l = n - s - c;
+		let a = new a1(), o = CC(r, "#b58d63", i), s = Math.min(.1, n * .14), c = .032, l = n - s - c;
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, .04, s, .04, n * (e / 2 - .06), s / 2, r * (t / 2 - .06), o.accent);
 		$(a, e * .96, l, t * .94, 0, s + l / 2, -.006, o.primary), $(a, e, c, t, 0, n - c / 2, 0, o.highlight);
 		let u = (l - .05) / 3;
@@ -28134,9 +28277,9 @@ var wC = {
 			$(a, e * .9, u, .018, 0, r, t * .47 + .006, o.accent);
 			for (let n of [-1, 1]) $(a, .09, .015, .022, n * e * .2, r, t * .47 + .024, o.neutralDark);
 		}
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, lw = {
+}, dw = {
 	id: "kitchen_counter",
 	labelKey: "furniture.item.kitchen_counter",
 	category: "kitchen",
@@ -28193,16 +28336,16 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#d6cfc4", i), s = Math.min(.1, n * .14), c = Math.min(.045, n * .08), l = Math.max(.08, n - s - c), u = s + l / 2;
+		let a = new a1(), o = CC(r, "#d6cfc4", i), s = Math.min(.1, n * .14), c = Math.min(.045, n * .08), l = Math.max(.08, n - s - c), u = s + l / 2;
 		$(a, e * .98, s, t * .84, 0, s / 2, -t * .06, o.neutralDark), $(a, e * .98, l, t * .94, 0, u, -.01, o.primary), $(a, e, c, t, 0, n - c / 2, 0, o.highlight);
 		let d = e * .94 / 3;
 		for (let n = 0; n < 3; n++) {
 			let r = -e * .47 + d * (n + .5);
 			$(a, Math.max(.05, d - .014), l * .9, .015, r, u, t * .46 + .008, o.accent), $(a, .08, .014, .02, r, u + l * .25, t * .46 + .024, o.neutralDark);
 		}
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, uw = {
+}, fw = {
 	id: "kitchen_sink",
 	labelKey: "furniture.item.kitchen_sink",
 	category: "kitchen",
@@ -28256,18 +28399,18 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#d6cfc4", i), s = o.custom("#b8c0c8"), c = Math.min(.1, n * .12), l = .04, u = Math.max(.1, n - c - l), d = c + u / 2;
-		$(a, e * .98, c, t * .85, 0, c / 2, -t * .05, o.neutralDark), $(a, e * .98, u, t * .94, 0, d, -.01, o.primary), $(a, e, l, t, 0, n - l / 2, 0, o.highlight), $(a, e * .68, .014, t * .62, 0, n + .002, .03, s), SC(a, .032, .032, .016, 0, n + .003, .03, o.neutralDark, 10);
+		let a = new a1(), o = CC(r, "#d6cfc4", i), s = o.custom("#b8c0c8"), c = Math.min(.1, n * .12), l = .04, u = Math.max(.1, n - c - l), d = c + u / 2;
+		$(a, e * .98, c, t * .85, 0, c / 2, -t * .05, o.neutralDark), $(a, e * .98, u, t * .94, 0, d, -.01, o.primary), $(a, e, l, t, 0, n - l / 2, 0, o.highlight), $(a, e * .68, .014, t * .62, 0, n + .002, .03, s), wC(a, .032, .032, .016, 0, n + .003, .03, o.neutralDark, 10);
 		let f = -t * .34;
-		SC(a, .015, .018, .18, 0, n + .09, f, s, 8), $(a, .022, .022, .16, 0, n + .17, f + .075, s);
+		wC(a, .015, .018, .18, 0, n + .09, f, s, 8), $(a, .022, .022, .16, 0, n + .17, f + .075, s);
 		let p = e * .92 / 2;
 		for (let e of [-1, 1]) {
 			let n = p / 2 * e;
 			$(a, p - .014, u * .9, .016, n, d, t * .46 + .008, o.accent), $(a, .016, .09, .024, e * .05, d + u * .2, t * .46 + .026, o.neutralDark);
 		}
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, dw = {
+}, pw = {
 	id: "kitchen_stove",
 	labelKey: "furniture.item.kitchen_stove",
 	category: "kitchen",
@@ -28335,7 +28478,7 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#d6cfc4", i), s = o.custom("#2a2f36"), c = o.custom("#6b7480"), l = Math.min(.1, n * .12), u = .035, d = Math.max(.1, n - l - u), f = l + d / 2;
+		let a = new a1(), o = CC(r, "#d6cfc4", i), s = o.custom("#2a2f36"), c = o.custom("#6b7480"), l = Math.min(.1, n * .12), u = .035, d = Math.max(.1, n - l - u), f = l + d / 2;
 		$(a, e * .98, l, t * .86, 0, l / 2, -t * .05, o.neutralDark), $(a, e, d, t, 0, f, 0, o.primary), $(a, e * .96, u, t * .94, 0, n - u / 2, -.01, s);
 		let p = e * .22, m = t * .2, h = [
 			[
@@ -28359,16 +28502,16 @@ var wC = {
 				.095
 			]
 		];
-		for (let [e, t, r] of h) SC(a, r, r, .008, e, n + .001, t, c, 12);
+		for (let [e, t, r] of h) wC(a, r, r, .008, e, n + .001, t, c, 12);
 		let g = d * .68;
 		$(a, e * .84, g, .02, 0, l + g * .52, t / 2 + .005, o.neutralDark), $(a, e * .68, g * .55, .025, 0, l + g * .5, t / 2 + .008, s), $(a, e * .7, .02, .032, 0, l + g * .88, t / 2 + .028, o.highlight);
 		for (let r = 0; r < 4; r++) {
 			let i = -e * .3 + r * e * .2;
-			SC(a, .016, .016, .024, i, n - .09, t / 2 + .01, o.neutralDark, 8).rotation.x = Math.PI / 2;
+			wC(a, .016, .016, .024, i, n - .09, t / 2 + .01, o.neutralDark, 8).rotation.x = Math.PI / 2;
 		}
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, fw = {
+}, mw = {
 	id: "laptop",
 	labelKey: "furniture.item.laptop",
 	category: "electronics",
@@ -28424,12 +28567,12 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#9ba3ad", i), s = o.custom("#2e343d"), c = o.custom("#1f2c3d"), l = .016, u = Math.max(.14, (n - l) * 1.02);
+		let a = new a1(), o = CC(r, "#9ba3ad", i), s = o.custom("#2e343d"), c = o.custom("#1f2c3d"), l = .016, u = Math.max(.14, (n - l) * 1.02);
 		$(a, e, l, t, 0, l / 2, 0, o.primary), $(a, e * .84, .004, t * .42, 0, .017, -t * .06, s);
 		let d = new a1();
-		return d.position.set(0, l, -t / 2 + .012), d.rotation.x = -.18, $(d, e, u, .012, 0, u / 2, 0, o.primary), $(d, e * .92, u * .88, .004, 0, u / 2, .006, c), a.add(d), CC(a, o);
+		return d.position.set(0, l, -t / 2 + .012), d.rotation.x = -.18, $(d, e, u, .012, 0, u / 2, 0, o.primary), $(d, e * .92, u * .88, .004, 0, u / 2, .006, c), a.add(d), TC(a, o);
 	}
-}, pw = {
+}, hw = {
 	id: "nightstand",
 	labelKey: "furniture.item.nightstand",
 	category: "bedroom",
@@ -28474,7 +28617,7 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#a47a51", i), s = Math.min(.14, n * .26), c = n - s, l = .03;
+		let a = new a1(), o = CC(r, "#a47a51", i), s = Math.min(.14, n * .26), c = n - s, l = .03;
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, .035, s, .035, n * (e / 2 - .05), s / 2, r * (t / 2 - .05), o.accent);
 		$(a, e * .96, c - l, t * .94, 0, s + (c - l) / 2, -.005, o.primary), $(a, e, l, t, 0, n - l / 2, 0, o.highlight);
 		let u = (c - l - .04) / 2;
@@ -28482,9 +28625,9 @@ var wC = {
 			let r = s + .015 + u * (n + .5) + n * .01;
 			$(a, e * .88, u, .016, 0, r, t * .47 + .006, o.accent), $(a, e * .24, .014, .022, 0, r, t * .47 + .022, o.neutralDark);
 		}
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, mw = {
+}, gw = {
 	id: "office_chair",
 	labelKey: "furniture.item.office_chair",
 	category: "seating",
@@ -28554,20 +28697,20 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#4a525d", i), s = .025, c = s * 2, l = Math.min(.48, n * .46), u = .07, d = e * .78, f = t * .74, p = Math.max(.28, n - l - u * .2), m = Math.min(e, t) * .44;
+		let a = new a1(), o = CC(r, "#4a525d", i), s = .025, c = s * 2, l = Math.min(.48, n * .46), u = .07, d = e * .78, f = t * .74, p = Math.max(.28, n - l - u * .2), m = Math.min(e, t) * .44;
 		for (let e = 0; e < 5; e++) {
 			let t = e * Math.PI * 2 / 5, n = new a1();
-			n.rotation.y = t, $(n, .036, .028, m, 0, .064, m / 2, o.neutralDark), SC(n, s, s, .026, 0, s, m - .02, o.neutralDark, 8), a.add(n);
+			n.rotation.y = t, $(n, .036, .028, m, 0, .064, m / 2, o.neutralDark), wC(n, s, s, .026, 0, s, m - .02, o.neutralDark, 8), a.add(n);
 		}
-		SC(a, .028, .032, l - c - u / 2, 0, c + (l - c - u / 2) / 2, 0, o.neutralDark, 10), $(a, d, u, f, 0, l, .02, o.primary);
+		wC(a, .028, .032, l - c - u / 2, 0, c + (l - c - u / 2) / 2, 0, o.neutralDark, 10), $(a, d, u, f, 0, l, .02, o.primary);
 		let h = .2;
 		for (let e of [-1, 1]) {
 			let t = e * (d / 2 + .035);
 			$(a, .03, h, .04, t, l + h / 2, -.02, o.neutralDark), $(a, .055, .028, f * .56, t, l + h, .01, o.accent);
 		}
-		return $(a, .05, p * .55, .04, 0, l + p * .22, -f / 2 - .01, o.neutralDark), $(a, d * .88, p * .86, .065, 0, n - p * .43, -f / 2 + .01, o.primary), CC(a, o);
+		return $(a, .05, p * .55, .04, 0, l + p * .22, -f / 2 - .01, o.neutralDark), $(a, d * .88, p * .86, .065, 0, n - p * .43, -f / 2 + .01, o.primary), TC(a, o);
 	}
-}, hw = {
+}, _w = {
 	id: "pc_monitor",
 	labelKey: "furniture.item.pc_monitor",
 	category: "electronics",
@@ -28603,10 +28746,10 @@ var wC = {
 		}];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#333942", i), s = o.custom("#1f2b3a"), c = .014, l = .028, u = n * .74, d = n - u / 2;
-		return $(a, e * .4, c, t * .85, 0, c / 2, 0, o.neutralDark), $(a, .045, d - c, .028, 0, c + (d - c) / 2, -t * .24, o.neutralDark), $(a, e, u, l, 0, d, -t * .14, o.primary), $(a, e * .94, u * .9, .006, 0, d, -t * .14 + l / 2 + .002, s), CC(a, o);
+		let a = new a1(), o = CC(r, "#333942", i), s = o.custom("#1f2b3a"), c = .014, l = .028, u = n * .74, d = n - u / 2;
+		return $(a, e * .4, c, t * .85, 0, c / 2, 0, o.neutralDark), $(a, .045, d - c, .028, 0, c + (d - c) / 2, -t * .24, o.neutralDark), $(a, e, u, l, 0, d, -t * .14, o.primary), $(a, e * .94, u * .9, .006, 0, d, -t * .14 + l / 2 + .002, s), TC(a, o);
 	}
-}, gw = {
+}, vw = {
 	id: "plant_stand",
 	labelKey: "furniture.item.plant_stand",
 	category: "tables",
@@ -28657,12 +28800,12 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#5c646e", i), s = Math.min(e, t) / 2, c = Math.min(.032, n * .08), l = n - c, u = Math.min(.018, s * .12), d = s * .64;
-		SC(a, s * .96, s * .92, c, 0, n - c / 2, 0, o.primary, 16), $(a, d * 1.9, .02, .02, 0, n * .35, 0, o.accent), $(a, .02, .02, d * 1.9, 0, n * .35, 0, o.accent);
-		for (let e of [-1, 1]) for (let t of [-1, 1]) SC(a, u, u, l, e * d * .72, l / 2, t * d * .72, o.accent, 8);
-		return CC(a, o);
+		let a = new a1(), o = CC(r, "#5c646e", i), s = Math.min(e, t) / 2, c = Math.min(.032, n * .08), l = n - c, u = Math.min(.018, s * .12), d = s * .64;
+		wC(a, s * .96, s * .92, c, 0, n - c / 2, 0, o.primary, 16), $(a, d * 1.9, .02, .02, 0, n * .35, 0, o.accent), $(a, .02, .02, d * 1.9, 0, n * .35, 0, o.accent);
+		for (let e of [-1, 1]) for (let t of [-1, 1]) wC(a, u, u, l, e * d * .72, l / 2, t * d * .72, o.accent, 8);
+		return TC(a, o);
 	}
-}, _w = {
+}, yw = {
 	id: "refrigerator",
 	labelKey: "furniture.item.refrigerator",
 	category: "kitchen",
@@ -28706,12 +28849,12 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#d9dde2", i), s = t * .9, c = t - s, l = n * .34, u = n - l - .025;
+		let a = new a1(), o = CC(r, "#d9dde2", i), s = t * .9, c = t - s, l = n * .34, u = n - l - .025;
 		$(a, e, n, s, 0, n / 2, -c / 2, o.primary), $(a, e * .98, l - .01, c * .85, 0, l / 2 + .005, s / 2 - .005, o.highlight), $(a, e * .98, u, c * .85, 0, l + .02 + u / 2, s / 2 - .005, o.highlight);
 		let d = -e * .38, f = t / 2 - .005;
-		return $(a, .022, Math.min(.32, u * .38), .028, d, l + .24, f, o.neutralDark), $(a, .022, Math.min(.24, l * .45), .028, d, l * .62, f, o.neutralDark), CC(a, o);
+		return $(a, .022, Math.min(.32, u * .38), .028, d, l + .24, f, o.neutralDark), $(a, .022, Math.min(.24, l * .45), .028, d, l * .62, f, o.neutralDark), TC(a, o);
 	}
-}, vw = {
+}, bw = {
 	id: "shower",
 	labelKey: "furniture.item.shower",
 	category: "bathroom",
@@ -28782,12 +28925,12 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#e4ebf0", i), s = o.custom("#b0bac4"), c = o.custom("#b9d8e8");
+		let a = new a1(), o = CC(r, "#e4ebf0", i), s = o.custom("#b0bac4"), c = o.custom("#b9d8e8");
 		c.transparent = !0, c.opacity = i === "dark" ? .28 : .34, c.depthWrite = !1;
 		let l = .09, u = Math.max(.4, n - l), d = l + u / 2;
-		return $(a, e, l, t, 0, l / 2, 0, o.primary), SC(a, .04, .04, .01, 0, .092, 0, o.neutralDark, 10), $(a, .018, u, t - .02, e / 2 - .015, d, 0, c), $(a, e - .02, u, .018, 0, d, t / 2 - .015, c), $(a, .026, .026, t, e / 2 - .015, n - .013, 0, s), $(a, e, .026, .026, 0, n - .013, t / 2 - .015, s), $(a, .026, u, .026, e / 2 - .015, d, t / 2 - .015, s), SC(a, .014, .014, n * .78, 0, l + n * .39, -t / 2 + .04, s, 8), $(a, .02, .02, .24, 0, n - .16, -t / 2 + .15, s), SC(a, .075, .075, .018, 0, n - .175, -t / 2 + .26, s, 12), CC(a, o);
+		return $(a, e, l, t, 0, l / 2, 0, o.primary), wC(a, .04, .04, .01, 0, .092, 0, o.neutralDark, 10), $(a, .018, u, t - .02, e / 2 - .015, d, 0, c), $(a, e - .02, u, .018, 0, d, t / 2 - .015, c), $(a, .026, .026, t, e / 2 - .015, n - .013, 0, s), $(a, e, .026, .026, 0, n - .013, t / 2 - .015, s), $(a, .026, u, .026, e / 2 - .015, d, t / 2 - .015, s), wC(a, .014, .014, n * .78, 0, l + n * .39, -t / 2 + .04, s, 8), $(a, .02, .02, .24, 0, n - .16, -t / 2 + .15, s), wC(a, .075, .075, .018, 0, n - .175, -t / 2 + .26, s, 12), TC(a, o);
 	}
-}, yw = {
+}, xw = {
 	id: "sideboard",
 	labelKey: "furniture.item.sideboard",
 	category: "storage",
@@ -28833,7 +28976,7 @@ var wC = {
 		return a;
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#8c6d50", i), s = Math.min(.14, n * .22), c = Math.min(.035, n * .07), l = Math.max(.06, n - s - c), u = s + l / 2, d = .045, f = Math.min(.09, e * .14), p = Math.min(.07, t * .18);
+		let a = new a1(), o = CC(r, "#8c6d50", i), s = Math.min(.14, n * .22), c = Math.min(.035, n * .07), l = Math.max(.06, n - s - c), u = s + l / 2, d = .045, f = Math.min(.09, e * .14), p = Math.min(.07, t * .18);
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, d, s, d, n * (e / 2 - f), s / 2, r * (t / 2 - p), o.neutralDark);
 		$(a, e * .98, l, t * .96, 0, u, 0, o.primary), $(a, e, c, t, 0, n - c / 2, 0, o.highlight);
 		let m = e * .94 / 3;
@@ -28841,9 +28984,9 @@ var wC = {
 			let r = -e * .47 + m * (n + .5);
 			$(a, Math.max(.04, m - .012), l * .9, .016, r, u, t * .48 + .008, o.accent), $(a, .06, .014, .02, r, u + l * .12, t * .48 + .024, o.neutralDark);
 		}
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, bw = {
+}, Sw = {
 	id: "sofa",
 	labelKey: "furniture.item.sofa",
 	category: "seating",
@@ -28896,7 +29039,7 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#6d8278", i), s = Math.min(.1, n * .14), c = Math.min(.18, e * .12), l = n * .68, u = Math.min(.22, t * .26), d = n * .34, f = n * .2, p = Math.max(.2, e - c * 2);
+		let a = new a1(), o = CC(r, "#6d8278", i), s = Math.min(.1, n * .14), c = Math.min(.18, e * .12), l = n * .68, u = Math.min(.22, t * .26), d = n * .34, f = n * .2, p = Math.max(.2, e - c * 2);
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, .055, s, .055, n * (e / 2 - .09), s / 2, r * (t / 2 - .09), o.neutralDark);
 		$(a, e, f, t, 0, s + f / 2, 0, o.accent), $(a, c, l - s, t * .96, -e / 2 + c / 2, s + (l - s) / 2, 0, o.accent), $(a, c, l - s, t * .96, e / 2 - c / 2, s + (l - s) / 2, 0, o.accent);
 		let m = Math.max(.12, n - s - f);
@@ -28906,9 +29049,9 @@ var wC = {
 			let t = -p / 2 + h * (e + .5);
 			$(a, h - .025, d * .5, g, t, s + f + d * .25, u / 2 - .01, o.highlight);
 		}
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, xw = {
+}, Cw = {
 	id: "toilet",
 	labelKey: "furniture.item.toilet",
 	category: "bathroom",
@@ -28956,10 +29099,10 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#f0f2f4", i), s = Math.min(.42, n * .54), c = t * .26;
-		return SC(a, e * .3, e * .26, s - .06, 0, (s - .06) / 2, t * .06, o.primary, 12), SC(a, e * .44, e * .32, .22, 0, s - .11, t * .1, o.primary, 14).scale.set(1, 1, 1.2), SC(a, e * .46, e * .46, .035, 0, s + .015, t * .1, o.highlight, 14).scale.set(1, 1, 1.22), $(a, e * .9, n - .22, c, 0, .22 + (n - .22) / 2, -t / 2 + c / 2, o.primary), SC(a, .025, .025, .012, 0, n + .002, -t / 2 + c / 2, o.neutralDark, 8), CC(a, o);
+		let a = new a1(), o = CC(r, "#f0f2f4", i), s = Math.min(.42, n * .54), c = t * .26;
+		return wC(a, e * .3, e * .26, s - .06, 0, (s - .06) / 2, t * .06, o.primary, 12), wC(a, e * .44, e * .32, .22, 0, s - .11, t * .1, o.primary, 14).scale.set(1, 1, 1.2), wC(a, e * .46, e * .46, .035, 0, s + .015, t * .1, o.highlight, 14).scale.set(1, 1, 1.22), $(a, e * .9, n - .22, c, 0, .22 + (n - .22) / 2, -t / 2 + c / 2, o.primary), wC(a, .025, .025, .012, 0, n + .002, -t / 2 + c / 2, o.neutralDark, 8), TC(a, o);
 	}
-}, Sw = {
+}, ww = {
 	id: "tv",
 	labelKey: "furniture.item.tv",
 	category: "electronics",
@@ -28996,10 +29139,10 @@ var wC = {
 		}];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#2c3138", i), s = o.custom("#1a2029"), c = Math.min(.045, t * .45), l = .018, u = Math.min(.08, n * .12), d = Math.max(.18, n - l - u * .6), f = n - d / 2;
-		return $(a, e * .46, l, t, 0, l / 2, 0, o.neutralDark), $(a, e * .1, u, c, 0, l + u / 2, -t * .1, o.neutralDark), $(a, e, d, c, 0, f, -t * .1, o.primary), $(a, e * .96, d * .92, .008, 0, f, -t * .1 + c / 2 + .002, s), CC(a, o);
+		let a = new a1(), o = CC(r, "#2c3138", i), s = o.custom("#1a2029"), c = Math.min(.045, t * .45), l = .018, u = Math.min(.08, n * .12), d = Math.max(.18, n - l - u * .6), f = n - d / 2;
+		return $(a, e * .46, l, t, 0, l / 2, 0, o.neutralDark), $(a, e * .1, u, c, 0, l + u / 2, -t * .1, o.neutralDark), $(a, e, d, c, 0, f, -t * .1, o.primary), $(a, e * .96, d * .92, .008, 0, f, -t * .1 + c / 2 + .002, s), TC(a, o);
 	}
-}, Cw = {
+}, Tw = {
 	id: "tv_stand",
 	labelKey: "furniture.item.tv_stand",
 	category: "storage",
@@ -29045,7 +29188,7 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#8c6d50", i), s = Math.min(.12, n * .25), c = .032, l = n - s - c, u = s + l / 2;
+		let a = new a1(), o = CC(r, "#8c6d50", i), s = Math.min(.12, n * .25), c = .032, l = n - s - c, u = s + l / 2;
 		for (let n of [-1, 1]) for (let r of [-1, 1]) $(a, .038, s, .038, n * (e / 2 - .08), s / 2, r * (t / 2 - .06), o.neutralDark);
 		$(a, e, .028, t, 0, s + .014, 0, o.primary), $(a, e * .96, l, .02, 0, u, -t / 2 + .015, o.accent);
 		let d = e * .32;
@@ -29053,9 +29196,9 @@ var wC = {
 			let r = n * (e / 2 - d / 2);
 			$(a, d, l, t * .94, r, u, -.01, o.primary), $(a, d * .92, l * .88, .016, r, u, t * .46 + .008, o.accent), $(a, .08, .014, .02, r, u + l * .12, t * .46 + .024, o.neutralDark);
 		}
-		return $(a, e * .36, .02, t * .88, 0, u, -.01, o.highlight), $(a, e, c, t, 0, n - c / 2, 0, o.highlight), CC(a, o);
+		return $(a, e * .36, .02, t * .88, 0, u, -.01, o.highlight), $(a, e, c, t, 0, n - c / 2, 0, o.highlight), TC(a, o);
 	}
-}, ww = {
+}, Ew = {
 	id: "wall_shelf",
 	labelKey: "furniture.item.wall_shelf",
 	category: "storage",
@@ -29100,15 +29243,15 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#b8956f", i), s = Math.max(.028, n);
+		let a = new a1(), o = CC(r, "#b8956f", i), s = Math.max(.028, n);
 		$(a, e, s, t, 0, s / 2, 0, o.primary);
 		for (let n of [-1, 1]) {
 			let r = n * e * .34;
 			$(a, .022, .018, t * .72, r, .009, -t * .14, o.neutralDark);
 		}
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, Tw = {
+}, eT = {
 	id: "wardrobe",
 	labelKey: "furniture.item.wardrobe",
 	category: "storage",
@@ -29153,13 +29296,13 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#c2a27d", i), s = Math.min(.08, n * .05), c = n - s, l = s + c / 2;
+		let a = new a1(), o = CC(r, "#c2a27d", i), s = Math.min(.08, n * .05), c = n - s, l = s + c / 2;
 		$(a, e * .98, s, t * .9, 0, s / 2, -t * .04, o.neutralDark), $(a, e, c, t * .95, 0, l, -t * .025, o.primary);
 		let u = e * .96 / 2;
 		for (let e of [-1, 1]) $(a, u - .012, c - .03, .02, u / 2 * e, l, t * .45 + .01, o.highlight), $(a, .018, Math.min(.28, c * .16), .028, e * .06, l, t * .45 + .03, o.neutralDark);
-		return CC(a, o);
+		return TC(a, o);
 	}
-}, Ew = {
+}, tT = {
 	id: "washing_machine",
 	labelKey: "furniture.item.washing_machine",
 	category: "bathroom",
@@ -29205,12 +29348,12 @@ var wC = {
 		];
 	},
 	build3D({ width_m: e, depth_m: t, height_m: n, color: r, theme: i }) {
-		let a = new a1(), o = xC(r, "#f0f2f5", i), s = o.custom("#2a3542");
-		$(a, e, n, t, 0, n / 2, 0, o.primary), $(a, e * .28, .09, .018, -e * .28, n - .09, t / 2 + .006, o.highlight), SC(a, .032, .032, .024, 0, n - .09, t / 2 + .008, o.neutralDark, 10).rotation.x = Math.PI / 2, $(a, e * .22, .06, .016, e * .28, n - .09, t / 2 + .006, o.custom("#4c5d70"));
+		let a = new a1(), o = CC(r, "#f0f2f5", i), s = o.custom("#2a3542");
+		$(a, e, n, t, 0, n / 2, 0, o.primary), $(a, e * .28, .09, .018, -e * .28, n - .09, t / 2 + .006, o.highlight), wC(a, .032, .032, .024, 0, n - .09, t / 2 + .008, o.neutralDark, 10).rotation.x = Math.PI / 2, $(a, e * .22, .06, .016, e * .28, n - .09, t / 2 + .006, o.custom("#4c5d70"));
 		let c = n * .42;
-		return SC(a, e * .34, e * .34, .03, 0, c, t / 2 + .008, o.neutralDark, 14).rotation.x = Math.PI / 2, SC(a, e * .26, e * .26, .036, 0, c, t / 2 + .01, s, 14).rotation.x = Math.PI / 2, CC(a, o);
+		return wC(a, e * .34, e * .34, .03, 0, c, t / 2 + .008, o.neutralDark, 14).rotation.x = Math.PI / 2, wC(a, e * .26, e * .26, .036, 0, c, t / 2 + .01, s, 14).rotation.x = Math.PI / 2, TC(a, o);
 	}
-}, eT = [
+}, nT = [
 	{
 		id: "tables",
 		labelKey: "furniture.category.tables"
@@ -29239,43 +29382,43 @@ var wC = {
 		id: "electronics",
 		labelKey: "furniture.category.electronics"
 	}
-], tT = [
-	ow,
-	rw,
-	gw,
-	iw,
-	yw,
-	Cw,
+], rT = [
 	cw,
-	Tw,
-	nw,
-	ww,
-	lw,
-	_w,
-	dw,
-	uw,
-	bw,
-	wC,
 	aw,
-	mw,
-	tw,
-	sw,
-	pw,
-	xw,
-	EC,
 	vw,
-	ew,
-	TC,
+	ow,
+	xw,
+	Tw,
+	uw,
+	eT,
+	iw,
 	Ew,
+	dw,
+	yw,
+	pw,
+	fw,
 	Sw,
+	EC,
+	sw,
+	gw,
+	rw,
+	lw,
 	hw,
-	fw
-], nT = Object.fromEntries(tT.map((e) => [e.id, e]));
-function rT(e) {
-	if (e) return nT[e];
+	Cw,
+	tw,
+	bw,
+	nw,
+	ew,
+	tT,
+	ww,
+	_w,
+	mw
+], iT = Object.fromEntries(rT.map((e) => [e.id, e]));
+function aT(e) {
+	if (e) return iT[e];
 }
 // src/components/editor/FurnitureSymbol2D.tsx
-function iT(e, t) {
+function oT(e, t) {
 	switch (e.kind) {
 		case "rect": return /* @__PURE__ */ Y.jsx("rect", {
 			x: e.x,
@@ -29318,9 +29461,9 @@ function iT(e, t) {
 		}, t);
 	}
 }
-var aT = y.memo(function({ item: e, width_m: t, depth_m: n, color: r }) {
+var sT = y.memo(function({ item: e, width_m: t, depth_m: n, color: r }) {
 	let i = y.useMemo(() => {
-		let i = yC(r, e.defaultColor);
+		let i = xC(r, e.defaultColor);
 		return e.render2D({
 			width_m: t,
 			depth_m: n,
@@ -29328,7 +29471,7 @@ var aT = y.memo(function({ item: e, width_m: t, depth_m: n, color: r }) {
 			accentColor: i.accent,
 			highlightColor: i.highlight,
 			strokeColor: i.stroke
-		}).map(iT);
+		}).map(oT);
 	}, [
 		e,
 		t,
@@ -29339,36 +29482,36 @@ var aT = y.memo(function({ item: e, width_m: t, depth_m: n, color: r }) {
 		className: "fm-furniture-symbol",
 		children: i
 	});
-}), oT = 1, sT = 5, cT = 1, lT = 540, uT = 280, dT = 1200, fT = 86, pT = 8, mT = 94, hT = "fm_furniture_catalog_size_v1";
-function gT(e, t, n) {
+}), cT = 1, lT = 5, uT = 1, dT = 540, fT = 280, pT = 1200, mT = 86, hT = 8, gT = 94, _T = "fm_furniture_catalog_size_v1";
+function vT(e, t, n) {
 	return Math.min(n, Math.max(t, e));
 }
-function _T() {
+function yT() {
 	try {
-		let e = window.localStorage.getItem(hT);
+		let e = window.localStorage.getItem(_T);
 		if (!e) return {
-			width: lT,
-			rows: cT
+			width: dT,
+			rows: uT
 		};
 		let t = JSON.parse(e);
 		return {
-			width: typeof t.width == "number" && Number.isFinite(t.width) ? gT(Math.round(t.width), uT, dT) : lT,
-			rows: typeof t.rows == "number" && Number.isFinite(t.rows) ? gT(Math.round(t.rows), oT, sT) : cT
+			width: typeof t.width == "number" && Number.isFinite(t.width) ? vT(Math.round(t.width), fT, pT) : dT,
+			rows: typeof t.rows == "number" && Number.isFinite(t.rows) ? vT(Math.round(t.rows), cT, lT) : uT
 		};
 	} catch {
 		return {
-			width: lT,
-			rows: cT
+			width: dT,
+			rows: uT
 		};
 	}
 }
-function vT(e) {
+function bT(e) {
 	try {
-		window.localStorage.setItem(hT, JSON.stringify(e));
+		window.localStorage.setItem(_T, JSON.stringify(e));
 	} catch {}
 }
-function yT({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
-	let [r, i] = y.useState("all"), [a, o] = y.useState(() => _T()), [s, c] = y.useState(!1), l = y.useRef(null), u = y.useRef(null), d = y.useRef(null), f = y.useRef(null), p = r === "all" ? tT : tT.filter((e) => e.category === r);
+function xT({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
+	let [r, i] = y.useState("all"), [a, o] = y.useState(() => yT()), [s, c] = y.useState(!1), l = y.useRef(null), u = y.useRef(null), d = y.useRef(null), f = y.useRef(null), p = r === "all" ? rT : rT.filter((e) => e.category === r);
 	y.useEffect(() => {
 		let e = (e) => {
 			if (!e) return () => {};
@@ -29400,14 +29543,14 @@ function yT({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 		e.stopPropagation();
 		let n = e.clientX - t.startX, r = e.clientY - t.startY;
 		if ((Math.abs(n) > 4 || Math.abs(r) > 4) && (t.moved = !0), typeof window < "u" && window.matchMedia("(max-width: 767px)").matches) {
-			let e = gT(Math.round(t.startRows - r / mT), oT, sT);
+			let e = vT(Math.round(t.startRows - r / gT), cT, lT);
 			o((t) => t.rows === e ? t : {
 				...t,
 				rows: e
 			});
 			return;
 		}
-		let i = gT((d.current?.parentElement?.parentElement?.clientWidth ?? window.innerWidth) - 110, uT, dT), a = gT(Math.round(t.startWidth + n), uT, i), s = gT(Math.round(t.startRows + r / mT), oT, sT);
+		let i = vT((d.current?.parentElement?.parentElement?.clientWidth ?? window.innerWidth) - 110, fT, pT), a = vT(Math.round(t.startWidth + n), fT, i), s = vT(Math.round(t.startRows + r / gT), cT, lT);
 		o((e) => e.width === a && e.rows === s ? e : {
 			width: a,
 			rows: s
@@ -29418,13 +29561,13 @@ function yT({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 		e.stopPropagation(), e.currentTarget.hasPointerCapture(e.pointerId) && e.currentTarget.releasePointerCapture(e.pointerId);
 		let r = !t && !n.moved;
 		f.current = null, c(!1), o(r ? (e) => {
-			let t = e.rows >= sT ? oT : e.rows + 1, n = {
+			let t = e.rows >= lT ? cT : e.rows + 1, n = {
 				...e,
 				rows: t
 			};
-			return vT(n), n;
-		} : (e) => (vT(e), e));
-	}, []), _ = a.rows > 1 ? a.rows * fT + (a.rows - 1) * pT + 8 : void 0;
+			return bT(n), n;
+		} : (e) => (bT(e), e));
+	}, []), _ = a.rows > 1 ? a.rows * mT + (a.rows - 1) * hT + 8 : void 0;
 	return /* @__PURE__ */ Y.jsxs("div", {
 		ref: d,
 		className: `fm-furniture-catalog-bar ${a.rows > 1 ? "is-multirow" : ""} ${s ? "is-resizing" : ""}`,
@@ -29441,7 +29584,7 @@ function yT({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 					"aria-pressed": r === "all",
 					onClick: () => i("all"),
 					children: e("furniture.category.all")
-				}), eT.map((t) => /* @__PURE__ */ Y.jsx("button", {
+				}), nT.map((t) => /* @__PURE__ */ Y.jsx("button", {
 					type: "button",
 					className: `fm-btn fm-btn-compact ${r === t.id ? "fm-btn-active" : ""}`,
 					"aria-pressed": r === t.id,
@@ -29466,7 +29609,7 @@ function yT({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 								className: "fm-catalog-chip-icon",
 								viewBox: `${-a / 2} ${-a / 2} ${a} ${a}`,
 								"aria-hidden": "true",
-								children: /* @__PURE__ */ Y.jsx(aT, {
+								children: /* @__PURE__ */ Y.jsx(sT, {
 									item: r,
 									width_m: r.defaultWidthM,
 									depth_m: r.defaultDepthM,
@@ -29524,11 +29667,11 @@ function yT({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 	});
 }
 // src/components/editor/EditorToolbar.tsx
-var bT = (e) => {
+var ST = (e) => {
 	e.stopPropagation();
-}, xT = (e) => {
+}, CT = (e) => {
 	e.stopPropagation();
-}, ST = y.memo(function({ t: e, activeTool: t, onSelectTool: n, openingKind: r = "window", onSelectOpeningKind: i, zoneDrawMode: a = "rect", onSelectZoneDrawMode: o, selectedCatalogId: s = "dining_table", onSelectCatalogId: c, onAddExactRoom: l, gridSnap: u, onToggleGridSnap: d, zoom: f, onZoomIn: p, onZoomOut: m, onFitView: h, canUndo: g = !1, canRedo: _ = !1, onUndo: v, onRedo: b, typedLengthBuffer: x, floorId: S, blueprint: C, blueprintPopoverOpen: w = !1, onToggleBlueprintPopover: E, onCloseBlueprintPopover: D, onUploadBlueprint: O, onUpdateBlueprint: k, onDeleteBlueprint: A, onPreviewBlueprintOpacity: j, onStartBlueprintCalibration: M, isDevMode: N = !1, onResetDemo: P }) {
+}, wT = y.memo(function({ t: e, activeTool: t, onSelectTool: n, openingKind: r = "window", onSelectOpeningKind: i, zoneDrawMode: a = "rect", onSelectZoneDrawMode: o, selectedCatalogId: s = "dining_table", onSelectCatalogId: c, onAddExactRoom: l, gridSnap: u, onToggleGridSnap: d, zoom: f, onZoomIn: p, onZoomOut: m, onFitView: h, canUndo: g = !1, canRedo: _ = !1, onUndo: v, onRedo: b, typedLengthBuffer: x, floorId: S, blueprint: C, blueprintPopoverOpen: w = !1, onToggleBlueprintPopover: E, onCloseBlueprintPopover: D, onUploadBlueprint: O, onUpdateBlueprint: k, onDeleteBlueprint: A, onPreviewBlueprintOpacity: j, onStartBlueprintCalibration: M, isDevMode: N = !1, onResetDemo: P }) {
 	let [F, I] = y.useState(!1), [L, R] = y.useState("4.0"), [ee, z] = y.useState("3.5"), [B, te] = y.useState(""), ne = y.useRef(null), re = y.useRef(null);
 	y.useEffect(() => {
 		if (!w || !D) return;
@@ -29567,8 +29710,8 @@ var bT = (e) => {
 			className: "fm-editor-rail",
 			role: "toolbar",
 			"aria-label": e("views.editor"),
-			onPointerDown: bT,
-			onWheel: xT,
+			onPointerDown: ST,
+			onWheel: CT,
 			children: [
 				/* @__PURE__ */ Y.jsx("div", {
 					className: "fm-rail-group",
@@ -29712,8 +29855,8 @@ var bT = (e) => {
 		}),
 		ae && /* @__PURE__ */ Y.jsxs("div", {
 			className: "fm-editor-subpill-anchor",
-			onPointerDown: bT,
-			onWheel: xT,
+			onPointerDown: ST,
+			onWheel: CT,
 			children: [
 				t === "room" && /* @__PURE__ */ Y.jsxs("div", {
 					ref: ne,
@@ -29852,7 +29995,7 @@ var bT = (e) => {
 						children: e("editor.zonePolygon")
 					})]
 				}),
-				t === "furniture" && c && /* @__PURE__ */ Y.jsx(yT, {
+				t === "furniture" && c && /* @__PURE__ */ Y.jsx(xT, {
 					t: e,
 					selectedCatalogId: s,
 					onSelectCatalogId: c
@@ -29872,8 +30015,8 @@ var bT = (e) => {
 			className: `fm-canvas-pill ${w ? "is-popover-open" : ""}`,
 			role: "toolbar",
 			"aria-label": e("editor.canvasControlsAria"),
-			onPointerDown: bT,
-			onWheel: xT,
+			onPointerDown: ST,
+			onWheel: CT,
 			children: [
 				v && b && /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [
 					/* @__PURE__ */ Y.jsx("button", {
@@ -30013,11 +30156,11 @@ var bT = (e) => {
 			]
 		})
 	] });
-}), CT = 1e3, wT = {
+}), TT = 1e3, ET = {
 	setTimeout: (e, t) => globalThis.setTimeout(e, t),
 	clearTimeout: (e) => globalThis.clearTimeout(e)
 };
-function TT({ onWater: e, onPhase: t, reducedMotion: n, timers: r = wT }) {
+function eE({ onWater: e, onPhase: t, reducedMotion: n, timers: r = ET }) {
 	let i = !1, a = [], o = () => {
 		for (let e of a) r.clearTimeout(e);
 		a.length = 0;
@@ -30033,7 +30176,7 @@ function TT({ onWater: e, onPhase: t, reducedMotion: n, timers: r = wT }) {
 		c = Promise.reject(e);
 	}
 	if (n) t("splashing"), c.then(() => {
-		i || s(() => t("idle"), CT);
+		i || s(() => t("idle"), TT);
 	}, () => {
 		i || (o(), t("idle"));
 	});
@@ -30047,7 +30190,7 @@ function TT({ onWater: e, onPhase: t, reducedMotion: n, timers: r = wT }) {
 				t("fading"), s(() => {
 					t("idle");
 				}, 350);
-			}, CT));
+			}, TT));
 		}, () => {
 			i || (o(), t("idle"));
 		});
@@ -30056,7 +30199,7 @@ function TT({ onWater: e, onPhase: t, reducedMotion: n, timers: r = wT }) {
 		i = !0, o();
 	};
 }
-var ET = [
+var tE = [
 	{
 		id: 0,
 		left: "96%",
@@ -30138,7 +30281,7 @@ var ET = [
 		rot: "25deg"
 	}
 ];
-function eE({ resetKey: e, label: t, doneLabel: n, onWater: r, className: i = "", iconSize: a = 14, disabled: o = !1 }) {
+function nE({ resetKey: e, label: t, doneLabel: n, onWater: r, className: i = "", iconSize: a = 14, disabled: o = !1 }) {
 	let [s, c] = y.useState("idle"), l = y.useRef(null);
 	y.useEffect(() => {
 		l.current?.(), l.current = null, c("idle");
@@ -30146,7 +30289,7 @@ function eE({ resetKey: e, label: t, doneLabel: n, onWater: r, className: i = ""
 		l.current?.(), l.current = null;
 	}, []);
 	let u = () => {
-		o || s !== "idle" || (l.current?.(), l.current = TT({
+		o || s !== "idle" || (l.current?.(), l.current = eE({
 			onWater: r,
 			onPhase: (e) => {
 				e === "idle" && (l.current = null), c(e);
@@ -30182,7 +30325,7 @@ function eE({ resetKey: e, label: t, doneLabel: n, onWater: r, className: i = ""
 			}), /* @__PURE__ */ Y.jsx("span", {
 				className: "fm-water-droplets",
 				"aria-hidden": "true",
-				children: ET.map((e) => /* @__PURE__ */ Y.jsx("span", {
+				children: tE.map((e) => /* @__PURE__ */ Y.jsx("span", {
 					className: "fm-water-droplet",
 					style: {
 						left: e.left,
@@ -30210,51 +30353,381 @@ function eE({ resetKey: e, label: t, doneLabel: n, onWater: r, className: i = ""
 		]
 	});
 }
-// src/components/three/ProceduralPlantBuilder.ts
-var tE = [
-	"leafy",
-	"tall",
+// src/api/types.ts
+var rE = [
+	"broadleaf",
+	"trailing",
+	"tree",
+	"palm_fern",
 	"succulent",
-	"trailing"
-], nE = {
+	"orchid",
+	"bushy_herb"
+], iE = [
+	"classic",
+	"cylinder",
+	"ribbed",
+	"raised_stand"
+], aE = {
 	ok: 3054939,
 	due_soon: 0xe09f24,
 	overdue: 0xdc4c46,
 	unknown: 9147813
-}, rE = [
+}, oE = [
 	0xc76f4a,
 	0xd8d2c7,
 	9347471,
 	6055022
-], iE = [
-	4033363,
-	3110470,
-	5413720
-], aE = 9276991, oE = .35, sE = .05;
-function cE(e) {
-	return Math.round(Math.max(sE, Math.min(4, e)) * 1e3) / 1e3;
-}
-function lE(e, t) {
-	let n = Math.max(.14, Math.min(.48, Math.max(.16, Math.min(2, e)) * .62));
-	return Math.min(n, Math.max(.03, t * .55));
-}
-function uE(e) {
-	let t = Math.max(.16, Math.min(2, e.diameter_m)), n = Math.max(.14, Math.min(.48, t * .62)), r = pE(e), i;
-	return i = r === "tall" ? n + Math.max(.32, t * 1.15) * 1.15 + t * .2 : r === "succulent" ? n + t * .45 : r === "trailing" ? n + t * .42 : n + t * .56, Math.round(cE(i) * 100) / 100;
-}
-function dE(e) {
-	return typeof e.height_m == "number" && Number.isFinite(e.height_m) ? cE(e.height_m) : uE(e);
-}
+], sE = .35, cE = .05, lE = new Set(rE), uE = new Set(iE), dE = [
+	{
+		archetype: "trailing",
+		pattern: /\b(pothos|epipremnum|ivy|hedera|vine|string of|trailing|tradescantia|hoya|senecio)\b/
+	},
+	{
+		archetype: "palm_fern",
+		pattern: /\b(palm|fern|areca|kentia|boston|maidenhair|parlor|chamaedorea|nephrolepis|asplenium)\b/
+	},
+	{
+		archetype: "tree",
+		pattern: /\b(ficus|fig|rubber|tree|olive|dracaena|yucca|schefflera|pachira|citrus|lemon|benjamina|lyrata)\b/
+	},
+	{
+		archetype: "succulent",
+		pattern: /\b(succulent|cactus|cacti|aloe|echeveria|jade|haworthia|snake|sansevieria|agave|crassula|sedum|euphorbia|zz)\b/
+	},
+	{
+		archetype: "orchid",
+		pattern: /\b(orchid|phalaenopsis|anthurium|peace lily|spathiphyllum|hibiscus|begonia|african violet|bromeliad|cyclamen|kalanchoe|jasmine|rose|lily|tulip)\b/
+	},
+	{
+		archetype: "bushy_herb",
+		pattern: /\b(basil|ocimum|mint|rosemary|thyme|parsley|oregano|sage|herb|lavender|cilantro|coriander|chives|dill|pilea|peperomia|fittonia|spider)\b/
+	},
+	{
+		archetype: "broadleaf",
+		pattern: /\b(monstera|philodendron|calathea|alocasia|dieffenbachia|syngonium|maranta|strelitzia|bird of paradise|aglaonema)\b/
+	}
+];
 function fE(e) {
+	return Math.round(Math.max(cE, Math.min(4, e)) * 1e3) / 1e3;
+}
+function pE(e) {
 	let t = 0x811c9dc5;
 	for (let n = 0; n < e.length; n++) t ^= e.charCodeAt(n), t = Math.imul(t, 16777619);
 	return t >>> 0;
 }
-function pE(e) {
-	let t = `${e.name} ${e.species ?? ""}`.toLowerCase();
-	return t.includes("fig") || t.includes("ficus") || t.includes("snake") || t.includes("palm") || t.includes("dracaena") ? "tall" : t.includes("succulent") || t.includes("cactus") || t.includes("aloe") || t.includes("echeveria") ? "succulent" : t.includes("fern") || t.includes("pothos") || t.includes("ivy") || t.includes("string") ? "trailing" : t.includes("monstera") || t.includes("basil") || t.includes("philodendron") || t.includes("calathea") ? "leafy" : tE[fE(e.id) % tE.length];
+function mE(e) {
+	if (e.plant_archetype && lE.has(e.plant_archetype)) return e.plant_archetype;
+	let t = `${e.species ?? ""} ${e.name}`.toLowerCase();
+	for (let e of dE) if (e.pattern.test(t)) return e.archetype;
+	return rE[pE(e.id) % rE.length];
 }
-function mE() {
+function hE(e) {
+	return e.pot_style && uE.has(e.pot_style) ? e.pot_style : "classic";
+}
+function gE(e, t) {
+	let n = Math.max(.14, Math.min(.48, Math.max(.16, Math.min(2, e)) * .62));
+	return Math.min(n, Math.max(.03, t * .55));
+}
+function _E(e, t) {
+	let n = Math.max(.16, Math.min(2, t));
+	switch (e) {
+		case "tree": return Math.max(.36, n * 1.2) * 1.15 + n * .22;
+		case "palm_fern": return Math.max(.26, n * .92);
+		case "orchid": return Math.max(.24, n * .85);
+		case "broadleaf": return n * .68;
+		case "bushy_herb": return n * .48;
+		case "trailing": return n * .4;
+		case "succulent": return n * .38;
+	}
+}
+function vE(e) {
+	let t = Math.max(.16, Math.min(2, e.diameter_m)), n = Math.max(.14, Math.min(.48, t * .62)) + _E(mE(e), t);
+	return Math.round(fE(n) * 100) / 100;
+}
+function yE(e) {
+	return typeof e.height_m == "number" && Number.isFinite(e.height_m) ? fE(e.height_m) : vE(e);
+}
+// src/components/three/plants/plantArchetypes.ts
+var bE = .015;
+function xE(e, t, n) {
+	return !t || e.isOverdue ? e.foliageMat : n % 2 == 1 ? e.foliageAccentMat : e.foliageMat;
+}
+function SE(e, t, n) {
+	let r = n.detail === "high", i = t.isOverdue ? .16 : 0, { diameter: a } = t, o = r ? 8 : 5, s = a * .34;
+	for (let c = 0; c < o; c++) {
+		let l = c / o * Math.PI * 2 + c % 2 * .14, u = .32 + c % 2 * .14 + i, d = s * (.85 + c % 3 * .16), f = new ay(n.stemGeom, n.stemMat);
+		f.position.y = -.01, f.rotation.y = -l, f.rotation.z = -u, f.scale.set(a * .16, d, a * .16), e.add(f);
+		let p = Math.sin(u) * d, m = Math.cos(u) * d, h = new ay(n.archedLeafGeom, xE(t, r, c));
+		h.position.set(Math.cos(l) * p, m, Math.sin(l) * p), h.rotation.y = -l, h.rotation.z = -(.22 + i);
+		let g = a * (r ? .48 : .44);
+		h.scale.set(g, g * .9, g * 1.12), e.add(h);
+	}
+	let c = r ? 3 : 1;
+	for (let o = 0; o < c; o++) {
+		let s = o / c * Math.PI * 2 + .5, l = new ay(n.archedLeafGeom, xE(t, r, o + 1));
+		l.position.set(0, a * (.38 + o * .04), 0), l.rotation.y = -s, l.rotation.z = .25 - i;
+		let u = a * .36;
+		l.scale.set(u, u, u * 1.05), e.add(l);
+	}
+	return _E("broadleaf", a);
+}
+function CE(e, t, n, r) {
+	let i = r.detail === "high", a = n.isOverdue ? .14 : 0, { diameter: o, potHeight: s, elevationZ: c } = n, l = new ay(r.canopyClusterGeom, n.foliageMat);
+	if (l.position.y = o * .13, l.scale.set(o * .86, o * .42, o * .86), e.add(l), i) for (let t = 0; t < 4; t++) {
+		let i = t / 4 * Math.PI * 2 + .4, a = new ay(r.vineLeafGeom, xE(n, !0, t));
+		a.position.set(Math.cos(i) * o * .22, o * .18, Math.sin(i) * o * .22), a.scale.set(o * .34, o * .22, o * .34), e.add(a);
+	}
+	let u = bE + o * (i ? .14 : .18) - (c + s), d = Math.max(0, -u), f = c > .05 ? s + Math.min(.45, c * .55) : s * .72, p = Math.min(d, f), m = i ? 7 : 4, h = i ? 5 : 2, g = o * .34;
+	for (let e = 0; e < m; e++) {
+		let s = e / m * Math.PI * 2 + .25, c = .65 + (e * 19 + 7) % 35 / 100, l = Math.min(p, p * c);
+		for (let c = 0; c < h; c++) {
+			let d = (c + 1) / h, f = g + o * (.04 + d * .06), p = Math.max(u, -d * l), m = (c % 2 == 0 ? 1 : -1) * o * .035, _ = new ay(r.vineLeafGeom, xE(n, i, e + c));
+			_.name = "trailing_vine_leaf", _.position.set(Math.cos(s) * f - Math.sin(s) * m, p, Math.sin(s) * f + Math.cos(s) * m);
+			let v = o * (i ? .22 - d * .04 : .28 - d * .04);
+			_.scale.set(v, v * 1.15, v * .78), _.rotation.y = -s, _.rotation.z = .25 + a, t.add(_);
+		}
+	}
+	return _E("trailing", o);
+}
+function wE(e, t, n) {
+	let r = n.detail === "high", i = t.isOverdue ? .12 : 0, { diameter: a } = t, o = Math.max(.36, a * 1.2), s = new ay(n.stemGeom, n.stemMat);
+	if (s.position.y = -.02, s.scale.set(a * .56, o + .02, a * .56), e.add(s), r) for (let t = 0; t < 3; t++) {
+		let r = t / 3 * Math.PI * 2 + .4, i = new ay(n.stemGeom, n.stemMat);
+		i.position.y = o * .58, i.rotation.y = -r, i.rotation.z = -.45, i.scale.set(a * .26, o * .34, a * .26), e.add(i);
+	}
+	let c = r ? [
+		{
+			x: .08,
+			y: .62,
+			z: .04,
+			r: .38,
+			sy: .28
+		},
+		{
+			x: -.09,
+			y: .74,
+			z: -.06,
+			r: .36,
+			sy: .28
+		},
+		{
+			x: .04,
+			y: .88,
+			z: -.08,
+			r: .34,
+			sy: .26
+		},
+		{
+			x: -.05,
+			y: .96,
+			z: .07,
+			r: .31,
+			sy: .25
+		},
+		{
+			x: 0,
+			y: 1.08,
+			z: 0,
+			r: .26,
+			sy: .24
+		}
+	] : [
+		{
+			x: .05,
+			y: .6,
+			z: -.03,
+			r: .42,
+			sy: .3
+		},
+		{
+			x: -.05,
+			y: .86,
+			z: .04,
+			r: .36,
+			sy: .28
+		},
+		{
+			x: .02,
+			y: 1.06,
+			z: -.02,
+			r: .26,
+			sy: .23
+		}
+	];
+	for (let s = 0; s < c.length; s++) {
+		let l = c[s], u = new ay(n.canopyClusterGeom, xE(t, r, s));
+		u.position.set(l.x * a, o * l.y, l.z * a), u.scale.set(a * l.r * 2, a * l.sy * 2, a * l.r * 1.9), u.rotation.z = i, e.add(u);
+	}
+	return _E("tree", a);
+}
+function TE(e, t, n) {
+	let r = n.detail === "high", i = t.isOverdue ? .18 : 0, { diameter: a } = t, o = Math.max(.28, a * .95), s = r ? 8 : 5;
+	for (let a = 0; a < s; a++) {
+		let c = a / s * Math.PI * 2, l = new ay(n.archedFrondGeom, xE(t, r, a));
+		l.position.y = .01, l.rotation.y = -c, l.rotation.z = .38 - i, l.scale.set(o, o * .92, o * .95), e.add(l);
+	}
+	let c = r ? 5 : 2;
+	for (let a = 0; a < c; a++) {
+		let s = a / c * Math.PI * 2 + .35, l = new ay(n.archedFrondGeom, xE(t, r, a + 1));
+		l.position.y = .03, l.rotation.y = -s, l.rotation.z = .72 - i;
+		let u = o * .78;
+		l.scale.set(u, u, u * .85), e.add(l);
+	}
+	return _E("palm_fern", a);
+}
+function EE(e, t, n) {
+	let r = n.detail === "high", i = t.isOverdue ? .12 : 0, { diameter: a } = t, o = -.015, s = r ? 8 : 6;
+	for (let c = 0; c < s; c++) {
+		let l = c / s * Math.PI * 2, u = new ay(n.succulentPetalGeom, xE(t, r, c));
+		u.position.set(Math.cos(l) * a * .14, o, Math.sin(l) * a * .14), u.rotation.y = -l, u.rotation.z = -(.56 + i), u.scale.setScalar(a * .62), e.add(u);
+	}
+	if (r) for (let r = 0; r < 5; r++) {
+		let s = r / 5 * Math.PI * 2 + .31, c = new ay(n.succulentPetalGeom, xE(t, !0, r + 1));
+		c.position.set(Math.cos(s) * a * .07, o + a * .04, Math.sin(s) * a * .07), c.rotation.y = -s, c.rotation.z = -(.28 + i * .6), c.scale.setScalar(a * .5), e.add(c);
+	}
+	let c = new ay(n.succulentPetalGeom, t.foliageMat);
+	return c.position.y = o + a * .02, c.scale.setScalar(a * .46), e.add(c), _E("succulent", a);
+}
+function eD(e, t, n) {
+	let r = n.detail === "high", i = t.isOverdue ? .14 : 0, { diameter: a } = t, o = Math.max(.24, a * .85), s = r ? 5 : 3;
+	for (let o = 0; o < s; o++) {
+		let c = o / s * Math.PI * 2 + .2, l = new ay(n.archedFrondGeom, xE(t, r, o));
+		l.position.y = .01, l.rotation.y = -c, l.rotation.z = .18 - i;
+		let u = a * .56;
+		l.scale.set(u, u * .65, u * 1.15), e.add(l);
+	}
+	let c = r ? 2 : 1;
+	for (let s = 0; s < c; s++) {
+		let c = s * Math.PI * .85 + .35, l = .18 + s * .08 + i, u = o * (s === 0 ? .92 : .78), d = new ay(n.stemGeom, n.stemMat);
+		d.position.y = 0, d.rotation.y = -c, d.rotation.z = -l, d.scale.set(a * .14, u, a * .14), e.add(d);
+		let f = r ? 3 : 2;
+		for (let i = 0; i < f; i++) {
+			let o = .68 + i / Math.max(1, f - 1) * .28, s = Math.sin(l) * u * o, d = Math.cos(l) * u * o, p = Math.cos(c) * s, m = Math.sin(c) * s, h = new a1();
+			h.name = "orchid_bloom", h.position.set(p, d, m), h.rotation.y = -c;
+			let g = r ? 5 : 3, _ = a * (r ? .11 : .13);
+			for (let e = 0; e < g; e++) {
+				let r = e / g * Math.PI * 2, i = new ay(n.bloomPetalGeom, t.bloomMat);
+				i.position.set(.01, Math.sin(r) * _ * .6, Math.cos(r) * _ * .6), i.scale.set(_ * .45, _, _ * .95), h.add(i);
+			}
+			if (r) {
+				let e = new ay(n.bloomPetalGeom, n.bloomCenterMat);
+				e.position.set(.018, 0, 0), e.scale.setScalar(_ * .55), h.add(e);
+			}
+			e.add(h);
+		}
+	}
+	return _E("orchid", a);
+}
+function tD(e, t, n) {
+	let r = n.detail === "high", i = t.isOverdue ? .12 : 0, { diameter: a } = t, o = r ? 9 : 6;
+	for (let s = 0; s < o; s++) {
+		let c = s / o * Math.PI * 2, l = a * .24, u = new ay(n.canopyClusterGeom, xE(t, r, s));
+		u.position.set(Math.cos(c) * l, a * (.14 + s % 2 * .08), Math.sin(c) * l);
+		let d = a * (r ? .34 : .38);
+		u.scale.set(d, d * .95, d), u.rotation.z = i, e.add(u);
+	}
+	let s = r ? 4 : 1;
+	for (let i = 0; i < s; i++) {
+		let o = i / s * Math.PI * 2 + .4, c = s === 1 ? 0 : a * .11, l = new ay(n.canopyClusterGeom, xE(t, r, i + 1));
+		l.position.set(Math.cos(o) * c, a * .3, Math.sin(o) * c);
+		let u = a * (r ? .3 : .42);
+		l.scale.set(u, u * .9, u), e.add(l);
+	}
+	return _E("bushy_herb", a);
+}
+function nD(e, t, n, r, i) {
+	switch (n) {
+		case "broadleaf": return SE(e, r, i);
+		case "trailing": return CE(e, t, r, i);
+		case "tree": return wE(e, r, i);
+		case "palm_fern": return TE(e, r, i);
+		case "succulent": return EE(e, r, i);
+		case "orchid": return eD(e, r, i);
+		case "bushy_herb": return tD(e, r, i);
+	}
+}
+var rD = 4, iD = /swiftshader|llvmpipe|softpipe|software|mesa offscreen|microsoft basic render|angle.*basic render/i;
+function aD(e) {
+	if (!e || typeof e.getContext != "function") return null;
+	try {
+		let t = e.getContext();
+		if (!t || typeof t.getParameter != "function") return null;
+		let n = typeof t.getExtension == "function" ? t.getExtension("WEBGL_debug_renderer_info") : null;
+		if (n && typeof n.UNMASKED_RENDERER_WEBGL == "number") {
+			let e = t.getParameter(n.UNMASKED_RENDERER_WEBGL);
+			if (typeof e == "string" && e.trim()) return e.trim();
+		}
+		if (typeof t.RENDERER == "number") {
+			let e = t.getParameter(t.RENDERER);
+			if (typeof e == "string" && e.trim()) return e.trim();
+		}
+	} catch {}
+	return null;
+}
+function oD(e = {}) {
+	var t;
+	if (e.isTouchDevice || typeof e.flowerCount == "number" && e.flowerCount > 60) return "low";
+	let n = e.hardwareConcurrency === void 0 ? typeof navigator < "u" && typeof navigator.hardwareConcurrency == "number" ? navigator.hardwareConcurrency : null : e.hardwareConcurrency;
+	return typeof n == "number" && Number.isFinite(n) && n > 0 && n <= rD || (t = e.rendererName === void 0 ? aD(e.renderer) : e.rendererName) && iD.test(t) ? "low" : "high";
+}
+// src/components/three/plants/plantPots.ts
+function sD(e, t, n, r, i, a, o) {
+	let s = (t) => {
+		e.add(t), o.push({
+			mesh: t,
+			originalMat: i,
+			dimmedMat: a.dimmedPotMat
+		});
+	};
+	if (t === "cylinder") {
+		let e = new ay(a.cylinderPotGeom, i);
+		if (e.name = "pot", e.scale.set(n, r, n), s(e), a.detail === "high") {
+			let e = new ay(a.cylinderRimGeom, i);
+			e.scale.set(n, r, n), s(e);
+		}
+	} else if (t === "ribbed") {
+		let e = new ay(a.ribbedPotGeom, i);
+		e.name = "pot", e.scale.set(n, r, n), s(e);
+	} else if (t === "raised_stand") {
+		let t = new ay(a.raisedStandPotGeom, i);
+		t.name = "pot", t.scale.set(n, r, n), s(t);
+		let c = n * .34;
+		for (let t = 0; t < 4; t++) {
+			let i = t / 4 * Math.PI * 2 + Math.PI / 4, s = new ay(a.standLegGeom, a.standWoodMat);
+			s.name = "pot_stand_leg", s.position.set(Math.cos(i) * c, 0, Math.sin(i) * c), s.scale.set(n, r, n), s.rotation.y = -i, s.rotation.z = .14, e.add(s), o.push({
+				mesh: s,
+				originalMat: a.standWoodMat,
+				dimmedMat: a.dimmedStandWoodMat
+			});
+		}
+	} else {
+		let e = new ay(a.classicPotGeom, i);
+		e.name = "pot", e.scale.set(n, r, n), s(e);
+		let t = new ay(a.classicRimGeom, i);
+		t.scale.set(n, r, n), s(t);
+	}
+	let c = new ay(a.soilGeom, a.soilMat);
+	c.name = "soil", c.position.y = r * .96, c.scale.set(n, 1, n), e.add(c), o.push({
+		mesh: c,
+		originalMat: a.soilMat,
+		dimmedMat: a.dimmedSoilMat
+	});
+}
+// src/components/three/plants/plantResources.ts
+var cD = [
+	4033363,
+	3110470,
+	5413720
+], lD = [
+	5218404,
+	4164694,
+	6597992
+], uD = 9276991, dD = [
+	0xf7f1f6,
+	0xe8a5c4,
+	0xc79ede
+];
+function fD() {
 	if (typeof document > "u") return null;
 	let e = document.createElement("canvas");
 	e.width = 64, e.height = 64;
@@ -30265,7 +30738,65 @@ function mE() {
 	let r = new e2(e);
 	return r.generateMipmaps = !1, r.minFilter = pf, r.magFilter = pf, r;
 }
-var hE = class {
+function pD(e) {
+	let t = e === "high" ? 36 : 16, n = e === "high" ? 8 : 4, r = e === "high" ? 12 : 8, i = e === "high" ? .045 : .035, a = new o2(.47, .37, 1, t, n, !1);
+	a.translate(0, .5, 0);
+	let o = a.attributes.position;
+	if (o) {
+		for (let e = 0; e < o.count; e++) {
+			let t = o.getX(e), n = o.getY(e), a = o.getZ(e);
+			if (Math.hypot(t, a) < .001) continue;
+			let s = Math.atan2(a, t), c = (1 + .09 * Math.sin(Math.min(1, Math.max(0, n)) * Math.PI)) * (1 + i * Math.sin(Math.min(1, Math.max(0, n)) * Math.PI) * Math.cos(s * r));
+			o.setXYZ(e, t * c, n, a * c);
+		}
+		o.needsUpdate = !0;
+	}
+	return a.computeVertexNormals(), a;
+}
+function mD(e) {
+	if (e === "low") {
+		let e = new l2(.5, 0);
+		return e.scale(1, .32, .72), e.translate(.45, .02, 0), e;
+	}
+	let t = [], n = [], r = [
+		.06,
+		.34,
+		.42,
+		.28,
+		.02
+	], i = [
+		0,
+		.11,
+		.14,
+		.07,
+		-.06
+	];
+	for (let e = 0; e <= 4; e++) {
+		let n = e / 4, a = r[e], o = i[e], s = a * .14;
+		t.push(n, o + s, -a), t.push(n, o, 0), t.push(n, o + s, a);
+	}
+	for (let e = 0; e < 4; e++) {
+		let t = e * 3, r = (e + 1) * 3;
+		n.push(t, t + 1, r), n.push(t + 1, r + 1, r), n.push(t + 1, t + 2, r + 1), n.push(t + 2, r + 2, r + 1);
+	}
+	let a = new cv();
+	return a.setAttribute("position", new C0(t, 3)), a.setIndex(n), a.computeVertexNormals(), a;
+}
+function hD(e) {
+	let t = e === "high" ? 6 : 3, n = [], r = [];
+	for (let e = 0; e <= t; e++) {
+		let r = e / t, i = +r, a = Math.sin(r * Math.PI * .85) * .34 - r * r * .16, o = Math.sin(r ** .7 * Math.PI) * .16 + (1 - r) * .025;
+		n.push(i, a + o * .2, -o), n.push(i, a, 0), n.push(i, a + o * .2, o);
+	}
+	for (let e = 0; e < t; e++) {
+		let t = e * 3, n = (e + 1) * 3;
+		r.push(t, t + 1, n), r.push(t + 1, n + 1, n), r.push(t + 1, t + 2, n + 1), r.push(t + 2, n + 2, n + 1);
+	}
+	let i = new cv();
+	return i.setAttribute("position", new C0(n, 3)), i.setIndex(r), i.computeVertexNormals(), i;
+}
+var gD = class {
+	detail;
 	shadowTexture;
 	shadowGeom;
 	shadowMatLight;
@@ -30280,23 +30811,41 @@ var hE = class {
 	dimmedRingMat;
 	hitGeom;
 	hitMat;
-	potGeom;
-	potRimGeom;
+	classicPotGeom;
+	classicRimGeom;
+	cylinderPotGeom;
+	cylinderRimGeom;
+	ribbedPotGeom;
+	raisedStandPotGeom;
+	standLegGeom;
 	soilGeom;
-	leafBladeGeom;
+	canopyClusterGeom;
+	archedLeafGeom;
+	archedFrondGeom;
 	stemGeom;
 	succulentPetalGeom;
+	bloomPetalGeom;
+	vineLeafGeom;
 	potMaterials;
+	customPotMaterials = /* @__PURE__ */ new Map();
+	standWoodMat;
 	soilMat;
 	stemMat;
 	foliageHealthyMats;
+	foliageAccentMats;
 	foliageOverdueMat;
+	bloomMaterials;
+	bloomCenterMat;
 	dimmedPotMat;
+	dimmedStandWoodMat;
 	dimmedSoilMat;
 	dimmedStemMat;
 	dimmedFoliageMat;
-	constructor() {
-		this.shadowTexture = mE(), this.shadowGeom = new _3(1, 1), this.shadowGeom.rotateX(-Math.PI / 2), this.shadowMatLight = new bv({
+	dimmedBloomMat;
+	constructor(e) {
+		this.detail = e;
+		let t = e === "high", n = t ? 20 : 10;
+		this.shadowTexture = fD(), this.shadowGeom = new v3(1, 1), this.shadowGeom.rotateX(-Math.PI / 2), this.shadowMatLight = new bv({
 			map: this.shadowTexture ?? void 0,
 			color: 0,
 			transparent: !0,
@@ -30316,33 +30865,33 @@ var hE = class {
 			color: 0x9aa6b5,
 			transparent: !0,
 			opacity: .5
-		}), this.ringGeom = new v3(.45, .56, 20), this.ringGeom.rotateX(-Math.PI / 2), this.ringMaterials = {
+		}), this.ringGeom = new y3(.45, .56, t ? 28 : 20), this.ringGeom.rotateX(-Math.PI / 2), this.ringMaterials = {
 			ok: new bv({
-				color: nE.ok,
+				color: aE.ok,
 				side: 0
 			}),
 			due_soon: new bv({
-				color: nE.due_soon,
+				color: aE.due_soon,
 				side: 0
 			}),
 			overdue: new bv({
-				color: nE.overdue,
+				color: aE.overdue,
 				side: 0
 			}),
 			unknown: new bv({
-				color: nE.unknown,
+				color: aE.unknown,
 				side: 0
 			})
-		}, this.pulseRingGeom = new v3(.56, .7, 24), this.pulseRingGeom.rotateX(-Math.PI / 2), this.pulseRingMaterials = {
+		}, this.pulseRingGeom = new y3(.56, .7, t ? 32 : 24), this.pulseRingGeom.rotateX(-Math.PI / 2), this.pulseRingMaterials = {
 			overdue: new bv({
-				color: nE.overdue,
+				color: aE.overdue,
 				side: 0,
 				transparent: !0,
 				opacity: .55,
 				depthWrite: !1
 			}),
 			due_soon: new bv({
-				color: nE.due_soon,
+				color: aE.due_soon,
 				side: 0,
 				transparent: !0,
 				opacity: .55,
@@ -30354,220 +30903,192 @@ var hE = class {
 			transparent: !0,
 			opacity: .16,
 			depthWrite: !1
-		}), this.hitGeom = new o2(1, 1, 1, 8), this.hitGeom.translate(0, .5, 0), this.hitMat = new bv({ visible: !1 }), this.potGeom = new o2(.48, .35, 1, 10), this.potGeom.translate(0, .5, 0), this.potRimGeom = new o2(.52, .49, .14, 10), this.potRimGeom.translate(0, .96, 0), this.soilGeom = new a2(.45, 10), this.soilGeom.rotateX(-Math.PI / 2), this.leafBladeGeom = new l2(.5, 0), this.stemGeom = new o2(.05, .07, 1, 6), this.stemGeom.translate(0, .5, 0), this.succulentPetalGeom = new s2(.24, .65, 5), this.succulentPetalGeom.translate(0, .325, 0), this.potMaterials = rE.map((e) => new i6({ color: e })), this.soilMat = new i6({ color: 4929576 }), this.stemMat = new i6({ color: 6114359 }), this.foliageHealthyMats = iE.map((e) => new i6({ color: e })), this.foliageOverdueMat = new i6({ color: aE }), this.dimmedPotMat = new i6({
+		}), this.hitGeom = new o2(1, 1, 1, 8), this.hitGeom.translate(0, .5, 0), this.hitMat = new bv({ visible: !1 }), this.classicPotGeom = new o2(.48, .35, 1, n), this.classicPotGeom.translate(0, .5, 0), this.classicRimGeom = new o2(.52, .49, .14, n), this.classicRimGeom.translate(0, .96, 0), this.cylinderPotGeom = new o2(.47, .47, 1, n), this.cylinderPotGeom.translate(0, .5, 0), this.cylinderRimGeom = new o2(.485, .485, .06, n), this.cylinderRimGeom.translate(0, .98, 0), this.ribbedPotGeom = pD(e), this.raisedStandPotGeom = new o2(.46, .41, .74, n), this.raisedStandPotGeom.translate(0, .63, 0), this.standLegGeom = new o2(.036, .026, .4, t ? 10 : 6), this.standLegGeom.translate(0, .2, 0), this.soilGeom = new a2(.44, n), this.soilGeom.rotateX(-Math.PI / 2), this.canopyClusterGeom = t ? new _3(.5, 1) : new l2(.5, 0), this.archedLeafGeom = mD(e), this.archedFrondGeom = hD(e), this.stemGeom = new o2(.045, .065, 1, t ? 10 : 6), this.stemGeom.translate(0, .5, 0), this.succulentPetalGeom = new s2(.24, .68, t ? 8 : 5), this.succulentPetalGeom.translate(0, .34, 0), this.bloomPetalGeom = new S3(.5, t ? 8 : 5, t ? 6 : 4), this.vineLeafGeom = new l2(.5, 0), this.potMaterials = oE.map((e) => new o6({ color: e })), this.standWoodMat = new o6({ color: 0x9c744f }), this.soilMat = new o6({ color: 4929576 }), this.stemMat = new o6({ color: 6114359 }), this.foliageHealthyMats = cD.map((e) => new o6({
+			color: e,
+			side: 2
+		})), this.foliageAccentMats = lD.map((e) => new o6({
+			color: e,
+			side: 2
+		})), this.foliageOverdueMat = new o6({
+			color: uD,
+			side: 2
+		}), this.bloomMaterials = dD.map((e) => new o6({ color: e })), this.bloomCenterMat = new o6({ color: 0xe3b83b }), this.dimmedPotMat = new o6({
 			color: 0x9aa2a8,
 			transparent: !0,
 			opacity: .28,
 			depthWrite: !1
-		}), this.dimmedSoilMat = new i6({
+		}), this.dimmedStandWoodMat = new o6({
+			color: 9209728,
+			transparent: !0,
+			opacity: .26,
+			depthWrite: !1
+		}), this.dimmedSoilMat = new o6({
 			color: 7304056,
 			transparent: !0,
 			opacity: .24,
 			depthWrite: !1
-		}), this.dimmedStemMat = new i6({
+		}), this.dimmedStemMat = new o6({
 			color: 8291722,
 			transparent: !0,
 			opacity: .26,
 			depthWrite: !1
-		}), this.dimmedFoliageMat = new i6({
+		}), this.dimmedFoliageMat = new o6({
 			color: 9148048,
+			transparent: !0,
+			opacity: .28,
+			depthWrite: !1,
+			side: 2
+		}), this.dimmedBloomMat = new o6({
+			color: 0xa6a9ad,
 			transparent: !0,
 			opacity: .28,
 			depthWrite: !1
 		});
 	}
+	getPotMaterial(e, t) {
+		let n = eo(e);
+		if (n) {
+			let e = this.customPotMaterials.get(n);
+			return e || (e = new o6({ color: n }), this.customPotMaterials.set(n, e)), e;
+		}
+		return this.potMaterials[t % this.potMaterials.length];
+	}
 	dispose() {
 		this.shadowTexture?.dispose(), this.shadowGeom.dispose(), this.shadowMatLight.dispose(), this.shadowMatDark.dispose(), this.guideGeom.dispose(), this.guideMatLight.dispose(), this.guideMatDark.dispose(), this.ringGeom.dispose();
 		for (let e of Object.values(this.ringMaterials)) e.dispose();
-		this.pulseRingGeom.dispose(), this.pulseRingMaterials.overdue.dispose(), this.pulseRingMaterials.due_soon.dispose(), this.dimmedRingMat.dispose(), this.hitGeom.dispose(), this.hitMat.dispose(), this.potGeom.dispose(), this.potRimGeom.dispose(), this.soilGeom.dispose(), this.leafBladeGeom.dispose(), this.stemGeom.dispose(), this.succulentPetalGeom.dispose();
+		this.pulseRingGeom.dispose(), this.pulseRingMaterials.overdue.dispose(), this.pulseRingMaterials.due_soon.dispose(), this.dimmedRingMat.dispose(), this.hitGeom.dispose(), this.hitMat.dispose(), this.classicPotGeom.dispose(), this.classicRimGeom.dispose(), this.cylinderPotGeom.dispose(), this.cylinderRimGeom.dispose(), this.ribbedPotGeom.dispose(), this.raisedStandPotGeom.dispose(), this.standLegGeom.dispose(), this.soilGeom.dispose(), this.canopyClusterGeom.dispose(), this.archedLeafGeom.dispose(), this.archedFrondGeom.dispose(), this.stemGeom.dispose(), this.succulentPetalGeom.dispose(), this.bloomPetalGeom.dispose(), this.vineLeafGeom.dispose();
 		for (let e of this.potMaterials) e.dispose();
-		this.soilMat.dispose(), this.stemMat.dispose();
+		for (let e of this.customPotMaterials.values()) e.dispose();
+		this.customPotMaterials.clear(), this.standWoodMat.dispose(), this.soilMat.dispose(), this.stemMat.dispose();
 		for (let e of this.foliageHealthyMats) e.dispose();
-		this.foliageOverdueMat.dispose(), this.dimmedPotMat.dispose(), this.dimmedSoilMat.dispose(), this.dimmedStemMat.dispose(), this.dimmedFoliageMat.dispose();
+		for (let e of this.foliageAccentMats) e.dispose();
+		this.foliageOverdueMat.dispose();
+		for (let e of this.bloomMaterials) e.dispose();
+		this.bloomCenterMat.dispose(), this.dimmedPotMat.dispose(), this.dimmedStandWoodMat.dispose(), this.dimmedSoilMat.dispose(), this.dimmedStemMat.dispose(), this.dimmedFoliageMat.dispose(), this.dimmedBloomMat.dispose();
 	}
 };
-function gE(e, t, n, r, i, a, o) {
-	let s = o ? .14 : 0;
-	if (t === "tall") {
-		let t = Math.max(.32, n * 1.15), r = new ay(a.stemGeom, a.stemMat);
-		r.position.y = -.02, r.scale.set(n * .55, t + .02, n * .55), e.add(r);
-		let o = [
-			{
-				y: t * .58,
-				r: n * .42,
-				sy: n * .32
-			},
-			{
-				y: t * .85,
-				r: n * .36,
-				sy: n * .3
-			},
-			{
-				y: t * 1.05,
-				r: n * .25,
-				sy: n * .24
-			}
-		];
-		for (let t = 0; t < o.length; t++) {
-			let r = o[t], c = new ay(a.leafBladeGeom, i);
-			c.position.set((t % 2 == 0 ? 1 : -1) * n * .05, r.y, (t === 1 ? 1 : -.5) * n * .04), c.scale.set(r.r * 2, r.sy * 2, r.r * 1.9), c.rotation.z = s, e.add(c);
-		}
-		return t * 1.15 + n * .2;
-	}
-	if (t === "succulent") {
-		let t = -.015;
-		for (let r = 0; r < 7; r++) {
-			let o = r / 7 * Math.PI * 2, c = new ay(a.succulentPetalGeom, i);
-			c.position.set(Math.cos(o) * n * .12, t, Math.sin(o) * n * .12), c.rotation.y = -o, c.rotation.z = -(.52 + s), c.scale.setScalar(n * .65), e.add(c);
-		}
-		let r = new ay(a.succulentPetalGeom, i);
-		return r.position.y = t, r.scale.setScalar(n * .55), e.add(r), n * .45;
-	}
-	if (t === "trailing") {
-		let t = new ay(a.leafBladeGeom, i);
-		t.position.y = n * .14, t.scale.set(n * .92, n * .46, n * .92), e.add(t);
-		for (let t = 0; t < 5; t++) {
-			let o = t / 5 * Math.PI * 2 + .3, c = new ay(a.leafBladeGeom, i);
-			c.position.set(Math.cos(o) * n * .36, -r * .22, Math.sin(o) * n * .36), c.scale.set(n * .34, n * .52, n * .28), c.rotation.y = -o, c.rotation.z = .28 + s, e.add(c);
-		}
-		return n * .42;
-	}
-	let c = n * .12;
-	for (let t = 0; t < 6; t++) {
-		let r = t / 6 * Math.PI * 2, o = new ay(a.leafBladeGeom, i), l = n * .22;
-		o.position.set(Math.cos(r) * l, c + t % 2 * n * .12, Math.sin(r) * l), o.scale.set(n * .56, n * .24, n * .42), o.rotation.y = -r, o.rotation.z = -(.35 + s), e.add(o);
-	}
-	let l = new ay(a.leafBladeGeom, i);
-	return l.position.y = c + n * .22, l.scale.set(n * .48, n * .34, n * .48), e.add(l), n * .56;
+// src/components/three/ProceduralPlantBuilder.ts
+function _D(e, t, n, r) {
+	e.traverse((e) => {
+		if (!e.isMesh) return;
+		let i = e, a = i.material, o = t.dimmedFoliageMat;
+		a === t.stemMat ? o = t.dimmedStemMat : (a === n || a === t.bloomCenterMat) && (o = t.dimmedBloomMat), r.push({
+			mesh: i,
+			originalMat: a,
+			dimmedMat: o
+		});
+	});
 }
-function _E(e, t, n, r = []) {
-	let i = new a1();
-	i.name = "flowers_root";
-	let a = new hE(), o = /* @__PURE__ */ new Map(), s = [], c = [], l = [], u = [], d = [], f = !1, p = /* @__PURE__ */ new Set();
-	function m() {
-		for (let e of d) {
-			let t = f && (!e.isDue || p.has(e.flowerId));
+function vD(e, t, n, r = [], i = "low") {
+	let a = new a1();
+	a.name = "flowers_root";
+	let o = new gD(i), s = /* @__PURE__ */ new Map(), c = [], l = [], u = [], d = [], f = [], p = !1, m = /* @__PURE__ */ new Set();
+	function h() {
+		for (let e of f) {
+			let t = p && (!e.isDue || m.has(e.flowerId));
 			for (let n of e.meshes) n.mesh.material = t ? n.dimmedMat : n.originalMat;
 			e.shadowMesh.visible = !t, e.guideMesh && (e.guideMesh.visible = !t);
 		}
-		for (let e of u) {
-			let t = f && !p.has(e.flowerId);
+		for (let e of d) {
+			let t = p && !m.has(e.flowerId);
 			e.mesh.visible = t, t || e.mesh.scale.set(e.baseScale, 1, e.baseScale);
 		}
 	}
-	for (let f of e) {
-		let e = t[f.id], p = e?.state ?? "unknown", m = p === "overdue", h = !e?.is_snoozed && !e?.snoozed_until && (p === "overdue" || p === "due_soon"), g = Math.max(.16, Math.min(2, f.diameter_m)), _ = Math.max(0, f.z ?? 0), v = fE(f.id), y = pE(f), b = new a1();
-		b.name = `flower_${f.id}`, b.position.set(f.x, 0, f.y);
-		let x = wo(f.x, f.y, _, r), S = x ? g * 1.16 : g * (1.28 + Math.min(.45, _ * .18)), C = new ay(a.shadowGeom, n === "dark" ? a.shadowMatDark : a.shadowMatLight);
-		C.position.y = x ? _ + .004 : .004, C.scale.set(S, 1, S), b.add(C), c.push(C);
-		let w = null;
-		if (_ > .01 && !x) {
-			let e = new ay(a.guideGeom, n === "dark" ? a.guideMatDark : a.guideMatLight);
-			e.position.y = .005, e.scale.set(1, _, 1), b.add(e), l.push(e), w = e;
+	for (let i of e) {
+		let e = t[i.id], p = e?.state ?? "unknown", m = p === "overdue", h = !e?.is_snoozed && !e?.snoozed_until && (p === "overdue" || p === "due_soon"), g = Math.max(.16, Math.min(2, i.diameter_m)), _ = Math.max(0, i.z ?? 0), v = pE(i.id), y = mE(i), b = hE(i), x = new a1();
+		x.name = `flower_${i.id}`, x.position.set(i.x, 0, i.y);
+		let S = wo(i.x, i.y, _, r), C = S ? g * 1.16 : g * (1.28 + Math.min(.45, _ * .18)), w = new ay(o.shadowGeom, n === "dark" ? o.shadowMatDark : o.shadowMatLight);
+		w.position.y = S ? _ + .004 : .004, w.scale.set(C, 1, C), x.add(w), l.push(w);
+		let T = null;
+		if (_ > .01 && !S) {
+			let e = new ay(o.guideGeom, n === "dark" ? o.guideMatDark : o.guideMatLight);
+			e.position.y = .005, e.scale.set(1, _, 1), x.add(e), u.push(e), T = e;
 		}
-		let T = new a1();
-		T.position.y = _, T.rotation.y = v % 360 * Math.PI / 180, b.add(T);
-		let E = new ay(a.ringGeom, a.ringMaterials[p]);
-		E.position.y = .008;
-		let D = g * 1.15;
-		if (E.scale.set(D, 1, D), T.add(E), h) {
-			let e = p === "overdue" ? "overdue" : "due_soon", t = new ay(a.pulseRingGeom, a.pulseRingMaterials[e]);
-			t.position.y = .009, t.scale.set(D, 1, D), t.visible = !1, T.add(t), u.push({
-				flowerId: f.id,
+		let E = new a1();
+		E.position.y = _, E.rotation.y = v % 360 * Math.PI / 180, x.add(E);
+		let D = new ay(o.ringGeom, o.ringMaterials[p]);
+		D.position.y = .008;
+		let O = g * 1.15;
+		if (D.scale.set(O, 1, O), E.add(D), h) {
+			let e = p === "overdue" ? "overdue" : "due_soon", t = new ay(o.pulseRingGeom, o.pulseRingMaterials[e]);
+			t.position.y = .009, t.scale.set(O, 1, O), t.visible = !1, E.add(t), d.push({
+				flowerId: i.id,
 				mesh: t,
-				baseScale: D,
+				baseScale: O,
 				state: e
 			});
 		}
-		let O = typeof f.height_m == "number" && Number.isFinite(f.height_m), k = O ? cE(f.height_m) : uE(f), A = g * .62, j = lE(g, k), M = a.potMaterials[v % a.potMaterials.length], N = new ay(a.potGeom, M);
-		N.name = "pot", N.scale.set(A, j, A), T.add(N);
-		let P = new ay(a.potRimGeom, M);
-		P.scale.set(A, j, A), T.add(P);
-		let F = new ay(a.soilGeom, a.soilMat);
-		F.position.y = j * .96, F.scale.set(A, 1, A), T.add(F);
+		let k = typeof i.height_m == "number" && Number.isFinite(i.height_m), A = k ? fE(i.height_m) : vE(i), j = g * .62, M = gE(g, A), N = o.getPotMaterial(i.pot_color, v), P = [{
+			mesh: D,
+			originalMat: o.ringMaterials[p],
+			dimmedMat: o.dimmedRingMat
+		}];
+		sD(E, b, j, M, N, o, P);
+		let F = new a1();
+		F.name = "foliage", F.position.y = M, E.add(F);
 		let I = new a1();
-		I.name = "foliage", I.position.y = j, T.add(I);
-		let L = gE(I, y, g, j, m ? a.foliageOverdueMat : a.foliageHealthyMats[v % a.foliageHealthyMats.length], a, m), R = O ? Math.max(.02, k - j) : L, ee = L > .001 ? R / L : 1;
-		I.scale.set(1, ee, 1);
-		let z = j + R, B = [
-			{
-				mesh: E,
-				originalMat: a.ringMaterials[p],
-				dimmedMat: a.dimmedRingMat
-			},
-			{
-				mesh: N,
-				originalMat: M,
-				dimmedMat: a.dimmedPotMat
-			},
-			{
-				mesh: P,
-				originalMat: M,
-				dimmedMat: a.dimmedPotMat
-			},
-			{
-				mesh: F,
-				originalMat: a.soilMat,
-				dimmedMat: a.dimmedSoilMat
-			}
-		];
-		I.traverse((e) => {
-			if (!e.isMesh) return;
-			let t = e, n = t.material === a.stemMat;
-			B.push({
-				mesh: t,
-				originalMat: t.material,
-				dimmedMat: n ? a.dimmedStemMat : a.dimmedFoliageMat
-			});
-		}), d.push({
-			flowerId: f.id,
+		I.name = "trailing_vines", I.position.y = M, E.add(I);
+		let L = v % o.foliageHealthyMats.length, R = m ? o.foliageOverdueMat : o.foliageHealthyMats[L], ee = m ? o.foliageOverdueMat : o.foliageAccentMats[L], z = o.bloomMaterials[v % o.bloomMaterials.length], B = nD(F, I, y, {
+			diameter: g,
+			potHeight: M,
+			elevationZ: _,
+			foliageMat: R,
+			foliageAccentMat: ee,
+			bloomMat: z,
+			isOverdue: m
+		}, o), te = k ? Math.max(.02, A - M) : B, ne = B > .001 ? te / B : 1;
+		F.scale.set(1, ne, 1);
+		let re = M + te;
+		_D(F, o, z, P), _D(I, o, z, P), f.push({
+			flowerId: i.id,
 			isDue: h,
-			meshes: B,
-			shadowMesh: C,
-			guideMesh: w
+			meshes: P,
+			shadowMesh: w,
+			guideMesh: T
 		});
-		let te = Math.max(g * .55, oE), ne = Math.max(.45, z + .08), re = new ay(a.hitGeom, a.hitMat);
-		re.position.y = _, re.scale.set(te, ne, te), re.userData.flowerId = f.id, b.add(re), s.push(re), i.add(b), o.set(f.id, {
-			flowerId: f.id,
-			root: b,
-			hitMesh: re,
-			worldX: f.x,
-			worldZ: f.y,
-			badgeWorldY: _ + z + .14,
+		let ie = Math.max(g * .55, sE), ae = Math.max(.45, re + .08), oe = new ay(o.hitGeom, o.hitMat);
+		oe.position.y = _, oe.scale.set(ie, ae, ie), oe.userData.flowerId = i.id, x.add(oe), c.push(oe), a.add(x), s.set(i.id, {
+			flowerId: i.id,
+			root: x,
+			hitMesh: oe,
+			worldX: i.x,
+			worldZ: i.y,
+			badgeWorldY: _ + re + .14,
 			isDue: h
 		});
 	}
-	let h = /* @__PURE__ */ new Set([
-		...c,
+	let g = /* @__PURE__ */ new Set([
 		...l,
-		...s,
-		...u.map((e) => e.mesh)
+		...u,
+		...c,
+		...d.map((e) => e.mesh)
 	]);
 	return {
-		root: i,
-		handles: o,
-		hitMeshes: s,
+		detailTier: i,
+		root: a,
+		handles: s,
+		hitMeshes: c,
 		setShadowsEnabled(e) {
-			i.traverse((t) => {
-				t.isMesh && (h.has(t) || (t.castShadow = e, t.receiveShadow = e));
+			a.traverse((t) => {
+				t.isMesh && (g.has(t) || (t.castShadow = e, t.receiveShadow = e));
 			});
 		},
 		applyTheme(e) {
-			let t = e === "dark" ? a.shadowMatDark : a.shadowMatLight, n = e === "dark" ? a.guideMatDark : a.guideMatLight;
-			for (let e of c) e.material = t;
-			for (let e of l) e.material = n;
+			let t = e === "dark" ? o.shadowMatDark : o.shadowMatLight, n = e === "dark" ? o.guideMatDark : o.guideMatLight;
+			for (let e of l) e.material = t;
+			for (let e of u) e.material = n;
 		},
 		setWateringRunMode(e) {
-			f = e, m();
+			p = e, h();
 		},
 		setWateringRunWateredIds(e) {
-			p = e, m();
+			m = e, h();
 		},
 		updatePulse(e, t) {
-			let n = u.filter((e) => !p.has(e.flowerId));
-			if (!f || n.length === 0) return !1;
+			let n = d.filter((e) => !m.has(e.flowerId));
+			if (!p || n.length === 0) return !1;
 			if (t) {
-				a.pulseRingMaterials.overdue.opacity = .55, a.pulseRingMaterials.due_soon.opacity = .5;
+				o.pulseRingMaterials.overdue.opacity = .55, o.pulseRingMaterials.due_soon.opacity = .5;
 				for (let e of n) {
 					let t = e.baseScale * 1.04;
 					e.mesh.scale.set(t, 1, t);
@@ -30575,7 +31096,7 @@ function _E(e, t, n, r = []) {
 				return !1;
 			}
 			let r = .5 + .5 * Math.sin(e * 3.2), i = 1 + .14 * r;
-			a.pulseRingMaterials.overdue.opacity = .68 - .44 * r, a.pulseRingMaterials.due_soon.opacity = .6 - .38 * r;
+			o.pulseRingMaterials.overdue.opacity = .68 - .44 * r, o.pulseRingMaterials.due_soon.opacity = .6 - .38 * r;
 			for (let e of n) {
 				let t = e.baseScale * i;
 				e.mesh.scale.set(t, 1, t);
@@ -30583,12 +31104,12 @@ function _E(e, t, n, r = []) {
 			return !0;
 		},
 		dispose() {
-			a.dispose(), i.clear();
+			o.dispose(), a.clear();
 		}
 	};
 }
 // src/components/editor/ColorPickerField.tsx
-var vE = [
+var yD = [
 	{
 		hex: "#f1ede5",
 		label: "Warm Plaster"
@@ -30621,7 +31142,7 @@ var vE = [
 		hex: "#3f4650",
 		label: "Charcoal"
 	}
-], yE = [
+], bD = [
 	{
 		hex: "#f5efe6",
 		label: "Warm Cream"
@@ -30655,7 +31176,7 @@ var vE = [
 		label: "Cool Slate"
 	}
 ];
-function bE({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: i, invalidHint: a, customAriaLabel: o, onChange: s }) {
+function xD({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: i, invalidHint: a, customAriaLabel: o, onChange: s }) {
 	let [c, l] = y.useState(t ?? ""), [u, d] = y.useState(!1);
 	y.useEffect(() => {
 		l(t ?? ""), d(!1);
@@ -30748,7 +31269,7 @@ function bE({ label: e, value: t, defaultPreviewHex: n, presets: r, resetLabel: 
 	});
 }
 // src/components/editor/FurnitureInspectorSection.tsx
-var xE = [
+var SD = [
 	{
 		hex: "#a47a51",
 		label: "Warm Oak"
@@ -30782,8 +31303,8 @@ var xE = [
 		label: "Cognac"
 	}
 ];
-function SE({ t: e, item: t, onUpdate: n, onDelete: r }) {
-	let i = rT(t.catalog_id), [a, o] = y.useState(t.label ?? ""), [s, c] = y.useState(t.width_m.toFixed(2)), [l, u] = y.useState(t.depth_m.toFixed(2)), [d, f] = y.useState(t.height_m.toFixed(2)), [p, m] = y.useState((t.z ?? 0).toFixed(2)), [h, g] = y.useState(String(Math.round(t.rotation_rad * 180 / Math.PI)));
+function CD({ t: e, item: t, onUpdate: n, onDelete: r }) {
+	let i = aT(t.catalog_id), [a, o] = y.useState(t.label ?? ""), [s, c] = y.useState(t.width_m.toFixed(2)), [l, u] = y.useState(t.depth_m.toFixed(2)), [d, f] = y.useState(t.height_m.toFixed(2)), [p, m] = y.useState((t.z ?? 0).toFixed(2)), [h, g] = y.useState(String(Math.round(t.rotation_rad * 180 / Math.PI)));
 	y.useEffect(() => {
 		o(t.label ?? ""), c(t.width_m.toFixed(2)), u(t.depth_m.toFixed(2)), f(t.height_m.toFixed(2)), m((t.z ?? 0).toFixed(2)), g(String(Math.round(t.rotation_rad * 180 / Math.PI)));
 	}, [
@@ -30932,11 +31453,11 @@ function SE({ t: e, item: t, onUpdate: n, onDelete: r }) {
 					]
 				})]
 			}),
-			/* @__PURE__ */ Y.jsx(bE, {
+			/* @__PURE__ */ Y.jsx(xD, {
 				label: e("inspector.furnitureColor"),
 				value: t.color,
 				defaultPreviewHex: i?.defaultColor ?? "#a47a51",
-				presets: xE,
+				presets: SD,
 				resetLabel: e("inspector.colorReset"),
 				invalidHint: e("inspector.colorInvalid"),
 				customAriaLabel: e("inspector.colorCustomAria"),
@@ -31017,7 +31538,7 @@ function SE({ t: e, item: t, onUpdate: n, onDelete: r }) {
 		]
 	});
 }
-function CE(e, t, n) {
+function wD(e, t, n) {
 	if (!t) return null;
 	if (!e || !e.available || e.value === null) return {
 		text: n("inspector.sensorUnavailable"),
@@ -31029,8 +31550,8 @@ function CE(e, t, n) {
 		unavailable: !1
 	};
 }
-function wE({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureReading: r, humidityReading: i, temperatureSensors: a, humiditySensors: o, onChange: s }) {
-	let c = CE(r, t, e), l = CE(i, n, e), u = !!t && !a.some((e) => e.entity_id === t), d = !!n && !o.some((e) => e.entity_id === n);
+function TD({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureReading: r, humidityReading: i, temperatureSensors: a, humiditySensors: o, onChange: s }) {
+	let c = wD(r, t, e), l = wD(i, n, e), u = !!t && !a.some((e) => e.entity_id === t), d = !!n && !o.some((e) => e.entity_id === n);
 	return /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-climate-fields",
 		children: [
@@ -31109,7 +31630,7 @@ function wE({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureRead
 		]
 	});
 }
-var TE = y.memo(
+var ED = y.memo(
 	// src/components/editor/InspectorPanel.tsx
 	function({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, selection: a, onClose: o, onResizeWall: s, onDeleteWall: c, onSetWallColor: l, onSelectOpening: u, onUpdateOpening: d, onDeleteOpening: f, onRenameRoom: p, onSetRoomColor: m, onSetRoomClimate: h, roomClimate: g, zoneClimate: _, openingStates: v = {}, temperatureSensors: b, humiditySensors: x, openingSensors: S = [], onUpdateZone: C, onDeleteZone: w, zoneError: T, onUpdateFlower: E, onWaterFlower: O, onDeleteFlower: k, onOpenFlowerDetails: A, onUpsertPlaceable: j, onDeletePlaceable: M }) {
 		let N = a?.kind === "wall" ? t.walls[a.id] : void 0, P = a?.kind === "opening" ? t.walls[a.wallId] : void 0, F = a?.kind === "opening" ? P?.openings?.find((e) => e.id === a.id) : void 0, I = a?.kind === "room" ? t.rooms[a.id] : void 0, L = a?.kind === "zone" ? t.zones?.[a.id] : void 0, R = a?.kind === "flower" ? n.find((e) => e.id === a.id) : void 0, z = a?.kind === "furniture" ? r.find((e) => e.id === a.id) : void 0, B = N ? nd(t, N.id) : null, te = P ? nd(t, P.id) : null, [ne, re] = y.useState(""), [ie, ae] = y.useState(!0), [oe, se] = y.useState(""), [ce, V] = y.useState(""), [H, U] = y.useState(""), [W, G] = y.useState(""), [le, ue] = y.useState(""), [de, fe] = y.useState(""), [K, pe] = y.useState(""), [me, he] = y.useState("0.35"), [q, ge] = y.useState("0.50"), [J, _e] = y.useState("0.00");
@@ -31122,7 +31643,7 @@ var TE = y.memo(
 		}, [I]), y.useEffect(() => {
 			L && fe(L.name);
 		}, [L]), y.useEffect(() => {
-			R && (pe(R.name), he(R.diameter_m.toFixed(2)), ge(dE(R).toFixed(2)), _e((R.z ?? 0).toFixed(2)));
+			R && (pe(R.name), he(R.diameter_m.toFixed(2)), ge(yE(R).toFixed(2)), _e((R.z ?? 0).toFixed(2)));
 		}, [R]);
 		let ve = N ? e("inspector.wallTitle") : F ? e("inspector.openingTitle") : I ? e("inspector.roomTitle") : L ? e("inspector.zoneTitle") : R ? e("inspector.flowerTitle") : z ? e("inspector.furnitureTitle") : null;
 		return ve ? /* @__PURE__ */ Y.jsxs("aside", {
@@ -31215,11 +31736,11 @@ var TE = y.memo(
 									})
 								})]
 							}),
-							/* @__PURE__ */ Y.jsx(bE, {
+							/* @__PURE__ */ Y.jsx(xD, {
 								label: e("inspector.wallColor"),
 								value: N.color,
 								defaultPreviewHex: "#f1ede5",
-								presets: vE,
+								presets: yD,
 								resetLabel: e("inspector.colorReset"),
 								invalidHint: e("inspector.colorInvalid"),
 								customAriaLabel: e("inspector.colorCustomAria"),
@@ -31520,17 +32041,17 @@ var TE = y.memo(
 									children: e("inspector.saveRoom")
 								})]
 							}),
-							/* @__PURE__ */ Y.jsx(bE, {
+							/* @__PURE__ */ Y.jsx(xD, {
 								label: e("inspector.roomColor"),
 								value: I.floor_color,
 								defaultPreviewHex: "#f5efe6",
-								presets: yE,
+								presets: bD,
 								resetLabel: e("inspector.colorReset"),
 								invalidHint: e("inspector.colorInvalid"),
 								customAriaLabel: e("inspector.colorCustomAria"),
 								onChange: (e) => m(I.id, e)
 							}),
-							/* @__PURE__ */ Y.jsx(wE, {
+							/* @__PURE__ */ Y.jsx(TD, {
 								t: e,
 								temperatureEntityId: I.temperature_entity_id ?? null,
 								humidityEntityId: I.humidity_entity_id ?? null,
@@ -31589,11 +32110,11 @@ var TE = y.memo(
 								className: "fm-error",
 								children: T
 							}),
-							/* @__PURE__ */ Y.jsx(bE, {
+							/* @__PURE__ */ Y.jsx(xD, {
 								label: e("inspector.zoneColor"),
 								value: L.floor_color,
 								defaultPreviewHex: "#0d9488",
-								presets: yE,
+								presets: bD,
 								resetLabel: e("inspector.colorReset"),
 								invalidHint: e("inspector.colorInvalid"),
 								customAriaLabel: e("inspector.colorCustomAria"),
@@ -31602,7 +32123,7 @@ var TE = y.memo(
 									e ? t.floor_color = e : delete t.floor_color, C(t);
 								}
 							}),
-							/* @__PURE__ */ Y.jsx(wE, {
+							/* @__PURE__ */ Y.jsx(TD, {
 								t: e,
 								temperatureEntityId: L.temperature_entity_id ?? null,
 								humidityEntityId: L.humidity_entity_id ?? null,
@@ -31794,11 +32315,11 @@ var TE = y.memo(
 										min: .05,
 										max: 2.5,
 										step: "0.05",
-										value: Math.min(2.5, dE(R)),
+										value: Math.min(2.5, yE(R)),
 										onChange: (e) => {
 											let t = Number.parseFloat(e.target.value);
 											if (Number.isFinite(t)) {
-												let e = cE(t);
+												let e = fE(t);
 												ge(e.toFixed(2)), E(R, { height_m: e });
 											}
 										}
@@ -31813,7 +32334,7 @@ var TE = y.memo(
 										onChange: (e) => {
 											ge(e.target.value);
 											let t = Number.parseFloat(e.target.value);
-											Number.isFinite(t) && t >= .05 && t <= 4 && E(R, { height_m: cE(t) });
+											Number.isFinite(t) && t >= .05 && t <= 4 && E(R, { height_m: fE(t) });
 										},
 										onKeyDown: uu
 									})]
@@ -31884,7 +32405,7 @@ var TE = y.memo(
 											"aria-hidden": "true"
 										}), /* @__PURE__ */ Y.jsx("span", { children: e("inspector.openPlantDetails") })]
 									}),
-									/* @__PURE__ */ Y.jsx(eE, {
+									/* @__PURE__ */ Y.jsx(nE, {
 										resetKey: R.id,
 										label: e("summary.waterNow"),
 										doneLabel: e("plant.wateredDone"),
@@ -31903,7 +32424,7 @@ var TE = y.memo(
 							})
 						]
 					}, R.id),
-					z && j && M && /* @__PURE__ */ Y.jsx(SE, {
+					z && j && M && /* @__PURE__ */ Y.jsx(CD, {
 						t: e,
 						item: z,
 						onUpdate: j,
@@ -31913,8 +32434,8 @@ var TE = y.memo(
 			})]
 		}) : null;
 	}
-), EE = { kind: "idle" };
-function eD(e) {
+), eO = { kind: "idle" };
+function tO(e) {
 	switch (e.kind) {
 		case "pinch":
 		case "pan":
@@ -31934,7 +32455,7 @@ function eD(e) {
 		case "zonePoly": return !1;
 	}
 }
-function tD(e) {
+function nO(e) {
 	switch (e.kind) {
 		case "pan":
 		case "roomRect":
@@ -31954,7 +32475,7 @@ function tD(e) {
 		case "zonePoly": return null;
 	}
 }
-function nD(e) {
+function rO(e) {
 	switch (e.kind) {
 		case "wallChain":
 		case "roomRect":
@@ -31975,27 +32496,27 @@ function nD(e) {
 	}
 }
 // src/components/editor/editorInteractionMachine.ts
-function rD(e, t, n) {
+function iO(e, t, n) {
 	return `translate(${e * n}, ${t * n})`;
 }
-function iD(e, t, n) {
+function aO(e, t, n) {
 	return `translate(${e * n}, ${t * n})`;
 }
-function aD(e, t, n, r) {
+function oO(e, t, n, r) {
 	let i = n * 180 / Math.PI;
 	return `translate(${e * r}, ${t * r}) rotate(${i}) scale(${r})`;
 }
-function oD(e, t, n) {
-	e?.setAttribute("transform", rD(t.x, t.y, n));
+function sO(e, t, n) {
+	e?.setAttribute("transform", iO(t.x, t.y, n));
 }
-function sD(e, t, n) {
-	e?.setAttribute("transform", iD(t.offset_x_m, t.offset_y_m, n));
+function cO(e, t, n) {
+	e?.setAttribute("transform", aO(t.offset_x_m, t.offset_y_m, n));
 }
-function cD(e, t, n) {
-	e?.setAttribute("transform", aD(t.x, t.y, t.rotation_rad, n));
+function lO(e, t, n) {
+	e?.setAttribute("transform", oO(t.x, t.y, t.rotation_rad, n));
 }
-function lD({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releasePointer: r, restorePan: i, restorePinchViewport: a, onCancelExtra: o, scheduleRaf: s = (e) => requestAnimationFrame(e), cancelRaf: c = (e) => cancelAnimationFrame(e) }) {
-	let l = EE, u = "idle", d = /* @__PURE__ */ new Map(), f = null, p = null, m = 0, h = 0, g = null, _ = () => {
+function uO({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releasePointer: r, restorePan: i, restorePinchViewport: a, onCancelExtra: o, scheduleRaf: s = (e) => requestAnimationFrame(e), cancelRaf: c = (e) => cancelAnimationFrame(e) }) {
+	let l = eO, u = "idle", d = /* @__PURE__ */ new Map(), f = null, p = null, m = 0, h = 0, g = null, _ = () => {
 		f !== null && (c(f), f = null), p = null;
 	}, v = (e) => {
 		p = e, f === null && (f = s(() => {
@@ -32004,18 +32525,18 @@ function lD({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releas
 			p = null, e?.();
 		}));
 	}, y = (t) => {
-		let n = nD(t) ? t : (t.kind === "pan" || t.kind === "pinch") && t.resumeCalibration ? t.resumeCalibration : EE;
+		let n = rO(t) ? t : (t.kind === "pan" || t.kind === "pinch") && t.resumeCalibration ? t.resumeCalibration : eO;
 		(n.kind !== "idle" || u !== "idle") && (u = n.kind, e(n));
 	}, b = (e, n) => {
 		switch (e.kind) {
 			case "dragFlower":
-				oD(e.node, e.flower, t());
+				sO(e.node, e.flower, t());
 				break;
 			case "dragBlueprint":
-				sD(e.node, e.blueprint, t());
+				cO(e.node, e.blueprint, t());
 				break;
 			case "dragFurniture":
-				cD(e.node, e.item, t());
+				lO(e.node, e.item, t());
 				break;
 			case "pan":
 				n?.skipRestorePan || i({
@@ -32030,22 +32551,22 @@ function lD({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releas
 			for (let n of e.pointerIds) n !== t && r(n);
 			return;
 		}
-		let n = tD(e);
+		let n = nO(e);
 		n !== null && n !== t && r(n);
 	}, S = (e, t) => {
-		let r = l, i = tD(e);
+		let r = l, i = nO(e);
 		r.kind !== "idle" && (_(), b(r, { skipRestorePan: t?.skipRestorePan }), t?.preserveTouchPointers || x(r, i)), l = e, e.kind === "pinch" ? (n(e.pointerIds[0]), n(e.pointerIds[1])) : i !== null && n(i), y(e);
 	}, C = (e, t) => {
-		let i = tD(l), a = tD(e);
+		let i = nO(l), a = nO(e);
 		i !== null && i !== a && r(i), a !== null && a !== i && n(a), l = e, t?.deferRender ? v(() => {
 			y(l);
 		}) : y(e);
 	}, w = (e) => {
 		_();
-		let t = l, n = (t.kind === "pan" || t.kind === "pinch") && t.resumeCalibration ? t.resumeCalibration : EE;
+		let t = l, n = (t.kind === "pan" || t.kind === "pinch") && t.resumeCalibration ? t.resumeCalibration : eO;
 		if (l = n, t.kind === "pinch") e != null && r(e);
 		else {
-			let n = tD(t);
+			let n = nO(t);
 			n === null ? e != null && r(e) : r(n);
 		}
 		return y(n), t;
@@ -32063,9 +32584,9 @@ function lD({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releas
 		cancelInteraction: () => {
 			_(), T();
 			let e = l;
-			l = EE, b(e), x(e);
+			l = eO, b(e), x(e);
 			for (let e of d.keys()) r(e);
-			d.clear(), y(EE), o?.();
+			d.clear(), y(eO), o?.();
 		},
 		beginAsyncPlacement: () => g === null ? (g = h += 1, {
 			token: h,
@@ -32077,11 +32598,11 @@ function lD({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releas
 		},
 		invalidateAsyncPlacements: T,
 		dispose: () => {
-			_(), T(), d.clear(), l = EE;
+			_(), T(), d.clear(), l = eO;
 		}
 	};
 }
-var uD = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, isBlueprintPopoverOpen: i, isCalibrating: a = !1, opacityOverride: o, getBlueprintUrl: s, onStartBlueprintDrag: c }) {
+var dO = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, isBlueprintPopoverOpen: i, isCalibrating: a = !1, opacityOverride: o, getBlueprintUrl: s, onStartBlueprintDrag: c }) {
 	let [l, u] = y.useState(null), d = y.useRef(null), f = y.useRef(null), p = y.useRef(""), m = t?.id ?? null, h = !!t?.visible;
 	if (y.useEffect(() => {
 		let t = m ? `${e}:${m}` : "";
@@ -32121,7 +32642,7 @@ var uD = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			heightPx: a,
 			rotationTransform: e.rotation_deg === 0 ? void 0 : `rotate(${e.rotation_deg}, ${i / 2}, ${a / 2})`
 		};
-	}(t, n), x = o ?? t.opacity, S = !a && !t.locked && (r === "select" || i), C = iD(t.offset_x_m, t.offset_y_m, n);
+	}(t, n), x = o ?? t.opacity, S = !a && !t.locked && (r === "select" || i), C = aO(t.offset_x_m, t.offset_y_m, n);
 	return /* @__PURE__ */ Y.jsx("g", {
 		className: `fm-blueprint-layer ${S ? "is-draggable" : ""}`,
 		"data-blueprint-id": t.id,
@@ -32152,7 +32673,7 @@ var uD = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			})]
 		})
 	});
-}), dD = y.memo(function({ viewport: e, zoom: t, scale: n, pan: r, axisRulers: i, minorPatternRef: a, majorPatternRef: o }) {
+}), fO = y.memo(function({ viewport: e, zoom: t, scale: n, pan: r, axisRulers: i, minorPatternRef: a, majorPatternRef: o }) {
 	let s = y.useId(), c = `fm-grid-minor-${s}`, l = `fm-grid-major-${s}`, u = Math.max(4, (t >= .7 ? .2 : .5) * n), d = Math.max(8, n), f = `translate(${r.x}, ${r.y})`;
 	return /* @__PURE__ */ Y.jsxs("g", {
 		className: "fm-grid-layer",
@@ -32211,8 +32732,8 @@ var uD = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			}, `hy-${e.y}`))
 		]
 	});
-}), fD = y.memo(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSelected: a, showElevationBadge: o, isCoarsePointer: s, activeTool: c, worldToCanvas: l, onStartFurnitureDrag: u, onStartFurnitureRotate: d }) {
-	let f = rT(e.catalog_id);
+}), pO = y.memo(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSelected: a, showElevationBadge: o, isCoarsePointer: s, activeTool: c, worldToCanvas: l, onStartFurnitureDrag: u, onStartFurnitureRotate: d }) {
+	let f = aT(e.catalog_id);
 	if (!f) return null;
 	let p = r * 180 / Math.PI, m = l(t, n), h = -e.depth_m / 2 - .28, g = e.z ?? 0;
 	return /* @__PURE__ */ Y.jsxs("g", {
@@ -32222,7 +32743,7 @@ var uD = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			c === "select" && (t.stopPropagation(), u(e, t.clientX, t.clientY, t.currentTarget, t.pointerType, t.pointerId));
 		},
 		children: [
-			/* @__PURE__ */ Y.jsx(aT, {
+			/* @__PURE__ */ Y.jsx(sT, {
 				item: f,
 				width_m: e.width_m,
 				depth_m: e.depth_m,
@@ -32294,7 +32815,7 @@ var uD = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			] })
 		]
 	});
-}), pD = y.memo(function({ flower: e, statusState: t, scale: n, isSelected: r, showLabel: i, showElevationBadge: a, isCoarsePointer: o, activeTool: s, worldToCanvas: c, onStartFlowerDrag: l }) {
+}), mO = y.memo(function({ flower: e, statusState: t, scale: n, isSelected: r, showLabel: i, showElevationBadge: a, isCoarsePointer: o, activeTool: s, worldToCanvas: c, onStartFlowerDrag: l }) {
 	let u = c(e.x, e.y), d = Math.max(10, e.diameter_m / 2 * n), f = t === "overdue" ? "var(--fm-status-overdue)" : t === "due_soon" ? "var(--fm-status-due)" : t === "ok" ? "var(--fm-status-ok)" : "var(--fm-status-unknown)";
 	return /* @__PURE__ */ Y.jsxs("g", {
 		className: "fm-flower-node",
@@ -32362,13 +32883,13 @@ var uD = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			})
 		]
 	});
-}), mD = y.memo(function({ placeables: e, flowers: t, flowerStatuses: n, scale: r, lod: i, isCoarsePointer: a, activeTool: o, selection: s, draggingFurniture: c, rotatingFurniture: l, worldToCanvas: u, onStartFurnitureDrag: d, onStartFurnitureRotate: f, onStartFlowerDrag: p }) {
+}), hO = y.memo(function({ placeables: e, flowers: t, flowerStatuses: n, scale: r, lod: i, isCoarsePointer: a, activeTool: o, selection: s, draggingFurniture: c, rotatingFurniture: l, worldToCanvas: u, onStartFurnitureDrag: d, onStartFurnitureRotate: f, onStartFlowerDrag: p }) {
 	let m = y.useMemo(() => e.filter((e) => e.kind === "furniture"), [e]);
 	return /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [/* @__PURE__ */ Y.jsx("g", {
 		className: "fm-furniture-layer",
 		children: m.map((e) => {
 			let t = s?.kind === "furniture" && s.id === e.id, n = c?.item.id === e.id ? c.x : e.x, p = c?.item.id === e.id ? c.y : e.y, m = l?.item.id === e.id ? l.rotationRad : c?.item.id === e.id ? c.rotationRad : e.rotation_rad;
-			return /* @__PURE__ */ Y.jsx(fD, {
+			return /* @__PURE__ */ Y.jsx(pO, {
 				item: e,
 				fx: n,
 				fy: p,
@@ -32387,7 +32908,7 @@ var uD = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 		className: "fm-flowers-layer",
 		children: t.map((e) => {
 			let t = s?.kind === "flower" && s.id === e.id;
-			return /* @__PURE__ */ Y.jsx(pD, {
+			return /* @__PURE__ */ Y.jsx(mO, {
 				flower: e,
 				statusState: n[e.id]?.state,
 				scale: r,
@@ -32403,7 +32924,7 @@ var uD = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 	})] });
 });
 // src/components/editor/layers/EditorPreviewLayer.tsx
-function hD({ label: e, point: t, draggable: n, isCoarsePointer: r, onStartDrag: i }) {
+function gO({ label: e, point: t, draggable: n, isCoarsePointer: r, onStartDrag: i }) {
 	return /* @__PURE__ */ Y.jsxs("g", {
 		className: `fm-cal-handle ${n ? "is-draggable" : ""}`,
 		transform: `translate(${t.x}, ${t.y})`,
@@ -32479,7 +33000,7 @@ function hD({ label: e, point: t, draggable: n, isCoarsePointer: r, onStartDrag:
 		]
 	});
 }
-function gD({ calibration: e, cursorWorld: t, isCoarsePointer: n, worldToCanvas: r, onStartEndpointDrag: i }) {
+function _O({ calibration: e, cursorWorld: t, isCoarsePointer: n, worldToCanvas: r, onStartEndpointDrag: i }) {
 	if (e.step === "pickingA") {
 		if (!t) return null;
 		let e = r(t.x, t.y);
@@ -32553,14 +33074,14 @@ function gD({ calibration: e, cursorWorld: t, isCoarsePointer: n, worldToCanvas:
 					})
 				]
 			}),
-			/* @__PURE__ */ Y.jsx(hD, {
+			/* @__PURE__ */ Y.jsx(gO, {
 				label: "A",
 				point: o,
 				draggable: l,
 				isCoarsePointer: n,
 				onStartDrag: (e) => i?.("A", e)
 			}),
-			l && s && /* @__PURE__ */ Y.jsx(hD, {
+			l && s && /* @__PURE__ */ Y.jsx(gO, {
 				label: "B",
 				point: s,
 				draggable: !0,
@@ -32570,8 +33091,8 @@ function gD({ calibration: e, cursorWorld: t, isCoarsePointer: n, worldToCanvas:
 		]
 	});
 }
-var _D = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, selectedCatalogId: i, isCoarsePointer: a = !1, wallAnchor: o, cursorWorld: s, typedLength: c, roomDrag: l, zoneRectDrag: u, zonePolyDraft: d, calibration: f = null, onStartCalibrationEndpointDrag: p, worldToCanvas: m, validateZonePoints: h }) {
-	return f ? /* @__PURE__ */ Y.jsx(gD, {
+var vO = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, selectedCatalogId: i, isCoarsePointer: a = !1, wallAnchor: o, cursorWorld: s, typedLength: c, roomDrag: l, zoneRectDrag: u, zonePolyDraft: d, calibration: f = null, onStartCalibrationEndpointDrag: p, worldToCanvas: m, validateZonePoints: h }) {
+	return f ? /* @__PURE__ */ Y.jsx(_O, {
 		calibration: f,
 		cursorWorld: s,
 		isCoarsePointer: a,
@@ -32703,7 +33224,7 @@ var _D = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 			})()
 		}),
 		n === "furniture" && s && (() => {
-			let n = rT(i);
+			let n = aT(i);
 			if (!n) return null;
 			let r = n.defaultCanWallMount ? To({
 				x: s.x,
@@ -32719,7 +33240,7 @@ var _D = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 				pointerEvents: "none",
 				opacity: .55,
 				transform: `translate(${a.x}, ${a.y}) rotate(${o}) scale(${t})`,
-				children: /* @__PURE__ */ Y.jsx(aT, {
+				children: /* @__PURE__ */ Y.jsx(sT, {
 					item: n,
 					width_m: n.defaultWidthM,
 					depth_m: n.defaultDepthM,
@@ -32740,7 +33261,7 @@ var _D = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 			})()
 		})
 	] });
-}), vD = y.memo(function({ floor: e, effectiveVertices: t, scale: n, activeTool: r, selection: i, isCoarsePointer: a, draggingZoneVertex: o, draggingZoneBody: s, worldToCanvas: c, validateZonePoints: l, onSelectRoom: u, onStartZoneBodyDrag: d, onStartZoneVertexDrag: f, onUpdateZone: p }) {
+}), yO = y.memo(function({ floor: e, effectiveVertices: t, scale: n, activeTool: r, selection: i, isCoarsePointer: a, draggingZoneVertex: o, draggingZoneBody: s, worldToCanvas: c, validateZonePoints: l, onSelectRoom: u, onStartZoneBodyDrag: d, onStartZoneVertexDrag: f, onUpdateZone: p }) {
 	let m = y.useMemo(() => Object.values(e.rooms).map((e) => {
 		let n = ia(e, t);
 		if (n.length < 3) return null;
@@ -32881,7 +33402,7 @@ var _D = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 			}, e.id);
 		})
 	})] });
-}), yD = y.memo(function({ ax: e, ay: t, bx: n, by: r, wallLenM: i, scale: a, thicknessPx: o, opening: s, selected: c = !1, preview: l = !1, invalid: u = !1, onPointerDown: d }) {
+}), bO = y.memo(function({ ax: e, ay: t, bx: n, by: r, wallLenM: i, scale: a, thicknessPx: o, opening: s, selected: c = !1, preview: l = !1, invalid: u = !1, onPointerDown: d }) {
 	if (i <= 1e-4) return null;
 	let f = s.offset_m / i, p = e + (n - e) * f, m = t + (r - t) * f, h = Math.atan2(r - t, n - e) * 180 / Math.PI, g = Math.max(8, s.width_m * a), _ = g / 2, v = Math.max(2, o / 2), y = s.swing_side === "right" ? 1 : -1, b = s.hinge === "end", x = u ? "fm-opening-invalid" : c ? "fm-opening-selected" : l ? "fm-opening-preview" : "", S = (e, t, n, r) => {
 		let i = y * v, a = i + y * n, o = e + t * n, s = +(t * y > 0);
@@ -32983,7 +33504,7 @@ var _D = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 			] })
 		]
 	});
-}), bD = y.memo(function({ floor: e, effectiveVertices: t, scale: n, lod: r, isCoarsePointer: i, activeTool: a, selection: o, draggingOpening: s, hoverOpeningPreview: c, worldToCanvas: l, onSelectWall: u, onStartOpeningDrag: d, onStartVertexDrag: f }) {
+}), xO = y.memo(function({ floor: e, effectiveVertices: t, scale: n, lod: r, isCoarsePointer: i, activeTool: a, selection: o, draggingOpening: s, hoverOpeningPreview: c, worldToCanvas: l, onSelectWall: u, onStartOpeningDrag: d, onStartVertexDrag: f }) {
 	let p = y.useMemo(() => Object.values(e.walls), [e.walls]), m = y.useMemo(() => Object.values(t), [t]);
 	return /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [
 		/* @__PURE__ */ Y.jsx("g", {
@@ -33049,7 +33570,7 @@ var _D = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 						...e,
 						offset_m: s.currentOffset
 					} : e, i = o?.kind === "opening" && o.wallId === r.id && o.id === e.id;
-					return /* @__PURE__ */ Y.jsx(yD, {
+					return /* @__PURE__ */ Y.jsx(bO, {
 						ax: u.x,
 						ay: u.y,
 						bx: f.x,
@@ -33068,7 +33589,7 @@ var _D = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 				let r = e.walls[c.wallId], i = r ? t[r.start_vertex_id] : void 0, a = r ? t[r.end_vertex_id] : void 0;
 				if (!r || !i || !a) return null;
 				let o = l(i.x, i.y), s = l(a.x, a.y), u = Ci(i, a), d = Math.max(4, (r.thickness_m ?? e.wall_thickness_m) * n);
-				return /* @__PURE__ */ Y.jsx(yD, {
+				return /* @__PURE__ */ Y.jsx(bO, {
 					ax: o.x,
 					ay: o.y,
 					bx: s.x,
@@ -33104,8 +33625,8 @@ var _D = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 			})
 		})
 	] });
-}), xD = [];
-function SD(e) {
+}), SO = [];
+function CO(e) {
 	if (e.kind === "calibrateBlueprint") return e.step === "confirm" ? {
 		...e,
 		draggingEndpoint: null,
@@ -33113,8 +33634,8 @@ function SD(e) {
 	} : e;
 	if ((e.kind === "pan" || e.kind === "pinch") && e.resumeCalibration) return e.resumeCalibration;
 }
-function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewportRef: a, refreshSvgRect: o, getSvgRect: s, applyImperativePan: c, applyImperativeGesture: l, commitViewport: u, worldToScreen: d, screenToWorld: f, resolveSnappedPoint: p, findNearestWall: m, activeTool: h, setActiveTool: g, selectedCatalogId: _, openingKind: v, zoneDrawMode: b, gridSnap: x, selection: S, setSelection: C, setZoneError: w, commitGraph: T, commitWalls: E, commitNewZone: D, handleUpdateZone: O, handleDeleteZone: k, handleUpdateOpening: A, handleDeleteOpening: j, onUpsertFlower: M, onDeleteFlower: N, onUpsertPlaceable: P, onDeletePlaceable: F, onUpdateBlueprint: I, canUndo: L, canRedo: R, onUndo: ee, onRedo: z }) {
-	let [B, te] = y.useState(EE), [ne, re] = y.useState(null), [ie, ae] = y.useState(null), [oe, se] = y.useState(!1), ce = y.useRef(!0), V = y.useRef(!1), H = y.useRef(null), U = y.useRef({
+function wO({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewportRef: a, refreshSvgRect: o, getSvgRect: s, applyImperativePan: c, applyImperativeGesture: l, commitViewport: u, worldToScreen: d, screenToWorld: f, resolveSnappedPoint: p, findNearestWall: m, activeTool: h, setActiveTool: g, selectedCatalogId: _, openingKind: v, zoneDrawMode: b, gridSnap: x, selection: S, setSelection: C, setZoneError: w, commitGraph: T, commitWalls: E, commitNewZone: D, handleUpdateZone: O, handleDeleteZone: k, handleUpdateOpening: A, handleDeleteOpening: j, onUpsertFlower: M, onDeleteFlower: N, onUpsertPlaceable: P, onDeletePlaceable: F, onUpdateBlueprint: I, canUndo: L, canRedo: R, onUndo: ee, onRedo: z }) {
+	let [B, te] = y.useState(eO), [ne, re] = y.useState(null), [ie, ae] = y.useState(null), [oe, se] = y.useState(!1), ce = y.useRef(!0), V = y.useRef(!1), H = y.useRef(null), U = y.useRef({
 		applyImperativePan: c,
 		commitViewport: u,
 		setZoneError: w
@@ -33125,7 +33646,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		setZoneError: w
 	};
 	let W = y.useRef(null);
-	W.current ||= lD({
+	W.current ||= uO({
 		onRenderStateChange: (e) => te(e),
 		getLiveScale: () => 80 * a.current.zoom,
 		capturePointer: (e) => {
@@ -33177,7 +33698,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		}) : (e.kind === "pan" || e.kind === "pinch") && e.resumeCalibration ? (e.kind === "pan" ? U.current.applyImperativePan({
 			x: e.origPanX,
 			y: e.origPanY
-		}) : U.current.commitViewport(e.startPan, e.startZoom), G.activePointers.clear(), G.finishInteraction()) : eD(e) && G.cancelInteraction();
+		}) : U.current.commitViewport(e.startPan, e.startZoom), G.activePointers.clear(), G.finishInteraction()) : tO(e) && G.cancelInteraction();
 	}, [G]), me = y.useCallback((e, t, n) => {
 		let r = f(t, n), i = {
 			x: yu(r.x),
@@ -33207,8 +33728,8 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			G.activePointers.size < 2 && (G.finishInteraction(e.pointerId), u());
 			return;
 		}
-		if (!eD(n)) return;
-		let i = tD(n);
+		if (!tO(n)) return;
+		let i = nO(n);
 		if (i !== null && i !== e.pointerId) return;
 		if (n.kind === "calibrateBlueprint" && n.step === "confirm" && n.draggingEndpoint !== null) {
 			G.updateInteraction({
@@ -33298,11 +33819,11 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 						moisture_low_threshold: e.moisture_low_threshold,
 						care_info: e.care_info
 					}).then((n) => {
-						!n && ce.current && oD(t, e, 80 * a.current.zoom);
+						!n && ce.current && sO(t, e, 80 * a.current.zoom);
 					}).catch(() => {
-						ce.current && oD(t, e, 80 * a.current.zoom);
+						ce.current && sO(t, e, 80 * a.current.zoom);
 					});
-				} else oD(t, e, c);
+				} else sO(t, e, c);
 				break;
 			}
 			case "dragBlueprint": {
@@ -33312,10 +33833,10 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					offset_x_m: yu(r),
 					offset_y_m: yu(i)
 				}).then((t) => {
-					!t && ce.current && sD(n, e, 80 * a.current.zoom);
+					!t && ce.current && cO(n, e, 80 * a.current.zoom);
 				}).catch(() => {
-					ce.current && sD(n, e, 80 * a.current.zoom);
-				}) : sD(n, e, c);
+					ce.current && cO(n, e, 80 * a.current.zoom);
+				}) : cO(n, e, c);
 				break;
 			}
 			case "dragFurniture": {
@@ -33326,7 +33847,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 						nextX: i,
 						nextY: s,
 						placeables: r,
-						snapToFurnitureSurface: !!rT(t.catalog_id)?.snapToFurnitureSurface && !e.shiftKey,
+						snapToFurnitureSurface: !!aT(t.catalog_id)?.snapToFurnitureSurface && !e.shiftKey,
 						wallSnapped: !!l
 					});
 					P({
@@ -33347,11 +33868,11 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 						label: t.label ?? null,
 						metadata: t.metadata
 					}).then((e) => {
-						!e && ce.current && cD(n, t, 80 * a.current.zoom);
+						!e && ce.current && lO(n, t, 80 * a.current.zoom);
 					}).catch(() => {
-						ce.current && cD(n, t, 80 * a.current.zoom);
+						ce.current && lO(n, t, 80 * a.current.zoom);
 					});
-				} else cD(n, t, d);
+				} else lO(n, t, d);
 				break;
 			}
 			case "rotateFurniture": {
@@ -33410,7 +33931,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 	q.current = he, y.useEffect(() => {
 		ce.current = !0;
 		let e = (e) => {
-			eD(G.getState()) && q.current({
+			tO(G.getState()) && q.current({
 				pointerId: e.pointerId,
 				pointerType: e.pointerType,
 				shiftKey: e.shiftKey
@@ -33437,7 +33958,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					return;
 				}
 			}
-			if (e.code === "Space" && SD(G.getState())) {
+			if (e.code === "Space" && CO(G.getState())) {
 				let t = e.target;
 				if (t instanceof Element && t.closest("button, a, [role='button'], input, select, textarea")) return;
 				e.preventDefault(), V.current || (V.current = !0, se(!0));
@@ -33533,7 +34054,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				startP2: { ...i },
 				startPan: { ...a.current.pan },
 				startZoom: a.current.zoom,
-				resumeCalibration: SD(G.getState())
+				resumeCalibration: CO(G.getState())
 			}, {
 				preserveTouchPointers: !0,
 				skipRestorePan: !0
@@ -33548,7 +34069,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				startScreenY: l,
 				origPanX: a.current.pan.x,
 				origPanY: a.current.pan.y,
-				resumeCalibration: SD(G.getState())
+				resumeCalibration: CO(G.getState())
 			});
 			return;
 		}
@@ -33563,7 +34084,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					startScreenY: l,
 					origPanX: a.current.pan.x,
 					origPanY: a.current.pan.y,
-					resumeCalibration: SD(u)
+					resumeCalibration: CO(u)
 				});
 				return;
 			}
@@ -33642,7 +34163,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				}
 			}
 		} else if (h === "furniture") {
-			let e = rT(_);
+			let e = aT(_);
 			if (e && P) {
 				let n = G.beginAsyncPlacement();
 				if (!n) return;
@@ -33737,7 +34258,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			}
 			return;
 		}
-		let u = tD(o);
+		let u = nO(o);
 		if (u !== null && u !== e.pointerId) return;
 		switch (o.kind) {
 			case "pan":
@@ -33759,7 +34280,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				let i = 80 * a.current.zoom;
 				G.scheduleDragRaf(() => {
 					let e = G.getState();
-					e.kind === "dragFlower" && e.node?.setAttribute("transform", rD(e.x, e.y, i));
+					e.kind === "dragFlower" && e.node?.setAttribute("transform", iO(e.x, e.y, i));
 				});
 				return;
 			}
@@ -33776,7 +34297,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				let u = 80 * a.current.zoom;
 				G.scheduleDragRaf(() => {
 					let e = G.getState();
-					e.kind === "dragBlueprint" && e.node?.setAttribute("transform", iD(e.offsetX, e.offsetY, u));
+					e.kind === "dragBlueprint" && e.node?.setAttribute("transform", aO(e.offsetX, e.offsetY, u));
 				});
 				return;
 			}
@@ -33817,7 +34338,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				let m = 80 * a.current.zoom;
 				G.scheduleDragRaf(() => {
 					let e = G.getState();
-					e.kind === "dragFurniture" && !e.isSnappedRender && e.node?.setAttribute("transform", aD(e.x, e.y, e.rotationRad, m));
+					e.kind === "dragFurniture" && !e.isSnappedRender && e.node?.setAttribute("transform", oO(e.x, e.y, e.rotationRad, m));
 				});
 				return;
 			}
@@ -33983,7 +34504,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			y: n
 		});
 	}, [G]), Te = y.useCallback((e, t, n, r, i = "mouse", a) => {
-		if (SD(G.getState())) return;
+		if (CO(G.getState())) return;
 		let s = o();
 		if (!s) return;
 		let c = f(t - s.left, n - s.top);
@@ -34039,7 +34560,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		o,
 		C
 	]), tt = y.useCallback((e, t, n, r, i = "mouse", a) => {
-		if (SD(G.getState())) return;
+		if (CO(G.getState())) return;
 		let s = o();
 		if (!s) return;
 		let c = f(t - s.left, n - s.top);
@@ -34076,7 +34597,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		I,
 		C
 	]), rt = y.useCallback(() => {
-		SD(G.getState()) && G.beginInteraction({
+		CO(G.getState()) && G.beginInteraction({
 			kind: "calibrateBlueprint",
 			step: "pickingA"
 		});
@@ -34087,7 +34608,7 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			draggingEndpoint: e,
 			dragPointerId: t ?? null
 		}));
-	}, [G, o]), at = B.kind === "calibrateBlueprint" ? B : null, ot = B.kind === "wallChain" ? B.anchor : null, st = B.kind === "wallChain" ? B.typedLength : "", ct = B.kind === "roomRect" ? B : null, lt = B.kind === "zoneRect" ? B : null, ut = B.kind === "zonePoly" ? B.points : xD, dt = B.kind === "dragZoneVertex" ? B : null, ft = B.kind === "dragZoneBody" ? B : null, pt = B.kind === "dragFurniture" && B.isSnappedRender ? B : null, mt = B.kind === "rotateFurniture" ? B : null, ht = B.kind === "dragOpening" ? B : null, gt = B.kind === "dragVertex" ? B : null;
+	}, [G, o]), at = B.kind === "calibrateBlueprint" ? B : null, ot = B.kind === "wallChain" ? B.anchor : null, st = B.kind === "wallChain" ? B.typedLength : "", ct = B.kind === "roomRect" ? B : null, lt = B.kind === "zoneRect" ? B : null, ut = B.kind === "zonePoly" ? B.points : SO, dt = B.kind === "dragZoneVertex" ? B : null, ft = B.kind === "dragZoneBody" ? B : null, pt = B.kind === "dragFurniture" && B.isSnappedRender ? B : null, mt = B.kind === "rotateFurniture" ? B : null, ht = B.kind === "dragOpening" ? B : null, gt = B.kind === "dragVertex" ? B : null;
 	return {
 		wallAnchor: ot,
 		cursorWorld: ne,
@@ -34137,8 +34658,8 @@ function CD({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 	};
 }
 // src/components/editor/useEditorViewport.ts
-var wD = 120;
-function TD({ floor: e, gridSnap: t }) {
+var TO = 120;
+function EO({ floor: e, gridSnap: t }) {
 	let n = y.useRef(null), r = y.useRef(null), i = y.useRef(null), a = y.useRef(null), o = y.useRef(null), [s, c] = y.useState({
 		width: 900,
 		height: 600
@@ -34280,7 +34801,7 @@ function TD({ floor: e, gridSnap: t }) {
 			let i = m.current, a = p.current, o = 80 * a.zoom, s = (n - a.pan.x) / o, c = (r - a.pan.y) / o, l = e.deltaY < 0 ? 1.12 : 1 / 1.12, u = fd(a.zoom * l), d = 80 * u, f = n - s * d, h = r - c * d, g = u / i.zoom;
 			w(f, h, g, u), _.current !== null && window.clearTimeout(_.current), _.current = window.setTimeout(() => {
 				_.current = null, T();
-			}, wD);
+			}, TO);
 		}, [
 			E,
 			w,
@@ -34326,7 +34847,7 @@ function TD({ floor: e, gridSnap: t }) {
 	};
 }
 // src/components/editor/useFloorplanMutations.ts
-function ED({ t: e, floor: t, onSaveFloorplan: n, onUpsertFlower: r, setSelection: i, setActiveTool: a, setZoneError: o }) {
+function ek({ t: e, floor: t, onSaveFloorplan: n, onUpsertFlower: r, setSelection: i, setActiveTool: a, setZoneError: o }) {
 	let s = y.useCallback((e) => {
 		n({
 			floor_id: t.id,
@@ -34594,7 +35115,7 @@ function ED({ t: e, floor: t, onSaveFloorplan: n, onUpsertFlower: r, setSelectio
 	};
 }
 // src/components/editor/FloorplanEditor2D.tsx
-function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a, zoneClimate: o, openingStates: s = {}, temperatureSensors: c, humiditySensors: l, openingSensors: u = [], onSaveFloorplan: d, onUpsertFlower: f, onDeleteFlower: p, onUpsertPlaceable: m, onDeletePlaceable: h, onUploadBlueprint: g, getBlueprintUrl: _, onUpdateBlueprint: v, onDeleteBlueprint: b, openBlueprintSignal: x = 0, onBlueprintPopoverOpenChange: S, canUndo: C = !1, canRedo: w = !1, onUndo: T, onRedo: E, onWaterFlower: D, onOpenFlowerDetails: O, isDevMode: k, onResetDemo: A }) {
+function tk({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a, zoneClimate: o, openingStates: s = {}, temperatureSensors: c, humiditySensors: l, openingSensors: u = [], onSaveFloorplan: d, onUpsertFlower: f, onDeleteFlower: p, onUpsertPlaceable: m, onDeletePlaceable: h, onUploadBlueprint: g, getBlueprintUrl: _, onUpdateBlueprint: v, onDeleteBlueprint: b, openBlueprintSignal: x = 0, onBlueprintPopoverOpenChange: S, canUndo: C = !1, canRedo: w = !1, onUndo: T, onRedo: E, onWaterFlower: D, onOpenFlowerDetails: O, isDevMode: k, onResetDemo: A }) {
 	let [j, M] = y.useState("select"), [N, P] = y.useState("dining_table"), [F, I] = y.useState("window"), [L, R] = y.useState("rect"), [ee, z] = y.useState(null), [B, te] = y.useState(!0), [ne, re] = y.useState(null), [ie, ae] = y.useState(!1), [oe, se] = y.useState(null);
 	y.useEffect(() => {
 		S?.(ie);
@@ -34605,10 +35126,10 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	y.useEffect(() => {
 		x !== ce.current && (ce.current = x, x > 0 && ae(!0));
 	}, [x]);
-	let V = y.useMemo(() => typeof window < "u" && window.matchMedia?.("(pointer: coarse)").matches === !0, []), H = TD({
+	let V = y.useMemo(() => typeof window < "u" && window.matchMedia?.("(pointer: coarse)").matches === !0, []), H = EO({
 		floor: t,
 		gridSnap: B
-	}), U = ED({
+	}), U = ek({
 		t: e,
 		floor: t,
 		onSaveFloorplan: d,
@@ -34616,7 +35137,7 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		setSelection: re,
 		setActiveTool: M,
 		setZoneError: z
-	}), W = CD({
+	}), W = wO({
 		t: e,
 		floor: t,
 		flowers: n,
@@ -34746,7 +35267,7 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						onPointerCancel: W.handleCanvasPointerCancel,
 						onDoubleClick: W.handleCanvasDoubleClick,
 						onPointerLeave: W.handleCanvasPointerLeave,
-						children: [/* @__PURE__ */ Y.jsx(dD, {
+						children: [/* @__PURE__ */ Y.jsx(fO, {
 							viewport: H.viewport,
 							zoom: H.zoom,
 							scale: H.scale,
@@ -34761,7 +35282,7 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 								className: xe ? "fm-canvas-layers-disabled" : void 0,
 								pointerEvents: xe ? "none" : void 0,
 								children: [
-									_ && /* @__PURE__ */ Y.jsx(uD, {
+									_ && /* @__PURE__ */ Y.jsx(dO, {
 										floorId: t.id,
 										blueprint: t.blueprint,
 										scale: H.scale,
@@ -34772,7 +35293,7 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										getBlueprintUrl: _,
 										onStartBlueprintDrag: W.startBlueprintDrag
 									}),
-									/* @__PURE__ */ Y.jsx(vD, {
+									/* @__PURE__ */ Y.jsx(yO, {
 										floor: t,
 										effectiveVertices: W.effectiveVertices,
 										scale: H.scale,
@@ -34788,7 +35309,7 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										onStartZoneVertexDrag: W.startZoneVertexDrag,
 										onUpdateZone: U.handleUpdateZone
 									}),
-									/* @__PURE__ */ Y.jsx(bD, {
+									/* @__PURE__ */ Y.jsx(xO, {
 										floor: t,
 										effectiveVertices: W.effectiveVertices,
 										scale: H.scale,
@@ -34803,7 +35324,7 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										onStartOpeningDrag: W.startOpeningDrag,
 										onStartVertexDrag: W.startVertexDrag
 									}),
-									/* @__PURE__ */ Y.jsx(mD, {
+									/* @__PURE__ */ Y.jsx(hO, {
 										placeables: r,
 										flowers: n,
 										flowerStatuses: i,
@@ -34821,7 +35342,7 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 										onStartFlowerDrag: W.startFlowerDrag
 									})
 								]
-							}), /* @__PURE__ */ Y.jsx(_D, {
+							}), /* @__PURE__ */ Y.jsx(vO, {
 								floor: t,
 								scale: H.scale,
 								activeTool: j,
@@ -34850,7 +35371,7 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						onReset: W.resetBlueprintCalibration,
 						onCancel: W.cancelInteraction
 					}),
-					/* @__PURE__ */ Y.jsx(ST, {
+					/* @__PURE__ */ Y.jsx(wT, {
 						t: e,
 						activeTool: j,
 						onSelectTool: G,
@@ -34895,7 +35416,7 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 						role: "alert",
 						children: ee
 					}),
-					ye && /* @__PURE__ */ Y.jsx(TE, {
+					ye && /* @__PURE__ */ Y.jsx(ED, {
 						t: e,
 						floor: t,
 						flowers: n,
@@ -34934,7 +35455,7 @@ function eO({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	});
 }
 // src/components/editor/StarterChecklistCard.tsx
-function tO({ t: e, hasRoom: t, hasOpening: n, hasPlant: r, hasBlueprint: i = !1, onImportBlueprint: a, onDismiss: o }) {
+function nk({ t: e, hasRoom: t, hasOpening: n, hasPlant: r, hasBlueprint: i = !1, onImportBlueprint: a, onDismiss: o }) {
 	let s = [
 		{
 			id: "room",
@@ -35011,7 +35532,7 @@ function tO({ t: e, hasRoom: t, hasOpening: n, hasPlant: r, hasBlueprint: i = !1
 	});
 }
 // src/api/errors.ts
-function nO(e) {
+function rk(e) {
 	if (e instanceof Error) return e.message || e.name || "Unknown error";
 	if (typeof e == "string") return e;
 	if (e && typeof e == "object") {
@@ -35029,18 +35550,18 @@ function nO(e) {
 	}
 	return String(e);
 }
-function rO(e, t, n) {
+function ik(e, t, n) {
 	let r = e.zone_id ? n?.[e.zone_id] : void 0, i = e.room_id ? t?.[e.room_id] : void 0, a = (e, t) => e && e.available && e.value !== null ? e : t && t.available && t.value !== null ? t : null, o = a(r?.temperature, i?.temperature), s = a(r?.humidity, i?.humidity);
 	return !o && !s ? null : {
 		temperature: o,
 		humidity: s
 	};
 }
-function iO(e) {
+function ak(e) {
 	let t = e.value === null ? "" : Number.isInteger(e.value) ? String(e.value) : e.value.toFixed(1);
 	return e.unit ? e.unit === "%" ? `${t}%` : `${t} ${e.unit}` : t;
 }
-function aO(e, t, n = "en") {
+function ok(e, t, n = "en") {
 	if (t?.is_snoozed) {
 		if (t.snoozed_until) {
 			let r = new Date(t.snoozed_until);
@@ -35062,7 +35583,7 @@ function aO(e, t, n = "en") {
 	}
 	return r === "due_soon" ? t?.hours_until_water !== null && t?.hours_until_water !== void 0 ? e("plant.statusDueSoonHours", { hours: Math.max(1, Math.round(t.hours_until_water)) }) : e("status.due_soon") : r === "ok" ? t?.hours_until_water !== null && t?.hours_until_water !== void 0 ? t.hours_until_water >= 24 ? e("plant.statusOkDays", { days: Math.round(t.hours_until_water / 24) }) : e("plant.statusOkHours", { hours: Math.max(1, Math.round(t.hours_until_water)) }) : e("status.ok") : e("status.unknown");
 }
-function oO(e, t, n = 480) {
+function sk(e, t, n = 480) {
 	let r = Math.max(1, n), i = Math.max(0, Number.isFinite(e) ? e : 0), a = typeof t == "number" && Number.isFinite(t) ? Math.max(0, t) : 0, o = Math.min(100, i / r * 100), s = Math.min(Math.max(0, 100 - o), a / r * 100);
 	return {
 		directPct: Math.round(o * 10) / 10,
@@ -35070,13 +35591,13 @@ function oO(e, t, n = 480) {
 	};
 }
 // src/components/plant/flowerDrawerState.ts
-function sO(e) {
+function ck(e) {
 	return {
 		status: "idle",
 		flowerId: e
 	};
 }
-function cO(e, t, n, r, i) {
+function lk(e, t, n, r, i) {
 	return r !== t || e.status !== "loading" || e.flowerId !== t || e.requestId !== n ? e : i ? {
 		status: "success",
 		flowerId: t,
@@ -35086,14 +35607,14 @@ function cO(e, t, n, r, i) {
 		flowerId: t
 	};
 }
-function lO(e, t, n, r, i) {
+function uk(e, t, n, r, i) {
 	return r !== t || e.status !== "loading" || e.flowerId !== t || e.requestId !== n ? e : {
 		status: "error",
 		flowerId: t,
 		message: i
 	};
 }
-function uO(e, t) {
+function dk(e, t) {
 	return e.status !== "success" || e.flowerId !== t ? e : {
 		...e,
 		result: {
@@ -35102,7 +35623,7 @@ function uO(e, t) {
 		}
 	};
 }
-var dO = ["name", "species"], fO = [
+var fk = ["name", "species"], pk = [
 	"interval",
 	"adaptiveWatering",
 	"autoWaterDetection",
@@ -35114,10 +35635,10 @@ var dO = ["name", "species"], fO = [
 	"z",
 	"nfcTag"
 ];
-function pO(e, t) {
+function mk(e, t) {
 	return !!e.trim() && t;
 }
-function mO(e) {
+function hk(e) {
 	return {
 		name: e.name,
 		species: e.species ?? "",
@@ -35128,23 +35649,23 @@ function mO(e) {
 		moistureEntity: e.moisture_entity_id ?? "",
 		moistureThreshold: e.moisture_low_threshold === null ? "" : String(e.moisture_low_threshold),
 		diameter: e.diameter_m.toFixed(2),
-		height: dE(e).toFixed(2),
+		height: yE(e).toFixed(2),
 		z: (e.z ?? 0).toFixed(2),
 		nfcTag: e.nfc_tag_id ?? ""
 	};
 }
-function hO(e) {
+function gk(e) {
 	return {
 		flowerId: e.id,
 		updatedAt: e.updated_at,
-		values: mO(e),
+		values: hk(e),
 		dirtyFields: /* @__PURE__ */ new Set()
 	};
 }
-function gO(e, t) {
-	if (e.flowerId !== t.id) return hO(t);
+function _k(e, t) {
+	if (e.flowerId !== t.id) return gk(t);
 	if (e.updatedAt === t.updated_at) return e;
-	let n = mO(t);
+	let n = hk(t);
 	if (e.dirtyFields.size === 0) return {
 		flowerId: t.id,
 		updatedAt: t.updated_at,
@@ -35152,7 +35673,7 @@ function gO(e, t) {
 		dirtyFields: e.dirtyFields
 	};
 	let r = { ...n };
-	for (let t of e.dirtyFields) _O(r, t, e.values[t]);
+	for (let t of e.dirtyFields) vk(r, t, e.values[t]);
 	return {
 		flowerId: t.id,
 		updatedAt: t.updated_at,
@@ -35160,15 +35681,15 @@ function gO(e, t) {
 		dirtyFields: e.dirtyFields
 	};
 }
-function _O(e, t, n) {
+function vk(e, t, n) {
 	e[t] = n;
 }
-function vO(e, t, n) {
-	if (e.flowerId !== t.id) return hO(t);
+function yk(e, t, n) {
+	if (e.flowerId !== t.id) return gk(t);
 	let r = new Set(e.dirtyFields);
 	for (let e of n) r.delete(e);
-	let i = { ...mO(t) };
-	for (let t of r) _O(i, t, e.values[t]);
+	let i = { ...hk(t) };
+	for (let t of r) vk(i, t, e.values[t]);
 	return {
 		flowerId: t.id,
 		updatedAt: t.updated_at,
@@ -35176,10 +35697,10 @@ function vO(e, t, n) {
 		dirtyFields: r
 	};
 }
-function yO(e, t, n) {
-	if (e.flowerId !== t.id) return hO(t);
-	let r = mO(t), i = new Set(e.dirtyFields), a = { ...e.values };
-	for (let e of n) i.delete(e), _O(a, e, r[e]);
+function bk(e, t, n) {
+	if (e.flowerId !== t.id) return gk(t);
+	let r = hk(t), i = new Set(e.dirtyFields), a = { ...e.values };
+	for (let e of n) i.delete(e), vk(a, e, r[e]);
 	return {
 		...e,
 		values: a,
@@ -35187,19 +35708,19 @@ function yO(e, t, n) {
 	};
 }
 // src/components/plant/PhotoLightbox.tsx
-function bO(e, t) {
+function xk(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short"
 	}).format(n);
 }
-function xO(e, t, n) {
+function Sk(e, t, n) {
 	if (e.length <= 1) return null;
 	let r = e.findIndex((e) => e.id === t);
 	return r < 0 ? e[0]?.id ?? null : e[(r + n + e.length) % e.length]?.id ?? null;
 }
-function SO({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
+function Ck({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
 	let c = y.useRef(null), l = y.useRef(null), u = Math.max(0, n.findIndex((e) => e.id === r)), d = n[u], f = n.length > 1;
 	if (y.useEffect(() => {
 		l.current?.focus();
@@ -35208,10 +35729,10 @@ function SO({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			if (e.key === "Escape") e.stopPropagation(), e.preventDefault(), s();
 			else if (f) {
 				if (e.key === "ArrowLeft") {
-					let t = xO(n, r, -1);
+					let t = Sk(n, r, -1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				} else if (e.key === "ArrowRight") {
-					let t = xO(n, r, 1);
+					let t = Sk(n, r, 1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				}
 			}
@@ -35230,8 +35751,8 @@ function SO({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			inline: "center"
 		});
 	}, [r, f]), !d) return null;
-	let p = bO(d.timestamp, t), m = (e) => {
-		let t = xO(n, r, e);
+	let p = xk(d.timestamp, t), m = (e) => {
+		let t = Sk(n, r, e);
 		t && o(t);
 	};
 	return /* @__PURE__ */ Y.jsxs("div", {
@@ -35317,7 +35838,7 @@ function SO({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 				role: "list",
 				"aria-label": e("plant.photoTimelineAria"),
 				children: n.map((n) => {
-					let r = n.id === d.id, i = a[n.id], s = bO(n.timestamp, t), l = function(e, t) {
+					let r = n.id === d.id, i = a[n.id], s = xk(n.timestamp, t), l = function(e, t) {
 						let n = new Date(e);
 						return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 							month: "short",
@@ -35354,7 +35875,7 @@ function SO({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 	});
 }
 // src/api/mock/seedData.ts
-function CO(e) {
+function wk(e) {
 	let t = [];
 	for (let n = 0; n < e.leafCount; n++) {
 		let r = -42 + n * 84 / Math.max(1, e.leafCount - 1), i = Math.round((78 + n % 2 * 18) * e.leafScale);
@@ -35363,20 +35884,20 @@ function CO(e) {
 	let n = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${e.bgTop}"/><stop offset="100%" stop-color="${e.bgBottom}"/></linearGradient></defs><rect width="640" height="400" fill="url(#g)"/><ellipse cx="320" cy="342" rx="95" ry="16" fill="rgba(0,0,0,0.14)"/>` + t.join("") + `<path d="M262 260 L378 260 L362 340 L278 340 Z" fill="#c47a57"/><rect x="254" y="248" width="132" height="16" rx="6" fill="#d38b68"/><text x="28" y="42" font-family="system-ui,sans-serif" font-size="18" font-weight="600" fill="#244032" opacity="0.82">${e.label}</text></svg>`;
 	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(n)}`;
 }
-CO({
+wk({
 	bgTop: "#edf4ef",
 	bgBottom: "#d7e5db",
 	leafScale: .72,
 	leafCount: 3,
 	label: "Monstera · Day 1"
-}), CO({
+}), wk({
 	bgTop: "#e6f2ea",
 	bgBottom: "#c8dfd0",
 	leafScale: 1.05,
 	leafCount: 5,
 	label: "Monstera · +6 Weeks"
-});
-function wO(e) {
+}), new Set(rE), new Set(iE);
+function Tk(e) {
 	if (e.length < 2) return {
 		beforeId: null,
 		afterId: null
@@ -35395,22 +35916,22 @@ function wO(e) {
 		afterId: t.id
 	};
 }
-function TO(e) {
+function Ek(e) {
 	return Number.isFinite(e) ? Math.max(0, Math.min(100, e)) : 50;
 }
-function EO(e, t) {
+function eA(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		month: "short",
 		day: "numeric"
 	}).format(n);
 }
-function ek(e, t) {
-	let n = EO(e.timestamp, t), r = e.milestone_label?.trim();
+function tA(e, t) {
+	let n = eA(e.timestamp, t), r = e.milestone_label?.trim();
 	return r ? `${n} · ${r}` : n;
 }
 // src/components/plant/GrowthComparisonSlider.tsx
-function tk({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBefore: a, onChangeAfter: o, onSwap: s, getPhotoUrl: c }) {
+function nA({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBefore: a, onChangeAfter: o, onSwap: s, getPhotoUrl: c }) {
 	let l = y.useRef(null), u = y.useRef(!1), [d, f] = y.useState(50), [p, m] = y.useState(""), [h, g] = y.useState(""), _ = n.find((e) => e.id === r) ?? n[0], v = n.find((e) => e.id === i) ?? n[n.length - 1], b = _?.id ?? null, x = v?.id ?? null;
 	y.useEffect(() => {
 		let e = !1;
@@ -35439,7 +35960,7 @@ function tk({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 		let n = t.getBoundingClientRect();
 		if (n.width <= 0) return;
 		let r = (e - n.left) / n.width * 100;
-		f(TO(r));
+		f(Ek(r));
 	}, C = (e) => {
 		u.current = !0, e.currentTarget.setPointerCapture?.(e.pointerId), S(e.clientX);
 	}, w = (e) => {
@@ -35448,8 +35969,8 @@ function tk({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 		u.current = !1, e.currentTarget.releasePointerCapture?.(e.pointerId);
 	}, E = (e) => {
 		let t = e.shiftKey ? 1 : 5;
-		e.key === "ArrowLeft" ? (e.preventDefault(), f((e) => TO(e - t))) : e.key === "ArrowRight" ? (e.preventDefault(), f((e) => TO(e + t))) : e.key === "Home" ? (e.preventDefault(), f(0)) : e.key === "End" && (e.preventDefault(), f(100));
-	}, O = Math.round(d), k = _ ? _.milestone_label?.trim() || EO(_.timestamp, t) : "", A = v ? v.milestone_label?.trim() || EO(v.timestamp, t) : "";
+		e.key === "ArrowLeft" ? (e.preventDefault(), f((e) => Ek(e - t))) : e.key === "ArrowRight" ? (e.preventDefault(), f((e) => Ek(e + t))) : e.key === "Home" ? (e.preventDefault(), f(0)) : e.key === "End" && (e.preventDefault(), f(100));
+	}, O = Math.round(d), k = _ ? _.milestone_label?.trim() || eA(_.timestamp, t) : "", A = v ? v.milestone_label?.trim() || eA(v.timestamp, t) : "";
 	return /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-compare-wrap",
 		children: [/* @__PURE__ */ Y.jsxs("div", {
@@ -35531,7 +36052,7 @@ function tk({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 						onChange: (e) => a(e.target.value),
 						children: n.map((e) => /* @__PURE__ */ Y.jsxs("option", {
 							value: e.id,
-							children: [e.is_milestone ? "★ " : "", ek(e, t)]
+							children: [e.is_milestone ? "★ " : "", tA(e, t)]
 						}, e.id))
 					})]
 				}),
@@ -35558,7 +36079,7 @@ function tk({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 						onChange: (e) => o(e.target.value),
 						children: n.map((e) => /* @__PURE__ */ Y.jsxs("option", {
 							value: e.id,
-							children: [e.is_milestone ? "★ " : "", ek(e, t)]
+							children: [e.is_milestone ? "★ " : "", tA(e, t)]
 						}, e.id))
 					})]
 				})
@@ -35567,7 +36088,7 @@ function tk({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 	});
 }
 // src/components/plant/PhotoTimeline.tsx
-function nk({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onUpdatePhoto: o, onDeletePhoto: s }) {
+function rA({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onUpdatePhoto: o, onDeletePhoto: s }) {
 	let c = y.useRef(null), l = y.useRef(!0), u = y.useRef(n);
 	u.current = n;
 	let d = y.useRef(/* @__PURE__ */ new Set()), f = y.useRef(!1), p = y.useRef(!1), [m, h] = y.useState(r.length > 0 ? r[r.length - 1]?.id ?? null : null), [g, _] = y.useState(""), [v, b] = y.useState({}), [x, S] = y.useState(!1), [C, w] = y.useState(!1), [T, E] = y.useState(null), [D, O] = y.useState("timeline"), [k, A] = y.useState(null), [j, M] = y.useState(null), [N, P] = y.useState(""), F = D === "lightbox", I = D === "compare";
@@ -35582,11 +36103,11 @@ function nk({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 			A(null), M(null);
 			return;
 		}
-		let e = wO(r);
+		let e = Tk(r);
 		A((t) => t && r.some((e) => e.id === t) ? t : e.beforeId), M((t) => t && r.some((e) => e.id === t) ? t : e.afterId);
 	}, [r]), y.useEffect(() => {
 		d.current.clear(), p.current = !1, O("timeline"), _(""), b({}), h(r.length > 0 ? r[r.length - 1]?.id ?? null : null);
-		let e = wO(r);
+		let e = Tk(r);
 		A(e.beforeId), M(e.afterId);
 	}, [n]);
 	let B = r.find((e) => e.id === m) ?? (r.length > 0 ? r[r.length - 1] : void 0), te = B?.id ?? null, ne = B?.milestone_label ?? "";
@@ -35668,7 +36189,7 @@ function nk({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 	}, se = () => {
 		if (!(r.length < 2)) {
 			if (D !== "compare") {
-				let e = wO(r);
+				let e = Tk(r);
 				A((t) => t && r.some((e) => e.id === t) ? t : e.beforeId), M((t) => t && r.some((e) => e.id === t) ? t : e.afterId), O("compare");
 			} else O("timeline");
 		}
@@ -35718,7 +36239,7 @@ function nk({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					}), /* @__PURE__ */ Y.jsx("span", { children: e(x ? "plant.uploadingPhoto" : "plant.uploadShort") })]
 				})]
 			}),
-			I && U && k && j ? /* @__PURE__ */ Y.jsx(tk, {
+			I && U && k && j ? /* @__PURE__ */ Y.jsx(nA, {
 				t: e,
 				language: t,
 				photos: r,
@@ -35738,7 +36259,7 @@ function nk({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					onClick: () => O("lightbox"),
 					children: [/* @__PURE__ */ Y.jsx("img", {
 						src: g,
-						alt: bO(B.timestamp, t)
+						alt: xk(B.timestamp, t)
 					}), /* @__PURE__ */ Y.jsx("span", {
 						className: "fm-photo-expand-badge",
 						"aria-hidden": "true",
@@ -35752,7 +36273,7 @@ function nk({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 							size: 11,
 							className: "fm-photo-date-pin",
 							"aria-hidden": "true"
-						}), bO(B.timestamp, t)]
+						}), xk(B.timestamp, t)]
 					}), /* @__PURE__ */ Y.jsxs("div", {
 						className: "fm-photo-hero-btns",
 						children: [/* @__PURE__ */ Y.jsx("button", {
@@ -35833,7 +36354,7 @@ function nk({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					role: "list",
 					"aria-label": e("plant.milestonesStripAria"),
 					children: R.map((e) => {
-						let n = !I && e.id === B?.id, r = v[e.id], i = ek(e, t);
+						let n = !I && e.id === B?.id, r = v[e.id], i = tA(e, t);
 						return /* @__PURE__ */ Y.jsxs("button", {
 							type: "button",
 							role: "listitem",
@@ -35873,12 +36394,12 @@ function nk({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 							type: "button",
 							role: "listitem",
 							className: `fm-photo-thumb ${r ? "fm-photo-thumb-active" : ""}`,
-							title: ek(n, t),
+							title: tA(n, t),
 							onClick: () => V(n.id),
 							children: [
 								i && /* @__PURE__ */ Y.jsx("img", {
 									src: i,
-									alt: bO(n.timestamp, t)
+									alt: xk(n.timestamp, t)
 								}),
 								n.is_milestone && /* @__PURE__ */ Y.jsx("span", {
 									className: "fm-photo-pin-badge",
@@ -35902,7 +36423,7 @@ function nk({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				hidden: !0,
 				onChange: (e) => void re(e)
 			}),
-			F && B && /* @__PURE__ */ Y.jsx(SO, {
+			F && B && /* @__PURE__ */ Y.jsx(Ck, {
 				t: e,
 				language: t,
 				photos: H,
@@ -35916,31 +36437,31 @@ function nk({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 	});
 }
 // src/components/plant/plantDeepLink.ts
-var rk = /* @__PURE__ */ new Set([
+var iA = /* @__PURE__ */ new Set([
 	"overview",
 	"photos",
 	"setup"
 ]);
-function ik(e) {
+function aA(e) {
 	if (!e || typeof e != "string") return null;
 	let t = new URLSearchParams(e.startsWith("?") ? e.slice(1) : e), n = t.get("flower")?.trim();
 	if (!n) return null;
 	let r = t.get("tab")?.trim().toLowerCase();
-	return r && rk.has(r) ? {
+	return r && iA.has(r) ? {
 		flowerId: n,
 		tab: r
 	} : { flowerId: n };
 }
-function ak(e, t, n) {
+function oA(e, t, n) {
 	let r = n.trim();
 	if (!r) return null;
 	for (let n of e) if (n.id !== t && n.nfc_tag_id?.trim() === r) return n;
 	return null;
 }
 // src/components/plant/FlowerDetailsDrawer.tsx
-var ok = .05, sk = 3;
-function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openingStates: a, location: o, roomName: s, climate: c, status: l, aiAvailable: u, moistureSensors: d, initialTab: f = "overview", allFlowers: p = [], lastScannedTag: m = null, onSimulateTagScan: h, onClose: g, onUpsertFlower: _, onWaterFlower: v, onUnwaterFlower: b, onSnoozeFlower: x, onUnsnoozeFlower: S, onUploadPhoto: C, onUpdatePhoto: w, onDeletePhoto: T, getPhotoUrl: E, onAskAi: D, onFindBetterSpot: O }) {
-	let [A, j] = y.useState(f), [M, N] = y.useState(!1), [P, F] = y.useState(() => hO(n)), I = P.flowerId === n.id ? P.values : mO(n), R = (e, t) => {
+var sA = .05, cA = 3;
+function lA({ t: e, language: t, flower: n, floor: r, placeables: i = [], openingStates: a, location: o, roomName: s, climate: c, status: l, aiAvailable: u, moistureSensors: d, initialTab: f = "overview", allFlowers: p = [], lastScannedTag: m = null, onSimulateTagScan: h, onClose: g, onUpsertFlower: _, onWaterFlower: v, onUnwaterFlower: b, onSnoozeFlower: x, onUnsnoozeFlower: S, onUploadPhoto: C, onUpdatePhoto: w, onDeletePhoto: T, getPhotoUrl: E, onAskAi: D, onFindBetterSpot: O }) {
+	let [A, j] = y.useState(f), [M, N] = y.useState(!1), [P, F] = y.useState(() => gk(n)), I = P.flowerId === n.id ? P.values : hk(n), R = (e, t) => {
 		F((r) => function(e, t, n) {
 			let r = new Set(e.dirtyFields);
 			return r.add(t), {
@@ -35951,8 +36472,8 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				},
 				dirtyFields: r
 			};
-		}(r.flowerId === n.id ? r : hO(n), e, t));
-	}, [ee, z] = y.useState(!1), te = y.useRef(null), [re, ie] = y.useState(null), [ae, oe] = y.useState(!1), se = y.useRef(null), [ce, V] = y.useState(""), [H, U] = y.useState(!1), [W, G] = y.useState(!1), [ue, fe] = y.useState(!1), pe = y.useRef(null), [me, he] = y.useState(!1), [q, ge] = y.useState(!1), [_e, ve] = y.useState(() => sO(n.id)), ye = y.useRef(0), { askingAi: be, aiError: xe, lastAiResult: Se } = function(e, t) {
+		}(r.flowerId === n.id ? r : gk(n), e, t));
+	}, [ee, z] = y.useState(!1), te = y.useRef(null), [re, ie] = y.useState(null), [ae, oe] = y.useState(!1), se = y.useRef(null), [ce, V] = y.useState(""), [H, U] = y.useState(!1), [W, G] = y.useState(!1), [ue, fe] = y.useState(!1), pe = y.useRef(null), [me, he] = y.useState(!1), [q, ge] = y.useState(!1), [_e, ve] = y.useState(() => ck(n.id)), ye = y.useRef(0), { askingAi: be, aiError: xe, lastAiResult: Se } = function(e, t) {
 		return e.flowerId === t ? {
 			askingAi: e.status === "loading",
 			aiError: e.status === "error" ? e.message : null,
@@ -35972,13 +36493,13 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 	}), [mt]);
 	let ht = n.photos.length > 0 ? n.photos[n.photos.length - 1] : void 0, gt = y.useMemo(() => [...n.photos].reverse(), [n.photos]);
 	y.useEffect(() => {
-		F((e) => gO(e, n));
+		F((e) => _k(e, n));
 	}, [n]), y.useEffect(() => {
-		ye.current += 1, mt(), j(f), ve(sO(n.id)), N(!1), fe(!1), z(!1), ie(null), oe(!1), Ee.current.clear(), at(!1), st(null), ut(""), pt({});
+		ye.current += 1, mt(), j(f), ve(ck(n.id)), N(!1), fe(!1), z(!1), ie(null), oe(!1), Ee.current.clear(), at(!1), st(null), ut(""), pt({});
 	}, [n.id, f]), y.useEffect(() => {
 		ee && m?.tag_id && m.scanned_at !== te.current && (R("nfcTag", m.tag_id), ie(null), z(!1));
 	}, [ee, m]);
-	let _t = y.useMemo(() => ak(p, n.id, I.nfcTag), [
+	let _t = y.useMemo(() => oA(p, n.id, I.nfcTag), [
 		p,
 		n.id,
 		I.nfcTag
@@ -36063,7 +36584,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				snoozeMenuOpen: ue,
 				editingName: M
 			}).heroLightboxOpen ? "ignore_lightbox" : t.snoozeMenuOpen ? "close_snooze_menu" : t.editingName ? "cancel_rename" : "close_drawer";
-			r !== "ignore_lightbox" && (r === "close_snooze_menu" ? (e.preventDefault(), fe(!1)) : r === "cancel_rename" ? (e.preventDefault(), N(!1), F((e) => yO(e, n, dO))) : g());
+			r !== "ignore_lightbox" && (r === "close_snooze_menu" ? (e.preventDefault(), fe(!1)) : r === "cancel_rename" ? (e.preventDefault(), N(!1), F((e) => bk(e, n, fk))) : g());
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [
@@ -36101,7 +36622,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				species: I.species.trim() || null
 			}));
 			if (!we.current || Te.current !== t) return;
-			n && (F((e) => vO(e, n, dO)), N(!1));
+			n && (F((e) => yk(e, n, fk)), N(!1));
 		} catch {}
 	}, wt = async () => {
 		if (_t) {
@@ -36112,21 +36633,21 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		he(!0), ie(null);
 		try {
 			let r = I.interval.trim() ? Number.parseFloat(I.interval) : null, i = Number.parseFloat(I.dueSoon), a = I.moistureThreshold.trim() ? Number.parseFloat(I.moistureThreshold) : null, o = Number.parseFloat(I.diameter), s = Number.parseFloat(I.height), c = Number.parseFloat(I.z), l = I.nfcTag.trim(), u = await _(St({
-				diameter_m: Number.isFinite(o) && o >= ok ? Math.min(sk, Math.round(o * 1e3) / 1e3) : n.diameter_m,
-				height_m: Number.isFinite(s) && s >= .05 && s <= 4 ? cE(s) : n.height_m ?? null,
+				diameter_m: Number.isFinite(o) && o >= sA ? Math.min(cA, Math.round(o * 1e3) / 1e3) : n.diameter_m,
+				height_m: Number.isFinite(s) && s >= .05 && s <= 4 ? fE(s) : n.height_m ?? null,
 				z: Number.isFinite(c) && c >= 0 ? Math.min(20, c) : n.z,
 				watering_interval_days: r !== null && Number.isFinite(r) && r > 0 ? r : null,
 				adaptive_watering_enabled: I.adaptiveWatering,
-				auto_water_detection_enabled: pO(I.moistureEntity, I.autoWaterDetection),
+				auto_water_detection_enabled: mk(I.moistureEntity, I.autoWaterDetection),
 				due_soon_hours: Number.isFinite(i) && i >= 0 ? i : n.due_soon_hours,
 				moisture_entity_id: I.moistureEntity || null,
 				moisture_low_threshold: a !== null && Number.isFinite(a) ? Math.max(0, Math.min(100, a)) : null,
 				nfc_tag_id: l || null
 			}));
 			if (!we.current || Te.current !== t) return;
-			u ? F((e) => vO(e, u, fO)) : ie(e("plant.saveError"));
+			u ? F((e) => yk(e, u, pk)) : ie(e("plant.saveError"));
 		} catch (e) {
-			we.current && Te.current === t && ie(nO(e));
+			we.current && Te.current === t && ie(rk(e));
 		} finally {
 			we.current && he(!1);
 		}
@@ -36160,10 +36681,10 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				apply_care_info: !0
 			});
 			if (!we.current) return;
-			ve((t) => cO(t, e, r, Te.current, n));
+			ve((t) => lk(t, e, r, Te.current, n));
 		} catch (t) {
 			if (!we.current) return;
-			ve((n) => lO(n, e, r, Te.current, nO(t)));
+			ve((n) => uk(n, e, r, Te.current, rk(t)));
 		}
 	}, tn = async (e) => {
 		let t = n.id;
@@ -36173,7 +36694,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				species: Se?.identified_species ?? n.species ?? null
 			}));
 			if (!we.current || Te.current !== t || !r) return;
-			F((e) => vO(e, r, dO)), ve((e) => uO(e, t));
+			F((e) => yk(e, r, fk)), ve((e) => dk(e, t));
 		} catch {}
 	}, nn = async (e) => {
 		let t = n.id;
@@ -36181,7 +36702,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		try {
 			let n = await _(St({ watering_interval_days: e }));
 			if (!we.current || Te.current !== t || !n) return;
-			F((e) => vO(e, n, ["interval"]));
+			F((e) => yk(e, n, ["interval"]));
 		} catch {}
 	}, rn = async (e) => {
 		let t = n.id;
@@ -36189,9 +36710,9 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		try {
 			let n = await _(St({ z: e }));
 			if (!we.current || Te.current !== t || !n) return;
-			F((e) => vO(e, n, ["z"]));
+			F((e) => yk(e, n, ["z"]));
 		} catch (e) {
-			we.current && Te.current === t && ie(nO(e));
+			we.current && Te.current === t && ie(rk(e));
 		}
 	}, an = async (e = !1) => {
 		let t = n.id;
@@ -36222,13 +36743,13 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 					longitude: 13.405,
 					time_zone: "UTC",
 					configured: !1
-				}, a, { effectiveHeightM: dE(n) });
+				}, a, { effectiveHeightM: yE(n) });
 				await _(St({ sunlight_estimate: e }));
 			} catch {} finally {
 				we.current && ge(!1);
 			}
 		}
-	}, un = l?.state ?? "unknown", fn = !!l?.is_snoozed, pn = aO(e, l, t), mn = function(e, t, n) {
+	}, un = l?.state ?? "unknown", fn = !!l?.is_snoozed, pn = ok(e, l, t), mn = function(e, t, n) {
 		let r = e.zone_id && t?.zones ? t.zones[e.zone_id] : void 0, i = e.room_id && t?.rooms ? t.rooms[e.room_id] : void 0;
 		return r && i ? `${r.name} · ${i.name}` : r ? r.name : i ? i.name : n;
 	}(n, r, s || e("summary.unassigned")), hn = Se?.suggested_watering_interval_days ?? n.care_info?.suggested_watering_interval_days, gn = typeof hn == "number" && hn > 0 && hn !== n.watering_interval_days, _n = !!Se?.suggested_name && Se?.suggested_name?.trim().toLowerCase() !== n.name.trim().toLowerCase(), vn = [...n.watering_history].reverse(), yn = c?.temperature?.available && c.temperature.value !== null ? c.temperature : null, bn = c?.humidity?.available && c.humidity.value !== null ? c.humidity : null, xn = !!(yn || bn), Sn = y.useMemo(() => ml(n, {
@@ -36383,7 +36904,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 										type: "button",
 										className: "fm-btn",
 										onClick: () => {
-											N(!1), F((e) => yO(e, n, dO));
+											N(!1), F((e) => bk(e, n, fk));
 										},
 										children: e("floors.cancel")
 									})]
@@ -36419,7 +36940,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 					/* @__PURE__ */ Y.jsxs("div", {
 						className: "fm-drawer-actions",
 						children: [
-							/* @__PURE__ */ Y.jsx(eE, {
+							/* @__PURE__ */ Y.jsx(nE, {
 								resetKey: n.id,
 								className: "fm-btn-primary fm-drawer-action-water",
 								iconSize: 15,
@@ -36656,7 +37177,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 											n.sunlight_estimate.winter_indirect_min
 										]
 									].map(([t, n, r]) => {
-										let i = Es(n), a = typeof r == "number", o = a ? Es(r) : null, { directPct: s, indirectPct: c } = oO(n, r), l = a ? e("plant.sunlightDirectIndirectTooltip", {
+										let i = Es(n), a = typeof r == "number", o = a ? Es(r) : null, { directPct: s, indirectPct: c } = sk(n, r), l = a ? e("plant.sunlightDirectIndirectTooltip", {
 											direct: n,
 											indirect: r
 										}) : e("plant.sunlightMinutesTooltip", { minutes: n });
@@ -36728,7 +37249,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 											children: [/* @__PURE__ */ Y.jsx(vr, {
 												size: 13,
 												"aria-hidden": "true"
-											}), /* @__PURE__ */ Y.jsx("span", { children: iO(yn) })]
+											}), /* @__PURE__ */ Y.jsx("span", { children: ak(yn) })]
 										}),
 										yn && bn && /* @__PURE__ */ Y.jsx("span", {
 											"aria-hidden": "true",
@@ -36739,7 +37260,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 											children: [/* @__PURE__ */ Y.jsx(J, {
 												size: 13,
 												"aria-hidden": "true"
-											}), /* @__PURE__ */ Y.jsx("span", { children: iO(bn) })]
+											}), /* @__PURE__ */ Y.jsx("span", { children: ak(bn) })]
 										})
 									]
 								}),
@@ -36930,7 +37451,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 							]
 						})
 					] }),
-					A === "photos" && /* @__PURE__ */ Y.jsx(nk, {
+					A === "photos" && /* @__PURE__ */ Y.jsx(rA, {
 						t: e,
 						language: t,
 						flowerId: n.id,
@@ -37068,8 +37589,8 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 										className: "fm-form-field",
 										children: [/* @__PURE__ */ Y.jsx("span", { children: e("inspector.flowerDiameter") }), /* @__PURE__ */ Y.jsx("input", {
 											type: "number",
-											min: ok,
-											max: sk,
+											min: sA,
+											max: cA,
 											step: .05,
 											className: "fm-input",
 											value: I.diameter,
@@ -37226,7 +37747,7 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 					})
 				]
 			})]
-		}), it && ht && /* @__PURE__ */ Y.jsx(SO, {
+		}), it && ht && /* @__PURE__ */ Y.jsx(Ck, {
 			t: e,
 			language: t,
 			photos: gt,
@@ -37239,8 +37760,8 @@ function ck({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 	});
 }
 // src/components/plant/FlowerQuickMenu.tsx
-var lk = 268, uk = 320;
-function dk({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
+var uA = 268, dA = 320;
+function fA({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
 	let m = y.useRef(null), [h, g] = y.useState(!1), [_, v] = y.useState(t.name), [b, x] = y.useState(!1);
 	y.useEffect(() => {
 		v(t.name);
@@ -37250,7 +37771,7 @@ function dk({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [o]);
-	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - lk - 12)), T = Math.max(12, Math.min(a.y + 8, C - uk - 12)), E = r?.state ?? "unknown", D = async () => {
+	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - uA - 12)), T = Math.max(12, Math.min(a.y + 8, C - dA - 12)), E = r?.state ?? "unknown", D = async () => {
 		let e = _.trim();
 		e && (await l(t, e), g(!1));
 	}, O = async (e) => {
@@ -37263,10 +37784,10 @@ function dk({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 				x(!1);
 			}
 		}
-	}, k = dE(t), A = (e) => {
+	}, k = yE(t), A = (e) => {
 		d && d(t, Math.max(.1, Math.min(3, Math.round((t.diameter_m + e) * 100) / 100)));
 	}, j = (e) => {
-		f && f(t, cE(Math.round((k + e) * 100) / 100));
+		f && f(t, fE(Math.round((k + e) * 100) / 100));
 	};
 	return /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [/* @__PURE__ */ Y.jsx("div", {
 		className: "fm-quickmenu-backdrop",
@@ -37439,16 +37960,16 @@ function dk({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 	})] });
 }
 // src/geometry/wateringRun.ts
-function fk(e) {
+function pA(e) {
 	return !e || e.is_snoozed || e.snoozed_until ? !1 : e.state === "overdue" || e.state === "due_soon";
 }
-function pk(e, t) {
-	return e.filter((e) => fk(t[e.id]));
+function mA(e, t) {
+	return e.filter((e) => pA(t[e.id]));
 }
-function mk(e, t, n, r) {
+function hA(e, t, n, r) {
 	if (e.length === 0) return null;
 	let i = /* @__PURE__ */ new Map();
-	for (let e of t) fk(n[e.id]) && i.set(e.floor_id, (i.get(e.floor_id) ?? 0) + 1);
+	for (let e of t) pA(n[e.id]) && i.set(e.floor_id, (i.get(e.floor_id) ?? 0) + 1);
 	let a = r ? e.findIndex((e) => e.id === r) : -1;
 	for (let t = 1; t <= e.length; t++) {
 		let n = e[(a + t + e.length) % e.length];
@@ -37462,7 +37983,7 @@ function mk(e, t, n, r) {
 	return null;
 }
 // node_modules/.pnpm/three@0.187.0/node_modules/three/examples/jsm/controls/OrbitControls.js
-var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = new yv(), yk = new fv(), bk = Math.cos(70 * sg.DEG2RAD), xk = new Z(), Sk = 2 * Math.PI, Ck = {
+var gA = { type: "change" }, _A = { type: "start" }, vA = { type: "end" }, yA = new yv(), bA = new fv(), xA = Math.cos(70 * sg.DEG2RAD), SA = new Z(), CA = 2 * Math.PI, wA = {
 	NONE: -1,
 	ROTATE: 0,
 	DOLLY: 1,
@@ -37471,9 +37992,9 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 	TOUCH_PAN: 4,
 	TOUCH_DOLLY_PAN: 5,
 	TOUCH_DOLLY_ROTATE: 6
-}, wk = 1e-6, Tk = class extends d8 {
+}, TA = 1e-6, EA = class extends p8 {
 	constructor(e, t = null) {
-		super(e, t), this.state = Ck.NONE, this.target = new Z(), this.cursor = new Z(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
+		super(e, t), this.state = wA.NONE, this.target = new Z(), this.cursor = new Z(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
 			LEFT: "ArrowLeft",
 			UP: "ArrowUp",
 			RIGHT: "ArrowRight",
@@ -37485,7 +38006,7 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 		}, this.touches = {
 			ONE: of.ROTATE,
 			TWO: of.DOLLY_PAN
-		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new Z(), this._lastQuaternion = new cg(), this._lastTargetPosition = new Z(), this._quat = new cg().setFromUnitVectors(e.up, new Z(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new u8(), this._sphericalDelta = new u8(), this._scale = 1, this._panOffset = new Z(), this._rotateStart = new X(), this._rotateEnd = new X(), this._rotateDelta = new X(), this._panStart = new X(), this._panEnd = new X(), this._panDelta = new X(), this._dollyStart = new X(), this._dollyEnd = new X(), this._dollyDelta = new X(), this._dollyDirection = new Z(), this._mouse = new X(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = eA.bind(this), this._onPointerDown = Ek.bind(this), this._onPointerUp = tA.bind(this), this._onContextMenu = cA.bind(this), this._onMouseWheel = iA.bind(this), this._onKeyDown = aA.bind(this), this._onTouchStart = oA.bind(this), this._onTouchMove = sA.bind(this), this._onMouseDown = nA.bind(this), this._onMouseMove = rA.bind(this), this._interceptControlDown = lA.bind(this), this._interceptControlUp = uA.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
+		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new Z(), this._lastQuaternion = new cg(), this._lastTargetPosition = new Z(), this._quat = new cg().setFromUnitVectors(e.up, new Z(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new f8(), this._sphericalDelta = new f8(), this._scale = 1, this._panOffset = new Z(), this._rotateStart = new X(), this._rotateEnd = new X(), this._rotateDelta = new X(), this._panStart = new X(), this._panEnd = new X(), this._panDelta = new X(), this._dollyStart = new X(), this._dollyEnd = new X(), this._dollyDelta = new X(), this._dollyDirection = new Z(), this._mouse = new X(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = tj.bind(this), this._onPointerDown = ej.bind(this), this._onPointerUp = nj.bind(this), this._onContextMenu = lj.bind(this), this._onMouseWheel = aj.bind(this), this._onKeyDown = oj.bind(this), this._onTouchStart = sj.bind(this), this._onTouchMove = cj.bind(this), this._onMouseDown = rj.bind(this), this._onMouseMove = ij.bind(this), this._interceptControlDown = uj.bind(this), this._interceptControlUp = dj.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
 	}
 	set cursorStyle(e) {
 		this._cursorStyle = e, e === "grab" ? this.domElement.style.cursor = "grab" : this.domElement.style.cursor = "auto";
@@ -37500,7 +38021,7 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 		}), this.domElement.style.touchAction = "none";
 	}
 	disconnect() {
-		this.state = Ck.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
+		this.state = wA.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
 	}
 	dispose() {
 		this.disconnect();
@@ -37524,7 +38045,7 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 		this.target0.copy(this.target), this.position0.copy(this.object.position), this.zoom0 = this.object.zoom;
 	}
 	reset() {
-		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(hk), this.update(), this.state = Ck.NONE;
+		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(gA), this.update(), this.state = wA.NONE;
 	}
 	pan(e, t) {
 		this._pan(e, t), this.update();
@@ -37543,19 +38064,19 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 	}
 	update(e = null) {
 		let t = this.object.position;
-		xk.copy(t).sub(this.target), xk.applyQuaternion(this._quat), this._spherical.setFromVector3(xk), this.autoRotate && this.state === Ck.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
+		SA.copy(t).sub(this.target), SA.applyQuaternion(this._quat), this._spherical.setFromVector3(SA), this.autoRotate && this.state === wA.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
 		let n = this.minAzimuthAngle, r = this.maxAzimuthAngle;
-		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += Sk : n > Math.PI && (n -= Sk), r < -Math.PI ? r += Sk : r > Math.PI && (r -= Sk), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
+		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += CA : n > Math.PI && (n -= CA), r < -Math.PI ? r += CA : r > Math.PI && (r -= CA), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
 		let i = !1;
 		if (this.zoomToCursor && this._performCursorZoom || this.object.isOrthographicCamera) this._spherical.radius = this._clampDistance(this._spherical.radius);
 		else {
 			let e = this._spherical.radius;
 			this._spherical.radius = this._clampDistance(this._spherical.radius * this._scale), i = e != this._spherical.radius;
 		}
-		if (xk.setFromSpherical(this._spherical), xk.applyQuaternion(this._quatInverse), t.copy(this.target).add(xk), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
+		if (SA.setFromSpherical(this._spherical), SA.applyQuaternion(this._quatInverse), t.copy(this.target).add(SA), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
 			let e = null;
 			if (this.object.isPerspectiveCamera) {
-				let t = xk.length();
+				let t = SA.length();
 				e = this._clampDistance(t * this._scale);
 				let n = t - e;
 				this.object.position.addScaledVector(this._dollyDirection, n), this.object.updateMatrixWorld(), i = !!n;
@@ -37565,17 +38086,17 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 				let n = this.object.zoom;
 				this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), this.object.updateProjectionMatrix(), i = n !== this.object.zoom;
 				let r = new Z(this._mouse.x, this._mouse.y, 0);
-				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = xk.length();
+				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = SA.length();
 			} else console.warn("WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled."), this.zoomToCursor = !1;
-			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (vk.origin.copy(this.object.position), vk.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(vk.direction)) < bk ? this.object.lookAt(this.target) : (yk.setFromNormalAndCoplanarPoint(this.object.up, this.target), vk.intersectPlane(yk, this.target))));
+			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (yA.origin.copy(this.object.position), yA.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(yA.direction)) < xA ? this.object.lookAt(this.target) : (bA.setFromNormalAndCoplanarPoint(this.object.up, this.target), yA.intersectPlane(bA, this.target))));
 		} else if (this.object.isOrthographicCamera) {
 			let e = this.object.zoom;
 			this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), e !== this.object.zoom && (this.object.updateProjectionMatrix(), i = !0);
 		}
-		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > wk || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > wk || this._lastTargetPosition.distanceToSquared(this.target) > wk ? (this.dispatchEvent(hk), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
+		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > TA || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > TA || this._lastTargetPosition.distanceToSquared(this.target) > TA ? (this.dispatchEvent(gA), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
 	}
 	_getAutoRotationAngle(e) {
-		return e === null ? Sk / 60 / 60 * this.autoRotateSpeed : Sk / 60 * this.autoRotateSpeed * e;
+		return e === null ? CA / 60 / 60 * this.autoRotateSpeed : CA / 60 * this.autoRotateSpeed * e;
 	}
 	_getZoomScale(e) {
 		let t = Math.abs(e * .01);
@@ -37588,17 +38109,17 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 		this._sphericalDelta.phi -= e;
 	}
 	_panLeft(e, t) {
-		xk.setFromMatrixColumn(t, 0), xk.multiplyScalar(-e), this._panOffset.add(xk);
+		SA.setFromMatrixColumn(t, 0), SA.multiplyScalar(-e), this._panOffset.add(SA);
 	}
 	_panUp(e, t) {
-		this.screenSpacePanning === !0 ? xk.setFromMatrixColumn(t, 1) : (xk.setFromMatrixColumn(t, 0), xk.crossVectors(this.object.up, xk)), xk.multiplyScalar(e), this._panOffset.add(xk);
+		this.screenSpacePanning === !0 ? SA.setFromMatrixColumn(t, 1) : (SA.setFromMatrixColumn(t, 0), SA.crossVectors(this.object.up, SA)), SA.multiplyScalar(e), this._panOffset.add(SA);
 	}
 	_pan(e, t) {
 		let n = this.domElement;
 		if (this.object.isPerspectiveCamera) {
 			let r = this.object.position;
-			xk.copy(r).sub(this.target);
-			let i = xk.length();
+			SA.copy(r).sub(this.target);
+			let i = SA.length();
 			i *= Math.tan(this.object.fov / 2 * Math.PI / 180), this._panLeft(2 * e * i / n.clientHeight, this.object.matrix), this._panUp(2 * t * i / n.clientHeight, this.object.matrix);
 		} else this.object.isOrthographicCamera ? (this._panLeft(e * (this.object.right - this.object.left) / this.object.zoom / n.clientWidth, this.object.matrix), this._panUp(t * (this.object.top - this.object.bottom) / this.object.zoom / n.clientHeight, this.object.matrix)) : (console.warn("WARNING: OrbitControls.js encountered an unknown camera type - pan disabled."), this.enablePan = !1);
 	}
@@ -37629,7 +38150,7 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 	_handleMouseMoveRotate(e) {
 		this._rotateEnd.set(e.clientX, e.clientY), this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(Sk * this._rotateDelta.x / t.clientHeight), this._rotateUp(Sk * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
+		this._rotateLeft(CA * this._rotateDelta.x / t.clientHeight), this._rotateUp(CA * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
 	}
 	_handleMouseMoveDolly(e) {
 		this._dollyEnd.set(e.clientX, e.clientY), this._dollyDelta.subVectors(this._dollyEnd, this._dollyStart), this._dollyDelta.y > 0 ? this._dollyOut(this._getZoomScale(this._dollyDelta.y)) : this._dollyDelta.y < 0 && this._dollyIn(this._getZoomScale(this._dollyDelta.y)), this._dollyStart.copy(this._dollyEnd), this.zoomToCursor && (this._performCursorZoom = !0, this._dollyDirection.set(this._mouse.x, this._mouse.y, 1).unproject(this.object).sub(this.object.position).normalize()), this.update();
@@ -37644,15 +38165,15 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 		let t = !1;
 		switch (e.code) {
 			case this.keys.UP:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(Sk * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(CA * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.BOTTOM:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-Sk * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-CA * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.LEFT:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(Sk * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(CA * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
 				break;
-			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-Sk * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
+			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-CA * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
 		}
 		t && (e.preventDefault(), this.update());
 	}
@@ -37688,7 +38209,7 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 		}
 		this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(Sk * this._rotateDelta.x / t.clientHeight), this._rotateUp(Sk * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
+		this._rotateLeft(CA * this._rotateDelta.x / t.clientHeight), this._rotateUp(CA * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
 	}
 	_handleTouchMovePan(e) {
 		if (this._pointers.length === 1) this._panEnd.set(e.pageX, e.pageY);
@@ -37747,16 +38268,16 @@ var hk = { type: "change" }, gk = { type: "start" }, _k = { type: "end" }, vk = 
 		return e.ctrlKey && !this._controlActive && (n.deltaY *= 10), n;
 	}
 };
-function Ek(e) {
+function ej(e) {
 	this.enabled !== !1 && (this._pointers.length === 0 && (this.domElement.setPointerCapture(e.pointerId), this.domElement.ownerDocument.addEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.addEventListener("pointerup", this._onPointerUp)), this._isTrackingPointer(e) || (this._addPointer(e), e.pointerType === "touch" ? this._onTouchStart(e) : this._onMouseDown(e), this._cursorStyle === "grab" && (this.domElement.style.cursor = "grabbing")));
 }
-function eA(e) {
+function tj(e) {
 	this.enabled !== !1 && (e.pointerType === "touch" ? this._onTouchMove(e) : this._onMouseMove(e));
 }
-function tA(e) {
+function nj(e) {
 	switch (this._removePointer(e), this._pointers.length) {
 		case 0:
-			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(_k), this.state = Ck.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
+			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(vA), this.state = wA.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
 			break;
 		case 1:
 			let t = this._pointers[0], n = this._pointerPositions[t];
@@ -37767,7 +38288,7 @@ function tA(e) {
 			});
 	}
 }
-function nA(e) {
+function rj(e) {
 	let t;
 	switch (e.button) {
 		case 0:
@@ -37784,131 +38305,131 @@ function nA(e) {
 	switch (t) {
 		case af.DOLLY:
 			if (this.enableZoom === !1) return;
-			this._handleMouseDownDolly(e), this.state = Ck.DOLLY;
+			this._handleMouseDownDolly(e), this.state = wA.DOLLY;
 			break;
 		case af.ROTATE:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = Ck.PAN;
+				this._handleMouseDownPan(e), this.state = wA.PAN;
 			} else {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = Ck.ROTATE;
+				this._handleMouseDownRotate(e), this.state = wA.ROTATE;
 			}
 			break;
 		case af.PAN:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = Ck.ROTATE;
+				this._handleMouseDownRotate(e), this.state = wA.ROTATE;
 			} else {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = Ck.PAN;
+				this._handleMouseDownPan(e), this.state = wA.PAN;
 			}
 			break;
-		default: this.state = Ck.NONE;
+		default: this.state = wA.NONE;
 	}
-	this.state !== Ck.NONE && this.dispatchEvent(gk);
+	this.state !== wA.NONE && this.dispatchEvent(_A);
 }
-function rA(e) {
+function ij(e) {
 	switch (this.state) {
-		case Ck.ROTATE:
+		case wA.ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleMouseMoveRotate(e);
 			break;
-		case Ck.DOLLY:
+		case wA.DOLLY:
 			if (this.enableZoom === !1) return;
 			this._handleMouseMoveDolly(e);
 			break;
-		case Ck.PAN:
+		case wA.PAN:
 			if (this.enablePan === !1) return;
 			this._handleMouseMovePan(e);
 	}
 }
-function iA(e) {
-	this.enabled !== !1 && this.enableZoom !== !1 && this.state === Ck.NONE && (e.preventDefault(), this.dispatchEvent(gk), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(_k));
+function aj(e) {
+	this.enabled !== !1 && this.enableZoom !== !1 && this.state === wA.NONE && (e.preventDefault(), this.dispatchEvent(_A), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(vA));
 }
-function aA(e) {
+function oj(e) {
 	this.enabled !== !1 && this._handleKeyDown(e);
 }
-function oA(e) {
+function sj(e) {
 	switch (this._trackPointer(e), this._pointers.length) {
 		case 1:
 			switch (this.touches.ONE) {
 				case of.ROTATE:
 					if (this.enableRotate === !1) {
-						this.state = Ck.NONE;
+						this.state = wA.NONE;
 						break;
 					}
-					this._handleTouchStartRotate(e), this.state = Ck.TOUCH_ROTATE;
+					this._handleTouchStartRotate(e), this.state = wA.TOUCH_ROTATE;
 					break;
 				case of.PAN:
 					if (this.enablePan === !1) {
-						this.state = Ck.NONE;
+						this.state = wA.NONE;
 						break;
 					}
-					this._handleTouchStartPan(e), this.state = Ck.TOUCH_PAN;
+					this._handleTouchStartPan(e), this.state = wA.TOUCH_PAN;
 					break;
-				default: this.state = Ck.NONE;
+				default: this.state = wA.NONE;
 			}
 			break;
 		case 2:
 			switch (this.touches.TWO) {
 				case of.DOLLY_PAN:
 					if (this.enableZoom === !1 && this.enablePan === !1) return;
-					this._handleTouchStartDollyPan(e), this.state = Ck.TOUCH_DOLLY_PAN;
+					this._handleTouchStartDollyPan(e), this.state = wA.TOUCH_DOLLY_PAN;
 					break;
 				case of.DOLLY_ROTATE:
 					if (this.enableZoom === !1 && this.enableRotate === !1) return;
-					this._handleTouchStartDollyRotate(e), this.state = Ck.TOUCH_DOLLY_ROTATE;
+					this._handleTouchStartDollyRotate(e), this.state = wA.TOUCH_DOLLY_ROTATE;
 					break;
-				default: this.state = Ck.NONE;
+				default: this.state = wA.NONE;
 			}
 			break;
-		default: this.state = Ck.NONE;
+		default: this.state = wA.NONE;
 	}
-	this.state !== Ck.NONE && this.dispatchEvent(gk);
+	this.state !== wA.NONE && this.dispatchEvent(_A);
 }
-function sA(e) {
+function cj(e) {
 	switch (this._trackPointer(e), this.state) {
-		case Ck.TOUCH_ROTATE:
+		case wA.TOUCH_ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleTouchMoveRotate(e), this.update();
 			break;
-		case Ck.TOUCH_PAN:
+		case wA.TOUCH_PAN:
 			if (this.enablePan === !1) return;
 			this._handleTouchMovePan(e), this.update();
 			break;
-		case Ck.TOUCH_DOLLY_PAN:
+		case wA.TOUCH_DOLLY_PAN:
 			if (this.enableZoom === !1 && this.enablePan === !1) return;
 			this._handleTouchMoveDollyPan(e), this.update();
 			break;
-		case Ck.TOUCH_DOLLY_ROTATE:
+		case wA.TOUCH_DOLLY_ROTATE:
 			if (this.enableZoom === !1 && this.enableRotate === !1) return;
 			this._handleTouchMoveDollyRotate(e), this.update();
 			break;
-		default: this.state = Ck.NONE;
+		default: this.state = wA.NONE;
 	}
 }
-function cA(e) {
+function lj(e) {
 	this.enabled !== !1 && e.preventDefault();
 }
-function lA(e) {
+function uj(e) {
 	e.key === "Control" && (this._controlActive = !0, this.domElement.ownerDocument.addEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
-function uA(e) {
+function dj(e) {
 	e.key === "Control" && (this._controlActive = !1, this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
 // src/geometry/wallCutaway.ts
-var dA = .8, fA = .3, pA = .15;
-function mA(e) {
+var fj = .8, pj = .3, mj = .15;
+function hj(e) {
 	return e === 0 ? 0 : e;
 }
-function hA(e, t, n) {
+function gj(e, t, n) {
 	let r = e.walls[n];
 	if (!r) return null;
 	let i = e.vertices[r.start_vertex_id], a = e.vertices[r.end_vertex_id];
@@ -37918,11 +38439,11 @@ function hA(e, t, n) {
 	let l = ia(t, e.vertices);
 	if (l.length < 3) return null;
 	let u = {
-		x: mA(s / c),
-		y: mA(-o / c)
+		x: hj(s / c),
+		y: hj(-o / c)
 	}, d = {
-		x: mA(-s / c),
-		y: mA(o / c)
+		x: hj(-s / c),
+		y: hj(o / c)
 	}, f = (i.x + a.x) / 2, p = (i.y + a.y) / 2, m = Math.min(.01, c * .1), h = Ei({
 		x: f + u.x * m,
 		y: p + u.y * m
@@ -37946,7 +38467,7 @@ function hA(e, t, n) {
 	}
 	return u;
 }
-function gA(e) {
+function _j(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of Object.values(e.rooms)) for (let e of n.wall_ids) {
 		let r = t.get(e);
@@ -37959,14 +38480,14 @@ function gA(e) {
 		let s = o.x - a.x, c = o.y - a.y, l = Math.hypot(s, c);
 		if (l < 1e-6) continue;
 		let u = {
-			x: mA(c / l),
-			y: mA(-s / l)
+			x: hj(c / l),
+			y: hj(-s / l)
 		}, d = {
-			x: mA(-c / l),
-			y: mA(s / l)
+			x: hj(-c / l),
+			y: hj(s / l)
 		}, f = t.get(i.id), p;
 		if (f && f.length === 1) {
-			let t = hA(e, f[0], i.id);
+			let t = gj(e, f[0], i.id);
 			p = t ? [t] : [u, d];
 		} else p = [u, d];
 		n.push({
@@ -37983,12 +38504,12 @@ function gA(e) {
 		vertexIds: Array.from(r)
 	};
 }
-function _A(e, t, n, r, i, a = pA) {
+function vj(e, t, n, r, i, a = mj) {
 	if (r.clear(), i.clear(), n === "all_low") {
-		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, fA);
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], fA);
+		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, pj);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], pj);
 	} else {
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], dA);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], fj);
 		for (let n = 0; n < e.walls.length; n++) {
 			let o = e.walls[n], s = t.x - o.midX, c = t.y - o.midY, l = Math.hypot(s, c), u = !1;
 			if (l >= 1e-6) {
@@ -38001,17 +38522,17 @@ function _A(e, t, n, r, i, a = pA) {
 					}
 				}
 			}
-			let d = u ? fA : dA;
+			let d = u ? pj : fj;
 			r.set(o.id, d), d < (i.get(o.startVertexId) ?? .8) && i.set(o.startVertexId, d), d < (i.get(o.endVertexId) ?? .8) && i.set(o.endVertexId, d);
 		}
 	}
 }
-function vA(e, t, n, r = 14) {
+function yj(e, t, n, r = 14) {
 	let i = Math.max(0, Math.min(n, .1)), a = e + (t - e) * (1 - Math.exp(-r * i));
 	return Math.abs(t - a) < .002 ? t : a;
 }
 // src/components/three/lightmapUvAtlas.ts
-function yA(e, t = 2, n = 512) {
+function bj(e, t = 2, n = 512) {
 	let r = /* @__PURE__ */ new Map();
 	if (e.length === 0) return r;
 	let i = [...e].sort((e, t) => {
@@ -38043,7 +38564,7 @@ function yA(e, t = 2, n = 512) {
 	});
 	return r;
 }
-function bA(e, t, n = 512) {
+function xj(e, t, n = 512) {
 	let r = [], i = [];
 	for (let t of e) {
 		let e = t.geometry.getAttribute("position");
@@ -38097,7 +38618,7 @@ function bA(e, t, n = 512) {
 			});
 		}
 	}
-	let o = yA(r, 2, n);
+	let o = bj(r, 2, n);
 	for (let e of i) {
 		let t = o.get(`f_${e.target.id}`);
 		if (!t) continue;
@@ -38123,7 +38644,7 @@ function bA(e, t, n = 512) {
 	}
 }
 // src/components/three/FloorplanMeshBuilder.ts
-var xA = {
+var Sj = {
 	wallColor: 0xf1ede5,
 	pillarColor: 0xeae4da,
 	groundColor: 0xe6e2da,
@@ -38133,7 +38654,7 @@ var xA = {
 	doorLeafColor: 0xd9cbb8,
 	thresholdColor: 0xc2bab0,
 	glassColor: 0x9fd0f0
-}, SA = {
+}, Cj = {
 	wallColor: 3883855,
 	pillarColor: 3423303,
 	groundColor: 1711652,
@@ -38144,7 +38665,7 @@ var xA = {
 	thresholdColor: 4542043,
 	glassColor: 6064821
 };
-function CA(e, t, n = .52) {
+function wj(e, t, n = .52) {
 	let r = new f1(e), i = {
 		h: 0,
 		s: 0,
@@ -38157,14 +38678,14 @@ function CA(e, t, n = .52) {
 		dark: new f1(t).lerp(a, n)
 	};
 }
-function wA(e) {
+function Tj(e) {
 	let t = eo(e.floor_color);
-	return t ? CA(t, SA.defaultRoomFloor, .58) : {
-		light: new f1(xA.defaultRoomFloor),
-		dark: new f1(SA.defaultRoomFloor)
+	return t ? wj(t, Cj.defaultRoomFloor, .58) : {
+		light: new f1(Sj.defaultRoomFloor),
+		dark: new f1(Cj.defaultRoomFloor)
 	};
 }
-function TA(e) {
+function Ej(e) {
 	let t = Object.values(e.vertices);
 	if (t.length === 0) return {
 		minX: -3,
@@ -38188,7 +38709,7 @@ function TA(e) {
 		radius: u
 	};
 }
-function EA(e, t, n) {
+function eM(e, t, n) {
 	if (e.currentRatio = t, e.singleMesh) {
 		e.singleMesh.scale.y = t;
 		return;
@@ -38201,7 +38722,7 @@ function EA(e, t, n) {
 		t.yBottom >= i - 1e-4 ? t.mesh.visible = !1 : t.yTop <= i ? (t.mesh.visible = !0, t.mesh.scale.y = 1) : (t.mesh.visible = !0, t.mesh.scale.y = Math.max(.001, (i - t.yBottom) / (t.yTop - t.yBottom)));
 	}
 }
-function ej(e, t, n) {
+function tM(e, t, n) {
 	let r = new a1();
 	r.name = `floorplan_${e.id}`;
 	let i = new a1();
@@ -38213,7 +38734,7 @@ function ej(e, t, n) {
 		shadowSide: 2
 	});
 	o.push(d);
-	let f = t === "dark" ? SA : xA, p = new i6({ color: f.wallColor }), m = new i6({ color: f.pillarColor }), h = new i6({ color: f.groundColor }), g = new i6({ color: f.frameColor }), _ = new i6({ color: f.doorLeafColor }), v = new i6({ color: f.thresholdColor }), y = new i6({
+	let f = t === "dark" ? Cj : Sj, p = new o6({ color: f.wallColor }), m = new o6({ color: f.pillarColor }), h = new o6({ color: f.groundColor }), g = new o6({ color: f.frameColor }), _ = new o6({ color: f.doorLeafColor }), v = new o6({ color: f.thresholdColor }), y = new o6({
 		color: f.glassColor,
 		transparent: !0,
 		opacity: .42,
@@ -38223,7 +38744,7 @@ function ej(e, t, n) {
 	let b = e.wall_height_m > 0 ? e.wall_height_m : 2.5, x = e.wall_thickness_m > 0 ? e.wall_thickness_m : .15, S = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map(), w = /* @__PURE__ */ new Map(), T = /* @__PURE__ */ new Map(), E = /* @__PURE__ */ new Map(), D = /* @__PURE__ */ new Map(), O = /* @__PURE__ */ new Map(), k = /* @__PURE__ */ new Map(), A = (e) => {
 		let n = E.get(e);
 		if (!n) {
-			let { light: r, dark: i } = CA(e, SA.wallColor, .68), a = new i6({ color: t === "dark" ? i : r });
+			let { light: r, dark: i } = wj(e, Cj.wallColor, .68), a = new o6({ color: t === "dark" ? i : r });
 			o.push(a), n = {
 				mat: a,
 				light: r,
@@ -38257,9 +38778,9 @@ function ej(e, t, n) {
 			let e = new i2(m, b, h);
 			e.translate(0, b / 2, 0), a.push(e);
 			let n = new ay(e, T);
-			n.name = `wall_${t.id}`, n.position.set((o.x + s.x) / 2, 0, (o.y + s.y) / 2), n.rotation.y = -Math.atan2(f, l), n.scale.y = dA, n.userData.wallId = t.id, r.add(n), S.set(t.id, n), C.set(t.id, {
+			n.name = `wall_${t.id}`, n.position.set((o.x + s.x) / 2, 0, (o.y + s.y) / 2), n.rotation.y = -Math.atan2(f, l), n.scale.y = fj, n.userData.wallId = t.id, r.add(n), S.set(t.id, n), C.set(t.id, {
 				id: t.id,
-				currentRatio: dA,
+				currentRatio: fj,
 				singleMesh: n,
 				masonryMeshes: [n]
 			});
@@ -38384,11 +38905,11 @@ function ej(e, t, n) {
 		ee < m - .005 && F(ee, m, 0, b, h, T, !0);
 		let z = {
 			id: t.id,
-			currentRatio: dA,
+			currentRatio: fj,
 			slices: N,
 			masonryMeshes: P
 		};
-		EA(z, dA, b), C.set(t.id, z), P[0] && S.set(t.id, P[0]);
+		eM(z, fj, b), C.set(t.id, z), P[0] && S.set(t.id, P[0]);
 	}
 	let M = new o2(.5, .5, b, 10), N = M.attributes.uv;
 	if (N) {
@@ -38404,7 +38925,7 @@ function ej(e, t, n) {
 		let c = new ay(M, s);
 		c.name = `pillar_${t}`, c.position.set(i.x, 0, i.y);
 		let l = n + .002;
-		c.scale.set(l, dA, l), c.userData.vertexId = t, r.add(c), w.set(t, c);
+		c.scale.set(l, fj, l), c.userData.vertexId = t, r.add(c), w.set(t, c);
 	}
 	for (let n of Object.values(e.rooms)) {
 		let s = ia(n, e.vertices);
@@ -38413,9 +38934,9 @@ function ej(e, t, n) {
 		c.moveTo(s[0].x, -s[0].y);
 		for (let e = 1; e < s.length; e++) c.lineTo(s[e].x, -s[e].y);
 		c.closePath();
-		let u = new y3(c);
+		let u = new b3(c);
 		a.push(u);
-		let { light: f, dark: p } = wA(n), m = new i6({ color: t === "dark" ? p : f });
+		let { light: f, dark: p } = Tj(n), m = new o6({ color: t === "dark" ? p : f });
 		o.push(m);
 		let h = new ay(u, m);
 		h.name = `room_${n.id}`, h.rotation.x = -Math.PI / 2, h.position.y = .002, h.userData.roomId = n.id, r.add(h);
@@ -38441,9 +38962,9 @@ function ej(e, t, n) {
 		i.moveTo(n.points[0].x, -n.points[0].y);
 		for (let e = 1; e < n.points.length; e++) i.lineTo(n.points[e].x, -n.points[e].y);
 		i.closePath();
-		let s = new y3(i);
+		let s = new b3(i);
 		a.push(s);
-		let { light: c, dark: l } = CA(e, SA.defaultRoomFloor, .62), u = new i6({
+		let { light: c, dark: l } = wj(e, Cj.defaultRoomFloor, .62), u = new o6({
 			color: t === "dark" ? l : c,
 			transparent: !0,
 			opacity: t === "dark" ? .58 : .65,
@@ -38458,18 +38979,18 @@ function ej(e, t, n) {
 			dark: l
 		});
 	}
-	let F = TA(e), I = Math.max(3, F.radius * .65), L = new _3(Math.max(8, F.maxX - F.minX + I * 2), Math.max(8, F.maxZ - F.minZ + I * 2));
+	let F = Ej(e), I = Math.max(3, F.radius * .65), L = new v3(Math.max(8, F.maxX - F.minX + I * 2), Math.max(8, F.maxZ - F.minZ + I * 2));
 	a.push(L);
 	let R = new ay(L, h);
 	R.name = "floorplan_ground", R.rotation.x = -Math.PI / 2, R.position.set(F.centerX, 0, F.centerZ), r.add(R);
 	let ee = t, z = null, B = new f1(), te = () => {
-		B.setHex(ee === "dark" ? SA.activeRoomTint : xA.activeRoomTint);
+		B.setHex(ee === "dark" ? Cj.activeRoomTint : Sj.activeRoomTint);
 		for (let e of T.values()) {
 			let t = ee === "dark" ? e.baseColorDark : e.baseColorLight;
 			e.id === z ? e.plainMat.color.copy(t).lerp(B, .55) : e.plainMat.color.copy(t);
 		}
 	}, ne = () => {
-		let e = ee === "dark" ? SA : xA;
+		let e = ee === "dark" ? Cj : Sj;
 		g.color.setHex(e.frameColor), _.color.setHex(e.doorLeafColor), v.color.setHex(e.thresholdColor), y.color.setHex(e.glassColor);
 	}, re = () => {
 		for (let e of E.values()) e.mat.color.copy(ee === "dark" ? e.dark : e.light);
@@ -38489,7 +39010,7 @@ function ej(e, t, n) {
 		id: e.id,
 		geometry: e.geometry
 	});
-	bA(ae, se, 512);
+	xj(ae, se, 512);
 	let ce = {
 		floorMeshes: ie,
 		wallReceivers: oe,
@@ -38515,7 +39036,7 @@ function ej(e, t, n) {
 		lightmapReceivers: ce,
 		setWallHeightRatio(e, t) {
 			let n = C.get(e);
-			n && EA(n, t, b);
+			n && eM(n, t, b);
 		},
 		setActiveRoomHighlight(e) {
 			z !== e && (z = e, te());
@@ -38530,7 +39051,7 @@ function ej(e, t, n) {
 		},
 		applyTheme(e) {
 			ee = e;
-			let t = e === "dark" ? SA : xA;
+			let t = e === "dark" ? Cj : Sj;
 			p.color.setHex(t.wallColor), m.color.setHex(t.pillarColor), h.color.setHex(t.groundColor), ne(), re(), te(), V && U(V, H);
 		},
 		dispose() {
@@ -38542,13 +39063,13 @@ function ej(e, t, n) {
 	};
 }
 // src/components/three/FurnitureSceneBuilder.ts
-function tj(e, t) {
+function nM(e, t) {
 	let n = new a1();
 	n.name = "furniture_root";
 	let r = [];
 	for (let i of e) {
 		if (i.kind !== "furniture") continue;
-		let e = rT(i.catalog_id);
+		let e = aT(i.catalog_id);
 		if (!e) continue;
 		let a = e.build3D({
 			width_m: i.width_m,
@@ -38575,7 +39096,7 @@ function tj(e, t) {
 		}
 	};
 }
-var nj = Math.PI / 180, rj = (() => {
+var rM = Math.PI / 180, iM = (() => {
 	let e = Math.PI * (3 - Math.sqrt(5)), t = [];
 	for (let n = 0; n < 32; n++) {
 		let r = .24 + (n + .5) / 32 * .74, i = Math.sqrt(Math.max(0, 1 - r * r)), a = n * e;
@@ -38586,7 +39107,7 @@ var nj = Math.PI / 180, rj = (() => {
 		});
 	}
 	return t;
-})(), ij = [
+})(), aM = [
 	[0, 0],
 	[.032, .014],
 	[-.028, .024],
@@ -38599,7 +39120,7 @@ var nj = Math.PI / 180, rj = (() => {
 	[.008, .022],
 	[-.018, .006],
 	[.02, -.018]
-], aj = class {
+], oM = class {
 	renderer;
 	res;
 	rtA;
@@ -38656,11 +39177,11 @@ var nj = Math.PI / 180, rj = (() => {
 			stencilBuffer: !1,
 			generateMipmaps: !1
 		};
-		this.rtA = new t_(this.res, this.res, n), this.rtB = new t_(this.res, this.res, n), this.rtA.texture.channel = 1, this.rtB.texture.channel = 1, this.bakeScene = new m1(), this.bakeCamera = new gb(-1, 1, 1, -1, .1, 10), this.bakeCamera.position.set(0, 0, 5), this.bakeDirLight = new vb(0xffffff, 1), this.bakeDirLight.castShadow = !0, this.bakeDirLight.shadow.mapSize.set(1024, 1024), this.bakeDirLight.shadow.bias = -6e-4, this.bakeDirLight.shadow.normalBias = .03, this.bakeScene.add(this.bakeDirLight), this.bakeScene.add(this.bakeDirLight.target), this.bakeBounceLight = new hb(0xffe9c8, 0, 12, Math.PI * .48, .9, 1.2), this.bakeBounceLight.castShadow = !0, this.bakeBounceLight.shadow.mapSize.set(512, 512), this.bakeBounceLight.shadow.bias = -8e-4, this.bakeBounceLight.shadow.normalBias = .03, this.bakeBounceLight.shadow.camera.near = .15, this.bakeBounceLight.shadow.camera.far = 12.5, this.bakeScene.add(this.bakeBounceLight), this.bakeScene.add(this.bakeBounceLight.target), this.bakeAmbient = new yb(0xffffff, .12), this.bakeScene.add(this.bakeAmbient), this.bakeUniforms = {
+		this.rtA = new t_(this.res, this.res, n), this.rtB = new t_(this.res, this.res, n), this.rtA.texture.channel = 1, this.rtB.texture.channel = 1, this.bakeScene = new m1(), this.bakeCamera = new vb(-1, 1, 1, -1, .1, 10), this.bakeCamera.position.set(0, 0, 5), this.bakeDirLight = new bb(0xffffff, 1), this.bakeDirLight.castShadow = !0, this.bakeDirLight.shadow.mapSize.set(1024, 1024), this.bakeDirLight.shadow.bias = -6e-4, this.bakeDirLight.shadow.normalBias = .03, this.bakeScene.add(this.bakeDirLight), this.bakeScene.add(this.bakeDirLight.target), this.bakeBounceLight = new _b(0xffe9c8, 0, 12, Math.PI * .48, .9, 1.2), this.bakeBounceLight.castShadow = !0, this.bakeBounceLight.shadow.mapSize.set(512, 512), this.bakeBounceLight.shadow.bias = -8e-4, this.bakeBounceLight.shadow.normalBias = .03, this.bakeBounceLight.shadow.camera.near = .15, this.bakeBounceLight.shadow.camera.far = 12.5, this.bakeScene.add(this.bakeBounceLight), this.bakeScene.add(this.bakeBounceLight.target), this.bakeAmbient = new xb(0xffffff, .12), this.bakeScene.add(this.bakeAmbient), this.bakeUniforms = {
 			uPrevLightmap: { value: this.rtA.texture },
 			uBlendWeight: { value: 1 },
 			uMinFloor: { value: .24 }
-		}, this.bakeMat = new i6({
+		}, this.bakeMat = new o6({
 			color: 0xffffff,
 			side: 2,
 			toneMapped: !1,
@@ -38673,7 +39194,7 @@ var nj = Math.PI / 180, rj = (() => {
 			depthWrite: !1,
 			side: 2,
 			shadowSide: 2
-		}), this.dilateScene = new m1(), this.dilateQuadGeom = new _3(2, 2), this.dilateMat = new n6({
+		}), this.dilateScene = new m1(), this.dilateQuadGeom = new v3(2, 2), this.dilateMat = new i6({
 			depthTest: !1,
 			depthWrite: !1,
 			uniforms: {
@@ -38768,12 +39289,12 @@ var nj = Math.PI / 180, rj = (() => {
 		let i = Math.max(18, this.bounds.radius * 2.8);
 		if (this.bakeDirLight.target.position.set(this.bounds.centerX, 0, this.bounds.centerZ), this.bakeDirLight.target.updateMatrixWorld(), !this.solarPos.isDaylight) this.bakeDirLight.intensity = 0, this.bakeDirLight.castShadow = !1, this.bakeBounceLight.intensity = 0, this.bakeBounceLight.castShadow = !1, this.bakeAmbient.intensity = r;
 		else {
-			let t = Math.max(0, Math.min(1, this.solarPos.elevationDeg / 22)), n = Math.max(.05, Math.sin(this.solarPos.elevationDeg * nj));
+			let t = Math.max(0, Math.min(1, this.solarPos.elevationDeg / 22)), n = Math.max(.05, Math.sin(this.solarPos.elevationDeg * rM));
 			if (this.bakeAmbient.intensity = r * .7, e % 5 < 2) {
-				let [n, r] = ij[e % ij.length], a = this.sunDir.x + n, o = Math.max(.05, this.sunDir.y + r * .4), s = this.sunDir.z + r, c = 1 / Math.hypot(a, o, s);
+				let [n, r] = aM[e % aM.length], a = this.sunDir.x + n, o = Math.max(.05, this.sunDir.y + r * .4), s = this.sunDir.z + r, c = 1 / Math.hypot(a, o, s);
 				this.bakeDirLight.position.set(this.bounds.centerX + a * c * i, o * c * i, this.bounds.centerZ + s * c * i), this.bakeDirLight.color.copy(this.sunLowColor).lerp(this.sunHighColor, t), this.bakeDirLight.intensity = 2.2 + t * 2, this.bakeDirLight.castShadow = !0;
 			} else {
-				let t = rj[e % rj.length];
+				let t = iM[e % iM.length];
 				this.bakeDirLight.position.set(this.bounds.centerX + t.x * i, t.y * i, this.bounds.centerZ + t.z * i), this.bakeDirLight.color.copy(this.skyColor), this.bakeDirLight.intensity = 1.1 + 1.1 * Math.sqrt(n), this.bakeDirLight.castShadow = !0;
 			}
 			if (this.exteriorPortals.length > 0) {
@@ -38788,7 +39309,7 @@ var nj = Math.PI / 180, rj = (() => {
 	dispose() {
 		this.disposed || (this.disposed = !0, this.hasGeometry = !1, this.clearGeometry(), this.rtA.dispose(), this.rtB.dispose(), this.bakeMat.dispose(), this.occluderMat.dispose(), this.dilateMat.dispose(), this.dilateQuadGeom.dispose());
 	}
-}, oj = .015, sj = .008, cj = .02, lj = 512, uj = 64, dj = 128, fj = 24, pj = .35, mj = [
+}, sM = .015, cM = .008, lM = .02, uM = 512, dM = 64, fM = 128, pM = 24, mM = .35, hM = [
 	{
 		score: 0,
 		r: 224,
@@ -38817,7 +39338,7 @@ var nj = Math.PI / 180, rj = (() => {
 		b: 92,
 		a: .62
 	}
-], hj = [
+], gM = [
 	{
 		score: 0,
 		r: 236,
@@ -38847,23 +39368,23 @@ var nj = Math.PI / 180, rj = (() => {
 		a: .58
 	}
 ];
-function gj(e, t, n) {
+function _M(e, t, n) {
 	return Math.max(t, Math.min(n, e));
 }
-function _j(e, t, n) {
+function vM(e, t, n) {
 	return e + (t - e) * n;
 }
-function vj(e, t) {
-	let n = gj(Number.isFinite(e) ? e : 0, 0, 100), r = t === "dark" ? hj : mj;
+function yM(e, t) {
+	let n = _M(Number.isFinite(e) ? e : 0, 0, 100), r = t === "dark" ? gM : hM;
 	for (let e = 0; e < r.length - 1; e++) {
 		let t = r[e], i = r[e + 1];
 		if (n <= i.score) {
-			let e = Math.max(1e-6, i.score - t.score), r = gj((n - t.score) / e, 0, 1);
+			let e = Math.max(1e-6, i.score - t.score), r = _M((n - t.score) / e, 0, 1);
 			return {
-				r: Math.round(_j(t.r, i.r, r)),
-				g: Math.round(_j(t.g, i.g, r)),
-				b: Math.round(_j(t.b, i.b, r)),
-				a: Number(_j(t.a, i.a, r).toFixed(3))
+				r: Math.round(vM(t.r, i.r, r)),
+				g: Math.round(vM(t.g, i.g, r)),
+				b: Math.round(vM(t.b, i.b, r)),
+				a: Number(vM(t.a, i.a, r).toFixed(3))
 			};
 		}
 	}
@@ -38875,7 +39396,7 @@ function vj(e, t) {
 		a: i.a
 	};
 }
-function yj(e) {
+function bM(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of e) {
 		if (n.surface !== "furniture" || !n.placeable_id) continue;
@@ -38893,7 +39414,7 @@ function yj(e) {
 		let t = r.sum / r.count, i = Math.round(r.max * .65 + t * .35);
 		n.set(e, {
 			placeableId: e,
-			score: gj(i, 0, 100),
+			score: _M(i, 0, 100),
 			avgScore: Number(t.toFixed(1)),
 			maxScore: r.max,
 			sampleCount: r.count
@@ -38901,7 +39422,7 @@ function yj(e) {
 	}
 	return n;
 }
-function bj(e) {
+function xM(e) {
 	let t = [];
 	for (let n of Object.values(e.rooms)) {
 		let r = ia(n, e.vertices);
@@ -38910,17 +39431,17 @@ function bj(e) {
 	for (let n of Object.values(e.zones ?? {})) n.points && n.points.length >= 3 && t.push(n.points);
 	return t;
 }
-function xj(e, t) {
+function SM(e, t) {
 	let n = t.filter((e) => e.surface === "floor" && e.suitability.score !== null);
 	if (n.length === 0) return null;
 	let r = 1e400, i = -1e400, a = 1e400, o = -1e400, s = (e, t) => {
 		e < r && (r = e), e > i && (i = e), t < a && (a = t), t > o && (o = t);
 	};
-	for (let t of bj(e)) for (let e of t) s(e.x, e.y);
+	for (let t of xM(e)) for (let e of t) s(e.x, e.y);
 	for (let e of n) s(e.x, e.y);
 	if (!Number.isFinite(r) || !Number.isFinite(a)) return null;
-	r -= pj, i += pj, a -= pj, o += pj;
-	let c = Math.max(.5, i - r), l = Math.max(.5, o - a), u = Math.max(c, l), d = gj(Math.round(c / u * lj), uj, lj), f = gj(Math.round(l / u * lj), uj, lj), p = gj(Math.round(c / u * dj), fj, dj), m = gj(Math.round(l / u * dj), fj, dj);
+	r -= mM, i += mM, a -= mM, o += mM;
+	let c = Math.max(.5, i - r), l = Math.max(.5, o - a), u = Math.max(c, l), d = _M(Math.round(c / u * uM), dM, uM), f = _M(Math.round(l / u * uM), dM, uM), p = _M(Math.round(c / u * fM), pM, fM), m = _M(Math.round(l / u * fM), pM, fM);
 	return {
 		minX: r,
 		maxX: i,
@@ -38934,11 +39455,11 @@ function xj(e, t) {
 		fieldHeight: m
 	};
 }
-function Sj(e, t, n, r) {
+function CM(e, t, n, r) {
 	let { fieldWidth: i, fieldHeight: a, minX: o, minY: s, widthM: c, depthM: l } = t, u = i * a, d = new Float32Array(u), f = new Float32Array(u), p = new Float32Array(u), m = new Float32Array(u), h = new Float32Array(u), g = Math.max(.25, n) * 1.15, _ = g * 2.6, v = 1 / (2 * g * g), y = i / c, b = a / l, x = Math.ceil(_ * y), S = Math.ceil(_ * b);
 	for (let t of e) {
 		if (t.surface !== "floor" || t.suitability.score === null) continue;
-		let e = vj(t.suitability.score, r), n = (t.x - o) * y, u = (t.y - s) * b, g = Math.max(0, Math.floor(n) - x), C = Math.min(i - 1, Math.ceil(n) + x), w = Math.max(0, Math.floor(u) - S), T = Math.min(a - 1, Math.ceil(u) + S);
+		let e = yM(t.suitability.score, r), n = (t.x - o) * y, u = (t.y - s) * b, g = Math.max(0, Math.floor(n) - x), C = Math.min(i - 1, Math.ceil(n) + x), w = Math.max(0, Math.floor(u) - S), T = Math.min(a - 1, Math.ceil(u) + S);
 		for (let n = w; n <= T; n++) {
 			let r = s + (n + .5) / a * l - t.y, u = r * r, y = n * i;
 			for (let n = g; n <= C; n++) {
@@ -38953,22 +39474,22 @@ function Sj(e, t, n, r) {
 	for (let e = 0; e < u; e++) {
 		let t = h[e];
 		if (t <= 1e-4) continue;
-		let n = 1 / t, r = gj(t / .55, 0, 1), i = m[e] * n, a = e * 4;
-		C[a] = Math.round(gj(d[e] * n, 0, 255)), C[a + 1] = Math.round(gj(f[e] * n, 0, 255)), C[a + 2] = Math.round(gj(p[e] * n, 0, 255)), C[a + 3] = Math.round(gj(i * r * 255, 0, 255));
+		let n = 1 / t, r = _M(t / .55, 0, 1), i = m[e] * n, a = e * 4;
+		C[a] = Math.round(_M(d[e] * n, 0, 255)), C[a + 1] = Math.round(_M(f[e] * n, 0, 255)), C[a + 2] = Math.round(_M(p[e] * n, 0, 255)), C[a + 3] = Math.round(_M(i * r * 255, 0, 255));
 	}
 	return C;
 }
-function Cj(e, t, n, r, i, a) {
+function wM(e, t, n, r, i, a) {
 	let o = e.getContext("2d");
 	if (!o) return !1;
 	e.width = r.canvasWidth, e.height = r.canvasHeight, o.clearRect(0, 0, r.canvasWidth, r.canvasHeight);
-	let s = Sj(n, r, i, a), c = document.createElement("canvas");
+	let s = CM(n, r, i, a), c = document.createElement("canvas");
 	c.width = r.fieldWidth, c.height = r.fieldHeight;
 	let l = c.getContext("2d");
 	if (!l) return !1;
 	let u = l.createImageData(r.fieldWidth, r.fieldHeight);
 	u.data.set(s), l.putImageData(u, 0, 0);
-	let d = bj(t);
+	let d = xM(t);
 	if (o.save(), d.length > 0) {
 		o.beginPath();
 		for (let e of d) {
@@ -38982,32 +39503,32 @@ function Cj(e, t, n, r, i, a) {
 	}
 	return o.imageSmoothingEnabled = !0, o.imageSmoothingQuality = "high", o.drawImage(c, 0, 0, r.canvasWidth, r.canvasHeight), o.restore(), !0;
 }
-function wj(e, t, n) {
+function TM(e, t, n) {
 	let r = e / 2, i = t / 2, a = Math.min(n, r * .45, i * .45), o = new o4();
 	return o.moveTo(-r + a, -i), o.lineTo(r - a, -i), o.quadraticCurveTo(r, -i, r, -i + a), o.lineTo(r, i - a), o.quadraticCurveTo(r, i, r - a, i), o.lineTo(-r + a, i), o.quadraticCurveTo(-r, i, -r, i - a), o.lineTo(-r, -i + a), o.quadraticCurveTo(-r, -i, -r + a, -i), o;
 }
-function Tj(e, t, n) {
+function EM(e, t, n) {
 	return (e & 255) << 16 | (t & 255) << 8 | n & 255;
 }
-function Ej(e, t, n, r, i, a, o) {
+function eN(e, t, n, r, i, a, o) {
 	let s = [];
 	for (let c of n) {
 		if (c.floor_id !== t || c.kind !== "furniture" || !c.can_place_flowers) continue;
 		let n = r.get(c.id);
 		if (!n) continue;
-		let l = wj(Math.max(.12, c.width_m - .04), Math.max(.12, c.depth_m - .04), .04), u = new y3(l);
+		let l = TM(Math.max(.12, c.width_m - .04), Math.max(.12, c.depth_m - .04), .04), u = new b3(l);
 		a.push(u);
-		let d = vj(n.score, i), f = Tj(d.r, d.g, d.b), p = new bv({
+		let d = yM(n.score, i), f = EM(d.r, d.g, d.b), p = new bv({
 			color: f,
 			transparent: !0,
-			opacity: gj(d.a + .04, .35, .68),
+			opacity: _M(d.a + .04, .35, .68),
 			depthWrite: !1,
 			polygonOffset: !0,
 			polygonOffsetFactor: -2,
 			polygonOffsetUnits: -2
 		});
 		o.push(p);
-		let m = vo(c) + sj, h = new a1();
+		let m = vo(c) + cM, h = new a1();
 		h.name = `spot_heatmap_furniture_${c.id}`, h.position.set(c.x, m, c.y), h.rotation.y = -c.rotation_rad;
 		let g = new ay(u, p);
 		g.rotation.x = -Math.PI / 2, g.renderOrder = 3, h.add(g);
@@ -39034,11 +39555,11 @@ function Ej(e, t, n, r, i, a, o) {
 	}
 	return s;
 }
-function eM(e, t, n, r, i, a, o) {
+function tN(e, t, n, r, i, a, o) {
 	if (!r) return null;
 	let s = n.find((e) => e.id === r && e.floor_id === t);
 	if (!s) return null;
-	let c = Math.max(.24, (s.diameter_m || .3) * .68), l = Math.max(.18, c - .045), u = (s.z ?? 0) + cj, d = new a2(c + .06, 32);
+	let c = Math.max(.24, (s.diameter_m || .3) * .68), l = Math.max(.18, c - .045), u = (s.z ?? 0) + lM, d = new a2(c + .06, 32);
 	a.push(d);
 	let f = new bv({
 		color: i === "dark" ? 0xffffff : 1844512,
@@ -39049,7 +39570,7 @@ function eM(e, t, n, r, i, a, o) {
 	o.push(f);
 	let p = new ay(d, f);
 	p.name = "spot_heatmap_target_halo", p.rotation.x = -Math.PI / 2, p.position.set(s.x, u, s.y), p.renderOrder = 4, e.add(p);
-	let m = new v3(l, c, 36);
+	let m = new y3(l, c, 36);
 	a.push(m);
 	let h = new bv({
 		color: i === "dark" ? 5025654 : 3046735,
@@ -39064,17 +39585,17 @@ function eM(e, t, n, r, i, a, o) {
 		haloMat: f
 	};
 }
-function tM(e, t, n, r, i, a) {
+function nN(e, t, n, r, i, a) {
 	let o = new a1();
 	o.name = "spot_heatmap_root";
-	let s = [], c = [], l = [], u = t.samples.filter((e) => e.surface === "floor" && e.suitability.score !== null), d = xj(e, u), f = null, p = null, m = !1;
+	let s = [], c = [], l = [], u = t.samples.filter((e) => e.surface === "floor" && e.suitability.score !== null), d = SM(e, u), f = null, p = null, m = !1;
 	if (d && typeof document < "u") {
 		let n = document.createElement("canvas");
-		if (Cj(n, e, u, d, t.grid_spacing_m, i)) {
+		if (wM(n, e, u, d, t.grid_spacing_m, i)) {
 			f = n;
 			let e = new e2(n);
 			e.colorSpace = nh, e.minFilter = pf, e.magFilter = pf, e.generateMipmaps = !1, e.needsUpdate = !0, l.push(e), p = e;
-			let t = new _3(d.widthM, d.depthM);
+			let t = new v3(d.widthM, d.depthM);
 			s.push(t);
 			let r = new bv({
 				map: e,
@@ -39087,10 +39608,10 @@ function tM(e, t, n, r, i, a) {
 			});
 			c.push(r);
 			let i = new ay(t, r);
-			i.name = "spot_heatmap_floor", i.rotation.x = -Math.PI / 2, i.position.set(d.minX + d.widthM / 2, oj, d.minY + d.depthM / 2), i.renderOrder = 2, o.add(i), m = !0;
+			i.name = "spot_heatmap_floor", i.rotation.x = -Math.PI / 2, i.position.set(d.minX + d.widthM / 2, sM, d.minY + d.depthM / 2), i.renderOrder = 2, o.add(i), m = !0;
 		}
 	}
-	let h = Ej(o, e.id, n, yj(t.samples), i, s, c), g = eM(o, e.id, r, a, i, s, c), _ = i;
+	let h = eN(o, e.id, n, bM(t.samples), i, s, c), g = tN(o, e.id, r, a, i, s, c), _ = i;
 	return {
 		root: o,
 		floorId: e.id,
@@ -39099,10 +39620,10 @@ function tM(e, t, n, r, i, a) {
 		hasTargetRing: g !== null,
 		applyTheme: (n) => {
 			if (n !== _) {
-				_ = n, f && p && d && (Cj(f, e, u, d, t.grid_spacing_m, n), p.needsUpdate = !0);
+				_ = n, f && p && d && (wM(f, e, u, d, t.grid_spacing_m, n), p.needsUpdate = !0);
 				for (let e of h) {
-					let t = vj(e.score, n), r = Tj(t.r, t.g, t.b);
-					e.fillMat.color.setHex(r), e.fillMat.opacity = gj(t.a + .04, .35, .68), e.borderMat.color.setHex(r);
+					let t = yM(e.score, n), r = EM(t.r, t.g, t.b);
+					e.fillMat.color.setHex(r), e.fillMat.opacity = _M(t.a + .04, .35, .68), e.borderMat.color.setHex(r);
 				}
 				g && (g.ringMat.color.setHex(n === "dark" ? 5025654 : 3046735), g.haloMat.color.setHex(n === "dark" ? 0xffffff : 1844512), g.haloMat.opacity = n === "dark" ? .16 : .12);
 			}
@@ -39116,17 +39637,17 @@ function tM(e, t, n, r, i, a) {
 	};
 }
 // src/components/three/SceneController.ts
-function nM(e) {
+function rN(e) {
 	return e.sunMode ? !e.isTouchDevice && e.realisticSunLighting ? "SunRealistic" : "SunDirect" : e.wateringRunMode ? "WateringRun" : "Overview";
 }
-var rM = 1.5, iM = 1, aM = 8, oM = 14, sM = 380;
-function cM() {
+var iN = 1.5, aN = 1, oN = 8, sN = 14, cN = 380;
+function lN() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(pointer: coarse)").matches;
 }
-function lM() {
+function uN() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-var uM = class {
+var dN = class {
 	container;
 	callbacks;
 	isTouchDevice;
@@ -39138,7 +39659,7 @@ var uM = class {
 	hemiLight;
 	dirLight;
 	ambientLight;
-	raycaster = new s8();
+	raycaster = new l8();
 	pointerNdc = new X();
 	projVec = new Z();
 	floor = null;
@@ -39167,6 +39688,7 @@ var uM = class {
 		configured: !1
 	};
 	shadowMapSize;
+	basePlantDetailTier;
 	sunLowColor = new f1(0xffa95c);
 	sunHighColor = new f1(0xfff6e5);
 	bounceSkyColor = new f1(0xdbe8ff);
@@ -39204,19 +39726,22 @@ var uM = class {
 	width = 1;
 	height = 1;
 	constructor(e, t, n) {
-		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = cM(), this.realisticSunLighting = !this.isTouchDevice, this.maxPixelRatio = this.isTouchDevice ? iM : rM, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new gC({
+		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = lN(), this.realisticSunLighting = !this.isTouchDevice, this.maxPixelRatio = this.isTouchDevice ? aN : iN, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new vC({
 			antialias: !this.isTouchDevice,
 			alpha: !1,
 			powerPreference: "high-performance"
-		}), this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio)), this.renderer.setSize(this.width, this.height, !1), this.renderer.shadowMap.enabled = !1, this.renderer.toneMapping = 4, this.renderer.toneMappingExposure = 1.04;
+		}), this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio)), this.renderer.setSize(this.width, this.height, !1), this.renderer.shadowMap.enabled = !1, this.renderer.toneMapping = 4, this.renderer.toneMappingExposure = 1.04, this.basePlantDetailTier = oD({
+			isTouchDevice: this.isTouchDevice,
+			renderer: this.renderer
+		});
 		let r = this.renderer.domElement;
-		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new m1(), this.camera = new pb(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new Tk(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new tb(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new vb(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new yb(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointercancel", this.handlePointerCancel), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
+		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new m1(), this.camera = new hb(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new EA(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new rb(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new bb(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new xb(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointercancel", this.handlePointerCancel), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
 	}
 	getLifecycleState() {
 		return this.lifecycle;
 	}
 	getLightingMode() {
-		return nM({
+		return rN({
 			sunMode: this.sunMode,
 			wateringRunMode: this.wateringRunMode,
 			realisticSunLighting: this.realisticSunLighting,
@@ -39230,7 +39755,7 @@ var uM = class {
 		this.spotHeatmapHandles &&= (this.scene.remove(this.spotHeatmapHandles.root), this.spotHeatmapHandles.dispose(), null);
 	}
 	rebuildSpotHeatmap() {
-		this.disposeSpotHeatmap(), this.lifecycle === "active" && this.floor && this.spotMap && this.spotMap.floor_id === this.floor.id && (this.spotHeatmapHandles = tM(this.floor, this.spotMap, this.placeables, this.flowers, this.theme, this.spotHighlightFlowerId), this.scene.add(this.spotHeatmapHandles.root));
+		this.disposeSpotHeatmap(), this.lifecycle === "active" && this.floor && this.spotMap && this.spotMap.floor_id === this.floor.id && (this.spotHeatmapHandles = nN(this.floor, this.spotMap, this.placeables, this.flowers, this.theme, this.spotHighlightFlowerId), this.scene.add(this.spotHeatmapHandles.root));
 	}
 	setSpotFinderHeatmap(e, t = null) {
 		this.lifecycle !== "disposed" && (this.spotMap = e, this.spotHighlightFlowerId = t, this.lifecycle === "active" && (this.rebuildSpotHeatmap(), this.requestRender()));
@@ -39298,7 +39823,7 @@ var uM = class {
 	}
 	ensurePortalBounceLights() {
 		if (!(this.isTouchDevice || this.portalBounceLights.length > 0)) for (let e = 0; e < 4; e++) {
-			let e = new hb(0xffe6bd, 0, 11.5, Math.PI * .46, .92, 1);
+			let e = new _b(0xffe6bd, 0, 11.5, Math.PI * .46, .92, 1);
 			e.castShadow = !0, e.shadow.mapSize.set(512, 512), e.shadow.bias = -.001, e.shadow.normalBias = .035, e.shadow.camera.near = .25, e.shadow.camera.far = 12, e.visible = !1, this.scene.add(e), this.scene.add(e.target), this.portalBounceLights.push(e);
 		}
 	}
@@ -39328,7 +39853,7 @@ var uM = class {
 		}
 	}
 	ensureSunlightBaker() {
-		this.getLightingMode() === "SunRealistic" && (this.sunlightBaker || (this.sunlightBaker = new aj(this.renderer), this.bakerGeometryDirty = !0));
+		this.getLightingMode() === "SunRealistic" && (this.sunlightBaker || (this.sunlightBaker = new oM(this.renderer), this.bakerGeometryDirty = !0));
 	}
 	syncBakerGeometry() {
 		if (!this.floor || !this.floorplanHandles) return;
@@ -39378,7 +39903,7 @@ var uM = class {
 		return n.sort(), n.join("|");
 	}
 	rebuildFloorplanMeshes() {
-		this.floor && (this.sunlightBaker &&= (this.sunlightBaker.dispose(), null), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.floorplanHandles = ej(this.floor, this.theme, this.openingStates), this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates), this.scene.add(this.floorplanHandles.root), this.cutawayDirty = !0, this.bakerGeometryDirty = !0, this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0);
+		this.floor && (this.sunlightBaker &&= (this.sunlightBaker.dispose(), null), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.floorplanHandles = tM(this.floor, this.theme, this.openingStates), this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates), this.scene.add(this.floorplanHandles.root), this.cutawayDirty = !0, this.bakerGeometryDirty = !0, this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0);
 	}
 	setOpeningStates(e) {
 		this.lifecycle === "active" && (this.openingStates = e, this.floor && this.computeOpeningStatesKey(this.floor, e) !== this.openingStatesKey && (this.rebuildFloorplanMeshes(), this.requestRender()));
@@ -39386,7 +39911,7 @@ var uM = class {
 	setFloorplan(e) {
 		if (this.lifecycle !== "active") return;
 		let t = !this.floor || this.floor.id !== e.id;
-		this.floor = e, this.cutawayCache = gA(e), this.hiddenRoomLabelIds = fa(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
+		this.floor = e, this.cutawayCache = _j(e), this.hiddenRoomLabelIds = fa(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
 			let t = na(e.points);
 			return {
 				id: e.id,
@@ -39396,10 +39921,12 @@ var uM = class {
 		}), this.cutawayDirty = !0, this.overlaysDirty = !0, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.rebuildFloorplanMeshes(), this.spotMap && this.spotMap.floor_id !== e.id ? (this.spotMap = null, this.spotHighlightFlowerId = null, this.disposeSpotHeatmap()) : this.spotMap && this.rebuildSpotHeatmap(), t ? this.resetCamera() : this.requestRender();
 	}
 	setPlaceables(e) {
-		this.lifecycle === "active" && (this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = tj(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.spotMap && this.rebuildSpotHeatmap(), this.bakerGeometryDirty = !0, this.getLightingMode() === "SunRealistic" && (this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0), this.requestRender());
+		this.lifecycle === "active" && (this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = nM(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.spotMap && this.rebuildSpotHeatmap(), this.bakerGeometryDirty = !0, this.getLightingMode() === "SunRealistic" && (this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0), this.requestRender());
 	}
 	rebuildPlants() {
-		this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null), this.plantsHandles = _E(this.flowers, this.flowerStatuses, this.theme, this.placeables), this.plantsHandles.setShadowsEnabled(this.sunMode), this.plantsHandles.setWateringRunMode(this.wateringRunMode), this.plantsHandles.setWateringRunWateredIds(this.wateringRunWateredIds), this.scene.add(this.plantsHandles.root);
+		this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null);
+		let e = this.basePlantDetailTier === "high" && this.flowers.length > 60 ? "low" : this.basePlantDetailTier;
+		this.plantsHandles = vD(this.flowers, this.flowerStatuses, this.theme, this.placeables, e), this.plantsHandles.setShadowsEnabled(this.sunMode), this.plantsHandles.setWateringRunMode(this.wateringRunMode), this.plantsHandles.setWateringRunWateredIds(this.wateringRunWateredIds), this.scene.add(this.plantsHandles.root);
 	}
 	setFlowers(e, t) {
 		this.lifecycle === "active" && (this.flowers = e, this.flowerStatuses = t, this.flowerById = new Map(e.map((e) => [e.id, e])), this.overlaysDirty = !0, this.rebuildPlants(), this.spotMap && this.rebuildSpotHeatmap(), this.hoveredFlowerId && !this.flowerById.has(this.hoveredFlowerId) && (this.hoveredFlowerId = null, this.callbacks.onHoverChange(null)), this.requestRender());
@@ -39464,7 +39991,7 @@ var uM = class {
 		let t = this.pointerDownInfo;
 		if (this.pointerDownInfo = null, !t || this.lifecycle !== "active") return;
 		let n = Math.hypot(e.clientX - t.x, e.clientY - t.y), r = performance.now() - t.time;
-		if (n > (t.pointerType === "mouse" ? aM : oM) || r > sM) return;
+		if (n > (t.pointerType === "mouse" ? oN : sN) || r > cN) return;
 		let i = this.raycastFlower(e.clientX, e.clientY);
 		i && this.callbacks.onSelectFlower(i, {
 			x: e.clientX,
@@ -39548,21 +40075,21 @@ var uM = class {
 			}
 			if (this.cutawayCache && this.floorplanHandles) {
 				let e = this.camera.position.x, t = this.camera.position.z;
-				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, _A(this.cutawayCache, {
+				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, vj(this.cutawayCache, {
 					x: e,
 					y: t
 				}, this.wallMode, this.wallTargetMap, this.pillarTargetMap));
-				let r = lM();
+				let r = uN();
 				for (let [e, t] of this.floorplanHandles.wallHandles.entries()) {
-					let i = this.wallTargetMap.get(e) ?? .8, o = r ? i : vA(t.currentRatio, i, a);
+					let i = this.wallTargetMap.get(e) ?? .8, o = r ? i : yj(t.currentRatio, i, a);
 					this.floorplanHandles.setWallHeightRatio(e, o), Math.abs(i - o) >= .002 && (n = !0);
 				}
 				for (let [e, t] of this.floorplanHandles.pillarMeshes.entries()) {
-					let i = this.pillarTargetMap.get(e) ?? .8, o = r ? i : vA(t.scale.y, i, a);
+					let i = this.pillarTargetMap.get(e) ?? .8, o = r ? i : yj(t.scale.y, i, a);
 					t.scale.y = o, Math.abs(i - o) >= .002 && (n = !0);
 				}
 			}
-			this.wateringRunMode && this.plantsHandles && (i = this.plantsHandles.updatePulse(e / 1e3, lM())), this.renderer.render(this.scene, this.camera), this.syncOverlayPositions();
+			this.wateringRunMode && this.plantsHandles && (i = this.plantsHandles.updatePulse(e / 1e3, uN())), this.renderer.render(this.scene, this.camera), this.syncOverlayPositions();
 		} finally {
 			this.inTick = !1;
 		}
@@ -39578,13 +40105,13 @@ var uM = class {
 	}
 };
 // src/components/three/spotFinderHelpers.ts
-function dM(e) {
+function fN(e) {
 	return e >= 90 ? "high" : e >= 70 ? "mid" : "low";
 }
-function fM(e, t) {
+function pN(e, t) {
 	return t === "de" ? e.name_de : e.name_en;
 }
-function pM(e, t, n, r, i) {
+function mN(e, t, n, r, i) {
 	if (!e) return null;
 	if (e.kind === "flower") {
 		let i = t.find((t) => t.id === e.flowerId) ?? null;
@@ -39602,7 +40129,7 @@ function pM(e, t, n, r, i) {
 	}
 	let a = no.find((t) => t.id === e.presetId) ?? null;
 	if (!a) return null;
-	let o = fM(a, i);
+	let o = pN(a, i);
 	return {
 		target: e,
 		label: o,
@@ -39613,7 +40140,7 @@ function pM(e, t, n, r, i) {
 		highlightFlowerId: null
 	};
 }
-function mM(e, t, n, r, i, a) {
+function hN(e, t, n, r, i, a) {
 	let o = e.trim().toLowerCase(), s = /* @__PURE__ */ new Map();
 	for (let e of n) s.set(e.id, e);
 	let c = [];
@@ -39643,11 +40170,11 @@ function mM(e, t, n, r, i, a) {
 			e.name_de,
 			e.botanical_name,
 			...e.aliases,
-			fM(e, i)
+			pN(e, i)
 		].join(" ").toLowerCase().includes(o))
 	};
 }
-function hM(e, t, n, r) {
+function gN(e, t, n, r) {
 	let { sample: i } = e, a = i.room_id ? t.rooms[i.room_id]?.name ?? null : null, o = i.zone_id ? t.zones?.[i.zone_id]?.name ?? null : null, s = null;
 	if (i.surface === "furniture" && i.placeable_id) {
 		let e = n.find((e) => e.id === i.placeable_id);
@@ -39655,7 +40182,7 @@ function hM(e, t, n, r) {
 			let t = e.label?.trim();
 			if (t) s = t;
 			else if (e.catalog_id) {
-				let t = rT(e.catalog_id);
+				let t = aT(e.catalog_id);
 				s = t ? r(t.labelKey) : e.catalog_id;
 			}
 		}
@@ -39663,10 +40190,10 @@ function hM(e, t, n, r) {
 	let c = [];
 	return a && c.push(a), o && o !== a && c.push(o), s && c.push(s), c.length > 0 ? c.join(" · ") : t.name;
 }
-function gM(e, t, n, r, i, a) {
+function _N(e, t, n, r, i, a) {
 	let o = e?.best_spots[0];
 	if (!o) return null;
-	let s = hM(o, t, n, a), { sample: c } = o, l = c.suitability.factors?.light, u = [];
+	let s = gN(o, t, n, a), { sample: c } = o, l = c.suitability.factors?.light, u = [];
 	if (l) {
 		let e = l.avg_direct_min / 60, t = l.avg_indirect_min / 60;
 		e >= 1 && e >= t * .6 ? u.push(a("scene3d.spotFinderMetricDirect", { hours: e.toFixed(1) })) : t >= .3 ? u.push(a("scene3d.spotFinderMetricIndirect", { hours: t.toFixed(1) })) : u.push(a("scene3d.spotFinderMetricTotal", { hours: (l.avg_total_min / 60).toFixed(1) }));
@@ -39681,7 +40208,7 @@ function gM(e, t, n, r, i, a) {
 		score: o.score
 	};
 }
-function _M(e, t, n, r, i) {
+function vN(e, t, n, r, i) {
 	if (!e || !t) return null;
 	let a = e.sunlight_estimate ?? null;
 	if (!a && n && n.floor_id === e.floor_id && n.samples.length > 0) {
@@ -39699,7 +40226,7 @@ function _M(e, t, n, r, i) {
 		band: s.band
 	};
 }
-function vM(e, t, n, r, i) {
+function yN(e, t, n, r, i) {
 	let a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
 	for (let e of i?.allFloors ?? []) o.set(e.id, e);
 	let s = /* @__PURE__ */ new Map(), c = i?.location;
@@ -39709,7 +40236,7 @@ function vM(e, t, n, r, i) {
 			a.set(l.id, null);
 			continue;
 		}
-		let u = _M(l, e, t, n, r);
+		let u = vN(l, e, t, n, r);
 		if (u) a.set(l.id, u.score);
 		else {
 			if (c?.configured) {
@@ -39735,16 +40262,16 @@ function vM(e, t, n, r, i) {
 	}
 	return a;
 }
-var yM = .65;
-function bM(e, t, n, r = yM) {
+var bN = .65;
+function xN(e, t, n, r = bN) {
 	return !t || t.floor_id !== n ? [...e] : e.filter((e) => Math.hypot(e.sample.x - t.x, e.sample.y - t.y) >= r);
 }
-function xM(e, t) {
+function SN(e, t) {
 	if (e.rank === 1) return t("scene3d.spotPinBest", { score: e.score });
 	let n = e.sample.suitability.band;
 	return t(n === "great" ? "scene3d.spotPinGreat" : n === "good" ? "scene3d.spotPinGood" : n === "fair" ? "scene3d.spotPinFair" : "scene3d.spotPinPoor", { score: e.score });
 }
-function SM(e, t, n) {
+function CN(e, t, n) {
 	return {
 		flower_id: e.id,
 		floor_id: n,
@@ -39766,10 +40293,10 @@ function SM(e, t, n) {
 		nfc_tag_id: e.nfc_tag_id ?? null
 	};
 }
-function CM(e, t, n, r) {
+function wN(e, t, n, r) {
 	return {
 		floor_id: n,
-		name: fM(e, r),
+		name: pN(e, r),
 		species: e.botanical_name,
 		x: t.sample.x,
 		y: t.sample.y,
@@ -39792,7 +40319,7 @@ function CM(e, t, n, r) {
 	};
 }
 // src/components/three/SpotFinderCard.tsx
-function wM({ t: e, needs: t, hasTarget: n }) {
+function TN({ t: e, needs: t, hasTarget: n }) {
 	return t ? /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-spot-needs-row",
 		children: [
@@ -39817,7 +40344,7 @@ function wM({ t: e, needs: t, hasTarget: n }) {
 		children: e("scene3d.spotFinderNeedsUnknown")
 	}) : null;
 }
-function TM({ t: e, gridState: t, bestMatch: n }) {
+function EN({ t: e, gridState: t, bestMatch: n }) {
 	if (t.status === "unconfigured") return /* @__PURE__ */ Y.jsx("div", {
 		className: "fm-spot-summary",
 		children: /* @__PURE__ */ Y.jsx("span", {
@@ -39876,7 +40403,7 @@ function TM({ t: e, gridState: t, bestMatch: n }) {
 		})
 	});
 }
-function EM({ t: e, language: t, searchQuery: n, filtered: r, selectedTarget: i, searchInputRef: a, onSearchChange: o, onSelect: s }) {
+function eP({ t: e, language: t, searchQuery: n, filtered: r, selectedTarget: i, searchInputRef: a, onSearchChange: o, onSelect: s }) {
 	return /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-spot-dropdown",
 		role: "listbox",
@@ -39940,7 +40467,7 @@ function EM({ t: e, language: t, searchQuery: n, filtered: r, selectedTarget: i,
 									})]
 								}),
 								e.score !== null && /* @__PURE__ */ Y.jsx("span", {
-									className: `fm-spot-option-score fm-spot-tier-${dM(e.score)}`,
+									className: `fm-spot-option-score fm-spot-tier-${fN(e.score)}`,
 									"aria-label": `${e.score}%`,
 									children: e.score
 								}),
@@ -39962,7 +40489,7 @@ function EM({ t: e, language: t, searchQuery: n, filtered: r, selectedTarget: i,
 						className: "fm-spot-group-label",
 						children: e("scene3d.spotFinderGroupSpecies")
 					}), r.presets.map((e) => {
-						let n = i?.kind === "species" && i.presetId === e.id, r = fM(e, t);
+						let n = i?.kind === "species" && i.presetId === e.id, r = pN(e, t);
 						return /* @__PURE__ */ Y.jsxs("button", {
 							type: "button",
 							role: "option",
@@ -39997,7 +40524,7 @@ function EM({ t: e, language: t, searchQuery: n, filtered: r, selectedTarget: i,
 		})]
 	});
 }
-function eN({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeables: a, allPlaceables: o, openingStates: s, location: c, roomClimate: l, zoneClimate: u, resolvedTarget: d, gridState: f, spotMap: p, getPhotoUrl: m, onSelectTarget: h, onOpenFlowerDetails: g, onClose: _ }) {
+function tP({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeables: a, allPlaceables: o, openingStates: s, location: c, roomClimate: l, zoneClimate: u, resolvedTarget: d, gridState: f, spotMap: p, getPhotoUrl: m, onSelectTarget: h, onOpenFlowerDetails: g, onClose: _ }) {
 	let [v, b] = y.useState(!1), [x, S] = y.useState(""), [C, w] = y.useState(null), T = y.useRef(null), E = y.useRef(null), D = d?.flower ?? null, O = D && D.photos.length > 0 ? D.photos[D.photos.length - 1].id : null;
 	y.useEffect(() => {
 		if (!D || !O || !m) {
@@ -40030,7 +40557,7 @@ function eN({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 	}, [v]), y.useEffect(() => {
 		v ? E.current?.focus() : S("");
 	}, [v]);
-	let k = y.useMemo(() => vM(i, p, l, u, {
+	let k = y.useMemo(() => yN(i, p, l, u, {
 		allFloors: r,
 		allPlaceables: o ?? a,
 		location: c,
@@ -40045,14 +40572,14 @@ function eN({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 		a,
 		c,
 		s
-	]), A = y.useMemo(() => mM(x, i, r, n.id, t, k), [
+	]), A = y.useMemo(() => hN(x, i, r, n.id, t, k), [
 		x,
 		i,
 		r,
 		n.id,
 		t,
 		k
-	]), M = y.useMemo(() => f.status === "ready" ? gM(p, n, a, l, u, e) : null, [
+	]), M = y.useMemo(() => f.status === "ready" ? _N(p, n, a, l, u, e) : null, [
 		f.status,
 		p,
 		n,
@@ -40060,7 +40587,7 @@ function eN({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 		l,
 		u,
 		e
-	]), N = y.useMemo(() => _M(D, d?.needs ?? null, p, l, u), [
+	]), N = y.useMemo(() => vN(D, d?.needs ?? null, p, l, u), [
 		D,
 		d?.needs,
 		p,
@@ -40130,7 +40657,7 @@ function eN({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 							})
 						]
 					}),
-					v && /* @__PURE__ */ Y.jsx(EM, {
+					v && /* @__PURE__ */ Y.jsx(eP, {
 						t: e,
 						language: t,
 						searchQuery: x,
@@ -40142,7 +40669,7 @@ function eN({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 							h(e), b(!1);
 						}
 					}),
-					/* @__PURE__ */ Y.jsx(wM, {
+					/* @__PURE__ */ Y.jsx(TN, {
 						t: e,
 						needs: d?.needs ?? null,
 						hasTarget: d !== null
@@ -40150,7 +40677,7 @@ function eN({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 					D && (N || g) && /* @__PURE__ */ Y.jsxs("div", {
 						className: "fm-spot-flower-footer",
 						children: [N && /* @__PURE__ */ Y.jsx("span", {
-							className: `fm-spot-current-fit fm-spot-tier-${dM(N.score)}`,
+							className: `fm-spot-current-fit fm-spot-tier-${fN(N.score)}`,
 							"data-testid": "spot-finder-current-fit",
 							children: e("scene3d.spotFinderCurrentFit", { score: N.score })
 						}), g && /* @__PURE__ */ Y.jsxs("button", {
@@ -40165,7 +40692,7 @@ function eN({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 					})
 				]
 			}),
-			/* @__PURE__ */ Y.jsx(TM, {
+			/* @__PURE__ */ Y.jsx(EN, {
 				t: e,
 				gridState: f,
 				bestMatch: M
@@ -40174,7 +40701,7 @@ function eN({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 	});
 }
 // src/components/three/SpotPinPopover.tsx
-function tN(e) {
+function nP(e) {
 	switch (e) {
 		case "too_dark": return "scene3d.spotWarningTooDark";
 		case "harsh_direct_sun": return "scene3d.spotWarningHarshSun";
@@ -40184,14 +40711,14 @@ function tN(e) {
 		case "too_warm": return "scene3d.spotWarningTooWarm";
 	}
 }
-function nN({ t: e, language: t, pin: n, floor: r, placeables: i, resolvedTarget: a, busy: o, onMoveHere: s, onAddHere: c, onClose: l }) {
+function rP({ t: e, language: t, pin: n, floor: r, placeables: i, resolvedTarget: a, busy: o, onMoveHere: s, onAddHere: c, onClose: l }) {
 	y.useEffect(() => {
 		let e = (e) => {
 			e.key === "Escape" && l();
 		};
 		return document.addEventListener("keydown", e), () => document.removeEventListener("keydown", e);
 	}, [l]);
-	let u = hM(n, r, i, e), { sample: d } = n, f = d.suitability.factors, p = d.suitability.warnings, m = d.surface === "furniture" ? e("scene3d.spotSurfaceFurniture") : e("scene3d.spotSurfaceFloor"), h = a?.flower ?? null, g = a?.preset ?? null;
+	let u = gN(n, r, i, e), { sample: d } = n, f = d.suitability.factors, p = d.suitability.warnings, m = d.surface === "furniture" ? e("scene3d.spotSurfaceFurniture") : e("scene3d.spotSurfaceFloor"), h = a?.flower ?? null, g = a?.preset ?? null;
 	return /* @__PURE__ */ Y.jsxs("aside", {
 		className: "fm-spot-popover",
 		role: "dialog",
@@ -40317,7 +40844,7 @@ function nN({ t: e, language: t, pin: n, floor: r, placeables: i, resolvedTarget
 					children: [/* @__PURE__ */ Y.jsx(Sr, {
 						size: 12,
 						"aria-hidden": "true"
-					}), /* @__PURE__ */ Y.jsx("span", { children: e(tN(t.code)) })]
+					}), /* @__PURE__ */ Y.jsx("span", { children: e(nP(t.code)) })]
 				}, t.code))
 			}),
 			h && s && /* @__PURE__ */ Y.jsxs("button", {
@@ -40338,14 +40865,14 @@ function nN({ t: e, language: t, pin: n, floor: r, placeables: i, resolvedTarget
 				children: [/* @__PURE__ */ Y.jsx(yn, {
 					size: 14,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ Y.jsx("span", { children: e("scene3d.spotAddHere", { name: fM(g, t) }) })]
+				}), /* @__PURE__ */ Y.jsx("span", { children: e("scene3d.spotAddHere", { name: pN(g, t) }) })]
 			})
 		]
 	});
 }
 // src/components/three/useSpotFinderGrid.ts
-var rN = 12;
-function iN({ enabled: e, floor: t, placeables: n, location: r, openingStates: i }) {
+var iP = 12;
+function aP({ enabled: e, floor: t, placeables: n, location: r, openingStates: i }) {
 	let a = y.useRef(/* @__PURE__ */ new Map()), [o, s] = y.useState({ status: "idle" }), c = y.useMemo(() => e ? cl(t, n, r, i) : "", [
 		e,
 		t,
@@ -40400,7 +40927,7 @@ function iN({ enabled: e, floor: t, placeables: n, location: r, openingStates: i
 			}
 		}).then((e) => {
 			if (!n.signal.aborted && e) {
-				if (a.current.size >= rN) {
+				if (a.current.size >= iP) {
 					let e = a.current.keys().next().value;
 					e !== void 0 && a.current.delete(e);
 				}
@@ -40419,17 +40946,17 @@ function iN({ enabled: e, floor: t, placeables: n, location: r, openingStates: i
 	]), o;
 }
 // src/components/three/SceneView3D.tsx
-var aN = {
+var oP = {
 	latitude: 52.52,
 	longitude: 13.405,
 	time_zone: "UTC",
 	configured: !1
-}, oN = 6e3;
-function sN(e) {
+}, sP = 6e3;
+function cP(e) {
 	let t = Number.isInteger(e.value) || e.value === null ? String(e.value) : e.value.toFixed(1);
 	return e.unit ? `${t} ${e.unit}` : t;
 }
-function cN({ climate: e }) {
+function lP({ climate: e }) {
 	let t = e?.temperature?.available && e.temperature.value !== null ? e.temperature : null, n = e?.humidity?.available && e.humidity.value !== null ? e.humidity : null;
 	return !t && !n ? null : /* @__PURE__ */ Y.jsxs("span", {
 		className: "fm-3d-label-climate",
@@ -40439,7 +40966,7 @@ function cN({ climate: e }) {
 				children: [/* @__PURE__ */ Y.jsx(vr, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ Y.jsx("span", { children: sN(t) })]
+				}), /* @__PURE__ */ Y.jsx("span", { children: cP(t) })]
 			}),
 			t && n && /* @__PURE__ */ Y.jsx("span", {
 				className: "fm-3d-label-sep",
@@ -40451,13 +40978,13 @@ function cN({ climate: e }) {
 				children: [/* @__PURE__ */ Y.jsx(J, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ Y.jsx("span", { children: sN(n) })]
+				}), /* @__PURE__ */ Y.jsx("span", { children: cP(n) })]
 			})
 		]
 	});
 }
-function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i, allFlowers: a = [], placeables: o = [], allPlaceables: s, flowerStatuses: c, roomClimate: l = {}, zoneClimate: u = {}, openingStates: d = {}, location: f, theme: p, activeLens: m, initialSpotFinderTarget: h = null, onLensChange: g, onOpenFlowerDetails: _, onSwitchFloor: v, onWaterFlowersBatch: b, onUnwaterFlower: x, onUpsertFlower: S, getPhotoUrl: C }) {
-	let w = f ?? aN, T = y.useRef(null), E = y.useRef(null), D = y.useRef(/* @__PURE__ */ new Map()), O = y.useRef(/* @__PURE__ */ new Map()), A = y.useRef(/* @__PURE__ */ new Map()), j = y.useRef(/* @__PURE__ */ new Map()), M = y.useRef(_), N = y.useRef(null), P = y.useRef(null), F = y.useRef(/* @__PURE__ */ new Set()), [I, L] = y.useState("auto"), [R, ee] = y.useState("overview"), z = m ?? R, te = y.useCallback((e) => {
+function uP({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i, allFlowers: a = [], placeables: o = [], allPlaceables: s, flowerStatuses: c, roomClimate: l = {}, zoneClimate: u = {}, openingStates: d = {}, location: f, theme: p, activeLens: m, initialSpotFinderTarget: h = null, onLensChange: g, onOpenFlowerDetails: _, onSwitchFloor: v, onWaterFlowersBatch: b, onUnwaterFlower: x, onUpsertFlower: S, getPhotoUrl: C }) {
+	let w = f ?? oP, T = y.useRef(null), E = y.useRef(null), D = y.useRef(/* @__PURE__ */ new Map()), O = y.useRef(/* @__PURE__ */ new Map()), A = y.useRef(/* @__PURE__ */ new Map()), j = y.useRef(/* @__PURE__ */ new Map()), M = y.useRef(_), N = y.useRef(null), P = y.useRef(null), F = y.useRef(/* @__PURE__ */ new Set()), [I, L] = y.useState("auto"), [R, ee] = y.useState("overview"), z = m ?? R, te = y.useCallback((e) => {
 		g ? g(e) : ee(e);
 	}, [g]), ne = z === "sun", re = z === "watering", ie = z === "spot_finder", [ae, oe] = y.useState(h), [se, ce] = y.useState(null), [V, U] = y.useState(!1), [W, G] = y.useState(null);
 	y.useEffect(() => {
@@ -40478,14 +41005,14 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 		ae,
 		i,
 		ue
-	]), fe = y.useMemo(() => ie ? pM(de, ue, le, n.id, t) : null, [
+	]), fe = y.useMemo(() => ie ? mN(de, ue, le, n.id, t) : null, [
 		ie,
 		de,
 		ue,
 		le,
 		n.id,
 		t
-	]), pe = iN({
+	]), pe = aP({
 		enabled: ie,
 		floor: n,
 		placeables: o,
@@ -40513,7 +41040,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 		} catch {
 			return !0;
 		}
-	}), at = y.useMemo(() => Object.values(n.rooms), [n.rooms]), ot = y.useMemo(() => Object.values(n.zones ?? {}), [n.zones]), ct = y.useMemo(() => pk(i, c), [i, c]), lt = y.useRef(ct);
+	}), at = y.useMemo(() => Object.values(n.rooms), [n.rooms]), ot = y.useMemo(() => Object.values(n.zones ?? {}), [n.zones]), ct = y.useMemo(() => mA(i, c), [i, c]), lt = y.useRef(ct);
 	lt.current = ct;
 	let ut = y.useMemo(() => re && he?.floorId === n.id ? new Set(he.wateredIds) : /* @__PURE__ */ new Set(), [
 		n.id,
@@ -40574,7 +41101,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 						key: Date.now()
 					}), N.current = window.setTimeout(() => {
 						N.current = null, _e(null);
-					}, oN);
+					}, sP);
 				}
 			} finally {
 				F.current.delete(e);
@@ -40611,11 +41138,11 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 		ie ? _t({
 			kind: "flower",
 			flowerId: e
-		}) : re && !ut.has(e) && fk(c[e]) ? ht(e) : _(e);
+		}) : re && !ut.has(e) && pA(c[e]) ? ht(e) : _(e);
 	}, y.useEffect(() => {
 		let e = T.current;
 		if (!e) return;
-		let t = new uM(e, p, {
+		let t = new dN(e, p, {
 			onSelectFlower: (e) => {
 				M.current(e);
 			},
@@ -40661,13 +41188,13 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 	}, [re]), y.useEffect(() => {
 		E.current?.setWateringRunWateredIds(ut);
 	}, [ut]);
-	let vt = ie && fe?.flower && fe.flower.floor_id === n.id ? fe.flower : null, bt = y.useMemo(() => _M(vt, fe?.needs ?? null, me, l, u), [
+	let vt = ie && fe?.flower && fe.flower.floor_id === n.id ? fe.flower : null, bt = y.useMemo(() => vN(vt, fe?.needs ?? null, me, l, u), [
 		vt,
 		fe?.needs,
 		me,
 		l,
 		u
-	]), xt = y.useMemo(() => ie && me ? bM(me.best_spots, vt, n.id) : [], [
+	]), xt = y.useMemo(() => ie && me ? xN(me.best_spots, vt, n.id) : [], [
 		ie,
 		me,
 		vt,
@@ -40700,10 +41227,10 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 	]);
 	let Ct = y.useCallback(async () => {
 		if (!St || !fe?.flower || !S || V) return;
-		let t = fe.flower, r = hM(St, n, o, e);
+		let t = fe.flower, r = gN(St, n, o, e);
 		U(!0);
 		try {
-			let i = await S(SM(t, St, n.id));
+			let i = await S(CN(t, St, n.id));
 			i && (ce(null), mt(e("scene3d.spotMovedToast", {
 				name: i.name,
 				location: r
@@ -40722,15 +41249,15 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 		e
 	]), wt = y.useCallback(async () => {
 		if (!St || !fe?.preset || !S || V) return;
-		let r = fe.preset, i = hM(St, n, o, e);
+		let r = fe.preset, i = gN(St, n, o, e);
 		U(!0);
 		try {
-			let a = await S(CM(r, St, n.id, t));
+			let a = await S(wN(r, St, n.id, t));
 			a && (ce(null), oe({
 				kind: "flower",
 				flowerId: a.id
 			}), mt(e("scene3d.spotAddedToast", {
-				name: fM(r, t),
+				name: pN(r, t),
 				location: i
 			})));
 		} finally {
@@ -40770,7 +41297,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 		n.id,
 		he,
 		dt.length
-	]), nn = y.useMemo(() => mk(r, a, c, n.id), [
+	]), nn = y.useMemo(() => hA(r, a, c, n.id), [
 		r,
 		a,
 		c,
@@ -40796,7 +41323,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 					children: [/* @__PURE__ */ Y.jsx("span", {
 						className: "fm-3d-label-name",
 						children: e.name
-					}), /* @__PURE__ */ Y.jsx(cN, { climate: l[e.id] })]
+					}), /* @__PURE__ */ Y.jsx(lP, { climate: l[e.id] })]
 				}, e.id)), ot.map((e) => /* @__PURE__ */ Y.jsxs("div", {
 					ref: (t) => {
 						t ? O.current.set(e.id, t) : O.current.delete(e.id), E.current?.registerZoneLabelElement(e.id, t);
@@ -40806,7 +41333,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 					children: [/* @__PURE__ */ Y.jsx("span", {
 						className: "fm-3d-label-name",
 						children: e.name
-					}), /* @__PURE__ */ Y.jsx(cN, { climate: u[e.id] })]
+					}), /* @__PURE__ */ Y.jsx(lP, { climate: u[e.id] })]
 				}, e.id))]
 			}),
 			/* @__PURE__ */ Y.jsx("div", {
@@ -40826,7 +41353,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 							e.stopPropagation(), ie ? _t({
 								kind: "flower",
 								flowerId: t.id
-							}) : re && fk(c[t.id]) ? ht(t.id) : _(t.id);
+							}) : re && pA(c[t.id]) ? ht(t.id) : _(t.id);
 						},
 						children: /* @__PURE__ */ Y.jsx(J, {
 							size: 14,
@@ -40841,7 +41368,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 					ref: (e) => {
 						e ? j.current.set("__current_spot__", e) : j.current.delete("__current_spot__"), E.current?.registerSpotPinElement("__current_spot__", e);
 					},
-					className: `fm-spot-pin is-current ${bt ? `fm-spot-tier-${dM(bt.score)}` : ""}`,
+					className: `fm-spot-pin is-current ${bt ? `fm-spot-tier-${fN(bt.score)}` : ""}`,
 					style: { visibility: "hidden" },
 					"data-testid": "spot-current-pin",
 					children: [
@@ -40862,7 +41389,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 						})
 					]
 				}, "__current_spot__"), xt.map((t) => {
-					let r = t.sample.id, i = se === r, a = t.rank === 1, s = xM(t, e);
+					let r = t.sample.id, i = se === r, a = t.rank === 1, s = SN(t, e);
 					return /* @__PURE__ */ Y.jsxs("button", {
 						ref: (e) => {
 							e ? j.current.set(r, e) : j.current.delete(r), E.current?.registerSpotPinElement(r, e);
@@ -40871,7 +41398,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 						className: `fm-spot-pin ${a ? "is-best" : ""} ${i ? "is-active" : ""}`,
 						style: { visibility: "hidden" },
 						"aria-pressed": i,
-						"aria-label": `${s} — ${hM(t, n, o, e)}`,
+						"aria-label": `${s} — ${gN(t, n, o, e)}`,
 						onClick: (e) => {
 							e.stopPropagation(), ce((e) => e === r ? null : r);
 						},
@@ -40895,7 +41422,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 					}, r);
 				})]
 			}),
-			ie && St && /* @__PURE__ */ Y.jsx(nN, {
+			ie && St && /* @__PURE__ */ Y.jsx(rP, {
 				t: e,
 				language: t,
 				pin: St,
@@ -40907,7 +41434,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 				onAddHere: S ? () => void wt() : void 0,
 				onClose: () => ce(null)
 			}),
-			ie && /* @__PURE__ */ Y.jsx(eN, {
+			ie && /* @__PURE__ */ Y.jsx(tP, {
 				t: e,
 				language: t,
 				floor: n,
@@ -41201,7 +41728,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 						className: `fm-pill fm-pill-${Se.statusState}`,
 						children: e(`status.${Se.statusState}`)
 					}),
-					re && !ut.has(Se.id) && fk(c[Se.id]) && /* @__PURE__ */ Y.jsx("span", {
+					re && !ut.has(Se.id) && pA(c[Se.id]) && /* @__PURE__ */ Y.jsx("span", {
 						className: "fm-3d-tooltip-hint",
 						children: e("scene3d.wateringTapToWater")
 					}),
@@ -41224,7 +41751,7 @@ function lN({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 	});
 }
 // src/i18n/index.ts
-var uN = {
+var dP = {
 	en: {
 		"app.title": "Flower Management",
 		"app.loading": "Loading floorplan…",
@@ -42364,19 +42891,19 @@ var uN = {
 		"blueprint.removeConfirmAction": "Entfernen"
 	}
 };
-function dN(e) {
+function fP(e) {
 	return e && e.toLowerCase().startsWith("de") ? "de" : "en";
 }
-function fN(e, t, n) {
-	let r = (uN[e] ?? uN.en)[t] ?? uN.en[t] ?? t;
+function pP(e, t, n) {
+	let r = (dP[e] ?? dP.en)[t] ?? dP.en[t] ?? t;
 	if (n) for (let [e, t] of Object.entries(n)) r = r.replaceAll(`{${e}}`, String(t));
 	return r;
 }
-function pN(e) {
+function mP(e) {
 	return JSON.parse(JSON.stringify(e));
 }
-function mN(e) {
-	return pN({
+function hP(e) {
+	return mP({
 		flower_id: e.id,
 		floor_id: e.floor_id,
 		name: e.name,
@@ -42398,8 +42925,8 @@ function mN(e) {
 		pot_color: e.pot_color ?? null
 	});
 }
-function hN(e) {
-	return pN({
+function gP(e) {
+	return mP({
 		placeable_id: e.id,
 		kind: e.kind,
 		floor_id: e.floor_id,
@@ -42418,14 +42945,14 @@ function hN(e) {
 		metadata: e.metadata ?? {}
 	});
 }
-function gN(e, t) {
+function _P(e, t) {
 	return e[t] ?? {
 		past: [],
 		future: []
 	};
 }
-function _N(e, t, n = 10, r = 600) {
-	let i = gN(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
+function vP(e, t, n = 10, r = 600) {
+	let i = _P(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
 	if (o && a) {
 		let e = t.kind === "floorplan" && a.kind === "floorplan" || t.kind === "flower_upsert" && a.kind === "flower_upsert" || t.kind === "placeable_upsert" && a.kind === "placeable_upsert" ? {
 			...a,
@@ -42442,8 +42969,8 @@ function _N(e, t, n = 10, r = 600) {
 		}
 	};
 }
-function vN(e, t) {
-	let n = gN(e, t);
+function yP(e, t) {
+	let n = _P(e, t);
 	if (n.past.length === 0) return {
 		nextState: e,
 		entry: null
@@ -42460,8 +42987,8 @@ function vN(e, t) {
 		}
 	};
 }
-function yN(e, t) {
-	let n = gN(e, t);
+function bP(e, t) {
+	let n = _P(e, t);
 	if (n.future.length === 0) return {
 		nextState: e,
 		entry: null
@@ -42479,7 +43006,7 @@ function yN(e, t) {
 	};
 }
 // src/state/storeLifecycle.ts
-var bN = class {
+var xP = class {
 	seq = 0;
 	lastAppliedSeq = 0;
 	beginRequest() {
@@ -42491,7 +43018,7 @@ var bN = class {
 	shouldApply(e) {
 		return e < this.lastAppliedSeq ? !1 : (this.lastAppliedSeq = e, !0);
 	}
-}, xN = class {
+}, SP = class {
 	seq = 0;
 	beginOperation() {
 		return this.seq += 1, this.seq;
@@ -42506,7 +43033,7 @@ var bN = class {
 		return e ? t > e.recordedAtSeq ? null : e : null;
 	}
 };
-function SN(e) {
+function CP(e) {
 	let t = !0, n;
 	return (async () => {
 		try {
@@ -42530,11 +43057,11 @@ function SN(e) {
 	} };
 }
 // src/state/useFlowerStore.ts
-function CN(e) {
-	let [t, n] = y.useState(null), [r, i] = y.useState("loading"), [a, o] = y.useState(null), [s, c] = y.useState("3d"), [l, u] = y.useState(!1), d = y.useRef(!1), [f, p] = y.useState(null), [m, h] = y.useState(0), g = y.useRef(new bN()), _ = y.useRef(new xN()), v = y.useRef(r);
+function wP(e) {
+	let [t, n] = y.useState(null), [r, i] = y.useState("loading"), [a, o] = y.useState(null), [s, c] = y.useState("3d"), [l, u] = y.useState(!1), d = y.useRef(!1), [f, p] = y.useState(null), [m, h] = y.useState(0), g = y.useRef(new xP()), _ = y.useRef(new SP()), v = y.useRef(r);
 	v.current = r;
 	let b = y.useCallback((e) => {
-		let t = nO(e);
+		let t = rk(e);
 		return o(_.current.createError(t)), t;
 	}, []), x = y.useCallback((e) => {
 		o((t) => _.current.clearOnSuccess(t, e));
@@ -42550,7 +43077,7 @@ function CN(e) {
 	}, [S]);
 	y.useEffect(() => {
 		i("loading");
-		let t = _.current.beginOperation(), n = SN({
+		let t = _.current.beginOperation(), n = CP({
 			getState: () => e.getState(),
 			subscribe: (t) => e.subscribe(t),
 			syncGuard: g.current,
@@ -42891,16 +43418,16 @@ function CN(e) {
 	};
 }
 // src/App.tsx
-function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, onToggleMenu: a, onToggleTheme: o, onToggleLanguage: s, onResetDemo: c }) {
+function TP({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, onToggleMenu: a, onToggleTheme: o, onToggleLanguage: s, onResetDemo: c }) {
 	let l = y.useMemo(() => function(e) {
-		return (t, n) => fN(e, t, n);
-	}(n), [n]), u = CN(e), [d, f] = y.useState(null), [p, m] = y.useState(null), [h, g] = y.useState("overview"), [_, v] = y.useState(() => typeof window < "u" ? ik(window.location.search) : null), [b, x] = y.useState("overview"), [S, C] = y.useState(null), w = y.useCallback((e, t = "overview") => {
+		return (t, n) => pP(e, t, n);
+	}(n), [n]), u = wP(e), [d, f] = y.useState(null), [p, m] = y.useState(null), [h, g] = y.useState("overview"), [_, v] = y.useState(() => typeof window < "u" ? aA(window.location.search) : null), [b, x] = y.useState("overview"), [S, C] = y.useState(null), w = y.useCallback((e, t = "overview") => {
 		f(null), g(t), m(e);
 	}, []);
 	y.useEffect(() => {
 		if (typeof window > "u") return;
 		let e = () => {
-			let e = ik(window.location.search);
+			let e = aA(window.location.search);
 			e && v(e);
 		};
 		return window.addEventListener("popstate", e), () => window.removeEventListener("popstate", e);
@@ -42916,9 +43443,9 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	let I = y.useRef(!1), L = y.useCallback((e) => {
 		F.current = e, P(e);
 	}, []), R = y.useCallback((e) => {
-		I.current || L(_N(F.current, e));
+		I.current || L(vP(F.current, e));
 	}, [L]), ee = y.useCallback(async (e) => {
-		let t = u.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? pN({
+		let t = u.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? mP({
 			floor_id: t.id,
 			vertices: t.vertices,
 			walls: t.walls,
@@ -42930,23 +43457,23 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			kind: "floorplan",
 			floorId: e.floor_id,
 			before: n,
-			after: pN(e),
+			after: mP(e),
 			coalesceKey: `floorplan:${e.floor_id}`,
 			timestamp: Date.now()
 		});
 	}, [R, u]), z = y.useCallback(async (e) => {
-		let t = e.flower_id ? u.state?.data.flowers[e.flower_id] : void 0, n = t ? mN(t) : null, r = await u.upsertFlower(e);
+		let t = e.flower_id ? u.state?.data.flowers[e.flower_id] : void 0, n = t ? hP(t) : null, r = await u.upsertFlower(e);
 		return r && R({
 			kind: "flower_upsert",
 			floorId: r.floor_id,
 			flowerId: r.id,
 			before: n,
-			after: mN(r),
+			after: hP(r),
 			coalesceKey: `flower:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [R, u]), B = y.useCallback(async (e) => {
-		let t = u.state?.data.flowers[e], n = t ? mN(t) : null;
+		let t = u.state?.data.flowers[e], n = t ? hP(t) : null;
 		await u.deleteFlower(e), t && n && R({
 			kind: "flower_delete",
 			floorId: t.floor_id,
@@ -42956,18 +43483,18 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			timestamp: Date.now()
 		});
 	}, [R, u]), te = y.useCallback(async (e) => {
-		let t = e.placeable_id ? u.state?.data.placeables[e.placeable_id] : void 0, n = t ? hN(t) : null, r = await u.upsertPlaceable(e);
+		let t = e.placeable_id ? u.state?.data.placeables[e.placeable_id] : void 0, n = t ? gP(t) : null, r = await u.upsertPlaceable(e);
 		return r && R({
 			kind: "placeable_upsert",
 			floorId: r.floor_id,
 			placeableId: r.id,
 			before: n,
-			after: hN(r),
+			after: gP(r),
 			coalesceKey: `placeable:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [R, u]), ne = y.useCallback(async (e) => {
-		let t = u.state?.data.placeables[e], n = t ? hN(t) : null;
+		let t = u.state?.data.placeables[e], n = t ? gP(t) : null;
 		await u.deletePlaceable(e), t && n && R({
 			kind: "placeable_delete",
 			floorId: t.floor_id,
@@ -42986,7 +43513,7 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	}, [u]), ie = y.useCallback(() => {
 		let e = u.activeFloorId;
 		if (!e || I.current) return;
-		let { nextState: t, entry: n } = vN(F.current, e);
+		let { nextState: t, entry: n } = yP(F.current, e);
 		n && (L(t), re(n, "undo"));
 	}, [
 		re,
@@ -42995,7 +43522,7 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	]), ae = y.useCallback(() => {
 		let e = u.activeFloorId;
 		if (!e || I.current) return;
-		let { nextState: t, entry: n } = yN(F.current, e);
+		let { nextState: t, entry: n } = bP(F.current, e);
 		n && (L(t), re(n, "redo"));
 	}, [
 		re,
@@ -43069,8 +43596,8 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 		u.deleteFloor(e);
 	}, K = y.useMemo(() => Object.values(u.state?.data.flowers ?? {}), [u.state?.data.flowers]), pe = y.useMemo(() => Object.values(u.state?.data.placeables ?? {}), [u.state?.data.placeables]), me = y.useCallback(() => {
 		let e = u.state?.flower_statuses ?? {}, t = u.state?.data.floors ?? [];
-		if (pk(u.activeFloorFlowers, e).length === 0) {
-			let n = mk(t, K, e, u.activeFloorId);
+		if (mA(u.activeFloorFlowers, e).length === 0) {
+			let n = hA(t, K, e, u.activeFloorId);
 			n && u.setActiveFloorId(n.floor.id);
 		}
 		x("watering"), u.setActiveView("3d");
@@ -43184,7 +43711,7 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				getPhotoUrl: u.getPhotoUrl
 			}) : u.activeView === "editor" ? /* @__PURE__ */ Y.jsxs("div", {
 				className: "fm-editor-host",
-				children: [/* @__PURE__ */ Y.jsx(eO, {
+				children: [/* @__PURE__ */ Y.jsx(tk, {
 					t: l,
 					floor: u.activeFloor,
 					flowers: u.activeFloorFlowers,
@@ -43219,7 +43746,7 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					onOpenFlowerDetails: w,
 					isDevMode: r,
 					onResetDemo: c
-				}), ve && /* @__PURE__ */ Y.jsx(tO, {
+				}), ve && /* @__PURE__ */ Y.jsx(nk, {
 					t: l,
 					hasRoom: ge,
 					hasOpening: J,
@@ -43228,7 +43755,7 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					onImportBlueprint: () => A((e) => e + 1),
 					onDismiss: () => O(!0)
 				})]
-			}) : /* @__PURE__ */ Y.jsx(lN, {
+			}) : /* @__PURE__ */ Y.jsx(uP, {
 				t: l,
 				language: n,
 				floor: u.activeFloor,
@@ -43253,7 +43780,7 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				onUpsertFlower: u.upsertFlower,
 				getPhotoUrl: u.getPhotoUrl
 			}),
-			d && H && /* @__PURE__ */ Y.jsx(dk, {
+			d && H && /* @__PURE__ */ Y.jsx(fA, {
 				t: l,
 				flower: H,
 				roomName: oe(H),
@@ -43275,7 +43802,7 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					await u.deleteFlower(e), p === e && m(null);
 				}
 			}),
-			U && /* @__PURE__ */ Y.jsx(ck, {
+			U && /* @__PURE__ */ Y.jsx(lA, {
 				t: l,
 				language: n,
 				flower: U,
@@ -43284,7 +43811,7 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				openingStates: u.state?.opening_states ?? {},
 				location: u.state?.location,
 				roomName: oe(U),
-				climate: rO(U, u.state?.room_climate, u.state?.zone_climate),
+				climate: ik(U, u.state?.room_climate, u.state?.zone_climate),
 				status: u.state?.flower_statuses[U.id],
 				aiAvailable: u.state?.ai_available ?? !1,
 				moistureSensors: u.listMoistureSensors(),
@@ -43335,7 +43862,7 @@ function wN({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	});
 }
 // src/api/HaApiClient.ts
-var TN = "flower_management", EN = class {
+var EP = "flower_management", eF = class {
 	hass;
 	photoObjectUrls = /* @__PURE__ */ new Map();
 	inFlightPhotoFetches = /* @__PURE__ */ new Map();
@@ -43378,7 +43905,7 @@ var TN = "flower_management", EN = class {
 			try {
 				let n = await t.subscribeMessage((t) => {
 					!this.disposed && !e.cancelled && (this.syncFloorBlueprints(t), e.onUpdate(t));
-				}, { type: `${TN}/subscribe` });
+				}, { type: `${EP}/subscribe` });
 				if (this.disposed || e.cancelled) {
 					n();
 					return;
@@ -43390,7 +43917,7 @@ var TN = "flower_management", EN = class {
 		}
 	}
 	async getState() {
-		let e = await this.hass.callWS({ type: `${TN}/get_state` });
+		let e = await this.hass.callWS({ type: `${EP}/get_state` });
 		return this.syncFloorBlueprints(e), e;
 	}
 	async subscribe(e) {
@@ -43408,7 +43935,7 @@ var TN = "flower_management", EN = class {
 	}
 	async saveFloorplan(e) {
 		let t = {
-			type: `${TN}/save_floorplan`,
+			type: `${EP}/save_floorplan`,
 			floor_id: e.floor_id,
 			vertices: e.vertices,
 			walls: e.walls,
@@ -43418,21 +43945,21 @@ var TN = "flower_management", EN = class {
 	}
 	async upsertFloor(e) {
 		let t = {
-			type: `${TN}/floor/upsert`,
+			type: `${EP}/floor/upsert`,
 			name: e.name
 		};
 		return e.floor_id !== void 0 && (t.floor_id = e.floor_id), e.order !== void 0 && (t.order = e.order), e.wall_height_m !== void 0 && (t.wall_height_m = e.wall_height_m), e.wall_thickness_m !== void 0 && (t.wall_thickness_m = e.wall_thickness_m), e.north_angle_deg !== void 0 && (t.north_angle_deg = e.north_angle_deg), this.hass.callWS(t);
 	}
 	async deleteFloor(e) {
 		let t = await this.hass.callWS({
-			type: `${TN}/floor/delete`,
+			type: `${EP}/floor/delete`,
 			floor_id: e
 		}), n = this.floorBlueprintIds.get(e);
 		return n && (this.revokeBlueprintObjectUrl(n), this.floorBlueprintIds.delete(e)), this.syncFloorBlueprints(t), t;
 	}
 	async upsertFlower(e) {
 		let t = {
-			type: `${TN}/flower/upsert`,
+			type: `${EP}/flower/upsert`,
 			floor_id: e.floor_id,
 			name: e.name,
 			x: e.x,
@@ -43443,13 +43970,13 @@ var TN = "flower_management", EN = class {
 	}
 	async deleteFlower(e) {
 		return this.hass.callWS({
-			type: `${TN}/flower/delete`,
+			type: `${EP}/flower/delete`,
 			flower_id: e
 		});
 	}
 	async upsertPlaceable(e) {
 		let t = {
-			type: `${TN}/placeable/upsert`,
+			type: `${EP}/placeable/upsert`,
 			floor_id: e.floor_id,
 			x: e.x,
 			y: e.y
@@ -43458,41 +43985,41 @@ var TN = "flower_management", EN = class {
 	}
 	async deletePlaceable(e) {
 		return this.hass.callWS({
-			type: `${TN}/placeable/delete`,
+			type: `${EP}/placeable/delete`,
 			placeable_id: e
 		});
 	}
 	async waterFlower(e) {
 		let t = {
-			type: `${TN}/flower/water`,
+			type: `${EP}/flower/water`,
 			flower_id: e.flower_id
 		};
 		return e.timestamp !== void 0 && (t.timestamp = e.timestamp), e.note !== void 0 && (t.note = e.note), this.hass.callWS(t);
 	}
 	async unwaterFlower(e, t) {
 		return this.hass.callWS({
-			type: `${TN}/flower/unwater`,
+			type: `${EP}/flower/unwater`,
 			flower_id: e,
 			event_id: t
 		});
 	}
 	async snoozeFlower(e) {
 		let t = {
-			type: `${TN}/flower/snooze`,
+			type: `${EP}/flower/snooze`,
 			flower_id: e.flower_id
 		};
 		return e.days !== void 0 && (t.days = e.days), e.clear !== void 0 && (t.clear = e.clear), this.hass.callWS(t);
 	}
 	async waterFlowersBatch(e) {
 		let t = {
-			type: `${TN}/flower/water_batch`,
+			type: `${EP}/flower/water_batch`,
 			flower_ids: e.flower_ids
 		};
 		return e.timestamp !== void 0 && (t.timestamp = e.timestamp), e.note !== void 0 && (t.note = e.note), this.hass.callWS(t);
 	}
 	async unwaterFlowersBatch(e) {
 		return this.hass.callWS({
-			type: `${TN}/flower/unwater_batch`,
+			type: `${EP}/flower/unwater_batch`,
 			events: e
 		});
 	}
@@ -43507,7 +44034,7 @@ var TN = "flower_management", EN = class {
 	async uploadPhoto(e, t) {
 		let n = new FormData();
 		n.append("file", t);
-		let r = await this.authenticatedFetch(`/api/${TN}/flowers/${encodeURIComponent(e)}/photos`, {
+		let r = await this.authenticatedFetch(`/api/${EP}/flowers/${encodeURIComponent(e)}/photos`, {
 			method: "POST",
 			body: n
 		});
@@ -43517,13 +44044,13 @@ var TN = "flower_management", EN = class {
 	}
 	async updatePhoto(e) {
 		let t = {
-			type: `${TN}/photo/update`,
+			type: `${EP}/photo/update`,
 			photo_id: e.photo_id
 		};
 		return e.is_milestone !== void 0 && (t.is_milestone = e.is_milestone), e.milestone_label !== void 0 && (t.milestone_label = e.milestone_label), this.hass.callWS(t);
 	}
 	async deletePhoto(e) {
-		let t = await this.authenticatedFetch(`/api/${TN}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
+		let t = await this.authenticatedFetch(`/api/${EP}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
 		if (!t.ok) throw Error(`Photo delete failed (${t.status})`);
 		this.deletedPhotoIds.add(e);
 		for (let t of ["full", "thumb"]) {
@@ -43540,7 +44067,7 @@ var TN = "flower_management", EN = class {
 		let i = this.inFlightPhotoFetches.get(n);
 		if (i) return i;
 		let a = (async () => {
-			let r = await this.authenticatedFetch(`/api/${TN}/photos/${encodeURIComponent(e)}?size=${t}`);
+			let r = await this.authenticatedFetch(`/api/${EP}/photos/${encodeURIComponent(e)}?size=${t}`);
 			if (!r.ok) throw Error(`Failed to fetch photo (${r.status})`);
 			let i = await r.blob();
 			if (this.disposed || this.deletedPhotoIds.has(e)) throw Error(`Photo ${e} was deleted while loading`);
@@ -43564,7 +44091,7 @@ var TN = "flower_management", EN = class {
 	async uploadBlueprint(e, t) {
 		let n = new FormData();
 		n.append("file", t);
-		let r = await this.authenticatedFetch(`/api/${TN}/floors/${encodeURIComponent(e)}/blueprint`, {
+		let r = await this.authenticatedFetch(`/api/${EP}/floors/${encodeURIComponent(e)}/blueprint`, {
 			method: "POST",
 			body: n
 		});
@@ -43579,7 +44106,7 @@ var TN = "flower_management", EN = class {
 		let n = this.inFlightBlueprintFetches.get(e);
 		if (n) return n;
 		let r = (async () => {
-			let t = await this.authenticatedFetch(`/api/${TN}/blueprints/${encodeURIComponent(e)}`);
+			let t = await this.authenticatedFetch(`/api/${EP}/blueprints/${encodeURIComponent(e)}`);
 			if (!t.ok) throw Error(`Failed to fetch blueprint (${t.status})`);
 			let n = await t.blob();
 			if (this.disposed || this.deletedBlueprintIds.has(e)) throw Error(`Blueprint ${e} was deleted while loading`);
@@ -43597,7 +44124,7 @@ var TN = "flower_management", EN = class {
 	}
 	async updateBlueprint(e) {
 		let t = {
-			type: `${TN}/update_blueprint`,
+			type: `${EP}/update_blueprint`,
 			floor_id: e.floor_id
 		};
 		e.meters_per_px !== void 0 && (t.meters_per_px = e.meters_per_px), e.offset_x_m !== void 0 && (t.offset_x_m = e.offset_x_m), e.offset_y_m !== void 0 && (t.offset_y_m = e.offset_y_m), e.rotation_deg !== void 0 && (t.rotation_deg = e.rotation_deg), e.opacity !== void 0 && (t.opacity = e.opacity), e.visible !== void 0 && (t.visible = e.visible), e.locked !== void 0 && (t.locked = e.locked), e.calibrated !== void 0 && (t.calibrated = e.calibrated);
@@ -43605,14 +44132,14 @@ var TN = "flower_management", EN = class {
 		return this.syncFloorBlueprints(n), n;
 	}
 	async deleteBlueprint(e) {
-		let t = await this.authenticatedFetch(`/api/${TN}/floors/${encodeURIComponent(e)}/blueprint`, { method: "DELETE" });
+		let t = await this.authenticatedFetch(`/api/${EP}/floors/${encodeURIComponent(e)}/blueprint`, { method: "DELETE" });
 		if (!t.ok) throw Error(`Blueprint delete failed (${t.status})`);
 		let n = this.floorBlueprintIds.get(e);
 		n && (this.revokeBlueprintObjectUrl(n), this.floorBlueprintIds.delete(e));
 	}
 	async askAi(e) {
 		return this.hass.callWS({
-			type: `${TN}/flower/ask_ai`,
+			type: `${EP}/flower/ask_ai`,
 			flower_id: e.flower_id,
 			language: e.language,
 			apply_care_info: e.apply_care_info ?? !0
@@ -43672,7 +44199,7 @@ var TN = "flower_management", EN = class {
 			return r === i ? t.friendly_name.localeCompare(n.friendly_name) : r - i;
 		});
 	}
-}, eP = ":host{width:100%;height:calc(100vh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));height:calc(100dvh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-emerald:#2e7d4f;--fm-emerald-soft:#2e7d4f1f;--fm-emerald-contrast:#fff;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e7d4f;--fm-status-ok-bg:#2e7d4f1f;--fm-status-due:#b86e00;--fm-status-due-bg:#b86e0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-emerald:#4caf76;--fm-emerald-soft:#4caf7629;--fm-emerald-contrast:#0d1510;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4caf76;--fm-status-ok-bg:#4caf7629;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root[data-theme=light][data-palette=emerald]{--fm-bg:#f4f6f4;--fm-surface:#fff;--fm-surface-elevated:#eef2ee;--fm-text:#1b241d;--fm-text-muted:#5c6b5f;--fm-divider:#1b241d1f}.fm-root[data-theme=dark][data-palette=emerald]{--fm-bg:#111614;--fm-surface:#1a211e;--fm-surface-elevated:#232d28;--fm-text:#ebf2ec;--fm-text-muted:#9fb0a3;--fm-divider:#ebf2ec24}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-load-error{border-style:solid;border-color:var(--fm-status-overdue-bg);flex-direction:column;align-items:center;gap:10px;max-width:420px;margin:32px auto;display:flex}.fm-load-error-title{color:var(--fm-text);margin:0;font-size:15px;font-weight:600}.fm-load-error-detail{color:var(--fm-status-overdue);margin:0;font-size:13px}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-root *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--fm-text-muted) 40%, transparent) transparent}.fm-root ::-webkit-scrollbar{width:6px;height:6px}.fm-root ::-webkit-scrollbar-track{background:0 0}.fm-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--fm-text-muted) 38%, transparent);border-radius:999px}.fm-root ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--fm-emerald) 65%, var(--fm-text-muted))}.fm-root ::-webkit-scrollbar-corner{background:0 0;display:none}.fm-root ::-webkit-scrollbar-button{background:0 0;display:none}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);min-height:52px;box-shadow:var(--fm-shadow);z-index:40;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;display:flex;position:relative;overflow:visible}.fm-topbar-left,.fm-topbar-right{flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;display:flex}.fm-topbar-left{flex:auto}.fm-topbar-right{flex:none}.fm-brand{letter-spacing:-.01em;white-space:nowrap;flex-shrink:0;align-items:center;gap:7px;font-size:14px;font-weight:650;display:inline-flex}.fm-brand-title{white-space:nowrap}@media (width<=1020px){.fm-brand-title{display:none}}.fm-menu-btn{width:34px;height:34px;color:var(--fm-text);cursor:pointer;background:0 0;border:none;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;margin-left:-4px;padding:0;transition:background .15s;display:inline-flex}.fm-menu-btn:hover{background:var(--fm-surface-elevated)}.fm-menu-btn:active{background:var(--fm-divider)}.fm-brand-icon{color:var(--fm-emerald);flex-shrink:0;align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:600}@media (width<=1120px){.fm-dev-badge{display:none}}@media (width<=900px){.fm-topbar{gap:6px;padding:6px 10px}.fm-topbar-left,.fm-topbar-right{gap:5px}.fm-tab{gap:4px;padding:5px 7px;font-size:12px}.fm-floor-trigger{max-width:150px;padding:5px 8px;font-size:12px}.fm-due-pill{padding:4px 8px;font-size:11px}}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-shrink:0;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:5px;padding:5px 10px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-tab-badge{background:var(--fm-status-due-bg);min-width:18px;height:18px;color:var(--fm-status-due);border-radius:999px;justify-content:center;align-items:center;padding:0 5px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-tab-badge-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-tab[aria-selected=true] .fm-tab-badge{color:#fff;background:#ffffff3d}.fm-due-pill{white-space:nowrap;cursor:pointer;border:1px solid #0000;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:650;transition:opacity .15s,border-color .15s;display:inline-flex}.fm-due-pill:hover{opacity:.9}.fm-due-pill-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-due-pill-due_soon{background:var(--fm-status-due-bg);color:var(--fm-status-due);border-color:var(--fm-status-due-bg)}.fm-due-pill-count,.fm-bottom-nav{display:none}.fm-editor-host{flex-direction:column;flex:auto;min-height:0;display:flex;position:relative;overflow:hidden}.fm-starter-card{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:25;border-radius:12px;flex-direction:column;gap:8px;width:248px;max-width:calc(100% - 32px);padding:12px 14px;display:flex;position:absolute;bottom:70px;left:16px;box-shadow:0 10px 24px #00000024,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-starter-card{box-shadow:0 12px 28px #00000073,0 2px 6px #0000004d}.fm-starter-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-starter-heading{align-items:center;gap:8px;display:inline-flex}.fm-starter-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-starter-progress{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}.fm-starter-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-starter-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-starter-list{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}.fm-starter-step{color:var(--fm-text);align-items:center;gap:8px;font-size:12.5px;display:flex}.fm-starter-step-icon{width:18px;height:18px;color:var(--fm-text-muted);background:var(--fm-surface-elevated);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-starter-step-done .fm-starter-step-icon{color:var(--fm-emerald-contrast);background:var(--fm-emerald)}.fm-starter-step-done .fm-starter-step-label{color:var(--fm-text-muted);text-decoration:line-through}@media (width<=767px){.fm-desktop-only{display:none!important}.fm-topbar{grid-template-columns:minmax(36px,1fr) auto minmax(36px,1fr);align-items:center;gap:8px;min-height:48px;padding:6px 10px;display:grid}.fm-topbar-left{flex:initial;justify-content:flex-start}.fm-topbar-right{display:contents}.fm-floor-switcher{grid-column:2;justify-self:center}.fm-floor-trigger{max-width:180px;padding:5px 10px;font-size:13px}.fm-due-pill{grid-column:3;justify-self:end;padding:5px 9px;font-size:12px}.fm-due-pill-text{display:none}.fm-due-pill-count{display:inline}.fm-bottom-nav{background:var(--fm-surface);border-top:1px solid var(--fm-divider);padding:6px 8px calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:35;flex-shrink:0;grid-template-columns:repeat(3,1fr);display:grid}.fm-bottom-tab{min-height:44px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:10px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px 8px;font-size:11px;font-weight:600;transition:color .15s,background .15s;display:flex}.fm-bottom-tab[aria-selected=true]{color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-bottom-tab-icon{justify-content:center;align-items:center;display:inline-flex;position:relative}.fm-bottom-badge{text-align:center;background:var(--fm-status-due);color:#111614;border-radius:999px;min-width:16px;height:16px;padding:0 4px;font-size:10px;font-weight:700;line-height:16px;position:absolute;top:-4px;right:-10px}.fm-bottom-badge-overdue{background:var(--fm-status-overdue);color:#fff}.fm-starter-card{width:auto;max-width:none;bottom:62px;left:10px;right:10px}}.fm-floor-switcher{flex-shrink:0;align-items:center;display:inline-flex;position:relative}.fm-floor-trigger{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);max-width:210px;color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:5px 10px;font-size:13px;font-weight:550;transition:border-color .15s,background .15s;display:inline-flex}.fm-floor-trigger:hover,.fm-floor-trigger[aria-expanded=true]{border-color:var(--fm-emerald)}.fm-floor-trigger-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-floor-trigger-label{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .15s}.fm-floor-chevron-open{transform:rotate(180deg)}.fm-floor-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:60;border-radius:12px;flex-direction:column;gap:2px;min-width:256px;max-width:min(320px,100vw - 24px);padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 12px 28px #0000002e,0 2px 6px #00000014}.fm-root[data-theme=dark] .fm-floor-popover{box-shadow:0 14px 32px #00000080,0 2px 8px #00000059}.fm-floor-list{flex-direction:column;gap:2px;max-height:280px;display:flex;overflow-y:auto}.fm-floor-item{border-radius:8px;align-items:center;gap:2px;padding-right:4px;display:flex}.fm-floor-item:hover{background:var(--fm-surface-elevated)}.fm-floor-item-active{background:var(--fm-emerald-soft)}.fm-floor-option{min-width:0;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:8px;flex:auto;align-items:center;gap:8px;padding:7px 8px;font-size:13px;font-weight:500;display:flex}.fm-floor-option:hover{background:var(--fm-surface-elevated)}.fm-floor-item .fm-floor-option:hover{background:0 0}.fm-floor-option-active,.fm-floor-item-active .fm-floor-option{color:var(--fm-emerald);font-weight:600}.fm-floor-option-active{background:var(--fm-emerald-soft)}.fm-floor-check{width:16px;height:16px;color:var(--fm-emerald);flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-floor-option-name{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-item-actions{flex-shrink:0;align-items:center;gap:2px;display:inline-flex}.fm-floor-action-btn{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:background .12s,color .12s;display:inline-flex}.fm-floor-action-btn:hover:not(:disabled){background:var(--fm-divider);color:var(--fm-text)}.fm-floor-action-danger:hover:not(:disabled){background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-floor-action-btn:disabled{opacity:.35;cursor:not-allowed}.fm-floor-inline-edit{align-items:center;gap:4px;padding:4px;display:flex}.fm-floor-rename-input{flex:auto;min-width:0;padding:5px 8px;font-size:13px}.fm-floor-confirm-delete{background:var(--fm-status-overdue-bg);border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-floor-confirm-text{color:var(--fm-status-overdue);white-space:nowrap;font-size:12px;font-weight:600}.fm-floor-confirm-actions{flex-shrink:0;align-items:center;gap:4px;display:inline-flex}.fm-floor-confirm-btn{padding:4px 8px;font-size:11px;font-weight:600}.fm-floor-popover-divider{background:var(--fm-divider);height:1px;margin:4px}.fm-floor-add-btn{width:100%;color:var(--fm-emerald);cursor:pointer;background:0 0;border:none;border-radius:8px;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:600;transition:background .12s;display:flex}.fm-floor-add-btn:hover{background:var(--fm-emerald-soft)}@media (width<=767px){.fm-floor-popover{min-width:0;max-width:none;position:fixed;top:52px;left:12px;right:12px}}.fm-lang-btn{white-space:nowrap;padding:5px 7px;font-size:11px;font-weight:650}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-emerald)}.fm-btn-primary{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-careview{align-items:center;padding:20px 20px 32px;overflow-y:auto}.fm-careview-shell{grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:20px;width:100%;max-width:1120px;display:grid}.fm-careview-sidebar{flex-direction:column;gap:16px;display:flex;position:sticky;top:0}.fm-care-forecast-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-forecast-header{align-items:center;gap:8px;display:flex}.fm-care-forecast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-forecast-header h2{color:var(--fm-text);margin:0;font-size:14.5px;font-weight:700}.fm-care-forecast-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;display:grid}.fm-care-forecast-day{color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;transition:background .14s,border-color .14s;display:flex}.fm-care-forecast-day:hover{background:var(--fm-surface-elevated)}.fm-care-forecast-day.is-today{background:var(--fm-emerald-soft);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-care-forecast-day.is-selected{border-color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-care-forecast-label{color:var(--fm-text-muted);white-space:nowrap;font-size:11px;font-weight:600}.fm-care-forecast-day.is-today .fm-care-forecast-label,.fm-care-forecast-day.is-selected .fm-care-forecast-label{color:var(--fm-emerald)}.fm-care-forecast-dots{min-height:14px;color:var(--fm-emerald);flex-direction:row;justify-content:center;align-items:center;gap:2px;display:inline-flex}.fm-care-forecast-dots.is-empty{color:var(--fm-text-muted)}.fm-care-forecast-empty-dot{background:var(--fm-divider);border-radius:50%;width:5px;height:5px}.fm-care-forecast-preview{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:10px;display:flex}.fm-care-forecast-preview-head{color:var(--fm-text);justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;display:flex}.fm-care-forecast-preview-count{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-care-forecast-preview-empty{color:var(--fm-text-muted);margin:0;font-size:12px}.fm-care-forecast-preview-list{flex-direction:column;gap:4px;max-height:220px;margin:0;padding:0;list-style:none;display:flex;overflow-y:auto}.fm-care-forecast-preview-item{background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;border-radius:8px;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;display:flex}.fm-care-forecast-preview-item:hover{background:var(--fm-emerald-soft)}.fm-care-forecast-preview-name{font-size:12.5px;font-weight:650}.fm-care-forecast-preview-species{color:var(--fm-text-muted);font-size:11px}.fm-careview-main{flex-direction:column;gap:16px;min-width:0;display:flex}.fm-careview-header{justify-content:space-between;align-items:flex-end;gap:12px;display:flex}.fm-careview-header h1{color:var(--fm-text);margin:0 0 2px;font-size:22px;font-weight:700}.fm-careview-header p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-chips{flex-wrap:wrap;gap:8px;display:flex}.fm-careview-chip{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:6px;padding:6px 12px;font-size:12.5px;font-weight:600;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-careview-chip:hover{border-color:var(--fm-emerald);color:var(--fm-text)}.fm-careview-chip-active{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-careview-chip-active:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-careview-chip-count{font-variant-numeric:tabular-nums;opacity:.9}.fm-care-autowatered{background:var(--fm-surface);border:1px solid color-mix(in srgb, var(--fm-emerald) 30%, var(--fm-divider));border-radius:12px;overflow:hidden}.fm-care-autowatered-toggle{background:var(--fm-emerald-soft);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;font-size:13px;font-weight:600;transition:filter .14s;display:flex}.fm-care-autowatered-toggle:hover{filter:brightness(.98)}.fm-care-autowatered-title{align-items:center;gap:7px;min-width:0;display:inline-flex}.fm-care-autowatered-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-autowatered-chevron{color:var(--fm-text-muted);flex-shrink:0}.fm-care-autowatered-list{border-top:1px solid var(--fm-divider);margin:0;padding:0;list-style:none}.fm-care-autowatered-row{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;display:flex}.fm-care-autowatered-row:last-child{border-bottom:none}.fm-care-autowatered-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex-direction:column;flex:auto;gap:2px;padding:0;display:flex}.fm-care-autowatered-row-main:hover .fm-care-autowatered-name{color:var(--fm-emerald)}.fm-care-autowatered-name{color:var(--fm-text);font-size:13.5px;font-weight:600;transition:color .14s}.fm-care-autowatered-meta{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;font-size:12px;display:flex}.fm-care-autowatered-undo{flex-shrink:0}.fm-careview-empty{background:var(--fm-surface);border:1px solid var(--fm-divider);text-align:center;border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:44px 24px;display:flex}.fm-careview-empty-icon{color:var(--fm-emerald)}.fm-careview-empty h2{color:var(--fm-text);margin:0;font-size:17px;font-weight:650}.fm-careview-empty p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-groups{flex-direction:column;gap:14px;display:flex}.fm-careview-group{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;overflow:hidden}.fm-careview-group-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;display:flex}.fm-careview-group-title-wrap{align-items:center;gap:7px;min-width:0;display:flex}.fm-careview-group-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-careview-group-title{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;margin:0;font-size:14.5px;font-weight:700;overflow:hidden}.fm-careview-group-sub{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;overflow:hidden}.fm-careview-group-floor{color:var(--fm-text-muted);background:var(--fm-surface-elevated);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 8px;font-size:11.5px;font-weight:600}.fm-careview-list{margin:0;padding:0;list-style:none}.fm-careview-row{border-bottom:1px solid var(--fm-divider);align-items:center;gap:12px;padding:12px 16px;display:flex}.fm-careview-row:last-child{border-bottom:none}.fm-careview-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex:auto;align-items:center;gap:12px;padding:0;display:flex}.fm-careview-row-main:hover .fm-careview-row-title{color:var(--fm-emerald)}.fm-careview-thumb{background:var(--fm-emerald-soft);width:44px;height:44px;color:var(--fm-emerald);border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-careview-thumb-img{object-fit:cover;width:100%;height:100%;display:block}.fm-careview-row-body{flex-direction:column;gap:4px;min-width:0;display:flex}.fm-careview-row-title-line{flex-wrap:wrap;align-items:baseline;gap:5px;min-width:0;display:flex}.fm-careview-row-title{color:var(--fm-text);font-size:14px;font-weight:650;transition:color .14s}.fm-careview-row-species{color:var(--fm-text-muted);font-size:12px}.fm-careview-row-meta{flex-wrap:wrap;align-items:center;gap:6px 8px;display:flex}.fm-careview-row-hint{color:var(--fm-text-muted);font-size:12px}.fm-careview-group-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-batch-btn{white-space:nowrap;color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 40%, var(--fm-divider));background:var(--fm-emerald-soft);border-radius:8px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-careview-batch-btn:hover:not(:disabled){border-color:var(--fm-emerald)}.fm-careview-row-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-snooze-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-snoozed{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider)}.fm-careview-water-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 13px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-careview-water-btn:disabled,.fm-careview-snooze-btn:disabled,.fm-careview-batch-btn:disabled{opacity:.65;cursor:wait}.fm-careview-toast{z-index:40;background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text);border-radius:12px;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 14px;font-size:13px;display:flex;position:fixed;bottom:24px;left:50%;transform:translate(-50%);box-shadow:0 10px 28px #0000002e}.fm-careview-toast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-careview-toast-msg{font-weight:550}.fm-careview-toast-undo{background:var(--fm-emerald-soft);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border:none;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700}.fm-careview-toast-undo:hover:not(:disabled){filter:brightness(.96)}.fm-careview-toast-close{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:4px;display:inline-flex}.fm-careview-toast-close:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}@media (width<=767px){.fm-careview{padding:14px 12px 24px}.fm-careview-shell{grid-template-columns:minmax(0,1fr);gap:16px}.fm-careview-sidebar{position:static}.fm-careview-header h1{font-size:20px}.fm-careview-group-header{flex-wrap:wrap;padding:10px 12px}.fm-careview-row{flex-wrap:wrap;gap:10px;padding:10px 12px}.fm-care-autowatered-toggle{padding:9px 12px}.fm-care-autowatered-row{padding:8px 12px}.fm-careview-row-main{flex-basis:100%}.fm-careview-row-actions{justify-content:flex-end;width:100%}.fm-careview-thumb{width:40px;height:40px}.fm-careview-water-btn{padding:7px 11px;font-size:12px}.fm-careview-toast{bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));padding:9px 12px;font-size:12.5px}}.fm-care-health-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-health-header{align-items:center;gap:8px;display:flex}.fm-care-health-icon{flex-shrink:0}.fm-care-health-icon.is-warn{color:#d97706}.fm-care-health-icon.is-ok{color:var(--fm-emerald)}.fm-care-health-icon.is-muted{color:var(--fm-text-muted)}.fm-care-health-header h2{color:var(--fm-text);flex:auto;margin:0;font-size:14.5px;font-weight:700}.fm-care-health-count{font-variant-numeric:tabular-nums;color:#b45309;background:#f59e0b29;border-radius:999px;padding:2px 7px;font-size:11.5px;font-weight:700}[data-theme=dark] .fm-care-health-icon.is-warn,[data-theme=dark] .fm-care-health-count{color:#fbbf24}.fm-care-health-list{flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;display:flex}.fm-care-health-item{background:color-mix(in srgb, #f59e0b 9%, var(--fm-surface));border:1px solid color-mix(in srgb, #f59e0b 32%, var(--fm-divider));border-radius:12px;flex-direction:column;gap:6px;padding:11px 12px;display:flex}.fm-care-health-item.is-critical{background:color-mix(in srgb, #f59e0b 13%, var(--fm-surface));border-color:color-mix(in srgb, #d97706 48%, var(--fm-divider))}.fm-care-health-item-head{justify-content:space-between;align-items:flex-start;gap:6px;display:flex}.fm-care-health-item-title{text-align:left;cursor:pointer;color:#92400e;background:0 0;border:none;flex:auto;min-width:0;padding:0;font-size:13px;line-height:1.35}[data-theme=dark] .fm-care-health-item-title{color:#fde68a}.fm-care-health-item-title:hover .fm-care-health-plant-name{text-decoration:underline}.fm-care-health-plant-name{font-weight:700}.fm-care-health-plant-loc{opacity:.88;font-weight:500}.fm-care-health-floor{background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text-muted);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 7px;font-size:10.5px;font-weight:600}.fm-care-health-reason{color:#78350f;margin:0;font-size:12px;line-height:1.4}[data-theme=dark] .fm-care-health-reason{color:#fcd34d}.fm-care-health-cta{background:var(--fm-surface);border-color:color-mix(in srgb, #d97706 30%, var(--fm-divider));color:var(--fm-text);border-radius:8px;align-self:flex-start;align-items:center;gap:5px;margin-top:2px;padding:6px 11px;font-size:12px;font-weight:650;display:inline-flex}.fm-care-health-cta:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-care-health-toggle{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:6px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-care-health-toggle:hover{color:var(--fm-text);border-color:var(--fm-emerald)}.fm-care-health-empty{color:var(--fm-text-muted);margin:0;font-size:12.5px;line-height:1.45}.fm-drawer-placement-banner{background:color-mix(in srgb, #f59e0b 11%, var(--fm-surface));border:1px solid color-mix(in srgb, #f59e0b 36%, var(--fm-divider));color:#78350f;border-radius:10px;align-items:center;gap:7px;margin:0 16px 10px;padding:7px 10px;font-size:12px;line-height:1.35;display:flex}.fm-drawer-placement-banner.is-critical{background:color-mix(in srgb, #f59e0b 15%, var(--fm-surface));border-color:color-mix(in srgb, #d97706 52%, var(--fm-divider))}[data-theme=dark] .fm-drawer-placement-banner{color:#fde68a}.fm-drawer-placement-banner-icon{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-drawer-placement-banner-icon{color:#fbbf24}.fm-drawer-placement-banner-text{flex:auto;min-width:0;font-weight:550}.fm-drawer-placement-banner-cta{border:1px solid color-mix(in srgb, #d97706 38%, var(--fm-divider));background:var(--fm-surface);color:var(--fm-text);cursor:pointer;white-space:nowrap;border-radius:7px;flex-shrink:0;align-items:center;gap:4px;padding:4px 8px;font-size:11.5px;font-weight:650;display:inline-flex}.fm-drawer-placement-banner-cta:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-sunlight-card .fm-drawer-section-header{flex-wrap:wrap}.fm-sunlight-header-actions{flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;display:inline-flex}.fm-spot-finder-shortcut{color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 38%, var(--fm-divider));background:var(--fm-emerald-soft)}.fm-spot-finder-shortcut:hover{border-color:var(--fm-emerald)}.fm-spot-match-badge{font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px;align-items:center;padding:2px 8px;font-size:11px;font-weight:700;display:inline-flex}.fm-spot-match-great{background:var(--fm-emerald-soft);color:var(--fm-emerald);border:1px solid color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-spot-match-good{color:#15803d;background:#16a34a1f;border:1px solid #16a34a4d}.fm-spot-match-fair{color:#b45309;background:#f59e0b26;border:1px solid #f59e0b5c}.fm-spot-match-poor{color:#b91c1c;background:#ef444421;border:1px solid #ef444457}[data-theme=dark] .fm-spot-match-good{color:#86efac}[data-theme=dark] .fm-spot-match-fair{color:#fbbf24}[data-theme=dark] .fm-spot-match-poor{color:#fca5a5}@media (width<=767px){.fm-drawer-placement-banner{flex-wrap:wrap;margin:0 12px 8px}}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-rail{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;align-items:center;gap:6px;width:64px;max-height:calc(100% - 88px);padding:8px 6px;display:flex;position:absolute;top:16px;left:16px;overflow:hidden auto;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-editor-rail,.fm-root[data-theme=dark] .fm-editor-subpill,.fm-root[data-theme=dark] .fm-exact-room-popover,.fm-root[data-theme=dark] .fm-canvas-pill,.fm-root[data-theme=dark] .fm-furniture-catalog-bar{box-shadow:0 10px 28px #00000070,0 2px 6px #00000047}.fm-rail-group{flex-direction:column;align-items:center;gap:4px;width:100%;display:flex}.fm-rail-group-label{letter-spacing:.01em;color:var(--fm-text-muted);text-overflow:ellipsis;white-space:nowrap;-webkit-user-select:none;user-select:none;max-width:100%;padding:1px 0 2px;font-size:9.5px;font-weight:600;line-height:1.2;overflow:hidden}.fm-rail-divider{background:var(--fm-divider);flex-shrink:0;width:28px;height:1px}.fm-rail-btn{width:38px;height:38px;color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-rail-btn:hover{background:var(--fm-surface-elevated)}.fm-rail-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:var(--fm-emerald)}.fm-rail-btn-label{display:none}.fm-editor-subpill-anchor{z-index:21;pointer-events:none;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 108px);display:flex;position:absolute;top:16px;left:92px}.fm-editor-subpill-anchor>*{pointer-events:auto}.fm-room-subpill-wrap{flex-direction:column;align-items:flex-start;gap:8px;display:flex;position:relative}.fm-editor-subpill{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:4px;max-width:100%;padding:4px;display:inline-flex;overflow-x:auto;box-shadow:0 8px 22px #0000001f,0 2px 6px #0000000f}.fm-subpill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:18px;margin:0 2px}.fm-subpill-btn{height:30px;color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:8px;flex-shrink:0;align-items:center;gap:5px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-subpill-btn:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-subpill-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-exact-room-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:248px;max-width:calc(100vw - 32px);padding:12px;display:flex;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-exact-room-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-exact-room-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-exact-room-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-exact-room-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-live-length-floating{z-index:22;pointer-events:none;position:absolute;top:14px;left:50%;transform:translate(-50%)}.fm-live-length-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;display:inline-block;box-shadow:0 6px 18px #0000002e}.fm-canvas-pill{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:3px;padding:4px 6px;display:inline-flex;position:absolute;bottom:16px;left:16px;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-canvas-pill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:20px;margin:0 3px}.fm-canvas-pill-zoom{align-items:center;gap:2px;display:inline-flex}.fm-canvas-pill-btn{height:32px;color:var(--fm-text);cursor:pointer;white-space:nowrap;background:0 0;border:1px solid #0000;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-canvas-pill-icon{width:32px;padding:0}.fm-canvas-pill-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-canvas-pill-btn:disabled{opacity:.38;cursor:default}.fm-canvas-pill-snap.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;font-variant-numeric:tabular-nums;min-width:40px;font-size:12px;font-weight:600}@media (width<=767px){.fm-editor-rail{scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-direction:row;align-items:center;gap:4px;width:auto;max-width:calc(100% - 16px);max-height:none;padding:5px 6px;inset:auto 8px 8px;overflow:auto hidden}.fm-editor-rail::-webkit-scrollbar{display:none}.fm-rail-group{flex-direction:row;flex-shrink:0;gap:4px;width:auto}.fm-rail-group-label{display:none}.fm-rail-divider{width:1px;height:22px;margin:0 2px}.fm-rail-btn{border-radius:9px;gap:5px;width:auto;height:34px;padding:0 10px}.fm-rail-btn svg{width:15px;height:15px}.fm-rail-btn-label{white-space:nowrap;font-size:12px;display:inline}.fm-editor-subpill-anchor{max-width:calc(100% - 16px);inset:auto 8px 64px}.fm-room-subpill-wrap{flex-direction:column-reverse;width:100%}.fm-exact-room-popover{width:100%;max-width:280px}.fm-canvas-pill{border-radius:10px;gap:2px;padding:3px 4px;top:10px;bottom:auto;left:10px}.fm-canvas-pill-btn{height:30px;padding:0 7px}.fm-canvas-pill-icon{width:30px;padding:0}.fm-canvas-pill-snap-label,.fm-canvas-pill-zoom{display:none}.fm-live-length-floating{top:52px}}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-compass-widget{z-index:19;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;transition:right .2s;display:flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}@media (width>=768px){.fm-canvas-wrap.is-inspector-open .fm-compass-widget{right:326px}}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=767px){.fm-compass-widget{gap:6px;padding:4px 6px;top:10px;right:10px}.fm-compass-dial{width:40px;height:40px}}.fm-visually-hidden{clip:rect(0, 0, 0, 0);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.fm-blueprint-layer.is-draggable{cursor:move}.fm-blueprint-image{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}.fm-blueprint-unlocked-outline{stroke:var(--fm-emerald);stroke-width:2px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}.fm-canvas-pill.is-popover-open{z-index:26}.fm-blueprint-pill-anchor{align-items:center;display:inline-flex;position:static}.fm-canvas-pill-blueprint{position:relative}.fm-canvas-pill-blueprint.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-blueprint-pill-dot{border:1px solid var(--fm-surface);border-radius:50%;width:6px;height:6px;position:absolute;top:4px;right:4px}.fm-blueprint-pill-dot.is-calibrated{background:var(--fm-emerald)}.fm-blueprint-pill-dot.is-uncalibrated{background:var(--fm-status-due-soon,#d97706)}.fm-blueprint-popover{z-index:26;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:288px;max-width:calc(100vw - 24px);padding:12px;display:flex;position:absolute;bottom:calc(100% + 8px);left:0;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-blueprint-popover-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-blueprint-popover-title-wrap{align-items:center;gap:6px;min-width:0;display:inline-flex}.fm-blueprint-popover-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-blueprint-badge{white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:700}.fm-blueprint-badge-warn{background:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 16%, transparent);color:var(--fm-status-due-soon,#d97706)}.fm-blueprint-popover-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;flex-shrink:0;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-blueprint-popover-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-blueprint-error{background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 12%, transparent);color:var(--fm-status-overdue,#dc2626);border-radius:8px;padding:6px 8px;font-size:11px;font-weight:500}.fm-blueprint-empty{flex-direction:column;gap:10px;display:flex}.fm-blueprint-hint{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-blueprint-upload-btn{justify-content:center;width:100%}.fm-blueprint-controls{flex-direction:column;gap:10px;display:flex}.fm-blueprint-quick-row{grid-template-columns:1fr 1fr auto;gap:6px;display:grid}.fm-blueprint-toggle-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:0;height:30px;color:var(--fm-text);cursor:pointer;white-space:nowrap;border-radius:8px;justify-content:center;align-items:center;gap:4px;padding:0 6px;font-size:11.5px;font-weight:600;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-blueprint-toggle-btn:hover{border-color:var(--fm-emerald)}.fm-blueprint-toggle-btn.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 40%, transparent)}.fm-blueprint-toggle-btn.is-unlocked{background:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 14%, transparent);color:var(--fm-status-due-soon,#d97706);border-color:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 38%, transparent)}.fm-blueprint-slider-field{flex-direction:column;gap:5px;display:flex}.fm-blueprint-slider-label{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;display:flex}.fm-blueprint-slider-value{font-variant-numeric:tabular-nums;color:var(--fm-text)}.fm-blueprint-slider{width:100%;accent-color:var(--fm-emerald);cursor:pointer}.fm-blueprint-drag-hint{color:var(--fm-emerald);margin:0;font-size:11px;line-height:1.35}.fm-blueprint-calibrate-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:32px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:6px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,border-color .14s;display:inline-flex}.fm-blueprint-calibrate-btn:hover:not(:disabled){border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-blueprint-calibrate-btn.is-attention:not(:disabled){border-color:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 45%, transparent)}.fm-blueprint-calibrate-btn:disabled{opacity:.55;cursor:not-allowed}.fm-blueprint-calibrate-dot{background:var(--fm-status-due-soon,#d97706);border-radius:50%;flex-shrink:0;width:6px;height:6px}.fm-blueprint-footer-row{border-top:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:6px;padding-top:8px;display:flex}.fm-blueprint-confirm-row{align-items:center;gap:6px;width:100%;display:flex}.fm-blueprint-confirm-text{color:var(--fm-text);margin-right:auto;font-size:11.5px;font-weight:600}.fm-blueprint-action-btn{border:1px solid var(--fm-divider);height:28px;color:var(--fm-text);cursor:pointer;background:0 0;border-radius:7px;flex:1;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-blueprint-action-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-blueprint-action-btn:disabled{opacity:.45;cursor:default}.fm-blueprint-danger-btn{color:var(--fm-status-overdue,#dc2626);border-color:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 30%, transparent)}.fm-blueprint-danger-btn:hover:not(:disabled){background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 10%, transparent)}.fm-starter-blueprint-btn{border:1px dashed color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider));background:var(--fm-emerald-soft);width:100%;height:30px;color:var(--fm-emerald);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:6px;margin-top:10px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,border-color .14s;display:inline-flex}.fm-starter-blueprint-btn:hover{border-color:var(--fm-emerald)}@media (width<=767px){.fm-blueprint-popover{width:272px;top:calc(100% + 8px);bottom:auto;left:0}}.fm-canvas-layers-disabled,.fm-canvas-layers-disabled *{pointer-events:none!important}.fm-cursor-calibrate{cursor:crosshair}.fm-cal-line-halo{stroke:var(--fm-surface);stroke-width:5px;stroke-linecap:round;opacity:.9}.fm-cal-line{stroke:var(--fm-emerald);stroke-width:2.5px;stroke-dasharray:6 4;stroke-linecap:round}.fm-cal-line.is-confirmed{stroke-dasharray:none}.fm-cal-crosshair{stroke:var(--fm-emerald);stroke-width:1.75px;stroke-linecap:round}.fm-cal-handle.is-draggable{cursor:grab}.fm-cal-handle.is-draggable:active{cursor:grabbing}.fm-cal-handle-ring{fill:var(--fm-surface);stroke:var(--fm-emerald);stroke-width:2.25px}.fm-cal-handle-core{fill:var(--fm-emerald)}.fm-cal-badge-bg{fill:var(--fm-emerald);stroke:var(--fm-surface);stroke-width:1.5px}.fm-cal-badge-text{fill:var(--fm-emerald-contrast);font-size:10px;font-weight:800}.fm-cal-pill-bg{fill:var(--fm-surface);stroke:var(--fm-emerald);stroke-width:1.25px}.fm-cal-pill-text{fill:var(--fm-text);font-variant-numeric:tabular-nums;font-size:11px;font-weight:700}.fm-calibration-bar{z-index:24;background:var(--fm-surface);border:1px solid color-mix(in srgb, var(--fm-emerald) 42%, var(--fm-divider));border-radius:12px;flex-direction:column;gap:6px;max-width:calc(100% - 32px);padding:7px 10px;display:flex;position:absolute;top:14px;left:50%;transform:translate(-50%);box-shadow:0 10px 26px #00000029,0 2px 6px #00000014}.fm-calibration-bar-main{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.fm-calibration-step-badge{background:var(--fm-emerald-soft);color:var(--fm-emerald);font-variant-numeric:tabular-nums;border-radius:999px;flex-shrink:0;align-items:center;gap:4px;padding:3px 8px;font-size:11px;font-weight:700;display:inline-flex}.fm-calibration-prompt{color:var(--fm-text);font-size:12.5px;font-weight:600}.fm-calibration-form{flex-wrap:wrap;align-items:center;gap:6px;display:inline-flex}.fm-calibration-input-wrap{align-items:center;gap:5px;display:inline-flex}.fm-calibration-input-label{color:var(--fm-text-muted);font-size:12px;font-weight:600}.fm-calibration-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:84px;height:30px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;appearance:textfield;border-radius:8px;padding:0 8px;font-size:13px;font-weight:600}.fm-calibration-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.fm-calibration-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.fm-calibration-input:focus{border-color:var(--fm-emerald);outline:none}.fm-calibration-unit{color:var(--fm-text-muted);font-size:12px;font-weight:600}.fm-calibration-apply-btn{height:30px;padding:0 11px;font-size:12px}.fm-calibration-actions{align-items:center;gap:4px;margin-left:auto;display:inline-flex}.fm-calibration-icon-btn{border:1px solid var(--fm-divider);width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border-radius:8px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-calibration-icon-btn:hover:not(:disabled){background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-calibration-icon-btn:disabled{opacity:.45;cursor:default}.fm-calibration-error{background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 12%, transparent);color:var(--fm-status-overdue,#dc2626);border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:500}@media (width<=767px){.fm-calibration-bar{max-width:none;padding:7px 9px;top:66px;left:10px;right:10px;transform:none}.fm-calibration-prompt{font-size:12px}.fm-calibration-input-label{display:none}}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px}.fm-flower-selected-ring{fill:none;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:4 3;opacity:.9}.fm-touch-hit{fill:#0000;stroke:none;pointer-events:all}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-furniture-catalog-bar{width:var(--fm-catalog-width,540px);background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:6px;max-width:100%;padding:8px 10px 14px;display:flex;position:relative;box-shadow:0 10px 26px #00000024,0 2px 6px #0000000f}.fm-furniture-catalog-bar.is-resizing{-webkit-user-select:none;user-select:none;border-color:var(--fm-emerald)}.fm-furniture-catalog-cats{flex-wrap:nowrap;gap:4px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-cats .fm-btn{white-space:nowrap;flex-shrink:0}.fm-furniture-catalog-items{gap:8px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-items.is-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));align-content:start;gap:8px;max-height:calc(100vh - 210px);padding-bottom:14px;padding-right:4px;display:grid;overflow:hidden auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;height:86px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;justify-content:center;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-resize-footer{pointer-events:none;align-items:center;gap:5px;display:inline-flex;position:absolute;bottom:3px;right:3px}.fm-catalog-size-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;line-height:1.4;box-shadow:0 2px 8px #0003}.fm-catalog-resize-handle{pointer-events:auto;width:22px;height:22px;color:var(--fm-text-muted);cursor:nwse-resize;touch-action:none;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:color .14s,background .14s;display:inline-flex}.fm-catalog-resize-handle:hover,.fm-furniture-catalog-bar.is-resizing .fm-catalog-resize-handle{color:var(--fm-emerald);background:var(--fm-surface-elevated)}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}@media (width<=767px){.fm-furniture-catalog-bar{width:100%;padding:8px 8px 6px}.fm-furniture-catalog-cats{margin-right:32px}.fm-furniture-catalog-items.is-grid{max-height:calc(100dvh - 260px);padding-bottom:4px}.fm-catalog-resize-footer{top:6px;bottom:auto;right:6px}.fm-catalog-resize-handle{cursor:ns-resize;width:26px;height:26px}.fm-catalog-resize-handle svg{transform:scaleY(-1)}}.fm-inspector{z-index:25;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;width:300px;max-width:calc(100% - 28px);display:flex;position:absolute;top:14px;bottom:14px;right:14px;overflow:hidden;box-shadow:0 12px 30px #00000029,0 2px 8px #00000014}.fm-root[data-theme=dark] .fm-inspector{box-shadow:0 14px 36px #00000080,0 2px 8px #00000052}.fm-inspector-topbar{border-bottom:1px solid var(--fm-divider);background:var(--fm-surface);flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 16px;display:flex}.fm-inspector-topbar-title{color:var(--fm-text);letter-spacing:.01em;font-size:13px;font-weight:700}.fm-inspector-close{width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .14s,color .14s;display:inline-flex}.fm-inspector-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-inspector-body{flex-direction:column;flex:auto;min-height:0;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-section:last-child{border-bottom:none}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}@media (width<=767px){.fm-inspector{z-index:28;border-bottom:none;border-left:none;border-right:none;border-radius:16px 16px 0 0;width:100%;max-width:none;height:50%;max-height:calc(100% - 56px);inset:auto 0 0;box-shadow:0 -10px 28px #00000038}}.fm-opening-status-wrap{align-items:center;gap:6px;display:inline-flex}.fm-opening-state-source{color:var(--fm-text-secondary);font-size:11px}.fm-drawer-backdrop{z-index:65;background:#00000061;justify-content:flex-end;animation:.18s ease-out fm-backdrop-fade-in;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-surface);width:clamp(360px,32vw,460px);max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;animation:.22s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-right;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000038}.fm-drawer-sheet-handle{display:none}@keyframes fm-backdrop-fade-in{0%{background-color:#0000}to{background-color:#00000061}}@keyframes fm-backdrop-fade-in-mobile{0%{background-color:#0000}to{background-color:#00000075}}@keyframes fm-drawer-slide-in-right{0%{transform:translate(28px)}to{transform:translate(0)}}@keyframes fm-drawer-slide-in-up{0%{transform:translateY(32px)}to{transform:translateY(0)}}.fm-drawer-sticky-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;gap:12px;padding:14px 16px 0;display:flex}.fm-drawer-hero{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-shrink:0;width:100%;height:150px;position:relative;overflow:hidden}.fm-drawer-hero-photo-btn{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-drawer-hero-photo-btn:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-drawer-hero-photo-btn img{object-fit:cover;width:100%;height:100%;display:block}.fm-drawer-hero-expand{color:#fff;opacity:0;background:#0f14119e;border-radius:8px;justify-content:center;align-items:center;width:26px;height:26px;transition:opacity .15s;display:inline-flex;position:absolute;bottom:8px;left:8px}.fm-drawer-hero-photo-btn:hover .fm-drawer-hero-expand,.fm-drawer-hero-photo-btn:focus-visible .fm-drawer-hero-expand{opacity:1}.fm-drawer-hero-camera-btn{color:#fff;cursor:pointer;background:#0f1411ad;border:1px solid #ffffff47;border-radius:999px;justify-content:center;align-items:center;width:30px;height:30px;transition:background .15s;display:inline-flex;position:absolute;bottom:8px;right:8px}.fm-drawer-hero-camera-btn:hover:not(:disabled),.fm-drawer-hero-camera-btn:focus-visible{background:#0f1411e0;outline:none}.fm-drawer-hero-empty{border:1px dashed var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:12px;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:13px;font-weight:600;transition:border-color .15s,color .15s,background .15s;display:flex}.fm-drawer-hero-empty:hover:not(:disabled),.fm-drawer-hero-empty:focus-visible{border-color:var(--fm-primary);color:var(--fm-primary);background:var(--fm-emerald-soft);outline:none}.fm-drawer-close-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);width:30px;height:30px;color:var(--fm-text);cursor:pointer;z-index:2;border-radius:999px;justify-content:center;align-items:center;transition:background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-drawer-close-btn:hover,.fm-drawer-close-btn:focus-visible{background:var(--fm-surface-elevated);outline:none}.fm-drawer-close-btn.is-over-photo{color:#fff;background:#0f1411ad;border-color:#ffffff47}.fm-drawer-close-btn.is-over-photo:hover,.fm-drawer-close-btn.is-over-photo:focus-visible{background:#0f1411e0}.fm-drawer-identity{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-drawer-identity-top{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-name-group{flex:auto;align-items:center;gap:4px;min-width:0;display:flex}.fm-drawer-title{text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow:hidden}.fm-drawer-edit-btn{opacity:.72;flex-shrink:0;width:26px;height:26px}.fm-drawer-edit-btn:hover,.fm-drawer-edit-btn:focus-visible{opacity:1}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;margin:0;font-size:12.5px;display:flex}.fm-drawer-species{font-style:italic}.fm-drawer-actions{align-items:center;gap:8px;display:flex}.fm-drawer-action-water{white-space:nowrap;border-radius:10px;flex:auto;justify-content:center;padding:8px 12px;font-weight:650}.fm-drawer-action-ai{white-space:nowrap;border-radius:10px;flex:none;padding:8px 12px}.fm-drawer-tabs{align-items:stretch;gap:4px;margin-top:2px;display:flex}.fm-drawer-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:0;border-bottom:2px solid #0000;flex:none;padding:8px 12px 10px;font-size:13px;font-weight:600;transition:color .15s,border-color .15s;position:relative}.fm-drawer-tab:hover{color:var(--fm-text)}.fm-drawer-tab:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px;border-radius:6px 6px 0 0}.fm-drawer-tab-active{color:var(--fm-primary);border-bottom-color:var(--fm-primary)}.fm-drawer-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--fm-bg);scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;flex:1;gap:14px;min-height:0;padding:14px 16px 28px;display:flex;overflow-y:auto}.fm-drawer-body::-webkit-scrollbar{width:6px}.fm-drawer-body::-webkit-scrollbar-track{background:0 0}.fm-drawer-body::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-drawer-climate-chip{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);color:var(--fm-text);font-variant-numeric:tabular-nums;border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-drawer-climate-item{align-items:center;gap:4px;display:inline-flex}.fm-drawer-setup-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-drawer-setup-actions{justify-content:flex-end;padding-top:4px;display:flex}@media (width<=767px){.fm-drawer-backdrop{background:#00000075;justify-content:center;align-items:flex-end;animation:.18s ease-out fm-backdrop-fade-in-mobile}.fm-drawer{border-left:0;border-top:1px solid var(--fm-divider);border-radius:18px 18px 0 0;width:100%;max-width:100%;height:92dvh;max-height:92dvh;animation:.24s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-up;box-shadow:0 -10px 36px #00000047}.fm-drawer-sheet-handle{background:var(--fm-divider);border-radius:999px;flex-shrink:0;width:38px;height:4px;margin:8px auto 2px;display:block}.fm-drawer-sticky-header{gap:10px;padding:0 14px}.fm-drawer-hero{height:136px}.fm-drawer-body{padding:12px 14px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));gap:12px}}@media (prefers-reduced-motion:reduce){.fm-drawer-backdrop,.fm-drawer{animation:none}}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{color:var(--fm-text);margin:0;font-size:13.5px;font-weight:650}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-suggestion-chip{border:1px dashed var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-text);cursor:pointer;border-radius:10px;align-self:flex-start;align-items:center;gap:6px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex}.fm-suggestion-chip:hover{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;gap:6px;max-height:264px;margin:0;padding:0 4px 0 0;list-style:none;display:flex;overflow-y:auto}.fm-history-list::-webkit-scrollbar{width:6px}.fm-history-list::-webkit-scrollbar-track{background:0 0}.fm-history-list::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-item .fm-btn{flex-shrink:0}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}.fm-spin{animation:.9s linear infinite fm-spin-kf}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-nfc-input-row{align-items:center;gap:6px;display:flex}.fm-nfc-input-row .fm-input{flex:auto;min-width:0}.fm-nfc-actions{flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;display:flex}.fm-nfc-listening{color:var(--fm-primary);align-items:center;gap:6px;margin-top:6px;font-size:12px;display:inline-flex}.fm-nfc-error{color:var(--fm-danger,#c62828);margin:4px 0 0;font-size:12px}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;align-items:center;gap:5px;padding:3px 8px;font-size:11px;font-weight:550;display:inline-flex}.fm-photo-date-pin{color:#f6c453}.fm-photo-toolbar{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-photo-toolbar-spacer{flex:auto}.fm-photo-mode-switch{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;align-items:center;gap:2px;padding:2px;display:inline-flex}.fm-photo-mode-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:0;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:background .15s,color .15s;display:inline-flex}.fm-photo-mode-btn:hover{color:var(--fm-text)}.fm-photo-mode-btn.is-active{background:var(--fm-surface);color:var(--fm-text);box-shadow:0 1px 2px #00000014}.fm-photo-upload-btn{white-space:nowrap;flex-shrink:0}.fm-photo-hero-btns{align-items:center;gap:6px;display:inline-flex}.fm-photo-pin-btn.is-pinned{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-photo-pin-btn.is-pinned:hover:not(:disabled){background:var(--fm-primary);border-color:var(--fm-primary);color:#fff;filter:brightness(.92)}.fm-photo-pin-btn:disabled{opacity:.45;cursor:not-allowed}.fm-milestone-label-row{align-items:center;gap:8px;display:flex}.fm-milestone-label-icon{color:var(--fm-primary);flex:none}.fm-milestone-label-input{flex:auto;min-width:0;font-size:12.5px}.fm-milestone-cap-hint{color:var(--fm-text-muted);margin:0;font-size:11.5px}.fm-milestones-section{flex-direction:column;gap:6px;display:flex}.fm-milestones-header,.fm-photo-group-header{color:var(--fm-text-muted);align-items:center;gap:6px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-photo-thumb-milestone{border-color:color-mix(in srgb, var(--fm-primary) 40%, transparent)}.fm-photo-thumb-milestone.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-pin-badge{background:var(--fm-primary);color:#fff;border-radius:999px;justify-content:center;align-items:center;width:18px;height:18px;display:inline-flex;position:absolute;top:4px;left:4px;box-shadow:0 1px 4px #0000004d}.fm-compare-wrap{flex-direction:column;gap:10px;display:flex}.fm-compare-stage{aspect-ratio:16/10;background:var(--fm-surface-elevated);touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize;border-radius:12px;width:100%;position:relative}.fm-compare-media{border:1px solid var(--fm-divider);border-radius:12px;position:absolute;inset:0;overflow:hidden}.fm-compare-img{object-fit:cover;pointer-events:none;width:100%;height:100%;display:block;position:absolute;inset:0}.fm-compare-divider{pointer-events:none;background:#fff;width:2px;margin-left:-1px;position:absolute;top:0;bottom:0;box-shadow:0 0 6px #00000073}.fm-compare-handle{color:#1f2937;border:2px solid var(--fm-primary);pointer-events:auto;cursor:ew-resize;background:#fff;border-radius:999px;justify-content:center;align-items:center;width:32px;height:32px;display:inline-flex;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 2px 10px #00000052}.fm-compare-handle:focus-visible{outline:2px solid var(--fm-primary);outline-offset:2px}.fm-compare-badge{color:#fff;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;background:#000000ad;border-radius:999px;align-items:center;gap:4px;max-width:44%;padding:3px 8px;font-size:10.5px;line-height:1.3;display:inline-flex;position:absolute;bottom:8px;overflow:hidden}.fm-compare-badge-before{left:8px}.fm-compare-badge-after{right:8px}.fm-compare-pickers{align-items:flex-end;gap:6px;display:flex}.fm-compare-picker{flex-direction:column;flex:1 1 0;gap:3px;min-width:0;display:flex}.fm-compare-picker-label{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-compare-select{white-space:nowrap;text-overflow:ellipsis;width:100%;min-width:0;font-size:12px;overflow:hidden}.fm-compare-swap-btn{flex:none;margin-bottom:2px}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-sunlight-card{flex-direction:column;gap:10px;display:flex}.fm-sunlight-title-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-light-level-badge{border:1px solid #0000;border-radius:999px;align-items:center;padding:2px 7px;font-size:10.5px;font-weight:600;line-height:1.4;display:inline-flex}.fm-light-level-full_sun{color:#b45309;background:#f59e0b29;border-color:#f59e0b59}.fm-light-level-bright_indirect{color:#047857;background:#10b98124;border-color:#10b98152}.fm-light-level-medium_indirect{color:#1d4ed8;background:#3b82f624;border-color:#3b82f64d}.fm-light-level-low_light{color:var(--fm-text-secondary);border-color:var(--fm-divider);background:#6b728024}[data-theme=dark] .fm-light-level-full_sun{color:#fbbf24}[data-theme=dark] .fm-light-level-bright_indirect{color:#34d399}[data-theme=dark] .fm-light-level-medium_indirect{color:#60a5fa}.fm-sunlight-bars-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;display:grid}.fm-sunlight-bar-item{flex-direction:column;gap:5px;min-width:0;display:flex}.fm-sunlight-bar-head{justify-content:space-between;align-items:baseline;gap:6px;display:flex}.fm-sunlight-bar-values{font-variant-numeric:tabular-nums;align-items:baseline;gap:4px;display:inline-flex}.fm-sunlight-bar-track{background:var(--fm-surface-elevated);border-radius:999px;width:100%;height:7px;display:flex;position:relative;overflow:hidden}.fm-sunlight-bar-direct{background:#d97706;border-radius:999px 0 0 999px;height:100%}[data-theme=dark] .fm-sunlight-bar-direct{background:#fbbf24}.fm-sunlight-bar-direct:last-child{border-radius:999px}.fm-sunlight-bar-indirect{opacity:.78;background:#0284c7;height:100%}[data-theme=dark] .fm-sunlight-bar-indirect{background:#38bdf8}.fm-sunlight-season{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-icon-direct{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-direct{color:#fbbf24}.fm-sunlight-icon-indirect{color:#0284c7;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-indirect{color:#38bdf8}.fm-sunlight-hours{font-variant-numeric:tabular-nums;color:var(--fm-text);font-size:14px}.fm-sunlight-indirect-hours{font-variant-numeric:tabular-nums;color:var(--fm-text-secondary);font-size:12px;font-weight:500}.fm-sunlight-legend{color:var(--fm-text-secondary);align-items:center;gap:12px;font-size:11px;display:flex}.fm-sunlight-legend-item{align-items:center;gap:4px;display:inline-flex}.fm-sunlight-hint{color:var(--fm-text-secondary);margin:0;font-size:11.5px}.fm-drawer-snooze-wrap{flex:none;position:relative}.fm-drawer-action-snooze{white-space:nowrap;border-radius:10px;align-items:center;gap:4px;padding:8px 10px;font-weight:600;display:inline-flex}.fm-drawer-action-snooze.is-snoozed{border-color:color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider));color:var(--fm-emerald)}.fm-drawer-snooze-menu{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:30;border-radius:10px;flex-direction:column;gap:2px;min-width:148px;padding:4px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 10px 26px #0003}.fm-drawer-snooze-item{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:6px;padding:7px 10px;font-size:12.5px;font-weight:550;display:flex}.fm-drawer-snooze-item:hover,.fm-drawer-snooze-item:focus-visible{background:var(--fm-emerald-soft);color:var(--fm-emerald);outline:none}.fm-drawer-snooze-sep{background:var(--fm-divider);height:1px;margin:3px 6px}.fm-water-btn{isolation:isolate;--fm-water-start:#38bdf8;--fm-water-end:#0284c7;--fm-water-text:#fff;--fm-water-ripple:#0ea5e98c;--fm-water-drop:#0ea5e9;transition:border-color .2s,background .2s,color .25s,transform .2s;position:relative;overflow:visible}.fm-root[data-theme=dark] .fm-water-btn{--fm-water-start:#0284c7;--fm-water-end:#0ea5e9;--fm-water-text:#f0f9ff;--fm-water-ripple:#38bdf89e;--fm-water-drop:#38bdf8}.fm-adaptive-toggle-card{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);border-radius:10px;flex-direction:column;gap:6px;padding:10px 12px;display:flex}.fm-adaptive-toggle-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:13px;font-weight:600;display:flex}.fm-adaptive-toggle-row input[type=checkbox]{accent-color:var(--fm-emerald);cursor:pointer;width:15px;height:15px;margin:0}.fm-adaptive-toggle-card.is-disabled{opacity:.72}.fm-adaptive-toggle-card.is-disabled .fm-adaptive-toggle-row,.fm-adaptive-toggle-card.is-disabled input[type=checkbox]{cursor:not-allowed}.fm-history-main{flex:auto;min-width:0}.fm-history-head{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-history-source-badge{white-space:nowrap;border-radius:999px;align-items:center;padding:1px 7px;font-size:11px;font-weight:600;line-height:1.5;display:inline-flex}.fm-history-source-auto{color:var(--fm-emerald);background:var(--fm-emerald-soft);border:1px solid color-mix(in srgb, var(--fm-emerald) 30%, transparent)}.fm-history-source-nfc{color:var(--fm-text-muted);background:var(--fm-surface);border:1px solid var(--fm-divider)}.fm-adaptive-toggle-hint{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.4}.fm-adaptive-preview-pill{color:var(--fm-emerald);background:var(--fm-emerald-soft);border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:4px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-adaptive-overview-chip{color:var(--fm-emerald);background:var(--fm-emerald-soft);border-radius:999px;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;font-size:12px;font-weight:550;display:inline-flex}.fm-water-btn-clip{border-radius:inherit;pointer-events:none;z-index:1;position:absolute;inset:-1px;overflow:hidden}.fm-water-fill{background:linear-gradient(90deg, var(--fm-water-start) 0%, var(--fm-water-end) 100%);opacity:0;will-change:transform, opacity;width:100%;position:absolute;top:0;bottom:0;left:0;transform:translate(calc(-100% - 24px))}.fm-water-fill:before{content:\"\";background:linear-gradient(#ffffff47 0%,#fff0 100%);position:absolute;inset:0 0 55%}.fm-water-wave{width:24px;height:200%;fill:var(--fm-water-end);display:block;position:absolute;top:-50%;left:calc(100% - 1px)}.fm-water-btn-content{z-index:2;justify-content:center;align-items:center;gap:6px;display:inline-flex;position:relative}.fm-water-btn--filling{border-color:var(--fm-water-end);cursor:default}.fm-water-btn--filling .fm-water-btn-content{color:var(--fm-water-text);text-shadow:0 1px 2px #02345459;transition:color .32s .2s}.fm-water-btn--filling .fm-water-fill{opacity:1;animation:.95s cubic-bezier(.22,.68,.35,1) forwards fm-water-fill-sweep}.fm-water-btn--filling .fm-water-wave{animation:.42s linear infinite fm-water-wave-bob}.fm-water-btn--splashing{border-color:var(--fm-water-end);cursor:default;animation:.38s cubic-bezier(.22,1.25,.36,1) both fm-water-btn-bounce}.fm-water-btn--splashing .fm-water-btn-content{color:var(--fm-water-text);text-shadow:0 1px 2px #02345459}.fm-water-btn--splashing .fm-water-fill{opacity:1;transform:translate(0)}.fm-water-btn--fading{cursor:default}.fm-water-btn--fading .fm-water-fill{opacity:0;transition:opacity .35s;transform:translate(0)}.fm-water-icon-check{animation:.28s cubic-bezier(.2,1.35,.4,1) both fm-water-check-pop}.fm-water-ripple{border-radius:inherit;border:2px solid var(--fm-water-ripple);pointer-events:none;z-index:0;animation:.54s cubic-bezier(.16,1,.3,1) forwards fm-water-ripple-expand;position:absolute;inset:-1px}.fm-water-droplets{pointer-events:none;z-index:3;position:absolute;inset:0;overflow:visible}.fm-water-droplet{background:radial-gradient(circle at 35% 35%, #bae6fd 0%, var(--fm-water-drop) 70%);opacity:0;animation:fm-water-droplet-burst .54s cubic-bezier(.14, .86, .32, 1) var(--fm-drop-delay,0s) forwards;border-radius:50% 50% 50% 15%;position:absolute;transform:translate(-50%,-50%)scale(.3)}@keyframes fm-water-fill-sweep{0%{transform:translate(calc(-100% - 24px))}to{transform:translate(0)}}@keyframes fm-water-wave-bob{0%{transform:translateY(0%)}50%{transform:translateY(-22%)}to{transform:translateY(0%)}}@keyframes fm-water-btn-bounce{0%{transform:scale(1)}38%{transform:scale(1.032)}70%{transform:scale(.988)}to{transform:scale(1)}}@keyframes fm-water-ripple-expand{0%{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.08,1.46)}}@keyframes fm-water-droplet-burst{0%{opacity:.95;transform:translate(-50%, -50%) rotate(var(--fm-drop-rot,0deg)) scale(.55)}55%{opacity:.95}to{opacity:0;transform:translate(calc(-50% + var(--fm-drop-dx,14px)), calc(-50% + var(--fm-drop-dy,-10px))) rotate(var(--fm-drop-rot,0deg)) scale(.25)}}@keyframes fm-water-check-pop{0%{opacity:0;transform:scale(.45)}70%{opacity:1;transform:scale(1.18)}to{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){.fm-water-btn--splashing,.fm-water-btn--filling .fm-water-fill,.fm-water-btn--filling .fm-water-wave,.fm-water-icon-check,.fm-water-ripple,.fm-water-droplet{animation:none}.fm-water-ripple,.fm-water-droplets{display:none}}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:2px;padding:3px;display:inline-flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}.fm-3d-hud-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:16px;margin:0 2px}.fm-3d-hud-btn{color:var(--fm-text);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;align-items:center;gap:6px;padding:5px 11px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-hud-btn:hover{background:var(--fm-surface-elevated)}.fm-3d-hud-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-hud-btn-active:hover{background:var(--fm-emerald);filter:brightness(1.06)}.fm-3d-bottom-dock{z-index:6;pointer-events:none;flex-direction:column;align-items:center;gap:8px;width:calc(100% - 24px);max-width:720px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%)}.fm-3d-lens-switcher{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:4px;padding:4px;display:inline-flex;box-shadow:0 4px 14px #00000029}.fm-3d-lens-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;gap:6px;padding:7px 14px;font-size:12.5px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-lens-btn:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}.fm-3d-lens-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-lens-btn-active:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=767px){.fm-3d-hint{display:none}.fm-3d-bottom-dock{width:calc(100% - 16px);bottom:10px}}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:5px 9px;font-size:11.5px}.fm-3d-lens-switcher{scrollbar-width:none;gap:2px;max-width:100%;padding:3px;overflow-x:auto}.fm-3d-lens-switcher::-webkit-scrollbar{display:none}.fm-3d-lens-btn{gap:3px;padding:6px;font-size:10.5px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-sun-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;width:40px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:4px;padding:3px 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-sun-btn-active:hover{color:#fff;filter:brightness(1.06)}.fm-sun-readout{width:98px;color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px}.fm-sun-slider{width:110px}}.fm-3d-lens-badge{color:#fff;font-variant-numeric:tabular-nums;background:#dc4c46;border-radius:999px;justify-content:center;align-items:center;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;font-weight:700;line-height:1;display:inline-flex}.fm-3d-lens-btn-active .fm-3d-lens-badge{color:var(--fm-emerald-contrast);background:#ffffff40}.fm-3d-tooltip-hint{color:var(--fm-emerald);font-size:11px;font-weight:500}.fm-watering-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:8px 10px 8px 12px;font-size:12.5px;display:inline-flex;box-shadow:0 4px 14px #0000002e}.fm-watering-bar-icon{background:color-mix(in srgb, var(--fm-emerald) 16%, transparent);width:28px;height:28px;color:var(--fm-emerald);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-watering-bar-icon-done{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-progress-wrap{flex-direction:column;gap:4px;min-width:140px;display:flex}.fm-watering-progress-label{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.2}.fm-watering-progress-track{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;width:100%;height:5px;overflow:hidden}.fm-watering-progress-fill{background:var(--fm-emerald);border-radius:999px;height:100%;transition:width .22s}.fm-watering-caught-up{white-space:nowrap;font-weight:650}.fm-watering-bar-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;justify-content:center;align-items:center;gap:5px;padding:5px 11px;font-size:12px;font-weight:600;transition:filter .12s,border-color .12s;display:inline-flex}.fm-watering-bar-btn:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-watering-bar-close{width:28px;height:28px;padding:0}.fm-watering-bar-next{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-bar-next:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-watering-toast{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:7px 10px 7px 14px;font-size:12.5px;font-weight:550;display:inline-flex;box-shadow:0 6px 18px #00000038}.fm-watering-toast-text{white-space:nowrap}.fm-watering-toast-undo{border:1px solid var(--fm-emerald);background:color-mix(in srgb, var(--fm-emerald) 14%, transparent);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:4px;padding:4px 10px;font-size:12px;font-weight:650;display:inline-flex}.fm-watering-toast-undo:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}@media (prefers-reduced-motion:reduce){.fm-3d-droplet-overdue{animation:none}.fm-watering-progress-fill{transition:none}}@media (width<=640px){.fm-watering-bar{gap:8px;padding:7px 8px 7px 10px}.fm-watering-progress-wrap{min-width:112px}.fm-watering-bar-btn{padding:5px 9px;font-size:11.5px}}.fm-spot-card{z-index:9;background:var(--fm-surface);border:1px solid var(--fm-divider);width:312px;max-width:calc(100% - 28px);box-shadow:var(--fm-shadow);color:var(--fm-text);pointer-events:auto;border-radius:16px;flex-direction:column;gap:10px;padding:12px 14px;display:flex;position:absolute;top:14px;left:14px}.fm-spot-card-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-spot-card-title{color:var(--fm-text);align-items:center;gap:7px;font-size:14px;font-weight:600;display:inline-flex}.fm-spot-card-title-icon{color:var(--fm-primary);flex-shrink:0}.fm-spot-card-close{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;transition:background-color .14s,color .14s;display:inline-flex}.fm-spot-card-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-spot-picker{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:8px;padding:8px;display:flex;position:relative}.fm-spot-picker-trigger{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;font:inherit;background:0 0;border:none;border-radius:8px;align-items:center;gap:9px;padding:4px;transition:background-color .14s;display:flex}.fm-spot-picker-trigger:hover{background:var(--fm-surface)}.fm-spot-picker-avatar{background:color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));width:34px;height:34px;color:var(--fm-primary);border-radius:9px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-spot-picker-thumb{object-fit:cover;width:100%;height:100%;display:block}.fm-spot-picker-label-wrap{flex-direction:column;flex:1;gap:1px;min-width:0;display:flex}.fm-spot-picker-label{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:600;overflow:hidden}.fm-spot-picker-subtitle{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:11px;overflow:hidden}.fm-spot-picker-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .16s}.fm-spot-picker-chevron.is-open{transform:rotate(180deg)}.fm-spot-dropdown{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:12px;flex-direction:column;display:flex;position:absolute;top:calc(100% + 6px);left:0;right:0;overflow:hidden}.fm-spot-search-wrap{border-bottom:1px solid var(--fm-divider);align-items:center;gap:6px;padding:8px 10px;display:flex}.fm-spot-search-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-spot-search-input{min-width:0;color:var(--fm-text);background:0 0;border:none;outline:none;flex:1;font-size:12.5px}.fm-spot-search-clear{background:var(--fm-surface-elevated);width:20px;height:20px;color:var(--fm-text-muted);cursor:pointer;border:none;border-radius:999px;justify-content:center;align-items:center;display:inline-flex}.fm-spot-dropdown-list{max-height:260px;padding:4px;overflow-y:auto}.fm-spot-group+.fm-spot-group{border-top:2px solid var(--fm-divider);margin-top:8px;padding-top:10px}.fm-spot-group-label{color:var(--fm-text-muted);padding:4px 8px;font-size:11px;font-weight:600}.fm-spot-option{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;font:inherit;background:0 0;border:none;border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-spot-option:hover{background:var(--fm-surface-elevated)}.fm-spot-option.is-selected{background:color-mix(in srgb, var(--fm-primary) 12%, transparent)}.fm-spot-option-main{flex-direction:column;flex:1;gap:1px;min-width:0;display:flex}.fm-spot-option-name{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;font-weight:500;overflow:hidden}.fm-spot-option-meta{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:11px;overflow:hidden}.fm-spot-option-score{font-variant-numeric:tabular-nums;border:2px solid;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:28px;height:28px;margin-right:2px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-spot-option-score.fm-spot-tier-high{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-spot-option-score.fm-spot-tier-mid{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-spot-option-score.fm-spot-tier-low{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-spot-option-check-slot{flex-shrink:0;justify-content:center;align-items:center;width:16px;height:16px;display:inline-flex}.fm-spot-option-check{color:var(--fm-primary);flex-shrink:0}.fm-spot-dropdown-empty{color:var(--fm-text-muted);text-align:center;padding:14px 10px;font-size:12px}.fm-spot-needs-row{flex-wrap:wrap;gap:5px;padding:0 2px;display:flex}.fm-spot-need-pill{background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text);white-space:nowrap;border-radius:999px;align-items:center;padding:3px 8px;font-size:11px;font-weight:500;display:inline-flex}.fm-spot-needs-missing{color:var(--fm-text-muted);margin:0;padding:2px 4px;font-size:11.5px;line-height:1.35}.fm-spot-flower-footer{border-top:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:8px;margin-top:2px;padding-top:6px;display:flex}.fm-spot-current-fit{white-space:nowrap;border-radius:999px;align-items:center;padding:3px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-spot-current-fit.fm-spot-tier-high{background:var(--fm-status-ok-bg);color:var(--fm-status-ok)}.fm-spot-current-fit.fm-spot-tier-mid{background:var(--fm-status-due-bg);color:var(--fm-status-due)}.fm-spot-current-fit.fm-spot-tier-low{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-spot-details-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);font:inherit;cursor:pointer;white-space:nowrap;border-radius:8px;align-items:center;gap:4px;margin-left:auto;padding:4px 9px;font-size:11.5px;font-weight:600;transition:border-color .14s,color .14s;display:inline-flex}.fm-spot-details-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-spot-summary{background:var(--fm-surface-elevated);border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.4}.fm-spot-summary-muted{color:var(--fm-text-muted)}.fm-spot-summary-warn{color:var(--fm-status-due);font-weight:500}.fm-spot-progress{flex-direction:column;gap:6px;display:flex}.fm-spot-progress-track{background:var(--fm-divider);border-radius:999px;height:5px;overflow:hidden}.fm-spot-progress-fill{background:var(--fm-primary);border-radius:999px;height:100%;transition:width .12s}.fm-spot-best-row{justify-content:space-between;align-items:flex-start;gap:8px;display:flex}.fm-spot-best-text{color:var(--fm-text)}.fm-spot-best-score{background:color-mix(in srgb, var(--fm-primary) 16%, transparent);color:var(--fm-primary);border-radius:999px;flex-shrink:0;padding:2px 7px;font-size:11.5px;font-weight:700}@media (width<=767px){.fm-spot-card{gap:8px;width:auto;max-width:none;padding:10px 12px;inset:auto 10px 66px}.fm-spot-dropdown{top:auto;bottom:calc(100% + 6px)}.fm-spot-dropdown-list{max-height:200px}.fm-spot-popover{width:auto;max-width:none;top:56px;left:10px;right:10px}}.fm-scene3d-spot-pins-layer{pointer-events:none;z-index:6;position:absolute;inset:0;overflow:hidden}.fm-spot-pin{cursor:pointer;pointer-events:auto;will-change:transform;font:inherit;background:0 0;border:none;flex-direction:column;align-items:center;padding:0;display:inline-flex;position:absolute;top:0;left:0}.fm-spot-pin-pill{background:var(--fm-surface);color:var(--fm-text);border:1.5px solid var(--fm-divider);white-space:nowrap;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:transform .13s,border-color .13s,box-shadow .13s;display:inline-flex;box-shadow:0 4px 14px #0003}.fm-spot-pin:hover .fm-spot-pin-pill,.fm-spot-pin.is-active .fm-spot-pin-pill{border-color:var(--fm-primary);transform:translateY(-2px);box-shadow:0 6px 18px #00000042}.fm-spot-pin.is-best .fm-spot-pin-pill{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-spot-pin.is-active .fm-spot-pin-pill{background:var(--fm-primary);color:var(--fm-emerald-contrast,#fff);border-color:var(--fm-primary)}.fm-spot-pin-stem{background:var(--fm-surface);width:2px;height:22px;box-shadow:0 1px 4px #00000059}.fm-spot-pin.is-best .fm-spot-pin-stem,.fm-spot-pin.is-active .fm-spot-pin-stem{background:var(--fm-primary)}.fm-spot-pin-dot{background:var(--fm-surface);border:2px solid var(--fm-primary);border-radius:999px;width:9px;height:9px;box-shadow:0 1px 4px #00000059}.fm-spot-pin.is-best .fm-spot-pin-dot,.fm-spot-pin.is-active .fm-spot-pin-dot{background:var(--fm-primary);border-color:var(--fm-surface)}.fm-spot-pin.is-current{pointer-events:none;z-index:2}.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-pill{border-color:var(--fm-status-ok);color:var(--fm-status-ok)}.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-dot{background:var(--fm-status-ok);border-color:var(--fm-surface)}.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-pill{border-color:var(--fm-status-due);color:var(--fm-status-due)}.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-dot{background:var(--fm-status-due);border-color:var(--fm-surface)}.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-pill{border-color:var(--fm-status-overdue);color:var(--fm-status-overdue)}.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-dot{background:var(--fm-status-overdue);border-color:var(--fm-surface)}.fm-spot-popover{z-index:10;background:var(--fm-surface);border:1px solid var(--fm-divider);width:296px;max-width:calc(100% - 28px);box-shadow:var(--fm-shadow);color:var(--fm-text);pointer-events:auto;border-radius:16px;flex-direction:column;gap:10px;padding:12px 14px;display:flex;position:absolute;top:62px;right:14px}.fm-spot-popover-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-spot-popover-title-wrap{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-spot-popover-rank{background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:999px;align-items:center;gap:4px;padding:3px 8px;font-size:11.5px;font-weight:700;display:inline-flex}.fm-spot-popover-rank.is-best{background:color-mix(in srgb, var(--fm-primary) 16%, transparent);color:var(--fm-primary)}.fm-spot-popover-surface{border:1px solid var(--fm-divider);color:var(--fm-text-muted);border-radius:999px;padding:2px 7px;font-size:11px}.fm-spot-popover-location{color:var(--fm-text);font-size:13.5px;font-weight:600;line-height:1.3}.fm-spot-breakdown{background:var(--fm-surface-elevated);border-radius:10px;flex-direction:column;gap:6px;padding:8px 10px;display:flex}.fm-spot-breakdown-row{justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;display:flex}.fm-spot-breakdown-label{color:var(--fm-text-muted);flex-shrink:0;align-items:center;gap:5px;display:inline-flex}.fm-spot-breakdown-value{color:var(--fm-text);text-align:right;font-weight:500}.fm-spot-breakdown-target{color:var(--fm-text-muted);font-weight:400}.fm-spot-warnings{flex-wrap:wrap;gap:5px;display:flex}.fm-spot-warning-chip{background:color-mix(in srgb, var(--fm-status-due) 16%, transparent);color:var(--fm-status-due);border-radius:999px;align-items:center;gap:4px;padding:3px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-spot-action-btn{background:var(--fm-primary);width:100%;color:var(--fm-emerald-contrast,#fff);font:inherit;cursor:pointer;border:none;border-radius:10px;justify-content:center;align-items:center;gap:6px;padding:9px 12px;font-size:12.5px;font-weight:600;transition:filter .13s,opacity .13s;display:inline-flex}.fm-spot-action-btn:hover:not(:disabled){filter:brightness(1.06)}.fm-spot-action-btn:disabled{opacity:.6;cursor:wait}", tP = "flower-management-panel", nP = class extends HTMLElement {
+}, tF = ":host{width:100%;height:calc(100vh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));height:calc(100dvh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-emerald:#2e7d4f;--fm-emerald-soft:#2e7d4f1f;--fm-emerald-contrast:#fff;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e7d4f;--fm-status-ok-bg:#2e7d4f1f;--fm-status-due:#b86e00;--fm-status-due-bg:#b86e0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-emerald:#4caf76;--fm-emerald-soft:#4caf7629;--fm-emerald-contrast:#0d1510;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4caf76;--fm-status-ok-bg:#4caf7629;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root[data-theme=light][data-palette=emerald]{--fm-bg:#f4f6f4;--fm-surface:#fff;--fm-surface-elevated:#eef2ee;--fm-text:#1b241d;--fm-text-muted:#5c6b5f;--fm-divider:#1b241d1f}.fm-root[data-theme=dark][data-palette=emerald]{--fm-bg:#111614;--fm-surface:#1a211e;--fm-surface-elevated:#232d28;--fm-text:#ebf2ec;--fm-text-muted:#9fb0a3;--fm-divider:#ebf2ec24}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-load-error{border-style:solid;border-color:var(--fm-status-overdue-bg);flex-direction:column;align-items:center;gap:10px;max-width:420px;margin:32px auto;display:flex}.fm-load-error-title{color:var(--fm-text);margin:0;font-size:15px;font-weight:600}.fm-load-error-detail{color:var(--fm-status-overdue);margin:0;font-size:13px}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-root *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--fm-text-muted) 40%, transparent) transparent}.fm-root ::-webkit-scrollbar{width:6px;height:6px}.fm-root ::-webkit-scrollbar-track{background:0 0}.fm-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--fm-text-muted) 38%, transparent);border-radius:999px}.fm-root ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--fm-emerald) 65%, var(--fm-text-muted))}.fm-root ::-webkit-scrollbar-corner{background:0 0;display:none}.fm-root ::-webkit-scrollbar-button{background:0 0;display:none}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);min-height:52px;box-shadow:var(--fm-shadow);z-index:40;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;display:flex;position:relative;overflow:visible}.fm-topbar-left,.fm-topbar-right{flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;display:flex}.fm-topbar-left{flex:auto}.fm-topbar-right{flex:none}.fm-brand{letter-spacing:-.01em;white-space:nowrap;flex-shrink:0;align-items:center;gap:7px;font-size:14px;font-weight:650;display:inline-flex}.fm-brand-title{white-space:nowrap}@media (width<=1020px){.fm-brand-title{display:none}}.fm-menu-btn{width:34px;height:34px;color:var(--fm-text);cursor:pointer;background:0 0;border:none;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;margin-left:-4px;padding:0;transition:background .15s;display:inline-flex}.fm-menu-btn:hover{background:var(--fm-surface-elevated)}.fm-menu-btn:active{background:var(--fm-divider)}.fm-brand-icon{color:var(--fm-emerald);flex-shrink:0;align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:600}@media (width<=1120px){.fm-dev-badge{display:none}}@media (width<=900px){.fm-topbar{gap:6px;padding:6px 10px}.fm-topbar-left,.fm-topbar-right{gap:5px}.fm-tab{gap:4px;padding:5px 7px;font-size:12px}.fm-floor-trigger{max-width:150px;padding:5px 8px;font-size:12px}.fm-due-pill{padding:4px 8px;font-size:11px}}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-shrink:0;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:5px;padding:5px 10px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-tab-badge{background:var(--fm-status-due-bg);min-width:18px;height:18px;color:var(--fm-status-due);border-radius:999px;justify-content:center;align-items:center;padding:0 5px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-tab-badge-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-tab[aria-selected=true] .fm-tab-badge{color:#fff;background:#ffffff3d}.fm-due-pill{white-space:nowrap;cursor:pointer;border:1px solid #0000;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:650;transition:opacity .15s,border-color .15s;display:inline-flex}.fm-due-pill:hover{opacity:.9}.fm-due-pill-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-due-pill-due_soon{background:var(--fm-status-due-bg);color:var(--fm-status-due);border-color:var(--fm-status-due-bg)}.fm-due-pill-count,.fm-bottom-nav{display:none}.fm-editor-host{flex-direction:column;flex:auto;min-height:0;display:flex;position:relative;overflow:hidden}.fm-starter-card{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:25;border-radius:12px;flex-direction:column;gap:8px;width:248px;max-width:calc(100% - 32px);padding:12px 14px;display:flex;position:absolute;bottom:70px;left:16px;box-shadow:0 10px 24px #00000024,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-starter-card{box-shadow:0 12px 28px #00000073,0 2px 6px #0000004d}.fm-starter-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-starter-heading{align-items:center;gap:8px;display:inline-flex}.fm-starter-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-starter-progress{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}.fm-starter-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-starter-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-starter-list{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}.fm-starter-step{color:var(--fm-text);align-items:center;gap:8px;font-size:12.5px;display:flex}.fm-starter-step-icon{width:18px;height:18px;color:var(--fm-text-muted);background:var(--fm-surface-elevated);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-starter-step-done .fm-starter-step-icon{color:var(--fm-emerald-contrast);background:var(--fm-emerald)}.fm-starter-step-done .fm-starter-step-label{color:var(--fm-text-muted);text-decoration:line-through}@media (width<=767px){.fm-desktop-only{display:none!important}.fm-topbar{grid-template-columns:minmax(36px,1fr) auto minmax(36px,1fr);align-items:center;gap:8px;min-height:48px;padding:6px 10px;display:grid}.fm-topbar-left{flex:initial;justify-content:flex-start}.fm-topbar-right{display:contents}.fm-floor-switcher{grid-column:2;justify-self:center}.fm-floor-trigger{max-width:180px;padding:5px 10px;font-size:13px}.fm-due-pill{grid-column:3;justify-self:end;padding:5px 9px;font-size:12px}.fm-due-pill-text{display:none}.fm-due-pill-count{display:inline}.fm-bottom-nav{background:var(--fm-surface);border-top:1px solid var(--fm-divider);padding:6px 8px calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:35;flex-shrink:0;grid-template-columns:repeat(3,1fr);display:grid}.fm-bottom-tab{min-height:44px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:10px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px 8px;font-size:11px;font-weight:600;transition:color .15s,background .15s;display:flex}.fm-bottom-tab[aria-selected=true]{color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-bottom-tab-icon{justify-content:center;align-items:center;display:inline-flex;position:relative}.fm-bottom-badge{text-align:center;background:var(--fm-status-due);color:#111614;border-radius:999px;min-width:16px;height:16px;padding:0 4px;font-size:10px;font-weight:700;line-height:16px;position:absolute;top:-4px;right:-10px}.fm-bottom-badge-overdue{background:var(--fm-status-overdue);color:#fff}.fm-starter-card{width:auto;max-width:none;bottom:62px;left:10px;right:10px}}.fm-floor-switcher{flex-shrink:0;align-items:center;display:inline-flex;position:relative}.fm-floor-trigger{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);max-width:210px;color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:5px 10px;font-size:13px;font-weight:550;transition:border-color .15s,background .15s;display:inline-flex}.fm-floor-trigger:hover,.fm-floor-trigger[aria-expanded=true]{border-color:var(--fm-emerald)}.fm-floor-trigger-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-floor-trigger-label{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .15s}.fm-floor-chevron-open{transform:rotate(180deg)}.fm-floor-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:60;border-radius:12px;flex-direction:column;gap:2px;min-width:256px;max-width:min(320px,100vw - 24px);padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 12px 28px #0000002e,0 2px 6px #00000014}.fm-root[data-theme=dark] .fm-floor-popover{box-shadow:0 14px 32px #00000080,0 2px 8px #00000059}.fm-floor-list{flex-direction:column;gap:2px;max-height:280px;display:flex;overflow-y:auto}.fm-floor-item{border-radius:8px;align-items:center;gap:2px;padding-right:4px;display:flex}.fm-floor-item:hover{background:var(--fm-surface-elevated)}.fm-floor-item-active{background:var(--fm-emerald-soft)}.fm-floor-option{min-width:0;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:8px;flex:auto;align-items:center;gap:8px;padding:7px 8px;font-size:13px;font-weight:500;display:flex}.fm-floor-option:hover{background:var(--fm-surface-elevated)}.fm-floor-item .fm-floor-option:hover{background:0 0}.fm-floor-option-active,.fm-floor-item-active .fm-floor-option{color:var(--fm-emerald);font-weight:600}.fm-floor-option-active{background:var(--fm-emerald-soft)}.fm-floor-check{width:16px;height:16px;color:var(--fm-emerald);flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-floor-option-name{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-item-actions{flex-shrink:0;align-items:center;gap:2px;display:inline-flex}.fm-floor-action-btn{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:background .12s,color .12s;display:inline-flex}.fm-floor-action-btn:hover:not(:disabled){background:var(--fm-divider);color:var(--fm-text)}.fm-floor-action-danger:hover:not(:disabled){background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-floor-action-btn:disabled{opacity:.35;cursor:not-allowed}.fm-floor-inline-edit{align-items:center;gap:4px;padding:4px;display:flex}.fm-floor-rename-input{flex:auto;min-width:0;padding:5px 8px;font-size:13px}.fm-floor-confirm-delete{background:var(--fm-status-overdue-bg);border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-floor-confirm-text{color:var(--fm-status-overdue);white-space:nowrap;font-size:12px;font-weight:600}.fm-floor-confirm-actions{flex-shrink:0;align-items:center;gap:4px;display:inline-flex}.fm-floor-confirm-btn{padding:4px 8px;font-size:11px;font-weight:600}.fm-floor-popover-divider{background:var(--fm-divider);height:1px;margin:4px}.fm-floor-add-btn{width:100%;color:var(--fm-emerald);cursor:pointer;background:0 0;border:none;border-radius:8px;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:600;transition:background .12s;display:flex}.fm-floor-add-btn:hover{background:var(--fm-emerald-soft)}@media (width<=767px){.fm-floor-popover{min-width:0;max-width:none;position:fixed;top:52px;left:12px;right:12px}}.fm-lang-btn{white-space:nowrap;padding:5px 7px;font-size:11px;font-weight:650}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-emerald)}.fm-btn-primary{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-careview{align-items:center;padding:20px 20px 32px;overflow-y:auto}.fm-careview-shell{grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:20px;width:100%;max-width:1120px;display:grid}.fm-careview-sidebar{flex-direction:column;gap:16px;display:flex;position:sticky;top:0}.fm-care-forecast-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-forecast-header{align-items:center;gap:8px;display:flex}.fm-care-forecast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-forecast-header h2{color:var(--fm-text);margin:0;font-size:14.5px;font-weight:700}.fm-care-forecast-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;display:grid}.fm-care-forecast-day{color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;transition:background .14s,border-color .14s;display:flex}.fm-care-forecast-day:hover{background:var(--fm-surface-elevated)}.fm-care-forecast-day.is-today{background:var(--fm-emerald-soft);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-care-forecast-day.is-selected{border-color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-care-forecast-label{color:var(--fm-text-muted);white-space:nowrap;font-size:11px;font-weight:600}.fm-care-forecast-day.is-today .fm-care-forecast-label,.fm-care-forecast-day.is-selected .fm-care-forecast-label{color:var(--fm-emerald)}.fm-care-forecast-dots{min-height:14px;color:var(--fm-emerald);flex-direction:row;justify-content:center;align-items:center;gap:2px;display:inline-flex}.fm-care-forecast-dots.is-empty{color:var(--fm-text-muted)}.fm-care-forecast-empty-dot{background:var(--fm-divider);border-radius:50%;width:5px;height:5px}.fm-care-forecast-preview{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:10px;display:flex}.fm-care-forecast-preview-head{color:var(--fm-text);justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;display:flex}.fm-care-forecast-preview-count{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-care-forecast-preview-empty{color:var(--fm-text-muted);margin:0;font-size:12px}.fm-care-forecast-preview-list{flex-direction:column;gap:4px;max-height:220px;margin:0;padding:0;list-style:none;display:flex;overflow-y:auto}.fm-care-forecast-preview-item{background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;border-radius:8px;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;display:flex}.fm-care-forecast-preview-item:hover{background:var(--fm-emerald-soft)}.fm-care-forecast-preview-name{font-size:12.5px;font-weight:650}.fm-care-forecast-preview-species{color:var(--fm-text-muted);font-size:11px}.fm-careview-main{flex-direction:column;gap:16px;min-width:0;display:flex}.fm-careview-header{justify-content:space-between;align-items:flex-end;gap:12px;display:flex}.fm-careview-header h1{color:var(--fm-text);margin:0 0 2px;font-size:22px;font-weight:700}.fm-careview-header p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-chips{flex-wrap:wrap;gap:8px;display:flex}.fm-careview-chip{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:6px;padding:6px 12px;font-size:12.5px;font-weight:600;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-careview-chip:hover{border-color:var(--fm-emerald);color:var(--fm-text)}.fm-careview-chip-active{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-careview-chip-active:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-careview-chip-count{font-variant-numeric:tabular-nums;opacity:.9}.fm-care-autowatered{background:var(--fm-surface);border:1px solid color-mix(in srgb, var(--fm-emerald) 30%, var(--fm-divider));border-radius:12px;overflow:hidden}.fm-care-autowatered-toggle{background:var(--fm-emerald-soft);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;font-size:13px;font-weight:600;transition:filter .14s;display:flex}.fm-care-autowatered-toggle:hover{filter:brightness(.98)}.fm-care-autowatered-title{align-items:center;gap:7px;min-width:0;display:inline-flex}.fm-care-autowatered-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-autowatered-chevron{color:var(--fm-text-muted);flex-shrink:0}.fm-care-autowatered-list{border-top:1px solid var(--fm-divider);margin:0;padding:0;list-style:none}.fm-care-autowatered-row{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;display:flex}.fm-care-autowatered-row:last-child{border-bottom:none}.fm-care-autowatered-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex-direction:column;flex:auto;gap:2px;padding:0;display:flex}.fm-care-autowatered-row-main:hover .fm-care-autowatered-name{color:var(--fm-emerald)}.fm-care-autowatered-name{color:var(--fm-text);font-size:13.5px;font-weight:600;transition:color .14s}.fm-care-autowatered-meta{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;font-size:12px;display:flex}.fm-care-autowatered-undo{flex-shrink:0}.fm-careview-empty{background:var(--fm-surface);border:1px solid var(--fm-divider);text-align:center;border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:44px 24px;display:flex}.fm-careview-empty-icon{color:var(--fm-emerald)}.fm-careview-empty h2{color:var(--fm-text);margin:0;font-size:17px;font-weight:650}.fm-careview-empty p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-groups{flex-direction:column;gap:14px;display:flex}.fm-careview-group{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;overflow:hidden}.fm-careview-group-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;display:flex}.fm-careview-group-title-wrap{align-items:center;gap:7px;min-width:0;display:flex}.fm-careview-group-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-careview-group-title{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;margin:0;font-size:14.5px;font-weight:700;overflow:hidden}.fm-careview-group-sub{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;overflow:hidden}.fm-careview-group-floor{color:var(--fm-text-muted);background:var(--fm-surface-elevated);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 8px;font-size:11.5px;font-weight:600}.fm-careview-list{margin:0;padding:0;list-style:none}.fm-careview-row{border-bottom:1px solid var(--fm-divider);align-items:center;gap:12px;padding:12px 16px;display:flex}.fm-careview-row:last-child{border-bottom:none}.fm-careview-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex:auto;align-items:center;gap:12px;padding:0;display:flex}.fm-careview-row-main:hover .fm-careview-row-title{color:var(--fm-emerald)}.fm-careview-thumb{background:var(--fm-emerald-soft);width:44px;height:44px;color:var(--fm-emerald);border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-careview-thumb-img{object-fit:cover;width:100%;height:100%;display:block}.fm-careview-row-body{flex-direction:column;gap:4px;min-width:0;display:flex}.fm-careview-row-title-line{flex-wrap:wrap;align-items:baseline;gap:5px;min-width:0;display:flex}.fm-careview-row-title{color:var(--fm-text);font-size:14px;font-weight:650;transition:color .14s}.fm-careview-row-species{color:var(--fm-text-muted);font-size:12px}.fm-careview-row-meta{flex-wrap:wrap;align-items:center;gap:6px 8px;display:flex}.fm-careview-row-hint{color:var(--fm-text-muted);font-size:12px}.fm-careview-group-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-batch-btn{white-space:nowrap;color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 40%, var(--fm-divider));background:var(--fm-emerald-soft);border-radius:8px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-careview-batch-btn:hover:not(:disabled){border-color:var(--fm-emerald)}.fm-careview-row-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-snooze-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-snoozed{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider)}.fm-careview-water-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 13px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-careview-water-btn:disabled,.fm-careview-snooze-btn:disabled,.fm-careview-batch-btn:disabled{opacity:.65;cursor:wait}.fm-careview-toast{z-index:40;background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text);border-radius:12px;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 14px;font-size:13px;display:flex;position:fixed;bottom:24px;left:50%;transform:translate(-50%);box-shadow:0 10px 28px #0000002e}.fm-careview-toast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-careview-toast-msg{font-weight:550}.fm-careview-toast-undo{background:var(--fm-emerald-soft);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border:none;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700}.fm-careview-toast-undo:hover:not(:disabled){filter:brightness(.96)}.fm-careview-toast-close{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:4px;display:inline-flex}.fm-careview-toast-close:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}@media (width<=767px){.fm-careview{padding:14px 12px 24px}.fm-careview-shell{grid-template-columns:minmax(0,1fr);gap:16px}.fm-careview-sidebar{position:static}.fm-careview-header h1{font-size:20px}.fm-careview-group-header{flex-wrap:wrap;padding:10px 12px}.fm-careview-row{flex-wrap:wrap;gap:10px;padding:10px 12px}.fm-care-autowatered-toggle{padding:9px 12px}.fm-care-autowatered-row{padding:8px 12px}.fm-careview-row-main{flex-basis:100%}.fm-careview-row-actions{justify-content:flex-end;width:100%}.fm-careview-thumb{width:40px;height:40px}.fm-careview-water-btn{padding:7px 11px;font-size:12px}.fm-careview-toast{bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));padding:9px 12px;font-size:12.5px}}.fm-care-health-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-health-header{align-items:center;gap:8px;display:flex}.fm-care-health-icon{flex-shrink:0}.fm-care-health-icon.is-warn{color:#d97706}.fm-care-health-icon.is-ok{color:var(--fm-emerald)}.fm-care-health-icon.is-muted{color:var(--fm-text-muted)}.fm-care-health-header h2{color:var(--fm-text);flex:auto;margin:0;font-size:14.5px;font-weight:700}.fm-care-health-count{font-variant-numeric:tabular-nums;color:#b45309;background:#f59e0b29;border-radius:999px;padding:2px 7px;font-size:11.5px;font-weight:700}[data-theme=dark] .fm-care-health-icon.is-warn,[data-theme=dark] .fm-care-health-count{color:#fbbf24}.fm-care-health-list{flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;display:flex}.fm-care-health-item{background:color-mix(in srgb, #f59e0b 9%, var(--fm-surface));border:1px solid color-mix(in srgb, #f59e0b 32%, var(--fm-divider));border-radius:12px;flex-direction:column;gap:6px;padding:11px 12px;display:flex}.fm-care-health-item.is-critical{background:color-mix(in srgb, #f59e0b 13%, var(--fm-surface));border-color:color-mix(in srgb, #d97706 48%, var(--fm-divider))}.fm-care-health-item-head{justify-content:space-between;align-items:flex-start;gap:6px;display:flex}.fm-care-health-item-title{text-align:left;cursor:pointer;color:#92400e;background:0 0;border:none;flex:auto;min-width:0;padding:0;font-size:13px;line-height:1.35}[data-theme=dark] .fm-care-health-item-title{color:#fde68a}.fm-care-health-item-title:hover .fm-care-health-plant-name{text-decoration:underline}.fm-care-health-plant-name{font-weight:700}.fm-care-health-plant-loc{opacity:.88;font-weight:500}.fm-care-health-floor{background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text-muted);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 7px;font-size:10.5px;font-weight:600}.fm-care-health-reason{color:#78350f;margin:0;font-size:12px;line-height:1.4}[data-theme=dark] .fm-care-health-reason{color:#fcd34d}.fm-care-health-cta{background:var(--fm-surface);border-color:color-mix(in srgb, #d97706 30%, var(--fm-divider));color:var(--fm-text);border-radius:8px;align-self:flex-start;align-items:center;gap:5px;margin-top:2px;padding:6px 11px;font-size:12px;font-weight:650;display:inline-flex}.fm-care-health-cta:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-care-health-toggle{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:6px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-care-health-toggle:hover{color:var(--fm-text);border-color:var(--fm-emerald)}.fm-care-health-empty{color:var(--fm-text-muted);margin:0;font-size:12.5px;line-height:1.45}.fm-drawer-placement-banner{background:color-mix(in srgb, #f59e0b 11%, var(--fm-surface));border:1px solid color-mix(in srgb, #f59e0b 36%, var(--fm-divider));color:#78350f;border-radius:10px;align-items:center;gap:7px;margin:0 16px 10px;padding:7px 10px;font-size:12px;line-height:1.35;display:flex}.fm-drawer-placement-banner.is-critical{background:color-mix(in srgb, #f59e0b 15%, var(--fm-surface));border-color:color-mix(in srgb, #d97706 52%, var(--fm-divider))}[data-theme=dark] .fm-drawer-placement-banner{color:#fde68a}.fm-drawer-placement-banner-icon{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-drawer-placement-banner-icon{color:#fbbf24}.fm-drawer-placement-banner-text{flex:auto;min-width:0;font-weight:550}.fm-drawer-placement-banner-cta{border:1px solid color-mix(in srgb, #d97706 38%, var(--fm-divider));background:var(--fm-surface);color:var(--fm-text);cursor:pointer;white-space:nowrap;border-radius:7px;flex-shrink:0;align-items:center;gap:4px;padding:4px 8px;font-size:11.5px;font-weight:650;display:inline-flex}.fm-drawer-placement-banner-cta:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-sunlight-card .fm-drawer-section-header{flex-wrap:wrap}.fm-sunlight-header-actions{flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;display:inline-flex}.fm-spot-finder-shortcut{color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 38%, var(--fm-divider));background:var(--fm-emerald-soft)}.fm-spot-finder-shortcut:hover{border-color:var(--fm-emerald)}.fm-spot-match-badge{font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px;align-items:center;padding:2px 8px;font-size:11px;font-weight:700;display:inline-flex}.fm-spot-match-great{background:var(--fm-emerald-soft);color:var(--fm-emerald);border:1px solid color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-spot-match-good{color:#15803d;background:#16a34a1f;border:1px solid #16a34a4d}.fm-spot-match-fair{color:#b45309;background:#f59e0b26;border:1px solid #f59e0b5c}.fm-spot-match-poor{color:#b91c1c;background:#ef444421;border:1px solid #ef444457}[data-theme=dark] .fm-spot-match-good{color:#86efac}[data-theme=dark] .fm-spot-match-fair{color:#fbbf24}[data-theme=dark] .fm-spot-match-poor{color:#fca5a5}@media (width<=767px){.fm-drawer-placement-banner{flex-wrap:wrap;margin:0 12px 8px}}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-rail{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;align-items:center;gap:6px;width:64px;max-height:calc(100% - 88px);padding:8px 6px;display:flex;position:absolute;top:16px;left:16px;overflow:hidden auto;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-editor-rail,.fm-root[data-theme=dark] .fm-editor-subpill,.fm-root[data-theme=dark] .fm-exact-room-popover,.fm-root[data-theme=dark] .fm-canvas-pill,.fm-root[data-theme=dark] .fm-furniture-catalog-bar{box-shadow:0 10px 28px #00000070,0 2px 6px #00000047}.fm-rail-group{flex-direction:column;align-items:center;gap:4px;width:100%;display:flex}.fm-rail-group-label{letter-spacing:.01em;color:var(--fm-text-muted);text-overflow:ellipsis;white-space:nowrap;-webkit-user-select:none;user-select:none;max-width:100%;padding:1px 0 2px;font-size:9.5px;font-weight:600;line-height:1.2;overflow:hidden}.fm-rail-divider{background:var(--fm-divider);flex-shrink:0;width:28px;height:1px}.fm-rail-btn{width:38px;height:38px;color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-rail-btn:hover{background:var(--fm-surface-elevated)}.fm-rail-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:var(--fm-emerald)}.fm-rail-btn-label{display:none}.fm-editor-subpill-anchor{z-index:21;pointer-events:none;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 108px);display:flex;position:absolute;top:16px;left:92px}.fm-editor-subpill-anchor>*{pointer-events:auto}.fm-room-subpill-wrap{flex-direction:column;align-items:flex-start;gap:8px;display:flex;position:relative}.fm-editor-subpill{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:4px;max-width:100%;padding:4px;display:inline-flex;overflow-x:auto;box-shadow:0 8px 22px #0000001f,0 2px 6px #0000000f}.fm-subpill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:18px;margin:0 2px}.fm-subpill-btn{height:30px;color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:8px;flex-shrink:0;align-items:center;gap:5px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-subpill-btn:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-subpill-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-exact-room-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:248px;max-width:calc(100vw - 32px);padding:12px;display:flex;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-exact-room-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-exact-room-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-exact-room-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-exact-room-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-live-length-floating{z-index:22;pointer-events:none;position:absolute;top:14px;left:50%;transform:translate(-50%)}.fm-live-length-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;display:inline-block;box-shadow:0 6px 18px #0000002e}.fm-canvas-pill{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:3px;padding:4px 6px;display:inline-flex;position:absolute;bottom:16px;left:16px;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-canvas-pill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:20px;margin:0 3px}.fm-canvas-pill-zoom{align-items:center;gap:2px;display:inline-flex}.fm-canvas-pill-btn{height:32px;color:var(--fm-text);cursor:pointer;white-space:nowrap;background:0 0;border:1px solid #0000;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-canvas-pill-icon{width:32px;padding:0}.fm-canvas-pill-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-canvas-pill-btn:disabled{opacity:.38;cursor:default}.fm-canvas-pill-snap.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;font-variant-numeric:tabular-nums;min-width:40px;font-size:12px;font-weight:600}@media (width<=767px){.fm-editor-rail{scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-direction:row;align-items:center;gap:4px;width:auto;max-width:calc(100% - 16px);max-height:none;padding:5px 6px;inset:auto 8px 8px;overflow:auto hidden}.fm-editor-rail::-webkit-scrollbar{display:none}.fm-rail-group{flex-direction:row;flex-shrink:0;gap:4px;width:auto}.fm-rail-group-label{display:none}.fm-rail-divider{width:1px;height:22px;margin:0 2px}.fm-rail-btn{border-radius:9px;gap:5px;width:auto;height:34px;padding:0 10px}.fm-rail-btn svg{width:15px;height:15px}.fm-rail-btn-label{white-space:nowrap;font-size:12px;display:inline}.fm-editor-subpill-anchor{max-width:calc(100% - 16px);inset:auto 8px 64px}.fm-room-subpill-wrap{flex-direction:column-reverse;width:100%}.fm-exact-room-popover{width:100%;max-width:280px}.fm-canvas-pill{border-radius:10px;gap:2px;padding:3px 4px;top:10px;bottom:auto;left:10px}.fm-canvas-pill-btn{height:30px;padding:0 7px}.fm-canvas-pill-icon{width:30px;padding:0}.fm-canvas-pill-snap-label,.fm-canvas-pill-zoom{display:none}.fm-live-length-floating{top:52px}}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-compass-widget{z-index:19;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;transition:right .2s;display:flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}@media (width>=768px){.fm-canvas-wrap.is-inspector-open .fm-compass-widget{right:326px}}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=767px){.fm-compass-widget{gap:6px;padding:4px 6px;top:10px;right:10px}.fm-compass-dial{width:40px;height:40px}}.fm-visually-hidden{clip:rect(0, 0, 0, 0);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.fm-blueprint-layer.is-draggable{cursor:move}.fm-blueprint-image{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}.fm-blueprint-unlocked-outline{stroke:var(--fm-emerald);stroke-width:2px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}.fm-canvas-pill.is-popover-open{z-index:26}.fm-blueprint-pill-anchor{align-items:center;display:inline-flex;position:static}.fm-canvas-pill-blueprint{position:relative}.fm-canvas-pill-blueprint.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-blueprint-pill-dot{border:1px solid var(--fm-surface);border-radius:50%;width:6px;height:6px;position:absolute;top:4px;right:4px}.fm-blueprint-pill-dot.is-calibrated{background:var(--fm-emerald)}.fm-blueprint-pill-dot.is-uncalibrated{background:var(--fm-status-due-soon,#d97706)}.fm-blueprint-popover{z-index:26;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:288px;max-width:calc(100vw - 24px);padding:12px;display:flex;position:absolute;bottom:calc(100% + 8px);left:0;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-blueprint-popover-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-blueprint-popover-title-wrap{align-items:center;gap:6px;min-width:0;display:inline-flex}.fm-blueprint-popover-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-blueprint-badge{white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:700}.fm-blueprint-badge-warn{background:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 16%, transparent);color:var(--fm-status-due-soon,#d97706)}.fm-blueprint-popover-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;flex-shrink:0;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-blueprint-popover-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-blueprint-error{background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 12%, transparent);color:var(--fm-status-overdue,#dc2626);border-radius:8px;padding:6px 8px;font-size:11px;font-weight:500}.fm-blueprint-empty{flex-direction:column;gap:10px;display:flex}.fm-blueprint-hint{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-blueprint-upload-btn{justify-content:center;width:100%}.fm-blueprint-controls{flex-direction:column;gap:10px;display:flex}.fm-blueprint-quick-row{grid-template-columns:1fr 1fr auto;gap:6px;display:grid}.fm-blueprint-toggle-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:0;height:30px;color:var(--fm-text);cursor:pointer;white-space:nowrap;border-radius:8px;justify-content:center;align-items:center;gap:4px;padding:0 6px;font-size:11.5px;font-weight:600;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-blueprint-toggle-btn:hover{border-color:var(--fm-emerald)}.fm-blueprint-toggle-btn.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 40%, transparent)}.fm-blueprint-toggle-btn.is-unlocked{background:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 14%, transparent);color:var(--fm-status-due-soon,#d97706);border-color:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 38%, transparent)}.fm-blueprint-slider-field{flex-direction:column;gap:5px;display:flex}.fm-blueprint-slider-label{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;display:flex}.fm-blueprint-slider-value{font-variant-numeric:tabular-nums;color:var(--fm-text)}.fm-blueprint-slider{width:100%;accent-color:var(--fm-emerald);cursor:pointer}.fm-blueprint-drag-hint{color:var(--fm-emerald);margin:0;font-size:11px;line-height:1.35}.fm-blueprint-calibrate-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:32px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:6px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,border-color .14s;display:inline-flex}.fm-blueprint-calibrate-btn:hover:not(:disabled){border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-blueprint-calibrate-btn.is-attention:not(:disabled){border-color:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 45%, transparent)}.fm-blueprint-calibrate-btn:disabled{opacity:.55;cursor:not-allowed}.fm-blueprint-calibrate-dot{background:var(--fm-status-due-soon,#d97706);border-radius:50%;flex-shrink:0;width:6px;height:6px}.fm-blueprint-footer-row{border-top:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:6px;padding-top:8px;display:flex}.fm-blueprint-confirm-row{align-items:center;gap:6px;width:100%;display:flex}.fm-blueprint-confirm-text{color:var(--fm-text);margin-right:auto;font-size:11.5px;font-weight:600}.fm-blueprint-action-btn{border:1px solid var(--fm-divider);height:28px;color:var(--fm-text);cursor:pointer;background:0 0;border-radius:7px;flex:1;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-blueprint-action-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-blueprint-action-btn:disabled{opacity:.45;cursor:default}.fm-blueprint-danger-btn{color:var(--fm-status-overdue,#dc2626);border-color:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 30%, transparent)}.fm-blueprint-danger-btn:hover:not(:disabled){background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 10%, transparent)}.fm-starter-blueprint-btn{border:1px dashed color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider));background:var(--fm-emerald-soft);width:100%;height:30px;color:var(--fm-emerald);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:6px;margin-top:10px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,border-color .14s;display:inline-flex}.fm-starter-blueprint-btn:hover{border-color:var(--fm-emerald)}@media (width<=767px){.fm-blueprint-popover{width:272px;top:calc(100% + 8px);bottom:auto;left:0}}.fm-canvas-layers-disabled,.fm-canvas-layers-disabled *{pointer-events:none!important}.fm-cursor-calibrate{cursor:crosshair}.fm-cal-line-halo{stroke:var(--fm-surface);stroke-width:5px;stroke-linecap:round;opacity:.9}.fm-cal-line{stroke:var(--fm-emerald);stroke-width:2.5px;stroke-dasharray:6 4;stroke-linecap:round}.fm-cal-line.is-confirmed{stroke-dasharray:none}.fm-cal-crosshair{stroke:var(--fm-emerald);stroke-width:1.75px;stroke-linecap:round}.fm-cal-handle.is-draggable{cursor:grab}.fm-cal-handle.is-draggable:active{cursor:grabbing}.fm-cal-handle-ring{fill:var(--fm-surface);stroke:var(--fm-emerald);stroke-width:2.25px}.fm-cal-handle-core{fill:var(--fm-emerald)}.fm-cal-badge-bg{fill:var(--fm-emerald);stroke:var(--fm-surface);stroke-width:1.5px}.fm-cal-badge-text{fill:var(--fm-emerald-contrast);font-size:10px;font-weight:800}.fm-cal-pill-bg{fill:var(--fm-surface);stroke:var(--fm-emerald);stroke-width:1.25px}.fm-cal-pill-text{fill:var(--fm-text);font-variant-numeric:tabular-nums;font-size:11px;font-weight:700}.fm-calibration-bar{z-index:24;background:var(--fm-surface);border:1px solid color-mix(in srgb, var(--fm-emerald) 42%, var(--fm-divider));border-radius:12px;flex-direction:column;gap:6px;max-width:calc(100% - 32px);padding:7px 10px;display:flex;position:absolute;top:14px;left:50%;transform:translate(-50%);box-shadow:0 10px 26px #00000029,0 2px 6px #00000014}.fm-calibration-bar-main{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.fm-calibration-step-badge{background:var(--fm-emerald-soft);color:var(--fm-emerald);font-variant-numeric:tabular-nums;border-radius:999px;flex-shrink:0;align-items:center;gap:4px;padding:3px 8px;font-size:11px;font-weight:700;display:inline-flex}.fm-calibration-prompt{color:var(--fm-text);font-size:12.5px;font-weight:600}.fm-calibration-form{flex-wrap:wrap;align-items:center;gap:6px;display:inline-flex}.fm-calibration-input-wrap{align-items:center;gap:5px;display:inline-flex}.fm-calibration-input-label{color:var(--fm-text-muted);font-size:12px;font-weight:600}.fm-calibration-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:84px;height:30px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;appearance:textfield;border-radius:8px;padding:0 8px;font-size:13px;font-weight:600}.fm-calibration-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.fm-calibration-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.fm-calibration-input:focus{border-color:var(--fm-emerald);outline:none}.fm-calibration-unit{color:var(--fm-text-muted);font-size:12px;font-weight:600}.fm-calibration-apply-btn{height:30px;padding:0 11px;font-size:12px}.fm-calibration-actions{align-items:center;gap:4px;margin-left:auto;display:inline-flex}.fm-calibration-icon-btn{border:1px solid var(--fm-divider);width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border-radius:8px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-calibration-icon-btn:hover:not(:disabled){background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-calibration-icon-btn:disabled{opacity:.45;cursor:default}.fm-calibration-error{background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 12%, transparent);color:var(--fm-status-overdue,#dc2626);border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:500}@media (width<=767px){.fm-calibration-bar{max-width:none;padding:7px 9px;top:66px;left:10px;right:10px;transform:none}.fm-calibration-prompt{font-size:12px}.fm-calibration-input-label{display:none}}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px}.fm-flower-selected-ring{fill:none;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:4 3;opacity:.9}.fm-touch-hit{fill:#0000;stroke:none;pointer-events:all}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-furniture-catalog-bar{width:var(--fm-catalog-width,540px);background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:6px;max-width:100%;padding:8px 10px 14px;display:flex;position:relative;box-shadow:0 10px 26px #00000024,0 2px 6px #0000000f}.fm-furniture-catalog-bar.is-resizing{-webkit-user-select:none;user-select:none;border-color:var(--fm-emerald)}.fm-furniture-catalog-cats{flex-wrap:nowrap;gap:4px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-cats .fm-btn{white-space:nowrap;flex-shrink:0}.fm-furniture-catalog-items{gap:8px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-items.is-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));align-content:start;gap:8px;max-height:calc(100vh - 210px);padding-bottom:14px;padding-right:4px;display:grid;overflow:hidden auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;height:86px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;justify-content:center;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-resize-footer{pointer-events:none;align-items:center;gap:5px;display:inline-flex;position:absolute;bottom:3px;right:3px}.fm-catalog-size-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;line-height:1.4;box-shadow:0 2px 8px #0003}.fm-catalog-resize-handle{pointer-events:auto;width:22px;height:22px;color:var(--fm-text-muted);cursor:nwse-resize;touch-action:none;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:color .14s,background .14s;display:inline-flex}.fm-catalog-resize-handle:hover,.fm-furniture-catalog-bar.is-resizing .fm-catalog-resize-handle{color:var(--fm-emerald);background:var(--fm-surface-elevated)}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}@media (width<=767px){.fm-furniture-catalog-bar{width:100%;padding:8px 8px 6px}.fm-furniture-catalog-cats{margin-right:32px}.fm-furniture-catalog-items.is-grid{max-height:calc(100dvh - 260px);padding-bottom:4px}.fm-catalog-resize-footer{top:6px;bottom:auto;right:6px}.fm-catalog-resize-handle{cursor:ns-resize;width:26px;height:26px}.fm-catalog-resize-handle svg{transform:scaleY(-1)}}.fm-inspector{z-index:25;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;width:300px;max-width:calc(100% - 28px);display:flex;position:absolute;top:14px;bottom:14px;right:14px;overflow:hidden;box-shadow:0 12px 30px #00000029,0 2px 8px #00000014}.fm-root[data-theme=dark] .fm-inspector{box-shadow:0 14px 36px #00000080,0 2px 8px #00000052}.fm-inspector-topbar{border-bottom:1px solid var(--fm-divider);background:var(--fm-surface);flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 16px;display:flex}.fm-inspector-topbar-title{color:var(--fm-text);letter-spacing:.01em;font-size:13px;font-weight:700}.fm-inspector-close{width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .14s,color .14s;display:inline-flex}.fm-inspector-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-inspector-body{flex-direction:column;flex:auto;min-height:0;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-section:last-child{border-bottom:none}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}@media (width<=767px){.fm-inspector{z-index:28;border-bottom:none;border-left:none;border-right:none;border-radius:16px 16px 0 0;width:100%;max-width:none;height:50%;max-height:calc(100% - 56px);inset:auto 0 0;box-shadow:0 -10px 28px #00000038}}.fm-opening-status-wrap{align-items:center;gap:6px;display:inline-flex}.fm-opening-state-source{color:var(--fm-text-secondary);font-size:11px}.fm-drawer-backdrop{z-index:65;background:#00000061;justify-content:flex-end;animation:.18s ease-out fm-backdrop-fade-in;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-surface);width:clamp(360px,32vw,460px);max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;animation:.22s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-right;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000038}.fm-drawer-sheet-handle{display:none}@keyframes fm-backdrop-fade-in{0%{background-color:#0000}to{background-color:#00000061}}@keyframes fm-backdrop-fade-in-mobile{0%{background-color:#0000}to{background-color:#00000075}}@keyframes fm-drawer-slide-in-right{0%{transform:translate(28px)}to{transform:translate(0)}}@keyframes fm-drawer-slide-in-up{0%{transform:translateY(32px)}to{transform:translateY(0)}}.fm-drawer-sticky-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;gap:12px;padding:14px 16px 0;display:flex}.fm-drawer-hero{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-shrink:0;width:100%;height:150px;position:relative;overflow:hidden}.fm-drawer-hero-photo-btn{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-drawer-hero-photo-btn:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-drawer-hero-photo-btn img{object-fit:cover;width:100%;height:100%;display:block}.fm-drawer-hero-expand{color:#fff;opacity:0;background:#0f14119e;border-radius:8px;justify-content:center;align-items:center;width:26px;height:26px;transition:opacity .15s;display:inline-flex;position:absolute;bottom:8px;left:8px}.fm-drawer-hero-photo-btn:hover .fm-drawer-hero-expand,.fm-drawer-hero-photo-btn:focus-visible .fm-drawer-hero-expand{opacity:1}.fm-drawer-hero-camera-btn{color:#fff;cursor:pointer;background:#0f1411ad;border:1px solid #ffffff47;border-radius:999px;justify-content:center;align-items:center;width:30px;height:30px;transition:background .15s;display:inline-flex;position:absolute;bottom:8px;right:8px}.fm-drawer-hero-camera-btn:hover:not(:disabled),.fm-drawer-hero-camera-btn:focus-visible{background:#0f1411e0;outline:none}.fm-drawer-hero-empty{border:1px dashed var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:12px;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:13px;font-weight:600;transition:border-color .15s,color .15s,background .15s;display:flex}.fm-drawer-hero-empty:hover:not(:disabled),.fm-drawer-hero-empty:focus-visible{border-color:var(--fm-primary);color:var(--fm-primary);background:var(--fm-emerald-soft);outline:none}.fm-drawer-close-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);width:30px;height:30px;color:var(--fm-text);cursor:pointer;z-index:2;border-radius:999px;justify-content:center;align-items:center;transition:background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-drawer-close-btn:hover,.fm-drawer-close-btn:focus-visible{background:var(--fm-surface-elevated);outline:none}.fm-drawer-close-btn.is-over-photo{color:#fff;background:#0f1411ad;border-color:#ffffff47}.fm-drawer-close-btn.is-over-photo:hover,.fm-drawer-close-btn.is-over-photo:focus-visible{background:#0f1411e0}.fm-drawer-identity{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-drawer-identity-top{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-name-group{flex:auto;align-items:center;gap:4px;min-width:0;display:flex}.fm-drawer-title{text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow:hidden}.fm-drawer-edit-btn{opacity:.72;flex-shrink:0;width:26px;height:26px}.fm-drawer-edit-btn:hover,.fm-drawer-edit-btn:focus-visible{opacity:1}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;margin:0;font-size:12.5px;display:flex}.fm-drawer-species{font-style:italic}.fm-drawer-actions{align-items:center;gap:8px;display:flex}.fm-drawer-action-water{white-space:nowrap;border-radius:10px;flex:auto;justify-content:center;padding:8px 12px;font-weight:650}.fm-drawer-action-ai{white-space:nowrap;border-radius:10px;flex:none;padding:8px 12px}.fm-drawer-tabs{align-items:stretch;gap:4px;margin-top:2px;display:flex}.fm-drawer-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:0;border-bottom:2px solid #0000;flex:none;padding:8px 12px 10px;font-size:13px;font-weight:600;transition:color .15s,border-color .15s;position:relative}.fm-drawer-tab:hover{color:var(--fm-text)}.fm-drawer-tab:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px;border-radius:6px 6px 0 0}.fm-drawer-tab-active{color:var(--fm-primary);border-bottom-color:var(--fm-primary)}.fm-drawer-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--fm-bg);scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;flex:1;gap:14px;min-height:0;padding:14px 16px 28px;display:flex;overflow-y:auto}.fm-drawer-body::-webkit-scrollbar{width:6px}.fm-drawer-body::-webkit-scrollbar-track{background:0 0}.fm-drawer-body::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-drawer-climate-chip{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);color:var(--fm-text);font-variant-numeric:tabular-nums;border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-drawer-climate-item{align-items:center;gap:4px;display:inline-flex}.fm-drawer-setup-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-drawer-setup-actions{justify-content:flex-end;padding-top:4px;display:flex}@media (width<=767px){.fm-drawer-backdrop{background:#00000075;justify-content:center;align-items:flex-end;animation:.18s ease-out fm-backdrop-fade-in-mobile}.fm-drawer{border-left:0;border-top:1px solid var(--fm-divider);border-radius:18px 18px 0 0;width:100%;max-width:100%;height:92dvh;max-height:92dvh;animation:.24s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-up;box-shadow:0 -10px 36px #00000047}.fm-drawer-sheet-handle{background:var(--fm-divider);border-radius:999px;flex-shrink:0;width:38px;height:4px;margin:8px auto 2px;display:block}.fm-drawer-sticky-header{gap:10px;padding:0 14px}.fm-drawer-hero{height:136px}.fm-drawer-body{padding:12px 14px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));gap:12px}}@media (prefers-reduced-motion:reduce){.fm-drawer-backdrop,.fm-drawer{animation:none}}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{color:var(--fm-text);margin:0;font-size:13.5px;font-weight:650}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-suggestion-chip{border:1px dashed var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-text);cursor:pointer;border-radius:10px;align-self:flex-start;align-items:center;gap:6px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex}.fm-suggestion-chip:hover{background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;gap:6px;max-height:264px;margin:0;padding:0 4px 0 0;list-style:none;display:flex;overflow-y:auto}.fm-history-list::-webkit-scrollbar{width:6px}.fm-history-list::-webkit-scrollbar-track{background:0 0}.fm-history-list::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-item .fm-btn{flex-shrink:0}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}.fm-spin{animation:.9s linear infinite fm-spin-kf}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-nfc-input-row{align-items:center;gap:6px;display:flex}.fm-nfc-input-row .fm-input{flex:auto;min-width:0}.fm-nfc-actions{flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;display:flex}.fm-nfc-listening{color:var(--fm-primary);align-items:center;gap:6px;margin-top:6px;font-size:12px;display:inline-flex}.fm-nfc-error{color:var(--fm-danger,#c62828);margin:4px 0 0;font-size:12px}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;align-items:center;gap:5px;padding:3px 8px;font-size:11px;font-weight:550;display:inline-flex}.fm-photo-date-pin{color:#f6c453}.fm-photo-toolbar{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-photo-toolbar-spacer{flex:auto}.fm-photo-mode-switch{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;align-items:center;gap:2px;padding:2px;display:inline-flex}.fm-photo-mode-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:0;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:background .15s,color .15s;display:inline-flex}.fm-photo-mode-btn:hover{color:var(--fm-text)}.fm-photo-mode-btn.is-active{background:var(--fm-surface);color:var(--fm-text);box-shadow:0 1px 2px #00000014}.fm-photo-upload-btn{white-space:nowrap;flex-shrink:0}.fm-photo-hero-btns{align-items:center;gap:6px;display:inline-flex}.fm-photo-pin-btn.is-pinned{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-photo-pin-btn.is-pinned:hover:not(:disabled){background:var(--fm-primary);border-color:var(--fm-primary);color:#fff;filter:brightness(.92)}.fm-photo-pin-btn:disabled{opacity:.45;cursor:not-allowed}.fm-milestone-label-row{align-items:center;gap:8px;display:flex}.fm-milestone-label-icon{color:var(--fm-primary);flex:none}.fm-milestone-label-input{flex:auto;min-width:0;font-size:12.5px}.fm-milestone-cap-hint{color:var(--fm-text-muted);margin:0;font-size:11.5px}.fm-milestones-section{flex-direction:column;gap:6px;display:flex}.fm-milestones-header,.fm-photo-group-header{color:var(--fm-text-muted);align-items:center;gap:6px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-photo-thumb-milestone{border-color:color-mix(in srgb, var(--fm-primary) 40%, transparent)}.fm-photo-thumb-milestone.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-pin-badge{background:var(--fm-primary);color:#fff;border-radius:999px;justify-content:center;align-items:center;width:18px;height:18px;display:inline-flex;position:absolute;top:4px;left:4px;box-shadow:0 1px 4px #0000004d}.fm-compare-wrap{flex-direction:column;gap:10px;display:flex}.fm-compare-stage{aspect-ratio:16/10;background:var(--fm-surface-elevated);touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize;border-radius:12px;width:100%;position:relative}.fm-compare-media{border:1px solid var(--fm-divider);border-radius:12px;position:absolute;inset:0;overflow:hidden}.fm-compare-img{object-fit:cover;pointer-events:none;width:100%;height:100%;display:block;position:absolute;inset:0}.fm-compare-divider{pointer-events:none;background:#fff;width:2px;margin-left:-1px;position:absolute;top:0;bottom:0;box-shadow:0 0 6px #00000073}.fm-compare-handle{color:#1f2937;border:2px solid var(--fm-primary);pointer-events:auto;cursor:ew-resize;background:#fff;border-radius:999px;justify-content:center;align-items:center;width:32px;height:32px;display:inline-flex;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 2px 10px #00000052}.fm-compare-handle:focus-visible{outline:2px solid var(--fm-primary);outline-offset:2px}.fm-compare-badge{color:#fff;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;background:#000000ad;border-radius:999px;align-items:center;gap:4px;max-width:44%;padding:3px 8px;font-size:10.5px;line-height:1.3;display:inline-flex;position:absolute;bottom:8px;overflow:hidden}.fm-compare-badge-before{left:8px}.fm-compare-badge-after{right:8px}.fm-compare-pickers{align-items:flex-end;gap:6px;display:flex}.fm-compare-picker{flex-direction:column;flex:1 1 0;gap:3px;min-width:0;display:flex}.fm-compare-picker-label{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-compare-select{white-space:nowrap;text-overflow:ellipsis;width:100%;min-width:0;font-size:12px;overflow:hidden}.fm-compare-swap-btn{flex:none;margin-bottom:2px}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-sunlight-card{flex-direction:column;gap:10px;display:flex}.fm-sunlight-title-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-light-level-badge{border:1px solid #0000;border-radius:999px;align-items:center;padding:2px 7px;font-size:10.5px;font-weight:600;line-height:1.4;display:inline-flex}.fm-light-level-full_sun{color:#b45309;background:#f59e0b29;border-color:#f59e0b59}.fm-light-level-bright_indirect{color:#047857;background:#10b98124;border-color:#10b98152}.fm-light-level-medium_indirect{color:#1d4ed8;background:#3b82f624;border-color:#3b82f64d}.fm-light-level-low_light{color:var(--fm-text-secondary);border-color:var(--fm-divider);background:#6b728024}[data-theme=dark] .fm-light-level-full_sun{color:#fbbf24}[data-theme=dark] .fm-light-level-bright_indirect{color:#34d399}[data-theme=dark] .fm-light-level-medium_indirect{color:#60a5fa}.fm-sunlight-bars-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;display:grid}.fm-sunlight-bar-item{flex-direction:column;gap:5px;min-width:0;display:flex}.fm-sunlight-bar-head{justify-content:space-between;align-items:baseline;gap:6px;display:flex}.fm-sunlight-bar-values{font-variant-numeric:tabular-nums;align-items:baseline;gap:4px;display:inline-flex}.fm-sunlight-bar-track{background:var(--fm-surface-elevated);border-radius:999px;width:100%;height:7px;display:flex;position:relative;overflow:hidden}.fm-sunlight-bar-direct{background:#d97706;border-radius:999px 0 0 999px;height:100%}[data-theme=dark] .fm-sunlight-bar-direct{background:#fbbf24}.fm-sunlight-bar-direct:last-child{border-radius:999px}.fm-sunlight-bar-indirect{opacity:.78;background:#0284c7;height:100%}[data-theme=dark] .fm-sunlight-bar-indirect{background:#38bdf8}.fm-sunlight-season{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-icon-direct{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-direct{color:#fbbf24}.fm-sunlight-icon-indirect{color:#0284c7;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-indirect{color:#38bdf8}.fm-sunlight-hours{font-variant-numeric:tabular-nums;color:var(--fm-text);font-size:14px}.fm-sunlight-indirect-hours{font-variant-numeric:tabular-nums;color:var(--fm-text-secondary);font-size:12px;font-weight:500}.fm-sunlight-legend{color:var(--fm-text-secondary);align-items:center;gap:12px;font-size:11px;display:flex}.fm-sunlight-legend-item{align-items:center;gap:4px;display:inline-flex}.fm-sunlight-hint{color:var(--fm-text-secondary);margin:0;font-size:11.5px}.fm-drawer-snooze-wrap{flex:none;position:relative}.fm-drawer-action-snooze{white-space:nowrap;border-radius:10px;align-items:center;gap:4px;padding:8px 10px;font-weight:600;display:inline-flex}.fm-drawer-action-snooze.is-snoozed{border-color:color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider));color:var(--fm-emerald)}.fm-drawer-snooze-menu{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:30;border-radius:10px;flex-direction:column;gap:2px;min-width:148px;padding:4px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 10px 26px #0003}.fm-drawer-snooze-item{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:6px;padding:7px 10px;font-size:12.5px;font-weight:550;display:flex}.fm-drawer-snooze-item:hover,.fm-drawer-snooze-item:focus-visible{background:var(--fm-emerald-soft);color:var(--fm-emerald);outline:none}.fm-drawer-snooze-sep{background:var(--fm-divider);height:1px;margin:3px 6px}.fm-water-btn{isolation:isolate;--fm-water-start:#38bdf8;--fm-water-end:#0284c7;--fm-water-text:#fff;--fm-water-ripple:#0ea5e98c;--fm-water-drop:#0ea5e9;transition:border-color .2s,background .2s,color .25s,transform .2s;position:relative;overflow:visible}.fm-root[data-theme=dark] .fm-water-btn{--fm-water-start:#0284c7;--fm-water-end:#0ea5e9;--fm-water-text:#f0f9ff;--fm-water-ripple:#38bdf89e;--fm-water-drop:#38bdf8}.fm-adaptive-toggle-card{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);border-radius:10px;flex-direction:column;gap:6px;padding:10px 12px;display:flex}.fm-adaptive-toggle-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:13px;font-weight:600;display:flex}.fm-adaptive-toggle-row input[type=checkbox]{accent-color:var(--fm-emerald);cursor:pointer;width:15px;height:15px;margin:0}.fm-adaptive-toggle-card.is-disabled{opacity:.72}.fm-adaptive-toggle-card.is-disabled .fm-adaptive-toggle-row,.fm-adaptive-toggle-card.is-disabled input[type=checkbox]{cursor:not-allowed}.fm-history-main{flex:auto;min-width:0}.fm-history-head{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-history-source-badge{white-space:nowrap;border-radius:999px;align-items:center;padding:1px 7px;font-size:11px;font-weight:600;line-height:1.5;display:inline-flex}.fm-history-source-auto{color:var(--fm-emerald);background:var(--fm-emerald-soft);border:1px solid color-mix(in srgb, var(--fm-emerald) 30%, transparent)}.fm-history-source-nfc{color:var(--fm-text-muted);background:var(--fm-surface);border:1px solid var(--fm-divider)}.fm-adaptive-toggle-hint{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.4}.fm-adaptive-preview-pill{color:var(--fm-emerald);background:var(--fm-emerald-soft);border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:4px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-adaptive-overview-chip{color:var(--fm-emerald);background:var(--fm-emerald-soft);border-radius:999px;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;font-size:12px;font-weight:550;display:inline-flex}.fm-water-btn-clip{border-radius:inherit;pointer-events:none;z-index:1;position:absolute;inset:-1px;overflow:hidden}.fm-water-fill{background:linear-gradient(90deg, var(--fm-water-start) 0%, var(--fm-water-end) 100%);opacity:0;will-change:transform, opacity;width:100%;position:absolute;top:0;bottom:0;left:0;transform:translate(calc(-100% - 24px))}.fm-water-fill:before{content:\"\";background:linear-gradient(#ffffff47 0%,#fff0 100%);position:absolute;inset:0 0 55%}.fm-water-wave{width:24px;height:200%;fill:var(--fm-water-end);display:block;position:absolute;top:-50%;left:calc(100% - 1px)}.fm-water-btn-content{z-index:2;justify-content:center;align-items:center;gap:6px;display:inline-flex;position:relative}.fm-water-btn--filling{border-color:var(--fm-water-end);cursor:default}.fm-water-btn--filling .fm-water-btn-content{color:var(--fm-water-text);text-shadow:0 1px 2px #02345459;transition:color .32s .2s}.fm-water-btn--filling .fm-water-fill{opacity:1;animation:.95s cubic-bezier(.22,.68,.35,1) forwards fm-water-fill-sweep}.fm-water-btn--filling .fm-water-wave{animation:.42s linear infinite fm-water-wave-bob}.fm-water-btn--splashing{border-color:var(--fm-water-end);cursor:default;animation:.38s cubic-bezier(.22,1.25,.36,1) both fm-water-btn-bounce}.fm-water-btn--splashing .fm-water-btn-content{color:var(--fm-water-text);text-shadow:0 1px 2px #02345459}.fm-water-btn--splashing .fm-water-fill{opacity:1;transform:translate(0)}.fm-water-btn--fading{cursor:default}.fm-water-btn--fading .fm-water-fill{opacity:0;transition:opacity .35s;transform:translate(0)}.fm-water-icon-check{animation:.28s cubic-bezier(.2,1.35,.4,1) both fm-water-check-pop}.fm-water-ripple{border-radius:inherit;border:2px solid var(--fm-water-ripple);pointer-events:none;z-index:0;animation:.54s cubic-bezier(.16,1,.3,1) forwards fm-water-ripple-expand;position:absolute;inset:-1px}.fm-water-droplets{pointer-events:none;z-index:3;position:absolute;inset:0;overflow:visible}.fm-water-droplet{background:radial-gradient(circle at 35% 35%, #bae6fd 0%, var(--fm-water-drop) 70%);opacity:0;animation:fm-water-droplet-burst .54s cubic-bezier(.14, .86, .32, 1) var(--fm-drop-delay,0s) forwards;border-radius:50% 50% 50% 15%;position:absolute;transform:translate(-50%,-50%)scale(.3)}@keyframes fm-water-fill-sweep{0%{transform:translate(calc(-100% - 24px))}to{transform:translate(0)}}@keyframes fm-water-wave-bob{0%{transform:translateY(0%)}50%{transform:translateY(-22%)}to{transform:translateY(0%)}}@keyframes fm-water-btn-bounce{0%{transform:scale(1)}38%{transform:scale(1.032)}70%{transform:scale(.988)}to{transform:scale(1)}}@keyframes fm-water-ripple-expand{0%{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.08,1.46)}}@keyframes fm-water-droplet-burst{0%{opacity:.95;transform:translate(-50%, -50%) rotate(var(--fm-drop-rot,0deg)) scale(.55)}55%{opacity:.95}to{opacity:0;transform:translate(calc(-50% + var(--fm-drop-dx,14px)), calc(-50% + var(--fm-drop-dy,-10px))) rotate(var(--fm-drop-rot,0deg)) scale(.25)}}@keyframes fm-water-check-pop{0%{opacity:0;transform:scale(.45)}70%{opacity:1;transform:scale(1.18)}to{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){.fm-water-btn--splashing,.fm-water-btn--filling .fm-water-fill,.fm-water-btn--filling .fm-water-wave,.fm-water-icon-check,.fm-water-ripple,.fm-water-droplet{animation:none}.fm-water-ripple,.fm-water-droplets{display:none}}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:2px;padding:3px;display:inline-flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}.fm-3d-hud-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:16px;margin:0 2px}.fm-3d-hud-btn{color:var(--fm-text);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;align-items:center;gap:6px;padding:5px 11px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-hud-btn:hover{background:var(--fm-surface-elevated)}.fm-3d-hud-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-hud-btn-active:hover{background:var(--fm-emerald);filter:brightness(1.06)}.fm-3d-bottom-dock{z-index:6;pointer-events:none;flex-direction:column;align-items:center;gap:8px;width:calc(100% - 24px);max-width:720px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%)}.fm-3d-lens-switcher{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:4px;padding:4px;display:inline-flex;box-shadow:0 4px 14px #00000029}.fm-3d-lens-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;gap:6px;padding:7px 14px;font-size:12.5px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-lens-btn:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}.fm-3d-lens-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-lens-btn-active:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=767px){.fm-3d-hint{display:none}.fm-3d-bottom-dock{width:calc(100% - 16px);bottom:10px}}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:5px 9px;font-size:11.5px}.fm-3d-lens-switcher{scrollbar-width:none;gap:2px;max-width:100%;padding:3px;overflow-x:auto}.fm-3d-lens-switcher::-webkit-scrollbar{display:none}.fm-3d-lens-btn{gap:3px;padding:6px;font-size:10.5px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-sun-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;width:40px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:4px;padding:3px 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-sun-btn-active:hover{color:#fff;filter:brightness(1.06)}.fm-sun-readout{width:98px;color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px}.fm-sun-slider{width:110px}}.fm-3d-lens-badge{color:#fff;font-variant-numeric:tabular-nums;background:#dc4c46;border-radius:999px;justify-content:center;align-items:center;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;font-weight:700;line-height:1;display:inline-flex}.fm-3d-lens-btn-active .fm-3d-lens-badge{color:var(--fm-emerald-contrast);background:#ffffff40}.fm-3d-tooltip-hint{color:var(--fm-emerald);font-size:11px;font-weight:500}.fm-watering-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:8px 10px 8px 12px;font-size:12.5px;display:inline-flex;box-shadow:0 4px 14px #0000002e}.fm-watering-bar-icon{background:color-mix(in srgb, var(--fm-emerald) 16%, transparent);width:28px;height:28px;color:var(--fm-emerald);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-watering-bar-icon-done{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-progress-wrap{flex-direction:column;gap:4px;min-width:140px;display:flex}.fm-watering-progress-label{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.2}.fm-watering-progress-track{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;width:100%;height:5px;overflow:hidden}.fm-watering-progress-fill{background:var(--fm-emerald);border-radius:999px;height:100%;transition:width .22s}.fm-watering-caught-up{white-space:nowrap;font-weight:650}.fm-watering-bar-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;justify-content:center;align-items:center;gap:5px;padding:5px 11px;font-size:12px;font-weight:600;transition:filter .12s,border-color .12s;display:inline-flex}.fm-watering-bar-btn:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-watering-bar-close{width:28px;height:28px;padding:0}.fm-watering-bar-next{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-bar-next:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-watering-toast{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:7px 10px 7px 14px;font-size:12.5px;font-weight:550;display:inline-flex;box-shadow:0 6px 18px #00000038}.fm-watering-toast-text{white-space:nowrap}.fm-watering-toast-undo{border:1px solid var(--fm-emerald);background:color-mix(in srgb, var(--fm-emerald) 14%, transparent);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:4px;padding:4px 10px;font-size:12px;font-weight:650;display:inline-flex}.fm-watering-toast-undo:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}@media (prefers-reduced-motion:reduce){.fm-3d-droplet-overdue{animation:none}.fm-watering-progress-fill{transition:none}}@media (width<=640px){.fm-watering-bar{gap:8px;padding:7px 8px 7px 10px}.fm-watering-progress-wrap{min-width:112px}.fm-watering-bar-btn{padding:5px 9px;font-size:11.5px}}.fm-spot-card{z-index:9;background:var(--fm-surface);border:1px solid var(--fm-divider);width:312px;max-width:calc(100% - 28px);box-shadow:var(--fm-shadow);color:var(--fm-text);pointer-events:auto;border-radius:16px;flex-direction:column;gap:10px;padding:12px 14px;display:flex;position:absolute;top:14px;left:14px}.fm-spot-card-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-spot-card-title{color:var(--fm-text);align-items:center;gap:7px;font-size:14px;font-weight:600;display:inline-flex}.fm-spot-card-title-icon{color:var(--fm-primary);flex-shrink:0}.fm-spot-card-close{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;transition:background-color .14s,color .14s;display:inline-flex}.fm-spot-card-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-spot-picker{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:8px;padding:8px;display:flex;position:relative}.fm-spot-picker-trigger{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;font:inherit;background:0 0;border:none;border-radius:8px;align-items:center;gap:9px;padding:4px;transition:background-color .14s;display:flex}.fm-spot-picker-trigger:hover{background:var(--fm-surface)}.fm-spot-picker-avatar{background:color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));width:34px;height:34px;color:var(--fm-primary);border-radius:9px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-spot-picker-thumb{object-fit:cover;width:100%;height:100%;display:block}.fm-spot-picker-label-wrap{flex-direction:column;flex:1;gap:1px;min-width:0;display:flex}.fm-spot-picker-label{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:600;overflow:hidden}.fm-spot-picker-subtitle{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:11px;overflow:hidden}.fm-spot-picker-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .16s}.fm-spot-picker-chevron.is-open{transform:rotate(180deg)}.fm-spot-dropdown{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:12px;flex-direction:column;display:flex;position:absolute;top:calc(100% + 6px);left:0;right:0;overflow:hidden}.fm-spot-search-wrap{border-bottom:1px solid var(--fm-divider);align-items:center;gap:6px;padding:8px 10px;display:flex}.fm-spot-search-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-spot-search-input{min-width:0;color:var(--fm-text);background:0 0;border:none;outline:none;flex:1;font-size:12.5px}.fm-spot-search-clear{background:var(--fm-surface-elevated);width:20px;height:20px;color:var(--fm-text-muted);cursor:pointer;border:none;border-radius:999px;justify-content:center;align-items:center;display:inline-flex}.fm-spot-dropdown-list{max-height:260px;padding:4px;overflow-y:auto}.fm-spot-group+.fm-spot-group{border-top:2px solid var(--fm-divider);margin-top:8px;padding-top:10px}.fm-spot-group-label{color:var(--fm-text-muted);padding:4px 8px;font-size:11px;font-weight:600}.fm-spot-option{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;font:inherit;background:0 0;border:none;border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-spot-option:hover{background:var(--fm-surface-elevated)}.fm-spot-option.is-selected{background:color-mix(in srgb, var(--fm-primary) 12%, transparent)}.fm-spot-option-main{flex-direction:column;flex:1;gap:1px;min-width:0;display:flex}.fm-spot-option-name{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;font-weight:500;overflow:hidden}.fm-spot-option-meta{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:11px;overflow:hidden}.fm-spot-option-score{font-variant-numeric:tabular-nums;border:2px solid;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:28px;height:28px;margin-right:2px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-spot-option-score.fm-spot-tier-high{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-spot-option-score.fm-spot-tier-mid{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-spot-option-score.fm-spot-tier-low{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-spot-option-check-slot{flex-shrink:0;justify-content:center;align-items:center;width:16px;height:16px;display:inline-flex}.fm-spot-option-check{color:var(--fm-primary);flex-shrink:0}.fm-spot-dropdown-empty{color:var(--fm-text-muted);text-align:center;padding:14px 10px;font-size:12px}.fm-spot-needs-row{flex-wrap:wrap;gap:5px;padding:0 2px;display:flex}.fm-spot-need-pill{background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text);white-space:nowrap;border-radius:999px;align-items:center;padding:3px 8px;font-size:11px;font-weight:500;display:inline-flex}.fm-spot-needs-missing{color:var(--fm-text-muted);margin:0;padding:2px 4px;font-size:11.5px;line-height:1.35}.fm-spot-flower-footer{border-top:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:8px;margin-top:2px;padding-top:6px;display:flex}.fm-spot-current-fit{white-space:nowrap;border-radius:999px;align-items:center;padding:3px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-spot-current-fit.fm-spot-tier-high{background:var(--fm-status-ok-bg);color:var(--fm-status-ok)}.fm-spot-current-fit.fm-spot-tier-mid{background:var(--fm-status-due-bg);color:var(--fm-status-due)}.fm-spot-current-fit.fm-spot-tier-low{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-spot-details-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);font:inherit;cursor:pointer;white-space:nowrap;border-radius:8px;align-items:center;gap:4px;margin-left:auto;padding:4px 9px;font-size:11.5px;font-weight:600;transition:border-color .14s,color .14s;display:inline-flex}.fm-spot-details-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-spot-summary{background:var(--fm-surface-elevated);border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.4}.fm-spot-summary-muted{color:var(--fm-text-muted)}.fm-spot-summary-warn{color:var(--fm-status-due);font-weight:500}.fm-spot-progress{flex-direction:column;gap:6px;display:flex}.fm-spot-progress-track{background:var(--fm-divider);border-radius:999px;height:5px;overflow:hidden}.fm-spot-progress-fill{background:var(--fm-primary);border-radius:999px;height:100%;transition:width .12s}.fm-spot-best-row{justify-content:space-between;align-items:flex-start;gap:8px;display:flex}.fm-spot-best-text{color:var(--fm-text)}.fm-spot-best-score{background:color-mix(in srgb, var(--fm-primary) 16%, transparent);color:var(--fm-primary);border-radius:999px;flex-shrink:0;padding:2px 7px;font-size:11.5px;font-weight:700}@media (width<=767px){.fm-spot-card{gap:8px;width:auto;max-width:none;padding:10px 12px;inset:auto 10px 66px}.fm-spot-dropdown{top:auto;bottom:calc(100% + 6px)}.fm-spot-dropdown-list{max-height:200px}.fm-spot-popover{width:auto;max-width:none;top:56px;left:10px;right:10px}}.fm-scene3d-spot-pins-layer{pointer-events:none;z-index:6;position:absolute;inset:0;overflow:hidden}.fm-spot-pin{cursor:pointer;pointer-events:auto;will-change:transform;font:inherit;background:0 0;border:none;flex-direction:column;align-items:center;padding:0;display:inline-flex;position:absolute;top:0;left:0}.fm-spot-pin-pill{background:var(--fm-surface);color:var(--fm-text);border:1.5px solid var(--fm-divider);white-space:nowrap;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:transform .13s,border-color .13s,box-shadow .13s;display:inline-flex;box-shadow:0 4px 14px #0003}.fm-spot-pin:hover .fm-spot-pin-pill,.fm-spot-pin.is-active .fm-spot-pin-pill{border-color:var(--fm-primary);transform:translateY(-2px);box-shadow:0 6px 18px #00000042}.fm-spot-pin.is-best .fm-spot-pin-pill{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-spot-pin.is-active .fm-spot-pin-pill{background:var(--fm-primary);color:var(--fm-emerald-contrast,#fff);border-color:var(--fm-primary)}.fm-spot-pin-stem{background:var(--fm-surface);width:2px;height:22px;box-shadow:0 1px 4px #00000059}.fm-spot-pin.is-best .fm-spot-pin-stem,.fm-spot-pin.is-active .fm-spot-pin-stem{background:var(--fm-primary)}.fm-spot-pin-dot{background:var(--fm-surface);border:2px solid var(--fm-primary);border-radius:999px;width:9px;height:9px;box-shadow:0 1px 4px #00000059}.fm-spot-pin.is-best .fm-spot-pin-dot,.fm-spot-pin.is-active .fm-spot-pin-dot{background:var(--fm-primary);border-color:var(--fm-surface)}.fm-spot-pin.is-current{pointer-events:none;z-index:2}.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-pill{border-color:var(--fm-status-ok);color:var(--fm-status-ok)}.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-dot{background:var(--fm-status-ok);border-color:var(--fm-surface)}.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-pill{border-color:var(--fm-status-due);color:var(--fm-status-due)}.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-dot{background:var(--fm-status-due);border-color:var(--fm-surface)}.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-pill{border-color:var(--fm-status-overdue);color:var(--fm-status-overdue)}.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-dot{background:var(--fm-status-overdue);border-color:var(--fm-surface)}.fm-spot-popover{z-index:10;background:var(--fm-surface);border:1px solid var(--fm-divider);width:296px;max-width:calc(100% - 28px);box-shadow:var(--fm-shadow);color:var(--fm-text);pointer-events:auto;border-radius:16px;flex-direction:column;gap:10px;padding:12px 14px;display:flex;position:absolute;top:62px;right:14px}.fm-spot-popover-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-spot-popover-title-wrap{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-spot-popover-rank{background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:999px;align-items:center;gap:4px;padding:3px 8px;font-size:11.5px;font-weight:700;display:inline-flex}.fm-spot-popover-rank.is-best{background:color-mix(in srgb, var(--fm-primary) 16%, transparent);color:var(--fm-primary)}.fm-spot-popover-surface{border:1px solid var(--fm-divider);color:var(--fm-text-muted);border-radius:999px;padding:2px 7px;font-size:11px}.fm-spot-popover-location{color:var(--fm-text);font-size:13.5px;font-weight:600;line-height:1.3}.fm-spot-breakdown{background:var(--fm-surface-elevated);border-radius:10px;flex-direction:column;gap:6px;padding:8px 10px;display:flex}.fm-spot-breakdown-row{justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;display:flex}.fm-spot-breakdown-label{color:var(--fm-text-muted);flex-shrink:0;align-items:center;gap:5px;display:inline-flex}.fm-spot-breakdown-value{color:var(--fm-text);text-align:right;font-weight:500}.fm-spot-breakdown-target{color:var(--fm-text-muted);font-weight:400}.fm-spot-warnings{flex-wrap:wrap;gap:5px;display:flex}.fm-spot-warning-chip{background:color-mix(in srgb, var(--fm-status-due) 16%, transparent);color:var(--fm-status-due);border-radius:999px;align-items:center;gap:4px;padding:3px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-spot-action-btn{background:var(--fm-primary);width:100%;color:var(--fm-emerald-contrast,#fff);font:inherit;cursor:pointer;border:none;border-radius:10px;justify-content:center;align-items:center;gap:6px;padding:9px 12px;font-size:12.5px;font-weight:600;transition:filter .13s,opacity .13s;display:inline-flex}.fm-spot-action-btn:hover:not(:disabled){filter:brightness(1.06)}.fm-spot-action-btn:disabled{opacity:.6;cursor:wait}", nF = "flower-management-panel", rF = class extends HTMLElement {
 	_hass;
 	_root = null;
 	_mountPoint = null;
@@ -43696,8 +44223,8 @@ var TN = "flower_management", EN = class {
 		return this._narrow;
 	}
 	set hass(e) {
-		this._hass = e, this._client ? this._client.setHass(e) : this._client = new EN(e);
-		let t = e.themes?.darkMode ? "dark" : "light", n = dN(e.locale?.language ?? e.language);
+		this._hass = e, this._client ? this._client.setHass(e) : this._client = new eF(e);
+		let t = e.themes?.darkMode ? "dark" : "light", n = fP(e.locale?.language ?? e.language);
 		this._hasRendered && t === this._lastTheme && n === this._lastLanguage || this.render();
 	}
 	get hass() {
@@ -43706,7 +44233,7 @@ var TN = "flower_management", EN = class {
 	connectedCallback() {
 		if (!this.shadowRoot) {
 			let e = this.attachShadow({ mode: "open" }), t = document.createElement("style");
-			t.textContent = eP, e.appendChild(t);
+			t.textContent = tF, e.appendChild(t);
 			let n = document.createElement("div");
 			n.style.display = "flex", n.style.flexDirection = "column", n.style.flex = "1 1 auto", n.style.width = "100%", n.style.height = "100%", n.style.minHeight = "0", e.appendChild(n), this._mountPoint = n;
 		}
@@ -43717,8 +44244,8 @@ var TN = "flower_management", EN = class {
 	}
 	render() {
 		if (!this._root || !this._hass || !this._client) return;
-		let e = this._hass.themes?.darkMode ? "dark" : "light", t = dN(this._hass.locale?.language ?? this._hass.language);
-		this._lastTheme = e, this._lastLanguage = t, this._lastNarrow = this._narrow, this._hasRendered = !0, this._root.render(/* @__PURE__ */ Y.jsx(y.StrictMode, { children: /* @__PURE__ */ Y.jsx(wN, {
+		let e = this._hass.themes?.darkMode ? "dark" : "light", t = fP(this._hass.locale?.language ?? this._hass.language);
+		this._lastTheme = e, this._lastLanguage = t, this._lastNarrow = this._narrow, this._hasRendered = !0, this._root.render(/* @__PURE__ */ Y.jsx(y.StrictMode, { children: /* @__PURE__ */ Y.jsx(TP, {
 			client: this._client,
 			theme: e,
 			language: t,
@@ -43728,5 +44255,5 @@ var TN = "flower_management", EN = class {
 		}) }));
 	}
 };
-customElements.get(tP) || customElements.define(tP, nP);
-export { nP as FlowerManagementPanelElement };
+customElements.get(nF) || customElements.define(nF, rF);
+export { rF as FlowerManagementPanelElement };
