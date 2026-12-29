@@ -309,6 +309,30 @@ export function FloorplanEditor2D({
   }, [floor.id, interactions.cancelInteraction, viewportState.fitView]);
 
   const isCalibrating = interactions.calibration !== null;
+  const blueprintCalibrationSig = floor.blueprint
+    ? `${floor.blueprint.id}:${floor.blueprint.rotation_deg}:${floor.blueprint.width_px}:${floor.blueprint.height_px}`
+    : null;
+  const activeCalibrationSigRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isCalibrating) {
+      activeCalibrationSigRef.current = null;
+      return;
+    }
+    if (!blueprintCalibrationSig || !onUpdateBlueprint) {
+      activeCalibrationSigRef.current = null;
+      interactions.cancelInteraction();
+      return;
+    }
+    if (activeCalibrationSigRef.current === null) {
+      activeCalibrationSigRef.current = blueprintCalibrationSig;
+      return;
+    }
+    if (activeCalibrationSigRef.current !== blueprintCalibrationSig) {
+      activeCalibrationSigRef.current = null;
+      interactions.cancelInteraction();
+    }
+  }, [isCalibrating, blueprintCalibrationSig, onUpdateBlueprint, interactions.cancelInteraction]);
   const canvasCursorClass = isCalibrating
     ? interactions.isSpacePanning || interactions.calibration?.step === "confirm"
       ? "fm-cursor-select"
@@ -476,7 +500,9 @@ export function FloorplanEditor2D({
             onUpdateBlueprint={onUpdateBlueprint}
             onDeleteBlueprint={onDeleteBlueprint}
             onPreviewBlueprintOpacity={setBlueprintOpacityOverride}
-            onStartBlueprintCalibration={interactions.startBlueprintCalibration}
+            onStartBlueprintCalibration={
+              onUpdateBlueprint ? interactions.startBlueprintCalibration : undefined
+            }
             canUndo={canUndo}
             canRedo={canRedo}
             onUndo={interactions.handleUndo}

@@ -203,6 +203,13 @@ export function useEditorInteractions({
 
   const mountedRef = useRef(true);
   const spacePressedRef = useRef(false);
+  const pendingTouchCalTapRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    sx: number;
+    sy: number;
+  } | null>(null);
   const machineCallbacksRef = useRef({
     applyImperativePan,
     commitViewport,
@@ -242,6 +249,7 @@ export function useEditorInteractions({
         machineCallbacksRef.current.commitViewport(startPan, startZoom);
       },
       onCancelExtra: () => {
+        pendingTouchCalTapRef.current = null;
         machineCallbacksRef.current.setZoneError(null);
         setHoverOpeningPreview(null);
       },
@@ -278,6 +286,63 @@ export function useEditorInteractions({
     onRedo();
   }, [machine, onRedo, canRedo]);
 
+  const cancelActiveDragPreservingCalibration = useCallback(() => {
+    pendingTouchCalTapRef.current = null;
+    const current = machine.getState();
+    if (
+      current.kind === "calibrateBlueprint" &&
+      current.step === "confirm" &&
+      current.draggingEndpoint !== null
+    ) {
+      machine.updateInteraction({ ...current, draggingEndpoint: null, dragPointerId: null });
+      return;
+    }
+    if ((current.kind === "pan" || current.kind === "pinch") && current.resumeCalibration) {
+      if (current.kind === "pan") {
+        machineCallbacksRef.current.applyImperativePan({
+          x: current.origPanX,
+          y: current.origPanY,
+        });
+      } else {
+        machineCallbacksRef.current.commitViewport(current.startPan, current.startZoom);
+      }
+      machine.activePointers.clear();
+      machine.finishInteraction();
+      return;
+    }
+    if (isPointerDragInteraction(current)) {
+      machine.cancelInteraction();
+    }
+  }, [machine]);
+
+  const placeCalibrationPoint = useCallback(
+    (current: BlueprintCalibrationState, sx: number, sy: number) => {
+      const raw = screenToWorld(sx, sy);
+      const rawPt = { x: roundMeters(raw.x), y: roundMeters(raw.y) };
+      if (current.step === "pickingA") {
+        machine.updateInteraction({
+          kind: "calibrateBlueprint",
+          step: "pickingB",
+          pointA: rawPt,
+        });
+        setCursorWorld(rawPt);
+      } else if (
+        current.step === "pickingB" &&
+        distance2D(current.pointA, rawPt) >= CALIBRATION_MIN_WORLD_DIST_M
+      ) {
+        machine.updateInteraction({
+          kind: "calibrateBlueprint",
+          step: "confirm",
+          pointA: current.pointA,
+          pointB: rawPt,
+          draggingEndpoint: null,
+          dragPointerId: null,
+        });
+      }
+    },
+    [machine, screenToWorld],
+  );
+
   const commitPointerInteraction = useCallback(
     (e: PointerReleaseEventLike) => {
       if (e.pointerType === "touch") {
@@ -285,6 +350,21 @@ export function useEditorInteractions({
       }
 
       const current = machine.getState();
+      if (
+        e.pointerType === "touch" &&
+        pendingTouchCalTapRef.current?.pointerId === e.pointerId &&
+        current.kind === "calibrateBlueprint" &&
+        (current.step === "pickingA" || current.step === "pickingB")
+      ) {
+        const tap = pendingTouchCalTapRef.current;
+        pendingTouchCalTapRef.current = null;
+        placeCalibrationPoint(current, tap.sx, tap.sy);
+        return;
+      }
+      if (pendingTouchCalTapRef.current?.pointerId === e.pointerId) {
+        pendingTouchCalTapRef.current = null;
+      }
+
       if (current.kind === "pinch") {
         if (machine.activePointers.size < 2) {
           machine.finishInteraction(e.pointerId);
@@ -573,6 +653,7 @@ export function useEditorInteractions({
       onUpsertPlaceable,
       onUpdateBlueprint,
       handleUpdateOpening,
+      placeCalibrationPoint,
     ],
   );
 
@@ -592,34 +673,12 @@ export function useEditorInteractions({
       }
     };
     const handleWindowPointerCancel = () => {
-      const current = machine.getState();
-      if (
-        current.kind === "calibrateBlueprint" &&
-        current.step === "confirm" &&
-        current.draggingEndpoint !== null
-      ) {
-        machine.updateInteraction({ ...current, draggingEndpoint: null, dragPointerId: null });
-        return;
-      }
-      if (isPointerDragInteraction(current)) {
-        machine.cancelInteraction();
-      }
+      cancelActiveDragPreservingCalibration();
     };
     const handleWindowBlur = () => {
       spacePressedRef.current = false;
       setIsSpacePanning(false);
-      const current = machine.getState();
-      if (
-        current.kind === "calibrateBlueprint" &&
-        current.step === "confirm" &&
-        current.draggingEndpoint !== null
-      ) {
-        machine.updateInteraction({ ...current, draggingEndpoint: null, dragPointerId: null });
-        return;
-      }
-      if (isPointerDragInteraction(current)) {
-        machine.cancelInteraction();
-      }
+      cancelActiveDragPreservingCalibration();
     };
 
     window.addEventListener("pointerup", handleWindowPointerUp);
@@ -632,7 +691,7 @@ export function useEditorInteractions({
       window.removeEventListener("blur", handleWindowBlur);
       machine.dispose();
     };
-  }, [machine]);
+  }, [machine, cancelActiveDragPreservingCalibration]);
 
   // Keyboard shortcuts: live meter length typing while drawing wall + Esc/Delete/Undo/Redo
   useEffect(() => {
@@ -656,6 +715,13 @@ export function useEditorInteractions({
       }
 
       if (e.code === "Space" && getActiveCalibration(machine.getState())) {
+        const target = e.target;
+        const isInteractiveControl =
+          target instanceof Element &&
+          Boolean(target.closest("button, a, [role='button'], input, select, textarea"));
+        if (isInteractiveControl) {
+          return;
+        }
         e.preventDefault();
         if (!spacePressedRef.current) {
           spacePressedRef.current = true;
@@ -796,6 +862,7 @@ export function useEditorInteractions({
     if (e.pointerType === "touch") {
       machine.activePointers.set(e.pointerId, { x: sx, y: sy });
       if (machine.activePointers.size === 2) {
+        pendingTouchCalTapRef.current = null;
         const entries = Array.from(machine.activePointers.entries());
         const [id1, p1] = entries[0]!;
         const [id2, p2] = entries[1]!;
@@ -848,28 +915,17 @@ export function useEditorInteractions({
         });
         return;
       }
-      const raw = screenToWorld(sx, sy);
-      const rawPt = { x: roundMeters(raw.x), y: roundMeters(raw.y) };
-      if (current.step === "pickingA") {
-        machine.updateInteraction({
-          kind: "calibrateBlueprint",
-          step: "pickingB",
-          pointA: rawPt,
-        });
-        setCursorWorld(rawPt);
-      } else if (
-        current.step === "pickingB" &&
-        distance2D(current.pointA, rawPt) >= CALIBRATION_MIN_WORLD_DIST_M
-      ) {
-        machine.updateInteraction({
-          kind: "calibrateBlueprint",
-          step: "confirm",
-          pointA: current.pointA,
-          pointB: rawPt,
-          draggingEndpoint: null,
-          dragPointerId: null,
-        });
+      if (e.pointerType === "touch") {
+        pendingTouchCalTapRef.current = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          sx,
+          sy,
+        };
+        return;
       }
+      placeCalibrationPoint(current, sx, sy);
       return;
     }
 
@@ -1062,6 +1118,14 @@ export function useEditorInteractions({
     // Update tracked touch pointer
     if (e.pointerType === "touch" && machine.activePointers.has(e.pointerId)) {
       machine.activePointers.set(e.pointerId, { x: sx, y: sy });
+      const pendingTap = pendingTouchCalTapRef.current;
+      if (
+        pendingTap &&
+        pendingTap.pointerId === e.pointerId &&
+        Math.hypot(e.clientX - pendingTap.startX, e.clientY - pendingTap.startY) > 10
+      ) {
+        pendingTouchCalTapRef.current = null;
+      }
     }
 
     const current = machine.getState();
@@ -1357,7 +1421,7 @@ export function useEditorInteractions({
   };
 
   const handleCanvasPointerCancel = () => {
-    machine.cancelInteraction();
+    cancelActiveDragPreservingCalibration();
   };
 
   const handleCanvasDoubleClick = () => {
@@ -1546,9 +1610,9 @@ export function useEditorInteractions({
   );
 
   const startBlueprintCalibration = useCallback(() => {
-    if (!floor.blueprint) return;
+    if (!floor.blueprint || !onUpdateBlueprint) return;
     setSelection(null);
-    if (!floor.blueprint.visible && onUpdateBlueprint) {
+    if (!floor.blueprint.visible) {
       void onUpdateBlueprint({ floor_id: floor.id, visible: true });
     }
     machine.beginInteraction({ kind: "calibrateBlueprint", step: "pickingA" });

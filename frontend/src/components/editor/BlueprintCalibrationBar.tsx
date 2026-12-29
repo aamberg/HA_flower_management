@@ -112,8 +112,13 @@ export function BlueprintCalibrationBar({
       calibration.pointB,
       parsed,
     );
-    if (!computed) {
-      setErrorMessage(t("blueprint.calibratePointsTooClose"));
+    if (!computed || computed.clamped) {
+      setErrorMessage(
+        t("blueprint.calibrateInvalidDistance", {
+          min: CALIBRATION_MIN_METERS.toFixed(2),
+          max: CALIBRATION_MAX_METERS.toFixed(0),
+        }),
+      );
       return;
     }
 
@@ -171,18 +176,15 @@ export function BlueprintCalibrationBar({
         )}
 
         {calibration.step === "confirm" && (
-          <form className="fm-calibration-form" onSubmit={(e) => void handleSubmit(e)}>
+          <form className="fm-calibration-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
             <label className="fm-calibration-input-wrap">
               <span className="fm-calibration-input-label">
                 {t("blueprint.calibrateDistanceLabel")}
               </span>
               <input
                 ref={inputRef}
-                type="number"
+                type="text"
                 inputMode="decimal"
-                step="0.01"
-                min={CALIBRATION_MIN_METERS}
-                max={CALIBRATION_MAX_METERS}
                 value={metersInput}
                 disabled={applying}
                 className="fm-calibration-input"

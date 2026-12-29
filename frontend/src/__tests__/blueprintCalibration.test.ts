@@ -132,6 +132,16 @@ describe("computeBlueprintCalibration math", () => {
     expect(hugeSpan).not.toBeNull();
     expect(hugeSpan?.meters_per_px).toBe(BLUEPRINT_MIN_METERS_PER_PX);
     expect(hugeSpan?.clamped).toBe(true);
+
+    const extremeOffset = computeBlueprintCalibration(
+      makeBlueprint({ offset_x_m: -900, offset_y_m: 0, meters_per_px: 0.01 }),
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      2,
+    );
+    expect(extremeOffset).not.toBeNull();
+    expect(extremeOffset?.offset_x_m).toBe(-1000);
+    expect(extremeOffset?.clamped).toBe(true);
   });
 });
 

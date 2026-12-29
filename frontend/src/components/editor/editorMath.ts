@@ -338,7 +338,7 @@ export function computeBlueprintCalibration(
   }
 
   const rawMpp = blueprint.meters_per_px * (realDistanceM / dWorld);
-  const clamped = rawMpp < BLUEPRINT_MIN_METERS_PER_PX || rawMpp > BLUEPRINT_MAX_METERS_PER_PX;
+  const mppClamped = rawMpp < BLUEPRINT_MIN_METERS_PER_PX || rawMpp > BLUEPRINT_MAX_METERS_PER_PX;
   const clampedMpp = Math.max(
     BLUEPRINT_MIN_METERS_PER_PX,
     Math.min(BLUEPRINT_MAX_METERS_PER_PX, rawMpp),
@@ -348,6 +348,11 @@ export function computeBlueprintCalibration(
 
   const rawOffsetX = pointA.x - scaleFactor * (pointA.x - blueprint.offset_x_m);
   const rawOffsetY = pointA.y - scaleFactor * (pointA.y - blueprint.offset_y_m);
+  const offsetClamped =
+    rawOffsetX < BLUEPRINT_MIN_OFFSET_M ||
+    rawOffsetX > BLUEPRINT_MAX_OFFSET_M ||
+    rawOffsetY < BLUEPRINT_MIN_OFFSET_M ||
+    rawOffsetY > BLUEPRINT_MAX_OFFSET_M;
   const offsetX = roundMeters(
     Math.max(BLUEPRINT_MIN_OFFSET_M, Math.min(BLUEPRINT_MAX_OFFSET_M, rawOffsetX)),
   );
@@ -360,6 +365,6 @@ export function computeBlueprintCalibration(
     offset_x_m: offsetX,
     offset_y_m: offsetY,
     scaleFactor,
-    clamped,
+    clamped: mppClamped || offsetClamped,
   };
 }
