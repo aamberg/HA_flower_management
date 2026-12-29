@@ -90,13 +90,13 @@ async def _setup_with_flower(
 
 async def test_http_views_registered_with_requires_auth(hass: Any, config_entry: Any) -> None:
     await _setup_with_flower(hass, config_entry)
-    assert len(hass.http.views) == 2
+    assert len(hass.http.views) == 4
     for view in hass.http.views:
         assert view.requires_auth is True
 
     # Re-registering is idempotent
     async_register_http_views(hass)
-    assert len(hass.http.views) == 2
+    assert len(hass.http.views) == 4
 
 
 async def test_upload_appends_history_updates_image_entity_and_serves_full_and_thumb(

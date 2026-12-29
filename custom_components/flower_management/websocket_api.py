@@ -13,6 +13,13 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .ai_service import AiNotConfiguredError, AiServiceError
 from .const import (
+    BLUEPRINT_MAX_METERS_PER_PX,
+    BLUEPRINT_MAX_OFFSET_M,
+    BLUEPRINT_MAX_OPACITY,
+    BLUEPRINT_MIN_METERS_PER_PX,
+    BLUEPRINT_MIN_OFFSET_M,
+    BLUEPRINT_MIN_OPACITY,
+    BLUEPRINT_VALID_ROTATIONS,
     CARE_HUMIDITY_MAX_PCT,
     CARE_HUMIDITY_MIN_PCT,
     CARE_TEMP_MAX_LOWER_C,
@@ -82,6 +89,15 @@ def _bounded_str(max_len: int, *, allow_empty: bool = False) -> Any:
         return value
 
     return _validate
+
+
+def _valid_blueprint_rotation(value: Any) -> int:
+    """Validate blueprint quarter-turn rotation (0, 90, 180, or 270; rejects booleans)."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise vol.Invalid("rotation_deg must be one of 0, 90, 180, 270")
+    if value not in BLUEPRINT_VALID_ROTATIONS:
+        raise vol.Invalid("rotation_deg must be one of 0, 90, 180, 270")
+    return value
 
 
 def _valid_id(value: Any) -> str:
@@ -808,6 +824,66 @@ async def ws_photo_update(
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/update_blueprint",
+        vol.Required("floor_id"): _valid_id,
+        vol.Optional("meters_per_px"): _finite_float(
+            BLUEPRINT_MIN_METERS_PER_PX, BLUEPRINT_MAX_METERS_PER_PX
+        ),
+        vol.Optional("offset_x_m"): _finite_float(BLUEPRINT_MIN_OFFSET_M, BLUEPRINT_MAX_OFFSET_M),
+        vol.Optional("offset_y_m"): _finite_float(BLUEPRINT_MIN_OFFSET_M, BLUEPRINT_MAX_OFFSET_M),
+        vol.Optional("rotation_deg"): _valid_blueprint_rotation,
+        vol.Optional("opacity"): _finite_float(BLUEPRINT_MIN_OPACITY, BLUEPRINT_MAX_OPACITY),
+        vol.Optional("visible"): bool,
+        vol.Optional("locked"): bool,
+        vol.Optional("calibrated"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_update_blueprint(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Update a floor's blueprint transform/display settings and broadcast state."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    kwargs: dict[str, Any] = {}
+    for key in (
+        "meters_per_px",
+        "offset_x_m",
+        "offset_y_m",
+        "rotation_deg",
+        "opacity",
+        "visible",
+        "locked",
+        "calibrated",
+    ):
+        if key in msg:
+            kwargs[key] = msg[key]
+
+    try:
+        blueprint = await coordinator.async_update_blueprint(
+            msg["floor_id"],
+            kwargs,
+        )
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid_request", str(err))
+        return
+
+    connection.send_result(
+        msg["id"],
+        {"blueprint": blueprint, **coordinator.get_state_payload()},
+    )
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/flower/ask_ai",
         vol.Required("flower_id"): _valid_id,
         vol.Optional("language", default="en"): vol.In(["en", "de"]),
@@ -866,6 +942,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_flower_water_batch)
     websocket_api.async_register_command(hass, ws_flower_unwater_batch)
     websocket_api.async_register_command(hass, ws_photo_update)
+    websocket_api.async_register_command(hass, ws_update_blueprint)
     websocket_api.async_register_command(hass, ws_flower_ask_ai)
 
     hass.data[_WS_REGISTERED_KEY] = True

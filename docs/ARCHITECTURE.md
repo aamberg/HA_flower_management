@@ -67,6 +67,23 @@ export interface Floor {
   walls: Record<string, WallSegment>;
   rooms: Record<string, Room>;
   zones: Record<string, Zone>;
+  blueprint?: FloorBlueprint | null; // optional 2D trace-mode floorplan background image
+}
+
+export interface FloorBlueprint {
+  id: string;
+  filename: string;                // "<blueprint_id>.webp"
+  width_px: number;                // encoded WebP width (<= 2560)
+  height_px: number;               // encoded WebP height (<= 2560)
+  meters_per_px: number;           // finite positive (0.0001..10.0); default 10.0 / max(width_px, height_px)
+  offset_x_m: number;              // world X offset in meters (0.001 m), default 0.0
+  offset_y_m: number;              // world Y offset in meters (0.001 m), default 0.0
+  rotation_deg: 0 | 90 | 180 | 270; // quarter-turn rotation, default 0
+  opacity: number;                 // 0.05..1.0, default 0.45
+  visible: boolean;                // default true
+  locked: boolean;                 // default false
+  calibrated: boolean;             // default false
+  uploaded_at: string;             // ISO 8601 UTC
 }
 
 export interface Vertex2D {
@@ -277,9 +294,10 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 | `flower_management/flower/water_batch` | `{ flower_ids: string[], timestamp?, note? }` | Atomically waters multiple flowers (clearing `snoozed_until`) in a single persist/notify cycle; returns `{ watered: [{ flower_id, event_id }], ...state }` |
 | `flower_management/flower/unwater_batch` | `{ events: [{ flower_id, event_id }] }` | Atomically removes multiple watering events in a single persist/notify cycle (batch Undo) |
 | `flower_management/photo/update` | `{ photo_id, is_milestone?: boolean, milestone_label?: string \| null }` | Updates a photo's milestone pin flag (enforcing max 12 milestones per flower) and optional label (trimmed, max 60 chars; cleared when empty or unpinned); returns `{ photo, ...state }` |
+| `flower_management/update_blueprint` | `{ floor_id, meters_per_px?, offset_x_m?, offset_y_m?, rotation_deg?, opacity?, visible?, locked?, calibrated? }` | Updates persisted 2D blueprint overlay transform/display settings with bounded validation; broadcasts via `SIGNAL_STATE_UPDATED` and returns `{ blueprint, ...state }` |
 | `flower_management/flower/ask_ai` | `{ flower_id, language?: "en" \| "de", apply_care_info?: boolean }` | Invokes `ai_service.py` with name, room, watering history, and latest photo; returns structured `AiPlantResult` |
 
-### 3.2 Authenticated HTTP Photo Endpoints (`http_api.py`)
+### 3.2 Authenticated HTTP Photo & Blueprint Endpoints (`http_api.py`)
 
 All endpoints set `requires_auth = True`.
 
@@ -293,6 +311,14 @@ All endpoints set `requires_auth = True`.
   - Validates `photo_id` exists in store (prevents path traversal), returns `image/webp` with `Cache-Control: private, max-age=31536000, immutable`.
 - `DELETE /api/flower_management/photos/{photo_id}`
   - Removes files on disk + metadata entry, updates `image.<flower>_latest`.
+- `POST /api/flower_management/floors/{floor_id}/blueprint`
+  - Accepts `multipart/form-data` field `file` (JPEG/PNG/WebP/HEIC, max `15 MB`).
+  - Reuses Pillow hardening (`Image.MAX_IMAGE_PIXELS`, EXIF auto-orient & strip) and encodes a high-resolution WebP (max `2560 px` longest side, quality `88`) under `<ha_config>/flower_management/blueprints/<floor_id>/<blueprint_id>.webp`.
+  - Replaces any existing blueprint on that floor (cleaning up the previous file after persistence), broadcasts WS update, and returns the created `FloorBlueprint` (`201`).
+- `GET /api/flower_management/blueprints/{blueprint_id}`
+  - Validates `blueprint_id` exists in store (prevents path traversal), returns `image/webp` with `Cache-Control: private, max-age=31536000, immutable`.
+- `DELETE /api/flower_management/floors/{floor_id}/blueprint`
+  - Removes the floor's stored blueprint file on disk and clears `floor.blueprint`, broadcasting WS update. Deleting a floor also removes its stored blueprint directory.
 
 ### 3.3 AI Adapter Contract (`ai_service.py`)
 
