@@ -266,6 +266,15 @@ export class HaApiClient implements ApiClient {
     if (input.nfc_tag_id !== undefined) {
       payload.nfc_tag_id = input.nfc_tag_id;
     }
+    if (input.plant_archetype !== undefined) {
+      payload.plant_archetype = input.plant_archetype;
+    }
+    if (input.pot_style !== undefined) {
+      payload.pot_style = input.pot_style;
+    }
+    if (input.pot_color !== undefined) {
+      payload.pot_color = input.pot_color;
+    }
     return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(payload);
   }
 

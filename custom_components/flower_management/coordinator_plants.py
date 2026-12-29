@@ -22,12 +22,14 @@ from .const import (
     MAX_SNOOZE_DAYS,
     MAX_WATERING_HISTORY_PER_FLOWER,
     MIN_FLOWER_HEIGHT_M,
+    PLANT_ARCHETYPES,
+    POT_STYLES,
     WATERING_EVENT_SOURCE_MANUAL,
     WATERING_EVENT_SOURCES,
 )
 from .photo_store import PhotoNotFoundError, PhotoStore, PhotoValidationError
 from .status import find_room_for_point, find_zone_for_point, format_iso_utc, parse_iso_datetime
-from .storage import normalize_care_info, round_m
+from .storage import normalize_care_info, normalize_hex_color, round_m
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -56,6 +58,37 @@ def _resolve_nfc_tag_update(
             if other_id != flower_id and other_flower.get("nfc_tag_id") == normalized:
                 raise ValueError(f"NFC tag '{normalized}' is already bound to another flower")
     return True, normalized
+
+
+def _apply_appearance_fields(flower: dict[str, Any], payload: dict[str, Any]) -> None:
+    """Validate and apply optional plant appearance fields (archetype, pot style/color)."""
+    if "plant_archetype" in payload:
+        raw_archetype = payload["plant_archetype"]
+        if raw_archetype is None or raw_archetype == "":
+            flower.pop("plant_archetype", None)
+        elif isinstance(raw_archetype, str) and raw_archetype in PLANT_ARCHETYPES:
+            flower["plant_archetype"] = raw_archetype
+        else:
+            raise ValueError(f"Invalid plant_archetype: {raw_archetype!r}")
+    if "pot_style" in payload:
+        raw_pot_style = payload["pot_style"]
+        if raw_pot_style is None or raw_pot_style == "":
+            flower.pop("pot_style", None)
+        elif isinstance(raw_pot_style, str) and raw_pot_style in POT_STYLES:
+            flower["pot_style"] = raw_pot_style
+        else:
+            raise ValueError(f"Invalid pot_style: {raw_pot_style!r}")
+    if "pot_color" in payload:
+        raw_pot_color = payload["pot_color"]
+        if raw_pot_color is None or (
+            isinstance(raw_pot_color, str) and raw_pot_color.strip() == ""
+        ):
+            flower.pop("pot_color", None)
+        else:
+            normalized_color = normalize_hex_color(raw_pot_color)
+            if normalized_color is None:
+                raise ValueError("pot_color must be a valid hex string (#RGB or #RRGGBB)")
+            flower["pot_color"] = normalized_color
 
 
 def _apply_optional_flower_fields(
@@ -102,6 +135,7 @@ def _apply_optional_flower_fields(
             flower["nfc_tag_id"] = normalized_nfc_tag_id
         else:
             flower.pop("nfc_tag_id", None)
+    _apply_appearance_fields(flower, payload)
 
 
 def _build_new_flower(
@@ -157,6 +191,7 @@ def _build_new_flower(
         flower["sunlight_estimate"] = deepcopy(payload["sunlight_estimate"])
     if normalized_nfc_tag_id is not None:
         flower["nfc_tag_id"] = normalized_nfc_tag_id
+    _apply_appearance_fields(flower, payload)
     return flower
 
 
@@ -531,8 +566,9 @@ class _CoordinatorPlantsMixin:
         flower_id: str,
         care_info: dict[str, Any],
         ai_health_note: str | None = None,
+        suggested_archetype: str | None = None,
     ) -> dict[str, Any]:
-        """Update a flower's care_info and optionally annotate its latest photo."""
+        """Update a flower's care_info, optional photo note, and unset archetype."""
         async with self._transaction():
             flower = self.data.get("flowers", {}).get(flower_id)
             if flower is None:
@@ -541,6 +577,8 @@ class _CoordinatorPlantsMixin:
             flower["care_info"] = normalize_care_info(care_info)
             if ai_health_note and flower.get("photos"):
                 flower["photos"][-1]["ai_health_note"] = str(ai_health_note)
+            if suggested_archetype in PLANT_ARCHETYPES and not flower.get("plant_archetype"):
+                flower["plant_archetype"] = suggested_archetype
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
             return cast(dict[str, Any], deepcopy(flower))
@@ -623,6 +661,7 @@ class _CoordinatorPlantsMixin:
                 flower_id,
                 care_info,
                 ai_health_note=result.get("photo_health_assessment"),
+                suggested_archetype=result.get("suggested_archetype"),
             )
 
         return result

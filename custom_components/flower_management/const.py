@@ -37,6 +37,21 @@ MAX_PLACEABLES = 500
 
 # Plant light levels & environmental needs bounds
 PLANT_LIGHT_LEVELS = ("full_sun", "bright_indirect", "medium_indirect", "low_light")
+PLANT_ARCHETYPES = (
+    "broadleaf",
+    "trailing",
+    "tree",
+    "palm_fern",
+    "succulent",
+    "orchid",
+    "bushy_herb",
+)
+POT_STYLES = (
+    "classic",
+    "cylinder",
+    "ribbed",
+    "raised_stand",
+)
 CARE_TEMP_MIN_LOWER_C = -10.0
 CARE_TEMP_MIN_UPPER_C = 45.0
 CARE_TEMP_MAX_LOWER_C = -10.0

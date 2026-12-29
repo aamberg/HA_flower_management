@@ -138,6 +138,22 @@ export interface Zone {
   humidity_entity_id?: string | null;
 }
 
+export const PLANT_ARCHETYPES = [
+  "broadleaf",
+  "trailing",
+  "tree",
+  "palm_fern",
+  "succulent",
+  "orchid",
+  "bushy_herb",
+] as const;
+
+export type PlantArchetype = (typeof PLANT_ARCHETYPES)[number];
+
+export const POT_STYLES = ["classic", "cylinder", "ribbed", "raised_stand"] as const;
+
+export type PotStyle = (typeof POT_STYLES)[number];
+
 export interface Flower {
   id: string;
   floor_id: string;
@@ -151,6 +167,12 @@ export interface Flower {
   diameter_m: number;
   /** Optional explicit total plant height in meters (0.05–4.00 m). */
   height_m?: number;
+  /** Optional 3D plant morphology archetype (auto-inferred when omitted). */
+  plant_archetype?: PlantArchetype;
+  /** Optional 3D pot style (defaults to classic when omitted). */
+  pot_style?: PotStyle;
+  /** Optional pot color in normalized hex format (#rrggbb). */
+  pot_color?: string;
   watering_interval_days: number | null;
   adaptive_watering_enabled?: boolean;
   auto_water_detection_enabled?: boolean;
@@ -356,6 +378,9 @@ export interface UpsertFlowerInput {
   care_info?: PlantCareInfo | null;
   sunlight_estimate?: PlantSunlightEstimate | null;
   nfc_tag_id?: string | null;
+  plant_archetype?: PlantArchetype | null;
+  pot_style?: PotStyle | null;
+  pot_color?: string | null;
 }
 
 export interface UpsertPlaceableInput {
@@ -431,6 +456,7 @@ export interface AiPlantResult {
   watering_notes?: string;
   soil_needs?: string;
   suggested_watering_interval_days?: number;
+  suggested_archetype?: PlantArchetype;
   photo_health_assessment?: string;
 }
 

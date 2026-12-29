@@ -143,6 +143,17 @@ export interface Zone {
   humidity_entity_id?: string | null;    // optional HA humidity sensor entity_id
 }
 
+export type PlantArchetype =
+  | "broadleaf"
+  | "trailing"
+  | "tree"
+  | "palm_fern"
+  | "succulent"
+  | "orchid"
+  | "bushy_herb";
+
+export type PotStyle = "classic" | "cylinder" | "ribbed" | "raised_stand";
+
 export interface Flower {
   id: string;
   floor_id: string;
@@ -155,6 +166,9 @@ export interface Flower {
   z: number;              // elevation above floor in meters (default: 0.0)
   diameter_m: number;     // circular footprint diameter in meters (default: 0.35)
   height_m?: number;      // optional explicit total plant height in meters (0.05–4.00)
+  plant_archetype?: PlantArchetype; // optional 3D morphology archetype (auto-inferred when omitted)
+  pot_style?: PotStyle;   // optional 3D pot style (defaults to "classic" when omitted)
+  pot_color?: string;     // optional pot hex color (#rrggbb; #RGB auto-expands)
   watering_interval_days: number | null;
   adaptive_watering_enabled?: boolean; // opt-in seasonal + room/zone climate interval adjustment (default: false)
   auto_water_detection_enabled?: boolean; // opt-in moisture-jump auto-watering detection (default: false)
@@ -284,7 +298,7 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 | `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms, zones?, north_angle_deg? }` | Saves floor geometry (preserving existing `zones` / `north_angle_deg` when omitted), recomputes `flower.room_id` & `flower.zone_id`, syncs room/zone HA entities, returns updated state |
 | `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m?, north_angle_deg? }` | Creates/updates floor |
 | `flower_management/floor/delete` | `{ floor_id }` | Deletes floor (refuses if last remaining floor) |
-| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, height_m?, watering_interval_days?, adaptive_watering_enabled?, auto_water_detection_enabled?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info?, nfc_tag_id? }` | Creates/updates flower, computes `room_id`, enforces unique `nfc_tag_id` (max 128 chars), dynamically registers/updates HA entities |
+| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, height_m?, plant_archetype?, pot_style?, pot_color?, watering_interval_days?, adaptive_watering_enabled?, auto_water_detection_enabled?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info?, nfc_tag_id? }` | Creates/updates flower, computes `room_id`, enforces unique `nfc_tag_id` (max 128 chars), validates optional appearance fields, dynamically registers/updates HA entities |
 | `flower_management/flower/delete` | `{ flower_id }` | Deletes flower, its photos, and removes HA entities |
 | `flower_management/placeable/upsert` | `{ placeable_id?, kind?, floor_id, catalog_id?, x, y, z?, rotation_rad?, width_m?, depth_m?, height_m?, color?, can_place_flowers?, can_wall_mount?, label?, metadata? }` | Creates/updates a placeable item (furniture/decoration/HA entity), auto-assigns `room_id`, broadcasts updated state |
 | `flower_management/placeable/delete` | `{ placeable_id }` | Deletes a placeable item and broadcasts updated state |
@@ -295,7 +309,7 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 | `flower_management/flower/unwater_batch` | `{ events: [{ flower_id, event_id }] }` | Atomically removes multiple watering events in a single persist/notify cycle (batch Undo) |
 | `flower_management/photo/update` | `{ photo_id, is_milestone?: boolean, milestone_label?: string \| null }` | Updates a photo's milestone pin flag (enforcing max 12 milestones per flower) and optional label (trimmed, max 60 chars; cleared when empty or unpinned); returns `{ photo, ...state }` |
 | `flower_management/update_blueprint` | `{ floor_id, meters_per_px?, offset_x_m?, offset_y_m?, rotation_deg?, opacity?, visible?, locked?, calibrated? }` | Updates persisted 2D blueprint overlay transform/display settings with bounded validation; broadcasts via `SIGNAL_STATE_UPDATED` and returns `{ blueprint, ...state }` |
-| `flower_management/flower/ask_ai` | `{ flower_id, language?: "en" \| "de", apply_care_info?: boolean }` | Invokes `ai_service.py` with name, room, watering history, and latest photo; returns structured `AiPlantResult` |
+| `flower_management/flower/ask_ai` | `{ flower_id, language?: "en" \| "de", apply_care_info?: boolean }` | Invokes `ai_service.py` with name, room, watering history, and latest photo; returns structured `AiPlantResult` (including optional `suggested_archetype`, auto-applied only when `flower.plant_archetype` is unset) |
 
 ### 3.2 Authenticated HTTP Photo & Blueprint Endpoints (`http_api.py`)
 
