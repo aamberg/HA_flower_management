@@ -22,9 +22,9 @@ Always use `TypeName: "research"` (read-only sandbox, least privilege) with an e
 ### Step 0: Prepare Review Context & Notify User in Parallel
 1. Gather the Issue title & acceptance criteria (if tied to a GitHub Issue), the changed-file summary (`git diff --stat main...HEAD`), and a **filtered diff** that excludes generated bundles and lockfiles:
    ```powershell
-   git diff main...HEAD -- . ':(exclude)custom_components/flower_management/frontend/flower-management-panel.js' ':(exclude)uv.lock' ':(exclude)pnpm-lock.yaml'
+   git diff main...HEAD -- . ':(exclude)custom_components/flower_management/frontend/flower-management-panel.js' ':(exclude)uv.lock' ':(exclude,glob)**/pnpm-lock.yaml'
    ```
-   *(If the filtered diff exceeds ~1,500 lines, write it to `<Artifact Directory>/scratch/pr-<number>-diff.patch` or pass the `--stat` list plus a concise per-file summary and instruct the subagent to inspect changed files directly with `read_file`.)*
+   *(If the filtered diff exceeds ~1,500 lines, write it to `<Artifact Directory>/scratch/pr-<number>-diff.patch` or pass the `--stat` list plus a concise per-file summary and instruct the subagent to inspect changed files directly with `read_file`. Also note the current commit via `git rev-parse HEAD` as `<prev_head>` before applying any review fixups so Step 3 can compute incremental diffs.)*
 2. Keep the GitHub Issue in `status:in-progress` while the automated loop runs (do **not** swap to `status:in-review` yet).
 3. In the **same turn** where you call `invoke_subagent` (Step 1), output the **GitHub PR link**, branch/commit, and pre-review verification summary to the user so they can review in parallel while the subagent runs.
 
