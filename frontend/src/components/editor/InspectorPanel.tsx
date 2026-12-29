@@ -19,6 +19,8 @@ import type {
   Flower,
   OpeningStateReading,
   PlaceableItem,
+  PlantArchetype,
+  PotStyle,
   RoomClimateReadings,
   UpsertPlaceableInput,
   WallOpening,
@@ -41,7 +43,10 @@ import {
   getEffectivePlantHeightM,
   MAX_PLANT_HEIGHT_M,
   MIN_PLANT_HEIGHT_M,
+  selectArchetype,
+  selectPotStyle,
 } from "../three/ProceduralPlantBuilder";
+import { PlantAppearancePicker } from "../plant/PlantAppearancePicker";
 import { ColorPickerField, FLOOR_COLOR_PRESETS, WALL_COLOR_PRESETS } from "./ColorPickerField";
 import { FurnitureInspectorSection } from "./FurnitureInspectorSection";
 
@@ -82,7 +87,15 @@ export interface InspectorPanelProps {
   zoneError?: string | null;
   onUpdateFlower: (
     flower: Flower,
-    patch: { name?: string; diameter_m?: number; height_m?: number; z?: number },
+    patch: {
+      name?: string;
+      diameter_m?: number;
+      height_m?: number;
+      z?: number;
+      plant_archetype?: PlantArchetype | null;
+      pot_style?: PotStyle | null;
+      pot_color?: string | null;
+    },
   ) => void;
   onWaterFlower: (flowerId: string) => Promise<void> | void;
   onDeleteFlower: (flowerId: string) => void;
@@ -1038,6 +1051,31 @@ function InspectorPanelInner({
                 })}
               </div>
             </label>
+
+            <div className="fm-inspector-appearance-section">
+              <div className="fm-inspector-subheading">{t("plant.appearanceTitle")}</div>
+              <PlantAppearancePicker
+                t={t}
+                variant="inspector"
+                flowerId={selectedFlower.id}
+                archetype={selectedFlower.plant_archetype}
+                inferredArchetype={selectArchetype({
+                  id: selectedFlower.id,
+                  name: selectedFlower.name,
+                  species: selectedFlower.species,
+                  plant_archetype: undefined,
+                })}
+                potStyle={selectPotStyle(selectedFlower)}
+                potColor={selectedFlower.pot_color}
+                onChangeArchetype={(next) =>
+                  onUpdateFlower(selectedFlower, { plant_archetype: next ?? null })
+                }
+                onChangePotStyle={(next) => onUpdateFlower(selectedFlower, { pot_style: next })}
+                onChangePotColor={(next) =>
+                  onUpdateFlower(selectedFlower, { pot_color: next ?? null })
+                }
+              />
+            </div>
 
             <div className="fm-inspector-actions">
               {onOpenFlowerDetails && (

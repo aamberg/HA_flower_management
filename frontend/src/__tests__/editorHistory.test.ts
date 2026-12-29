@@ -6,6 +6,7 @@ import {
   createEmptyEditorHistory,
   type EditorHistoryEntry,
   floorToSaveInput,
+  flowerToUpsertInput,
   MAX_EDITOR_HISTORY,
   pushHistoryEntry,
   redoHistory,
@@ -222,5 +223,56 @@ describe("editorHistory", () => {
       zones: f0.zones,
     });
     expect(preserved.data.floors[0]!.north_angle_deg).toBe(315);
+  });
+
+  it("undoes and redoes 2D Inspector plant appearance edits cleanly", async () => {
+    const client = new MockApiClient({ persist: false });
+    const initial = await client.getState();
+    const floorId = initial.data.floors[0]!.id;
+    const { flower } = await client.upsertFlower({
+      floor_id: floorId,
+      name: "Inspector Fern",
+      x: 1.5,
+      y: 1.5,
+      diameter_m: 0.35,
+    });
+
+    let history = createEmptyEditorHistory();
+    const before = flowerToUpsertInput(flower);
+    const updated = await client.upsertFlower({
+      ...before,
+      plant_archetype: "palm_fern",
+      pot_style: "ribbed",
+      pot_color: "#8ea18f",
+    });
+    const after = flowerToUpsertInput(updated.flower);
+
+    history = pushHistoryEntry(history, {
+      kind: "flower_upsert",
+      floorId,
+      flowerId: flower.id,
+      before,
+      after,
+      coalesceKey: `flower:${flower.id}`,
+      timestamp: 1000,
+    });
+
+    const undone = undoHistory(history, floorId);
+    expect(undone.entry?.kind).toBe("flower_upsert");
+    if (undone.entry?.kind === "flower_upsert" && undone.entry.before) {
+      const restored = await client.upsertFlower(undone.entry.before);
+      expect(restored.flower.plant_archetype).toBeUndefined();
+      expect(restored.flower.pot_style).toBeUndefined();
+      expect(restored.flower.pot_color).toBeUndefined();
+    }
+
+    const redone = redoHistory(undone.nextState, floorId);
+    expect(redone.entry?.kind).toBe("flower_upsert");
+    if (redone.entry?.kind === "flower_upsert") {
+      const reapplied = await client.upsertFlower(redone.entry.after);
+      expect(reapplied.flower.plant_archetype).toBe("palm_fern");
+      expect(reapplied.flower.pot_style).toBe("ribbed");
+      expect(reapplied.flower.pot_color).toBe("#8ea18f");
+    }
   });
 });

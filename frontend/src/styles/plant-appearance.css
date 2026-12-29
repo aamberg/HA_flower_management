@@ -1,0 +1,167 @@
+/* ===========================
+   Plant Appearance Picker (Setup Tab & 2D Inspector)
+   =========================== */
+
+.fm-appearance-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fm-appearance-inspector {
+  gap: 10px;
+}
+
+.fm-inspector-appearance-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--fm-divider);
+}
+
+.fm-appearance-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fm-appearance-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fm-appearance-label {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--fm-text-muted);
+}
+
+.fm-appearance-auto-hint {
+  font-size: 11px;
+  color: var(--fm-text-muted);
+}
+
+/* Archetype 2x4 visual grid in Plant Details Setup tab */
+.fm-archetype-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fm-archetype-tile {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text-muted);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.fm-archetype-tile:hover {
+  border-color: var(--fm-primary);
+  color: var(--fm-text);
+}
+
+.fm-archetype-tile:focus-visible {
+  outline: 2px solid var(--fm-primary);
+  outline-offset: 1px;
+}
+
+.fm-archetype-tile.is-active {
+  background: color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));
+  border-color: var(--fm-primary);
+  color: var(--fm-primary);
+}
+
+.fm-archetype-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.fm-archetype-name {
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pot style segmented/pill selector */
+.fm-pot-style-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fm-pot-style-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text-muted);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.fm-pot-style-pill svg {
+  flex-shrink: 0;
+}
+
+.fm-pot-style-pill span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fm-pot-style-group.is-compact .fm-pot-style-pill {
+  padding: 5px 8px;
+  font-size: 11.5px;
+  gap: 5px;
+}
+
+.fm-pot-style-pill:hover {
+  border-color: var(--fm-primary);
+  color: var(--fm-text);
+}
+
+.fm-pot-style-pill:focus-visible {
+  outline: 2px solid var(--fm-primary);
+  outline-offset: 1px;
+}
+
+.fm-pot-style-pill.is-active {
+  background: color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));
+  border-color: var(--fm-primary);
+  color: var(--fm-primary);
+}

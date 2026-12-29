@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MockApiClient } from "../api/MockApiClient";
 import type { AiPlantResult, Flower } from "../api/types";
 import {
+  clearAskAiSuggestedArchetype,
   clearAskAiSuggestedName,
   commitSavedDraftFields,
   createFlowerDraftState,
@@ -15,9 +16,19 @@ import {
   resolveDrawerEscapeAction,
   SETUP_DRAFT_FIELDS,
   setDraftFieldValue,
+  shouldShowArchetypeSuggestion,
   startAskAiState,
   syncFlowerDraftState,
 } from "../components/plant/flowerDrawerState";
+import {
+  getArchetypeLabelKey,
+  getDefaultPotColorHex,
+  getPotStyleLabelKey,
+} from "../components/plant/PlantAppearancePicker";
+import { POT_COLOR_PRESETS } from "../components/editor/ColorPickerField";
+import { normalizeHexColor } from "../api/status";
+import { PLANT_ARCHETYPES, POT_STYLES } from "../api/types";
+import { createTranslator } from "../i18n";
 
 function makeFlower(overrides: Partial<Flower> = {}): Flower {
   return {
@@ -290,5 +301,122 @@ describe("FlowerDetailsDrawer Escape precedence", () => {
         editingName: false,
       }),
     ).toBe("close_drawer");
+  });
+});
+
+describe("Plant appearance draft state, AskAI suggestion chip, and i18n", () => {
+  it("extracts, preserves dirty appearance edits during WS sync, and commits saved values", () => {
+    const base = makeFlower({
+      plant_archetype: undefined,
+      pot_style: undefined,
+      pot_color: undefined,
+    });
+    let state = createFlowerDraftState(base);
+    expect(state.values.plantArchetype).toBe("");
+    expect(state.values.potStyle).toBe("classic");
+    expect(state.values.potColor).toBe("");
+
+    // User edits appearance in Setup tab
+    state = setDraftFieldValue(state, "plantArchetype", "palm_fern");
+    state = setDraftFieldValue(state, "potStyle", "raised_stand");
+    state = setDraftFieldValue(state, "potColor", "#8ea18f");
+
+    // Incoming WS push updates updated_at and species without clobbering dirty appearance edits
+    const wsPushed = makeFlower({
+      species: "Chamaedorea elegans",
+      plant_archetype: "broadleaf",
+      pot_style: "cylinder",
+      pot_color: "#c76f4a",
+      updated_at: "2026-01-01T11:00:00Z",
+    });
+    const synced = syncFlowerDraftState(state, wsPushed);
+    expect(synced.values.species).toBe("Chamaedorea elegans");
+    expect(synced.values.plantArchetype).toBe("palm_fern");
+    expect(synced.values.potStyle).toBe("raised_stand");
+    expect(synced.values.potColor).toBe("#8ea18f");
+
+    // Saving Setup commits and clears dirty appearance flags
+    const saved = makeFlower({
+      plant_archetype: "palm_fern",
+      pot_style: "raised_stand",
+      pot_color: "#8ea18f",
+      updated_at: "2026-01-01T11:05:00Z",
+    });
+    const committed = commitSavedDraftFields(synced, saved, SETUP_DRAFT_FIELDS);
+    expect(committed.dirtyFields.size).toBe(0);
+    expect(committed.values.plantArchetype).toBe("palm_fern");
+    expect(committed.values.potStyle).toBe("raised_stand");
+    expect(committed.values.potColor).toBe("#8ea18f");
+  });
+
+  it("reflects AskAI auto-applied archetype immediately when plant_archetype was unset", () => {
+    const unsetFlower = makeFlower({ plant_archetype: undefined });
+    const initialDraft = createFlowerDraftState(unsetFlower);
+    expect(initialDraft.values.plantArchetype).toBe("");
+
+    const aiAppliedFlower = makeFlower({
+      plant_archetype: "trailing",
+      updated_at: "2026-01-01T11:30:00Z",
+    });
+    const synced = syncFlowerDraftState(initialDraft, aiAppliedFlower);
+    expect(synced.values.plantArchetype).toBe("trailing");
+
+    // Chip is NOT shown because AskAI already auto-applied the matching archetype
+    const aiResult: AiPlantResult = {
+      ...SAMPLE_AI_RESULT,
+      suggested_archetype: "trailing",
+    };
+    expect(shouldShowArchetypeSuggestion(aiAppliedFlower, aiResult)).toBe(false);
+  });
+
+  it("shows and clears the 1-tap AskAI archetype suggestion chip only when manual archetype differs", () => {
+    const manualFlower = makeFlower({ plant_archetype: "orchid" });
+    const aiResult: AiPlantResult = {
+      ...SAMPLE_AI_RESULT,
+      suggested_archetype: "bushy_herb",
+    };
+
+    expect(shouldShowArchetypeSuggestion(manualFlower, null)).toBe(false);
+    expect(shouldShowArchetypeSuggestion(manualFlower, SAMPLE_AI_RESULT)).toBe(false);
+    expect(shouldShowArchetypeSuggestion(manualFlower, aiResult)).toBe(true);
+    expect(
+      shouldShowArchetypeSuggestion(makeFlower({ plant_archetype: "bushy_herb" }), aiResult),
+    ).toBe(false);
+
+    const loading = startAskAiState("flower-a", 7);
+    const settled = resolveAskAiState(loading, "flower-a", 7, "flower-a", aiResult);
+    // Wrong flower ID is a no-op
+    expect(clearAskAiSuggestedArchetype(settled, "flower-b")).toBe(settled);
+
+    const cleared = clearAskAiSuggestedArchetype(settled, "flower-a");
+    expect(getAskAiView(cleared, "flower-a").lastAiResult?.suggested_archetype).toBeUndefined();
+    expect(getAskAiView(cleared, "flower-a").lastAiResult?.care_summary).toBe(
+      "Bright indirect light.",
+    );
+  });
+
+  it("provides valid EN/DE labels for all archetypes, pot styles, and pot color presets", () => {
+    const tEn = createTranslator("en");
+    const tDe = createTranslator("de");
+
+    for (const archetype of PLANT_ARCHETYPES) {
+      const key = getArchetypeLabelKey(archetype);
+      expect(tEn(key).length).toBeGreaterThan(0);
+      expect(tDe(key).length).toBeGreaterThan(0);
+    }
+
+    for (const potStyle of POT_STYLES) {
+      const key = getPotStyleLabelKey(potStyle);
+      expect(tEn(key).length).toBeGreaterThan(0);
+      expect(tDe(key).length).toBeGreaterThan(0);
+    }
+
+    expect(POT_COLOR_PRESETS.length).toBeGreaterThanOrEqual(6);
+    for (const preset of POT_COLOR_PRESETS) {
+      expect(normalizeHexColor(preset.hex)).toBe(preset.hex);
+    }
+
+    const fallbackHex = getDefaultPotColorHex("flower-a");
+    expect(normalizeHexColor(fallbackHex)).toBe(fallbackHex);
   });
 });
