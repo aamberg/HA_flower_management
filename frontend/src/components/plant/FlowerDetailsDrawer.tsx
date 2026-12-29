@@ -1632,6 +1632,7 @@ export function FlowerDetailsDrawer({
               <PlantAppearancePicker
                 t={t}
                 variant="drawer"
+                flowerId={flower.id}
                 archetype={drafts.plantArchetype}
                 inferredArchetype={inferredArchetype}
                 potStyle={drafts.potStyle}

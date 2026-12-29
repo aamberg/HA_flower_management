@@ -22,6 +22,7 @@ import {
 } from "../components/plant/flowerDrawerState";
 import {
   getArchetypeLabelKey,
+  getDefaultPotColorHex,
   getPotStyleLabelKey,
 } from "../components/plant/PlantAppearancePicker";
 import { POT_COLOR_PRESETS } from "../components/editor/ColorPickerField";
@@ -414,5 +415,8 @@ describe("Plant appearance draft state, AskAI suggestion chip, and i18n", () => 
     for (const preset of POT_COLOR_PRESETS) {
       expect(normalizeHexColor(preset.hex)).toBe(preset.hex);
     }
+
+    const fallbackHex = getDefaultPotColorHex("flower-a");
+    expect(normalizeHexColor(fallbackHex)).toBe(fallbackHex);
   });
 });

@@ -1,11 +1,14 @@
 import { Sparkles } from "lucide-react";
+import { useMemo } from "react";
 import { PLANT_ARCHETYPES, POT_STYLES, type PlantArchetype, type PotStyle } from "../../api/types";
 import type { TranslationKey, Translator } from "../../i18n";
 import {
   ColorPickerField,
+  type ColorPreset,
   DEFAULT_POT_COLOR_HEX,
   POT_COLOR_PRESETS,
 } from "../editor/ColorPickerField";
+import { hashString, POT_COLORS } from "../three/ProceduralPlantBuilder";
 
 const ARCHETYPE_LABEL_KEYS: Record<PlantArchetype, TranslationKey> = {
   broadleaf: "plant.archetype.broadleaf",
@@ -30,6 +33,24 @@ export function getArchetypeLabelKey(archetype: PlantArchetype): TranslationKey 
 
 export function getPotStyleLabelKey(style: PotStyle): TranslationKey {
   return POT_STYLE_LABEL_KEYS[style];
+}
+
+const POT_COLOR_LABEL_KEYS: Record<string, TranslationKey> = {
+  "#c76f4a": "plant.potColor.terracotta",
+  "#e6dfd5": "plant.potColor.warmCeramic",
+  "#d8c3a5": "plant.potColor.sand",
+  "#8ea18f": "plant.potColor.sage",
+  "#4a5058": "plant.potColor.charcoal",
+  "#6c8299": "plant.potColor.slateBlue",
+  "#f4f1ea": "plant.potColor.creamWhite",
+  "#3a5a47": "plant.potColor.deepForest",
+};
+
+/** Resolve the exact hash-selected fallback pot color rendered in 3D when `pot_color` is unset. */
+export function getDefaultPotColorHex(flowerId: string): string {
+  const num = POT_COLORS[hashString(flowerId) % POT_COLORS.length];
+  if (num === undefined) return DEFAULT_POT_COLOR_HEX;
+  return `#${num.toString(16).padStart(6, "0")}`;
 }
 
 function ArchetypeSilhouetteIcon({ kind }: { kind: "auto" | PlantArchetype }) {
@@ -167,6 +188,8 @@ function PotStyleIcon({ style }: { style: PotStyle }) {
 export interface PlantAppearancePickerProps {
   t: Translator;
   variant: "drawer" | "inspector";
+  /** Flower ID used to derive the exact fallback pot color shown when `potColor` is unset. */
+  flowerId: string;
   /** Empty string or undefined means Auto (species/name inference). */
   archetype: PlantArchetype | "" | undefined;
   /** Resolved archetype shown as a hint when `archetype` is Auto. */
@@ -182,6 +205,7 @@ export interface PlantAppearancePickerProps {
 export function PlantAppearancePicker({
   t,
   variant,
+  flowerId,
   archetype,
   inferredArchetype,
   potStyle,
@@ -193,6 +217,15 @@ export function PlantAppearancePicker({
   const normalizedArchetype = archetype || undefined;
   const normalizedPotColor = potColor || undefined;
   const inferredLabel = t(getArchetypeLabelKey(inferredArchetype));
+  const defaultPreviewHex = useMemo(() => getDefaultPotColorHex(flowerId), [flowerId]);
+  const localizedPotPresets = useMemo<ReadonlyArray<ColorPreset>>(
+    () =>
+      POT_COLOR_PRESETS.map((preset) => {
+        const key = POT_COLOR_LABEL_KEYS[preset.hex];
+        return key ? { hex: preset.hex, label: t(key) } : preset;
+      }),
+    [t],
+  );
 
   return (
     <div className={`fm-appearance-picker fm-appearance-${variant}`}>
@@ -208,13 +241,12 @@ export function PlantAppearancePicker({
           </div>
           <div
             className="fm-archetype-grid"
-            role="radiogroup"
+            role="group"
             aria-label={t("plant.appearanceShapeLabel")}
           >
             <button
               type="button"
-              role="radio"
-              aria-checked={!normalizedArchetype}
+              aria-pressed={!normalizedArchetype}
               className={`fm-archetype-tile ${!normalizedArchetype ? "is-active" : ""}`}
               title={t("plant.appearanceAutoHint", { archetype: inferredLabel })}
               onClick={() => onChangeArchetype(undefined)}
@@ -231,8 +263,7 @@ export function PlantAppearancePicker({
                 <button
                   key={kind}
                   type="button"
-                  role="radio"
-                  aria-checked={isActive}
+                  aria-pressed={isActive}
                   className={`fm-archetype-tile ${isActive ? "is-active" : ""}`}
                   title={label}
                   onClick={() => onChangeArchetype(kind)}
@@ -274,7 +305,7 @@ export function PlantAppearancePicker({
         <span className="fm-appearance-label">{t("plant.appearancePotStyleLabel")}</span>
         <div
           className={`fm-pot-style-group ${variant === "inspector" ? "is-compact" : ""}`}
-          role="radiogroup"
+          role="group"
           aria-label={t("plant.appearancePotStyleLabel")}
         >
           {POT_STYLES.map((style) => {
@@ -284,8 +315,7 @@ export function PlantAppearancePicker({
               <button
                 key={style}
                 type="button"
-                role="radio"
-                aria-checked={isActive}
+                aria-pressed={isActive}
                 className={`fm-pot-style-pill ${isActive ? "is-active" : ""}`}
                 title={label}
                 onClick={() => onChangePotStyle(style)}
@@ -301,8 +331,8 @@ export function PlantAppearancePicker({
       <ColorPickerField
         label={t("plant.appearancePotColorLabel")}
         value={normalizedPotColor}
-        defaultPreviewHex={DEFAULT_POT_COLOR_HEX}
-        presets={POT_COLOR_PRESETS}
+        defaultPreviewHex={defaultPreviewHex}
+        presets={localizedPotPresets}
         resetLabel={t("inspector.colorReset")}
         invalidHint={t("inspector.colorInvalid")}
         customAriaLabel={t("inspector.colorCustomAria")}

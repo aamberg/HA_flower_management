@@ -10,6 +10,12 @@
 
 .fm-appearance-inspector {
   gap: 10px;
+}
+
+.fm-inspector-appearance-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--fm-divider);
 }
@@ -112,6 +118,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-width: 0;
   padding: 7px 10px;
   border-radius: 9px;
   border: 1px solid var(--fm-divider);
@@ -124,6 +131,17 @@
     background 0.14s ease,
     border-color 0.14s ease,
     color 0.14s ease;
+}
+
+.fm-pot-style-pill svg {
+  flex-shrink: 0;
+}
+
+.fm-pot-style-pill span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .fm-pot-style-group.is-compact .fm-pot-style-pill {
@@ -146,10 +164,4 @@
   background: color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));
   border-color: var(--fm-primary);
   color: var(--fm-primary);
-}
-
-@media (max-width: 420px) {
-  .fm-archetype-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }

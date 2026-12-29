@@ -1052,27 +1052,30 @@ function InspectorPanelInner({
               </div>
             </label>
 
-            <div className="fm-inspector-subheading">{t("plant.appearanceTitle")}</div>
-            <PlantAppearancePicker
-              t={t}
-              variant="inspector"
-              archetype={selectedFlower.plant_archetype}
-              inferredArchetype={selectArchetype({
-                id: selectedFlower.id,
-                name: selectedFlower.name,
-                species: selectedFlower.species,
-                plant_archetype: undefined,
-              })}
-              potStyle={selectPotStyle(selectedFlower)}
-              potColor={selectedFlower.pot_color}
-              onChangeArchetype={(next) =>
-                onUpdateFlower(selectedFlower, { plant_archetype: next ?? null })
-              }
-              onChangePotStyle={(next) => onUpdateFlower(selectedFlower, { pot_style: next })}
-              onChangePotColor={(next) =>
-                onUpdateFlower(selectedFlower, { pot_color: next ?? null })
-              }
-            />
+            <div className="fm-inspector-appearance-section">
+              <div className="fm-inspector-subheading">{t("plant.appearanceTitle")}</div>
+              <PlantAppearancePicker
+                t={t}
+                variant="inspector"
+                flowerId={selectedFlower.id}
+                archetype={selectedFlower.plant_archetype}
+                inferredArchetype={selectArchetype({
+                  id: selectedFlower.id,
+                  name: selectedFlower.name,
+                  species: selectedFlower.species,
+                  plant_archetype: undefined,
+                })}
+                potStyle={selectPotStyle(selectedFlower)}
+                potColor={selectedFlower.pot_color}
+                onChangeArchetype={(next) =>
+                  onUpdateFlower(selectedFlower, { plant_archetype: next ?? null })
+                }
+                onChangePotStyle={(next) => onUpdateFlower(selectedFlower, { pot_style: next })}
+                onChangePotColor={(next) =>
+                  onUpdateFlower(selectedFlower, { pot_color: next ?? null })
+                }
+              />
+            </div>
 
             <div className="fm-inspector-actions">
               {onOpenFlowerDetails && (
