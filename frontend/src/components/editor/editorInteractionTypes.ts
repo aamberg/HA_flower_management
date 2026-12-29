@@ -44,6 +44,18 @@ export interface BlueprintDragState {
   startClientY: number;
 }
 
+export type BlueprintCalibrationState =
+  | { kind: "calibrateBlueprint"; step: "pickingA" }
+  | { kind: "calibrateBlueprint"; step: "pickingB"; pointA: Point2D }
+  | {
+      kind: "calibrateBlueprint";
+      step: "confirm";
+      pointA: Point2D;
+      pointB: Point2D;
+      draggingEndpoint: "A" | "B" | null;
+      dragPointerId: number | null;
+    };
+
 export interface FurnitureDragState {
   item: PlaceableItem;
   x: number;
@@ -94,8 +106,13 @@ export interface ImperativeTransformTarget {
 
 export type InteractionState =
   | { kind: "idle" }
-  | ({ kind: "pinch" } & PinchGestureState)
-  | ({ kind: "pan"; pointerId: number | null } & PanDragState)
+  | ({ kind: "pinch"; resumeCalibration?: BlueprintCalibrationState } & PinchGestureState)
+  | ({
+      kind: "pan";
+      pointerId: number | null;
+      resumeCalibration?: BlueprintCalibrationState;
+    } & PanDragState)
+  | BlueprintCalibrationState
   | { kind: "wallChain"; anchor: Point2D; typedLength: string }
   | ({ kind: "roomRect"; pointerId: number | null } & RectDragState)
   | ({ kind: "zoneRect"; pointerId: number | null } & RectDragState)
@@ -146,6 +163,8 @@ export function isPointerDragInteraction(state: InteractionState): boolean {
     case "dragFurniture":
     case "rotateFurniture":
       return true;
+    case "calibrateBlueprint":
+      return state.step === "confirm" && state.draggingEndpoint !== null;
     case "idle":
     case "wallChain":
     case "zonePoly":
@@ -167,6 +186,8 @@ export function getInteractionPointerId(state: InteractionState): number | null 
     case "dragFurniture":
     case "rotateFurniture":
       return state.pointerId;
+    case "calibrateBlueprint":
+      return state.step === "confirm" ? state.dragPointerId : null;
     case "idle":
     case "pinch":
     case "wallChain":
@@ -186,6 +207,7 @@ export function shouldRenderInteraction(state: InteractionState): boolean {
     case "dragOpening":
     case "dragVertex":
     case "rotateFurniture":
+    case "calibrateBlueprint":
       return true;
     case "dragFurniture":
       return state.isSnappedRender;

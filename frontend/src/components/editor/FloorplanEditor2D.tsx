@@ -18,6 +18,7 @@ import type {
 } from "../../api/types";
 import type { Translator } from "../../i18n";
 import { blurActiveEditableInRoot } from "../../utils/keyboard";
+import { BlueprintCalibrationBar } from "./BlueprintCalibrationBar";
 import { CompassWidget } from "./CompassWidget";
 import { EditorToolbar, type EditorTool, type ZoneDrawMode } from "./EditorToolbar";
 import { InspectorPanel, type EditorSelection } from "./InspectorPanel";
@@ -307,13 +308,20 @@ export function FloorplanEditor2D({
     }
   }, [floor.id, interactions.cancelInteraction, viewportState.fitView]);
 
+  const isCalibrating = interactions.calibration !== null;
+  const canvasCursorClass = isCalibrating
+    ? interactions.isSpacePanning || interactions.calibration?.step === "confirm"
+      ? "fm-cursor-select"
+      : "fm-cursor-calibrate"
+    : `fm-cursor-${activeTool}`;
+
   return (
     <div className="fm-editor-shell">
       <div className="fm-editor-workspace">
         <div className={`fm-canvas-wrap ${isInspectorOpen ? "is-inspector-open" : ""}`}>
           <svg
             ref={viewportState.svgRef}
-            className={`fm-canvas fm-cursor-${activeTool}`}
+            className={`fm-canvas ${canvasCursorClass}`}
             aria-label={t("editor.canvasAria")}
             onWheel={viewportState.handleWheel}
             onPointerDownCapture={(e) => blurActiveEditableInRoot(e.currentTarget)}
@@ -338,69 +346,75 @@ export function FloorplanEditor2D({
               ref={viewportState.cameraGroupRef}
               transform={`translate(${viewportState.pan.x}, ${viewportState.pan.y})`}
             >
-              {getBlueprintUrl && (
-                <EditorBlueprintLayer
-                  floorId={floor.id}
-                  blueprint={floor.blueprint}
+              <g
+                className={isCalibrating ? "fm-canvas-layers-disabled" : undefined}
+                pointerEvents={isCalibrating ? "none" : undefined}
+              >
+                {getBlueprintUrl && (
+                  <EditorBlueprintLayer
+                    floorId={floor.id}
+                    blueprint={floor.blueprint}
+                    scale={viewportState.scale}
+                    activeTool={activeTool}
+                    isBlueprintPopoverOpen={blueprintPopoverOpen}
+                    isCalibrating={isCalibrating}
+                    opacityOverride={blueprintOpacityOverride}
+                    getBlueprintUrl={getBlueprintUrl}
+                    onStartBlueprintDrag={interactions.startBlueprintDrag}
+                  />
+                )}
+
+                <EditorRoomsZonesLayer
+                  floor={floor}
+                  effectiveVertices={interactions.effectiveVertices}
                   scale={viewportState.scale}
                   activeTool={activeTool}
-                  isBlueprintPopoverOpen={blueprintPopoverOpen}
-                  opacityOverride={blueprintOpacityOverride}
-                  getBlueprintUrl={getBlueprintUrl}
-                  onStartBlueprintDrag={interactions.startBlueprintDrag}
+                  selection={selection}
+                  isCoarsePointer={isCoarsePointer}
+                  draggingZoneVertex={interactions.draggingZoneVertex}
+                  draggingZoneBody={interactions.draggingZoneBody}
+                  worldToCanvas={viewportState.worldToCanvas}
+                  validateZonePoints={mutations.validateZonePoints}
+                  onSelectRoom={handleSelectRoom}
+                  onStartZoneBodyDrag={interactions.startZoneBodyDrag}
+                  onStartZoneVertexDrag={interactions.startZoneVertexDrag}
+                  onUpdateZone={mutations.handleUpdateZone}
                 />
-              )}
 
-              <EditorRoomsZonesLayer
-                floor={floor}
-                effectiveVertices={interactions.effectiveVertices}
-                scale={viewportState.scale}
-                activeTool={activeTool}
-                selection={selection}
-                isCoarsePointer={isCoarsePointer}
-                draggingZoneVertex={interactions.draggingZoneVertex}
-                draggingZoneBody={interactions.draggingZoneBody}
-                worldToCanvas={viewportState.worldToCanvas}
-                validateZonePoints={mutations.validateZonePoints}
-                onSelectRoom={handleSelectRoom}
-                onStartZoneBodyDrag={interactions.startZoneBodyDrag}
-                onStartZoneVertexDrag={interactions.startZoneVertexDrag}
-                onUpdateZone={mutations.handleUpdateZone}
-              />
+                <EditorWallsLayer
+                  floor={floor}
+                  effectiveVertices={interactions.effectiveVertices}
+                  scale={viewportState.scale}
+                  lod={viewportState.lod}
+                  isCoarsePointer={isCoarsePointer}
+                  activeTool={activeTool}
+                  selection={selection}
+                  draggingOpening={interactions.draggingOpening}
+                  hoverOpeningPreview={interactions.hoverOpeningPreview}
+                  worldToCanvas={viewportState.worldToCanvas}
+                  onSelectWall={handleSelectWall}
+                  onStartOpeningDrag={interactions.startOpeningDrag}
+                  onStartVertexDrag={interactions.startVertexDrag}
+                />
 
-              <EditorWallsLayer
-                floor={floor}
-                effectiveVertices={interactions.effectiveVertices}
-                scale={viewportState.scale}
-                lod={viewportState.lod}
-                isCoarsePointer={isCoarsePointer}
-                activeTool={activeTool}
-                selection={selection}
-                draggingOpening={interactions.draggingOpening}
-                hoverOpeningPreview={interactions.hoverOpeningPreview}
-                worldToCanvas={viewportState.worldToCanvas}
-                onSelectWall={handleSelectWall}
-                onStartOpeningDrag={interactions.startOpeningDrag}
-                onStartVertexDrag={interactions.startVertexDrag}
-              />
-
-              <EditorItemsLayer
-                placeables={placeables}
-                flowers={flowers}
-                flowerStatuses={flowerStatuses}
-                scale={viewportState.scale}
-                lod={viewportState.lod}
-                isCoarsePointer={isCoarsePointer}
-                activeTool={activeTool}
-                selection={selection}
-                draggingFurniture={interactions.draggingFurniture}
-                rotatingFurniture={interactions.rotatingFurniture}
-                draggingFlower={interactions.draggingFlower}
-                worldToCanvas={viewportState.worldToCanvas}
-                onStartFurnitureDrag={interactions.startFurnitureDrag}
-                onStartFurnitureRotate={interactions.startFurnitureRotate}
-                onStartFlowerDrag={interactions.startFlowerDrag}
-              />
+                <EditorItemsLayer
+                  placeables={placeables}
+                  flowers={flowers}
+                  flowerStatuses={flowerStatuses}
+                  scale={viewportState.scale}
+                  lod={viewportState.lod}
+                  isCoarsePointer={isCoarsePointer}
+                  activeTool={activeTool}
+                  selection={selection}
+                  draggingFurniture={interactions.draggingFurniture}
+                  rotatingFurniture={interactions.rotatingFurniture}
+                  draggingFlower={interactions.draggingFlower}
+                  worldToCanvas={viewportState.worldToCanvas}
+                  onStartFurnitureDrag={interactions.startFurnitureDrag}
+                  onStartFurnitureRotate={interactions.startFurnitureRotate}
+                  onStartFlowerDrag={interactions.startFlowerDrag}
+                />
+              </g>
 
               <EditorPreviewLayer
                 floor={floor}
@@ -408,17 +422,32 @@ export function FloorplanEditor2D({
                 activeTool={activeTool}
                 zoneDrawMode={zoneDrawMode}
                 selectedCatalogId={selectedCatalogId}
+                isCoarsePointer={isCoarsePointer}
                 wallAnchor={interactions.wallAnchor}
                 cursorWorld={interactions.cursorWorld}
                 typedLength={interactions.typedLength}
                 roomDrag={interactions.roomDrag}
                 zoneRectDrag={interactions.zoneRectDrag}
                 zonePolyDraft={interactions.zonePolyDraft}
+                calibration={interactions.calibration}
+                onStartCalibrationEndpointDrag={interactions.startCalibrationEndpointDrag}
                 worldToCanvas={viewportState.worldToCanvas}
                 validateZonePoints={mutations.validateZonePoints}
               />
             </g>
           </svg>
+
+          {interactions.calibration && floor.blueprint && onUpdateBlueprint && (
+            <BlueprintCalibrationBar
+              t={t}
+              floorId={floor.id}
+              blueprint={floor.blueprint}
+              calibration={interactions.calibration}
+              onApply={onUpdateBlueprint}
+              onReset={interactions.resetBlueprintCalibration}
+              onCancel={interactions.cancelInteraction}
+            />
+          )}
 
           <EditorToolbar
             t={t}
@@ -447,6 +476,7 @@ export function FloorplanEditor2D({
             onUpdateBlueprint={onUpdateBlueprint}
             onDeleteBlueprint={onDeleteBlueprint}
             onPreviewBlueprintOpacity={setBlueprintOpacityOverride}
+            onStartBlueprintCalibration={interactions.startBlueprintCalibration}
             canUndo={canUndo}
             canRedo={canRedo}
             onUndo={interactions.handleUndo}

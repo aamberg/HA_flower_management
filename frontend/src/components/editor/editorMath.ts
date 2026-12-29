@@ -1,4 +1,10 @@
-import type { ComputedFlowerStatus, Floor, WallSegment } from "../../api/types";
+import {
+  BLUEPRINT_MAX_METERS_PER_PX,
+  BLUEPRINT_MAX_OFFSET_M,
+  BLUEPRINT_MIN_METERS_PER_PX,
+  BLUEPRINT_MIN_OFFSET_M,
+} from "../../api/mock/blueprint";
+import type { ComputedFlowerStatus, Floor, FloorBlueprint, WallSegment } from "../../api/types";
 import { roundMeters } from "../../geometry/planarGraph";
 import { type Point2D, distance2D, projectPointToSegment } from "../../geometry/pointInPolygon";
 
@@ -6,6 +12,9 @@ export const BASE_PX_PER_METER = 80;
 export const MIN_ZOOM = 0.25;
 export const MAX_ZOOM = 4.0;
 export const VERTEX_SNAP_PX = 12;
+export const CALIBRATION_MIN_METERS = 0.1;
+export const CALIBRATION_MAX_METERS = 200.0;
+export const CALIBRATION_MIN_WORLD_DIST_M = 0.005;
 
 export const SHOW_DIM_PILLS_MIN_ZOOM = 0.55;
 export const SHOW_ELEVATION_BADGES_MIN_ZOOM = 0.55;
@@ -286,4 +295,71 @@ export function findNearestWallForOpening(params: {
     }
   }
   return best;
+}
+
+export interface BlueprintCalibrationResult {
+  meters_per_px: number;
+  offset_x_m: number;
+  offset_y_m: number;
+  scaleFactor: number;
+  clamped: boolean;
+}
+
+/**
+ * Compute new blueprint `meters_per_px` and `(offset_x_m, offset_y_m)` so that
+ * the segment `(pointA, pointB)` scales to `realDistanceM` while keeping the
+ * blueprint pixel underneath `pointA` anchored at the exact same world coordinate.
+ *
+ * Works identically for all rotations (0°/90°/180°/270°) because center-relative
+ * scaling cancels the `size / 2` terms in `offset' = pointA - s * (pointA - offset)`.
+ */
+export function computeBlueprintCalibration(
+  blueprint: Pick<
+    FloorBlueprint,
+    "meters_per_px" | "offset_x_m" | "offset_y_m" | "width_px" | "height_px" | "rotation_deg"
+  >,
+  pointA: Point2D,
+  pointB: Point2D,
+  realDistanceM: number,
+): BlueprintCalibrationResult | null {
+  if (
+    !Number.isFinite(realDistanceM) ||
+    realDistanceM < CALIBRATION_MIN_METERS ||
+    realDistanceM > CALIBRATION_MAX_METERS
+  ) {
+    return null;
+  }
+  if (!Number.isFinite(blueprint.meters_per_px) || blueprint.meters_per_px <= 0) {
+    return null;
+  }
+  const dWorld = distance2D(pointA, pointB);
+  if (!Number.isFinite(dWorld) || dWorld < CALIBRATION_MIN_WORLD_DIST_M) {
+    return null;
+  }
+
+  const rawMpp = blueprint.meters_per_px * (realDistanceM / dWorld);
+  const clamped = rawMpp < BLUEPRINT_MIN_METERS_PER_PX || rawMpp > BLUEPRINT_MAX_METERS_PER_PX;
+  const clampedMpp = Math.max(
+    BLUEPRINT_MIN_METERS_PER_PX,
+    Math.min(BLUEPRINT_MAX_METERS_PER_PX, rawMpp),
+  );
+  const metersPerPx = Number(clampedMpp.toFixed(6));
+  const scaleFactor = metersPerPx / blueprint.meters_per_px;
+
+  const rawOffsetX = pointA.x - scaleFactor * (pointA.x - blueprint.offset_x_m);
+  const rawOffsetY = pointA.y - scaleFactor * (pointA.y - blueprint.offset_y_m);
+  const offsetX = roundMeters(
+    Math.max(BLUEPRINT_MIN_OFFSET_M, Math.min(BLUEPRINT_MAX_OFFSET_M, rawOffsetX)),
+  );
+  const offsetY = roundMeters(
+    Math.max(BLUEPRINT_MIN_OFFSET_M, Math.min(BLUEPRINT_MAX_OFFSET_M, rawOffsetY)),
+  );
+
+  return {
+    meters_per_px: metersPerPx,
+    offset_x_m: offsetX,
+    offset_y_m: offsetY,
+    scaleFactor,
+    clamped,
+  };
 }

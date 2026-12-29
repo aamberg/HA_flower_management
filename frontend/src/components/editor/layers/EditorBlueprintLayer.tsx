@@ -9,6 +9,7 @@ export interface EditorBlueprintLayerProps {
   scale: number;
   activeTool: EditorTool;
   isBlueprintPopoverOpen: boolean;
+  isCalibrating?: boolean;
   /** Live opacity preview override while the user drags the opacity slider. */
   opacityOverride?: number | null;
   getBlueprintUrl: (blueprintId: string) => Promise<string>;
@@ -51,6 +52,7 @@ export const EditorBlueprintLayer = memo(function EditorBlueprintLayer({
   scale,
   activeTool,
   isBlueprintPopoverOpen,
+  isCalibrating = false,
   opacityOverride,
   getBlueprintUrl,
   onStartBlueprintDrag,
@@ -127,7 +129,8 @@ export const EditorBlueprintLayer = memo(function EditorBlueprintLayer({
 
   const { widthPx, heightPx, rotationTransform } = computeBlueprintDisplayMetrics(blueprint, scale);
   const effectiveOpacity = opacityOverride ?? blueprint.opacity;
-  const isDraggable = !blueprint.locked && (activeTool === "select" || isBlueprintPopoverOpen);
+  const isDraggable =
+    !isCalibrating && !blueprint.locked && (activeTool === "select" || isBlueprintPopoverOpen);
   const groupTransform = formatBlueprintNodeTransform(
     blueprint.offset_x_m,
     blueprint.offset_y_m,

@@ -148,7 +148,11 @@ export function createEditorInteractionMachine({
   };
 
   const syncRenderState = (next: InteractionState) => {
-    const projected = shouldRenderInteraction(next) ? next : IDLE_INTERACTION_STATE;
+    const projected = shouldRenderInteraction(next)
+      ? next
+      : (next.kind === "pan" || next.kind === "pinch") && next.resumeCalibration
+        ? next.resumeCalibration
+        : IDLE_INTERACTION_STATE;
     if (projected.kind === "idle" && lastRenderedKind === "idle") {
       return;
     }
@@ -223,6 +227,14 @@ export function createEditorInteractionMachine({
   };
 
   const updateInteraction = (next: InteractionState, options?: UpdateInteractionOptions) => {
+    const prevPointerId = getInteractionPointerId(state);
+    const nextPointerId = getInteractionPointerId(next);
+    if (prevPointerId !== null && prevPointerId !== nextPointerId) {
+      releasePointer(prevPointerId);
+    }
+    if (nextPointerId !== null && nextPointerId !== prevPointerId) {
+      capturePointer(nextPointerId);
+    }
     state = next;
     if (options?.deferRender) {
       scheduleDragRaf(() => {
@@ -236,7 +248,11 @@ export function createEditorInteractionMachine({
   const finishInteraction = (releasedPointerId?: number | null): InteractionState => {
     cancelPendingRaf();
     const prev = state;
-    state = IDLE_INTERACTION_STATE;
+    const resumed =
+      (prev.kind === "pan" || prev.kind === "pinch") && prev.resumeCalibration
+        ? prev.resumeCalibration
+        : IDLE_INTERACTION_STATE;
+    state = resumed;
 
     if (prev.kind === "pinch") {
       if (releasedPointerId !== undefined && releasedPointerId !== null) {
@@ -251,7 +267,7 @@ export function createEditorInteractionMachine({
       }
     }
 
-    syncRenderState(IDLE_INTERACTION_STATE);
+    syncRenderState(resumed);
     return prev;
   };
 

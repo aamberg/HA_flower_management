@@ -7,7 +7,7 @@ import { computePointAtLengthAndAngle } from "../../../geometry/planarGraph";
 import { type Point2D, distance2D } from "../../../geometry/pointInPolygon";
 import type { EditorTool, ZoneDrawMode } from "../EditorToolbar";
 import { FurnitureSymbol2D } from "../FurnitureSymbol2D";
-import type { RectDragState } from "../editorInteractionTypes";
+import type { BlueprintCalibrationState, RectDragState } from "../editorInteractionTypes";
 import type { ZoneValidationResult } from "../useFloorplanMutations";
 
 export interface EditorPreviewLayerProps {
@@ -16,14 +16,141 @@ export interface EditorPreviewLayerProps {
   activeTool: EditorTool;
   zoneDrawMode: ZoneDrawMode;
   selectedCatalogId: string;
+  isCoarsePointer?: boolean;
   wallAnchor: Point2D | null;
   cursorWorld: Point2D | null;
   typedLength: string;
   roomDrag: RectDragState | null;
   zoneRectDrag: RectDragState | null;
   zonePolyDraft: Point2D[];
+  calibration?: BlueprintCalibrationState | null;
+  onStartCalibrationEndpointDrag?: (endpoint: "A" | "B", pointerId?: number) => void;
   worldToCanvas: (wx: number, wy: number) => Point2D;
   validateZonePoints: (points: Point2D[], excludeZoneId?: string) => ZoneValidationResult;
+}
+
+interface CalibrationOverlayProps {
+  calibration: BlueprintCalibrationState;
+  cursorWorld: Point2D | null;
+  isCoarsePointer: boolean;
+  worldToCanvas: (wx: number, wy: number) => Point2D;
+  onStartEndpointDrag?: (endpoint: "A" | "B", pointerId?: number) => void;
+}
+
+function CalibrationEndpointHandle({
+  label,
+  point,
+  draggable,
+  isCoarsePointer,
+  onStartDrag,
+}: {
+  label: "A" | "B";
+  point: Point2D;
+  draggable: boolean;
+  isCoarsePointer: boolean;
+  onStartDrag?: (pointerId?: number) => void;
+}) {
+  return (
+    <g
+      className={`fm-cal-handle ${draggable ? "is-draggable" : ""}`}
+      transform={`translate(${point.x}, ${point.y})`}
+      pointerEvents={draggable ? "auto" : "none"}
+      onPointerDown={
+        draggable
+          ? (e) => {
+              if (e.button !== 0) return;
+              e.stopPropagation();
+              onStartDrag?.(e.pointerId);
+            }
+          : undefined
+      }
+    >
+      {draggable && <circle cx={0} cy={0} r={isCoarsePointer ? 22 : 14} fill="transparent" />}
+      <line x1={-10} y1={0} x2={-4} y2={0} className="fm-cal-crosshair" />
+      <line x1={4} y1={0} x2={10} y2={0} className="fm-cal-crosshair" />
+      <line x1={0} y1={-10} x2={0} y2={-4} className="fm-cal-crosshair" />
+      <line x1={0} y1={4} x2={0} y2={10} className="fm-cal-crosshair" />
+      <circle cx={0} cy={0} r={6} className="fm-cal-handle-ring" />
+      <circle cx={0} cy={0} r={2} className="fm-cal-handle-core" />
+      <g transform="translate(12, -12)" pointerEvents="none">
+        <rect x={-9} y={-9} width={18} height={18} rx={9} className="fm-cal-badge-bg" />
+        <text x={0} y={4} textAnchor="middle" className="fm-cal-badge-text">
+          {label}
+        </text>
+      </g>
+    </g>
+  );
+}
+
+function CalibrationOverlay({
+  calibration,
+  cursorWorld,
+  isCoarsePointer,
+  worldToCanvas,
+  onStartEndpointDrag,
+}: CalibrationOverlayProps) {
+  if (calibration.step === "pickingA") {
+    if (!cursorWorld) return null;
+    const sc = worldToCanvas(cursorWorld.x, cursorWorld.y);
+    return (
+      <g className="fm-cal-overlay" pointerEvents="none">
+        <g transform={`translate(${sc.x}, ${sc.y})`}>
+          <line x1={-12} y1={0} x2={12} y2={0} className="fm-cal-crosshair" />
+          <line x1={0} y1={-12} x2={0} y2={12} className="fm-cal-crosshair" />
+          <circle cx={0} cy={0} r={5} className="fm-cal-handle-ring" />
+        </g>
+      </g>
+    );
+  }
+
+  const endWorld = calibration.step === "confirm" ? calibration.pointB : cursorWorld;
+  const sa = worldToCanvas(calibration.pointA.x, calibration.pointA.y);
+  const sb = endWorld ? worldToCanvas(endWorld.x, endWorld.y) : null;
+  const distM = endWorld ? distance2D(calibration.pointA, endWorld) : null;
+  const isConfirm = calibration.step === "confirm";
+
+  return (
+    <g className="fm-cal-overlay">
+      {sb && (
+        <g pointerEvents="none">
+          <line x1={sa.x} y1={sa.y} x2={sb.x} y2={sb.y} className="fm-cal-line-halo" />
+          <line
+            x1={sa.x}
+            y1={sa.y}
+            x2={sb.x}
+            y2={sb.y}
+            className={`fm-cal-line ${isConfirm ? "is-confirmed" : ""}`}
+          />
+          {distM !== null && (
+            <g transform={`translate(${(sa.x + sb.x) / 2}, ${(sa.y + sb.y) / 2 - 14})`}>
+              <rect x={-32} y={-10} width={64} height={20} rx={10} className="fm-cal-pill-bg" />
+              <text x={0} y={4} textAnchor="middle" className="fm-cal-pill-text">
+                {distM.toFixed(2)} m
+              </text>
+            </g>
+          )}
+        </g>
+      )}
+
+      <CalibrationEndpointHandle
+        label="A"
+        point={sa}
+        draggable={isConfirm}
+        isCoarsePointer={isCoarsePointer}
+        onStartDrag={(pid) => onStartEndpointDrag?.("A", pid)}
+      />
+
+      {isConfirm && sb && (
+        <CalibrationEndpointHandle
+          label="B"
+          point={sb}
+          draggable={true}
+          isCoarsePointer={isCoarsePointer}
+          onStartDrag={(pid) => onStartEndpointDrag?.("B", pid)}
+        />
+      )}
+    </g>
+  );
 }
 
 export const EditorPreviewLayer = memo(function EditorPreviewLayer({
@@ -32,15 +159,30 @@ export const EditorPreviewLayer = memo(function EditorPreviewLayer({
   activeTool,
   zoneDrawMode,
   selectedCatalogId,
+  isCoarsePointer = false,
   wallAnchor,
   cursorWorld,
   typedLength,
   roomDrag,
   zoneRectDrag,
   zonePolyDraft,
+  calibration = null,
+  onStartCalibrationEndpointDrag,
   worldToCanvas,
   validateZonePoints,
 }: EditorPreviewLayerProps) {
+  if (calibration) {
+    return (
+      <CalibrationOverlay
+        calibration={calibration}
+        cursorWorld={cursorWorld}
+        isCoarsePointer={isCoarsePointer}
+        worldToCanvas={worldToCanvas}
+        onStartEndpointDrag={onStartCalibrationEndpointDrag}
+      />
+    );
+  }
+
   if (activeTool === "select") {
     return null;
   }

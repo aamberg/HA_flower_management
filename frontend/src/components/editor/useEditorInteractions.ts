@@ -64,6 +64,7 @@ import {
   restoreFurnitureNodeTransform,
 } from "./editorInteractionMachine";
 import {
+  type BlueprintCalibrationState,
   type FlowerDragState,
   type FurnitureDragState,
   type FurnitureRotateState,
@@ -79,12 +80,25 @@ import {
 } from "./editorInteractionTypes";
 import {
   BASE_PX_PER_METER,
+  CALIBRATION_MIN_WORLD_DIST_M,
   type NearestWallOpeningHit,
   computePinchTransform,
   snapCoord,
 } from "./editorMath";
 
 const EMPTY_POINTS: Point2D[] = [];
+
+function getActiveCalibration(state: InteractionState): BlueprintCalibrationState | undefined {
+  if (state.kind === "calibrateBlueprint") {
+    return state.step === "confirm"
+      ? { ...state, draggingEndpoint: null, dragPointerId: null }
+      : state;
+  }
+  if ((state.kind === "pan" || state.kind === "pinch") && state.resumeCalibration) {
+    return state.resumeCalibration;
+  }
+  return undefined;
+}
 
 interface PointerReleaseEventLike {
   pointerId: number;
@@ -185,8 +199,10 @@ export function useEditorInteractions({
   const [renderState, setRenderState] = useState<InteractionState>(IDLE_INTERACTION_STATE);
   const [cursorWorld, setCursorWorld] = useState<Point2D | null>(null);
   const [hoverOpeningPreview, setHoverOpeningPreview] = useState<OpeningPreviewState | null>(null);
+  const [isSpacePanning, setIsSpacePanning] = useState(false);
 
   const mountedRef = useRef(true);
+  const spacePressedRef = useRef(false);
   const machineCallbacksRef = useRef({
     applyImperativePan,
     commitViewport,
@@ -283,6 +299,19 @@ export function useEditorInteractions({
 
       const expectedPointerId = getInteractionPointerId(current);
       if (expectedPointerId !== null && expectedPointerId !== e.pointerId) {
+        return;
+      }
+
+      if (
+        current.kind === "calibrateBlueprint" &&
+        current.step === "confirm" &&
+        current.draggingEndpoint !== null
+      ) {
+        machine.updateInteraction({
+          ...current,
+          draggingEndpoint: null,
+          dragPointerId: null,
+        });
         return;
       }
 
@@ -563,12 +592,32 @@ export function useEditorInteractions({
       }
     };
     const handleWindowPointerCancel = () => {
-      if (isPointerDragInteraction(machine.getState())) {
+      const current = machine.getState();
+      if (
+        current.kind === "calibrateBlueprint" &&
+        current.step === "confirm" &&
+        current.draggingEndpoint !== null
+      ) {
+        machine.updateInteraction({ ...current, draggingEndpoint: null, dragPointerId: null });
+        return;
+      }
+      if (isPointerDragInteraction(current)) {
         machine.cancelInteraction();
       }
     };
     const handleWindowBlur = () => {
-      if (isPointerDragInteraction(machine.getState())) {
+      spacePressedRef.current = false;
+      setIsSpacePanning(false);
+      const current = machine.getState();
+      if (
+        current.kind === "calibrateBlueprint" &&
+        current.step === "confirm" &&
+        current.draggingEndpoint !== null
+      ) {
+        machine.updateInteraction({ ...current, draggingEndpoint: null, dragPointerId: null });
+        return;
+      }
+      if (isPointerDragInteraction(current)) {
         machine.cancelInteraction();
       }
     };
@@ -604,6 +653,15 @@ export function useEditorInteractions({
           handleRedo();
           return;
         }
+      }
+
+      if (e.code === "Space" && getActiveCalibration(machine.getState())) {
+        e.preventDefault();
+        if (!spacePressedRef.current) {
+          spacePressedRef.current = true;
+          setIsSpacePanning(true);
+        }
+        return;
       }
 
       if (e.key === "Escape") {
@@ -692,8 +750,19 @@ export function useEditorInteractions({
       }
     };
 
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.code === "Space" && spacePressedRef.current) {
+        spacePressedRef.current = false;
+        setIsSpacePanning(false);
+      }
+    };
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+    };
   }, [
     activeTool,
     zoneDrawMode,
@@ -738,6 +807,7 @@ export function useEditorInteractions({
             startP2: { ...p2 },
             startPan: { ...liveViewportRef.current.pan },
             startZoom: liveViewportRef.current.zoom,
+            resumeCalibration: getActiveCalibration(machine.getState()),
           },
           { preserveTouchPointers: true, skipRestorePan: true },
         );
@@ -745,7 +815,7 @@ export function useEditorInteractions({
       }
     }
 
-    // Middle-click pans in any tool (cancels any active drag/draft via beginInteraction)
+    // Middle-click pans in any tool (preserves calibration if active)
     if (e.button === 1) {
       e.preventDefault();
       machine.beginInteraction({
@@ -755,14 +825,55 @@ export function useEditorInteractions({
         startScreenY: sy,
         origPanX: liveViewportRef.current.pan.x,
         origPanY: liveViewportRef.current.pan.y,
+        resumeCalibration: getActiveCalibration(machine.getState()),
       });
       return;
     }
 
     if (e.button !== 0) return;
 
-    const pt = resolveSnappedPoint(e.clientX, e.clientY, e.shiftKey);
     const current = machine.getState();
+
+    // Blueprint 2-point scale calibration mode takes precedence over drawing tools
+    if (current.kind === "calibrateBlueprint") {
+      if (spacePressedRef.current || current.step === "confirm") {
+        machine.beginInteraction({
+          kind: "pan",
+          pointerId: e.pointerId,
+          startScreenX: sx,
+          startScreenY: sy,
+          origPanX: liveViewportRef.current.pan.x,
+          origPanY: liveViewportRef.current.pan.y,
+          resumeCalibration: getActiveCalibration(current),
+        });
+        return;
+      }
+      const raw = screenToWorld(sx, sy);
+      const rawPt = { x: roundMeters(raw.x), y: roundMeters(raw.y) };
+      if (current.step === "pickingA") {
+        machine.updateInteraction({
+          kind: "calibrateBlueprint",
+          step: "pickingB",
+          pointA: rawPt,
+        });
+        setCursorWorld(rawPt);
+      } else if (
+        current.step === "pickingB" &&
+        distance2D(current.pointA, rawPt) >= CALIBRATION_MIN_WORLD_DIST_M
+      ) {
+        machine.updateInteraction({
+          kind: "calibrateBlueprint",
+          step: "confirm",
+          pointA: current.pointA,
+          pointB: rawPt,
+          draggingEndpoint: null,
+          dragPointerId: null,
+        });
+      }
+      return;
+    }
+
+    const pt = resolveSnappedPoint(e.clientX, e.clientY, e.shiftKey);
 
     if (activeTool === "wall") {
       if (current.kind !== "wallChain") {
@@ -1171,6 +1282,25 @@ export function useEditorInteractions({
         machine.updateInteraction({ ...current, current: pt }, { deferRender: true });
         return;
       }
+      case "calibrateBlueprint": {
+        const raw = screenToWorld(sx, sy);
+        const rawPt = { x: roundMeters(raw.x), y: roundMeters(raw.y) };
+        if (current.step === "confirm" && current.draggingEndpoint !== null) {
+          machine.updateInteraction(
+            current.draggingEndpoint === "A"
+              ? { ...current, pointA: rawPt }
+              : { ...current, pointB: rawPt },
+            { deferRender: true },
+          );
+          return;
+        }
+        if (current.step === "pickingA" || current.step === "pickingB") {
+          machine.scheduleDragRaf(() => {
+            setCursorWorld(rawPt);
+          });
+        }
+        return;
+      }
       default:
         break;
     }
@@ -1320,6 +1450,7 @@ export function useEditorInteractions({
       pointerType = "mouse",
       pointerId?: number,
     ) => {
+      if (getActiveCalibration(machine.getState())) return;
       const rect = refreshSvgRect();
       if (!rect) return;
       const raw = screenToWorld(clientX - rect.left, clientY - rect.top);
@@ -1392,6 +1523,7 @@ export function useEditorInteractions({
       pointerType = "mouse",
       pointerId?: number,
     ) => {
+      if (getActiveCalibration(machine.getState())) return;
       const rect = refreshSvgRect();
       if (!rect) return;
       const raw = screenToWorld(clientX - rect.left, clientY - rect.top);
@@ -1413,7 +1545,39 @@ export function useEditorInteractions({
     [machine, refreshSvgRect, screenToWorld],
   );
 
+  const startBlueprintCalibration = useCallback(() => {
+    if (!floor.blueprint) return;
+    setSelection(null);
+    if (!floor.blueprint.visible && onUpdateBlueprint) {
+      void onUpdateBlueprint({ floor_id: floor.id, visible: true });
+    }
+    machine.beginInteraction({ kind: "calibrateBlueprint", step: "pickingA" });
+  }, [floor.blueprint, floor.id, machine, onUpdateBlueprint, setSelection]);
+
+  const resetBlueprintCalibration = useCallback(() => {
+    const current = machine.getState();
+    if (getActiveCalibration(current)) {
+      machine.beginInteraction({ kind: "calibrateBlueprint", step: "pickingA" });
+    }
+  }, [machine]);
+
+  const startCalibrationEndpointDrag = useCallback(
+    (endpoint: "A" | "B", pointerId?: number) => {
+      const current = machine.getState();
+      if (current.kind !== "calibrateBlueprint" || current.step !== "confirm") return;
+      refreshSvgRect();
+      machine.updateInteraction({
+        ...current,
+        draggingEndpoint: endpoint,
+        dragPointerId: pointerId ?? null,
+      });
+    },
+    [machine, refreshSvgRect],
+  );
+
   // Derived projections from the single discriminated union renderState
+  const calibration: BlueprintCalibrationState | null =
+    renderState.kind === "calibrateBlueprint" ? renderState : null;
   const wallAnchor = renderState.kind === "wallChain" ? renderState.anchor : null;
   const typedLength = renderState.kind === "wallChain" ? renderState.typedLength : "";
   const roomDrag: RectDragState | null = renderState.kind === "roomRect" ? renderState : null;
@@ -1460,6 +1624,8 @@ export function useEditorInteractions({
     draggingOpening,
     hoverOpeningPreview,
     effectiveVertices,
+    calibration,
+    isSpacePanning,
     // Reset & history helpers
     cancelInteraction,
     clearZoneDraft,
@@ -1482,5 +1648,8 @@ export function useEditorInteractions({
     startFurnitureRotate,
     startFlowerDrag,
     startBlueprintDrag,
+    startBlueprintCalibration,
+    resetBlueprintCalibration,
+    startCalibrationEndpointDrag,
   };
 }
