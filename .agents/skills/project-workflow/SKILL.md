@@ -45,24 +45,24 @@ All phase and task planning state lives on GitHub (`aamberg/HA_flower_management
 
 ### Case 2: Open Issue has `status:in-progress` (`[-]`)
 - Resume work on the **current git branch** (do not create a new branch).
-- When finished, read and run [references/pre-review-gate.md](./references/pre-review-gate.md), commit on the branch, push & open a PR (if none exists yet), swap to `status:in-review`, and ask for review with the **PR link**:
+- When finished, read and run [references/pre-review-gate.md](./references/pre-review-gate.md), commit on the branch, and push & open a PR (if none exists yet):
   ```bash
   git push -u origin <branch>
   gh pr create --fill
-  gh issue edit <number> --remove-label "status:in-progress" --add-label "status:in-review"
   ```
   *(If a PR already exists for `<branch>`, push updates to it and skip `gh pr create`.)*
+- Immediately read and run [references/pr-review-loop.md](./references/pr-review-loop.md) (which outputs the **PR link** to the user right away for parallel review, runs the automated subagent review loop, and swaps the Issue to `status:in-review` once the loop finishes).
 
 ### Case 3: Open Issue with no `status:*` label (`[ ]`)
 1. **Git Pre-Flight:** Run `git status --porcelain`. If dirty, **stop** and ask the user how to handle uncommitted changes. Once clean, branch off `main`:
    `git checkout main && git pull origin main && git checkout -b <type>/<issue-number>-<short-kebab-description>`
    *(Prefixes: `feat/`, `fix/`, `refactor/`, `chore/`, `docs/`.)*
 2. **Mark & Implement:** `gh issue edit <number> --add-label "status:in-progress"`. Implement only the Issue's scope.
-3. **Verify, Commit, Open PR & Request Review:**
+3. **Verify, Commit, Open PR & Run Automated Review Loop:**
    - Read and run [references/pre-review-gate.md](./references/pre-review-gate.md).
    - Commit logical increments with Conventional Commits (`feat|fix|test|docs|chore(<scope>): <imperative summary>`).
    - Push the branch and open a Pull Request (`git push -u origin <branch>` and `gh pr create --fill`).
-   - Swap to `status:in-review` and report changes, **GitHub PR link**, branch/commit, and verification results to ask for review.
+   - Read and run [references/pr-review-loop.md](./references/pr-review-loop.md) — output the **GitHub PR link**, branch/commit, and verification summary immediately while spawning the review subagent, then swap to `status:in-review` and ask for final review once the loop finishes.
 
 ### Case 4: No open Issues, but Milestone has an open `[ ]` phase
 - Read and follow **Activating the Next Phase** in [references/planning.md](./references/planning.md).
@@ -95,7 +95,7 @@ All phase and task planning state lives on GitHub (`aamberg/HA_flower_management
   4. Verify `git status` is clean, report the merged commit hash, and continue only if asked.
 - **User requests changes:**
   1. Swap back to `status:in-progress`: `gh issue edit <number> --remove-label "status:in-review" --add-label "status:in-progress"`.
-  2. Apply fixes on the existing branch, re-run [references/pre-review-gate.md](./references/pre-review-gate.md), commit & push to update the open PR, swap back to `status:in-review`, and ask for re-review with the PR link.
+  2. Apply fixes on the existing branch, re-run [references/pre-review-gate.md](./references/pre-review-gate.md), commit & push to update the open PR, and run [references/pr-review-loop.md](./references/pr-review-loop.md) (which outputs the PR link immediately, runs the automated review loop, and swaps back to `status:in-review` once complete).
 
 ---
 
@@ -110,6 +110,7 @@ All phase and task planning state lives on GitHub (`aamberg/HA_flower_management
 | When you need… | Read |
 | --- | --- |
 | QA, security audit, browser check, self-review, docs sync | [references/pre-review-gate.md](./references/pre-review-gate.md) |
+| Automated subagent PR review loop (Gemini Helium, max 3 passes) | [references/pr-review-loop.md](./references/pr-review-loop.md) |
 | New Milestone or Case 4 phase breakdown (`/grill-me`) | [references/planning.md](./references/planning.md) |
 | Ad-hoc bug triage & fix flow | [references/bugfix-flow.md](./references/bugfix-flow.md) |
 | ADR template for `docs/DECISIONS.md` | [references/adr-template.md](./references/adr-template.md) |
