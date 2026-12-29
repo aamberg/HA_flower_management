@@ -69,7 +69,6 @@ max-args = 7
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S108", "ASYNC240", "PERF", "C901", "PLR0915", "PLR0913"]
 # Legacy complexity exemptions for pre-existing large modules (strict on all new code)
-"custom_components/flower_management/coordinator.py" = ["C901", "PLR0915"]
 "custom_components/flower_management/sensor.py" = ["C901"]
 "custom_components/flower_management/storage.py" = ["C901"]
 
