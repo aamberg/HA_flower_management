@@ -64,7 +64,7 @@ Read every finding returned by the subagent. Only **`BLOCKING`** and **`MAJOR`**
   - Break out of the loop, swap the Issue to `status:in-review` (if tied to an Issue), and report the declined findings with your technical justifications in **chat only** so the user can double-check them.
 - **If code changes were pushed** (`iteration < 3`):
   - Increment `iteration` by 1.
-  - Spawn a **fresh** `research` subagent via `invoke_subagent` (`Model: "Gemini Helium (Medium)"`, `Role: "PR Follow-Up Reviewer"`) with the **Follow-Up Review Prompt** below, passing the prior findings list + dispositions and *only* the incremental fix diff (`git diff <prev_head>..HEAD` filtered the same way; write to `scratch/pr-<number>-iter-<iteration>.patch` if `> 400` lines). Using a fresh `Medium` subagent resets accumulated Iteration 1 context and cuts follow-up token cost sharply.
+  - Spawn a **fresh** `research` subagent via `invoke_subagent` (`Model: "Gemini Helium (Medium)"`, `Role: "PR Follow-Up Reviewer"`) with the **Follow-Up Review Prompt** below, passing the prior findings list + dispositions and *only* the incremental fix diff (`git diff <prev_head>..HEAD` filtered the same way; write to `scratch/pr-<number>-iter-<iteration>.patch` if `> 400` lines, and update `<prev_head>` to the current `HEAD` before applying each subsequent iteration's fixups). Using a fresh `Medium` subagent resets accumulated Iteration 1 context and cuts follow-up token cost sharply.
   - Wait for the reply and repeat from **Step 2**.
 
 ---

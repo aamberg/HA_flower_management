@@ -4,7 +4,7 @@ Run these checks before committing and swapping any Issue to `status:in-review` 
 
 ## A. Testing, QA & Security Audit Gate
 
-Auto-format **before** running checks (`uv run --no-sync ruff format custom_components tests scripts` and `cd frontend && pnpm exec biome format --write src/`) so formatting never wastes a QA cycle, and check whether new HTTP views or entities affect existing test-count assertions (e.g., `tests/test_http_api.py`). Follow `.agents/skills/security-audit/SKILL.md` alongside functional verification:
+Auto-format **before** running checks (`uv run --no-sync ruff format custom_components tests scripts` and, from `frontend/`, `pnpm exec biome format --write src/`) so formatting never wastes a QA cycle, and check whether new HTTP views or entities affect existing test-count assertions (e.g., `tests/test_http_api.py`). Follow `.agents/skills/security-audit/SKILL.md` alongside functional verification:
 
 1. **Backend tests, SAST & CVE audit** (whenever `custom_components/`, `tests/`, `pyproject.toml`, or `uv.lock` changed):
    ```bash
