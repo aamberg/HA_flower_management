@@ -43,7 +43,9 @@ from .const import (
     MAX_NFC_TAG_ID_LENGTH,
     MIN_FLOWER_HEIGHT_M,
     PLACEABLE_KINDS,
+    PLANT_ARCHETYPES,
     PLANT_LIGHT_LEVELS,
+    POT_STYLES,
     SCHEMA_VERSION,
     STORAGE_KEY,
     STORAGE_VERSION,
@@ -580,6 +582,15 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
         trimmed_tag = raw_nfc_tag_id.strip()[:MAX_NFC_TAG_ID_LENGTH]
         if trimmed_tag:
             normalized["nfc_tag_id"] = trimmed_tag
+    raw_archetype = flower.get("plant_archetype")
+    if isinstance(raw_archetype, str) and raw_archetype in PLANT_ARCHETYPES:
+        normalized["plant_archetype"] = raw_archetype
+    raw_pot_style = flower.get("pot_style")
+    if isinstance(raw_pot_style, str) and raw_pot_style in POT_STYLES:
+        normalized["pot_style"] = raw_pot_style
+    pot_color = normalize_hex_color(flower.get("pot_color"))
+    if pot_color is not None:
+        normalized["pot_color"] = pot_color
     return normalized
 
 

@@ -1,5 +1,5 @@
 import type { ApiClient } from "./ApiClient";
-import { buildMockAiAdvice } from "./mock/ai";
+import { applyMockAiAdvice, buildMockAiAdvice } from "./mock/ai";
 import { applyBlueprintUpdate, createMockBlueprint, readBlueprintFile } from "./mock/blueprint";
 import { buildMockStatePayload } from "./mock/payload";
 import {
@@ -22,6 +22,7 @@ import {
   normalizeRoomRecord,
   normalizeWallSegment,
   normalizeZoneRecord,
+  resolveFlowerAppearance,
   saveMockToStorage,
 } from "./mock/storage";
 import {
@@ -419,6 +420,7 @@ export class MockApiClient implements ApiClient {
       care_info: input.care_info !== undefined ? input.care_info : (existing?.care_info ?? null),
       ...(sunlightEstimate ? { sunlight_estimate: sunlightEstimate } : {}),
       ...(nextNfcTagId ? { nfc_tag_id: nextNfcTagId } : {}),
+      ...resolveFlowerAppearance(input, existing),
       created_at: existing?.created_at ?? nowIso,
       updated_at: nowIso,
     };
@@ -758,27 +760,7 @@ export class MockApiClient implements ApiClient {
     const result = buildMockAiAdvice(flower, lang);
 
     if (input.apply_care_info !== false) {
-      const nowIso = formatIsoUtc(new Date());
-      flower.care_info = {
-        summary: result.care_summary,
-        light_needs: result.light_needs,
-        light_level: result.light_level,
-        temp_min_c: result.temp_min_c,
-        temp_max_c: result.temp_max_c,
-        humidity_min_pct: result.humidity_min_pct,
-        humidity_max_pct: result.humidity_max_pct,
-        watering_notes: result.watering_notes,
-        soil_needs: result.soil_needs,
-        suggested_watering_interval_days: result.suggested_watering_interval_days,
-        language: lang,
-        updated_at: nowIso,
-        source: "ai",
-      };
-      const latestPhoto = flower.photos[flower.photos.length - 1];
-      if (latestPhoto && result.photo_health_assessment) {
-        latestPhoto.ai_health_note = result.photo_health_assessment;
-      }
-      flower.updated_at = nowIso;
+      applyMockAiAdvice(flower, result, lang, formatIsoUtc(new Date()));
       this.saveToStorage();
       this.notify(this.buildPayload());
     }

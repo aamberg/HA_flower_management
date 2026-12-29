@@ -18,6 +18,8 @@ from .const import (
     MAX_NFC_TAG_ID_LENGTH,
     MAX_SNOOZE_DAYS,
     MIN_FLOWER_HEIGHT_M,
+    PLANT_ARCHETYPES,
+    POT_STYLES,
     SIGNAL_STATE_UPDATED,
 )
 from .ws_floorplan import (
@@ -41,6 +43,7 @@ from .ws_schemas import (
     _finite_float,
     _get_coordinator,
     _optional_entity_id,
+    _optional_hex_color,
     _valid_id,
 )
 
@@ -151,6 +154,9 @@ def ws_subscribe(
         vol.Optional("nfc_tag_id"): vol.Any(
             None, _bounded_str(MAX_NFC_TAG_ID_LENGTH, allow_empty=True)
         ),
+        vol.Optional("plant_archetype"): vol.Any(None, vol.In(PLANT_ARCHETYPES)),
+        vol.Optional("pot_style"): vol.Any(None, vol.In(POT_STYLES)),
+        vol.Optional("pot_color"): _optional_hex_color,
     }
 )
 @websocket_api.async_response

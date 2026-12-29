@@ -1,13 +1,18 @@
 import { normalizeHexColor, normalizeNorthAngleDeg, roundMeters } from "../status";
-import type {
-  Floor,
-  Flower,
-  FlowerManagementData,
-  PlaceableItem,
-  PlantPhoto,
-  Room,
-  WallSegment,
-  Zone,
+import {
+  PLANT_ARCHETYPES,
+  POT_STYLES,
+  type Floor,
+  type Flower,
+  type FlowerManagementData,
+  type PlaceableItem,
+  type PlantArchetype,
+  type PlantPhoto,
+  type PotStyle,
+  type Room,
+  type UpsertFlowerInput,
+  type WallSegment,
+  type Zone,
 } from "../types";
 import { normalizeFloorBlueprint } from "./blueprint";
 import { SEED_MONSTERA_PHOTOS } from "./seedData";
@@ -22,6 +27,68 @@ export const MAX_MILESTONE_PHOTOS_PER_FLOWER = 12;
 export const MAX_MILESTONE_LABEL_LENGTH = 60;
 
 const VALID_WATERING_SOURCES = new Set(["manual", "auto", "nfc"]);
+const VALID_PLANT_ARCHETYPES = new Set<string>(PLANT_ARCHETYPES);
+const VALID_POT_STYLES = new Set<string>(POT_STYLES);
+
+function resolveValidatedEnum<T extends string>(
+  fieldName: string,
+  incoming: T | null | undefined,
+  existing: T | undefined,
+  allowed: ReadonlySet<string>,
+): T | undefined {
+  if (incoming === undefined) {
+    return existing && allowed.has(existing) ? existing : undefined;
+  }
+  if (incoming === null) {
+    return undefined;
+  }
+  if (!allowed.has(incoming)) {
+    throw new Error(`Invalid ${fieldName}: ${String(incoming)}`);
+  }
+  return incoming;
+}
+
+function resolveValidatedHexColor(
+  fieldName: string,
+  incoming: string | null | undefined,
+  existing: string | undefined,
+): string | undefined {
+  if (incoming === undefined) {
+    return existing ? (normalizeHexColor(existing) ?? undefined) : undefined;
+  }
+  if (incoming === null || incoming.trim() === "") {
+    return undefined;
+  }
+  const normalized = normalizeHexColor(incoming);
+  if (normalized === null) {
+    throw new Error(`${fieldName} must be a valid hex string (#RGB or #RRGGBB)`);
+  }
+  return normalized;
+}
+
+export function resolveFlowerAppearance(
+  input: Pick<UpsertFlowerInput, "plant_archetype" | "pot_style" | "pot_color">,
+  existing?: Pick<Flower, "plant_archetype" | "pot_style" | "pot_color">,
+): Pick<Flower, "plant_archetype" | "pot_style" | "pot_color"> {
+  const archetype = resolveValidatedEnum(
+    "plant_archetype",
+    input.plant_archetype,
+    existing?.plant_archetype,
+    VALID_PLANT_ARCHETYPES,
+  );
+  const potStyle = resolveValidatedEnum(
+    "pot_style",
+    input.pot_style,
+    existing?.pot_style,
+    VALID_POT_STYLES,
+  );
+  const potColor = resolveValidatedHexColor("pot_color", input.pot_color, existing?.pot_color);
+  return {
+    ...(archetype ? { plant_archetype: archetype } : {}),
+    ...(potStyle ? { pot_style: potStyle } : {}),
+    ...(potColor ? { pot_color: potColor } : {}),
+  };
+}
 
 export function hasLocalStorage(): boolean {
   try {
@@ -166,6 +233,22 @@ function normalizeFlowerInPlace(flower: Flower): void {
     for (const photo of flower.photos) {
       normalizePhotoInPlace(photo);
     }
+  }
+  if (!flower.plant_archetype || !VALID_PLANT_ARCHETYPES.has(flower.plant_archetype)) {
+    delete flower.plant_archetype;
+  } else {
+    flower.plant_archetype = flower.plant_archetype as PlantArchetype;
+  }
+  if (!flower.pot_style || !VALID_POT_STYLES.has(flower.pot_style)) {
+    delete flower.pot_style;
+  } else {
+    flower.pot_style = flower.pot_style as PotStyle;
+  }
+  const normPotColor = normalizeHexColor(flower.pot_color);
+  if (normPotColor !== null) {
+    flower.pot_color = normPotColor;
+  } else {
+    delete flower.pot_color;
   }
 }
 
