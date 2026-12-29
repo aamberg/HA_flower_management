@@ -42008,6 +42008,15 @@ var xM = "flower_management", SM = class {
 		for (let e of this.blueprintObjectUrls.values()) URL.revokeObjectURL(e);
 		this.blueprintObjectUrls.clear(), this.inFlightBlueprintFetches.clear(), this.deletedBlueprintIds.clear(), this.floorBlueprintIds.clear();
 	}
+	syncFloorBlueprints(e) {
+		let t = /* @__PURE__ */ new Map();
+		for (let n of e.data?.floors ?? []) {
+			let e = n.blueprint?.id;
+			e && (t.set(n.id, e), this.deletedBlueprintIds.delete(e));
+		}
+		for (let [e, n] of this.floorBlueprintIds.entries()) t.get(e) !== n && this.revokeBlueprintObjectUrl(n);
+		this.floorBlueprintIds = t;
+	}
 	async attachSubscription(e) {
 		if (this.disposed || e.cancelled || e.connecting) return;
 		let t = this.hass.connection;
@@ -42015,7 +42024,7 @@ var xM = "flower_management", SM = class {
 			e.connecting = !0;
 			try {
 				let n = await t.subscribeMessage((t) => {
-					!this.disposed && !e.cancelled && e.onUpdate(t);
+					!this.disposed && !e.cancelled && (this.syncFloorBlueprints(t), e.onUpdate(t));
 				}, { type: `${xM}/subscribe` });
 				if (this.disposed || e.cancelled) {
 					n();
@@ -42028,7 +42037,8 @@ var xM = "flower_management", SM = class {
 		}
 	}
 	async getState() {
-		return this.hass.callWS({ type: `${xM}/get_state` });
+		let e = await this.hass.callWS({ type: `${xM}/get_state` });
+		return this.syncFloorBlueprints(e), e;
 	}
 	async subscribe(e) {
 		if (this.disposed) return () => void 0;
@@ -42065,7 +42075,7 @@ var xM = "flower_management", SM = class {
 			type: `${xM}/floor/delete`,
 			floor_id: e
 		}), n = this.floorBlueprintIds.get(e);
-		return n && (this.revokeBlueprintObjectUrl(n), this.floorBlueprintIds.delete(e)), t;
+		return n && (this.revokeBlueprintObjectUrl(n), this.floorBlueprintIds.delete(e)), this.syncFloorBlueprints(t), t;
 	}
 	async upsertFlower(e) {
 		let t = {
@@ -42237,7 +42247,9 @@ var xM = "flower_management", SM = class {
 			type: `${xM}/update_blueprint`,
 			floor_id: e.floor_id
 		};
-		return e.meters_per_px !== void 0 && (t.meters_per_px = e.meters_per_px), e.offset_x_m !== void 0 && (t.offset_x_m = e.offset_x_m), e.offset_y_m !== void 0 && (t.offset_y_m = e.offset_y_m), e.rotation_deg !== void 0 && (t.rotation_deg = e.rotation_deg), e.opacity !== void 0 && (t.opacity = e.opacity), e.visible !== void 0 && (t.visible = e.visible), e.locked !== void 0 && (t.locked = e.locked), e.calibrated !== void 0 && (t.calibrated = e.calibrated), this.hass.callWS(t);
+		e.meters_per_px !== void 0 && (t.meters_per_px = e.meters_per_px), e.offset_x_m !== void 0 && (t.offset_x_m = e.offset_x_m), e.offset_y_m !== void 0 && (t.offset_y_m = e.offset_y_m), e.rotation_deg !== void 0 && (t.rotation_deg = e.rotation_deg), e.opacity !== void 0 && (t.opacity = e.opacity), e.visible !== void 0 && (t.visible = e.visible), e.locked !== void 0 && (t.locked = e.locked), e.calibrated !== void 0 && (t.calibrated = e.calibrated);
+		let n = await this.hass.callWS(t);
+		return this.syncFloorBlueprints(n), n;
 	}
 	async deleteBlueprint(e) {
 		let t = await this.authenticatedFetch(`/api/${xM}/floors/${encodeURIComponent(e)}/blueprint`, { method: "DELETE" });

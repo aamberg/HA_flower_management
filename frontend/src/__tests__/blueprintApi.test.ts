@@ -122,6 +122,30 @@ describe("MockApiClient blueprint operations and persistence", () => {
     await client.deleteFloor("floor_extra");
     expect(await client.getBlueprintUrl(bp2.id)).toBe("");
   });
+
+  it("persists core mock state even when blueprint localStorage quota is exceeded", async () => {
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => storageMap.get(key) ?? null,
+      setItem: (key: string, val: string) => {
+        if (key === "ha_flower_management_mock_blueprints_v1") {
+          throw new Error("QuotaExceededError");
+        }
+        storageMap.set(key, val);
+      },
+      removeItem: (key: string) => {
+        storageMap.delete(key);
+      },
+    });
+
+    const client = new MockApiClient({ persist: true });
+    const floorId = (await client.getState()).data.floors[0]!.id;
+    await client.uploadBlueprint(floorId, makePngHeaderFile(1000, 800));
+    await client.upsertFloor({ floor_id: "floor_persisted", name: "Sunroom" });
+
+    const reloaded = new MockApiClient({ persist: true });
+    const reloadedState = await reloaded.getState();
+    expect(reloadedState.data.floors.some((f) => f.id === "floor_persisted")).toBe(true);
+  });
 });
 
 describe("HaApiClient blueprint HTTP/WS and Blob URL lifecycle", () => {
@@ -213,6 +237,87 @@ describe("HaApiClient blueprint HTTP/WS and Blob URL lifecycle", () => {
     // Fetch bp_2 then deleteBlueprint revokes bp_2
     const u3 = await client.getBlueprintUrl("bp_2");
     expect(u3).toBe("blob:bp-2");
+    await client.deleteBlueprint("floor_1");
+    expect(revokedUrls).toEqual(["blob:bp-1", "blob:bp-2"]);
+
+    client.dispose();
+  });
+
+  it("syncs pre-existing floor blueprints from getState() and subscribe() and revokes on delete/replace", async () => {
+    const bpExisting: FloorBlueprint = {
+      id: "bp_existing",
+      filename: "bp_existing.webp",
+      width_px: 1200,
+      height_px: 800,
+      meters_per_px: 0.008,
+      offset_x_m: 0,
+      offset_y_m: 0,
+      rotation_deg: 0,
+      opacity: 0.45,
+      visible: true,
+      locked: false,
+      calibrated: false,
+      uploaded_at: "2026-01-01T00:00:00Z",
+    };
+    const bpRemote: FloorBlueprint = { ...bpExisting, id: "bp_remote", filename: "bp_remote.webp" };
+
+    const makeState = (blueprint?: FloorBlueprint) => ({
+      data: {
+        schema_version: 1,
+        floors: [
+          {
+            id: "floor_1",
+            name: "Ground",
+            order: 0,
+            wall_height_m: 2.5,
+            wall_thickness_m: 0.15,
+            vertices: {},
+            walls: {},
+            rooms: {},
+            zones: {},
+            ...(blueprint ? { blueprint } : {}),
+          },
+        ],
+        flowers: {},
+        placeables: {},
+      },
+      flower_statuses: {},
+      room_statuses: {},
+      zone_statuses: {},
+      room_climate: {},
+      zone_climate: {},
+      opening_states: {},
+      ai_available: false,
+    });
+
+    const pushCallbacks: Array<(msg: unknown) => void> = [];
+    const callWS = vi.fn(async () => makeState(bpExisting));
+    const fetchWithAuth = vi.fn(() => Promise.resolve(makeFakeResponse(true, 200)));
+    const client = new HaApiClient({
+      callWS,
+      fetchWithAuth,
+      connection: {
+        subscribeMessage: vi.fn(async (cb: (msg: unknown) => void) => {
+          pushCallbacks.push(cb);
+          return () => undefined;
+        }),
+      },
+    } as unknown as HomeAssistant);
+
+    // 1. Load pre-existing blueprint via getState() and cache its ObjectURL
+    await client.getState();
+    const u1 = await client.getBlueprintUrl("bp_existing");
+    expect(u1).toBe("blob:bp-1");
+
+    // 2. Subscribe and receive a remote replacement push -> revokes bp_existing
+    await client.subscribe(() => undefined);
+    pushCallbacks[0]?.(makeState(bpRemote));
+    expect(revokedUrls).toEqual(["blob:bp-1"]);
+    await expect(client.getBlueprintUrl("bp_existing")).rejects.toThrow("no longer available");
+
+    // 3. Cache bp_remote then deleteBlueprint -> revokes bp_remote
+    const u2 = await client.getBlueprintUrl("bp_remote");
+    expect(u2).toBe("blob:bp-2");
     await client.deleteBlueprint("floor_1");
     expect(revokedUrls).toEqual(["blob:bp-1", "blob:bp-2"]);
 

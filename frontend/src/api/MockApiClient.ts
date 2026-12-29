@@ -703,11 +703,10 @@ export class MockApiClient implements ApiClient {
   }
 
   async uploadBlueprint(floorId: string, file: File): Promise<FloorBlueprint> {
-    const floor = this.getFloorOrThrow(floorId);
+    this.getFloorOrThrow(floorId);
     const { dataUrl, width_px, height_px } = await readBlueprintFile(file);
-    if (floor.blueprint?.id) {
-      delete this.blueprintDataUrls[floor.blueprint.id];
-    }
+    const floor = this.getFloorOrThrow(floorId);
+    if (floor.blueprint?.id) delete this.blueprintDataUrls[floor.blueprint.id];
     const blueprintId = generateId("bp");
     const blueprint = createMockBlueprint(
       blueprintId,
@@ -790,11 +789,9 @@ export class MockApiClient implements ApiClient {
   listMoistureSensors(): MoistureSensorOption[] {
     return listMockMoistureSensors();
   }
-
   listClimateSensors(kind: ClimateSensorKind): ClimateSensorOption[] {
     return listMockClimateSensors(kind);
   }
-
   listOpeningSensors(): BinarySensorOption[] {
     return listMockOpeningSensors();
   }

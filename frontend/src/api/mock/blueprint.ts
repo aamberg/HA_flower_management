@@ -276,16 +276,9 @@ export async function readBlueprintFile(file: File): Promise<{
   width_px: number;
   height_px: number;
 }> {
-  let bytes: Uint8Array | null = null;
-  if (typeof file.arrayBuffer === "function") {
-    try {
-      bytes = new Uint8Array(await file.arrayBuffer());
-    } catch {
-      bytes = null;
-    }
-  }
-
+  let headerBytes: Uint8Array | null = null;
   let dataUrl: string;
+
   if (typeof FileReader !== "undefined") {
     dataUrl = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
@@ -293,15 +286,27 @@ export async function readBlueprintFile(file: File): Promise<{
       reader.onerror = () => reject(new Error("Failed to read blueprint file"));
       reader.readAsDataURL(file);
     });
-  } else if (bytes !== null) {
-    dataUrl = bytesToDataUrl(bytes, file.type || "image/png");
+    if (typeof file.slice === "function") {
+      try {
+        const headerSlice = file.slice(0, 65536);
+        if (typeof headerSlice.arrayBuffer === "function") {
+          headerBytes = new Uint8Array(await headerSlice.arrayBuffer());
+        }
+      } catch {
+        headerBytes = null;
+      }
+    }
+  } else if (typeof file.arrayBuffer === "function") {
+    const fullBytes = new Uint8Array(await file.arrayBuffer());
+    headerBytes = fullBytes;
+    dataUrl = bytesToDataUrl(fullBytes, file.type || "image/png");
   } else {
     throw new Error("Failed to read blueprint file");
   }
 
   const dims =
-    bytes !== null
-      ? parseImageDimensions(bytes)
+    headerBytes !== null
+      ? parseImageDimensions(headerBytes)
       : {
           width_px: BLUEPRINT_FALLBACK_WIDTH_PX,
           height_px: BLUEPRINT_FALLBACK_HEIGHT_PX,

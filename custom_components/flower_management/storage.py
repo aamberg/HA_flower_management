@@ -294,7 +294,7 @@ def _normalize_floor_blueprint(value: Any) -> dict[str, Any] | None:
     try:
         width_px = int(raw_w)  # type: ignore[arg-type]
         height_px = int(raw_h)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     if width_px < 1 or height_px < 1:
         return None

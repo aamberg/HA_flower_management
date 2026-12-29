@@ -91,6 +91,23 @@ export class HaApiClient implements ApiClient {
     this.floorBlueprintIds.clear();
   }
 
+  private syncFloorBlueprints(state: FlowerManagementStatePayload): void {
+    const nextFloorBlueprints = new Map<string, string>();
+    for (const floor of state.data?.floors ?? []) {
+      const bpId = floor.blueprint?.id;
+      if (bpId) {
+        nextFloorBlueprints.set(floor.id, bpId);
+        this.deletedBlueprintIds.delete(bpId);
+      }
+    }
+    for (const [floorId, prevBpId] of this.floorBlueprintIds.entries()) {
+      if (nextFloorBlueprints.get(floorId) !== prevBpId) {
+        this.revokeBlueprintObjectUrl(prevBpId);
+      }
+    }
+    this.floorBlueprintIds = nextFloorBlueprints;
+  }
+
   private async attachSubscription(entry: ManagedSubscription): Promise<void> {
     if (this.disposed || entry.cancelled || entry.connecting) {
       return;
@@ -107,6 +124,7 @@ export class HaApiClient implements ApiClient {
       const unsub = await conn.subscribeMessage<FlowerManagementStatePayload>(
         (msg) => {
           if (!this.disposed && !entry.cancelled) {
+            this.syncFloorBlueprints(msg);
             entry.onUpdate(msg);
           }
         },
@@ -125,9 +143,11 @@ export class HaApiClient implements ApiClient {
   }
 
   async getState(): Promise<FlowerManagementStatePayload> {
-    return this.hass.callWS<FlowerManagementStatePayload>({
+    const state = await this.hass.callWS<FlowerManagementStatePayload>({
       type: `${DOMAIN}/get_state`,
     });
+    this.syncFloorBlueprints(state);
+    return state;
   }
 
   async subscribe(onUpdate: (state: FlowerManagementStatePayload) => void): Promise<() => void> {
@@ -200,6 +220,7 @@ export class HaApiClient implements ApiClient {
       this.revokeBlueprintObjectUrl(prevBlueprintId);
       this.floorBlueprintIds.delete(floorId);
     }
+    this.syncFloorBlueprints(result);
     return result;
   }
 
@@ -559,7 +580,11 @@ export class HaApiClient implements ApiClient {
     if (input.visible !== undefined) payload.visible = input.visible;
     if (input.locked !== undefined) payload.locked = input.locked;
     if (input.calibrated !== undefined) payload.calibrated = input.calibrated;
-    return this.hass.callWS<{ blueprint: FloorBlueprint } & FlowerManagementStatePayload>(payload);
+    const result = await this.hass.callWS<
+      { blueprint: FloorBlueprint } & FlowerManagementStatePayload
+    >(payload);
+    this.syncFloorBlueprints(result);
+    return result;
   }
 
   async deleteBlueprint(floorId: string): Promise<void> {

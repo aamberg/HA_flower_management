@@ -268,11 +268,15 @@ export function saveMockToStorage(
   }
   try {
     globalThis.localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(photoDataUrls));
-    if (blueprintDataUrls !== undefined) {
-      globalThis.localStorage.setItem(BLUEPRINT_STORAGE_KEY, JSON.stringify(blueprintDataUrls));
-    }
     globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
     // Ignore quota errors in dev mode.
+  }
+  if (blueprintDataUrls !== undefined) {
+    try {
+      globalThis.localStorage.setItem(BLUEPRINT_STORAGE_KEY, JSON.stringify(blueprintDataUrls));
+    } catch {
+      // Oversized blueprint data URLs must not block persisting core mock state.
+    }
   }
 }
