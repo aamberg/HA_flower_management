@@ -29,8 +29,12 @@
 }
 
 /* Blueprint trigger button inside bottom-left .fm-canvas-pill */
+.fm-canvas-pill.is-popover-open {
+  z-index: 26;
+}
+
 .fm-blueprint-pill-anchor {
-  position: relative;
+  position: static;
   display: inline-flex;
   align-items: center;
 }
@@ -69,7 +73,7 @@
   left: 0;
   bottom: calc(100% + 8px);
   z-index: 26;
-  width: 268px;
+  width: 288px;
   max-width: calc(100vw - 24px);
   padding: 12px;
   border-radius: 12px;
@@ -179,9 +183,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
+  min-width: 0;
   height: 30px;
-  padding: 0 8px;
+  padding: 0 6px;
   border-radius: 8px;
   border: 1px solid var(--fm-divider);
   background: var(--fm-surface-elevated);
@@ -376,6 +381,6 @@
     top: calc(100% + 8px);
     bottom: auto;
     left: 0;
-    width: 256px;
+    width: 272px;
   }
 }

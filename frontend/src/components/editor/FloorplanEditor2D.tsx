@@ -53,6 +53,7 @@ export interface FloorplanEditor2DProps {
   onUpdateBlueprint?: (input: UpdateBlueprintInput) => Promise<FloorBlueprint | null>;
   onDeleteBlueprint?: (floorId: string) => Promise<void>;
   openBlueprintSignal?: number;
+  onBlueprintPopoverOpenChange?: (open: boolean) => void;
   canUndo?: boolean;
   canRedo?: boolean;
   onUndo?: () => void;
@@ -85,6 +86,7 @@ export function FloorplanEditor2D({
   onUpdateBlueprint,
   onDeleteBlueprint,
   openBlueprintSignal = 0,
+  onBlueprintPopoverOpenChange,
   canUndo = false,
   canRedo = false,
   onUndo,
@@ -103,6 +105,16 @@ export function FloorplanEditor2D({
   const [selection, setSelection] = useState<EditorSelection>(null);
   const [blueprintPopoverOpen, setBlueprintPopoverOpen] = useState(false);
   const [blueprintOpacityOverride, setBlueprintOpacityOverride] = useState<number | null>(null);
+
+  useEffect(() => {
+    onBlueprintPopoverOpenChange?.(blueprintPopoverOpen);
+  }, [blueprintPopoverOpen, onBlueprintPopoverOpenChange]);
+
+  useEffect(() => {
+    return () => {
+      onBlueprintPopoverOpenChange?.(false);
+    };
+  }, [onBlueprintPopoverOpenChange]);
 
   const lastBlueprintSignalRef = useRef(openBlueprintSignal);
   useEffect(() => {

@@ -67,18 +67,43 @@ function BlueprintLoadedControls({
   onStartCalibration,
   onClose,
 }: BlueprintLoadedControlsProps) {
+  const mountedRef = useRef(true);
   const opacityCommitTimerRef = useRef<number | null>(null);
   const draggingOpacityRef = useRef(false);
+  const pendingOpacityRef = useRef<number | null>(null);
+  const latestPropsRef = useRef({
+    floorId,
+    blueprintId: blueprint.id,
+    blueprintOpacity: blueprint.opacity,
+    onUpdateBlueprint,
+    onPreviewOpacity,
+  });
+  latestPropsRef.current = {
+    floorId,
+    blueprintId: blueprint.id,
+    blueprintOpacity: blueprint.opacity,
+    onUpdateBlueprint,
+    onPreviewOpacity,
+  };
   const [opacityPct, setOpacityPct] = useState<number>(() => Math.round(blueprint.opacity * 100));
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (opacityCommitTimerRef.current !== null) {
         window.clearTimeout(opacityCommitTimerRef.current);
+        opacityCommitTimerRef.current = null;
       }
-      onPreviewOpacity?.(null);
+      const pending = pendingOpacityRef.current;
+      pendingOpacityRef.current = null;
+      const latest = latestPropsRef.current;
+      if (pending !== null && Math.abs(pending - latest.blueprintOpacity) >= 0.005) {
+        void latest.onUpdateBlueprint({ floor_id: latest.floorId, opacity: pending });
+      }
+      latest.onPreviewOpacity?.(null);
     };
-  }, [onPreviewOpacity]);
+  }, []);
 
   useEffect(() => {
     if (draggingOpacityRef.current) return;
@@ -92,23 +117,41 @@ function BlueprintLoadedControls({
     }
     const clamped = Math.max(5, Math.min(100, Math.round(pct)));
     const nextOpacity = clamped / 100;
-    onPreviewOpacity?.(null);
-    if (Math.abs(nextOpacity - blueprint.opacity) < 0.005) return;
-    void onUpdateBlueprint({ floor_id: floorId, opacity: nextOpacity });
+    pendingOpacityRef.current = null;
+    const targetFloorId = floorId;
+    const targetBlueprintId = blueprint.id;
+
+    if (Math.abs(nextOpacity - blueprint.opacity) < 0.005) {
+      onPreviewOpacity?.(null);
+      return;
+    }
+
+    void onUpdateBlueprint({ floor_id: targetFloorId, opacity: nextOpacity }).finally(() => {
+      if (
+        mountedRef.current &&
+        latestPropsRef.current.floorId === targetFloorId &&
+        latestPropsRef.current.blueprintId === targetBlueprintId &&
+        pendingOpacityRef.current === null
+      ) {
+        latestPropsRef.current.onPreviewOpacity?.(null);
+      }
+    });
   };
 
   const handleOpacityChange = (e: ChangeEvent<HTMLInputElement>) => {
     const pct = Number.parseInt(e.target.value, 10);
     if (!Number.isFinite(pct)) return;
-    setOpacityPct(pct);
-    onPreviewOpacity?.(pct / 100);
+    const clamped = Math.max(5, Math.min(100, pct));
+    setOpacityPct(clamped);
+    pendingOpacityRef.current = clamped / 100;
+    onPreviewOpacity?.(clamped / 100);
     if (opacityCommitTimerRef.current !== null) {
       window.clearTimeout(opacityCommitTimerRef.current);
     }
     opacityCommitTimerRef.current = window.setTimeout(() => {
       opacityCommitTimerRef.current = null;
       draggingOpacityRef.current = false;
-      commitOpacity(pct);
+      commitOpacity(clamped);
     }, 150);
   };
 
@@ -273,11 +316,13 @@ export function BlueprintPopover({
 }: BlueprintPopoverProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const mountedRef = useRef(true);
+  const activeFloorIdRef = useRef(floorId);
+  activeFloorIdRef.current = floorId;
   const activeTargetKey = `${floorId}:${blueprint?.id ?? "none"}`;
   const lastTargetKeyRef = useRef(activeTargetKey);
 
-  const [uploading, setUploading] = useState(false);
-  const [removing, setRemoving] = useState(false);
+  const [uploadingFloorId, setUploadingFloorId] = useState<string | null>(null);
+  const [removingFloorId, setRemovingFloorId] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -294,6 +339,9 @@ export function BlueprintPopover({
     if (errorMessage) setErrorMessage(null);
   }
 
+  const uploading = uploadingFloorId === floorId;
+  const removing = removingFloorId === floorId;
+
   const triggerFilePicker = () => {
     setErrorMessage(null);
     fileInputRef.current?.click();
@@ -305,42 +353,42 @@ export function BlueprintPopover({
     if (!file) return;
 
     const targetFloorId = floorId;
-    setUploading(true);
+    setUploadingFloorId(targetFloorId);
     setErrorMessage(null);
     setConfirmRemove(false);
     try {
       const created = await onUploadBlueprint(targetFloorId, file);
-      if (mountedRef.current && !created) {
+      if (!mountedRef.current || activeFloorIdRef.current !== targetFloorId) return;
+      if (!created) {
         setErrorMessage(t("blueprint.uploadError"));
       }
     } catch (err) {
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || activeFloorIdRef.current !== targetFloorId) return;
       const msg = err instanceof Error && err.message ? err.message : t("blueprint.uploadError");
       setErrorMessage(msg);
     } finally {
       if (mountedRef.current) {
-        setUploading(false);
+        setUploadingFloorId((prev) => (prev === targetFloorId ? null : prev));
       }
     }
   };
 
   const handleConfirmRemove = async () => {
     const targetFloorId = floorId;
-    setRemoving(true);
+    setRemovingFloorId(targetFloorId);
     setErrorMessage(null);
     try {
       await onDeleteBlueprint(targetFloorId);
-      if (mountedRef.current) {
-        setConfirmRemove(false);
-        onPreviewOpacity?.(null);
-      }
-    } catch {
-      if (mountedRef.current) {
-        setErrorMessage(t("blueprint.deleteError"));
-      }
+      if (!mountedRef.current || activeFloorIdRef.current !== targetFloorId) return;
+      setConfirmRemove(false);
+      onPreviewOpacity?.(null);
+    } catch (err) {
+      if (!mountedRef.current || activeFloorIdRef.current !== targetFloorId) return;
+      const msg = err instanceof Error && err.message ? err.message : t("blueprint.deleteError");
+      setErrorMessage(msg);
     } finally {
       if (mountedRef.current) {
-        setRemoving(false);
+        setRemovingFloorId((prev) => (prev === targetFloorId ? null : prev));
       }
     }
   };
@@ -396,7 +444,7 @@ export function BlueprintPopover({
         </div>
       ) : (
         <BlueprintLoadedControls
-          key={blueprint.id}
+          key={`${floorId}:${blueprint.id}`}
           t={t}
           floorId={floorId}
           blueprint={blueprint}

@@ -76,7 +76,7 @@ export interface FlowerStore {
   ) => Promise<FloorBlueprint | null>;
   getBlueprintUrl: (blueprintId: string) => Promise<string>;
   updateBlueprint: (input: UpdateBlueprintInput) => Promise<FloorBlueprint | null>;
-  deleteBlueprint: (floorId: string) => Promise<void>;
+  deleteBlueprint: (floorId: string, options?: { rethrow?: boolean }) => Promise<boolean>;
   askAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
   listMoistureSensors: () => MoistureSensorOption[];
   listClimateSensors: (kind: ClimateSensorKind) => ClimateSensorOption[];
@@ -485,7 +485,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
   );
 
   const deleteBlueprint = useCallback(
-    async (floorId: string) => {
+    async (floorId: string, options?: { rethrow?: boolean }): Promise<boolean> => {
       const opStart = errorTrackerRef.current.beginOperation();
       try {
         await client.deleteBlueprint(floorId);
@@ -493,8 +493,13 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
         const latest = await client.getState();
         applyPayloadIfFresh(latest, requestSeq);
         clearErrorOnSuccess(opStart);
+        return true;
       } catch (err) {
-        recordError(err);
+        const message = recordError(err);
+        if (options?.rethrow) {
+          throw new Error(message);
+        }
+        return false;
       }
     },
     [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],

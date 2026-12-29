@@ -487,7 +487,7 @@ export const EditorToolbar = memo(function EditorToolbar({
 
       {/* Desktop: Bottom-left floating canvas pill | Mobile: Slim top-left Undo/Snap/Fit pill */}
       <div
-        className="fm-canvas-pill"
+        className={`fm-canvas-pill ${blueprintPopoverOpen ? "is-popover-open" : ""}`}
         role="toolbar"
         aria-label={t("editor.canvasControlsAria")}
         onPointerDown={stopPointer}
