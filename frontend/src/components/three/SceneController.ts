@@ -40,7 +40,13 @@ import {
 } from "../../geometry/wallCutaway";
 import { buildFloorplanMeshes, type FloorplanSceneHandles } from "./FloorplanMeshBuilder";
 import { buildFurnitureMeshes, type FurnitureSceneHandles } from "./FurnitureSceneBuilder";
-import { buildPlantsMeshes, type PlantsSceneHandles } from "./ProceduralPlantBuilder";
+import {
+  HIGH_DETAIL_MAX_FLOWERS,
+  type PlantDetailTier,
+  type PlantsSceneHandles,
+  buildPlantsMeshes,
+  detectPlantDetailTier,
+} from "./ProceduralPlantBuilder";
 import { ProgressiveSunlightBaker } from "./ProgressiveSunlightBaker";
 import { buildSpotHeatmapMeshes, type SpotHeatmapSceneHandles } from "./SpotHeatmapBuilder";
 
@@ -149,6 +155,7 @@ export class SceneController {
     configured: false,
   };
   private readonly shadowMapSize: number;
+  private readonly basePlantDetailTier: PlantDetailTier;
   private readonly sunLowColor = new THREE.Color(0xffa95c);
   private readonly sunHighColor = new THREE.Color(0xfff6e5);
   private readonly bounceSkyColor = new THREE.Color(0xdbe8ff);
@@ -226,6 +233,10 @@ export class SceneController {
     this.renderer.shadowMap.enabled = false;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.04;
+    this.basePlantDetailTier = detectPlantDetailTier({
+      isTouchDevice: this.isTouchDevice,
+      renderer: this.renderer,
+    });
 
     const canvas = this.renderer.domElement;
     canvas.style.width = "100%";
@@ -860,11 +871,17 @@ export class SceneController {
       this.plantsHandles = null;
     }
 
+    const detailTier: PlantDetailTier =
+      this.basePlantDetailTier === "high" && this.flowers.length > HIGH_DETAIL_MAX_FLOWERS
+        ? "low"
+        : this.basePlantDetailTier;
+
     this.plantsHandles = buildPlantsMeshes(
       this.flowers,
       this.flowerStatuses,
       this.theme,
       this.placeables,
+      detailTier,
     );
     this.plantsHandles.setShadowsEnabled(this.sunMode);
     this.plantsHandles.setWateringRunMode(this.wateringRunMode);
