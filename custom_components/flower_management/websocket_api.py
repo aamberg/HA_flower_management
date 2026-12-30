@@ -24,6 +24,7 @@ from .const import (
     POT_STYLES,
     SIGNAL_STATE_UPDATED,
 )
+from .ws_backup import ws_export_backup, ws_import_backup
 from .ws_floorplan import (
     ws_floor_delete,
     ws_floor_upsert,
@@ -61,6 +62,7 @@ __all__ = [
     "ZONE_POINT_SCHEMA",
     "ZONE_SCHEMA",
     "async_register_websocket_commands",
+    "ws_export_backup",
     "ws_floor_delete",
     "ws_floor_upsert",
     "ws_flower_ask_ai",
@@ -74,6 +76,7 @@ __all__ = [
     "ws_flower_water",
     "ws_flower_water_batch",
     "ws_get_state",
+    "ws_import_backup",
     "ws_photo_update",
     "ws_placeable_delete",
     "ws_placeable_upsert",
@@ -587,5 +590,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_photo_update)
     websocket_api.async_register_command(hass, ws_update_blueprint)
     websocket_api.async_register_command(hass, ws_flower_ask_ai)
+    websocket_api.async_register_command(hass, ws_export_backup)
+    websocket_api.async_register_command(hass, ws_import_backup)
 
     hass.data[_WS_REGISTERED_KEY] = True

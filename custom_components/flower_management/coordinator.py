@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import math
 from collections import deque
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from copy import deepcopy
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, cast
 
 from homeassistant.config_entries import ConfigEntry
@@ -16,10 +18,14 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_point_in_time
 
+from .backup import build_backup_envelope, validate_and_prepare_import
 from .blueprint_store import BlueprintStore
 from .const import (
     AI_PROVIDER_GEMINI,
     AI_PROVIDER_OPENAI,
+    BACKUP_CONFLICT_KEEP,
+    BACKUP_IMPORT_MODE_MERGE,
+    BACKUP_KIND_FULL,
     CONF_AI_API_KEY,
     CONF_AI_PROVIDER,
     CONF_PANEL_THEME,
@@ -35,9 +41,27 @@ from .coordinator_sensors import (
     _is_in_auto_water_cooldown,
     _parse_numeric_state,
 )
-from .photo_store import PhotoStore
+from .photo_store import PhotoStore, PhotoValidationError
 from .status import compute_next_status_transition
 from .storage import FlowerManagementStorage
+
+_MANIFEST_PATH = Path(__file__).parent / "manifest.json"
+_CACHED_APP_VERSION: str | None = None
+
+
+def _read_app_version_sync() -> str:
+    """Read integration version from manifest.json once (blocking, run in executor)."""
+    global _CACHED_APP_VERSION
+    if _CACHED_APP_VERSION is not None:
+        return _CACHED_APP_VERSION
+    try:
+        manifest = json.loads(_MANIFEST_PATH.read_text(encoding="utf-8"))
+        version = manifest.get("version")
+        _CACHED_APP_VERSION = str(version).strip() if version else "0.0.0"
+    except (OSError, ValueError):
+        _CACHED_APP_VERSION = "0.0.0"
+    return _CACHED_APP_VERSION
+
 
 __all__ = [
     "FlowerManagementCoordinator",
@@ -271,3 +295,86 @@ class FlowerManagementCoordinator(
         self._refresh_moisture_listeners()
         self._schedule_next_status_transition()
         self._notify_listeners()
+
+    def _photo_exists_sync(
+        self,
+        flower_id: str,
+        filename: str,
+        thumb_filename: str | None,
+    ) -> bool:
+        """Check whether stored WebP photo files exist on disk (executor thread)."""
+        try:
+            full_path = self.photo_store.resolve_photo_path(flower_id, filename)
+            if not full_path.is_file():
+                return False
+            if thumb_filename:
+                thumb_path = self.photo_store.resolve_photo_path(flower_id, thumb_filename)
+                if not thumb_path.is_file():
+                    return False
+        except PhotoValidationError:
+            return False
+        return True
+
+    def _blueprint_exists_sync(self, floor_id: str, filename: str) -> bool:
+        """Check whether a stored blueprint WebP file exists on disk (executor thread)."""
+        try:
+            path = self.blueprint_store.resolve_blueprint_path(floor_id, filename)
+            return path.is_file()
+        except PhotoValidationError:
+            return False
+
+    async def async_export_backup(
+        self,
+        backup_kind: str = BACKUP_KIND_FULL,
+        floor_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Export current state as a canonical backup JSON envelope."""
+        app_version = await self.hass.async_add_executor_job(_read_app_version_sync)
+        async with self._lock:
+            return build_backup_envelope(
+                self.data,
+                backup_kind=backup_kind,
+                floor_id=floor_id,
+                app_version=app_version,
+            )
+
+    async def async_import_backup(
+        self,
+        backup: dict[str, Any],
+        *,
+        mode: str = BACKUP_IMPORT_MODE_MERGE,
+        conflict_strategy: str = BACKUP_CONFLICT_KEEP,
+        dry_run: bool = True,
+    ) -> dict[str, Any]:
+        """Validate (dry_run) or atomically apply a canonical backup import."""
+        if dry_run:
+            async with self._lock:
+                snapshot = deepcopy(self.data)
+            result, _ = await self.hass.async_add_executor_job(
+                lambda: validate_and_prepare_import(
+                    snapshot,
+                    backup,
+                    mode=mode,
+                    conflict_strategy=conflict_strategy,
+                    photo_exists=self._photo_exists_sync,
+                    blueprint_exists=self._blueprint_exists_sync,
+                )
+            )
+            return {**result, "applied": False}
+
+        async with self._transaction():
+            result, next_data = await self.hass.async_add_executor_job(
+                lambda: validate_and_prepare_import(
+                    self.data,
+                    backup,
+                    mode=mode,
+                    conflict_strategy=conflict_strategy,
+                    photo_exists=self._photo_exists_sync,
+                    blueprint_exists=self._blueprint_exists_sync,
+                )
+            )
+            if not result["valid"] or next_data is None:
+                return {**result, "applied": False}
+            self.data = next_data
+            await self._async_persist_and_notify()
+            return {**result, "applied": True}

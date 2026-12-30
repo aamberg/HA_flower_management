@@ -2,14 +2,18 @@ import type { ApiClient } from "./ApiClient";
 import type {
   AiPlantResult,
   AskAiInput,
+  BackupEnvelope,
   BinarySensorOption,
   CareEvent,
   ClimateSensorKind,
   ClimateSensorOption,
+  ExportBackupInput,
   FloorBlueprint,
   Flower,
   FlowerManagementStatePayload,
   HomeAssistant,
+  ImportBackupInput,
+  ImportBackupResult,
   LogCareEventInput,
   MoistureSensorOption,
   PlaceableItem,
@@ -653,6 +657,28 @@ export class HaApiClient implements ApiClient {
       language: input.language,
       apply_care_info: input.apply_care_info ?? true,
     });
+  }
+
+  async exportBackup(input: ExportBackupInput = {}): Promise<{ backup: BackupEnvelope }> {
+    const payload: Record<string, unknown> = { type: `${DOMAIN}/export_backup` };
+    if (input.backup_kind !== undefined) payload.backup_kind = input.backup_kind;
+    if (input.floor_id !== undefined) payload.floor_id = input.floor_id;
+    return this.hass.callWS<{ backup: BackupEnvelope }>(payload);
+  }
+
+  async importBackup(
+    input: ImportBackupInput,
+  ): Promise<ImportBackupResult & Partial<FlowerManagementStatePayload>> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/import_backup`,
+      backup: input.backup,
+    };
+    if (input.mode !== undefined) payload.mode = input.mode;
+    if (input.conflict_strategy !== undefined) {
+      payload.conflict_strategy = input.conflict_strategy;
+    }
+    if (input.dry_run !== undefined) payload.dry_run = input.dry_run;
+    return this.hass.callWS<ImportBackupResult & Partial<FlowerManagementStatePayload>>(payload);
   }
 
   listMoistureSensors(): MoistureSensorOption[] {

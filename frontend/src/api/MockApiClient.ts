@@ -1,5 +1,6 @@
 import type { ApiClient } from "./ApiClient";
 import { applyMockAiAdvice, buildMockAiAdvice } from "./mock/ai";
+import { buildMockBackupEnvelope, prepareMockBackupImport } from "./mock/backup";
 import { applyBlueprintUpdate, createMockBlueprint, readBlueprintFile } from "./mock/blueprint";
 import { buildMockStatePayload } from "./mock/payload";
 import {
@@ -44,15 +45,19 @@ import {
 import type {
   AiPlantResult,
   AskAiInput,
+  BackupEnvelope,
   BinarySensorOption,
   CareEvent,
   ClimateSensorKind,
   ClimateSensorOption,
+  ExportBackupInput,
   Floor,
   FloorBlueprint,
   Flower,
   FlowerManagementData,
   FlowerManagementStatePayload,
+  ImportBackupInput,
+  ImportBackupResult,
   LastScannedTag,
   LogCareEventInput,
   MoistureSensorOption,
@@ -775,14 +780,35 @@ export class MockApiClient implements ApiClient {
     }
     const lang = input.language ?? "en";
     const result = buildMockAiAdvice(flower, lang);
-
     if (input.apply_care_info !== false) {
       applyMockAiAdvice(flower, result, lang, formatIsoUtc(new Date()));
       this.saveToStorage();
       this.notify(this.buildPayload());
     }
-
     return result;
+  }
+
+  async exportBackup(input: ExportBackupInput = {}): Promise<{ backup: BackupEnvelope }> {
+    return { backup: buildMockBackupEnvelope(this.data, input.backup_kind, input.floor_id) };
+  }
+
+  async importBackup(
+    input: ImportBackupInput,
+  ): Promise<ImportBackupResult & Partial<FlowerManagementStatePayload>> {
+    const { result, nextData } = prepareMockBackupImport(this.data, input.backup, {
+      mode: input.mode,
+      conflictStrategy: input.conflict_strategy,
+      photoExists: (id) => id in this.photoDataUrls,
+      blueprintExists: (id) => id in this.blueprintDataUrls,
+    });
+    if (input.dry_run !== false || !result.valid || !nextData) {
+      return { ...result, applied: false };
+    }
+    this.data = nextData;
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return { ...result, applied: true, ...payload };
   }
 
   listMoistureSensors(): MoistureSensorOption[] {
