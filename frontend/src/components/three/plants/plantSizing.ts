@@ -19,6 +19,9 @@ export const STATUS_RING_COLORS: Record<FlowerStatusState, number> = {
   unknown: 0x8b95a5,
 };
 
+/** Distinct violet/purple tint for quarantined plants (never collides with watering rings). */
+export const QUARANTINE_RING_COLOR = 0x9333ea;
+
 export const POT_COLORS = [0xc76f4a, 0xd8d2c7, 0x8ea18f, 0x5c646e] as const;
 export const MIN_HIT_RADIUS_M = 0.35;
 export const MIN_PLANT_HEIGHT_M = 0.05;

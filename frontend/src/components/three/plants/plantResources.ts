@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { normalizeHexColor } from "../../../api/status";
 import type { FlowerStatusState } from "../../../api/types";
 import type { PlantDetailTier } from "./plantDetailTier";
-import { POT_COLORS, STATUS_RING_COLORS } from "./plantSizing";
+import { POT_COLORS, QUARANTINE_RING_COLOR, STATUS_RING_COLORS } from "./plantSizing";
 
 const FOLIAGE_HEALTHY_COLORS = [0x3d8b53, 0x2f7646, 0x529b58] as const;
 const FOLIAGE_ACCENT_COLORS = [0x4fa064, 0x3f8c56, 0x64ad68] as const;
@@ -174,6 +174,8 @@ export class PlantResourceCache {
   readonly guideMatDark: THREE.MeshBasicMaterial;
   readonly ringGeom: THREE.RingGeometry;
   readonly ringMaterials: Record<FlowerStatusState, THREE.MeshBasicMaterial>;
+  readonly quarantineRingGeom: THREE.RingGeometry;
+  readonly quarantineRingMat: THREE.MeshBasicMaterial;
   readonly pulseRingGeom: THREE.RingGeometry;
   readonly pulseRingMaterials: {
     overdue: THREE.MeshBasicMaterial;
@@ -274,6 +276,16 @@ export class PlantResourceCache {
         side: THREE.FrontSide,
       }),
     };
+
+    this.quarantineRingGeom = new THREE.RingGeometry(0.6, 0.72, isHigh ? 32 : 24);
+    this.quarantineRingGeom.rotateX(-Math.PI / 2);
+    this.quarantineRingMat = new THREE.MeshBasicMaterial({
+      color: QUARANTINE_RING_COLOR,
+      side: THREE.FrontSide,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+    });
 
     this.pulseRingGeom = new THREE.RingGeometry(0.56, 0.7, isHigh ? 32 : 24);
     this.pulseRingGeom.rotateX(-Math.PI / 2);
@@ -424,6 +436,8 @@ export class PlantResourceCache {
     for (const mat of Object.values(this.ringMaterials)) {
       mat.dispose();
     }
+    this.quarantineRingGeom.dispose();
+    this.quarantineRingMat.dispose();
     this.pulseRingGeom.dispose();
     this.pulseRingMaterials.overdue.dispose();
     this.pulseRingMaterials.due_soon.dispose();

@@ -379,3 +379,75 @@
 .fm-quarantine-note-field {
   margin-top: 4px;
 }
+
+/* Care View — Quarantine filter chip, inline lifecycle pills & quick buttons */
+.fm-careview-chip-quarantine:not(.fm-careview-chip-active) {
+  border-color: color-mix(in srgb, #9333ea 45%, var(--fm-divider));
+  color: #7e22ce;
+  background: color-mix(in srgb, #9333ea 8%, var(--fm-surface));
+}
+
+.fm-root[data-theme="dark"] .fm-careview-chip-quarantine:not(.fm-careview-chip-active) {
+  color: #d8b4fe;
+  border-color: color-mix(in srgb, #a855f7 48%, var(--fm-divider));
+  background: color-mix(in srgb, #9333ea 16%, var(--fm-surface));
+}
+
+.fm-careview-chip-quarantine.fm-careview-chip-active {
+  background: #9333ea;
+  border-color: #9333ea;
+  color: #ffffff;
+}
+
+.fm-care-pill-quarantine {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: color-mix(in srgb, #9333ea 14%, transparent);
+  color: #7e22ce;
+  border: 1px solid color-mix(in srgb, #9333ea 35%, transparent);
+}
+
+.fm-root[data-theme="dark"] .fm-care-pill-quarantine {
+  background: color-mix(in srgb, #a855f7 22%, transparent);
+  color: #d8b4fe;
+  border-color: color-mix(in srgb, #a855f7 40%, transparent);
+}
+
+.fm-care-pill-task-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--fm-status-due-bg);
+  color: var(--fm-status-due);
+}
+
+.fm-care-pill-task-overdue {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--fm-status-overdue-bg);
+  color: var(--fm-status-overdue);
+}
+
+.fm-careview-task-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fm-careview-task-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.fm-careview-row-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}

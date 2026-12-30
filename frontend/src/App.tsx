@@ -564,6 +564,8 @@ export function App({
           }}
           onWaterFlowersBatch={(flowerIds) => store.waterFlowersBatch({ flower_ids: flowerIds })}
           onUnwaterFlowersBatch={(events) => store.unwaterFlowersBatch(events)}
+          onLogCareEvent={store.logCareEvent}
+          onDeleteCareEvent={store.deleteCareEvent}
           onOpenFlowerDetails={openFlowerDetails}
           onFindBetterSpot={handleFindBetterSpot}
           getPhotoUrl={store.getPhotoUrl}

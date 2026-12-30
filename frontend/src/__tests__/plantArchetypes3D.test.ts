@@ -4,6 +4,8 @@ import { type ComputedFlowerStatus, type Flower, PLANT_ARCHETYPES, POT_STYLES } 
 import {
   HIGH_DETAIL_MAX_FLOWERS,
   POT_COLORS,
+  QUARANTINE_RING_COLOR,
+  STATUS_RING_COLORS,
   buildPlantsMeshes,
   detectPlantDetailTier,
   getDefaultPlantHeightM,
@@ -284,6 +286,62 @@ describe("Dual-tier 3D plant silhouettes, pot styles, custom colors, and invaria
 
     scene.setWateringRunMode(false);
     expect(firstPetal.material).toBe(originalMat);
+
+    scene.dispose();
+  });
+
+  it("renders a distinct outer quarantine ring only on quarantined plants and dims it in Watering Run", () => {
+    const quarantined = makeFlower({ id: "f_q", name: "Quarantined Ficus" });
+    const healthy = makeFlower({ id: "f_ok", name: "Healthy Pothos" });
+    const statuses: Record<string, ComputedFlowerStatus> = {
+      f_q: {
+        state: "ok",
+        reason: "schedule",
+        last_watered_at: "2026-01-01T00:00:00Z",
+        next_water_at: "2026-01-08T00:00:00Z",
+        hours_until_water: 120,
+        moisture_value: null,
+        is_snoozed: false,
+        snoozed_until: null,
+        is_quarantined: true,
+      },
+      f_ok: {
+        state: "ok",
+        reason: "schedule",
+        last_watered_at: "2026-01-01T00:00:00Z",
+        next_water_at: "2026-01-08T00:00:00Z",
+        hours_until_water: 120,
+        moisture_value: null,
+        is_snoozed: false,
+        snoozed_until: null,
+        is_quarantined: false,
+      },
+    };
+
+    expect(Object.values(STATUS_RING_COLORS)).not.toContain(QUARANTINE_RING_COLOR);
+
+    const scene = buildPlantsMeshes([quarantined, healthy], statuses, "light", [], "high");
+    const qHandle = scene.handles.get("f_q")!;
+    const okHandle = scene.handles.get("f_ok")!;
+    expect(qHandle.isQuarantined).toBe(true);
+    expect(okHandle.isQuarantined).toBe(false);
+
+    const qRing = qHandle.root.getObjectByName("quarantine_ring") as THREE.Mesh | undefined;
+    expect(qRing).toBeTruthy();
+    expect(okHandle.root.getObjectByName("quarantine_ring")).toBeUndefined();
+
+    const originalMat = qRing!.material as THREE.MeshBasicMaterial;
+    expect(originalMat.color.getHex()).toBe(QUARANTINE_RING_COLOR);
+
+    scene.setShadowsEnabled(true);
+    expect(qRing!.castShadow).toBe(false);
+    expect(qRing!.receiveShadow).toBe(false);
+
+    scene.setWateringRunMode(true);
+    expect(qRing!.material).not.toBe(originalMat);
+
+    scene.setWateringRunMode(false);
+    expect(qRing!.material).toBe(originalMat);
 
     scene.dispose();
   });
