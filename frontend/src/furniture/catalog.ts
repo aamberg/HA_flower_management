@@ -4,7 +4,7 @@
  * To add a new furniture item:
  * 1. Create `frontend/src/furniture/items/<id>.ts` exporting a `FurnitureCatalogItem`.
  * 2. Import and add it to `FURNITURE_CATALOG_LIST` below.
- * 3. Add matching `furniture.item.<id>` labels to `i18n/en.ts` and `i18n/de.ts`.
+ * 3. Add matching `furniture.item.<id>` labels to `i18n/en/furniture.ts` and `i18n/de/furniture.ts`.
  */
 
 import type { TranslationKey } from "../i18n/en";
