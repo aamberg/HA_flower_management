@@ -65,7 +65,7 @@ HA Flower Management serves both **Day-1 beginners** (3–5 plants, first floorp
 
 ### Layout & Release Progression
 - **Main Column (`Today's Care`)**:
-  - Single Pill-Selector dropdown *(v0.8.5, replacing the earlier horizontal filter chip row — see Section 9)*: `All Due (N)` · `Overdue (N)` · `Due Soon (N)` · `Healthy` *(v0.5.0)* + `Snoozed (N)` *(v0.6.0)* + `Quarantine (N)` *(v0.8.0)* + `Unconfigured (N)` + `Mass AI Action (N)`. `All Due (N)` and the TopBar/Mobile `Care (N)` badge count each unique plant once when watering (not snoozed), fertilize, or rotate is due/overdue.
+  - Single Pill-Selector dropdown *(v0.8.5, replacing the earlier horizontal filter chip row — see Section 9)*: `All Due (N)` · `Overdue (N)` · `Due Soon (N)` · `Healthy` *(v0.5.0)* + `Snoozed (N)` *(v0.6.0)* + `Quarantine (N)` *(v0.8.0, when > 0)* + `Unconfigured (N)` *(when > 0)* + divider + `Mass AI Action (N)`. `All Due (N)` and the TopBar/Mobile `Care (N)` badge count each unique plant once when watering (not snoozed), fertilize, or rotate is due/overdue.
   - Group cards with per-group **`Water All Due (N)`** batch button *(v0.6.0)*, strictly scoped to watering-due plants.
   - Plant rows show thumbnail, name, zone/room, status pill, inline lifecycle pills (`Quarantine`, `Fertilize due`, `Rotate due` *(v0.8.0)*), schedule/sensor hint, and 1-tap **`Water`** *(v0.5.0)*, **`Still Moist +2d`** *(v0.6.0)*, and inline **`Fertilize`** / **`Rotate`** buttons with Undo toast *(v0.8.0)*. Clicking a row opens the Plant Details Drawer.
   - Collapsed **`Auto-Watered Today`** summary bar *(v0.7.0)* when moisture sensors auto-log watering.
