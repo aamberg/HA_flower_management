@@ -45847,6 +45847,17 @@ var TI = "flower_management", EI = class {
 			apply_care_info: e.apply_care_info ?? !0
 		});
 	}
+	async exportBackup(e = {}) {
+		let t = { type: `${TI}/export_backup` };
+		return e.backup_kind !== void 0 && (t.backup_kind = e.backup_kind), e.floor_id !== void 0 && (t.floor_id = e.floor_id), this.hass.callWS(t);
+	}
+	async importBackup(e) {
+		let t = {
+			type: `${TI}/import_backup`,
+			backup: e.backup
+		};
+		return e.mode !== void 0 && (t.mode = e.mode), e.conflict_strategy !== void 0 && (t.conflict_strategy = e.conflict_strategy), e.dry_run !== void 0 && (t.dry_run = e.dry_run), this.hass.callWS(t);
+	}
 	listMoistureSensors() {
 		let e = this.hass.states ?? {}, t = [];
 		for (let n of Object.values(e)) {

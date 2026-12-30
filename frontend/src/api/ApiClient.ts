@@ -1,13 +1,17 @@
 import type {
   AiPlantResult,
   AskAiInput,
+  BackupEnvelope,
   BinarySensorOption,
   CareEvent,
   ClimateSensorKind,
   ClimateSensorOption,
+  ExportBackupInput,
   FloorBlueprint,
   Flower,
   FlowerManagementStatePayload,
+  ImportBackupInput,
+  ImportBackupResult,
   LogCareEventInput,
   MoistureSensorOption,
   PlaceableItem,
@@ -69,6 +73,10 @@ export interface ApiClient {
   ): Promise<{ blueprint: FloorBlueprint } & FlowerManagementStatePayload>;
   deleteBlueprint(floorId: string): Promise<void>;
   askAi(input: AskAiInput): Promise<AiPlantResult>;
+  exportBackup(input?: ExportBackupInput): Promise<{ backup: BackupEnvelope }>;
+  importBackup(
+    input: ImportBackupInput,
+  ): Promise<ImportBackupResult & Partial<FlowerManagementStatePayload>>;
   listMoistureSensors(): MoistureSensorOption[];
   listClimateSensors(kind: ClimateSensorKind): ClimateSensorOption[];
   listOpeningSensors(): BinarySensorOption[];

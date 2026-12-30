@@ -570,3 +570,79 @@ export interface HomeAssistant {
     ): Promise<() => void>;
   };
 }
+
+export type BackupKind = "full" | "floorplan" | "inventory";
+export type BackupImportMode = "replace" | "merge";
+export type BackupConflictStrategy = "keep" | "overwrite";
+
+export interface BackupPayload {
+  floors?: Floor[];
+  placeables?: Record<string, PlaceableItem>;
+  flowers?: Record<string, Flower>;
+}
+
+export interface BackupEnvelope {
+  format: "ha_flower_management_backup";
+  backup_kind: BackupKind;
+  schema_version: 1;
+  app_version: string;
+  exported_at: string;
+  payload: BackupPayload;
+}
+
+export interface BackupValidationError {
+  code: string;
+  path: string;
+  message: string;
+}
+
+export interface BackupWarning {
+  code: string;
+  message: string;
+  count: number;
+}
+
+export interface BackupCounts {
+  floors: number;
+  rooms: number;
+  zones: number;
+  walls: number;
+  openings: number;
+  placeables: number;
+  flowers: number;
+}
+
+export interface BackupConflicts {
+  floors: number;
+  placeables: number;
+  flowers: number;
+}
+
+export interface ExportBackupInput {
+  backup_kind?: BackupKind;
+  floor_id?: string | null;
+}
+
+export interface ImportBackupInput {
+  backup: Record<string, unknown>;
+  mode?: BackupImportMode;
+  conflict_strategy?: BackupConflictStrategy;
+  dry_run?: boolean;
+}
+
+export interface ImportBackupResult {
+  valid: boolean;
+  applied: boolean;
+  backup_kind: BackupKind | null;
+  schema_version: number | null;
+  exported_at: string | null;
+  app_version: string | null;
+  mode: BackupImportMode;
+  conflict_strategy: BackupConflictStrategy;
+  counts: BackupCounts;
+  conflicts: BackupConflicts;
+  warnings: BackupWarning[];
+  errors: BackupValidationError[];
+  missing_photos_stripped: number;
+  missing_blueprints_stripped: number;
+}
