@@ -579,24 +579,19 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
 
   const applyAiResult = useCallback(
     async (input: ApplyAiResultInput): Promise<Flower | null> => {
-      let flower: Flower;
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
+      let res: { flower: Flower } & FlowerManagementStatePayload;
       try {
-        flower = await client.applyAiResult(input);
+        res = await client.applyAiResult(input);
       } catch (err) {
         throw new Error(extractErrorMessage(err));
       }
-      const opStart = errorTrackerRef.current.beginOperation();
-      const requestSeq = syncGuardRef.current.beginRequest();
-      try {
-        const latest = await client.getState();
-        applyPayloadIfFresh(latest, requestSeq);
-        clearErrorOnSuccess(opStart);
-      } catch (err) {
-        recordError(err);
-      }
-      return flower;
+      applyPayloadIfFresh(res, requestSeq);
+      clearErrorOnSuccess(opStart);
+      return res.flower;
     },
-    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
+    [client, applyPayloadIfFresh, clearErrorOnSuccess],
   );
 
   const exportBackup = useCallback(

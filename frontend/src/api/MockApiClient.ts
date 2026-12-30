@@ -803,15 +803,18 @@ export class MockApiClient implements ApiClient {
     return result;
   }
 
-  async applyAiResult(input: ApplyAiResultInput): Promise<Flower> {
+  async applyAiResult(
+    input: ApplyAiResultInput,
+  ): Promise<{ flower: Flower } & FlowerManagementStatePayload> {
     const flower = this.data.flowers[input.flower_id];
     if (!flower) {
       throw new Error(`Unknown flower_id: ${input.flower_id}`);
     }
     applyMockAiResult(flower, input, formatIsoUtc(new Date()));
     this.saveToStorage();
-    this.notify(this.buildPayload());
-    return structuredClone(flower);
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return { flower: structuredClone(flower), ...payload };
   }
 
   async exportBackup(input: ExportBackupInput = {}): Promise<{ backup: BackupEnvelope }> {

@@ -47953,25 +47953,17 @@ function uH(e) {
 		x,
 		b
 	]), oe = y.useCallback(async (t) => {
-		let n;
+		let n = _.current.beginOperation(), r = g.current.beginRequest(), i;
 		try {
-			n = await e.applyAiResult(t);
+			i = await e.applyAiResult(t);
 		} catch (e) {
 			throw Error(pP(e));
 		}
-		let r = _.current.beginOperation(), i = g.current.beginRequest();
-		try {
-			let t = await e.getState();
-			C(t, i), x(r);
-		} catch (e) {
-			b(e);
-		}
-		return n;
+		return C(i, r), x(n), i.flower;
 	}, [
 		e,
 		C,
-		x,
-		b
+		x
 	]), se = y.useCallback(async (t) => e.exportBackup(t), [e]), H = y.useCallback(async (t) => {
 		let n = await e.importBackup(t);
 		if (n.applied && !t.dry_run) {
@@ -48818,7 +48810,7 @@ var fH = "flower_management", pH = class {
 			flower_id: e.flower_id,
 			care_info: e.care_info
 		};
-		return e.ai_health_note !== void 0 && (t.ai_health_note = e.ai_health_note), e.analyzed_photo_id !== void 0 && (t.analyzed_photo_id = e.analyzed_photo_id), e.name !== void 0 && (t.name = e.name), e.species !== void 0 && (t.species = e.species), e.watering_interval_days !== void 0 && (t.watering_interval_days = e.watering_interval_days), e.plant_archetype !== void 0 && (t.plant_archetype = e.plant_archetype), (await this.hass.callWS(t)).flower;
+		return e.ai_health_note !== void 0 && (t.ai_health_note = e.ai_health_note), e.analyzed_photo_id !== void 0 && (t.analyzed_photo_id = e.analyzed_photo_id), e.name !== void 0 && (t.name = e.name), e.species !== void 0 && (t.species = e.species), e.watering_interval_days !== void 0 && (t.watering_interval_days = e.watering_interval_days), e.plant_archetype !== void 0 && (t.plant_archetype = e.plant_archetype), this.hass.callWS(t);
 	}
 	async exportBackup(e = {}) {
 		let t = { type: `${fH}/export_backup` };

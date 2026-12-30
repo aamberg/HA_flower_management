@@ -96,34 +96,47 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
   });
 
   it("MockApiClient.askAi waits for simulated latency and targets original analyzed_photo_id on concurrent upload", async () => {
-    const client = new MockApiClient({ persist: false, aiDelayMs: 30 });
-    const floorId = (await client.getState()).data.floors[0]!.id;
-    const { flower } = await client.upsertFlower({
-      floor_id: floorId,
-      name: "Monstera",
-      x: 1,
-      y: 1,
-      diameter_m: 0.4,
-    });
-    const oldPhoto = await client.uploadPhoto(flower.id, makeTinyPngFile("old.png"));
+    vi.useFakeTimers();
+    try {
+      const client = new MockApiClient({ persist: false, aiDelayMs: 30 });
+      const floorId = (await client.getState()).data.floors[0]!.id;
+      const { flower } = await client.upsertFlower({
+        floor_id: floorId,
+        name: "Monstera",
+        x: 1,
+        y: 1,
+        diameter_m: 0.4,
+      });
+      const oldPhoto = await client.uploadPhoto(flower.id, makeTinyPngFile("old.png"));
 
-    const start = Date.now();
-    const askPromise = client.askAi({
-      flower_id: flower.id,
-      language: "en",
-      apply_care_info: true,
-    });
-    // Simulate a newer photo uploaded while AI call is in flight
-    const newPhoto = await client.uploadPhoto(flower.id, makeTinyPngFile("new.png"));
-    const result = await askPromise;
-    expect(Date.now() - start).toBeGreaterThanOrEqual(20);
-    expect(result.analyzed_photo_id).toBe(oldPhoto.id);
+      let resolved = false;
+      const askPromise = client
+        .askAi({
+          flower_id: flower.id,
+          language: "en",
+          apply_care_info: true,
+        })
+        .then((res) => {
+          resolved = true;
+          return res;
+        });
+      // Simulate a newer photo uploaded while AI call is in flight
+      const newPhoto = await client.uploadPhoto(flower.id, makeTinyPngFile("new.png"));
+      await vi.advanceTimersByTimeAsync(29);
+      expect(resolved).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      const result = await askPromise;
+      expect(resolved).toBe(true);
+      expect(result.analyzed_photo_id).toBe(oldPhoto.id);
 
-    const updated = (await client.getState()).data.flowers[flower.id]!;
-    const oldEntry = updated.photos.find((p) => p.id === oldPhoto.id)!;
-    const newEntry = updated.photos.find((p) => p.id === newPhoto.id)!;
-    expect(oldEntry.ai_health_note).toBe(result.photo_health_assessment);
-    expect(newEntry.ai_health_note).toBeUndefined();
+      const updated = (await client.getState()).data.flowers[flower.id]!;
+      const oldEntry = updated.photos.find((p) => p.id === oldPhoto.id)!;
+      const newEntry = updated.photos.find((p) => p.id === newPhoto.id)!;
+      expect(oldEntry.ai_health_note).toBe(result.photo_health_assessment);
+      expect(newEntry.ai_health_note).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("MockApiClient.applyAiResult targets analyzed_photo_id strictly and applies only explicit fields", async () => {
@@ -143,7 +156,7 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
     const newPhoto = await client.uploadPhoto(flower.id, makeTinyPngFile("new.png"));
 
     // Care info + targeted photo note only; optional plant fields untouched
-    const saved1 = await client.applyAiResult({
+    const { flower: saved1 } = await client.applyAiResult({
       flower_id: flower.id,
       care_info: SAMPLE_CARE,
       ai_health_note: "Note for old photo only.",
@@ -160,14 +173,14 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
     expect(saved1.photos.find((p) => p.id === newPhoto.id)?.ai_health_note).toBeUndefined();
 
     // Deleted or omitted analyzed_photo_id never falls back to latest photo
-    const saved2 = await client.applyAiResult({
+    const { flower: saved2 } = await client.applyAiResult({
       flower_id: flower.id,
       care_info: SAMPLE_CARE,
       ai_health_note: "Should not attach.",
       analyzed_photo_id: "photo_deleted",
     });
     expect(saved2.photos.find((p) => p.id === newPhoto.id)?.ai_health_note).toBeUndefined();
-    const saved3 = await client.applyAiResult({
+    const { flower: saved3 } = await client.applyAiResult({
       flower_id: flower.id,
       care_info: SAMPLE_CARE,
       ai_health_note: "Should also not attach.",
@@ -175,7 +188,7 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
     expect(saved3.photos.find((p) => p.id === newPhoto.id)?.ai_health_note).toBeUndefined();
 
     // Blank ai_health_note leaves existing note intact
-    const saved4 = await client.applyAiResult({
+    const { flower: saved4 } = await client.applyAiResult({
       flower_id: flower.id,
       care_info: SAMPLE_CARE,
       ai_health_note: "   ",
@@ -186,7 +199,7 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
     );
 
     // Explicitly opted-in fields apply together
-    const saved5 = await client.applyAiResult({
+    const { flower: saved5 } = await client.applyAiResult({
       flower_id: flower.id,
       care_info: SAMPLE_CARE,
       name: "  Swiss Cheese  ",
@@ -200,7 +213,7 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
     expect(saved5.plant_archetype).toBe("trailing");
 
     // species: null and blank string clear species
-    const cleared1 = await client.applyAiResult({
+    const { flower: cleared1 } = await client.applyAiResult({
       flower_id: flower.id,
       care_info: SAMPLE_CARE,
       species: null,
@@ -211,7 +224,7 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
       care_info: SAMPLE_CARE,
       species: "Monstera deliciosa",
     });
-    const cleared2 = await client.applyAiResult({
+    const { flower: cleared2 } = await client.applyAiResult({
       flower_id: flower.id,
       care_info: SAMPLE_CARE,
       species: "   ",
@@ -259,6 +272,20 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
         plant_archetype: "invalid_shape" as never,
       }),
     ).rejects.toThrow(/plant_archetype/);
+    await expect(
+      client.applyAiResult({
+        flower_id: flower.id,
+        care_info: SAMPLE_CARE,
+        analyzed_photo_id: "",
+      }),
+    ).rejects.toThrow(/analyzed_photo_id/);
+    await expect(
+      client.applyAiResult({
+        flower_id: flower.id,
+        care_info: SAMPLE_CARE,
+        ai_health_note: "n".repeat(501),
+      }),
+    ).rejects.toThrow(/ai_health_note/);
 
     const after = (await client.getState()).data.flowers[flower.id]!;
     expect(after.care_info).toBeNull();
@@ -270,7 +297,8 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
 
   it("HaApiClient.askAi forwards non-empty hints and applyAiResult calls the WS command", async () => {
     const mockFlower = { id: "f1", name: "Basil" };
-    const callWS = vi.fn().mockResolvedValue({ flower: mockFlower });
+    const wsResult = { flower: mockFlower, data: { floors: [] } };
+    const callWS = vi.fn().mockResolvedValue(wsResult);
     const hass = { callWS } as unknown as HomeAssistant;
     const client = new HaApiClient(hass);
 
@@ -326,6 +354,6 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
       watering_interval_days: 5,
       plant_archetype: "bushy_herb",
     });
-    expect(returned).toEqual(mockFlower);
+    expect(returned).toEqual(wsResult);
   });
 });

@@ -10,6 +10,7 @@ import {
 
 const MAX_NAME_LEN = 120;
 const MAX_HEALTH_NOTE_LEN = 500;
+const VALID_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const VALID_ARCHETYPES = new Set<string>(PLANT_ARCHETYPES);
 
 export interface MockAiHints {
@@ -156,6 +157,25 @@ export function applyMockAiAdvice(
   flower.updated_at = nowIso;
 }
 
+function validatePhotoNoteFields(input: ApplyAiResultInput): void {
+  if (
+    "analyzed_photo_id" in input &&
+    input.analyzed_photo_id !== undefined &&
+    input.analyzed_photo_id !== null &&
+    !VALID_ID_RE.test(input.analyzed_photo_id)
+  ) {
+    throw new Error("Invalid identifier format for analyzed_photo_id");
+  }
+  if (
+    "ai_health_note" in input &&
+    input.ai_health_note !== undefined &&
+    input.ai_health_note !== null &&
+    input.ai_health_note.length > MAX_HEALTH_NOTE_LEN
+  ) {
+    throw new Error(`ai_health_note exceeds maximum length of ${MAX_HEALTH_NOTE_LEN}`);
+  }
+}
+
 function validateOptionalAiFields(input: ApplyAiResultInput): {
   nextName?: string;
   hasSpecies: boolean;
@@ -163,6 +183,8 @@ function validateOptionalAiFields(input: ApplyAiResultInput): {
   nextInterval?: number;
   nextArchetype?: PlantArchetype;
 } {
+  validatePhotoNoteFields(input);
+
   let nextName: string | undefined;
   if ("name" in input && input.name !== undefined) {
     const trimmed = input.name.trim();

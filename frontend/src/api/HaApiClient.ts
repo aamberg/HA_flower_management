@@ -665,7 +665,9 @@ export class HaApiClient implements ApiClient {
     return this.hass.callWS<AiPlantResult>(payload);
   }
 
-  async applyAiResult(input: ApplyAiResultInput): Promise<Flower> {
+  async applyAiResult(
+    input: ApplyAiResultInput,
+  ): Promise<{ flower: Flower } & FlowerManagementStatePayload> {
     const payload: Record<string, unknown> = {
       type: `${DOMAIN}/flower/apply_ai_result`,
       flower_id: input.flower_id,
@@ -681,10 +683,7 @@ export class HaApiClient implements ApiClient {
       payload.watering_interval_days = input.watering_interval_days;
     }
     if (input.plant_archetype !== undefined) payload.plant_archetype = input.plant_archetype;
-    const result = await this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(
-      payload,
-    );
-    return result.flower;
+    return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(payload);
   }
 
   async exportBackup(input: ExportBackupInput = {}): Promise<{ backup: BackupEnvelope }> {
