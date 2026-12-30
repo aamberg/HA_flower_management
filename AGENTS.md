@@ -50,9 +50,9 @@ Do **not** deviate from these choices without explicit user confirmation:
 | Auditing or Splitting Large Monolith Files | `.agents/skills/refactor-module/SKILL.md` |
 
 ### Code Discovery, Modularity & Gotcha Capture
-- **Use Graphify first for exploration:** This repo is indexed in Graphify (`aamberg/HA_flower_management`). Prefer `graphify_find`, `graphify_node`, `graphify_callers`, `graphify_impact`, `graphify_tests_for`, and `recall(paths=...)` over reading entire `> 400`-line files. Always verify local lines with targeted `read_file(StartLine, EndLine)` before editing.
+- **Locate symbols before reading large files:** Prefer `git grep` / `Select-String` and lightweight AST/header symbol maps over reading entire `> 400`-line files. Always verify local lines with targeted `read_file(StartLine, EndLine)` before editing.
 - **Keep modules `<= 800` lines:** Do not grow new or refactored source files past `800` lines. When touching an existing monolith (`> 800` lines), extract cohesive helpers instead of appending inline (see `.agents/skills/refactor-module/SKILL.md`).
-- **Capture reusable gotchas:** Whenever an avoidable lint, typecheck, test-harness, or review mistake occurs, evaluate whether future tasks would hit it again. If yes, record it concisely in the fitting target: scoped `AGENTS.md` (`custom_components/flower_management/AGENTS.md` or `frontend/AGENTS.md`) for universal domain rules, or Graphify `remember` for file/symbol-specific gotchas.
+- **Capture reusable gotchas:** Whenever an avoidable lint, typecheck, test-harness, or review mistake occurs that future tasks could hit again, record one concise line in the fitting scoped `AGENTS.md` (`custom_components/flower_management/AGENTS.md` or `frontend/AGENTS.md`). Adding a doc-only 1-line gotcha on the same PR after automated review approval does **not** require another review iteration.
 
 ---
 

@@ -43,11 +43,12 @@ Read every finding returned by the subagent. Only **`BLOCKING`** and **`MAJOR`**
 
 1. **If `STATUS: APPROVED` (or zero `BLOCKING` / `MAJOR` findings):**
    - Break out of the loop.
+   - **Gotcha check (mandatory):** Did any `BLOCKING`/`MAJOR` finding, lint/typecheck surprise, or test-harness failure during this PR reveal a recurring trap? If yes, add one concise line to the scoped `AGENTS.md` (`custom_components/flower_management/AGENTS.md` or `frontend/AGENTS.md`), commit, and push it to the PR branch (no extra review iteration required for a doc-only 1-liner).
    - Swap the GitHub Issue to `status:in-review` (if tied to an Issue):
      ```powershell
      gh issue edit <number> --remove-label "status:in-progress" --add-label "status:in-review"
      ```
-   - Report in **chat only** (do not post automated comments on the GitHub PR) that the PR passed automated review on iteration `iteration`, including any non-blocking `MINOR` notes.
+   - Report in **chat only** (do not post automated comments on the GitHub PR) that the PR passed automated review on iteration `iteration`, including any non-blocking `MINOR` notes and an explicit **`Gotcha check:`** line (`recorded in <path>` or `none`).
 2. **If `STATUS: CHANGES_REQUESTED` and `iteration == 3`:**
    - **Stop without pushing unreviewed edits.**
    - Swap the GitHub Issue to `status:in-review` (if tied to an Issue).

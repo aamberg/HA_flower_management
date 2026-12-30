@@ -3,7 +3,7 @@ name: refactor-module
 description: >-
   Audits HA Flower Management for urgent oversized monoliths ('find' mode) and
   executes behavior-preserving modular splits ('refactor this' mode) using
-  Graphify, AST symbol maps, strict <= 800-line targets, PRs, and QA gates.
+  AST/export symbol maps, strict <= 800-line targets, PRs, and QA gates.
 ---
 
 # Refactor Module (`find` & `refactor this`)
@@ -25,7 +25,7 @@ Use when the user asks to find monoliths, audit technical debt, or choose what t
    ```
 2. **Check legacy complexity exemptions** in `pyproject.toml` (`[tool.ruff.lint.per-file-ignores]`) and `frontend/biome.json` (`noExcessiveCognitiveComplexity: "off"` overrides).
 3. **Measure recent git churn** (`git log -n 40 --name-only --pretty=format:` aggregated by path) and check open issues in the active GitHub Milestone (`gh issue list --state open --json number,title,milestone`) to see which monoliths upcoming work will touch next.
-4. **Check coupling via Graphify** (`graphify_rank_files`, `graphify_imports_exports`, `graphify_file_neighbors` on `aamberg/HA_flower_management`).
+4. **Check coupling locally** (`git grep` / `Select-String` import fan-in/fan-out and test references across `custom_components/`, `frontend/src/`, and `tests/`).
 5. **Present a ranked shortlist** (top 3–5 candidates) with:
    - File path, line count, recent churn, complexity exemption status, and upcoming milestone overlap.
    - Proposed target split (2–4 cohesive modules, each `<= 550` lines) and backwards-compatible public API boundary.
@@ -41,11 +41,11 @@ Use when splitting a specific file or module group.
 1. Check `git status --porcelain` (stop if dirty).
 2. Branch off `main` (`BypassSandbox: true`):
    `git checkout main; git pull origin main; git checkout -b refactor/<short-kebab-description>`
-3. Check Graphify memory (`recall(paths=[...])`) and callers (`graphify_callers` / `Select-String` across `custom_components/`, `frontend/src/`, and `tests/`) to identify **every external import** that must stay backwards-compatible (e.g., `tests/test_storage.py` importing `CARE_INFO_SCHEMA` from `websocket_api.py`).
+3. Check callers (`git grep` / `Select-String` across `custom_components/`, `frontend/src/`, and `tests/`) to identify **every external import** that must stay backwards-compatible (e.g., `tests/test_storage.py` importing `CARE_INFO_SCHEMA` from `websocket_api.py`).
 
 ### Step 2: Map Symbols Without Context Bloat
 - For Python files, dump class/method line ranges with a lightweight `ast.parse` one-liner (`uv run --no-sync python -c ...`) instead of reading 1,500+ lines twice.
-- For TypeScript files, use Graphify (`graphify_find`, `graphify_imports_exports`) or `Select-String` on `export ` / function headers.
+- For TypeScript files, use `git grep` / `Select-String` on `export ` / function / JSX section headers.
 - Only read the exact line slices you are extracting.
 
 ### Step 3: Apply Proven Repo Split Patterns
