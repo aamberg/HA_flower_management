@@ -4,14 +4,18 @@ import { extractErrorMessage } from "../api/errors";
 import type {
   AiPlantResult,
   AskAiInput,
+  BackupEnvelope,
   BinarySensorOption,
   CareEvent,
   ClimateSensorKind,
   ClimateSensorOption,
+  ExportBackupInput,
   Floor,
   FloorBlueprint,
   Flower,
   FlowerManagementStatePayload,
+  ImportBackupInput,
+  ImportBackupResult,
   LogCareEventInput,
   MoistureSensorOption,
   PlaceableItem,
@@ -82,6 +86,8 @@ export interface FlowerStore {
   updateBlueprint: (input: UpdateBlueprintInput) => Promise<FloorBlueprint | null>;
   deleteBlueprint: (floorId: string, options?: { rethrow?: boolean }) => Promise<boolean>;
   askAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
+  exportBackup: (input?: ExportBackupInput) => Promise<{ backup: BackupEnvelope }>;
+  importBackup: (input: ImportBackupInput) => Promise<ImportBackupResult>;
   listMoistureSensors: () => MoistureSensorOption[];
   listClimateSensors: (kind: ClimateSensorKind) => ClimateSensorOption[];
   listOpeningSensors: () => BinarySensorOption[];
@@ -561,6 +567,34 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
+  const exportBackup = useCallback(
+    async (input?: ExportBackupInput): Promise<{ backup: BackupEnvelope }> => {
+      return client.exportBackup(input);
+    },
+    [client],
+  );
+
+  const importBackup = useCallback(
+    async (input: ImportBackupInput): Promise<ImportBackupResult> => {
+      const result = await client.importBackup(input);
+      if (result.applied && !input.dry_run) {
+        const requestSeq = syncGuardRef.current.beginRequest();
+        if (result.data && result.flower_statuses && result.room_statuses && result.zone_statuses) {
+          applyPayloadIfFresh(result as FlowerManagementStatePayload, requestSeq);
+        } else {
+          try {
+            const latest = await client.getState();
+            applyPayloadIfFresh(latest, requestSeq);
+          } catch (err) {
+            recordError(err);
+          }
+        }
+      }
+      return result;
+    },
+    [client, applyPayloadIfFresh, recordError],
+  );
+
   const listMoistureSensors = useCallback(() => {
     return client.listMoistureSensors();
   }, [client]);
@@ -632,6 +666,8 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     updateBlueprint,
     deleteBlueprint,
     askAi,
+    exportBackup,
+    importBackup,
     listMoistureSensors,
     listClimateSensors,
     listOpeningSensors,
