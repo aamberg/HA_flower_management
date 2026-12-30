@@ -698,6 +698,8 @@ export function App({
             await store.waterFlower({ flower_id: flowerId, note });
           }}
           onUnwaterFlower={store.unwaterFlower}
+          onLogCareEvent={store.logCareEvent}
+          onDeleteCareEvent={store.deleteCareEvent}
           onSnoozeFlower={async (flowerId, days) => {
             await store.snoozeFlower({ flower_id: flowerId, days });
           }}

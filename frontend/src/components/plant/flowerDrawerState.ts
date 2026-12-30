@@ -128,6 +128,11 @@ export interface FlowerDraftValues {
   plantArchetype: PlantArchetype | "";
   potStyle: PotStyle;
   potColor: string;
+  fertilizeInterval: string;
+  fertilizeWinterPause: boolean;
+  rotateInterval: string;
+  quarantineActive: boolean;
+  quarantineNote: string;
 }
 
 export type FlowerDraftField = keyof FlowerDraftValues;
@@ -148,6 +153,11 @@ export const SETUP_DRAFT_FIELDS: readonly FlowerDraftField[] = [
   "plantArchetype",
   "potStyle",
   "potColor",
+  "fertilizeInterval",
+  "fertilizeWinterPause",
+  "rotateInterval",
+  "quarantineActive",
+  "quarantineNote",
 ];
 
 export function resolveAutoWaterDetectionPayload(
@@ -182,6 +192,15 @@ export function extractFlowerDraftValues(flower: Flower): FlowerDraftValues {
     plantArchetype: flower.plant_archetype ?? "",
     potStyle: selectPotStyle(flower),
     potColor: flower.pot_color ?? "",
+    fertilizeInterval:
+      typeof flower.fertilize_interval_days === "number"
+        ? String(flower.fertilize_interval_days)
+        : "",
+    fertilizeWinterPause: flower.fertilize_winter_pause !== false,
+    rotateInterval:
+      typeof flower.rotate_interval_days === "number" ? String(flower.rotate_interval_days) : "",
+    quarantineActive: Boolean(flower.pest_quarantine?.active),
+    quarantineNote: flower.pest_quarantine?.note ?? "",
   };
 }
 
@@ -312,20 +331,26 @@ export function resetDraftFieldsFromFlower(
 
 /**
  * Explicit Escape key precedence for FlowerDetailsDrawer:
- * `lightbox -> snoozeMenu -> editingName -> drawer`
+ * `lightbox -> snoozeMenu -> careNoteForm -> editingName -> drawer`
  */
 export type DrawerEscapeAction =
-  "ignore_lightbox" | "close_snooze_menu" | "cancel_rename" | "close_drawer";
+  | "ignore_lightbox"
+  | "close_snooze_menu"
+  | "close_care_note_form"
+  | "cancel_rename"
+  | "close_drawer";
 
 export interface DrawerEscapeContext {
   heroLightboxOpen: boolean;
   snoozeMenuOpen: boolean;
+  careNoteFormOpen?: boolean;
   editingName: boolean;
 }
 
 export function resolveDrawerEscapeAction(ctx: DrawerEscapeContext): DrawerEscapeAction {
   if (ctx.heroLightboxOpen) return "ignore_lightbox";
   if (ctx.snoozeMenuOpen) return "close_snooze_menu";
+  if (ctx.careNoteFormOpen) return "close_care_note_form";
   if (ctx.editingName) return "cancel_rename";
   return "close_drawer";
 }

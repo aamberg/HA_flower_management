@@ -24,12 +24,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   AiPlantResult,
   AskAiInput,
+  CareEvent,
   ComputedFlowerStatus,
   Floor,
   Flower,
   HomeLocation,
   Language,
   LastScannedTag,
+  LogCareEventInput,
   MoistureSensorOption,
   OpeningStateReading,
   PlaceableItem,
@@ -82,9 +84,14 @@ import {
   startAskAiState,
   syncFlowerDraftState,
 } from "./flowerDrawerState";
+import { CareLifecycleCard } from "./CareLifecycleCard";
+import { buildPestQuarantinePayload, parseOptionalCareInterval } from "./careLifecycleHelpers";
+import { CareLifecycleSetupSection } from "./CareLifecycleSetupSection";
+import { CareLogSection } from "./CareLogSection";
 import { getArchetypeLabelKey, PlantAppearancePicker } from "./PlantAppearancePicker";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { PhotoTimeline } from "./PhotoTimeline";
+import { QuarantineBanner } from "./QuarantineBanner";
 import {
   evaluateFlowerPlacementHealthWithFallback,
   formatPlacementIssueSummary,
@@ -115,6 +122,8 @@ export interface FlowerDetailsDrawerProps {
   onUpsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
   onWaterFlower: (flowerId: string, note?: string) => Promise<void>;
   onUnwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
+  onLogCareEvent: (input: LogCareEventInput) => Promise<CareEvent | null>;
+  onDeleteCareEvent: (flowerId: string, eventId: string) => Promise<void>;
   onSnoozeFlower: (flowerId: string, days: number) => Promise<void>;
   onUnsnoozeFlower: (flowerId: string) => Promise<void>;
   onUploadPhoto: (flowerId: string, file: File) => Promise<void>;
@@ -127,15 +136,6 @@ export interface FlowerDetailsDrawerProps {
 
 const MIN_DIAMETER_M = 0.05;
 const MAX_DIAMETER_M = 3.0;
-
-function formatDateTime(iso: string, language: Language): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
 
 export function FlowerDetailsDrawer({
   t,
@@ -158,6 +158,8 @@ export function FlowerDetailsDrawer({
   onUpsertFlower,
   onWaterFlower,
   onUnwaterFlower,
+  onLogCareEvent,
+  onDeleteCareEvent,
   onSnoozeFlower,
   onUnsnoozeFlower,
   onUploadPhoto,
@@ -184,7 +186,7 @@ export function FlowerDetailsDrawer({
   const [nfcSaveError, setNfcSaveError] = useState<string | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
   const linkCopiedTimerRef = useRef<number | null>(null);
-  const [waterNote, setWaterNote] = useState("");
+  const [careNoteFormOpen, setCareNoteFormOpen] = useState(false);
 
   const [watering, setWatering] = useState(false);
   const [snoozing, setSnoozing] = useState(false);
@@ -241,6 +243,7 @@ export function FlowerDetailsDrawer({
     setAskAiState(createIdleAskAiState(flower.id));
     setEditingName(false);
     setSnoozeMenuOpen(false);
+    setCareNoteFormOpen(false);
     setScanningNfc(false);
     setNfcSaveError(null);
     setLinkCopied(false);
@@ -378,12 +381,18 @@ export function FlowerDetailsDrawer({
       const action = resolveDrawerEscapeAction({
         heroLightboxOpen,
         snoozeMenuOpen,
+        careNoteFormOpen,
         editingName,
       });
       if (action === "ignore_lightbox") return;
       if (action === "close_snooze_menu") {
         e.preventDefault();
         setSnoozeMenuOpen(false);
+        return;
+      }
+      if (action === "close_care_note_form") {
+        e.preventDefault();
+        setCareNoteFormOpen(false);
         return;
       }
       if (action === "cancel_rename") {
@@ -396,7 +405,7 @@ export function FlowerDetailsDrawer({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, heroLightboxOpen, snoozeMenuOpen, editingName, flower]);
+  }, [onClose, heroLightboxOpen, snoozeMenuOpen, careNoteFormOpen, editingName, flower]);
 
   const buildUpsertPayload = (overrides: Partial<UpsertFlowerInput>): UpsertFlowerInput => ({
     flower_id: flower.id,
@@ -418,6 +427,10 @@ export function FlowerDetailsDrawer({
     plant_archetype: flower.plant_archetype ?? null,
     pot_style: flower.pot_style ?? null,
     pot_color: flower.pot_color ?? null,
+    fertilize_interval_days: flower.fertilize_interval_days ?? null,
+    fertilize_winter_pause: flower.fertilize_winter_pause !== false,
+    rotate_interval_days: flower.rotate_interval_days ?? null,
+    pest_quarantine: flower.pest_quarantine ?? null,
     ...overrides,
   });
 
@@ -496,6 +509,14 @@ export function FlowerDetailsDrawer({
           plant_archetype: drafts.plantArchetype || null,
           pot_style: drafts.potStyle,
           pot_color: drafts.potColor || null,
+          fertilize_interval_days: parseOptionalCareInterval(drafts.fertilizeInterval),
+          fertilize_winter_pause: drafts.fertilizeWinterPause,
+          rotate_interval_days: parseOptionalCareInterval(drafts.rotateInterval),
+          pest_quarantine: buildPestQuarantinePayload(
+            drafts.quarantineActive,
+            drafts.quarantineNote,
+            flower.pest_quarantine?.active ? flower.pest_quarantine.flagged_at : null,
+          ),
         }),
       );
       if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId) return;
@@ -642,16 +663,36 @@ export function FlowerDetailsDrawer({
     }
   };
 
-  const handleWaterNow = async (includeNote = false) => {
+  const handleWaterNow = async (note?: string) => {
     const targetFlowerId = flower.id;
     setWatering(true);
     try {
-      await onWaterFlower(targetFlowerId, includeNote ? waterNote.trim() || undefined : undefined);
-      if (includeNote && mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
-        setWaterNote("");
-      }
+      await onWaterFlower(targetFlowerId, note || undefined);
     } finally {
       if (mountedRef.current) setWatering(false);
+    }
+  };
+
+  const handleLogTreatment = async (): Promise<CareEvent | null> => {
+    return onLogCareEvent({
+      flower_id: flower.id,
+      care_type: "pest_treatment",
+    });
+  };
+
+  const handleClearQuarantine = async (): Promise<boolean> => {
+    const targetFlowerId = flower.id;
+    try {
+      const saved = await onUpsertFlower(buildUpsertPayload({ pest_quarantine: null }));
+      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !saved) {
+        return false;
+      }
+      setDraftState((prev) =>
+        commitSavedDraftFields(prev, saved, ["quarantineActive", "quarantineNote"]),
+      );
+      return true;
+    } catch {
+      return false;
     }
   };
 
@@ -733,7 +774,8 @@ export function FlowerDetailsDrawer({
     [flower.id, flower.name, flower.species],
   );
 
-  const historyNewestFirst = [...flower.watering_history].reverse();
+  const isQuarantined = Boolean(flower.pest_quarantine?.active);
+  const quarantineNote = status?.quarantine_note ?? flower.pest_quarantine?.note ?? null;
 
   const activeTemp =
     climate?.temperature?.available && climate.temperature.value !== null
@@ -945,7 +987,7 @@ export function FlowerDetailsDrawer({
               iconSize={15}
               label={t("plant.waterNowAction")}
               doneLabel={t("plant.wateredDone")}
-              onWater={() => handleWaterNow(false)}
+              onWater={() => handleWaterNow()}
             />
 
             <div className="fm-drawer-snooze-wrap" ref={snoozeMenuRef}>
@@ -1016,6 +1058,16 @@ export function FlowerDetailsDrawer({
               <span>{askingAi ? t("plant.askingAi") : t("plant.askAi")}</span>
             </button>
           </div>
+
+          {isQuarantined && (
+            <QuarantineBanner
+              t={t}
+              flowerId={flower.id}
+              note={quarantineNote}
+              onLogTreatment={handleLogTreatment}
+              onClearQuarantine={handleClearQuarantine}
+            />
+          )}
 
           {hasPlacementIssue && placementIssueSummary && (
             <div
@@ -1346,6 +1398,17 @@ export function FlowerDetailsDrawer({
                 </section>
               )}
 
+              {/* Care Lifecycle Card */}
+              <CareLifecycleCard
+                t={t}
+                language={language}
+                flower={flower}
+                status={status}
+                noteFormOpen={careNoteFormOpen}
+                onNoteFormOpenChange={setCareNoteFormOpen}
+                onLogCareEvent={onLogCareEvent}
+              />
+
               {/* Care Guide Card */}
               <section className="fm-care-card" aria-label={t("plant.careCardTitle")}>
                 <div className="fm-drawer-section-header">
@@ -1423,67 +1486,18 @@ export function FlowerDetailsDrawer({
                 )}
               </section>
 
-              {/* Recent Watering Card */}
-              <section className="fm-drawer-section">
-                <h3 className="fm-drawer-section-title">{t("plant.historyTitle")}</h3>
-
-                <div className="fm-water-row">
-                  <input
-                    type="text"
-                    className="fm-input"
-                    placeholder={t("plant.waterNotePlaceholder")}
-                    value={waterNote}
-                    onChange={(e) => setWaterNote(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") void handleWaterNow(true);
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="fm-btn"
-                    disabled={watering}
-                    onClick={() => void handleWaterNow(true)}
-                  >
-                    <Droplets size={14} aria-hidden="true" />
-                    <span>{t("plant.logWatering")}</span>
-                  </button>
-                </div>
-
-                {historyNewestFirst.length === 0 ? (
-                  <p className="fm-quickmenu-sub">{t("plant.historyEmpty")}</p>
-                ) : (
-                  <ul className="fm-history-list">
-                    {historyNewestFirst.map((ev) => (
-                      <li key={ev.id} className="fm-history-item">
-                        <div className="fm-history-main">
-                          <div className="fm-history-head">
-                            <span>{formatDateTime(ev.timestamp, language)}</span>
-                            {ev.source === "auto" && (
-                              <span className="fm-history-source-badge fm-history-source-auto">
-                                {t("plant.wateringSourceAuto")}
-                              </span>
-                            )}
-                            {ev.source === "nfc" && (
-                              <span className="fm-history-source-badge fm-history-source-nfc">
-                                {t("plant.wateringSourceNfc")}
-                              </span>
-                            )}
-                          </div>
-                          {ev.note && <span className="fm-history-note">{ev.note}</span>}
-                        </div>
-                        <button
-                          type="button"
-                          className="fm-btn fm-btn-compact"
-                          onClick={() => void onUnwaterFlower(flower.id, ev.id)}
-                        >
-                          <RotateCcw size={13} aria-hidden="true" />
-                          <span>{t("plant.undoWatering")}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
+              {/* Unified Care Log Card */}
+              <CareLogSection
+                t={t}
+                language={language}
+                flowerId={flower.id}
+                wateringHistory={flower.watering_history}
+                careHistory={flower.care_history}
+                watering={watering}
+                onLogWateringWithNote={(note) => handleWaterNow(note)}
+                onUnwaterFlower={onUnwaterFlower}
+                onDeleteCareEvent={onDeleteCareEvent}
+              />
             </>
           )}
 
@@ -1624,6 +1638,21 @@ export function FlowerDetailsDrawer({
                   </p>
                 </div>
               </div>
+
+              <CareLifecycleSetupSection
+                t={t}
+                flowerId={flower.id}
+                fertilizeInterval={drafts.fertilizeInterval}
+                fertilizeWinterPause={drafts.fertilizeWinterPause}
+                rotateInterval={drafts.rotateInterval}
+                quarantineActive={drafts.quarantineActive}
+                quarantineNote={drafts.quarantineNote}
+                onChangeFertilizeInterval={(val) => updateDraft("fertilizeInterval", val)}
+                onChangeFertilizeWinterPause={(val) => updateDraft("fertilizeWinterPause", val)}
+                onChangeRotateInterval={(val) => updateDraft("rotateInterval", val)}
+                onChangeQuarantineActive={(val) => updateDraft("quarantineActive", val)}
+                onChangeQuarantineNote={(val) => updateDraft("quarantineNote", val)}
+              />
 
               <div className="fm-drawer-setup-divider" />
 
