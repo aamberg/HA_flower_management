@@ -21,7 +21,7 @@ Do **not** deviate from these choices without explicit user confirmation:
 | **HA Entities** | Dynamic per-flower `sensor`, `button`, `image`; per-room/zone summary `sensor`; optional `calendar` & `todo`; services `flower_management.water_flower` and `flower_management.ask_ai`. |
 | **AI (`AskAI`)** | Primary: HA `ai_task.generate_data`. Optional fallback: direct Gemini or OpenAI-compatible HTTP via Options Flow. Responses MUST match active UI language (`en` or `de`). |
 | **Frontend** | TypeScript (strict) + React 19 + Vite + **vanilla `three`** + `lucide-react` (`pnpm`, `Biome` lint/format, `Vitest`). **Never use React Three Fiber (R3F).** |
-| **Dev Mode & i18n** | Standalone mock mode (`pnpm run dev`) via `ApiClient` (`HaApiClient` vs `MockApiClient`). Automatic HA Light/Dark theme. All UI strings in `frontend/src/i18n/en.ts` and `de.ts` (never hardcode). |
+| **Dev Mode & i18n** | Standalone mock mode (`pnpm run dev`) via `ApiClient` (`HaApiClient` vs `MockApiClient`). Automatic HA Light/Dark theme. All UI strings in `frontend/src/i18n/{en,de}/<domain>.ts` (re-exported by `en.ts`/`de.ts`; never hardcode). |
 
 ---
 

@@ -139,7 +139,7 @@ HA Flower Management serves both **Day-1 beginners** (3–5 plants, first floorp
 - **Typography & Casing**:
   - **Never use ALL CAPS (`text-transform: uppercase`)** for section headings, group headers, or card titles. Use natural sentence case or title case (e.g., `Milestones (1/12)`, `Recent photos (1/5)`, `Care guide`) for a calm, modern, human feel.
 - **Localization**:
-  - Every new UI label, tab title, lens name, and empty-state string MUST be added to both `frontend/src/i18n/en.ts` and `frontend/src/i18n/de.ts`.
+  - Every new UI label, tab title, lens name, and empty-state string MUST be added to both `frontend/src/i18n/en/<domain>.ts` and `frontend/src/i18n/de/<domain>.ts` (re-exported by `en.ts`/`de.ts`).
 
 ---
 

@@ -18,7 +18,7 @@ HA Flower Management uses a modular, zero-JSX furniture registry under `frontend
 - `frontend/src/furniture/materials.ts` — Shared color derivation (`deriveFurniturePalette`), Dark Mode-aware `MeshLambertMaterial` rig (`createFurnitureMaterialRig`), lightweight geometry helpers (`addBox`, `addCylinder`), and disposal (`finalizeFurnitureMesh`).
 - `frontend/src/furniture/catalog.ts` — Central registry exporting `FURNITURE_CATEGORIES`, `FURNITURE_CATALOG_LIST`, `FURNITURE_CATALOG`, `getFurnitureItem()`, and `getFurnitureByCategory()`.
 - `frontend/src/furniture/items/<id>.ts` — One self-contained module per furniture item.
-- `frontend/src/i18n/en.ts` & `frontend/src/i18n/de.ts` — Localized item and category names.
+- `frontend/src/i18n/en/furniture.ts` & `frontend/src/i18n/de/furniture.ts` — Localized item and category names (re-exported via `en.ts`/`de.ts`).
 - `frontend/src/__tests__/furnitureCatalog.test.ts` — Automated contract tests covering registration, i18n, defaults, 2D parts, 3D bounding boxes, theming, and disposal.
 
 ## Coordinate & Orientation Conventions
@@ -45,7 +45,7 @@ Use **meters** everywhere — never hardcode pixel values.
 | Field | Guidance |
 | --- | --- |
 | `id` | Lowercase `snake_case` identifier (matches filename `items/<id>.ts`). |
-| `labelKey` | `"furniture.item.<id>"` — must exist in both `en.ts` and `de.ts`. |
+| `labelKey` | `"furniture.item.<id>"` — must exist in both `en/furniture.ts` and `de/furniture.ts`. |
 | `category` | One of `"tables" \| "storage" \| "seating" \| "bedroom" \| "kitchen" \| "bathroom" \| "electronics"`. |
 | `defaultWidthM` / `defaultDepthM` / `defaultHeightM` | Realistic real-world dimensions in meters (e.g., Dining Table `1.6 × 0.9 × 0.75`). |
 | `defaultColor` | Normalized `#rrggbb` primary surface color (wood/fabric/stone). |
@@ -66,8 +66,8 @@ Use **meters** everywhere — never hardcode pixel values.
 1. **Create `frontend/src/furniture/items/<id>.ts`** exporting a `FurnitureCatalogItem`.
 2. **Register it in `frontend/src/furniture/catalog.ts`** by importing and adding it to `FURNITURE_CATALOG_LIST`.
 3. **Add EN & DE translations** for `"furniture.item.<id>"` in both:
-   - `frontend/src/i18n/en.ts`
-   - `frontend/src/i18n/de.ts`
+   - `frontend/src/i18n/en/furniture.ts`
+   - `frontend/src/i18n/de/furniture.ts`
 4. **Update `frontend/src/__tests__/furnitureCatalog.test.ts`**:
    - Add `<id>` to `EXPECTED_IDS`.
    - Update the expected catalog count (`toHaveLength(...)`).
