@@ -347,9 +347,10 @@ class FlowerManagementCoordinator(
         dry_run: bool = True,
     ) -> dict[str, Any]:
         """Validate (dry_run) or atomically apply a canonical backup import."""
-        async with self._transaction():
-            snapshot = deepcopy(self.data)
-            result, next_data = await self.hass.async_add_executor_job(
+        if dry_run:
+            async with self._lock:
+                snapshot = deepcopy(self.data)
+            result, _ = await self.hass.async_add_executor_job(
                 lambda: validate_and_prepare_import(
                     snapshot,
                     backup,
@@ -359,7 +360,20 @@ class FlowerManagementCoordinator(
                     blueprint_exists=self._blueprint_exists_sync,
                 )
             )
-            if dry_run or not result["valid"] or next_data is None:
+            return {**result, "applied": False}
+
+        async with self._transaction():
+            result, next_data = await self.hass.async_add_executor_job(
+                lambda: validate_and_prepare_import(
+                    self.data,
+                    backup,
+                    mode=mode,
+                    conflict_strategy=conflict_strategy,
+                    photo_exists=self._photo_exists_sync,
+                    blueprint_exists=self._blueprint_exists_sync,
+                )
+            )
+            if not result["valid"] or next_data is None:
                 return {**result, "applied": False}
             self.data = next_data
             await self._async_persist_and_notify()

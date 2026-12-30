@@ -104,5 +104,50 @@ describe("MockApiClient backup export & import parity", () => {
     });
     expect(badId.valid).toBe(false);
     expect(badId.errors.some((e) => e.code === "invalid_id")).toBe(true);
+
+    const badValues = await client.importBackup({
+      backup: {
+        format: BACKUP_FORMAT,
+        backup_kind: "inventory",
+        schema_version: 1,
+        payload: {
+          flowers: {
+            f_bad: { id: "other_id", x: Number.NaN, pot_color: "not-a-hex" },
+          },
+        },
+      },
+      dry_run: true,
+    });
+    expect(badValues.valid).toBe(false);
+    const codes = new Set(badValues.errors.map((e) => e.code));
+    expect(codes.has("id_mismatch")).toBe(true);
+    expect(codes.has("invalid_number")).toBe(true);
+    expect(codes.has("invalid_color")).toBe(true);
+
+    const orphaned = await client.importBackup({
+      backup: {
+        format: BACKUP_FORMAT,
+        backup_kind: "floorplan",
+        schema_version: 1,
+        payload: {
+          floors: [
+            {
+              id: "floor_new",
+              name: "New",
+              order: 0,
+              vertices: {},
+              walls: {},
+              rooms: {},
+              zones: {},
+            },
+          ],
+          placeables: {},
+        },
+      },
+      mode: "replace",
+      dry_run: true,
+    });
+    expect(orphaned.valid).toBe(true);
+    expect(orphaned.warnings.some((w) => w.code === "orphaned_flower_floors")).toBe(true);
   });
 });

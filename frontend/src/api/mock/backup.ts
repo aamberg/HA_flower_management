@@ -1,8 +1,10 @@
 /**
- * Mock backup export/import helpers mirroring custom_components/flower_management/backup.py.
+ * Mock backup export/import helpers mirroring custom_components/flower_management/backup.py
+ * and backup_validation.py.
  */
 
-import { formatIsoUtc } from "../status";
+import pkg from "../../../package.json";
+import { findRoomForPoint, findZoneForPoint, formatIsoUtc, normalizeHexColor } from "../status";
 import type {
   BackupConflictStrategy,
   BackupConflicts,
@@ -26,11 +28,45 @@ const SAFE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const VALID_KINDS: ReadonlySet<string> = new Set(["full", "floorplan", "inventory"]);
 const VALID_MODES: ReadonlySet<string> = new Set(["replace", "merge"]);
 const VALID_STRATEGIES: ReadonlySet<string> = new Set(["keep", "overwrite"]);
+const VALID_OPENING_KINDS: ReadonlySet<string> = new Set([
+  "window",
+  "door",
+  "terrace_single",
+  "terrace_double",
+]);
+const VALID_PLACEABLE_KINDS: ReadonlySet<string> = new Set([
+  "furniture",
+  "decoration",
+  "ha_entity",
+]);
+const VALID_ARCHETYPES: ReadonlySet<string> = new Set([
+  "broadleaf",
+  "trailing",
+  "tree",
+  "palm_fern",
+  "succulent",
+  "orchid",
+  "bushy_herb",
+]);
+const VALID_POT_STYLES: ReadonlySet<string> = new Set([
+  "classic",
+  "cylinder",
+  "ribbed",
+  "raised_stand",
+]);
+const VALID_LIGHT_LEVELS: ReadonlySet<string> = new Set([
+  "full_sun",
+  "bright_indirect",
+  "medium_indirect",
+  "low_light",
+]);
+const VALID_ROTATIONS: ReadonlySet<number> = new Set([0, 90, 180, 270]);
 
 export function buildMockBackupEnvelope(
   data: FlowerManagementData,
   backupKind: BackupKind = "full",
   floorId?: string | null,
+  appVersion: string = pkg.version,
 ): BackupEnvelope {
   let floors = structuredClone(data.floors);
   let placeables = structuredClone(data.placeables ?? {});
@@ -42,9 +78,7 @@ export function buildMockBackupEnvelope(
   } else if (backupKind === "floorplan") {
     if (floorId) {
       const matched = floors.filter((f) => f.id === floorId);
-      if (matched.length === 0) {
-        throw new Error(`Unknown floor_id: ${floorId}`);
-      }
+      if (matched.length === 0) throw new Error(`Unknown floor_id: ${floorId}`);
       floors = matched;
       placeables = Object.fromEntries(
         Object.entries(placeables).filter(([, p]) => p.floor_id === floorId),
@@ -59,7 +93,7 @@ export function buildMockBackupEnvelope(
     format: BACKUP_FORMAT,
     backup_kind: backupKind,
     schema_version: 1,
-    app_version: "0.7.5",
+    app_version: appVersion,
     exported_at: formatIsoUtc(new Date()),
     payload,
   };
@@ -71,6 +105,71 @@ function emptyCounts(): BackupCounts {
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function isFiniteNum(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isPositiveInt(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1;
+}
+
+function checkInnerId(
+  obj: Record<string, unknown>,
+  key: string,
+  path: string,
+  errors: BackupValidationError[],
+): void {
+  if (obj.id === undefined || obj.id === null) return;
+  if (typeof obj.id !== "string" || !SAFE_ID_RE.test(obj.id)) {
+    errors.push({ code: "invalid_id", path: `${path}.id`, message: "Invalid id" });
+  } else if (obj.id !== key) {
+    errors.push({ code: "id_mismatch", path: `${path}.id`, message: "Inner id must match key" });
+  }
+}
+
+function checkHex(value: unknown, path: string, errors: BackupValidationError[]): void {
+  if (value === undefined || value === null || value === "") return;
+  if (typeof value !== "string" || normalizeHexColor(value) === null) {
+    errors.push({ code: "invalid_color", path, message: "Expected hex color #RGB or #RRGGBB" });
+  }
+}
+
+function checkFiniteFields(
+  obj: Record<string, unknown>,
+  fields: readonly string[],
+  path: string,
+  errors: BackupValidationError[],
+): void {
+  for (const key of fields) {
+    const val = obj[key];
+    if (val !== undefined && val !== null && !isFiniteNum(val)) {
+      errors.push({
+        code: "invalid_number",
+        path: `${path}.${key}`,
+        message: "Expected finite number",
+      });
+    }
+  }
+}
+
+function checkEnum(
+  val: unknown,
+  allowed: ReadonlySet<string>,
+  path: string,
+  errors: BackupValidationError[],
+): void {
+  if (val === undefined || val === null) return;
+  if (typeof val !== "string" || !allowed.has(val)) {
+    errors.push({ code: "invalid_enum", path, message: "Invalid enum value" });
+  }
+}
+
+function checkOptionalList(val: unknown, path: string, errors: BackupValidationError[]): void {
+  if (val !== undefined && val !== null && !Array.isArray(val)) {
+    errors.push({ code: "invalid_type", path, message: "Expected list" });
+  }
 }
 
 function invalidResult(
@@ -119,9 +218,7 @@ function computeCounts(
     zones += Object.keys(floor.zones ?? {}).length;
     const floorWalls = Object.values(floor.walls ?? {});
     walls += floorWalls.length;
-    for (const wall of floorWalls) {
-      openings += wall.openings?.length ?? 0;
-    }
+    for (const wall of floorWalls) openings += wall.openings?.length ?? 0;
   }
   return {
     floors: floors.length,
@@ -134,16 +231,7 @@ function computeCounts(
   };
 }
 
-function validateEnvelope(
-  rawBackup: Record<string, unknown>,
-  errors: BackupValidationError[],
-): {
-  backupKind: BackupKind | null;
-  schemaVersion: number | null;
-  exportedAt: string | null;
-  appVersion: string | null;
-  payload: Record<string, unknown> | null;
-} {
+function validateEnvelope(rawBackup: Record<string, unknown>, errors: BackupValidationError[]) {
   const nullMeta = {
     backupKind: null,
     schemaVersion: null,
@@ -162,7 +250,6 @@ function validateEnvelope(
     errors.push({ code: "payload_too_large", path: "$", message: "Backup exceeds 2 MB limit" });
     return nullMeta;
   }
-
   if (rawBackup.format !== BACKUP_FORMAT) {
     errors.push({
       code: "invalid_format",
@@ -203,6 +290,176 @@ function validateEnvelope(
   };
 }
 
+function validateVertices(
+  raw: unknown,
+  path: string,
+  errors: BackupValidationError[],
+): Set<string> {
+  const validIds = new Set<string>();
+  if (!isPlainObject(raw)) {
+    errors.push({ code: "invalid_type", path, message: "Expected vertices object" });
+    return validIds;
+  }
+  for (const [vid, vtx] of Object.entries(raw)) {
+    const vp = `${path}.${vid}`;
+    if (!SAFE_ID_RE.test(vid) || !isPlainObject(vtx)) {
+      errors.push({ code: "invalid_id", path: vp, message: "Invalid vertex entry" });
+      continue;
+    }
+    checkInnerId(vtx, vid, vp, errors);
+    if (!isFiniteNum(vtx.x) || !isFiniteNum(vtx.y)) {
+      errors.push({ code: "invalid_number", path: vp, message: "Vertex x/y must be finite" });
+      continue;
+    }
+    validIds.add(vid);
+  }
+  return validIds;
+}
+
+function validateWalls(
+  raw: unknown,
+  vertexIds: Set<string>,
+  path: string,
+  errors: BackupValidationError[],
+): void {
+  if (!isPlainObject(raw)) {
+    errors.push({ code: "invalid_type", path, message: "Expected walls object" });
+    return;
+  }
+  for (const [wid, wall] of Object.entries(raw)) {
+    const wp = `${path}.${wid}`;
+    if (!SAFE_ID_RE.test(wid) || !isPlainObject(wall)) {
+      errors.push({ code: "invalid_id", path: wp, message: "Invalid wall entry" });
+      continue;
+    }
+    checkInnerId(wall, wid, wp, errors);
+    if (
+      typeof wall.start_vertex_id !== "string" ||
+      typeof wall.end_vertex_id !== "string" ||
+      !vertexIds.has(wall.start_vertex_id) ||
+      !vertexIds.has(wall.end_vertex_id)
+    ) {
+      errors.push({
+        code: "invalid_reference",
+        path: wp,
+        message: "Unknown wall vertex reference",
+      });
+    }
+    checkFiniteFields(wall, ["thickness_m"], wp, errors);
+    checkHex(wall.color, `${wp}.color`, errors);
+    if (wall.openings !== undefined && wall.openings !== null) {
+      if (!Array.isArray(wall.openings)) {
+        errors.push({ code: "invalid_type", path: `${wp}.openings`, message: "Expected list" });
+      } else {
+        wall.openings.forEach((op, idx) => {
+          const opp = `${wp}.openings[${idx}]`;
+          if (!isPlainObject(op) || typeof op.id !== "string" || !SAFE_ID_RE.test(op.id)) {
+            errors.push({ code: "invalid_id", path: opp, message: "Invalid opening" });
+            return;
+          }
+          checkEnum(op.kind, VALID_OPENING_KINDS, `${opp}.kind`, errors);
+          checkFiniteFields(op, ["offset_m", "width_m", "height_m", "sill_height_m"], opp, errors);
+          if (isFiniteNum(op.width_m) && op.width_m <= 0) {
+            errors.push({
+              code: "invalid_number",
+              path: `${opp}.width_m`,
+              message: "Opening width must be > 0",
+            });
+          }
+        });
+      }
+    }
+  }
+}
+
+function validateRoomsAndZones(
+  floor: Record<string, unknown>,
+  path: string,
+  errors: BackupValidationError[],
+): void {
+  if (floor.rooms !== undefined && !isPlainObject(floor.rooms)) {
+    errors.push({ code: "invalid_type", path: `${path}.rooms`, message: "Expected rooms object" });
+  } else if (isPlainObject(floor.rooms)) {
+    for (const [rid, room] of Object.entries(floor.rooms)) {
+      const rp = `${path}.rooms.${rid}`;
+      if (!SAFE_ID_RE.test(rid) || !isPlainObject(room)) {
+        errors.push({ code: "invalid_room", path: rp, message: "Invalid room entry" });
+        continue;
+      }
+      checkInnerId(room, rid, rp, errors);
+      checkOptionalList(room.vertex_ids, `${rp}.vertex_ids`, errors);
+      checkOptionalList(room.wall_ids, `${rp}.wall_ids`, errors);
+      checkHex(room.floor_color, `${rp}.floor_color`, errors);
+    }
+  }
+  if (floor.zones !== undefined && !isPlainObject(floor.zones)) {
+    errors.push({ code: "invalid_type", path: `${path}.zones`, message: "Expected zones object" });
+  } else if (isPlainObject(floor.zones)) {
+    for (const [zid, zone] of Object.entries(floor.zones)) {
+      const zp = `${path}.zones.${zid}`;
+      if (!SAFE_ID_RE.test(zid) || !isPlainObject(zone)) {
+        errors.push({ code: "invalid_zone", path: zp, message: "Invalid zone entry" });
+        continue;
+      }
+      checkInnerId(zone, zid, zp, errors);
+      checkHex(zone.floor_color, `${zp}.floor_color`, errors);
+      if (!Array.isArray(zone.points) || zone.points.length < 3) {
+        errors.push({ code: "invalid_zone", path: `${zp}.points`, message: "Need >= 3 points" });
+      }
+    }
+  }
+}
+
+function validateSingleFloor(
+  floor: unknown,
+  idx: number,
+  seen: Set<string>,
+  errors: BackupValidationError[],
+): void {
+  const path = `payload.floors[${idx}]`;
+  if (!isPlainObject(floor) || typeof floor.id !== "string" || !SAFE_ID_RE.test(floor.id)) {
+    errors.push({ code: "invalid_id", path: `${path}.id`, message: "Invalid floor id" });
+    return;
+  }
+  if (seen.has(floor.id)) {
+    errors.push({ code: "duplicate_id", path: `${path}.id`, message: "Duplicate floor id" });
+  } else {
+    seen.add(floor.id);
+  }
+  if (floor.order !== undefined && floor.order !== null && !Number.isInteger(floor.order)) {
+    errors.push({ code: "invalid_number", path: `${path}.order`, message: "Expected integer" });
+  }
+  checkFiniteFields(floor, ["wall_height_m", "wall_thickness_m", "north_angle_deg"], path, errors);
+  if (floor.blueprint !== undefined && floor.blueprint !== null) {
+    const bp = floor.blueprint;
+    if (
+      !isPlainObject(bp) ||
+      typeof bp.id !== "string" ||
+      !SAFE_ID_RE.test(bp.id) ||
+      !isPositiveInt(bp.width_px) ||
+      !isPositiveInt(bp.height_px)
+    ) {
+      errors.push({
+        code: "invalid_blueprint",
+        path: `${path}.blueprint`,
+        message: "Invalid blueprint",
+      });
+    } else if (
+      bp.rotation_deg !== undefined &&
+      (typeof bp.rotation_deg !== "number" || !VALID_ROTATIONS.has(bp.rotation_deg))
+    ) {
+      errors.push({
+        code: "invalid_enum",
+        path: `${path}.blueprint.rotation_deg`,
+        message: "Expected 0, 90, 180, or 270",
+      });
+    }
+  }
+  const vertexIds = validateVertices(floor.vertices ?? {}, `${path}.vertices`, errors);
+  validateWalls(floor.walls ?? {}, vertexIds, `${path}.walls`, errors);
+  validateRoomsAndZones(floor, path, errors);
+}
+
 function validateFloors(
   raw: unknown,
   mode: BackupImportMode,
@@ -220,36 +477,98 @@ function validateFloors(
     });
     return [];
   }
-  for (let i = 0; i < raw.length; i++) {
-    const floor = raw[i];
-    if (!isPlainObject(floor) || typeof floor.id !== "string" || !SAFE_ID_RE.test(floor.id)) {
-      errors.push({
-        code: "invalid_id",
-        path: `payload.floors[${i}].id`,
-        message: "Invalid floor id",
-      });
-    }
-  }
+  const seen = new Set<string>();
+  raw.forEach((f, i) => {
+    validateSingleFloor(f, i, seen, errors);
+  });
   return errors.length === 0 ? structuredClone(raw as Floor[]) : [];
 }
 
-function validateIdMap<T>(
+function validatePlaceables(
   raw: unknown,
-  path: string,
-  optional: boolean,
   errors: BackupValidationError[],
-): Record<string, T> {
-  if (optional && raw === undefined) return {};
+): Record<string, PlaceableItem> {
+  if (raw === undefined) return {};
   if (!isPlainObject(raw)) {
-    errors.push({ code: "invalid_type", path, message: `Expected object at ${path}` });
+    errors.push({ code: "invalid_type", path: "payload.placeables", message: "Expected object" });
     return {};
   }
-  for (const id of Object.keys(raw)) {
-    if (!SAFE_ID_RE.test(id)) {
-      errors.push({ code: "invalid_id", path: `${path}.${id}`, message: "Invalid id" });
+  for (const [pid, item] of Object.entries(raw)) {
+    const pp = `payload.placeables.${pid}`;
+    if (!SAFE_ID_RE.test(pid) || !isPlainObject(item)) {
+      errors.push({ code: "invalid_id", path: pp, message: "Invalid placeable" });
+      continue;
+    }
+    checkInnerId(item, pid, pp, errors);
+    if (
+      item.floor_id !== undefined &&
+      (typeof item.floor_id !== "string" || !SAFE_ID_RE.test(item.floor_id))
+    ) {
+      errors.push({ code: "invalid_id", path: `${pp}.floor_id`, message: "Invalid floor_id" });
+    }
+    checkEnum(item.kind, VALID_PLACEABLE_KINDS, `${pp}.kind`, errors);
+    checkHex(item.color, `${pp}.color`, errors);
+    checkFiniteFields(
+      item,
+      ["x", "y", "z", "rotation_rad", "width_m", "depth_m", "height_m"],
+      pp,
+      errors,
+    );
+  }
+  return errors.length === 0 ? structuredClone(raw as Record<string, PlaceableItem>) : {};
+}
+
+function validateFlowers(raw: unknown, errors: BackupValidationError[]): Record<string, Flower> {
+  if (!isPlainObject(raw)) {
+    errors.push({ code: "invalid_type", path: "payload.flowers", message: "Expected object" });
+    return {};
+  }
+  for (const [fid, flower] of Object.entries(raw)) {
+    const fp = `payload.flowers.${fid}`;
+    if (!SAFE_ID_RE.test(fid) || !isPlainObject(flower)) {
+      errors.push({ code: "invalid_id", path: fp, message: "Invalid flower" });
+      continue;
+    }
+    checkInnerId(flower, fid, fp, errors);
+    if (
+      flower.floor_id !== undefined &&
+      (typeof flower.floor_id !== "string" || !SAFE_ID_RE.test(flower.floor_id))
+    ) {
+      errors.push({ code: "invalid_id", path: `${fp}.floor_id`, message: "Invalid floor_id" });
+    }
+    checkOptionalList(flower.photos, `${fp}.photos`, errors);
+    checkOptionalList(flower.watering_history, `${fp}.watering_history`, errors);
+    checkOptionalList(flower.care_history, `${fp}.care_history`, errors);
+    checkFiniteFields(
+      flower,
+      [
+        "x",
+        "y",
+        "z",
+        "diameter_m",
+        "height_m",
+        "watering_interval_days",
+        "due_soon_hours",
+        "moisture_low_threshold",
+        "fertilize_interval_days",
+        "rotate_interval_days",
+      ],
+      fp,
+      errors,
+    );
+    checkEnum(flower.plant_archetype, VALID_ARCHETYPES, `${fp}.plant_archetype`, errors);
+    checkEnum(flower.pot_style, VALID_POT_STYLES, `${fp}.pot_style`, errors);
+    checkHex(flower.pot_color, `${fp}.pot_color`, errors);
+    if (isPlainObject(flower.care_info)) {
+      checkEnum(
+        flower.care_info.light_level,
+        VALID_LIGHT_LEVELS,
+        `${fp}.care_info.light_level`,
+        errors,
+      );
     }
   }
-  return errors.length === 0 ? structuredClone(raw as Record<string, T>) : {};
+  return errors.length === 0 ? structuredClone(raw as Record<string, Flower>) : {};
 }
 
 function mergeDict<T>(
@@ -285,14 +604,7 @@ function applyBackupData(
   },
   mode: BackupImportMode,
   strategy: BackupConflictStrategy,
-): {
-  nextFloors: Floor[];
-  nextPlaceables: Record<string, PlaceableItem>;
-  nextFlowers: Record<string, Flower>;
-  conflicts: BackupConflicts;
-  writtenFloorIds: Set<string>;
-  writtenFlowerIds: Set<string>;
-} {
+) {
   const conflicts: BackupConflicts = { floors: 0, placeables: 0, flowers: 0 };
   const includeFloorplan = backupKind === "full" || backupKind === "floorplan";
   const includeInventory = backupKind === "full" || backupKind === "inventory";
@@ -335,9 +647,25 @@ function applyBackupData(
       writtenFlowerIds = flowerRes.writtenIds;
     }
   }
-
   nextFloors.sort((a, b) => a.order - b.order);
   return { nextFloors, nextPlaceables, nextFlowers, conflicts, writtenFloorIds, writtenFlowerIds };
+}
+
+function relinkFlowers(flowers: Record<string, Flower>, floors: Floor[]): number {
+  const floorMap = new Map(floors.map((f) => [f.id, f]));
+  let orphaned = 0;
+  for (const flower of Object.values(flowers)) {
+    const floor = floorMap.get(flower.floor_id);
+    if (!floor) {
+      flower.room_id = null;
+      flower.zone_id = null;
+      orphaned += 1;
+      continue;
+    }
+    flower.room_id = findRoomForPoint(flower.x, flower.y, floor);
+    flower.zone_id = findZoneForPoint(flower.x, flower.y, floor);
+  }
+  return orphaned;
 }
 
 function stripMissingAssets(
@@ -412,15 +740,13 @@ export function prepareMockBackupImport(
       : [];
   const placeables =
     env.backupKind === "full" || env.backupKind === "floorplan"
-      ? validateIdMap<PlaceableItem>(env.payload.placeables, "payload.placeables", true, errors)
+      ? validatePlaceables(env.payload.placeables, errors)
       : {};
   const flowers =
     env.backupKind === "full" || env.backupKind === "inventory"
-      ? validateIdMap<Flower>(env.payload.flowers, "payload.flowers", false, errors)
+      ? validateFlowers(env.payload.flowers, errors)
       : {};
-  if (errors.length > 0) {
-    return invalidResult(mode, conflictStrategy, env, errors);
-  }
+  if (errors.length > 0) return invalidResult(mode, conflictStrategy, env, errors);
 
   const applied = applyBackupData(
     current,
@@ -437,6 +763,14 @@ export function prepareMockBackupImport(
     options.photoExists,
     options.blueprintExists,
   );
+  const orphaned = relinkFlowers(applied.nextFlowers, applied.nextFloors);
+  if (orphaned > 0) {
+    assets.warnings.push({
+      code: "orphaned_flower_floors",
+      message: `${orphaned} plant(s) reference a floor missing from the floorplan`,
+      count: orphaned,
+    });
+  }
 
   return {
     result: {

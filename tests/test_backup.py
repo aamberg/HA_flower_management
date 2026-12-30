@@ -383,5 +383,171 @@ async def test_ws_export_and_import_backup(
         assert commit_res["success"] is True
         assert commit_res["result"]["applied"] is True
         assert commit_res["result"]["data"]["flowers"][only_id]["name"] == "Boston Fern"
+
+        # Full replace removes old flower entity and creates new flower/room entities
+        state_full = _sample_state()
+        full_env = build_backup_envelope(state_full, backup_kind="full")
+        replace_res = await dispatch_ws_command(
+            hass,
+            ws_connection,
+            {
+                "id": 6,
+                "type": f"{DOMAIN}/import_backup",
+                "backup": full_env,
+                "mode": "replace",
+                "dry_run": False,
+            },
+        )
+        assert replace_res["success"] is True
+        assert replace_res["result"]["applied"] is True
+        assert "f1" in replace_res["result"]["data"]["flowers"]
+        assert only_id not in replace_res["result"]["data"]["flowers"]
+        # Verify listener/entity sync pushed live state updates
+        assert len(ws_connection.sent_messages) >= 2
     finally:
         await async_unload_entry(hass, config_entry)
+
+
+def test_validate_import_blocks_id_spoofing_and_nested_errors() -> None:
+    """Reject id != dict_key spoofing, duplicate floor IDs, inner traversal IDs, and bad types."""
+    current = _sample_state()
+
+    spoof_env = {
+        "format": BACKUP_FORMAT,
+        "backup_kind": "inventory",
+        "schema_version": 1,
+        "payload": {"flowers": {"new_key": {"id": "f1", "name": "Spoofed"}}},
+    }
+    res_spoof, data_spoof = validate_and_prepare_import(
+        current,
+        spoof_env,
+        mode="merge",
+        conflict_strategy="keep",
+        photo_exists=lambda *_a: True,
+        blueprint_exists=lambda *_a: True,
+    )
+    assert res_spoof["valid"] is False
+    assert data_spoof is None
+    assert any(e["code"] == "id_mismatch" for e in res_spoof["errors"])
+
+    dup_floor = build_backup_envelope(
+        {
+            "floors": [
+                {
+                    "id": "fl_dup",
+                    "name": "A",
+                    "order": 0,
+                    "vertices": {},
+                    "walls": {},
+                    "rooms": {},
+                    "zones": {},
+                },
+                {
+                    "id": "fl_dup",
+                    "name": "B",
+                    "order": 1,
+                    "vertices": {},
+                    "walls": {},
+                    "rooms": {},
+                    "zones": {},
+                },
+            ],
+            "placeables": {},
+            "flowers": {},
+        },
+        backup_kind="floorplan",
+    )
+    res_dup, _ = validate_and_prepare_import(
+        current, dup_floor, photo_exists=lambda *_a: True, blueprint_exists=lambda *_a: True
+    )
+    assert any(e["code"] == "duplicate_id" for e in res_dup["errors"])
+
+    bad_nested = {
+        "format": BACKUP_FORMAT,
+        "backup_kind": "floorplan",
+        "schema_version": 1,
+        "payload": {
+            "floors": [
+                {
+                    "id": "fl_bad",
+                    "order": "not_int",
+                    "vertices": {"v1": {"x": 0.0, "y": 0.0}},
+                    "walls": {
+                        "w1": {
+                            "id": "../evil",
+                            "start_vertex_id": ["unhashable"],
+                            "end_vertex_id": "v1",
+                            "openings": [{"id": "op1", "kind": "window", "width_m": 0}],
+                        }
+                    },
+                    "rooms": {"r1": {"vertex_ids": 123, "wall_ids": "bad"}},
+                    "zones": {"z1": {"points": [{"x": 0, "y": 0}]}},
+                    "blueprint": {"id": "bp_bad", "width_px": 0, "height_px": -5},
+                }
+            ]
+        },
+    }
+    res_nested, _ = validate_and_prepare_import(
+        current, bad_nested, photo_exists=lambda *_a: True, blueprint_exists=lambda *_a: True
+    )
+    assert res_nested["valid"] is False
+    codes = {e["code"] for e in res_nested["errors"]}
+    assert {
+        "invalid_id",
+        "invalid_number",
+        "invalid_reference",
+        "invalid_type",
+        "invalid_zone",
+        "invalid_blueprint",
+    } <= codes
+
+    empty_fp = {
+        "format": BACKUP_FORMAT,
+        "backup_kind": "floorplan",
+        "schema_version": 1,
+        "payload": {"floors": []},
+    }
+    res_empty, _ = validate_and_prepare_import(
+        current,
+        empty_fp,
+        mode="replace",
+        photo_exists=lambda *_a: True,
+        blueprint_exists=lambda *_a: True,
+    )
+    assert any(e["code"] == "empty_floors" for e in res_empty["errors"])
+
+
+def test_validate_import_placeable_conflicts_and_floorplan_merge() -> None:
+    """Floorplan merge reports floor & placeable conflicts and honors keep vs overwrite."""
+    current = _sample_state()
+    incoming_fp = build_backup_envelope(current, backup_kind="floorplan")
+    incoming_fp["payload"]["floors"][0]["name"] = "Updated Ground Floor"
+    incoming_fp["payload"]["placeables"]["p1"]["label"] = "New Table"
+
+    res_keep, next_keep = validate_and_prepare_import(
+        current,
+        incoming_fp,
+        mode="merge",
+        conflict_strategy="keep",
+        photo_exists=lambda *_a: True,
+        blueprint_exists=lambda *_a: True,
+    )
+    assert res_keep["conflicts"]["floors"] == 1
+    assert res_keep["conflicts"]["placeables"] == 1
+    assert next_keep is not None
+    assert next_keep["floors"][0]["name"] == "Ground Floor"
+    assert "label" not in next_keep["placeables"]["p1"]
+
+    res_over, next_over = validate_and_prepare_import(
+        current,
+        incoming_fp,
+        mode="merge",
+        conflict_strategy="overwrite",
+        photo_exists=lambda *_a: True,
+        blueprint_exists=lambda *_a: True,
+    )
+    assert res_over["conflicts"]["floors"] == 1
+    assert res_over["conflicts"]["placeables"] == 1
+    assert next_over is not None
+    assert next_over["floors"][0]["name"] == "Updated Ground Floor"
+    assert next_over["placeables"]["p1"]["label"] == "New Table"
