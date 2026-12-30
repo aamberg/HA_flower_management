@@ -31,6 +31,24 @@ _GENERIC_KEY_RE = re.compile(
 class AiServiceError(Exception):
     """Raised when an AskAI request fails or returns unusable data."""
 
+    def __init__(self, message: str, *, status_code: int | None = None) -> None:
+        """Initialize error with optional upstream HTTP status code."""
+        super().__init__(message)
+        self.status_code = status_code
+
+
+def overloaded_message(language: str) -> str:
+    """Return a localized message when the AI provider is temporarily overloaded (HTTP 503)."""
+    if language == "de":
+        return (
+            "Der KI-Dienst ist derzeit ausgelastet oder vorübergehend nicht verfügbar "
+            "(HTTP 503). Bitte versuche es in einem Moment erneut."
+        )
+    return (
+        "The AI service is currently experiencing high demand or is temporarily unavailable "
+        "(HTTP 503). Please try again in a moment."
+    )
+
 
 class AiNotConfiguredError(AiServiceError):
     """Raised when neither HA ai_task nor a direct AI provider is configured."""
@@ -213,6 +231,13 @@ def diagnose_ai_error(
             f"Hint: The model took longer than {timeout_seconds}s. "
             f"Try raising the timeout to {suggested}s or switching to a smaller/faster model."
         )
+
+    if "http 503" in lower or "high demand" in lower or "overloaded" in lower:
+        if de:
+            return (
+                "Tipp: Hohe Auslastung ist meist vorübergehend. Warte kurz und versuche es erneut."
+            )
+        return "Hint: High demand spikes are usually temporary. Wait a moment and try again."
 
     if "unexpected endpoint" in lower or "http 404" in lower:
         return _hint_not_found(de=de, is_gemini=is_gemini)

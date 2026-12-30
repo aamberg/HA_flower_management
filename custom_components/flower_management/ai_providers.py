@@ -60,7 +60,10 @@ async def read_bounded_json(
     text = raw.decode("utf-8", errors="replace")
     if response.status >= 400:
         safe_excerpt = redact_secret(text[:300], api_key)
-        raise AiServiceError(f"AI provider returned HTTP {response.status}: {safe_excerpt}")
+        raise AiServiceError(
+            f"AI provider returned HTTP {response.status}: {safe_excerpt}",
+            status_code=response.status,
+        )
 
     try:
         parsed = json.loads(text)

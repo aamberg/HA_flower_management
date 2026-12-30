@@ -870,3 +870,29 @@ async def test_gemini_ignores_stale_openai_base_url_and_is_local(hass: Any) -> N
     assert "LM Studio" not in err_404
     assert "gemini-3.5-flash-lite" in err_404
     assert "\n\nTipp: Das gewählte Gemini-Modell" in err_404
+
+    # On HTTP 503, return a localized user-friendly message without raw JSON dump
+    raw_503 = (
+        '{"error":{"code":503,"message":"This model is currently experiencing high demand.",'
+        '"status":"UNAVAILABLE"}}'
+    )
+    hass._http_session = _FakeClientSession(response=_FakeHttpResponse(503, raw_503))
+    with pytest.raises(AiServiceError) as exc_503_de:
+        await async_generate_plant_advice(
+            hass,
+            options=options,
+            flower={"name": "Monstera", "watering_history": []},
+            room_name="Living Room",
+            language="de",
+        )
+    assert exc_503_de.value.status_code == 503
+    assert "HTTP 503" in str(exc_503_de.value)
+    assert "ausgelastet" in str(exc_503_de.value)
+    assert '"status"' not in str(exc_503_de.value)
+
+    hass._http_session = _FakeClientSession(response=_FakeHttpResponse(503, raw_503))
+    with pytest.raises(AiServiceError) as exc_503_en:
+        await async_test_ai_connection(hass, options=options, language="en")
+    assert "high demand" in str(exc_503_en.value).lower()
+    assert "\n\nHint: High demand spikes are usually temporary." in str(exc_503_en.value)
+    assert '"status"' not in str(exc_503_en.value)
