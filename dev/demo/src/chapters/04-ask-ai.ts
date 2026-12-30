@@ -7,8 +7,8 @@ export const askAiChapter: DemoChapter = {
     de: "AskAI Pflanzen-Doktor",
   },
   subtitle: {
-    en: "AI health diagnosis, care tips & sensor/NFC setup",
-    de: "KI-Gesundheitsanalyse, Pflegetipps & Sensor-/NFC-Setup",
+    en: "Flower AI popover, selective Save & sensor/NFC setup",
+    de: "Flower AI Popover, selektives Speichern & Sensor-/NFC-Setup",
   },
   trimStartSec: 0.9,
   async run(ctx) {
@@ -22,19 +22,27 @@ export const askAiChapter: DemoChapter = {
     if (await firstPlant.isVisible()) {
       await ctx.clickSmooth(firstPlant, { pauseAfterMs: 750 });
 
-      // Trigger AskAI analysis
+      // Trigger AskAI → opens the unified FlowerAiPopover in single-flower mode
       const askAiBtn = page.locator(".fm-drawer-action-ai").first();
-      if (await askAiBtn.isVisible() && (await askAiBtn.isEnabled())) {
-        await ctx.clickSmooth(askAiBtn, { pauseAfterMs: 1800 });
+      if ((await askAiBtn.isVisible()) && (await askAiBtn.isEnabled())) {
+        await ctx.clickSmooth(askAiBtn, { pauseAfterMs: 450 });
 
-        // Smoothly scroll the drawer body to show the AI result card
-        const drawerBody = page.locator(".fm-drawer-body").first();
-        if (await drawerBody.isVisible()) {
-          const box = await drawerBody.boundingBox();
-          if (box) {
-            await ctx.moveToPoint(box.x + box.width * 0.5, box.y + box.height * 0.45, 350);
-            await page.mouse.wheel(0, 260);
-            await ctx.pause(1100);
+        const popover = page.locator(".fm-ai-popover");
+        if (await popover.isVisible({ timeout: 5_000 }).catch(() => false)) {
+          await popover
+            .locator(".fm-ai-status-finished")
+            .waitFor({ state: "visible", timeout: 15_000 })
+            .catch(() => {});
+          await ctx.pause(1800);
+
+          const saveBtn = popover.locator(".fm-ai-btn-save").first();
+          if (await saveBtn.isVisible()) {
+            await ctx.clickSmooth(saveBtn, { pauseAfterMs: 1100 });
+          } else {
+            const closePopover = popover.locator(".fm-ai-close-btn").first();
+            if (await closePopover.isVisible()) {
+              await ctx.clickSmooth(closePopover, { pauseAfterMs: 400 });
+            }
           }
         }
       }
