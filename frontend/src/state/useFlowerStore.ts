@@ -86,7 +86,7 @@ export interface FlowerStore {
   getBlueprintUrl: (blueprintId: string) => Promise<string>;
   updateBlueprint: (input: UpdateBlueprintInput) => Promise<FloorBlueprint | null>;
   deleteBlueprint: (floorId: string, options?: { rethrow?: boolean }) => Promise<boolean>;
-  askAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
+  askAi: (input: AskAiInput) => Promise<AiPlantResult>;
   applyAiResult: (input: ApplyAiResultInput) => Promise<Flower | null>;
   exportBackup: (input?: ExportBackupInput) => Promise<{ backup: BackupEnvelope }>;
   importBackup: (input: ImportBackupInput) => Promise<ImportBackupResult>;
@@ -552,7 +552,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
   );
 
   const askAi = useCallback(
-    async (input: AskAiInput): Promise<AiPlantResult | null> => {
+    async (input: AskAiInput): Promise<AiPlantResult> => {
       // Do not record AskAI failures in the global banner; the Plant Details drawer
       // and Flower AI popover display AskAI errors inline in context.
       let result: AiPlantResult;

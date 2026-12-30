@@ -12,6 +12,8 @@ import type {
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { TopBar } from "./components/TopBar";
 import { BackupDialog } from "./components/backup/BackupDialog";
+import { FlowerAiPopover } from "./components/ai/FlowerAiPopover";
+import type { FlowerAiSource } from "./components/ai/flowerAiState";
 import { CareView } from "./components/care/CareView";
 import { PlantSitterDialog } from "./components/sitter/PlantSitterDialog";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
@@ -118,6 +120,11 @@ export function App({
   const [blueprintPopoverOpen, setBlueprintPopoverOpen] = useState(false);
   const [backupDialogOpen, setBackupDialogOpen] = useState(false);
   const [sitterDialogOpen, setSitterDialogOpen] = useState(false);
+  const [flowerAiRequest, setFlowerAiRequest] = useState<{
+    flowerIds: string[];
+    source: FlowerAiSource;
+    onClosed?: (outcome: { anySaved: boolean }) => void;
+  } | null>(null);
   const [editorHistory, setEditorHistory] = useState<EditorHistoryState>(() =>
     createEmptyEditorHistory(),
   );
@@ -574,6 +581,10 @@ export function App({
           onDeleteCareEvent={store.deleteCareEvent}
           onOpenFlowerDetails={openFlowerDetails}
           onFindBetterSpot={handleFindBetterSpot}
+          onStartMassAi={(flowerIds, { onClosed }) => {
+            if (flowerIds.length === 0) return;
+            setFlowerAiRequest({ flowerIds, source: "care", onClosed });
+          }}
           getPhotoUrl={store.getPhotoUrl}
         />
       ) : store.activeView === "editor" ? (
@@ -754,6 +765,24 @@ export function App({
             setCareFloorFilterId(null);
           }}
           onClose={() => setBackupDialogOpen(false)}
+        />
+      )}
+      {flowerAiRequest && store.state && (
+        <FlowerAiPopover
+          flowerIds={flowerAiRequest.flowerIds}
+          source={flowerAiRequest.source}
+          flowers={store.state.data.flowers}
+          floors={store.state.data.floors}
+          language={language}
+          t={t}
+          onAskAi={store.askAi}
+          onApplyAiResult={store.applyAiResult}
+          getPhotoUrl={store.getPhotoUrl}
+          onClose={(outcome) => {
+            const onClosed = flowerAiRequest.onClosed;
+            setFlowerAiRequest(null);
+            onClosed?.(outcome);
+          }}
         />
       )}
       <MobileBottomNav
