@@ -125,6 +125,10 @@ export function App({
     source: FlowerAiSource;
     onClosed?: (outcome: { anySaved: boolean }) => void;
   } | null>(null);
+  const [drawerAiRefresh, setDrawerAiRefresh] = useState<{
+    flowerId: string;
+    seq: number;
+  } | null>(null);
   const [editorHistory, setEditorHistory] = useState<EditorHistoryState>(() =>
     createEmptyEditorHistory(),
   );
@@ -735,7 +739,21 @@ export function App({
           }}
           onDeletePhoto={store.deletePhoto}
           getPhotoUrl={store.getPhotoUrl}
-          onAskAi={store.askAi}
+          aiRefreshSignal={drawerAiRefresh}
+          onOpenFlowerAi={(flowerId) => {
+            setFlowerAiRequest(
+              (prev) =>
+                prev ?? {
+                  flowerIds: [flowerId],
+                  source: "drawer",
+                  onClosed: (outcome) => {
+                    if (outcome.anySaved) {
+                      setDrawerAiRefresh((curr) => ({ flowerId, seq: (curr?.seq ?? 0) + 1 }));
+                    }
+                  },
+                },
+            );
+          }}
           onFindBetterSpot={handleFindBetterSpot}
         />
       )}

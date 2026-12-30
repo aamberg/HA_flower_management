@@ -1,23 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { MockApiClient } from "../api/MockApiClient";
-import type { AiPlantResult, Flower } from "../api/types";
+import { normalizeHexColor } from "../api/status";
+import type { Flower } from "../api/types";
+import { PLANT_ARCHETYPES, POT_STYLES } from "../api/types";
+import { POT_COLOR_PRESETS } from "../components/editor/ColorPickerField";
 import {
-  clearAskAiSuggestedArchetype,
-  clearAskAiSuggestedName,
+  AI_DRAFT_FIELDS,
   commitSavedDraftFields,
   createFlowerDraftState,
-  createIdleAskAiState,
-  getAskAiView,
   RENAME_DRAFT_FIELDS,
-  rejectAskAiState,
   resetDraftFieldsFromFlower,
-  resolveAskAiState,
   resolveAutoWaterDetectionPayload,
   resolveDrawerEscapeAction,
   SETUP_DRAFT_FIELDS,
   setDraftFieldValue,
-  shouldShowArchetypeSuggestion,
-  startAskAiState,
   syncFlowerDraftState,
 } from "../components/plant/flowerDrawerState";
 import {
@@ -25,9 +21,6 @@ import {
   getDefaultPotColorHex,
   getPotStyleLabelKey,
 } from "../components/plant/PlantAppearancePicker";
-import { POT_COLOR_PRESETS } from "../components/editor/ColorPickerField";
-import { normalizeHexColor } from "../api/status";
-import { PLANT_ARCHETYPES, POT_STYLES } from "../api/types";
 import { createTranslator } from "../i18n";
 
 function makeFlower(overrides: Partial<Flower> = {}): Flower {
@@ -56,91 +49,6 @@ function makeFlower(overrides: Partial<Flower> = {}): Flower {
     ...overrides,
   };
 }
-
-const SAMPLE_AI_RESULT: AiPlantResult = {
-  identified_species: "Monstera deliciosa",
-  suggested_name: "Swiss Cheese Plant",
-  care_summary: "Bright indirect light.",
-  suggested_watering_interval_days: 8,
-};
-
-describe("AskAI keyed state machine", () => {
-  it("immediately hides Flower A loading/result state when viewing Flower B", () => {
-    const loadingA = startAskAiState("flower-a", 1);
-    expect(getAskAiView(loadingA, "flower-a")).toEqual({
-      askingAi: true,
-      aiError: null,
-      lastAiResult: null,
-    });
-    expect(getAskAiView(loadingA, "flower-b")).toEqual({
-      askingAi: false,
-      aiError: null,
-      lastAiResult: null,
-    });
-  });
-
-  it("ignores stale AskAI success and error responses after switching plants", () => {
-    const idleB = createIdleAskAiState("flower-b");
-
-    const afterStaleSuccess = resolveAskAiState(idleB, "flower-a", 1, "flower-b", SAMPLE_AI_RESULT);
-    expect(afterStaleSuccess).toBe(idleB);
-    expect(getAskAiView(afterStaleSuccess, "flower-b").lastAiResult).toBeNull();
-
-    const afterStaleError = rejectAskAiState(idleB, "flower-a", 1, "flower-b", "Network error");
-    expect(afterStaleError).toBe(idleB);
-    expect(getAskAiView(afterStaleError, "flower-b").aiError).toBeNull();
-  });
-
-  it("ignores stale request #1 even if user switches A -> B -> A before request #1 settles", () => {
-    // Request #1 started on A, user switched to B (reset), then back to A (idle)
-    const idleA = createIdleAskAiState("flower-a");
-    const afterStale = resolveAskAiState(idleA, "flower-a", 1, "flower-a", SAMPLE_AI_RESULT);
-    expect(afterStale).toBe(idleA);
-
-    // And if user started request #2 on A, request #1 must not overwrite it
-    const loadingA2 = startAskAiState("flower-a", 2);
-    const afterStaleOver2 = resolveAskAiState(
-      loadingA2,
-      "flower-a",
-      1,
-      "flower-a",
-      SAMPLE_AI_RESULT,
-    );
-    expect(afterStaleOver2).toBe(loadingA2);
-  });
-
-  it("applies matching AskAI result and clears suggested_name only for matching flower", () => {
-    const loading = startAskAiState("flower-a", 3);
-    const settled = resolveAskAiState(loading, "flower-a", 3, "flower-a", SAMPLE_AI_RESULT);
-    expect(getAskAiView(settled, "flower-a")).toEqual({
-      askingAi: false,
-      aiError: null,
-      lastAiResult: SAMPLE_AI_RESULT,
-    });
-
-    // Wrong flower ID is a no-op
-    expect(clearAskAiSuggestedName(settled, "flower-b")).toBe(settled);
-
-    const cleared = clearAskAiSuggestedName(settled, "flower-a");
-    expect(getAskAiView(cleared, "flower-a").lastAiResult?.suggested_name).toBeUndefined();
-    expect(getAskAiView(cleared, "flower-a").lastAiResult?.care_summary).toBe(
-      "Bright indirect light.",
-    );
-  });
-
-  it("transitions to idle on null result and error on matching rejection", () => {
-    const loading = startAskAiState("flower-a", 4);
-    const idle = resolveAskAiState(loading, "flower-a", 4, "flower-a", null);
-    expect(idle).toEqual({ status: "idle", flowerId: "flower-a" });
-
-    const errored = rejectAskAiState(loading, "flower-a", 4, "flower-a", "AI timeout");
-    expect(getAskAiView(errored, "flower-a")).toEqual({
-      askingAi: false,
-      aiError: "AI timeout",
-      lastAiResult: null,
-    });
-  });
-});
 
 describe("FlowerDetailsDrawer draft state", () => {
   it("preserves unsaved Setup and Rename drafts across background WS object-reference pushes", () => {
@@ -227,6 +135,50 @@ describe("FlowerDetailsDrawer draft state", () => {
     expect(afterCancelRename.dirtyFields.has("nfcTag")).toBe(true);
   });
 
+  it("resets only AI-owned draft fields on FlowerAiPopover save while preserving unrelated dirty Setup edits", () => {
+    const flower = makeFlower({
+      name: "Unknown Plant",
+      species: undefined,
+      watering_interval_days: 7,
+      plant_archetype: "broadleaf",
+    });
+    let state = createFlowerDraftState(flower);
+    state = setDraftFieldValue(state, "name", "Stale Name Draft");
+    state = setDraftFieldValue(state, "species", "Stale Species Draft");
+    state = setDraftFieldValue(state, "interval", "14");
+    state = setDraftFieldValue(state, "plantArchetype", "orchid");
+    // Unrelated Setup edits that must survive AI refresh
+    state = setDraftFieldValue(state, "nfcTag", "tag-unsaved");
+    state = setDraftFieldValue(state, "potColor", "#8ea18f");
+    state = setDraftFieldValue(state, "moistureThreshold", "22");
+
+    const aiSaved = makeFlower({
+      name: "Swiss Cheese Plant",
+      species: "Monstera deliciosa",
+      watering_interval_days: 9,
+      plant_archetype: "trailing",
+      updated_at: "2026-01-01T12:30:00Z",
+    });
+    const synced = syncFlowerDraftState(state, aiSaved);
+    const refreshed = resetDraftFieldsFromFlower(synced, aiSaved, AI_DRAFT_FIELDS);
+
+    expect(refreshed.values.name).toBe("Swiss Cheese Plant");
+    expect(refreshed.values.species).toBe("Monstera deliciosa");
+    expect(refreshed.values.interval).toBe("9");
+    expect(refreshed.values.plantArchetype).toBe("trailing");
+    expect(refreshed.dirtyFields.has("name")).toBe(false);
+    expect(refreshed.dirtyFields.has("species")).toBe(false);
+    expect(refreshed.dirtyFields.has("interval")).toBe(false);
+    expect(refreshed.dirtyFields.has("plantArchetype")).toBe(false);
+
+    expect(refreshed.values.nfcTag).toBe("tag-unsaved");
+    expect(refreshed.values.potColor).toBe("#8ea18f");
+    expect(refreshed.values.moistureThreshold).toBe("22");
+    expect(refreshed.dirtyFields.has("nfcTag")).toBe(true);
+    expect(refreshed.dirtyFields.has("potColor")).toBe(true);
+    expect(refreshed.dirtyFields.has("moistureThreshold")).toBe(true);
+  });
+
   it("tracks autoWaterDetection in Setup drafts and persists it via upsertFlower only when a moisture sensor is linked", async () => {
     expect(resolveAutoWaterDetectionPayload("", true)).toBe(false);
     expect(resolveAutoWaterDetectionPayload("   ", true)).toBe(false);
@@ -304,7 +256,7 @@ describe("FlowerDetailsDrawer Escape precedence", () => {
   });
 });
 
-describe("Plant appearance draft state, AskAI suggestion chip, and i18n", () => {
+describe("Plant appearance draft state and i18n", () => {
   it("extracts, preserves dirty appearance edits during WS sync, and commits saved values", () => {
     const base = makeFlower({
       plant_archetype: undefined,
@@ -347,52 +299,6 @@ describe("Plant appearance draft state, AskAI suggestion chip, and i18n", () => 
     expect(committed.values.plantArchetype).toBe("palm_fern");
     expect(committed.values.potStyle).toBe("raised_stand");
     expect(committed.values.potColor).toBe("#8ea18f");
-  });
-
-  it("reflects AskAI auto-applied archetype immediately when plant_archetype was unset", () => {
-    const unsetFlower = makeFlower({ plant_archetype: undefined });
-    const initialDraft = createFlowerDraftState(unsetFlower);
-    expect(initialDraft.values.plantArchetype).toBe("");
-
-    const aiAppliedFlower = makeFlower({
-      plant_archetype: "trailing",
-      updated_at: "2026-01-01T11:30:00Z",
-    });
-    const synced = syncFlowerDraftState(initialDraft, aiAppliedFlower);
-    expect(synced.values.plantArchetype).toBe("trailing");
-
-    // Chip is NOT shown because AskAI already auto-applied the matching archetype
-    const aiResult: AiPlantResult = {
-      ...SAMPLE_AI_RESULT,
-      suggested_archetype: "trailing",
-    };
-    expect(shouldShowArchetypeSuggestion(aiAppliedFlower, aiResult)).toBe(false);
-  });
-
-  it("shows and clears the 1-tap AskAI archetype suggestion chip only when manual archetype differs", () => {
-    const manualFlower = makeFlower({ plant_archetype: "orchid" });
-    const aiResult: AiPlantResult = {
-      ...SAMPLE_AI_RESULT,
-      suggested_archetype: "bushy_herb",
-    };
-
-    expect(shouldShowArchetypeSuggestion(manualFlower, null)).toBe(false);
-    expect(shouldShowArchetypeSuggestion(manualFlower, SAMPLE_AI_RESULT)).toBe(false);
-    expect(shouldShowArchetypeSuggestion(manualFlower, aiResult)).toBe(true);
-    expect(
-      shouldShowArchetypeSuggestion(makeFlower({ plant_archetype: "bushy_herb" }), aiResult),
-    ).toBe(false);
-
-    const loading = startAskAiState("flower-a", 7);
-    const settled = resolveAskAiState(loading, "flower-a", 7, "flower-a", aiResult);
-    // Wrong flower ID is a no-op
-    expect(clearAskAiSuggestedArchetype(settled, "flower-b")).toBe(settled);
-
-    const cleared = clearAskAiSuggestedArchetype(settled, "flower-a");
-    expect(getAskAiView(cleared, "flower-a").lastAiResult?.suggested_archetype).toBeUndefined();
-    expect(getAskAiView(cleared, "flower-a").lastAiResult?.care_summary).toBe(
-      "Bright indirect light.",
-    );
   });
 
   it("provides valid EN/DE labels for all archetypes, pot styles, and pot color presets", () => {
