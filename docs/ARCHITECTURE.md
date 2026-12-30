@@ -400,7 +400,9 @@ Structured JSON output requested from both `ai_task.generate_data` and direct AP
   "watering_notes": "Water thoroughly every 7-10 days; reduce in winter.",
   "soil_needs": "Well-draining aroid mix",
   "suggested_watering_interval_days": 7,
-  "photo_health_assessment": "Foliage appears vibrant with no visible yellowing or pests."
+  "suggested_archetype": "broadleaf",
+  "photo_health_assessment": "Foliage appears vibrant with no visible yellowing or pests.",
+  "analyzed_photo_id": "photo-uuid-when-a-photo-was-read"
 }
 ```
 
