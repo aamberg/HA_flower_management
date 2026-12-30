@@ -426,7 +426,7 @@ function buildCareInfoFromResult(
   }
 
   const careInfo: PlantCareInfo = {
-    summary: summary.slice(0, MAX_CARE_SUMMARY_LENGTH),
+    summary: summary.slice(0, MAX_CARE_SUMMARY_LENGTH).trim(),
     language,
     updated_at: nowIso,
     source: "ai",
@@ -473,21 +473,21 @@ export function buildApplyAiPayload(
     payload.analyzed_photo_id = analyzedPhotoId;
     const healthNote = normalizeTrimmed(result.photo_health_assessment);
     if (healthNote !== undefined) {
-      payload.ai_health_note = healthNote.slice(0, MAX_HEALTH_NOTE_LENGTH);
+      payload.ai_health_note = healthNote.slice(0, MAX_HEALTH_NOTE_LENGTH).trim();
     }
   }
 
   if (selection.name) {
     const trimmedName = normalizeTrimmed(result.suggested_name);
     if (trimmedName !== undefined) {
-      payload.name = trimmedName.slice(0, MAX_TEXT_FIELD_LENGTH);
+      payload.name = trimmedName.slice(0, MAX_TEXT_FIELD_LENGTH).trim();
     }
   }
 
   if (selection.species) {
     const trimmedSpecies = normalizeTrimmed(result.identified_species);
     if (trimmedSpecies !== undefined) {
-      payload.species = trimmedSpecies.slice(0, MAX_TEXT_FIELD_LENGTH);
+      payload.species = trimmedSpecies.slice(0, MAX_TEXT_FIELD_LENGTH).trim();
     }
   }
 

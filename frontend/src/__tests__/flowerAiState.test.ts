@@ -271,10 +271,35 @@ describe("requeueItemPriorityNext & progress counts", () => {
     expect(hasUnsavedOrPendingWork(session)).toBe(false);
 
     // Dismiss error f2 -> done stays 2, total stays 3
-    session = removeItem(session, "f2", { saved: true });
+    session = removeItem(session, "f2");
     expect(session.settledRemovedCount).toBe(2);
     expect(getProgressCounts(session)).toEqual({ done: 2, total: 3 });
     expect(session.items).toEqual([]);
+  });
+
+  it("keeps anySaved false when removing an error item with saved: true", () => {
+    let errSession = createInitialSession(["f1"], "drawer");
+    errSession = startNextQueuedItem(errSession, 1);
+    errSession = rejectItem(errSession, "f1", 1, "Failed");
+
+    const removed = removeItem(errSession, "f1", { saved: true });
+    expect(removed.anySaved).toBe(false);
+    expect(removed.settledRemovedCount).toBe(1);
+    expect(removed.items).toEqual([]);
+  });
+
+  it("advances queue immediately and leaves settledRemovedCount unchanged when removing an analyzing item", () => {
+    let session = createInitialSession(["f1", "f2"], "care");
+    session = startNextQueuedItem(session, 1);
+
+    session = removeItem(session, "f1");
+    expect(session.settledRemovedCount).toBe(0);
+    expect(getProgressCounts(session)).toEqual({ done: 0, total: 2 });
+
+    session = startNextQueuedItem(session, 2);
+    expect(itemAt(session, 0).flowerId).toBe("f2");
+    expect(itemAt(session, 0).phase).toEqual({ status: "analyzing", requestId: 2 });
+    expect(session.queue).toEqual([]);
   });
 
   it("tracks hasUnsavedOrPendingWork accurately across phases", () => {
@@ -549,5 +574,33 @@ describe("buildApplyAiPayload", () => {
     expect(() =>
       buildApplyAiPayload(makeFlower({ id: "f1" }), emptySummaryItem, "en", nowIso),
     ).toThrow();
+  });
+
+  it("trims trailing whitespace introduced by max-length truncation", () => {
+    const item = {
+      flowerId: "f1",
+      expanded: true,
+      phase: {
+        status: "finished" as const,
+        result: {
+          care_summary: `${"a".repeat(1999)} ${"b".repeat(20)}`,
+          suggested_name: `${"n".repeat(119)} ${"x".repeat(10)}`,
+          identified_species: `${"s".repeat(119)} ${"y".repeat(10)}`,
+          analyzed_photo_id: "photo-1",
+          photo_health_assessment: `${"h".repeat(499)} ${"z".repeat(10)}`,
+        },
+        selection: {
+          name: true,
+          species: true,
+          wateringIntervalDays: false,
+          plantArchetype: false,
+        },
+      },
+    };
+    const payload = buildApplyAiPayload(makeFlower({ id: "f1" }), item, "en", nowIso);
+    expect(payload.care_info.summary).toBe("a".repeat(1999));
+    expect(payload.name).toBe("n".repeat(119));
+    expect(payload.species).toBe("s".repeat(119));
+    expect(payload.ai_health_note).toBe("h".repeat(499));
   });
 });
