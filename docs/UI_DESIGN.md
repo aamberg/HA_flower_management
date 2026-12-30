@@ -1,6 +1,6 @@
 # Home Assistant Flower Management — UI/UX Design Specification
 
-> **Purpose**: Authoritative UI/UX design guide governing **v0.5.0 (UI/UX Overhaul)**, **v0.6.0 (Effortless Daily Care)**, and **v0.7.0 (Spatial Plant Intelligence)**—and all subsequent frontend work. Read alongside [AGENTS.md](../AGENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md) before modifying frontend views, layout chrome, or plant drawers.
+> **Purpose**: Authoritative UI/UX design guide governing **v0.5.0 (UI/UX Overhaul)**, **v0.6.0 (Effortless Daily Care)**, **v0.7.0 (Spatial Plant Intelligence)**, and **v0.8.5 (Flower AI Popover & Mass AI Action)**—and all subsequent frontend work. Read alongside [AGENTS.md](../AGENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md) before modifying frontend views, layout chrome, or plant drawers.
 
 ---
 
@@ -143,10 +143,42 @@ HA Flower Management serves both **Day-1 beginners** (3–5 plants, first floorp
 
 ---
 
-## 9. Release Alignment Map
+## 9. Flower AI Popover & Mass AI Action *(v0.8.5)*
+
+### Flower AI Accordion Popover
+![Flower AI Accordion Popover Mockup](assets/design/flower-ai-popover.jpg)
+
+- **No Automatic Saving**: Every AI call runs with `apply_care_info: false`. Returned care advice, climate targets, soil needs, and photo health notes are previewed separately inside the expanded accordion item and persisted **only** when the user clicks **`Save`**.
+- **Accordion Row States**:
+  - **Collapsed**: Rounded thumbnail on the left, plant name (+ muted room/zone subtitle), live status pill (`Queued`, `Analyzing...`, `Finished` / `Ready to review`, or `Failed`), and right-aligned collapse/expand chevron (**disabled** while `Queued` or `Analyzing...`, **enabled** once `Finished` or `Failed`).
+  - **Expanded**: Header repeats thumbnail, name, location, status pill, and collapse chevron; body displays each AI field cleanly separated (care summary, 2×2 light/watering/temperature/humidity tiles, soil, photo health note) plus **explicit opt-in checkboxes** for `suggested_name`, `identified_species`, `suggested_watering_interval_days`, and `suggested_archetype` (defaulting unchecked when overwriting an existing custom value; auto-checked when matching a user-supplied `Ask again` hint).
+  - **Item Footer**: **`Ask again`** (left, outlined violet AI button), **`Cancel`** (removes item without saving), and **`Save`** (solid Botanical Emerald; hidden on `Failed` items). Closing the last open item via **`Save`** or **`Cancel`** closes the popover and refreshes the Plant Details Drawer when opened from it.
+- **Sequential, Non-Interrupting Queue**: Only one flower analyzes at a time. Background completions update status and enable chevrons without auto-expanding or auto-collapsing anything (single-flower mode auto-expands only its own item when it completes). Failed items show an error status and automatically allow the queue to continue.
+- **Safe Dismissal**: Backdrop clicks are ignored. Clicking `×` or pressing `Esc` prompts confirmation whenever items are still queued, analyzing, or unsaved.
+- *Mockup note*: The concept image header reads `"1 of 3 analyzed"` with 2 finished rows and shows `"Kitchen Basil"` under Living Room; production UI computes counts strictly from live completed items and real room/zone assignments.
+
+### "Ask again" Sub-Popover
+![Ask again Sub-Popover Mockup](assets/design/flower-ai-ask-again.jpg)
+
+- Layered over the Flower AI popover with optional **Plant name** and **Guessed species** inputs prefilled from the previous hint or current plant values (never mutating the plant record before `Save`).
+- Submits hints strictly as temporary prompt context and re-queues the item **priority-next** (right after any currently in-flight call) without interrupting the active request. Pressing `Esc` closes only the sub-popover.
+
+### Care View Pill-Selector & Mass AI Action
+![Care View Mass AI Action Mockup with Right-Aligned Checkboxes](assets/design/care-mass-ai-action.jpg)
+
+- **Single Pill-Selector Dropdown**: Replaces the horizontal filter chip row in `Care` with one compact dropdown pill covering all care filters (`All Due`, `Overdue`, `Due Soon`, `Healthy`, `Snoozed`, `Quarantine`, `Unconfigured`) plus **`Mass AI Action (N)`** where `N` is the total number of plants in the current floor scope.
+- **No `Ask AI for All` in `Unconfigured`**: Batch AI analysis lives exclusively under **`Mass AI Action`**.
+- **Checkbox-Only Selection Mode**: Hides `Water`, `Still Moist`, `Fertilize`, and `Rotate` buttons. Renders **right-aligned** checkboxes in one vertical column—a Select-All checkbox (checked / indeterminate / unchecked) in each room/zone header and a toggle checkbox on every row (clicking anywhere on a row toggles it; plants without photos remain selectable with a `No photo` indicator).
+- **Bottom Action Bar**: Floating sticky bar displaying selection count, **`Clear selection`**, and **`Ask AI for selected (N)`** (bottom list padding prevents overlapping the last card).
+- *Mockup note*: The right-hand sidebar (`Placement Health` / `7-Day Forecast`) rendered in this mockup differs from the current implementation and is **out of scope** for v0.8.5—existing sidebar cards remain unchanged.
+
+---
+
+## 10. Release Alignment Map
 
 | Release | Milestone | Design Spec Elements Shipped |
 | --- | --- | --- |
 | **v0.5.0** | UI/UX Overhaul *(Frontend-only)* | Single-row TopBar + Floor Switcher popover, Mobile bottom tab bar, 3D Lens Switcher (`Overview \| Sun`), Care View v1 (Zone → Room → Unassigned grouping, `All Floors` default), Floating 2D Editor rail + auto-hiding Inspector + `Add Exact Room` popover, Tabbed Plant Details Drawer (`Overview \| Photos \| Setup`) + 92% mobile slide-up sheet, Direct drawer click in 3D `Overview`. |
 | **v0.6.0** | Effortless Daily Care | `Still Moist` snooze, `Water All Due` batch actions, `Watering Run` 3D lens (1-tap water + Undo toast), Pinned Milestone Photos + Before/After slider in `Photos` tab, NFC Tag binding in `Setup` tab, HA `todo` & `calendar` entities + global summary sensors. |
 | **v0.7.0** | Spatial Plant Intelligence | `Spot Finder` 3D lens (suitability heatmap + ranked pins), `Placement Health` card in Care view + warning banner in Plant Details header, Adaptive Seasonal Watering + Auto-Watering Detection in `Setup` tab & backend coordinator. |
+| **v0.8.5** | Flower AI Popover & Mass AI Action | Sequential non-interrupting `Flower AI` accordion popover with selective opt-in `Save` checkboxes, atomic `apply_ai_result` backend command (`analyzed_photo_id`-safe), `Ask again` priority-next sub-popover, `Care` view Pill-Selector dropdown, and `Mass AI Action` right-aligned checkbox selection mode with bottom action bar. |
