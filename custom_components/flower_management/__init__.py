@@ -15,9 +15,11 @@ from homeassistant.helpers import entity_registry as er
 
 from .ai_service import AiServiceError
 from .const import (
+    CARE_EVENT_TYPES,
     CONF_ENABLE_CALENDAR,
     CONF_ENABLE_TODO,
     DOMAIN,
+    MAX_CARE_NOTE_LENGTH,
     PANEL_ICON,
     PANEL_MODULE_NAME,
     PANEL_TITLE,
@@ -72,6 +74,7 @@ def _platforms_for_entry(entry: ConfigEntry) -> list[Platform]:
 
 
 SERVICE_WATER_FLOWER = "water_flower"
+SERVICE_LOG_CARE = "log_care"
 SERVICE_ASK_AI = "ask_ai"
 
 _STATIC_REGISTERED_KEY = f"{DOMAIN}_static_registered"
@@ -81,6 +84,14 @@ WATER_FLOWER_SCHEMA = vol.Schema(
     {
         vol.Required("flower_id"): vol.All(str, vol.Length(min=1, max=64)),
         vol.Optional("note"): vol.All(str, vol.Length(max=500)),
+    }
+)
+
+LOG_CARE_SCHEMA = vol.Schema(
+    {
+        vol.Required("flower_id"): vol.All(str, vol.Length(min=1, max=64)),
+        vol.Required("care_type"): vol.In(CARE_EVENT_TYPES),
+        vol.Optional("note"): vol.All(str, vol.Length(max=MAX_CARE_NOTE_LENGTH)),
     }
 )
 
@@ -159,6 +170,26 @@ def _register_services(hass: HomeAssistant) -> None:
             SERVICE_WATER_FLOWER,
             _handle_water_flower,
             schema=WATER_FLOWER_SCHEMA,
+        )
+
+    if not hass.services.has_service(DOMAIN, SERVICE_LOG_CARE):
+
+        async def _handle_log_care(call: ServiceCall) -> None:
+            coordinator = _get_active_coordinator(hass)
+            try:
+                await coordinator.async_log_care_event(
+                    flower_id=call.data["flower_id"],
+                    care_type=call.data["care_type"],
+                    note=call.data.get("note"),
+                )
+            except (KeyError, ValueError) as err:
+                raise HomeAssistantError(str(err)) from err
+
+        hass.services.async_register(
+            DOMAIN,
+            SERVICE_LOG_CARE,
+            _handle_log_care,
+            schema=LOG_CARE_SCHEMA,
         )
 
     if not hass.services.has_service(DOMAIN, SERVICE_ASK_AI):

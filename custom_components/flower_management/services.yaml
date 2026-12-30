@@ -17,6 +17,38 @@ water_flower:
       selector:
         text:
 
+log_care:
+  name: Log plant care event
+  description: Log a fertilize, rotate, repot, prune, or pest treatment event for a specific flower.
+  fields:
+    flower_id:
+      name: Flower ID
+      description: The unique ID of the flower.
+      required: true
+      example: "flower_monstera"
+      selector:
+        text:
+    care_type:
+      name: Care event type
+      description: Type of care event to record.
+      required: true
+      default: "fertilize"
+      selector:
+        select:
+          options:
+            - "fertilize"
+            - "rotate"
+            - "repot"
+            - "prune"
+            - "pest_treatment"
+    note:
+      name: Note
+      description: Optional note for this care event.
+      required: false
+      example: "Half-strength organic liquid fertilizer"
+      selector:
+        text:
+
 ask_ai:
   name: Ask AI for plant care
   description: Request AI care guidance and latest photo health assessment for a flower.

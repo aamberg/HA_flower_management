@@ -154,6 +154,26 @@ export type PlantArchetype =
 
 export type PotStyle = "classic" | "cylinder" | "ribbed" | "raised_stand";
 
+export type CareEventType =
+  | "fertilize"
+  | "rotate"
+  | "repot"
+  | "prune"
+  | "pest_treatment";
+
+export interface CareEvent {
+  id: string;
+  type: CareEventType;
+  timestamp: string;      // ISO 8601 UTC
+  note?: string;
+}
+
+export interface PestQuarantine {
+  active: boolean;
+  note?: string;
+  flagged_at?: string;    // ISO 8601 UTC
+}
+
 export interface Flower {
   id: string;
   floor_id: string;
@@ -180,6 +200,11 @@ export interface Flower {
   care_info: PlantCareInfo | null;
   sunlight_estimate?: PlantSunlightEstimate | null; // per-season daily direct sunlight in minutes (resets on move)
   snoozed_until?: string | null; // optional ISO 8601 UTC timestamp until which due/low-moisture alerts are snoozed
+  fertilize_interval_days?: number | null; // optional fertilizing interval in days (1..365)
+  fertilize_winter_pause?: boolean; // pause fertilizing during meteorological winter (default: true)
+  rotate_interval_days?: number | null; // optional rotation interval in days (1..365)
+  care_history?: CareEvent[]; // chronological non-watering care log; capped at latest 20 events
+  pest_quarantine?: PestQuarantine | null; // optional Pest/Quarantine flag & note
   created_at: string;     // ISO 8601 UTC
   updated_at: string;     // ISO 8601 UTC
 }
@@ -258,6 +283,20 @@ export interface PlaceableItem {
 ```typescript
 export type FlowerStatusState = "ok" | "due_soon" | "overdue" | "unknown";
 
+export type CareTaskStatusState =
+  | "ok"
+  | "due_soon"
+  | "overdue"
+  | "paused_winter"
+  | "unconfigured";
+
+export interface ComputedCareTaskStatus {
+  state: CareTaskStatusState;
+  last_at: string | null;
+  next_at: string | null;
+  hours_until: number | null;
+}
+
 export interface ComputedFlowerStatus {
   state: FlowerStatusState;
   reason: "schedule" | "low_moisture" | "snoozed" | "unconfigured";
@@ -270,6 +309,10 @@ export interface ComputedFlowerStatus {
   effective_interval_days?: number | null;
   adaptive_season?: "spring" | "summer" | "autumn" | "winter" | null;
   adaptive_climate_applied?: boolean;
+  fertilize_status?: ComputedCareTaskStatus;
+  rotate_status?: ComputedCareTaskStatus;
+  is_quarantined?: boolean;
+  quarantine_note?: string | null;
 }
 
 export interface ComputedRoomStatus {
@@ -298,12 +341,14 @@ export type ComputedZoneStatus = ComputedRoomStatus;
 | `flower_management/save_floorplan` | `{ floor_id, vertices, walls, rooms, zones?, north_angle_deg? }` | Saves floor geometry (preserving existing `zones` / `north_angle_deg` when omitted), recomputes `flower.room_id` & `flower.zone_id`, syncs room/zone HA entities, returns updated state |
 | `flower_management/floor/upsert` | `{ floor_id?, name, order?, wall_height_m?, wall_thickness_m?, north_angle_deg? }` | Creates/updates floor |
 | `flower_management/floor/delete` | `{ floor_id }` | Deletes floor (refuses if last remaining floor) |
-| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, height_m?, plant_archetype?, pot_style?, pot_color?, watering_interval_days?, adaptive_watering_enabled?, auto_water_detection_enabled?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info?, nfc_tag_id? }` | Creates/updates flower, computes `room_id`, enforces unique `nfc_tag_id` (max 128 chars), validates optional appearance fields, dynamically registers/updates HA entities |
+| `flower_management/flower/upsert` | `{ flower_id?, floor_id, name, species?, x, y, z?, diameter_m, height_m?, plant_archetype?, pot_style?, pot_color?, watering_interval_days?, adaptive_watering_enabled?, auto_water_detection_enabled?, due_soon_hours?, moisture_entity_id?, moisture_low_threshold?, care_info?, nfc_tag_id?, fertilize_interval_days?, fertilize_winter_pause?, rotate_interval_days?, pest_quarantine? }` | Creates/updates flower, computes `room_id`, enforces unique `nfc_tag_id` (max 128 chars), validates optional appearance & care lifecycle fields, dynamically registers/updates HA entities |
 | `flower_management/flower/delete` | `{ flower_id }` | Deletes flower, its photos, and removes HA entities |
 | `flower_management/placeable/upsert` | `{ placeable_id?, kind?, floor_id, catalog_id?, x, y, z?, rotation_rad?, width_m?, depth_m?, height_m?, color?, can_place_flowers?, can_wall_mount?, label?, metadata? }` | Creates/updates a placeable item (furniture/decoration/HA entity), auto-assigns `room_id`, broadcasts updated state |
 | `flower_management/placeable/delete` | `{ placeable_id }` | Deletes a placeable item and broadcasts updated state |
 | `flower_management/flower/water` | `{ flower_id, timestamp?, note? }` | Appends `WateringEvent`, clears `snoozed_until`, updates status & HA entities |
 | `flower_management/flower/unwater` | `{ flower_id, event_id }` | Removes a watering event (undo accidental click) |
+| `flower_management/flower/log_care` | `{ flower_id, care_type, timestamp?, note? }` | Appends a non-watering `CareEvent` (`fertilize` \| `rotate` \| `repot` \| `prune` \| `pest_treatment`, capped at 20), updates status & HA entities |
+| `flower_management/flower/delete_care_event` | `{ flower_id, event_id }` | Removes a non-watering `CareEvent` by ID |
 | `flower_management/flower/snooze` | `{ flower_id, days?: 1..30, clear?: boolean }` | Sets `snoozed_until = now + days` or clears it; broadcasts updated state |
 | `flower_management/flower/water_batch` | `{ flower_ids: string[], timestamp?, note? }` | Atomically waters multiple flowers (clearing `snoozed_until`) in a single persist/notify cycle; returns `{ watered: [{ flower_id, event_id }], ...state }` |
 | `flower_management/flower/unwater_batch` | `{ events: [{ flower_id, event_id }] }` | Atomically removes multiple watering events in a single persist/notify cycle (batch Undo) |
@@ -367,10 +412,10 @@ Execution order:
   - `sensor.flower_management_overdue_count`: numeric `MEASUREMENT` sensor reporting total overdue plants (`flower_ids`, `flower_names`).
   - `sensor.flower_management_due_soon_count`: numeric `MEASUREMENT` sensor reporting total due-soon plants (`flower_ids`, `flower_names`).
   - `sensor.flower_management_total_plants`: numeric `MEASUREMENT` sensor reporting total tracked plants (`overdue_count`, `due_soon_count`, `ok_count`, `unknown_count`, `snoozed_count`, `flower_ids`).
-  - `todo.flower_management_care`: native HA `TodoListEntity` (`UPDATE_TODO_ITEM`) exposing all currently `overdue` and `due_soon` plants as `NEEDS_ACTION` items; marking an item `COMPLETED` logs a watering event via `coordinator.async_water_flower(flower_id)`.
-  - `calendar.flower_management`: native HA `CalendarEntity` projecting all-day watering events across `[start_date, end_date]` from `next_water_at` and `watering_interval_days` (clamping overdue plants to today for their first occurrence).
+  - `todo.flower_management_care`: native HA `TodoListEntity` (`UPDATE_TODO_ITEM`) exposing all currently `overdue` and `due_soon` watering tasks plus due/overdue Fertilize (when not winter-paused) and Rotate tasks as `NEEDS_ACTION` items; marking an item `COMPLETED` logs the corresponding watering or care event.
+  - `calendar.flower_management`: native HA `CalendarEntity` projecting all-day watering, fertilizing (skipping winter months when `fertilize_winter_pause` is enabled), and rotation events across `[start_date, end_date]` (clamping overdue tasks to today for their first occurrence).
 - Per Flower (grouped under a HA Device or integration hub):
-  - `sensor.<flower_slug>_status`: state `ok | due_soon | overdue | unknown`, attributes: `flower_id`, `room_id`, `room_name`, `zone_id`, `zone_name`, `floor_id`, `species`, `last_watered_at`, `next_water_at`, `hours_until_water`, `watering_interval_days`, `moisture_entity_id`, `moisture_value`, `is_snoozed`, `snoozed_until`, `nfc_tag_id`, `ai_health_note`.
+  - `sensor.<flower_slug>_status`: state `ok | due_soon | overdue | unknown`, attributes: `flower_id`, `room_id`, `room_name`, `zone_id`, `zone_name`, `floor_id`, `species`, `last_watered_at`, `next_water_at`, `hours_until_water`, `watering_interval_days`, `moisture_entity_id`, `moisture_value`, `is_snoozed`, `snoozed_until`, `nfc_tag_id`, `ai_health_note`, `fertilize_status`, `next_fertilize_at`, `rotate_status`, `next_rotate_at`, `is_quarantined`, `quarantine_note`.
   - `button.<flower_slug>_water`: pressing logs a watering event immediately.
   - `image.<flower_slug>_latest`: serves the latest uploaded status photo (`content_type = "image/webp"`).
 - Per Room:
@@ -379,6 +424,7 @@ Execution order:
   - `sensor.<zone_slug>_flower_status`: state `overdue | due_soon | ok | empty` (worst severity among flowers in that zone), attributes: `zone_id`, `zone_name`, `floor_id`, `total_flowers`, `overdue_count`, `due_soon_count`, `ok_count`, `unknown_count`, `flower_ids`.
 - Services:
   - `flower_management.water_flower` (`flower_id`, optional `note`)
+  - `flower_management.log_care` (`flower_id`, `care_type`, optional `note`)
   - `flower_management.ask_ai` (`flower_id`, optional `language`)
 - Events:
   - Listens to Home Assistant `tag_scanned` events (updating in-memory `last_scanned_tag` in state payload for UI capture).

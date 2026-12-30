@@ -154,6 +154,38 @@ export const POT_STYLES = ["classic", "cylinder", "ribbed", "raised_stand"] as c
 
 export type PotStyle = (typeof POT_STYLES)[number];
 
+export const CARE_EVENT_TYPES = [
+  "fertilize",
+  "rotate",
+  "repot",
+  "prune",
+  "pest_treatment",
+] as const;
+
+export type CareEventType = (typeof CARE_EVENT_TYPES)[number];
+
+export interface CareEvent {
+  id: string;
+  type: CareEventType;
+  timestamp: string;
+  note?: string;
+}
+
+export interface PestQuarantine {
+  active: boolean;
+  note?: string;
+  flagged_at?: string;
+}
+
+export type CareTaskStatusState = "ok" | "due_soon" | "overdue" | "paused_winter" | "unconfigured";
+
+export interface ComputedCareTaskStatus {
+  state: CareTaskStatusState;
+  last_at: string | null;
+  next_at: string | null;
+  hours_until: number | null;
+}
+
 export interface Flower {
   id: string;
   floor_id: string;
@@ -187,6 +219,16 @@ export interface Flower {
   snoozed_until?: string | null;
   /** Optional Home Assistant NFC tag ID bound to this flower. */
   nfc_tag_id?: string | null;
+  /** Optional fertilizing interval in days (1..365). */
+  fertilize_interval_days?: number | null;
+  /** Pause fertilizing schedule during meteorological winter (default true). */
+  fertilize_winter_pause?: boolean;
+  /** Optional rotation interval in days (1..365). */
+  rotate_interval_days?: number | null;
+  /** Chronological non-watering care log (capped at latest 20 events). */
+  care_history?: CareEvent[];
+  /** Optional active Pest/Quarantine flag and note. */
+  pest_quarantine?: PestQuarantine | null;
   created_at: string;
   updated_at: string;
 }
@@ -283,6 +325,10 @@ export interface ComputedFlowerStatus {
   adaptive_factor?: number | null;
   adaptive_season?: AdaptiveSeason | null;
   adaptive_climate_applied?: boolean;
+  fertilize_status?: ComputedCareTaskStatus;
+  rotate_status?: ComputedCareTaskStatus;
+  is_quarantined?: boolean;
+  quarantine_note?: string | null;
 }
 
 export type RoomStatusState = "ok" | "due_soon" | "overdue" | "unknown" | "empty";
@@ -381,6 +427,10 @@ export interface UpsertFlowerInput {
   plant_archetype?: PlantArchetype | null;
   pot_style?: PotStyle | null;
   pot_color?: string | null;
+  fertilize_interval_days?: number | null;
+  fertilize_winter_pause?: boolean;
+  rotate_interval_days?: number | null;
+  pest_quarantine?: PestQuarantine | null;
 }
 
 export interface UpsertPlaceableInput {
@@ -404,6 +454,13 @@ export interface UpsertPlaceableInput {
 
 export interface WaterFlowerInput {
   flower_id: string;
+  timestamp?: string;
+  note?: string;
+}
+
+export interface LogCareEventInput {
+  flower_id: string;
+  care_type: CareEventType;
   timestamp?: string;
   note?: string;
 }

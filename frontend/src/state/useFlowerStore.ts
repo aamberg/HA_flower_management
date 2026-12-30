@@ -5,12 +5,14 @@ import type {
   AiPlantResult,
   AskAiInput,
   BinarySensorOption,
+  CareEvent,
   ClimateSensorKind,
   ClimateSensorOption,
   Floor,
   FloorBlueprint,
   Flower,
   FlowerManagementStatePayload,
+  LogCareEventInput,
   MoistureSensorOption,
   PlaceableItem,
   PlantPhoto,
@@ -62,6 +64,8 @@ export interface FlowerStore {
   deletePlaceable: (placeableId: string) => Promise<void>;
   waterFlower: (input: WaterFlowerInput) => Promise<void>;
   unwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
+  logCareEvent: (input: LogCareEventInput) => Promise<CareEvent | null>;
+  deleteCareEvent: (flowerId: string, eventId: string) => Promise<void>;
   snoozeFlower: (input: SnoozeFlowerInput) => Promise<Flower | null>;
   waterFlowersBatch: (input: WaterFlowersBatchInput) => Promise<WaterBatchEventRef[]>;
   unwaterFlowersBatch: (events: WaterBatchEventRef[]) => Promise<number>;
@@ -326,6 +330,38 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
 
+  const logCareEvent = useCallback(
+    async (input: LogCareEventInput): Promise<CareEvent | null> => {
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
+      try {
+        const result = await client.logCareEvent(input);
+        applyPayloadIfFresh(result, requestSeq);
+        clearErrorOnSuccess(opStart);
+        return result.event;
+      } catch (err) {
+        recordError(err);
+        return null;
+      }
+    },
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
+  );
+
+  const deleteCareEvent = useCallback(
+    async (flowerId: string, eventId: string) => {
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
+      try {
+        const payload = await client.deleteCareEvent(flowerId, eventId);
+        applyPayloadIfFresh(payload, requestSeq);
+        clearErrorOnSuccess(opStart);
+      } catch (err) {
+        recordError(err);
+      }
+    },
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
+  );
+
   const snoozeFlower = useCallback(
     async (input: SnoozeFlowerInput): Promise<Flower | null> => {
       const opStart = errorTrackerRef.current.beginOperation();
@@ -580,6 +616,8 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     deletePlaceable,
     waterFlower,
     unwaterFlower,
+    logCareEvent,
+    deleteCareEvent,
     snoozeFlower,
     waterFlowersBatch,
     unwaterFlowersBatch,

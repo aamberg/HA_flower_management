@@ -20,12 +20,6 @@ from .const import (
     BLUEPRINT_MIN_OFFSET_M,
     BLUEPRINT_MIN_OPACITY,
     BLUEPRINT_VALID_ROTATIONS,
-    CARE_HUMIDITY_MAX_PCT,
-    CARE_HUMIDITY_MIN_PCT,
-    CARE_TEMP_MAX_LOWER_C,
-    CARE_TEMP_MAX_UPPER_C,
-    CARE_TEMP_MIN_LOWER_C,
-    CARE_TEMP_MIN_UPPER_C,
     COORD_PRECISION,
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_FLOOR_ID,
@@ -38,6 +32,7 @@ from .const import (
     DEFAULT_PLACEABLE_WIDTH_M,
     DEFAULT_WALL_HEIGHT_M,
     DEFAULT_WALL_THICKNESS_M,
+    MAX_CARE_HISTORY_PER_FLOWER,
     MAX_FLOWER_HEIGHT_M,
     MAX_MILESTONE_LABEL_LENGTH,
     MAX_NFC_TAG_ID_LENGTH,
@@ -56,6 +51,13 @@ from .const import (
     WATERING_EVENT_SOURCES,
 )
 from .status import format_iso_utc, parse_iso_datetime
+from .storage_care import (
+    _clamp_optional_float,
+    normalize_care_event,
+    normalize_care_info,
+    normalize_pest_quarantine,
+    normalize_positive_interval,
+)
 
 _HEX_COLOR_RE = re.compile(r"^#(?:([0-9a-fA-F]{3})|([0-9a-fA-F]{6}))$")
 
@@ -105,73 +107,6 @@ def _normalize_optional_entity_id(value: Any) -> str | None:
 
 
 _VALID_LIGHT_LEVELS = frozenset(PLANT_LIGHT_LEVELS)
-
-
-def _clamp_optional_float(value: Any, low: float, high: float, digits: int = 1) -> float | None:
-    """Return a finite float clamped to [low, high], or None when absent/invalid."""
-    if value is None or isinstance(value, bool):
-        return None
-    try:
-        num = float(value)
-    except (TypeError, ValueError):
-        return None
-    if not math.isfinite(num):
-        return None
-    clamped = max(low, min(high, num))
-    return round(clamped, digits) if digits > 0 else float(round(clamped))
-
-
-def normalize_care_info(value: Any) -> dict[str, Any] | None:
-    """Normalize optional PlantCareInfo including structured light/climate needs."""
-    if not isinstance(value, dict):
-        return None
-    normalized = deepcopy(value)
-
-    raw_light = normalized.get("light_level")
-    if isinstance(raw_light, str):
-        cleaned_light = raw_light.strip().lower().replace("-", "_").replace(" ", "_")
-        if cleaned_light in _VALID_LIGHT_LEVELS:
-            normalized["light_level"] = cleaned_light
-        else:
-            normalized.pop("light_level", None)
-    else:
-        normalized.pop("light_level", None)
-
-    temp_min = _clamp_optional_float(
-        normalized.get("temp_min_c"), CARE_TEMP_MIN_LOWER_C, CARE_TEMP_MIN_UPPER_C, digits=1
-    )
-    temp_max = _clamp_optional_float(
-        normalized.get("temp_max_c"), CARE_TEMP_MAX_LOWER_C, CARE_TEMP_MAX_UPPER_C, digits=1
-    )
-    if temp_min is not None and temp_max is not None and temp_min > temp_max:
-        temp_min, temp_max = temp_max, temp_min
-    if temp_min is not None:
-        normalized["temp_min_c"] = temp_min
-    else:
-        normalized.pop("temp_min_c", None)
-    if temp_max is not None:
-        normalized["temp_max_c"] = temp_max
-    else:
-        normalized.pop("temp_max_c", None)
-
-    hum_min = _clamp_optional_float(
-        normalized.get("humidity_min_pct"), CARE_HUMIDITY_MIN_PCT, CARE_HUMIDITY_MAX_PCT, digits=0
-    )
-    hum_max = _clamp_optional_float(
-        normalized.get("humidity_max_pct"), CARE_HUMIDITY_MIN_PCT, CARE_HUMIDITY_MAX_PCT, digits=0
-    )
-    if hum_min is not None and hum_max is not None and hum_min > hum_max:
-        hum_min, hum_max = hum_max, hum_min
-    if hum_min is not None:
-        normalized["humidity_min_pct"] = int(hum_min)
-    else:
-        normalized.pop("humidity_min_pct", None)
-    if hum_max is not None:
-        normalized["humidity_max_pct"] = int(hum_max)
-    else:
-        normalized.pop("humidity_max_pct", None)
-
-    return normalized
 
 
 def _normalize_sunlight_estimate(value: Any) -> dict[str, Any] | None:
@@ -591,6 +526,28 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
     pot_color = normalize_hex_color(flower.get("pot_color"))
     if pot_color is not None:
         normalized["pot_color"] = pot_color
+    fert_interval = normalize_positive_interval(flower.get("fertilize_interval_days"))
+    if fert_interval is not None:
+        normalized["fertilize_interval_days"] = fert_interval
+    if "fertilize_winter_pause" in flower:
+        normalized["fertilize_winter_pause"] = bool(flower["fertilize_winter_pause"])
+    elif fert_interval is not None:
+        normalized["fertilize_winter_pause"] = True
+    rot_interval = normalize_positive_interval(flower.get("rotate_interval_days"))
+    if rot_interval is not None:
+        normalized["rotate_interval_days"] = rot_interval
+    raw_care_history = flower.get("care_history")
+    if isinstance(raw_care_history, list):
+        cleaned_care = [
+            item
+            for raw_item in raw_care_history
+            if isinstance(raw_item, dict) and (item := normalize_care_event(raw_item)) is not None
+        ]
+        if cleaned_care:
+            normalized["care_history"] = cleaned_care[-MAX_CARE_HISTORY_PER_FLOWER:]
+    quarantine = normalize_pest_quarantine(flower.get("pest_quarantine"))
+    if quarantine is not None:
+        normalized["pest_quarantine"] = quarantine
     return normalized
 
 
