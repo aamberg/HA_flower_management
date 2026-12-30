@@ -400,9 +400,12 @@ Structured JSON output requested from both `ai_task.generate_data` and direct AP
   "watering_notes": "Water thoroughly every 7-10 days; reduce in winter.",
   "soil_needs": "Well-draining aroid mix",
   "suggested_watering_interval_days": 7,
+  "suggested_archetype": "broadleaf",
   "photo_health_assessment": "Foliage appears vibrant with no visible yellowing or pests."
 }
 ```
+
+> Note: `analyzed_photo_id` is **not** requested from the AI provider; `coordinator_plants_ai.py` appends it server-side to the returned `AiPlantResult` strictly when a photo file was resolved and read for analysis.
 
 Execution order:
 1. If user configured a direct provider override in Options Flow (Gemini API key or OpenAI-compatible base URL + API key + model), use it.
