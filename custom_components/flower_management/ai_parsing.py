@@ -321,7 +321,9 @@ def build_plant_prompt(
         if isinstance(sunlight.get("light_level"), str):
             sunlight_ctx["light_level"] = sunlight["light_level"]
         context_obj["estimated_daily_sunlight"] = sunlight_ctx
-    context_json = json.dumps(context_obj, ensure_ascii=False)
+    context_json = (
+        json.dumps(context_obj, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+    )
 
     return (
         "You are an expert indoor houseplant botanist. "

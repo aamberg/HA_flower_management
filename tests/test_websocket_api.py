@@ -1484,7 +1484,7 @@ async def test_ws_flower_apply_ai_result_atomic_and_photo_targeted(
     assert f4["watering_interval_days"] == 6.5
     assert f4["plant_archetype"] == "trailing"
 
-    # 5. Explicitly passing species=None clears it
+    # 5. Explicitly passing species=None or blank string clears it; blank ai_health_note is a no-op
     res5 = await dispatch_ws_command(
         hass,
         ws_connection,
@@ -1494,10 +1494,41 @@ async def test_ws_flower_apply_ai_result_atomic_and_photo_targeted(
             "flower_id": "f_ai",
             "care_info": care_info,
             "species": None,
+            "ai_health_note": "   ",
+            "analyzed_photo_id": "photo_old",
         },
     )
     assert res5["success"] is True
     assert "species" not in res5["result"]["flower"]
+    assert res5["result"]["flower"]["photos"][0]["ai_health_note"] == "Note for old photo."
+
+    res6 = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 976,
+            "type": f"{DOMAIN}/flower/apply_ai_result",
+            "flower_id": "f_ai",
+            "care_info": care_info,
+            "species": "Monstera adansonii",
+        },
+    )
+    assert res6["success"] is True
+    assert res6["result"]["flower"]["species"] == "Monstera adansonii"
+
+    res7 = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 977,
+            "type": f"{DOMAIN}/flower/apply_ai_result",
+            "flower_id": "f_ai",
+            "care_info": care_info,
+            "species": "   ",
+        },
+    )
+    assert res7["success"] is True
+    assert "species" not in res7["result"]["flower"]
 
     assert await async_unload_entry(hass, config_entry) is True
 
@@ -1571,18 +1602,19 @@ async def test_ws_flower_apply_ai_result_validation_errors_no_partial_mutation(
     assert missing["success"] is False
     assert missing["error"]["code"] == "not_found"
 
-    # Over-long hint_name on flower/ask_ai is rejected
-    with pytest.raises(vol.Invalid):
-        await dispatch_ws_command(
-            hass,
-            ws_connection,
-            {
-                "id": 996,
-                "type": f"{DOMAIN}/flower/ask_ai",
-                "flower_id": "f_guard",
-                "hint_name": "h" * 121,
-            },
-        )
+    # Over-long hint_name / hint_species on flower/ask_ai are rejected
+    for hint_key in ("hint_name", "hint_species"):
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 996,
+                    "type": f"{DOMAIN}/flower/ask_ai",
+                    "flower_id": "f_guard",
+                    hint_key: "h" * 121,
+                },
+            )
 
     # Direct coordinator validation raises ValueError without mutating flower
     with pytest.raises(ValueError, match="name"):
