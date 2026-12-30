@@ -32,6 +32,15 @@ import { AutoWateredTodayBar } from "./AutoWateredTodayBar";
 import { getAutoWateredTodayItems } from "./careAutoWatered";
 import { CareFilterSelector } from "./CareFilterSelector";
 import { CareForecastCard } from "./CareForecastCard";
+import { CareMassAiGroupList } from "./CareMassAiGroupList";
+import {
+  collectOrderedSelectedIds,
+  pruneMassAiSelection,
+  resolveMassAiSelectionAfterClose,
+  toggleGroupMassAiSelection,
+  toggleMassAiSelection,
+} from "./massAiSelection";
+import { MassAiSelectionBar } from "./MassAiSelectionBar";
 import { PlacementHealthCard } from "./PlacementHealthCard";
 import {
   computeCareFilterCounts,
@@ -63,6 +72,10 @@ export interface CareViewProps {
   onDeleteCareEvent: (flowerId: string, eventId: string) => Promise<void>;
   onOpenFlowerDetails: (flowerId: string) => void;
   onFindBetterSpot?: (flowerId: string) => void;
+  onStartMassAi?: (
+    flowerIds: string[],
+    options: { onClosed: (outcome: { anySaved: boolean }) => void },
+  ) => void;
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
 }
 
@@ -178,9 +191,11 @@ export function CareView({
   onDeleteCareEvent,
   onOpenFlowerDetails,
   onFindBetterSpot,
+  onStartMassAi,
   getPhotoUrl,
 }: CareViewProps) {
   const [filter, setFilter] = useState<CareFilter>("all_due");
+  const [selectedMassAiIds, setSelectedMassAiIds] = useState<Set<string>>(() => new Set());
   const [wateringIds, setWateringIds] = useState<Record<string, boolean>>({});
   const [snoozingIds, setSnoozingIds] = useState<Record<string, boolean>>({});
   const [busyCareTasks, setBusyCareTasks] = useState<Record<string, boolean>>({});
@@ -253,6 +268,36 @@ export function CareView({
       setFilter("all_due");
     }
   }, [filter, counts.unknown, counts.quarantine]);
+
+  // Prune selections outside active floor scope or deleted flowers.
+  useEffect(() => {
+    setSelectedMassAiIds((prev) => {
+      if (prev.size === 0) return prev;
+      const validIds = new Set(scopedFlowers.map((flower) => flower.id));
+      return pruneMassAiSelection(prev, validIds);
+    });
+  }, [scopedFlowers]);
+
+  const handleFilterChange = (nextFilter: CareFilter) => {
+    if (nextFilter !== "mass_ai") {
+      setSelectedMassAiIds((prev) => (prev.size === 0 ? prev : new Set()));
+    } else if (toast) {
+      dismissToast();
+    }
+    setFilter(nextFilter);
+  };
+
+  const handleStartMassAi = () => {
+    if (!onStartMassAi) return;
+    const orderedIds = collectOrderedSelectedIds(groups, selectedMassAiIds);
+    if (orderedIds.length === 0) return;
+    onStartMassAi(orderedIds, {
+      onClosed: ({ anySaved }) => {
+        if (!mountedRef.current) return;
+        setSelectedMassAiIds((prev) => resolveMassAiSelectionAfterClose(prev, anySaved));
+      },
+    });
+  };
 
   const groups = useMemo(
     () =>
@@ -451,7 +496,7 @@ export function CareView({
             </div>
           </header>
 
-          <CareFilterSelector t={t} value={filter} counts={counts} onChange={setFilter} />
+          <CareFilterSelector t={t} value={filter} counts={counts} onChange={handleFilterChange} />
 
           {!isMassAiMode && (
             <AutoWateredTodayBar
@@ -469,6 +514,21 @@ export function CareView({
               <h2>{isDueFilter ? t("care.allCaughtUp") : t("care.emptyFilterTitle")}</h2>
               <p>{isDueFilter ? t("care.allCaughtUpHint") : emptyHint}</p>
             </section>
+          ) : isMassAiMode ? (
+            <CareMassAiGroupList
+              t={t}
+              groups={groups}
+              selectedIds={selectedMassAiIds}
+              thumbUrls={thumbUrls}
+              hasFloatingBar={selectedMassAiIds.size > 0}
+              formatStatusBadge={(status) => formatStatusBadge(t, status)}
+              onToggleFlower={(flowerId) =>
+                setSelectedMassAiIds((prev) => toggleMassAiSelection(prev, flowerId))
+              }
+              onToggleGroup={(groupIds) =>
+                setSelectedMassAiIds((prev) => toggleGroupMassAiSelection(prev, groupIds))
+              }
+            />
           ) : (
             <div className="fm-careview-groups">
               {groups.map((group) => {
@@ -712,7 +772,16 @@ export function CareView({
         </aside>
       </div>
 
-      {toast && (
+      {isMassAiMode && (
+        <MassAiSelectionBar
+          t={t}
+          selectedCount={selectedMassAiIds.size}
+          onClear={() => setSelectedMassAiIds(new Set())}
+          onAskAi={handleStartMassAi}
+        />
+      )}
+
+      {!isMassAiMode && toast && (
         <div className="fm-careview-toast" role="status" aria-live="polite">
           <CheckCircle2 size={16} className="fm-careview-toast-icon" aria-hidden="true" />
           <span className="fm-careview-toast-msg">{toastMessage}</span>
