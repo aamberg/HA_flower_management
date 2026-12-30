@@ -11,6 +11,7 @@ import type {
 } from "./api/types";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { TopBar } from "./components/TopBar";
+import { BackupDialog } from "./components/backup/BackupDialog";
 import { CareView } from "./components/care/CareView";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { StarterChecklistCard } from "./components/editor/StarterChecklistCard";
@@ -114,6 +115,7 @@ export function App({
   const [starterDismissed, setStarterDismissed] = useState(false);
   const [openBlueprintSignal, setOpenBlueprintSignal] = useState(0);
   const [blueprintPopoverOpen, setBlueprintPopoverOpen] = useState(false);
+  const [backupDialogOpen, setBackupDialogOpen] = useState(false);
   const [editorHistory, setEditorHistory] = useState<EditorHistoryState>(() =>
     createEmptyEditorHistory(),
   );
@@ -513,6 +515,7 @@ export function App({
         onToggleTheme={onToggleTheme}
         language={language}
         onToggleLanguage={onToggleLanguage}
+        onOpenBackup={() => setBackupDialogOpen(true)}
       />
 
       {store.error && store.state && (
@@ -720,6 +723,17 @@ export function App({
           getPhotoUrl={store.getPhotoUrl}
           onAskAi={store.askAi}
           onFindBetterSpot={handleFindBetterSpot}
+        />
+      )}
+      {backupDialogOpen && store.state && (
+        <BackupDialog
+          t={t}
+          data={store.state.data}
+          flowerStatuses={store.state.flower_statuses}
+          activeFloor={store.activeFloor}
+          onExportBackup={store.exportBackup}
+          onImportBackup={store.importBackup}
+          onClose={() => setBackupDialogOpen(false)}
         />
       )}
       <MobileBottomNav
