@@ -597,10 +597,12 @@ export function CareView({
                                     className="fm-btn fm-btn-secondary fm-careview-task-btn"
                                     disabled={isFertilizing}
                                     aria-busy={isFertilizing}
+                                    aria-label={t("care.fertilizeAction")}
+                                    title={t("care.fertilizeAction")}
                                     onClick={() => void handleLogQuickCareTask(flower, "fertilize")}
                                   >
                                     <FlaskConical size={13} aria-hidden="true" />
-                                    <span>
+                                    <span className="fm-careview-action-label-desktop">
                                       {isFertilizing
                                         ? t("care.fertilizing")
                                         : t("care.fertilizeAction")}
@@ -613,10 +615,12 @@ export function CareView({
                                     className="fm-btn fm-btn-secondary fm-careview-task-btn"
                                     disabled={isRotating}
                                     aria-busy={isRotating}
+                                    aria-label={t("care.rotateAction")}
+                                    title={t("care.rotateAction")}
                                     onClick={() => void handleLogQuickCareTask(flower, "rotate")}
                                   >
                                     <RotateCw size={13} aria-hidden="true" />
-                                    <span>
+                                    <span className="fm-careview-action-label-desktop">
                                       {isRotating ? t("care.rotating") : t("care.rotateAction")}
                                     </span>
                                   </button>
@@ -627,11 +631,16 @@ export function CareView({
                                     className="fm-btn fm-btn-secondary fm-careview-snooze-btn"
                                     disabled={isSnoozing || isWatering}
                                     aria-busy={isSnoozing}
+                                    aria-label={t("care.stillMoist2d")}
+                                    title={t("care.stillMoist2d")}
                                     onClick={() => void handleSnooze(flower.id, 2)}
                                   >
                                     <Clock size={13} aria-hidden="true" />
-                                    <span>
+                                    <span className="fm-careview-action-label-desktop">
                                       {isSnoozing ? t("care.snoozing") : t("care.stillMoist2d")}
+                                    </span>
+                                    <span className="fm-careview-action-label-mobile">
+                                      {isSnoozing ? "…" : t("care.stillMoist2dShort")}
                                     </span>
                                   </button>
                                 )}
@@ -641,10 +650,12 @@ export function CareView({
                                     className="fm-btn fm-btn-secondary fm-careview-snooze-btn"
                                     disabled={isSnoozing || isWatering}
                                     aria-busy={isSnoozing}
+                                    aria-label={t("care.unsnooze")}
+                                    title={t("care.unsnooze")}
                                     onClick={() => void handleUnsnooze(flower.id)}
                                   >
                                     <RotateCcw size={13} aria-hidden="true" />
-                                    <span>
+                                    <span className="fm-careview-action-label-desktop">
                                       {isSnoozing ? t("care.unsnoozing") : t("care.unsnooze")}
                                     </span>
                                   </button>

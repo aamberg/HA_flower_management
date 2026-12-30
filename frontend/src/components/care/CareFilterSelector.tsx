@@ -202,7 +202,7 @@ export function CareFilterSelector({ t, value, counts, onChange }: CareFilterSel
         closeMenu(true);
         break;
       case "Tab":
-        closeMenu(false);
+        closeMenu(true);
         break;
       case "Enter":
       case " ": {
@@ -318,7 +318,7 @@ export function CareFilterSelector({ t, value, counts, onChange }: CareFilterSel
             aria-label={t("care.filterMenuAria")}
           >
             {optionGroups.primary.map((option, index) => renderOption(option, index))}
-            <div className="fm-care-filter-divider" role="separator" />
+            <div className="fm-care-filter-divider" role="presentation" aria-hidden="true" />
             {renderOption(optionGroups.massAi, optionGroups.primary.length)}
           </div>
         )}
