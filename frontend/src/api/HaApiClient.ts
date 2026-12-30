@@ -1,6 +1,7 @@
 import type { ApiClient } from "./ApiClient";
 import type {
   AiPlantResult,
+  ApplyAiResultInput,
   AskAiInput,
   BackupEnvelope,
   BinarySensorOption,
@@ -651,12 +652,38 @@ export class HaApiClient implements ApiClient {
   }
 
   async askAi(input: AskAiInput): Promise<AiPlantResult> {
-    return this.hass.callWS<AiPlantResult>({
+    const payload: Record<string, unknown> = {
       type: `${DOMAIN}/flower/ask_ai`,
       flower_id: input.flower_id,
       language: input.language,
       apply_care_info: input.apply_care_info ?? true,
-    });
+    };
+    const hintName = typeof input.hint_name === "string" ? input.hint_name.trim() : "";
+    if (hintName) payload.hint_name = hintName;
+    const hintSpecies = typeof input.hint_species === "string" ? input.hint_species.trim() : "";
+    if (hintSpecies) payload.hint_species = hintSpecies;
+    return this.hass.callWS<AiPlantResult>(payload);
+  }
+
+  async applyAiResult(
+    input: ApplyAiResultInput,
+  ): Promise<{ flower: Flower } & FlowerManagementStatePayload> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/flower/apply_ai_result`,
+      flower_id: input.flower_id,
+      care_info: input.care_info,
+    };
+    if (input.ai_health_note !== undefined) payload.ai_health_note = input.ai_health_note;
+    if (input.analyzed_photo_id !== undefined) {
+      payload.analyzed_photo_id = input.analyzed_photo_id;
+    }
+    if (input.name !== undefined) payload.name = input.name;
+    if (input.species !== undefined) payload.species = input.species;
+    if (input.watering_interval_days !== undefined) {
+      payload.watering_interval_days = input.watering_interval_days;
+    }
+    if (input.plant_archetype !== undefined) payload.plant_archetype = input.plant_archetype;
+    return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(payload);
   }
 
   async exportBackup(input: ExportBackupInput = {}): Promise<{ backup: BackupEnvelope }> {

@@ -40611,6 +40611,7 @@ function lI({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 		]
 	});
 }
+new Set(nj);
 // src/api/mock/seedData.ts
 function uI(e) {
 	let t = [];
@@ -47936,12 +47937,14 @@ function uH(e) {
 		} catch (e) {
 			throw Error(pP(e));
 		}
-		let r = _.current.beginOperation(), i = g.current.beginRequest();
-		try {
-			let t = await e.getState();
-			C(t, i), x(r);
-		} catch (e) {
-			b(e);
+		if (t.apply_care_info !== !1) {
+			let t = _.current.beginOperation(), n = g.current.beginRequest();
+			try {
+				let r = await e.getState();
+				C(r, n), x(t);
+			} catch (e) {
+				b(e);
+			}
 		}
 		return n;
 	}, [
@@ -47949,7 +47952,19 @@ function uH(e) {
 		C,
 		x,
 		b
-	]), oe = y.useCallback(async (t) => e.exportBackup(t), [e]), se = y.useCallback(async (t) => {
+	]), oe = y.useCallback(async (t) => {
+		let n = _.current.beginOperation(), r = g.current.beginRequest(), i;
+		try {
+			i = await e.applyAiResult(t);
+		} catch (e) {
+			throw Error(pP(e));
+		}
+		return C(i, r), x(n), i.flower;
+	}, [
+		e,
+		C,
+		x
+	]), se = y.useCallback(async (t) => e.exportBackup(t), [e]), H = y.useCallback(async (t) => {
 		let n = await e.importBackup(t);
 		if (n.applied && !t.dry_run) {
 			let t = g.current.beginRequest();
@@ -47966,7 +47981,7 @@ function uH(e) {
 		e,
 		C,
 		b
-	]), H = y.useCallback(() => e.listMoistureSensors(), [e]), U = y.useCallback((t) => e.listClimateSensors(t), [e]), ce = y.useCallback(() => e.listOpeningSensors(), [e]), W = y.useMemo(() => !t || !f ? null : t.data.floors.find((e) => e.id === f) ?? null, [t, f]), G = y.useMemo(() => !t || !f ? [] : Object.values(t.data.flowers).filter((e) => e.floor_id === f).sort((e, t) => e.name.localeCompare(t.name)), [t, f]), le = y.useMemo(() => !t || !f ? [] : Object.values(t.data.placeables ?? {}).filter((e) => e.floor_id === f), [t, f]);
+	]), U = y.useCallback(() => e.listMoistureSensors(), [e]), ce = y.useCallback((t) => e.listClimateSensors(t), [e]), W = y.useCallback(() => e.listOpeningSensors(), [e]), G = y.useMemo(() => !t || !f ? null : t.data.floors.find((e) => e.id === f) ?? null, [t, f]), le = y.useMemo(() => !t || !f ? [] : Object.values(t.data.flowers).filter((e) => e.floor_id === f).sort((e, t) => e.name.localeCompare(t.name)), [t, f]), ue = y.useMemo(() => !t || !f ? [] : Object.values(t.data.placeables ?? {}).filter((e) => e.floor_id === f), [t, f]);
 	return {
 		state: t,
 		loadState: r,
@@ -47977,9 +47992,9 @@ function uH(e) {
 		startedEmpty: l,
 		activeFloorId: f,
 		setActiveFloorId: p,
-		activeFloor: W,
-		activeFloorFlowers: G,
-		activeFloorPlaceables: le,
+		activeFloor: G,
+		activeFloorFlowers: le,
+		activeFloorPlaceables: ue,
 		refresh: w,
 		saveFloorplan: T,
 		upsertFloor: E,
@@ -48004,11 +48019,12 @@ function uH(e) {
 		updateBlueprint: re,
 		deleteBlueprint: ie,
 		askAi: ae,
-		exportBackup: oe,
-		importBackup: se,
-		listMoistureSensors: H,
-		listClimateSensors: U,
-		listOpeningSensors: ce
+		applyAiResult: oe,
+		exportBackup: se,
+		importBackup: H,
+		listMoistureSensors: U,
+		listClimateSensors: ce,
+		listOpeningSensors: W
 	};
 }
 // src/App.tsx
@@ -48778,12 +48794,23 @@ var fH = "flower_management", pH = class {
 		n && (this.revokeBlueprintObjectUrl(n), this.floorBlueprintIds.delete(e));
 	}
 	async askAi(e) {
-		return this.hass.callWS({
+		let t = {
 			type: `${fH}/flower/ask_ai`,
 			flower_id: e.flower_id,
 			language: e.language,
 			apply_care_info: e.apply_care_info ?? !0
-		});
+		}, n = typeof e.hint_name == "string" ? e.hint_name.trim() : "";
+		n && (t.hint_name = n);
+		let r = typeof e.hint_species == "string" ? e.hint_species.trim() : "";
+		return r && (t.hint_species = r), this.hass.callWS(t);
+	}
+	async applyAiResult(e) {
+		let t = {
+			type: `${fH}/flower/apply_ai_result`,
+			flower_id: e.flower_id,
+			care_info: e.care_info
+		};
+		return e.ai_health_note !== void 0 && (t.ai_health_note = e.ai_health_note), e.analyzed_photo_id !== void 0 && (t.analyzed_photo_id = e.analyzed_photo_id), e.name !== void 0 && (t.name = e.name), e.species !== void 0 && (t.species = e.species), e.watering_interval_days !== void 0 && (t.watering_interval_days = e.watering_interval_days), e.plant_archetype !== void 0 && (t.plant_archetype = e.plant_archetype), this.hass.callWS(t);
 	}
 	async exportBackup(e = {}) {
 		let t = { type: `${fH}/export_backup` };
