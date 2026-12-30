@@ -380,25 +380,7 @@
   margin-top: 4px;
 }
 
-/* Care View — Quarantine filter chip, inline lifecycle pills & quick buttons */
-.fm-careview-chip-quarantine:not(.fm-careview-chip-active) {
-  border-color: color-mix(in srgb, #9333ea 45%, var(--fm-divider));
-  color: #7e22ce;
-  background: color-mix(in srgb, #9333ea 8%, var(--fm-surface));
-}
-
-.fm-root[data-theme="dark"] .fm-careview-chip-quarantine:not(.fm-careview-chip-active) {
-  color: #d8b4fe;
-  border-color: color-mix(in srgb, #a855f7 48%, var(--fm-divider));
-  background: color-mix(in srgb, #9333ea 16%, var(--fm-surface));
-}
-
-.fm-careview-chip-quarantine.fm-careview-chip-active {
-  background: #9333ea;
-  border-color: #9333ea;
-  color: #ffffff;
-}
-
+/* Care View — Inline lifecycle pills & quick buttons */
 .fm-care-pill-quarantine {
   display: inline-flex;
   align-items: center;

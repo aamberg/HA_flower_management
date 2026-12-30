@@ -7,7 +7,7 @@ import type {
 } from "../../api/types";
 
 export type CareFilter =
-  "all_due" | "overdue" | "due_soon" | "ok" | "snoozed" | "quarantine" | "unknown";
+  "all_due" | "overdue" | "due_soon" | "ok" | "snoozed" | "quarantine" | "unknown" | "mass_ai";
 export type CareGroupKind = "zone" | "room" | "unassigned";
 
 export interface CareFilterCounts {
@@ -18,6 +18,7 @@ export interface CareFilterCounts {
   snoozed: number;
   quarantine: number;
   unknown: number;
+  mass_ai: number;
 }
 
 export interface CareBadgeCounts {
@@ -162,6 +163,7 @@ export function computeCareFilterCounts(
     snoozed: 0,
     quarantine: 0,
     unknown: 0,
+    mass_ai: flowers.length,
   };
   for (const flower of flowers) {
     const status = flowerStatuses[flower.id];
@@ -195,6 +197,9 @@ export function matchesCareFilter(
   isSnoozed = false,
   status?: ComputedFlowerStatus,
 ): boolean {
+  if (filter === "mass_ai") {
+    return true;
+  }
   if (filter === "quarantine") {
     return Boolean(status?.is_quarantined);
   }
@@ -393,14 +398,21 @@ export function groupFlowersForCare({
     });
   }
 
+  const isMassAi = filter === "mass_ai";
   const groups = Array.from(groupMap.values());
   for (const group of groups) {
-    group.items.sort(compareCareItems);
+    if (isMassAi) {
+      group.items.sort((a, b) => a.flower.name.localeCompare(b.flower.name));
+    } else {
+      group.items.sort(compareCareItems);
+    }
   }
 
   groups.sort((a, b) => {
-    const urgencyDiff = groupUrgencyRank(a) - groupUrgencyRank(b);
-    if (urgencyDiff !== 0) return urgencyDiff;
+    if (!isMassAi) {
+      const urgencyDiff = groupUrgencyRank(a) - groupUrgencyRank(b);
+      if (urgencyDiff !== 0) return urgencyDiff;
+    }
 
     const kindDiff = kindRank(a.kind) - kindRank(b.kind);
     if (kindDiff !== 0) return kindDiff;

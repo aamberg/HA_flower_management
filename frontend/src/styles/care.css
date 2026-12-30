@@ -217,52 +217,6 @@
   color: var(--fm-text-muted);
 }
 
-.fm-careview-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.fm-careview-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--fm-divider);
-  background: var(--fm-surface);
-  color: var(--fm-text-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    background 0.14s ease,
-    border-color 0.14s ease,
-    color 0.14s ease;
-}
-
-.fm-careview-chip:hover {
-  border-color: var(--fm-emerald);
-  color: var(--fm-text);
-}
-
-.fm-careview-chip-active {
-  background: var(--fm-emerald);
-  border-color: var(--fm-emerald);
-  color: var(--fm-emerald-contrast);
-}
-
-.fm-careview-chip-active:hover {
-  color: var(--fm-emerald-contrast);
-  filter: brightness(1.06);
-}
-
-.fm-careview-chip-count {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.9;
-}
-
 /* Collapsed Auto-Watered Today bar */
 .fm-care-autowatered {
   border-radius: 12px;
@@ -588,6 +542,10 @@
   flex-shrink: 0;
 }
 
+.fm-careview-action-label-mobile {
+  display: none;
+}
+
 .fm-careview-snooze-btn {
   flex-shrink: 0;
   display: inline-flex;
@@ -710,9 +668,11 @@
   }
 
   .fm-careview-row {
+    position: relative;
     padding: 10px 12px;
     gap: 10px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    align-items: center;
   }
 
   .fm-care-autowatered-toggle {
@@ -724,12 +684,57 @@
   }
 
   .fm-careview-row-main {
-    flex-basis: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .fm-careview-row-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .fm-careview-row-title-line,
+  .fm-careview-row-meta {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .fm-careview-row-title {
+    flex-shrink: 0;
+  }
+
+  .fm-careview-row-species,
+  .fm-careview-row-hint {
+    white-space: nowrap;
   }
 
   .fm-careview-row-actions {
-    width: 100%;
+    position: absolute;
+    right: 12px;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    width: auto;
+    gap: 6px;
+    align-items: center;
     justify-content: flex-end;
+    padding-left: 6px;
+    background: var(--fm-surface);
+  }
+
+  .fm-careview-row-actions::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -20px;
+    width: 20px;
+    background: linear-gradient(to right, transparent, var(--fm-surface));
+    pointer-events: none;
   }
 
   .fm-careview-thumb {
@@ -737,9 +742,20 @@
     height: 40px;
   }
 
+  .fm-careview-snooze-btn,
+  .fm-careview-task-btn,
   .fm-careview-water-btn {
-    padding: 7px 11px;
-    font-size: 12px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .fm-careview-action-label-desktop {
+    display: none;
+  }
+
+  .fm-careview-action-label-mobile {
+    display: inline;
   }
 
   .fm-careview-toast {
