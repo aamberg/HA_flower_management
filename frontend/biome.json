@@ -95,7 +95,6 @@
         "src/components/editor/EditorToolbar.tsx",
         "src/components/editor/InspectorPanel.tsx",
         "src/components/editor/useEditorInteractions.ts",
-        "src/components/plant/FlowerDetailsDrawer.tsx",
         "src/components/plant/PhotoTimeline.tsx",
         "src/components/plant/flowerDetailsHelpers.ts",
         "src/components/three/FloorplanMeshBuilder.ts",
