@@ -36,6 +36,7 @@ from .const import (
 )
 from .coordinator_floorplan import _CoordinatorFloorplanMixin
 from .coordinator_plants import _CoordinatorPlantsMixin
+from .coordinator_plants_ai import _CoordinatorPlantsAiMixin
 from .coordinator_sensors import (
     _CoordinatorSensorMixin,
     _is_in_auto_water_cooldown,
@@ -74,6 +75,7 @@ class FlowerManagementCoordinator(
     _CoordinatorSensorMixin,
     _CoordinatorFloorplanMixin,
     _CoordinatorPlantsMixin,
+    _CoordinatorPlantsAiMixin,
 ):
     """Manage Flower Management state, persistence, moisture tracking, and broadcasts."""
 

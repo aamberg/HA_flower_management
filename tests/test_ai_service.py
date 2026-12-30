@@ -896,3 +896,148 @@ async def test_gemini_ignores_stale_openai_base_url_and_is_local(hass: Any) -> N
     assert "high demand" in str(exc_503_en.value).lower()
     assert "\n\nHint: High demand spikes are usually temporary." in str(exc_503_en.value)
     assert '"status"' not in str(exc_503_en.value)
+
+
+def test_build_plant_prompt_sanitizes_and_includes_optional_hints() -> None:
+    from custom_components.flower_management.ai_service import build_plant_prompt
+
+    flower = {
+        "name": "Mystery Plant",
+        "species": "Original species",
+        "watering_interval_days": 7,
+        "watering_history": [],
+    }
+    long_name = "A\r\n\t\x00\x07\x1f\x7f" + ("x" * 150)
+    prompt = build_plant_prompt(
+        flower=flower,
+        room_name="Living Room",
+        language="en",
+        has_photo=True,
+        hint_name=long_name,
+        hint_species="Monstera\n\x00deliciosa\x7f",
+    )
+    start = prompt.rindex("<plant_context>") + len("<plant_context>")
+    end = prompt.rindex("</plant_context>")
+    ctx = json.loads(prompt[start:end])
+
+    assert ctx["user_hint_name"] == ("A   " + "x" * 116)
+    assert len(ctx["user_hint_name"]) == 120
+    assert ctx["user_hint_species"] == "Monstera deliciosa"
+    assert all(ord(ch) >= 32 and ord(ch) != 127 for ch in ctx["user_hint_name"])
+    assert all(ord(ch) >= 32 and ord(ch) != 127 for ch in ctx["user_hint_species"])
+    # Original flower dict is never mutated
+    assert flower["name"] == "Mystery Plant"
+    assert flower["species"] == "Original species"
+
+    # Empty or control-char-only hints are omitted cleanly
+    empty_prompt = build_plant_prompt(
+        flower=flower,
+        room_name="Living Room",
+        language="en",
+        has_photo=False,
+        hint_name="  \r\n\x00\x1f\x7f  ",
+        hint_species=None,
+    )
+    empty_ctx = json.loads(
+        empty_prompt[
+            empty_prompt.rindex("<plant_context>") + len("<plant_context>") : empty_prompt.rindex(
+                "</plant_context>"
+            )
+        ]
+    )
+    assert "user_hint_name" not in empty_ctx
+    assert "user_hint_species" not in empty_ctx
+
+
+async def test_ask_ai_returns_analyzed_photo_id_forwards_hints_and_respects_apply_flag(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    captured_prompts: list[str] = []
+    coordinator = await _setup_flower_with_photo(hass, config_entry)
+    original_photo_id = coordinator.data["flowers"]["f_monstera"]["photos"][0]["id"]
+
+    async def _fake_generate_data(call: Any) -> dict[str, Any]:
+        captured_prompts.append(str(call.data["instructions"]))
+        return {
+            "data": {
+                "identified_species": "Monstera adansonii",
+                "suggested_name": "Swiss Cheese Plant",
+                "care_summary": "Bright indirect light; keep slightly moist.",
+                "photo_health_assessment": "Healthy fenestrated leaves.",
+            }
+        }
+
+    hass.services.async_register("ai_task", "generate_data", _fake_generate_data)
+
+    # 1. apply_care_info=False with hints: returns analyzed_photo_id, forwards hints, persists nothing
+    ws_res = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 501,
+            "type": f"{DOMAIN}/flower/ask_ai",
+            "flower_id": "f_monstera",
+            "language": "en",
+            "apply_care_info": False,
+            "hint_name": "Kitchen\nMonstera",
+            "hint_species": "Monstera adansonii",
+        },
+    )
+    assert ws_res["success"] is True
+    assert ws_res["result"]["analyzed_photo_id"] == original_photo_id
+    assert '"user_hint_name": "Kitchen Monstera"' in captured_prompts[0]
+    assert '"user_hint_species": "Monstera adansonii"' in captured_prompts[0]
+
+    flower_after_dry = coordinator.data["flowers"]["f_monstera"]
+    assert flower_after_dry["care_info"] is None
+    assert flower_after_dry["name"] == "My Custom Monstera"
+    assert flower_after_dry["species"] == "Monstera deliciosa"
+    assert "ai_health_note" not in flower_after_dry["photos"][0]
+
+    # 2. In-flight new photo upload does NOT get overwritten by ai_health_note when apply_care_info=True
+    newer_photo: dict[str, Any] = {}
+
+    async def _fake_generate_with_concurrent_upload(call: Any) -> dict[str, Any]:
+        nonlocal newer_photo
+        uploaded = await coordinator.photo_store.async_save_photo(
+            hass, "f_monstera", _make_jpeg_bytes()
+        )
+        newer_photo = await coordinator.async_add_photo("f_monstera", uploaded)
+        return {
+            "data": {
+                "care_summary": "Updated summary.",
+                "photo_health_assessment": "Note for original photo only.",
+            }
+        }
+
+    hass.services.async_register("ai_task", "generate_data", _fake_generate_with_concurrent_upload)
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_ASK_AI,
+        {"flower_id": "f_monstera", "language": "en"},
+        blocking=True,
+    )
+    photos = coordinator.data["flowers"]["f_monstera"]["photos"]
+    assert len(photos) == 2
+    assert photos[0]["id"] == original_photo_id
+    assert photos[0]["ai_health_note"] == "Note for original photo only."
+    assert photos[1]["id"] == newer_photo["id"]
+    assert "ai_health_note" not in photos[1]
+
+    # 3. Direct async_update_care_info without analyzed_photo_id falls back to photos[-1]
+    await coordinator.async_update_care_info(
+        "f_monstera",
+        {
+            "summary": "Fallback note test.",
+            "language": "en",
+            "updated_at": "2026-12-30T10:00:00Z",
+            "source": "ai",
+        },
+        ai_health_note="Fallback latest photo note.",
+    )
+    assert (
+        coordinator.data["flowers"]["f_monstera"]["photos"][-1]["ai_health_note"]
+        == "Fallback latest photo note."
+    )
