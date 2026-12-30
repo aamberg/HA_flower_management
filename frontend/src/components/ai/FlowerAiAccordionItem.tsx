@@ -2,7 +2,6 @@ import {
   AlertCircle,
   CheckCircle2,
   ChevronDown,
-  ChevronUp,
   Droplet,
   Droplets,
   FileText,
@@ -446,70 +445,78 @@ export function FlowerAiAccordionItem({
         <div className="fm-ai-item-right">
           {renderStatusPill(phase, isExpanded, t)}
           <span
-            className={`fm-ai-chevron${!isSettled ? " fm-ai-chevron-disabled" : ""}`}
+            className={`fm-ai-chevron${isExpanded ? " fm-ai-chevron-expanded" : ""}${!isSettled ? " fm-ai-chevron-disabled" : ""}`}
             aria-hidden="true"
           >
-            {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+            <ChevronDown size={18} />
           </span>
         </div>
       </button>
 
-      {isExpanded && phase.status === "finished" && (
-        <FinishedItemBody
-          flower={flower}
-          result={phase.result}
-          selection={phase.selection}
-          saving={saving}
-          saveError={saveError}
-          t={t}
-          onToggleField={onToggleField}
-        />
-      )}
-
-      {isExpanded && phase.status === "error" && (
-        <div className="fm-ai-item-body">
-          <div className="fm-ai-error-box" role="alert">
-            <AlertCircle size={16} aria-hidden="true" />
-            <div>
-              <strong>{t("plant.flowerAi.errorTitle")}</strong>
-              <p>{phase.message}</p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isExpanded && (
-        <div className="fm-ai-item-footer">
-          <button
-            type="button"
-            className="fm-ai-btn fm-ai-btn-ask-outline"
-            disabled={saving}
-            onClick={() => onOpenAskAgain(flower.id)}
-          >
-            <Sparkles size={14} aria-hidden="true" />
-            <span>{t("plant.flowerAi.askAgain")}</span>
-          </button>
-
-          <div className="fm-ai-footer-right">
-            <button
-              type="button"
-              className="fm-ai-btn fm-ai-btn-cancel"
-              disabled={saving}
-              onClick={() => onCancel(flower.id)}
-            >
-              {t("plant.flowerAi.cancel")}
-            </button>
+      {isSettled && (
+        <div
+          className={`fm-ai-collapse${isExpanded ? " is-expanded" : ""}`}
+          aria-hidden={!isExpanded}
+          inert={!isExpanded || undefined}
+        >
+          <div className="fm-ai-collapse-inner">
             {phase.status === "finished" && (
+              <FinishedItemBody
+                flower={flower}
+                result={phase.result}
+                selection={phase.selection}
+                saving={saving}
+                saveError={saveError}
+                t={t}
+                onToggleField={onToggleField}
+              />
+            )}
+
+            {phase.status === "error" && (
+              <div className="fm-ai-item-body">
+                <div className="fm-ai-error-box" role="alert">
+                  <AlertCircle size={16} aria-hidden="true" />
+                  <div>
+                    <strong>{t("plant.flowerAi.errorTitle")}</strong>
+                    <p>{phase.message}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="fm-ai-item-footer">
               <button
                 type="button"
-                className="fm-ai-btn fm-ai-btn-save"
+                className="fm-ai-btn fm-ai-btn-ask-outline"
                 disabled={saving}
-                onClick={() => onSave(flower.id)}
+                onClick={() => onOpenAskAgain(flower.id)}
               >
-                {saving && <Loader2 size={14} className="fm-spin" aria-hidden="true" />}
-                <span>{saving ? t("plant.flowerAi.saving") : t("plant.flowerAi.save")}</span>
+                <Sparkles size={14} aria-hidden="true" />
+                <span>{t("plant.flowerAi.askAgain")}</span>
               </button>
-            )}
+
+              <div className="fm-ai-footer-right">
+                <button
+                  type="button"
+                  className="fm-ai-btn fm-ai-btn-cancel"
+                  disabled={saving}
+                  onClick={() => onCancel(flower.id)}
+                >
+                  {t("plant.flowerAi.cancel")}
+                </button>
+                {phase.status === "finished" && (
+                  <button
+                    type="button"
+                    className="fm-ai-btn fm-ai-btn-save"
+                    disabled={saving}
+                    onClick={() => onSave(flower.id)}
+                  >
+                    {saving && <Loader2 size={14} className="fm-spin" aria-hidden="true" />}
+                    <span>{saving ? t("plant.flowerAi.saving") : t("plant.flowerAi.save")}</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}

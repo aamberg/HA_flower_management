@@ -194,11 +194,14 @@
   gap: 12px;
   padding: 12px 16px;
   border: none;
+  border-bottom: 1px solid transparent;
   background: transparent;
   color: var(--fm-text);
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s ease;
+  transition:
+    background 0.16s cubic-bezier(0.4, 0, 0.2, 1),
+    border-bottom-color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .fm-ai-item-header:hover:not(:disabled) {
@@ -211,7 +214,7 @@
 
 .fm-ai-item-expanded .fm-ai-item-header {
   background: color-mix(in srgb, var(--fm-surface-elevated) 55%, var(--fm-surface));
-  border-bottom: 1px solid var(--fm-divider);
+  border-bottom-color: var(--fm-divider);
 }
 
 .fm-ai-thumb {
@@ -305,10 +308,51 @@
   align-items: center;
   justify-content: center;
   color: var(--fm-text-muted);
+  transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.fm-ai-chevron-expanded {
+  transform: rotate(180deg);
 }
 
 .fm-ai-chevron-disabled {
   opacity: 0.4;
+}
+
+/* Smooth CSS grid-row collapse/expand animation */
+.fm-ai-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0.26s;
+}
+
+.fm-ai-collapse.is-expanded {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1) 0.04s,
+    visibility 0s linear 0s;
+}
+
+.fm-ai-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fm-ai-item-header,
+  .fm-ai-chevron,
+  .fm-ai-collapse,
+  .fm-ai-collapse.is-expanded {
+    transition: none;
+  }
 }
 
 /* Expanded item body */
