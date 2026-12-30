@@ -117,6 +117,7 @@ describe("careGrouping", () => {
       snoozed: 0,
       quarantine: 0,
       unknown: 1,
+      mass_ai: 6,
     });
   });
 
@@ -145,6 +146,7 @@ describe("careGrouping", () => {
       snoozed: 2,
       quarantine: 0,
       unknown: 1,
+      mass_ai: 6,
     });
 
     const dueGroups = groupFlowersForCare({
@@ -334,6 +336,7 @@ describe("careGrouping", () => {
       snoozed: 1, // p5
       quarantine: 2, // p2, p5
       unknown: 0,
+      mass_ai: 6,
     });
 
     const badge = computeCareBadgeCounts(flowers, lifecycleStatuses);
@@ -383,5 +386,78 @@ describe("careGrouping", () => {
       "p2",
       "p5",
     ]);
+  });
+
+  it("includes every scoped plant in mass_ai mode sorted by Zone -> Room -> Unassigned then name", () => {
+    const extraFlowers = [
+      ...flowers,
+      makeFlower("p7", "Aloe", "f1", "r_living", null),
+      makeFlower("p8", "Snake Plant", "f1", null, null),
+    ];
+    const mixedStatuses: Record<string, ComputedFlowerStatus> = {
+      ...statuses,
+      p2: {
+        ...makeStatus("ok", 48),
+        reason: "snoozed",
+        is_snoozed: true,
+        snoozed_until: "2026-12-31T12:00:00.000Z",
+      },
+      p4: {
+        ...makeStatus("overdue", -30),
+        is_quarantined: true,
+      },
+      p7: makeStatus("ok", 200),
+      p8: makeStatus("unknown", null),
+    };
+
+    const allFloorsCounts = computeCareFilterCounts(extraFlowers, mixedStatuses);
+    expect(allFloorsCounts.mass_ai).toBe(8);
+
+    const floorOneCounts = computeCareFilterCounts(
+      extraFlowers.filter((f) => f.floor_id === "f1"),
+      mixedStatuses,
+    );
+    expect(floorOneCounts.mass_ai).toBe(7);
+
+    const massAiGroups = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: null,
+      flowers: extraFlowers,
+      flowerStatuses: mixedStatuses,
+      filter: "mass_ai",
+      unassignedLabel: "Unassigned",
+    });
+
+    // Zones alphabetically (Balcony, Window Nook) -> Rooms alphabetically (Bedroom, Kitchen, Living Room) -> Unassigned
+    expect(massAiGroups.map((g) => g.title)).toEqual([
+      "Balcony",
+      "Window Nook",
+      "Bedroom",
+      "Kitchen",
+      "Living Room",
+      "Unassigned",
+    ]);
+
+    const living = massAiGroups.find((g) => g.key === "room:f1:r_living");
+    // Snoozed "Fiddle Leaf" and healthy "Aloe" sorted alphabetically
+    expect(living?.items.map((item) => item.flower.name)).toEqual(["Aloe", "Fiddle Leaf"]);
+
+    const unassigned = massAiGroups.find((g) => g.key === "unassigned:f1");
+    // Unknown plants included and sorted alphabetically
+    expect(unassigned?.items.map((item) => item.flower.name)).toEqual([
+      "Patio Olive",
+      "Snake Plant",
+    ]);
+
+    const singleFloorMassAi = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: "f1",
+      flowers: extraFlowers,
+      flowerStatuses: mixedStatuses,
+      filter: "mass_ai",
+      unassignedLabel: "Unassigned",
+    });
+    expect(singleFloorMassAi.flatMap((g) => g.items)).toHaveLength(7);
+    expect(singleFloorMassAi.some((g) => g.title === "Bedroom")).toBe(false);
   });
 });

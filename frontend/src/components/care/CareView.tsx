@@ -30,6 +30,7 @@ import type {
 import type { Translator } from "../../i18n";
 import { AutoWateredTodayBar } from "./AutoWateredTodayBar";
 import { getAutoWateredTodayItems } from "./careAutoWatered";
+import { CareFilterSelector } from "./CareFilterSelector";
 import { CareForecastCard } from "./CareForecastCard";
 import { PlacementHealthCard } from "./PlacementHealthCard";
 import {
@@ -243,12 +244,15 @@ export function CareView({
     [floors, selectedFloorId, flowers, t],
   );
 
-  // If the user was viewing Unconfigured and all items became configured, fall back cleanly.
+  // If the user was viewing Unconfigured or Quarantine and its count drops to zero, fall back cleanly.
   useEffect(() => {
-    if (filter === "unknown" && counts.unknown === 0) {
+    if (
+      (filter === "unknown" && counts.unknown === 0) ||
+      (filter === "quarantine" && counts.quarantine === 0)
+    ) {
       setFilter("all_due");
     }
-  }, [filter, counts.unknown]);
+  }, [filter, counts.unknown, counts.quarantine]);
 
   const groups = useMemo(
     () =>
@@ -411,28 +415,8 @@ export function CareView({
     }
   };
 
-  const chips: Array<{ id: CareFilter; label: string; count: number; className?: string }> = [
-    { id: "all_due", label: t("care.filterAllDue"), count: counts.all_due },
-    { id: "overdue", label: t("care.filterOverdue"), count: counts.overdue },
-    { id: "due_soon", label: t("care.filterDueSoon"), count: counts.due_soon },
-    { id: "ok", label: t("care.filterHealthy"), count: counts.ok },
-    { id: "snoozed", label: t("care.filterSnoozed"), count: counts.snoozed },
-    {
-      id: "quarantine",
-      label: t("care.filterQuarantine"),
-      count: counts.quarantine,
-      className: counts.quarantine > 0 ? "fm-careview-chip-quarantine" : undefined,
-    },
-  ];
-  if (counts.unknown > 0) {
-    chips.push({
-      id: "unknown",
-      label: t("care.filterUnconfigured"),
-      count: counts.unknown,
-    });
-  }
-
   const isDueFilter = filter === "all_due" || filter === "overdue" || filter === "due_soon";
+  const isMassAiMode = filter === "mass_ai";
   const emptyHint =
     filter === "snoozed"
       ? t("care.emptySnoozedHint")
@@ -467,32 +451,17 @@ export function CareView({
             </div>
           </header>
 
-          <div className="fm-careview-chips" role="tablist" aria-label={t("care.filtersAria")}>
-            {chips.map((chip) => {
-              const active = filter === chip.id;
-              return (
-                <button
-                  key={chip.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={`fm-careview-chip ${chip.className ?? ""} ${active ? "fm-careview-chip-active" : ""}`}
-                  onClick={() => setFilter(chip.id)}
-                >
-                  <span>{chip.label}</span>
-                  <span className="fm-careview-chip-count">{chip.count}</span>
-                </button>
-              );
-            })}
-          </div>
+          <CareFilterSelector t={t} value={filter} counts={counts} onChange={setFilter} />
 
-          <AutoWateredTodayBar
-            t={t}
-            language={language}
-            items={autoWateredTodayItems}
-            onOpenFlowerDetails={onOpenFlowerDetails}
-            onUnwaterFlower={onUnwaterFlower}
-          />
+          {!isMassAiMode && (
+            <AutoWateredTodayBar
+              t={t}
+              language={language}
+              items={autoWateredTodayItems}
+              onOpenFlowerDetails={onOpenFlowerDetails}
+              onUnwaterFlower={onUnwaterFlower}
+            />
+          )}
 
           {groups.length === 0 ? (
             <section className="fm-careview-empty">
