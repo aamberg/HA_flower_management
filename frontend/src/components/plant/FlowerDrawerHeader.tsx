@@ -48,9 +48,8 @@ export interface FlowerDrawerHeaderProps {
   onToggleSnoozeMenu: () => void;
   onSnoozeOption: (days: number) => Promise<void>;
   onClearSnooze: () => Promise<void>;
-  askingAi: boolean;
   aiAvailable: boolean;
-  onAskAi: () => Promise<void>;
+  onAskAi: () => void;
   isQuarantined: boolean;
   quarantineNote: string | null;
   onLogTreatment: () => Promise<CareEvent | null>;
@@ -182,7 +181,6 @@ export function FlowerDrawerHeader({
   onToggleSnoozeMenu,
   onSnoozeOption,
   onClearSnooze,
-  askingAi,
   aiAvailable,
   onAskAi,
   isQuarantined,
@@ -347,16 +345,12 @@ export function FlowerDrawerHeader({
         <button
           type="button"
           className="fm-btn-ai fm-drawer-action-ai"
-          disabled={askingAi || !aiAvailable}
+          disabled={!aiAvailable}
           title={aiAvailable ? t("plant.askAi") : t("plant.aiUnavailable")}
-          onClick={() => void onAskAi()}
+          onClick={onAskAi}
         >
-          {askingAi ? (
-            <Loader2 size={14} className="fm-spin" aria-hidden="true" />
-          ) : (
-            <Sparkles size={14} aria-hidden="true" />
-          )}
-          <span>{askingAi ? t("plant.askingAi") : t("plant.askAi")}</span>
+          <Sparkles size={14} aria-hidden="true" />
+          <span>{t("plant.askAi")}</span>
         </button>
       </div>
 

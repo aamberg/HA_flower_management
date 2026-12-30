@@ -314,8 +314,10 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 8px 10px;
+  min-height: 34px;
+  padding: 6px 8px;
   border-radius: 10px;
+  font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
 }

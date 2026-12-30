@@ -40,11 +40,8 @@ export interface FlowerOverviewTabProps {
   calculatingSun: boolean;
   onCalculateSunlight: () => Promise<void>;
   onFindBetterSpot?: (flowerId: string) => void;
-  suggestedInterval: number | null;
-  onApplySuggestedInterval: (days: number) => Promise<void>;
-  askingAi: boolean;
   aiAvailable: boolean;
-  onAskAi: () => Promise<void>;
+  onAskAi: () => void;
   careNoteFormOpen: boolean;
   onCareNoteFormOpenChange: (open: boolean) => void;
   watering: boolean;
@@ -123,22 +120,11 @@ function SunlightSeasonBars({ t, estimate }: { t: Translator; estimate: PlantSun
 interface CareGuideCardProps {
   t: Translator;
   flower: Flower;
-  suggestedInterval: number | null;
-  onApplySuggestedInterval: (days: number) => Promise<void>;
-  askingAi: boolean;
   aiAvailable: boolean;
-  onAskAi: () => Promise<void>;
+  onAskAi: () => void;
 }
 
-function CareGuideCard({
-  t,
-  flower,
-  suggestedInterval,
-  onApplySuggestedInterval,
-  askingAi,
-  aiAvailable,
-  onAskAi,
-}: CareGuideCardProps) {
+function CareGuideCard({ t, flower, aiAvailable, onAskAi }: CareGuideCardProps) {
   return (
     <section className="fm-care-card" aria-label={t("plant.careCardTitle")}>
       <div className="fm-drawer-section-header">
@@ -178,20 +164,6 @@ function CareGuideCard({
               </div>
             )}
           </div>
-
-          {suggestedInterval !== null && (
-            <button
-              type="button"
-              className="fm-suggestion-chip"
-              onClick={() => void onApplySuggestedInterval(suggestedInterval)}
-            >
-              <Sparkles size={14} aria-hidden="true" />
-              <span>
-                {t("plant.careSuggestedInterval")}:{" "}
-                {t("plant.applySuggestedInterval", { days: suggestedInterval })}
-              </span>
-            </button>
-          )}
         </>
       ) : (
         <div className="fm-care-empty">
@@ -200,15 +172,12 @@ function CareGuideCard({
           <button
             type="button"
             className="fm-btn-ai"
-            disabled={askingAi || !aiAvailable}
-            onClick={() => void onAskAi()}
+            disabled={!aiAvailable}
+            title={aiAvailable ? t("plant.careAskCta") : t("plant.aiUnavailable")}
+            onClick={onAskAi}
           >
-            {askingAi ? (
-              <Loader2 size={14} className="fm-spin" aria-hidden="true" />
-            ) : (
-              <Sparkles size={14} aria-hidden="true" />
-            )}
-            <span>{askingAi ? t("plant.askingAi") : t("plant.careAskCta")}</span>
+            <Sparkles size={14} aria-hidden="true" />
+            <span>{t("plant.careAskCta")}</span>
           </button>
         </div>
       )}
@@ -231,9 +200,6 @@ export function FlowerOverviewTab({
   calculatingSun,
   onCalculateSunlight,
   onFindBetterSpot,
-  suggestedInterval,
-  onApplySuggestedInterval,
-  askingAi,
   aiAvailable,
   onAskAi,
   careNoteFormOpen,
@@ -355,15 +321,7 @@ export function FlowerOverviewTab({
         </section>
       )}
 
-      <CareGuideCard
-        t={t}
-        flower={flower}
-        suggestedInterval={suggestedInterval}
-        onApplySuggestedInterval={onApplySuggestedInterval}
-        askingAi={askingAi}
-        aiAvailable={aiAvailable}
-        onAskAi={onAskAi}
-      />
+      <CareGuideCard t={t} flower={flower} aiAvailable={aiAvailable} onAskAi={onAskAi} />
 
       {/* Care Lifecycle Card */}
       <CareLifecycleCard

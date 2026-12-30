@@ -1,6 +1,5 @@
 import { computeAdaptiveInterval, normalizeTemperatureC } from "../../api/status";
 import type {
-  AiPlantResult,
   Flower,
   HomeLocation,
   LastScannedTag,
@@ -194,31 +193,6 @@ export function computeAdaptiveIntervalPreview(
     season: result.season,
     climateApplied: result.climateApplied,
   };
-}
-
-export function resolveSuggestedInterval(
-  flower: Pick<Flower, "watering_interval_days" | "care_info">,
-  lastAiResult: AiPlantResult | null,
-): number | null {
-  const suggested =
-    lastAiResult?.suggested_watering_interval_days ??
-    flower.care_info?.suggested_watering_interval_days;
-  if (
-    typeof suggested === "number" &&
-    suggested > 0 &&
-    suggested !== flower.watering_interval_days
-  ) {
-    return suggested;
-  }
-  return null;
-}
-
-export function shouldShowNameSuggestion(
-  flower: Pick<Flower, "name">,
-  lastAiResult: AiPlantResult | null,
-): boolean {
-  const suggested = lastAiResult?.suggested_name;
-  return Boolean(suggested) && suggested?.trim().toLowerCase() !== flower.name.trim().toLowerCase();
 }
 
 export function isIncomingNfcScan(

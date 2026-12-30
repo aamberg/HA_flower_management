@@ -1,9 +1,6 @@
-import { Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { extractErrorMessage } from "../../api/errors";
 import type {
-  AiPlantResult,
-  AskAiInput,
   CareEvent,
   ComputedFlowerStatus,
   Floor,
@@ -15,7 +12,6 @@ import type {
   MoistureSensorOption,
   OpeningStateReading,
   PlaceableItem,
-  PlantArchetype,
   RoomClimateReadings,
   UpdatePhotoInput,
   UpsertFlowerInput,
@@ -28,25 +24,17 @@ import { FlowerOverviewTab } from "./FlowerOverviewTab";
 import { FlowerSetupTab } from "./FlowerSetupTab";
 import { formatDrawerStatusPill, resolveFlowerLocationSubtitle } from "./flowerDetailsHelpers";
 import {
-  type AskAiState,
-  clearAskAiSuggestedArchetype,
-  clearAskAiSuggestedName,
+  AI_DRAFT_FIELDS,
   commitSavedDraftFields,
   createFlowerDraftState,
-  createIdleAskAiState,
   extractFlowerDraftValues,
   type FlowerDraftField,
   type FlowerDraftValues,
-  getAskAiView,
   RENAME_DRAFT_FIELDS,
-  rejectAskAiState,
   resetDraftFieldsFromFlower,
-  resolveAskAiState,
   resolveDrawerEscapeAction,
   SETUP_DRAFT_FIELDS,
   setDraftFieldValue,
-  shouldShowArchetypeSuggestion,
-  startAskAiState,
   syncFlowerDraftState,
 } from "./flowerDrawerState";
 import {
@@ -56,12 +44,9 @@ import {
   computeAdaptiveIntervalPreview,
   extractActiveClimate,
   isIncomingNfcScan,
-  resolveSuggestedInterval,
-  shouldShowNameSuggestion,
 } from "./flowerUpsertHelpers";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { PhotoTimeline } from "./PhotoTimeline";
-import { getArchetypeLabelKey } from "./PlantAppearancePicker";
 import {
   evaluateFlowerPlacementHealthWithFallback,
   formatPlacementIssueSummary,
@@ -101,7 +86,8 @@ export interface FlowerDetailsDrawerProps {
   onUpdatePhoto: (input: UpdatePhotoInput) => Promise<void>;
   onDeletePhoto: (photoId: string) => Promise<void>;
   getPhotoUrl: (photoId: string, size?: "full" | "thumb") => Promise<string>;
-  onAskAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
+  onOpenFlowerAi: (flowerId: string) => void;
+  aiRefreshSignal?: { flowerId: string; seq: number } | null;
   onFindBetterSpot?: (flowerId: string) => void;
 }
 
@@ -134,7 +120,8 @@ export function FlowerDetailsDrawer({
   onUpdatePhoto,
   onDeletePhoto,
   getPhotoUrl,
-  onAskAi,
+  onOpenFlowerAi,
+  aiRefreshSignal = null,
   onFindBetterSpot,
 }: FlowerDetailsDrawerProps) {
   const [activeTab, setActiveTab] = useState<DrawerTab>(initialTab);
@@ -161,13 +148,13 @@ export function FlowerDetailsDrawer({
   const snoozeMenuRef = useRef<HTMLDivElement | null>(null);
   const [savingSetup, setSavingSetup] = useState(false);
   const [calculatingSun, setCalculatingSun] = useState(false);
-  const [askAiState, setAskAiState] = useState<AskAiState>(() => createIdleAskAiState(flower.id));
-  const askAiRequestIdRef = useRef(0);
-  const { askingAi, aiError, lastAiResult } = getAskAiView(askAiState, flower.id);
 
   const mountedRef = useRef(true);
   const activeFlowerIdRef = useRef(flower.id);
   activeFlowerIdRef.current = flower.id;
+  const flowerRef = useRef(flower);
+  flowerRef.current = flower;
+  const lastHandledAiRefreshSeqRef = useRef<number | null>(null);
 
   const latestPhoto =
     flower.photos.length > 0 ? flower.photos[flower.photos.length - 1] : undefined;
@@ -201,13 +188,20 @@ export function FlowerDetailsDrawer({
     setDraftState((prev) => syncFlowerDraftState(prev, flower));
   }, [flower]);
 
-  // Reset tab, AI transient state, inline rename, and timers when switching plants
+  // After FlowerAiPopover closes with saved changes, reset only AI-owned draft fields
+  // while preserving any unrelated unsaved Setup edits.
+  useEffect(() => {
+    if (!aiRefreshSignal || lastHandledAiRefreshSeqRef.current === aiRefreshSignal.seq) return;
+    if (aiRefreshSignal.flowerId !== flowerRef.current.id) return;
+    lastHandledAiRefreshSeqRef.current = aiRefreshSignal.seq;
+    setDraftState((prev) => resetDraftFieldsFromFlower(prev, flowerRef.current, AI_DRAFT_FIELDS));
+  }, [aiRefreshSignal]);
+
+  // Reset tab, inline rename, and timers when switching plants
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally reset local drawer state on plant change
   useEffect(() => {
-    askAiRequestIdRef.current += 1;
     clearLinkCopiedTimer();
     setActiveTab(initialTab);
-    setAskAiState(createIdleAskAiState(flower.id));
     setEditingName(false);
     setSnoozeMenuOpen(false);
     setCareNoteFormOpen(false);
@@ -370,73 +364,9 @@ export function FlowerDetailsDrawer({
     }
   };
 
-  const handleAskAi = async () => {
-    const targetFlowerId = flower.id;
-    const requestId = ++askAiRequestIdRef.current;
-    setAskAiState(startAskAiState(targetFlowerId, requestId));
-    try {
-      const result = await onAskAi({ flower_id: targetFlowerId, language, apply_care_info: true });
-      if (!mountedRef.current) return;
-      setAskAiState((prev) =>
-        resolveAskAiState(prev, targetFlowerId, requestId, activeFlowerIdRef.current, result),
-      );
-    } catch (err) {
-      if (!mountedRef.current) return;
-      setAskAiState((prev) =>
-        rejectAskAiState(
-          prev,
-          targetFlowerId,
-          requestId,
-          activeFlowerIdRef.current,
-          extractErrorMessage(err),
-        ),
-      );
-    }
-  };
-
-  const handleApplySuggestedName = async (suggested: string) => {
-    const targetFlowerId = flower.id;
-    try {
-      const saved = await onUpsertFlower(
-        buildFlowerUpsertPayload(flower, {
-          name: suggested,
-          species: lastAiResult?.identified_species ?? flower.species ?? null,
-        }),
-      );
-      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !saved) return;
-      setDraftState((prev) => commitSavedDraftFields(prev, saved, RENAME_DRAFT_FIELDS));
-      setAskAiState((prev) => clearAskAiSuggestedName(prev, targetFlowerId));
-    } catch {
-      // Preserve suggestion chip if save fails
-    }
-  };
-
-  const handleApplySuggestedArchetype = async (suggested: PlantArchetype) => {
-    const targetFlowerId = flower.id;
-    try {
-      const saved = await onUpsertFlower(
-        buildFlowerUpsertPayload(flower, { plant_archetype: suggested }),
-      );
-      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !saved) return;
-      setDraftState((prev) => commitSavedDraftFields(prev, saved, ["plantArchetype"]));
-      setAskAiState((prev) => clearAskAiSuggestedArchetype(prev, targetFlowerId));
-    } catch {
-      // Preserve suggestion chip if save fails
-    }
-  };
-
-  const handleApplySuggestedInterval = async (days: number) => {
-    const targetFlowerId = flower.id;
-    updateDraft("interval", String(days));
-    try {
-      const saved = await onUpsertFlower(
-        buildFlowerUpsertPayload(flower, { watering_interval_days: days }),
-      );
-      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !saved) return;
-      setDraftState((prev) => commitSavedDraftFields(prev, saved, ["interval"]));
-    } catch {
-      // Keep draft value if save fails
-    }
+  const handleOpenFlowerAi = () => {
+    if (!aiAvailable) return;
+    onOpenFlowerAi(flower.id);
   };
 
   const handleApplyElevationPreset = async (presetM: number) => {
@@ -511,9 +441,6 @@ export function FlowerDetailsDrawer({
     }
   };
 
-  const suggestedInterval = resolveSuggestedInterval(flower, lastAiResult);
-  const showNameSuggestion = shouldShowNameSuggestion(flower, lastAiResult);
-  const showArchetypeSuggestion = shouldShowArchetypeSuggestion(flower, lastAiResult);
   const inferredArchetype = useMemo(
     () =>
       selectArchetype({
@@ -586,9 +513,8 @@ export function FlowerDetailsDrawer({
           onToggleSnoozeMenu={() => setSnoozeMenuOpen((open) => !open)}
           onSnoozeOption={handleSnoozeOption}
           onClearSnooze={handleClearSnooze}
-          askingAi={askingAi}
           aiAvailable={aiAvailable}
-          onAskAi={handleAskAi}
+          onAskAi={handleOpenFlowerAi}
           isQuarantined={Boolean(flower.pest_quarantine?.active)}
           quarantineNote={status?.quarantine_note ?? flower.pest_quarantine?.note ?? null}
           onLogTreatment={() =>
@@ -615,39 +541,6 @@ export function FlowerDetailsDrawer({
           id={`fm-drawer-panel-${activeTab}`}
           aria-labelledby={`fm-drawer-tab-${activeTab}`}
         >
-          {aiError && (
-            <div className="fm-error-bar" role="alert">
-              {aiError}
-            </div>
-          )}
-
-          {showNameSuggestion && lastAiResult?.suggested_name && (
-            <button
-              type="button"
-              className="fm-suggestion-chip"
-              onClick={() => void handleApplySuggestedName(lastAiResult.suggested_name!)}
-            >
-              <Sparkles size={14} aria-hidden="true" />
-              <span>{t("plant.applySuggestedName", { name: lastAiResult.suggested_name })}</span>
-            </button>
-          )}
-
-          {showArchetypeSuggestion && lastAiResult?.suggested_archetype && (
-            <button
-              type="button"
-              className="fm-suggestion-chip"
-              data-testid="askai-archetype-suggestion"
-              onClick={() => void handleApplySuggestedArchetype(lastAiResult.suggested_archetype!)}
-            >
-              <Sparkles size={14} aria-hidden="true" />
-              <span>
-                {t("plant.applySuggestedArchetype", {
-                  archetype: t(getArchetypeLabelKey(lastAiResult.suggested_archetype)),
-                })}
-              </span>
-            </button>
-          )}
-
           {activeTab === "overview" && (
             <FlowerOverviewTab
               t={t}
@@ -664,11 +557,8 @@ export function FlowerDetailsDrawer({
               calculatingSun={calculatingSun}
               onCalculateSunlight={handleCalculateSunlight}
               onFindBetterSpot={onFindBetterSpot}
-              suggestedInterval={suggestedInterval}
-              onApplySuggestedInterval={handleApplySuggestedInterval}
-              askingAi={askingAi}
               aiAvailable={aiAvailable}
-              onAskAi={handleAskAi}
+              onAskAi={handleOpenFlowerAi}
               careNoteFormOpen={careNoteFormOpen}
               onCareNoteFormOpenChange={setCareNoteFormOpen}
               watering={watering}

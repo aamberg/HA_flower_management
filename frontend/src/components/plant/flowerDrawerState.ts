@@ -1,113 +1,5 @@
-import type { AiPlantResult, Flower, PlantArchetype, PotStyle } from "../../api/types";
+import type { Flower, PlantArchetype, PotStyle } from "../../api/types";
 import { getEffectivePlantHeightM, selectPotStyle } from "../three/ProceduralPlantBuilder";
-
-/**
- * Explicit keyed discriminated union for in-flight / settled AskAI requests.
- * Scoped to a specific `flowerId` and monotonic `requestId` so switching plants
- * while a request is in flight immediately resets UI state and ignores stale responses.
- */
-export type AskAiState =
-  | { status: "idle"; flowerId: string }
-  | { status: "loading"; flowerId: string; requestId: number }
-  | { status: "success"; flowerId: string; result: AiPlantResult }
-  | { status: "error"; flowerId: string; message: string };
-
-export interface AskAiView {
-  askingAi: boolean;
-  aiError: string | null;
-  lastAiResult: AiPlantResult | null;
-}
-
-export function createIdleAskAiState(flowerId: string): AskAiState {
-  return { status: "idle", flowerId };
-}
-
-export function startAskAiState(flowerId: string, requestId: number): AskAiState {
-  return { status: "loading", flowerId, requestId };
-}
-
-export function resolveAskAiState(
-  current: AskAiState,
-  targetFlowerId: string,
-  requestId: number,
-  activeFlowerId: string,
-  result: AiPlantResult | null,
-): AskAiState {
-  if (
-    activeFlowerId !== targetFlowerId ||
-    current.status !== "loading" ||
-    current.flowerId !== targetFlowerId ||
-    current.requestId !== requestId
-  ) {
-    return current;
-  }
-  if (!result) {
-    return { status: "idle", flowerId: targetFlowerId };
-  }
-  return { status: "success", flowerId: targetFlowerId, result };
-}
-
-export function rejectAskAiState(
-  current: AskAiState,
-  targetFlowerId: string,
-  requestId: number,
-  activeFlowerId: string,
-  message: string,
-): AskAiState {
-  if (
-    activeFlowerId !== targetFlowerId ||
-    current.status !== "loading" ||
-    current.flowerId !== targetFlowerId ||
-    current.requestId !== requestId
-  ) {
-    return current;
-  }
-  return { status: "error", flowerId: targetFlowerId, message };
-}
-
-export function clearAskAiSuggestedName(current: AskAiState, targetFlowerId: string): AskAiState {
-  if (current.status !== "success" || current.flowerId !== targetFlowerId) {
-    return current;
-  }
-  return {
-    ...current,
-    result: { ...current.result, suggested_name: undefined },
-  };
-}
-
-export function clearAskAiSuggestedArchetype(
-  current: AskAiState,
-  targetFlowerId: string,
-): AskAiState {
-  if (current.status !== "success" || current.flowerId !== targetFlowerId) {
-    return current;
-  }
-  return {
-    ...current,
-    result: { ...current.result, suggested_archetype: undefined },
-  };
-}
-
-export function shouldShowArchetypeSuggestion(
-  flower: Pick<Flower, "plant_archetype">,
-  lastAiResult: AiPlantResult | null,
-): lastAiResult is AiPlantResult & { suggested_archetype: PlantArchetype } {
-  if (!lastAiResult?.suggested_archetype) return false;
-  return (
-    Boolean(flower.plant_archetype) && flower.plant_archetype !== lastAiResult.suggested_archetype
-  );
-}
-
-export function getAskAiView(state: AskAiState, activeFlowerId: string): AskAiView {
-  if (state.flowerId !== activeFlowerId) {
-    return { askingAi: false, aiError: null, lastAiResult: null };
-  }
-  return {
-    askingAi: state.status === "loading",
-    aiError: state.status === "error" ? state.message : null,
-    lastAiResult: state.status === "success" ? state.result : null,
-  };
-}
 
 /**
  * Editable form draft values for inline Rename and the Setup tab.
@@ -138,6 +30,13 @@ export interface FlowerDraftValues {
 export type FlowerDraftField = keyof FlowerDraftValues;
 
 export const RENAME_DRAFT_FIELDS: readonly FlowerDraftField[] = ["name", "species"];
+
+export const AI_DRAFT_FIELDS: readonly FlowerDraftField[] = [
+  "name",
+  "species",
+  "interval",
+  "plantArchetype",
+];
 
 export const SETUP_DRAFT_FIELDS: readonly FlowerDraftField[] = [
   "interval",

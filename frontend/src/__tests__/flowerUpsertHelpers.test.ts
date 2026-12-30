@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AiPlantResult, Flower, RoomClimateReadings } from "../api/types";
+import type { Flower, RoomClimateReadings } from "../api/types";
 import { extractFlowerDraftValues } from "../components/plant/flowerDrawerState";
 import {
   buildFlowerUpsertPayload,
@@ -10,8 +10,6 @@ import {
   isIncomingNfcScan,
   MAX_DIAMETER_M,
   MAX_ELEVATION_M,
-  resolveSuggestedInterval,
-  shouldShowNameSuggestion,
 } from "../components/plant/flowerUpsertHelpers";
 
 function makeFlower(overrides: Partial<Flower> = {}): Flower {
@@ -52,16 +50,6 @@ function makeFlower(overrides: Partial<Flower> = {}): Flower {
     care_history: [],
     created_at: "2026-11-01T10:00:00Z",
     updated_at: "2026-12-01T10:00:00Z",
-    ...overrides,
-  };
-}
-
-function makeAiResult(overrides: Partial<AiPlantResult> = {}): AiPlantResult {
-  return {
-    care_summary: "Healthy",
-    light_needs: "Indirect",
-    watering_notes: "Weekly",
-    soil_needs: "Chunky mix",
     ...overrides,
   };
 }
@@ -256,31 +244,6 @@ describe("flowerUpsertHelpers", () => {
     );
     expect(withClimate?.climateApplied).toBe(true);
     expect(withClimate!.effectiveIntervalDays).toBeLessThan(noClimate!.effectiveIntervalDays);
-  });
-
-  it("resolveSuggestedInterval prefers latest AI result and suppresses identical intervals", () => {
-    const flower = makeFlower({ watering_interval_days: 7 });
-    expect(resolveSuggestedInterval(flower, null)).toBe(10);
-    expect(
-      resolveSuggestedInterval(flower, makeAiResult({ suggested_watering_interval_days: 5 })),
-    ).toBe(5);
-    expect(
-      resolveSuggestedInterval(flower, makeAiResult({ suggested_watering_interval_days: 7 })),
-    ).toBeNull();
-    expect(
-      resolveSuggestedInterval(flower, makeAiResult({ suggested_watering_interval_days: 0 })),
-    ).toBeNull();
-  });
-
-  it("shouldShowNameSuggestion compares trimmed lowercase names", () => {
-    const flower = makeFlower({ name: "Monstera" });
-    expect(shouldShowNameSuggestion(flower, null)).toBe(false);
-    expect(shouldShowNameSuggestion(flower, makeAiResult({ suggested_name: "  monstera " }))).toBe(
-      false,
-    );
-    expect(
-      shouldShowNameSuggestion(flower, makeAiResult({ suggested_name: "Monstera Deliciosa" })),
-    ).toBe(true);
   });
 
   it("isIncomingNfcScan requires active listening, non-empty tag_id, and a new timestamp", () => {
