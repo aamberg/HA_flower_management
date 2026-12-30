@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+import voluptuous as vol
 
 from custom_components.flower_management.config_flow import (
     FlowerManagementConfigFlow,
@@ -1281,3 +1282,96 @@ async def test_storage_normalizes_care_info_structured_needs(hass: Any) -> None:
     assert reloaded_care["temp_max_c"] == 28.0
     assert reloaded_care["humidity_min_pct"] == 50
     assert reloaded_care["humidity_max_pct"] == 80
+
+
+async def test_options_flow_clears_omitted_optional_text_fields(
+    config_entry: Any,
+) -> None:
+    from custom_components.flower_management.const import (
+        CONF_AI_IS_LOCAL,
+        CONF_AI_MODEL,
+        CONF_AI_TASK_ENTITY_ID,
+        CONF_AI_TIMEOUT_SECONDS,
+    )
+
+    config_entry.options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+        CONF_AI_IS_LOCAL: True,
+        CONF_AI_TASK_ENTITY_ID: "ai_task.old",
+        CONF_AI_API_KEY: "old-key",
+        CONF_AI_BASE_URL: "http://169.254.83.107:1234",
+        CONF_AI_MODEL: "google/gemma-4-12b-qat",
+        CONF_AI_TIMEOUT_SECONDS: 120,
+    }
+    flow = FlowerManagementOptionsFlow(config_entry)
+
+    # Initial form uses suggested_value (not default) so cleared fields are not re-injected
+    initial_form = await flow.async_step_ai_settings()
+    schema_keys = {getattr(k, "schema", k): k for k in initial_form["data_schema"].schema}
+    for field, expected in (
+        (CONF_AI_TASK_ENTITY_ID, "ai_task.old"),
+        (CONF_AI_API_KEY, "old-key"),
+        (CONF_AI_BASE_URL, "http://169.254.83.107:1234"),
+        (CONF_AI_MODEL, "google/gemma-4-12b-qat"),
+    ):
+        key = schema_keys[field]
+        assert key.description == {"suggested_value": expected}
+        assert key.default is vol.UNDEFINED
+
+    validated = initial_form["data_schema"]({CONF_AI_PROVIDER: AI_PROVIDER_GEMINI})
+    assert CONF_AI_BASE_URL not in validated
+    assert CONF_AI_MODEL not in validated
+    assert CONF_AI_TASK_ENTITY_ID not in validated
+    assert CONF_AI_API_KEY not in validated
+
+    # On validation error, omitted fields stay cleared in the re-rendered form
+    err_form = await flow.async_step_ai_settings({CONF_AI_PROVIDER: AI_PROVIDER_GEMINI})
+    assert err_form["errors"] == {CONF_AI_API_KEY: "api_key_required"}
+    err_keys = {getattr(k, "schema", k): k for k in err_form["data_schema"].schema}
+    for field in (
+        CONF_AI_TASK_ENTITY_ID,
+        CONF_AI_API_KEY,
+        CONF_AI_BASE_URL,
+        CONF_AI_MODEL,
+    ):
+        assert err_keys[field].description is None
+
+    # Submitting with cleared (omitted) optional fields persists empty strings
+    saved = await flow.async_step_ai_settings(
+        {
+            CONF_AI_PROVIDER: AI_PROVIDER_GEMINI,
+            CONF_AI_API_KEY: "AIza-new-key",
+        }
+    )
+    assert saved["type"] == "create_entry"
+    assert saved["data"][CONF_AI_PROVIDER] == AI_PROVIDER_GEMINI
+    assert saved["data"][CONF_AI_API_KEY] == "AIza-new-key"
+    assert saved["data"][CONF_AI_BASE_URL] == ""
+    assert saved["data"][CONF_AI_MODEL] == ""
+    assert saved["data"][CONF_AI_TASK_ENTITY_ID] == ""
+
+    # Re-opening settings after save shows empty fields (no resurrected suggested_value)
+    config_entry.options = saved["data"]
+    reopened = await flow.async_step_ai_settings()
+    reopened_keys = {getattr(k, "schema", k): k for k in reopened["data_schema"].schema}
+    for field in (CONF_AI_TASK_ENTITY_ID, CONF_AI_BASE_URL, CONF_AI_MODEL):
+        assert reopened_keys[field].description is None
+    assert reopened_keys[CONF_AI_API_KEY].description == {"suggested_value": "AIza-new-key"}
+
+    # ai_local step also clears omitted ai_model and uses suggested_value
+    config_entry.options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_OPENAI,
+        CONF_AI_IS_LOCAL: True,
+        CONF_AI_API_KEY: "lm-studio",
+        CONF_AI_BASE_URL: "http://169.254.83.107:1234",
+        CONF_AI_MODEL: "google/gemma-4-12b-qat",
+        CONF_AI_TIMEOUT_SECONDS: 90,
+    }
+    local_form = await flow.async_step_ai_local()
+    local_keys = {getattr(k, "schema", k): k for k in local_form["data_schema"].schema}
+    assert local_keys[CONF_AI_MODEL].description == {"suggested_value": "google/gemma-4-12b-qat"}
+    assert local_keys[CONF_AI_MODEL].default is vol.UNDEFINED
+    local_saved = await flow.async_step_ai_local({CONF_AI_TIMEOUT_SECONDS: 120})
+    assert local_saved["type"] == "create_entry"
+    assert local_saved["data"][CONF_AI_MODEL] == ""
+    assert local_saved["data"][CONF_AI_TIMEOUT_SECONDS] == 120

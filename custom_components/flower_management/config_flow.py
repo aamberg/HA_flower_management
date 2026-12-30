@@ -52,6 +52,21 @@ from .const import (
     PANEL_TITLE,
 )
 
+_AI_SETTINGS_OPTIONAL_TEXT_KEYS = (
+    CONF_AI_TASK_ENTITY_ID,
+    CONF_AI_API_KEY,
+    CONF_AI_BASE_URL,
+    CONF_AI_MODEL,
+)
+
+
+def _optional_suggested(key: str, value: Any) -> vol.Optional:
+    """Return a vol.Optional key pre-filled via suggested_value so clearing persists."""
+    text = str(value or "").strip()
+    if text:
+        return vol.Optional(key, description={"suggested_value": text})
+    return vol.Optional(key)
+
 
 def validate_options_input(user_input: dict[str, Any]) -> dict[str, str]:
     """Validate AI Options Flow input and return a dict of field errors (empty if valid)."""
@@ -131,9 +146,12 @@ class FlowerManagementOptionsFlow(OptionsFlow):
         current = self._current_options()
 
         if user_input is not None:
-            errors = validate_options_input(user_input)
+            normalized_input = {**user_input}
+            for key in _AI_SETTINGS_OPTIONAL_TEXT_KEYS:
+                normalized_input[key] = str(user_input.get(key) or "").strip()
+            errors = validate_options_input(normalized_input)
             if not errors:
-                merged = {**current, **user_input}
+                merged = {**current, **normalized_input}
                 provider = merged.get(CONF_AI_PROVIDER, AI_PROVIDER_HA_TASK)
                 is_local = bool(merged.get(CONF_AI_IS_LOCAL, False))
                 if (
@@ -151,7 +169,7 @@ class FlowerManagementOptionsFlow(OptionsFlow):
                     default=DEFAULT_AI_TIMEOUT_SECONDS,
                 )
                 return self.async_create_entry(title="", data=merged)
-            current = {**current, **user_input}
+            current = {**current, **normalized_input}
 
         schema = vol.Schema(
             {
@@ -169,25 +187,25 @@ class FlowerManagementOptionsFlow(OptionsFlow):
                     CONF_AI_IS_LOCAL,
                     default=bool(current.get(CONF_AI_IS_LOCAL, False)),
                 ): bool,
-                vol.Optional(
+                _optional_suggested(
                     CONF_AI_TASK_ENTITY_ID,
-                    default=current.get(CONF_AI_TASK_ENTITY_ID, ""),
+                    current.get(CONF_AI_TASK_ENTITY_ID),
                 ): selector.TextSelector(),
-                vol.Optional(
+                _optional_suggested(
                     CONF_AI_API_KEY,
-                    default=current.get(CONF_AI_API_KEY, ""),
+                    current.get(CONF_AI_API_KEY),
                 ): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
                 ),
-                vol.Optional(
+                _optional_suggested(
                     CONF_AI_BASE_URL,
-                    default=current.get(CONF_AI_BASE_URL, ""),
+                    current.get(CONF_AI_BASE_URL),
                 ): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.URL)
                 ),
-                vol.Optional(
+                _optional_suggested(
                     CONF_AI_MODEL,
-                    default=current.get(CONF_AI_MODEL, ""),
+                    current.get(CONF_AI_MODEL),
                 ): selector.TextSelector(),
             }
         )
@@ -207,6 +225,7 @@ class FlowerManagementOptionsFlow(OptionsFlow):
 
         if user_input is not None:
             merged = {**base_options, **user_input}
+            merged[CONF_AI_MODEL] = str(user_input.get(CONF_AI_MODEL) or "").strip()
             merged[CONF_AI_TIMEOUT_SECONDS] = clamp_ai_timeout_seconds(
                 merged.get(CONF_AI_TIMEOUT_SECONDS),
                 default=DEFAULT_AI_TIMEOUT_SECONDS,
@@ -256,9 +275,9 @@ class FlowerManagementOptionsFlow(OptionsFlow):
 
         schema = vol.Schema(
             {
-                vol.Optional(
+                _optional_suggested(
                     CONF_AI_MODEL,
-                    default=current_model,
+                    current_model,
                 ): model_field,
                 vol.Required(
                     CONF_AI_TIMEOUT_SECONDS,

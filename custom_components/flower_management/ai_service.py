@@ -135,12 +135,14 @@ async def async_generate_plant_advice(
 
     # 1. Direct provider override when configured in Options Flow
     if provider == AI_PROVIDER_GEMINI and api_key:
+        # ai_base_url is exclusively for OpenAI-compatible endpoints; never forward
+        # Gemini credentials to a leftover OpenAI/local URL.
         return await call_gemini_direct(
             hass,
             prompt=prompt,
             api_key=api_key,
             model=model or DEFAULT_GEMINI_MODEL,
-            base_url=base_url,
+            base_url=None,
             photo_bytes=photo_bytes,
         )
 
@@ -238,7 +240,7 @@ async def async_test_ai_connection(
         else:
             model = str(options.get(CONF_AI_TASK_ENTITY_ID) or "ai_task").strip() or "ai_task"
 
-    is_local = bool(options.get(CONF_AI_IS_LOCAL, False))
+    is_local = provider == AI_PROVIDER_OPENAI and bool(options.get(CONF_AI_IS_LOCAL, False))
     timeout_s = clamp_ai_timeout_seconds(
         options.get(CONF_AI_TIMEOUT_SECONDS),
         default=DEFAULT_AI_TIMEOUT_SECONDS,
