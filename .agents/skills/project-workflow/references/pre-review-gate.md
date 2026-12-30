@@ -38,7 +38,7 @@ Audit `git diff main...HEAD` and `git status -s` against:
 
 Check **before** moving every Issue to `status:in-review` (so doc edits are committed and reviewed on the same branch) and run a final sweep when closing a **Milestone**:
 
-- **Avoidable-Mistake Retrospective:** If any avoidable lint, typecheck, test-harness, or PR-review mistake occurred during this task, evaluate whether future tasks would hit it again. If so, record it concisely in the most fitting place: scoped `AGENTS.md` (`custom_components/flower_management/AGENTS.md` or `frontend/AGENTS.md`) for universal domain rules, or Graphify `remember` for file/symbol-anchored gotchas.
+- **Avoidable-Mistake Retrospective:** If any avoidable lint, typecheck, test-harness, or PR-review mistake occurred during this task, evaluate whether future tasks would hit it again. If so, record one concise line in the fitting scoped `AGENTS.md` (`custom_components/flower_management/AGENTS.md` or `frontend/AGENTS.md`).
 - **`AGENTS.md` (High-signal only — prevent prompt bloat):** Update *only* for durable, high-signal changes (new/changed architectural invariants, repo layout, tech stack, feature flags, or operational gotchas). **Never** log routine bugfixes, minor UI tweaks, or per-Issue changelogs in `AGENTS.md`.
 - **`docs/ARCHITECTURE.md`:** Update whenever persisted data schemas, WS/HTTP/AI/entity contracts, or core algorithms change.
 - **`docs/DECISIONS.md`:** Append a new `ADR-XXX` using [adr-template.md](./adr-template.md) for non-trivial technical or design choices.
