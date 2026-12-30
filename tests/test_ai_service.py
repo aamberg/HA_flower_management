@@ -209,7 +209,7 @@ async def test_ask_ai_gemini_direct_fallback_and_multimodal_photo(
     config_entry.options = {
         CONF_AI_PROVIDER: AI_PROVIDER_GEMINI,
         CONF_AI_API_KEY: secret_key,
-        CONF_AI_MODEL: "gemini-2.5-flash",
+        CONF_AI_MODEL: "gemini-3.5-flash-lite",
     }
     gemini_payload = {
         "candidates": [
@@ -843,9 +843,10 @@ async def test_gemini_ignores_stale_openai_base_url_and_is_local(hass: Any) -> N
         session.calls[0]["url"]
         == f"{DEFAULT_GEMINI_BASE_URL}/models/{DEFAULT_GEMINI_MODEL}:generateContent"
     )
+    assert DEFAULT_GEMINI_MODEL == "gemini-3.5-flash-lite"
     assert "169.254.83.107" not in session.calls[0]["url"]
 
-    # On connection failure, Gemini does not display LM Studio/Ollama local hints
+    # On connection failure, Gemini gives a Gemini-specific hint without local/base-URL noise
     class _FailingSession:
         def post(self, *_args: Any, **_kwargs: Any) -> Any:
             raise ConnectionError("Cannot connect to host generativelanguage.googleapis.com:443")
@@ -855,4 +856,17 @@ async def test_gemini_ignores_stale_openai_base_url_and_is_local(hass: Any) -> N
         await async_test_ai_connection(hass, options=options, language="de")
     err_msg = str(exc_info.value)
     assert "LM Studio" not in err_msg
-    assert "Prüfe Netzwerk, DNS und die Basis-URL" in err_msg
+    assert "Basis-URL" not in err_msg
+    assert "\n\nTipp: Verbindung zur Gemini-API fehlgeschlagen." in err_msg
+
+    # On HTTP 404, Gemini hints point at the model ID rather than LM Studio/Ollama URLs
+    not_found_session = _FakeClientSession(
+        response=_FakeHttpResponse(404, '{"error":{"code":404,"message":"Model not found"}}')
+    )
+    hass._http_session = not_found_session
+    with pytest.raises(AiServiceError) as exc_info_404:
+        await async_test_ai_connection(hass, options=options, language="de")
+    err_404 = str(exc_info_404.value)
+    assert "LM Studio" not in err_404
+    assert "gemini-3.5-flash-lite" in err_404
+    assert "\n\nTipp: Das gewählte Gemini-Modell" in err_404

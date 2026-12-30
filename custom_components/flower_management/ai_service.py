@@ -268,8 +268,9 @@ async def async_test_ai_connection(
             language=lang,
             is_local=is_local,
             timeout_seconds=timeout_s,
+            provider=provider,
         )
-        raise AiServiceError(f"{err}\n{hint}") from err
+        raise AiServiceError(f"{err}\n\n{hint}") from err
 
     elapsed_ms = max(1, int((time.monotonic() - started) * 1000))
     return {
