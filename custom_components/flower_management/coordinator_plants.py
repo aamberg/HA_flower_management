@@ -8,7 +8,6 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any, cast
 from uuid import uuid4
 
-from .ai_service import async_generate_plant_advice
 from .const import (
     CARE_EVENT_TYPES,
     CONF_DEFAULT_DUE_SOON_HOURS,
@@ -30,7 +29,7 @@ from .const import (
     WATERING_EVENT_SOURCE_MANUAL,
     WATERING_EVENT_SOURCES,
 )
-from .photo_store import PhotoNotFoundError, PhotoStore, PhotoValidationError
+from .photo_store import PhotoStore
 from .status import find_room_for_point, find_zone_for_point, format_iso_utc, parse_iso_datetime
 from .storage import (
     normalize_care_info,
@@ -689,108 +688,3 @@ class _CoordinatorPlantsMixin:
                 raise KeyError(f"Unknown photo_id: {photo_id}")
         await self.photo_store.async_delete_photo_files(self.hass, removed_pair[0], removed_pair[1])
         return removed_pair
-
-    async def async_update_care_info(
-        self,
-        flower_id: str,
-        care_info: dict[str, Any],
-        ai_health_note: str | None = None,
-        suggested_archetype: str | None = None,
-    ) -> dict[str, Any]:
-        """Update a flower's care_info, optional photo note, and unset archetype."""
-        async with self._transaction():
-            flower = self.data.get("flowers", {}).get(flower_id)
-            if flower is None:
-                raise KeyError(f"Unknown flower_id: {flower_id}")
-
-            flower["care_info"] = normalize_care_info(care_info)
-            if ai_health_note and flower.get("photos"):
-                flower["photos"][-1]["ai_health_note"] = str(ai_health_note)
-            if suggested_archetype in PLANT_ARCHETYPES and not flower.get("plant_archetype"):
-                flower["plant_archetype"] = suggested_archetype
-            flower["updated_at"] = format_iso_utc(datetime.now(UTC))
-            await self._async_persist_and_notify()
-            return cast(dict[str, Any], deepcopy(flower))
-
-    def _get_room_name(self, floor_id: str, room_id: str | None) -> str | None:
-        """Look up a room's display name for a given floor_id and room_id."""
-        if not room_id:
-            return None
-        floor = self.get_floor(floor_id)
-        if floor is None:
-            return None
-        room = floor.get("rooms", {}).get(room_id)
-        return str(room["name"]) if isinstance(room, dict) and room.get("name") else None
-
-    async def async_ask_ai(
-        self,
-        flower_id: str,
-        *,
-        language: str = "en",
-        apply_care_info: bool = True,
-    ) -> dict[str, Any]:
-        """Run AskAI for a flower, optionally persisting care_info & ai_health_note."""
-        flower_snapshot = self.data.get("flowers", {}).get(flower_id)
-        if flower_snapshot is None:
-            raise KeyError(f"Unknown flower_id: {flower_id}")
-        flower_copy = deepcopy(flower_snapshot)
-        room_name = self._get_room_name(
-            str(flower_copy.get("floor_id") or ""),
-            flower_copy.get("room_id"),
-        )
-
-        photo_path = None
-        photo_bytes: bytes | None = None
-        photos = flower_copy.get("photos") or []
-        if photos:
-            latest_filename = str(photos[-1].get("filename") or "")
-            if latest_filename:
-                try:
-                    photo_path = self.photo_store.resolve_photo_path(flower_id, latest_filename)
-                    photo_bytes = await self.photo_store.async_read_photo(
-                        self.hass, flower_id, latest_filename
-                    )
-                except (PhotoNotFoundError, PhotoValidationError):
-                    photo_path = None
-                    photo_bytes = None
-
-        lang = "de" if language == "de" else "en"
-        result = await async_generate_plant_advice(
-            self.hass,
-            options=dict(self.entry.options or {}),
-            flower=flower_copy,
-            room_name=room_name,
-            language=lang,
-            photo_path=photo_path,
-            photo_bytes=photo_bytes,
-        )
-
-        if apply_care_info:
-            care_info: dict[str, Any] = {
-                "summary": result["care_summary"],
-                "language": lang,
-                "updated_at": format_iso_utc(datetime.now(UTC)),
-                "source": "ai",
-            }
-            for key in (
-                "light_needs",
-                "light_level",
-                "temp_min_c",
-                "temp_max_c",
-                "humidity_min_pct",
-                "humidity_max_pct",
-                "watering_notes",
-                "soil_needs",
-                "suggested_watering_interval_days",
-            ):
-                if key in result:
-                    care_info[key] = result[key]
-
-            await self.async_update_care_info(
-                flower_id,
-                care_info,
-                ai_health_note=result.get("photo_health_assessment"),
-                suggested_archetype=result.get("suggested_archetype"),
-            )
-
-        return result

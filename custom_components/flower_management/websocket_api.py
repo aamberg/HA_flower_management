@@ -65,6 +65,7 @@ __all__ = [
     "ws_export_backup",
     "ws_floor_delete",
     "ws_floor_upsert",
+    "ws_flower_apply_ai_result",
     "ws_flower_ask_ai",
     "ws_flower_delete",
     "ws_flower_delete_care_event",
@@ -532,6 +533,8 @@ async def ws_photo_update(
         vol.Required("flower_id"): _valid_id,
         vol.Optional("language", default="en"): vol.In(["en", "de"]),
         vol.Optional("apply_care_info", default=True): bool,
+        vol.Optional("hint_name"): vol.Any(None, _bounded_str(120, allow_empty=True)),
+        vol.Optional("hint_species"): vol.Any(None, _bounded_str(120, allow_empty=True)),
     }
 )
 @websocket_api.async_response
@@ -551,6 +554,8 @@ async def ws_flower_ask_ai(
             flower_id=msg["flower_id"],
             language=msg["language"],
             apply_care_info=msg["apply_care_info"],
+            hint_name=msg.get("hint_name"),
+            hint_species=msg.get("hint_species"),
         )
     except KeyError as err:
         connection.send_error(msg["id"], "not_found", str(err))
@@ -563,6 +568,47 @@ async def ws_flower_ask_ai(
         return
 
     connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/flower/apply_ai_result",
+        vol.Required("flower_id"): _valid_id,
+        vol.Required("care_info"): CARE_INFO_SCHEMA,
+        vol.Optional("ai_health_note"): vol.Any(None, _bounded_str(500, allow_empty=True)),
+        vol.Optional("analyzed_photo_id"): vol.Any(None, _valid_id),
+        vol.Optional("name"): _bounded_str(120),
+        vol.Optional("species"): vol.Any(None, _bounded_str(120, allow_empty=True)),
+        vol.Optional("watering_interval_days"): _finite_float(0.1, 365.0),
+        vol.Optional("plant_archetype"): vol.In(PLANT_ARCHETYPES),
+    }
+)
+@websocket_api.async_response
+async def ws_flower_apply_ai_result(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Atomically apply user-approved AI care info, photo note, and selected plant fields."""
+    coordinator = _get_coordinator(hass)
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_ready", "Flower Management is not loaded")
+        return
+
+    payload = {k: v for k, v in msg.items() if k not in ("id", "type", "flower_id")}
+    try:
+        flower = await coordinator.async_apply_ai_result(msg["flower_id"], payload)
+    except KeyError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid_request", str(err))
+        return
+
+    connection.send_result(
+        msg["id"],
+        {"flower": flower, **coordinator.get_state_payload()},
+    )
 
 
 @callback
@@ -590,6 +636,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_photo_update)
     websocket_api.async_register_command(hass, ws_update_blueprint)
     websocket_api.async_register_command(hass, ws_flower_ask_ai)
+    websocket_api.async_register_command(hass, ws_flower_apply_ai_result)
     websocket_api.async_register_command(hass, ws_export_backup)
     websocket_api.async_register_command(hass, ws_import_backup)
 

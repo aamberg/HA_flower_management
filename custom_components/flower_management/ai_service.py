@@ -104,7 +104,7 @@ def _not_configured_message(language: str) -> str:
     )
 
 
-async def async_generate_plant_advice(
+async def async_generate_plant_advice(  # noqa: PLR0913 - keyword-only hint args keep existing callers backwards compatible
     hass: HomeAssistant,
     *,
     options: dict[str, Any],
@@ -113,6 +113,8 @@ async def async_generate_plant_advice(
     language: str = "en",
     photo_path: Path | None = None,
     photo_bytes: bytes | None = None,
+    hint_name: str | None = None,
+    hint_species: str | None = None,
 ) -> dict[str, Any]:
     """Run AskAI using configured direct provider override or HA ai_task.generate_data."""
     lang = "de" if language == "de" else "en"
@@ -124,6 +126,8 @@ async def async_generate_plant_advice(
         room_name=room_name,
         language=lang,
         has_photo=has_photo,
+        hint_name=hint_name,
+        hint_species=hint_species,
     )
 
     provider = str(options.get(CONF_AI_PROVIDER) or AI_PROVIDER_HA_TASK)

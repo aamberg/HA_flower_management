@@ -20,6 +20,7 @@ from .const import (
 )
 
 _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
+_CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
 _VALID_LIGHT_LEVELS = frozenset(PLANT_LIGHT_LEVELS)
 _VALID_PLANT_ARCHETYPES = frozenset(PLANT_ARCHETYPES)
 
@@ -124,7 +125,8 @@ def _sanitize_untrusted_text(value: Any, max_len: int = 120) -> str:
     """Strip control characters and bound untrusted user text for AI prompts."""
     if value is None:
         return ""
-    text = str(value).replace("\r", " ").replace("\n", " ").strip()
+    text = str(value).replace("\r", " ").replace("\n", " ").replace("\t", " ")
+    text = _CONTROL_CHAR_RE.sub("", text).strip()
     return text[:max_len]
 
 
@@ -270,6 +272,8 @@ def build_plant_prompt(
     room_name: str | None,
     language: str,
     has_photo: bool,
+    hint_name: str | None = None,
+    hint_species: str | None = None,
 ) -> str:
     """Build a structured, injection-resistant prompt in the requested language."""
     lang_label = "German (Deutsch)" if language == "de" else "English"
@@ -284,7 +288,7 @@ def build_plant_prompt(
         else "never"
     )
 
-    context_obj = {
+    context_obj: dict[str, Any] = {
         "plant_name": name,
         "species": species or None,
         "room": room,
@@ -293,6 +297,12 @@ def build_plant_prompt(
         "last_watered_at": last_watered,
         "photo_attached": has_photo,
     }
+    sanitized_hint_name = _sanitize_untrusted_text(hint_name, 120)
+    if sanitized_hint_name:
+        context_obj["user_hint_name"] = sanitized_hint_name
+    sanitized_hint_species = _sanitize_untrusted_text(hint_species, 120)
+    if sanitized_hint_species:
+        context_obj["user_hint_species"] = sanitized_hint_species
     sunlight = flower.get("sunlight_estimate")
     if isinstance(sunlight, dict):
         sunlight_ctx: dict[str, Any] = {
@@ -311,7 +321,9 @@ def build_plant_prompt(
         if isinstance(sunlight.get("light_level"), str):
             sunlight_ctx["light_level"] = sunlight["light_level"]
         context_obj["estimated_daily_sunlight"] = sunlight_ctx
-    context_json = json.dumps(context_obj, ensure_ascii=False)
+    context_json = (
+        json.dumps(context_obj, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+    )
 
     return (
         "You are an expert indoor houseplant botanist. "

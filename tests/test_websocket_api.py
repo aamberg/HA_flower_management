@@ -1342,3 +1342,305 @@ async def test_ws_nfc_tag_binding_uniqueness_and_scan_capture(
     assert "nfc_tag_id" not in clear_res["result"]["flower"]
 
     assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_flower_apply_ai_result_atomic_and_photo_targeted(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_ai",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Original Name",
+            "species": "Original Species",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.35,
+            "watering_interval_days": 10,
+            "plant_archetype": "broadleaf",
+        }
+    )
+    await coordinator.async_add_photo(
+        "f_ai",
+        {
+            "id": "photo_old",
+            "filename": "old.webp",
+            "thumb_filename": "old_thumb.webp",
+            "timestamp": "2026-12-01T10:00:00Z",
+        },
+    )
+    await coordinator.async_add_photo(
+        "f_ai",
+        {
+            "id": "photo_new",
+            "filename": "new.webp",
+            "thumb_filename": "new_thumb.webp",
+            "timestamp": "2026-12-20T10:00:00Z",
+        },
+    )
+    await dispatch_ws_command(hass, ws_connection, {"id": 970, "type": f"{DOMAIN}/subscribe"})
+    events_before = len([m for m in ws_connection.sent_messages if m.get("type") == "event"])
+
+    care_info = {
+        "summary": "Bright indirect light.",
+        "light_level": "bright_indirect",
+        "temp_min_c": 18.0,
+        "temp_max_c": 26.0,
+        "humidity_min_pct": 45,
+        "humidity_max_pct": 70,
+        "watering_notes": "Water when top inch is dry.",
+        "soil_needs": "Well-draining potting mix.",
+        "suggested_watering_interval_days": 7,
+        "language": "en",
+        "updated_at": "2026-12-30T10:00:00Z",
+        "source": "ai",
+    }
+
+    # 1. Care info + targeted photo note only; optional plant fields untouched
+    res1 = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 971,
+            "type": f"{DOMAIN}/flower/apply_ai_result",
+            "flower_id": "f_ai",
+            "care_info": care_info,
+            "ai_health_note": "Note for old photo.",
+            "analyzed_photo_id": "photo_old",
+        },
+    )
+    assert res1["success"] is True
+    f1 = res1["result"]["flower"]
+    assert f1["name"] == "Original Name"
+    assert f1["species"] == "Original Species"
+    assert f1["watering_interval_days"] == 10
+    assert f1["plant_archetype"] == "broadleaf"
+    assert f1["care_info"]["summary"] == "Bright indirect light."
+    assert f1["photos"][0]["ai_health_note"] == "Note for old photo."
+    assert "ai_health_note" not in f1["photos"][1]
+
+    # Single atomic state push
+    events_after = len([m for m in ws_connection.sent_messages if m.get("type") == "event"])
+    assert events_after == events_before + 1
+
+    # 2. Deleted/missing analyzed_photo_id is a safe no-op (never overwrites photos[-1])
+    res2 = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 972,
+            "type": f"{DOMAIN}/flower/apply_ai_result",
+            "flower_id": "f_ai",
+            "care_info": {**care_info, "summary": "Updated summary."},
+            "ai_health_note": "Should not attach anywhere.",
+            "analyzed_photo_id": "photo_deleted",
+        },
+    )
+    assert res2["success"] is True
+    f2 = res2["result"]["flower"]
+    assert f2["care_info"]["summary"] == "Updated summary."
+    assert f2["photos"][0]["ai_health_note"] == "Note for old photo."
+    assert "ai_health_note" not in f2["photos"][1]
+
+    # 3. Omitting analyzed_photo_id never falls back to photos[-1]
+    res3 = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 973,
+            "type": f"{DOMAIN}/flower/apply_ai_result",
+            "flower_id": "f_ai",
+            "care_info": care_info,
+            "ai_health_note": "Should also not attach.",
+        },
+    )
+    assert res3["success"] is True
+    assert "ai_health_note" not in res3["result"]["flower"]["photos"][1]
+
+    # 4. Explicitly opted-in plant fields apply atomically
+    res4 = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 974,
+            "type": f"{DOMAIN}/flower/apply_ai_result",
+            "flower_id": "f_ai",
+            "care_info": care_info,
+            "name": "  Swiss Cheese  ",
+            "species": "Monstera adansonii",
+            "watering_interval_days": 6.5,
+            "plant_archetype": "trailing",
+        },
+    )
+    assert res4["success"] is True
+    f4 = res4["result"]["flower"]
+    assert f4["name"] == "Swiss Cheese"
+    assert f4["species"] == "Monstera adansonii"
+    assert f4["watering_interval_days"] == 6.5
+    assert f4["plant_archetype"] == "trailing"
+
+    # 5. Explicitly passing species=None or blank string clears it; blank ai_health_note is a no-op
+    res5 = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 975,
+            "type": f"{DOMAIN}/flower/apply_ai_result",
+            "flower_id": "f_ai",
+            "care_info": care_info,
+            "species": None,
+            "ai_health_note": "   ",
+            "analyzed_photo_id": "photo_old",
+        },
+    )
+    assert res5["success"] is True
+    assert "species" not in res5["result"]["flower"]
+    assert res5["result"]["flower"]["photos"][0]["ai_health_note"] == "Note for old photo."
+
+    res6 = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 976,
+            "type": f"{DOMAIN}/flower/apply_ai_result",
+            "flower_id": "f_ai",
+            "care_info": care_info,
+            "species": "Monstera adansonii",
+        },
+    )
+    assert res6["success"] is True
+    assert res6["result"]["flower"]["species"] == "Monstera adansonii"
+
+    res7 = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 977,
+            "type": f"{DOMAIN}/flower/apply_ai_result",
+            "flower_id": "f_ai",
+            "care_info": care_info,
+            "species": "   ",
+        },
+    )
+    assert res7["success"] is True
+    assert "species" not in res7["result"]["flower"]
+
+    assert await async_unload_entry(hass, config_entry) is True
+
+
+async def test_ws_flower_apply_ai_result_validation_errors_no_partial_mutation(
+    hass: Any,
+    config_entry: Any,
+    ws_connection: Any,
+) -> None:
+    assert await async_setup_entry(hass, config_entry) is True
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+
+    await coordinator.async_upsert_flower(
+        {
+            "id": "f_guard",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Safe Name",
+            "species": "Safe Species",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+            "watering_interval_days": 9,
+            "plant_archetype": "palm_fern",
+        }
+    )
+    valid_care = {
+        "summary": "Keep moist.",
+        "language": "en",
+        "updated_at": "2026-12-30T10:00:00Z",
+        "source": "ai",
+    }
+
+    bad_payloads: list[dict[str, Any]] = [
+        {"name": ""},
+        {"name": "   "},
+        {"name": "x" * 121},
+        {"species": "s" * 121},
+        {"watering_interval_days": 0.0},
+        {"watering_interval_days": 366.0},
+        {"watering_interval_days": math.nan},
+        {"watering_interval_days": math.inf},
+        {"watering_interval_days": True},
+        {"plant_archetype": "invalid_shape"},
+        {"ai_health_note": "n" * 501},
+    ]
+    for idx, patch in enumerate(bad_payloads):
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 980 + idx,
+                    "type": f"{DOMAIN}/flower/apply_ai_result",
+                    "flower_id": "f_guard",
+                    "care_info": valid_care,
+                    **patch,
+                },
+            )
+
+    # Unknown flower returns not_found
+    missing = await dispatch_ws_command(
+        hass,
+        ws_connection,
+        {
+            "id": 995,
+            "type": f"{DOMAIN}/flower/apply_ai_result",
+            "flower_id": "does_not_exist",
+            "care_info": valid_care,
+        },
+    )
+    assert missing["success"] is False
+    assert missing["error"]["code"] == "not_found"
+
+    # Over-long hint_name / hint_species on flower/ask_ai are rejected
+    for hint_key in ("hint_name", "hint_species"):
+        with pytest.raises(vol.Invalid):
+            await dispatch_ws_command(
+                hass,
+                ws_connection,
+                {
+                    "id": 996,
+                    "type": f"{DOMAIN}/flower/ask_ai",
+                    "flower_id": "f_guard",
+                    hint_key: "h" * 121,
+                },
+            )
+
+    # Direct coordinator validation raises ValueError without mutating flower
+    with pytest.raises(ValueError, match="name"):
+        await coordinator.async_apply_ai_result(
+            "f_guard",
+            {"care_info": valid_care, "name": "   ", "watering_interval_days": 3},
+        )
+    with pytest.raises(ValueError, match="watering_interval_days"):
+        await coordinator.async_apply_ai_result(
+            "f_guard",
+            {"care_info": valid_care, "name": "New", "watering_interval_days": math.nan},
+        )
+    with pytest.raises(ValueError, match="plant_archetype"):
+        await coordinator.async_apply_ai_result(
+            "f_guard",
+            {"care_info": valid_care, "name": "New", "plant_archetype": "nope"},
+        )
+    with pytest.raises(ValueError, match="care_info"):
+        await coordinator.async_apply_ai_result("f_guard", {"care_info": "bad"})
+
+    # Zero partial mutations occurred
+    stored = coordinator.data["flowers"]["f_guard"]
+    assert stored["care_info"] is None
+    assert stored["name"] == "Safe Name"
+    assert stored["species"] == "Safe Species"
+    assert stored["watering_interval_days"] == 9
+    assert stored["plant_archetype"] == "palm_fern"
+
+    assert await async_unload_entry(hass, config_entry) is True
