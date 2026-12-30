@@ -551,18 +551,24 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
 
   const askAi = useCallback(
     async (input: AskAiInput): Promise<AiPlantResult | null> => {
-      const opStart = errorTrackerRef.current.beginOperation();
+      // Do not record AskAI failures in the global banner; the Plant Details drawer
+      // displays AskAI errors inline in context.
+      let result: AiPlantResult;
       try {
-        const result = await client.askAi(input);
-        const requestSeq = syncGuardRef.current.beginRequest();
+        result = await client.askAi(input);
+      } catch (err) {
+        throw new Error(extractErrorMessage(err));
+      }
+      const opStart = errorTrackerRef.current.beginOperation();
+      const requestSeq = syncGuardRef.current.beginRequest();
+      try {
         const latest = await client.getState();
         applyPayloadIfFresh(latest, requestSeq);
         clearErrorOnSuccess(opStart);
-        return result;
       } catch (err) {
-        const message = recordError(err);
-        throw new Error(message);
+        recordError(err);
       }
+      return result;
     },
     [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );

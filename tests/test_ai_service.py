@@ -209,7 +209,7 @@ async def test_ask_ai_gemini_direct_fallback_and_multimodal_photo(
     config_entry.options = {
         CONF_AI_PROVIDER: AI_PROVIDER_GEMINI,
         CONF_AI_API_KEY: secret_key,
-        CONF_AI_MODEL: "gemini-2.5-flash",
+        CONF_AI_MODEL: "gemini-3.5-flash-lite",
     }
     gemini_payload = {
         "candidates": [
@@ -788,3 +788,111 @@ async def test_ask_ai_persists_structured_needs_on_care_info(
         assert saved_care["humidity_max_pct"] == 80
     finally:
         await coordinator.async_unload()
+
+
+async def test_gemini_ignores_stale_openai_base_url_and_is_local(hass: Any) -> None:
+    from custom_components.flower_management.ai_service import (
+        DEFAULT_GEMINI_BASE_URL,
+        async_generate_plant_advice,
+        async_test_ai_connection,
+    )
+    from custom_components.flower_management.const import (
+        CONF_AI_IS_LOCAL,
+        DEFAULT_GEMINI_MODEL,
+    )
+
+    secret_key = "AIzaSyDummyGeminiKeyForRegressionTest123"
+    options = {
+        CONF_AI_PROVIDER: AI_PROVIDER_GEMINI,
+        CONF_AI_API_KEY: secret_key,
+        CONF_AI_BASE_URL: "http://169.254.83.107:1234",
+        CONF_AI_IS_LOCAL: True,
+        CONF_AI_MODEL: "",
+    }
+    gemini_payload = {
+        "candidates": [
+            {
+                "content": {
+                    "parts": [
+                        {
+                            "text": json.dumps(
+                                {
+                                    "identified_species": "Monstera deliciosa",
+                                    "care_summary": "Bright indirect light.",
+                                }
+                            )
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+    session = _FakeClientSession(response=_FakeHttpResponse(200, json.dumps(gemini_payload)))
+    hass._http_session = session
+
+    await async_generate_plant_advice(
+        hass,
+        options=options,
+        flower={"name": "Monstera", "watering_history": []},
+        room_name="Living Room",
+        language="en",
+    )
+
+    assert len(session.calls) == 1
+    assert (
+        session.calls[0]["url"]
+        == f"{DEFAULT_GEMINI_BASE_URL}/models/{DEFAULT_GEMINI_MODEL}:generateContent"
+    )
+    assert DEFAULT_GEMINI_MODEL == "gemini-3.5-flash-lite"
+    assert "169.254.83.107" not in session.calls[0]["url"]
+
+    # On connection failure, Gemini gives a Gemini-specific hint without local/base-URL noise
+    class _FailingSession:
+        def post(self, *_args: Any, **_kwargs: Any) -> Any:
+            raise ConnectionError("Cannot connect to host generativelanguage.googleapis.com:443")
+
+    hass._http_session = _FailingSession()
+    with pytest.raises(AiServiceError) as exc_info:
+        await async_test_ai_connection(hass, options=options, language="de")
+    err_msg = str(exc_info.value)
+    assert "LM Studio" not in err_msg
+    assert "Basis-URL" not in err_msg
+    assert "\n\nTipp: Verbindung zur Gemini-API fehlgeschlagen." in err_msg
+
+    # On HTTP 404, Gemini hints point at the model ID rather than LM Studio/Ollama URLs
+    not_found_session = _FakeClientSession(
+        response=_FakeHttpResponse(404, '{"error":{"code":404,"message":"Model not found"}}')
+    )
+    hass._http_session = not_found_session
+    with pytest.raises(AiServiceError) as exc_info_404:
+        await async_test_ai_connection(hass, options=options, language="de")
+    err_404 = str(exc_info_404.value)
+    assert "LM Studio" not in err_404
+    assert "gemini-3.5-flash-lite" in err_404
+    assert "\n\nTipp: Das gewählte Gemini-Modell" in err_404
+
+    # On HTTP 503, return a localized user-friendly message without raw JSON dump
+    raw_503 = (
+        '{"error":{"code":503,"message":"This model is currently experiencing high demand.",'
+        '"status":"UNAVAILABLE"}}'
+    )
+    hass._http_session = _FakeClientSession(response=_FakeHttpResponse(503, raw_503))
+    with pytest.raises(AiServiceError) as exc_503_de:
+        await async_generate_plant_advice(
+            hass,
+            options=options,
+            flower={"name": "Monstera", "watering_history": []},
+            room_name="Living Room",
+            language="de",
+        )
+    assert exc_503_de.value.status_code == 503
+    assert "HTTP 503" in str(exc_503_de.value)
+    assert "ausgelastet" in str(exc_503_de.value)
+    assert '"status"' not in str(exc_503_de.value)
+
+    hass._http_session = _FakeClientSession(response=_FakeHttpResponse(503, raw_503))
+    with pytest.raises(AiServiceError) as exc_503_en:
+        await async_test_ai_connection(hass, options=options, language="en")
+    assert "high demand" in str(exc_503_en.value).lower()
+    assert "\n\nHint: High demand spikes are usually temporary." in str(exc_503_en.value)
+    assert '"status"' not in str(exc_503_en.value)

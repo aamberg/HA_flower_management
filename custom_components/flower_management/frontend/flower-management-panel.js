@@ -47930,14 +47930,20 @@ function uH(e) {
 		x,
 		b
 	]), ae = y.useCallback(async (t) => {
-		let n = _.current.beginOperation();
+		let n;
 		try {
-			let r = await e.askAi(t), i = g.current.beginRequest(), a = await e.getState();
-			return C(a, i), x(n), r;
+			n = await e.askAi(t);
 		} catch (e) {
-			let t = b(e);
-			throw Error(t);
+			throw Error(pP(e));
 		}
+		let r = _.current.beginOperation(), i = g.current.beginRequest();
+		try {
+			let t = await e.getState();
+			C(t, i), x(r);
+		} catch (e) {
+			b(e);
+		}
+		return n;
 	}, [
 		e,
 		C,

@@ -32,6 +32,7 @@ Applies to all Python 3.12+ Home Assistant integration code under `custom_compon
 1. **Provider & Language**: Primary backend is `ai_task.generate_data` (structured output + photo attachment); direct Gemini / OpenAI-compatible HTTP is fallback-only when configured in Options Flow. Match active UI language (`en` / `de`).
 2. **Non-Destructive & Identity-Safe Updates**: Write `ai_health_note` to the specific `analyzed_photo_id` (never blindly `photos[-1]`). Never overwrite a custom plant name or watering interval without consent — return `suggested_name` / `suggested_watering_interval_days` for 1-click apply.
 3. **Secrets & Input Validation**: Store `ai_api_key` strictly in `entry.options`, never expose it to WS clients or logs, disable redirect auth-header forwarding, and validate all WS payloads with finite/bounded `voluptuous` schemas.
+4. **Clearable Options Flow Fields**: On clearable optional `OptionsFlow` text fields, use `description={"suggested_value": ...}` (never `default=`) and explicitly normalize omitted keys to `""`, because HA `ha-form` omits cleared keys and Voluptuous otherwise re-injects the old default.
 
 ---
 

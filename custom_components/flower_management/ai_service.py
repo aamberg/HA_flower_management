@@ -29,6 +29,7 @@ from .ai_errors import (
     clamp_ai_timeout_seconds,
     diagnose_ai_error,
     format_request_error,
+    overloaded_message,
     redact_secret,
     resolve_openai_chat_completions_url,
     resolve_openai_models_url,
@@ -135,25 +136,37 @@ async def async_generate_plant_advice(
 
     # 1. Direct provider override when configured in Options Flow
     if provider == AI_PROVIDER_GEMINI and api_key:
-        return await call_gemini_direct(
-            hass,
-            prompt=prompt,
-            api_key=api_key,
-            model=model or DEFAULT_GEMINI_MODEL,
-            base_url=base_url,
-            photo_bytes=photo_bytes,
-        )
+        # ai_base_url is exclusively for OpenAI-compatible endpoints; never forward
+        # Gemini credentials to a leftover OpenAI/local URL.
+        try:
+            return await call_gemini_direct(
+                hass,
+                prompt=prompt,
+                api_key=api_key,
+                model=model or DEFAULT_GEMINI_MODEL,
+                base_url=None,
+                photo_bytes=photo_bytes,
+            )
+        except AiServiceError as err:
+            if err.status_code == 503:
+                raise AiServiceError(overloaded_message(lang), status_code=503) from err
+            raise
 
     if provider == AI_PROVIDER_OPENAI and api_key:
-        return await call_openai_compatible_direct(
-            hass,
-            prompt=prompt,
-            api_key=api_key,
-            model=model or DEFAULT_OPENAI_MODEL,
-            base_url=base_url,
-            photo_bytes=photo_bytes,
-            timeout_seconds_override=timeout_override,
-        )
+        try:
+            return await call_openai_compatible_direct(
+                hass,
+                prompt=prompt,
+                api_key=api_key,
+                model=model or DEFAULT_OPENAI_MODEL,
+                base_url=base_url,
+                photo_bytes=photo_bytes,
+                timeout_seconds_override=timeout_override,
+            )
+        except AiServiceError as err:
+            if err.status_code == 503:
+                raise AiServiceError(overloaded_message(lang), status_code=503) from err
+            raise
 
     # 2. Primary HA native ai_task.generate_data
     if hass.services.has_service("ai_task", "generate_data"):
@@ -238,7 +251,7 @@ async def async_test_ai_connection(
         else:
             model = str(options.get(CONF_AI_TASK_ENTITY_ID) or "ai_task").strip() or "ai_task"
 
-    is_local = bool(options.get(CONF_AI_IS_LOCAL, False))
+    is_local = provider == AI_PROVIDER_OPENAI and bool(options.get(CONF_AI_IS_LOCAL, False))
     timeout_s = clamp_ai_timeout_seconds(
         options.get(CONF_AI_TIMEOUT_SECONDS),
         default=DEFAULT_AI_TIMEOUT_SECONDS,
@@ -266,8 +279,9 @@ async def async_test_ai_connection(
             language=lang,
             is_local=is_local,
             timeout_seconds=timeout_s,
+            provider=provider,
         )
-        raise AiServiceError(f"{err}\n{hint}") from err
+        raise AiServiceError(f"{err}\n\n{hint}") from err
 
     elapsed_ms = max(1, int((time.monotonic() - started) * 1000))
     return {

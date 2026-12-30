@@ -8,7 +8,9 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .const import (
+    AI_PROVIDER_GEMINI,
     DEFAULT_AI_TIMEOUT_SECONDS,
+    DEFAULT_GEMINI_MODEL,
     DEFAULT_OPENAI_BASE_URL,
     MAX_AI_TIMEOUT_SECONDS,
     MIN_AI_TIMEOUT_SECONDS,
@@ -28,6 +30,24 @@ _GENERIC_KEY_RE = re.compile(
 
 class AiServiceError(Exception):
     """Raised when an AskAI request fails or returns unusable data."""
+
+    def __init__(self, message: str, *, status_code: int | None = None) -> None:
+        """Initialize error with optional upstream HTTP status code."""
+        super().__init__(message)
+        self.status_code = status_code
+
+
+def overloaded_message(language: str) -> str:
+    """Return a localized message when the AI provider is temporarily overloaded (HTTP 503)."""
+    if language == "de":
+        return (
+            "Der KI-Dienst ist derzeit ausgelastet oder vorübergehend nicht verfügbar "
+            "(HTTP 503). Bitte versuche es in einem Moment erneut."
+        )
+    return (
+        "The AI service is currently experiencing high demand or is temporarily unavailable "
+        "(HTTP 503). Please try again in a moment."
+    )
 
 
 class AiNotConfiguredError(AiServiceError):
@@ -143,16 +163,62 @@ def format_request_error(
     return f"{provider_label} request failed: {detail}"
 
 
+def _hint_not_found(*, de: bool, is_gemini: bool) -> str:
+    if is_gemini:
+        if de:
+            return (
+                "Tipp: Das gewählte Gemini-Modell ist nicht verfügbar oder existiert nicht. "
+                f"Lasse den Modellnamen leer für den Standard ({DEFAULT_GEMINI_MODEL}) "
+                "oder gib eine gültige Gemini-Modell-ID ein."
+            )
+        return (
+            "Hint: The selected Gemini model is unavailable or not found. "
+            f"Leave the model name blank for the default ({DEFAULT_GEMINI_MODEL}) "
+            "or enter a valid Gemini model ID."
+        )
+    if de:
+        return (
+            "Tipp: Prüfe die API-Basis-URL. Bei LM Studio/Ollama sollte sie z. B. "
+            "http://IP:1234/v1 oder http://IP:1234 lauten und der Modellname exakt übereinstimmen."
+        )
+    return (
+        "Hint: Check the API base URL. For LM Studio/Ollama it should look like "
+        "http://IP:1234/v1 or http://IP:1234, and the model name must match exactly."
+    )
+
+
+def _hint_connection(*, de: bool, is_gemini: bool, is_local: bool) -> str:
+    if is_gemini:
+        if de:
+            return "Tipp: Verbindung zur Gemini-API fehlgeschlagen. Prüfe Netzwerkzugang und DNS."
+        return "Hint: Could not connect to the Gemini API. Verify network access and DNS."
+    if de:
+        if is_local:
+            return (
+                "Tipp: Lokaler Server nicht erreichbar. Prüfe, ob LM Studio/Ollama läuft, "
+                "auf 0.0.0.0 (LAN) lauscht und von Home Assistant aus erreichbar ist."
+            )
+        return "Tipp: Verbindung fehlgeschlagen. Prüfe Netzwerk, DNS und die Basis-URL."
+    if is_local:
+        return (
+            "Hint: Local server unreachable. Verify LM Studio/Ollama is running, "
+            "bound to 0.0.0.0 (LAN), and reachable from Home Assistant."
+        )
+    return "Hint: Connection failed. Verify network access, DNS, and the base URL."
+
+
 def diagnose_ai_error(
     message: str,
     *,
     language: str = "en",
     is_local: bool = False,
     timeout_seconds: int = DEFAULT_AI_TIMEOUT_SECONDS,
+    provider: str | None = None,
 ) -> str:
     """Return an actionable troubleshooting hint for common AI errors."""
     lower = message.lower()
     de = language == "de"
+    is_gemini = provider == AI_PROVIDER_GEMINI
 
     if "timed out" in lower or "timeout" in lower:
         suggested = min(MAX_AI_TIMEOUT_SECONDS, max(120, timeout_seconds * 2))
@@ -166,16 +232,15 @@ def diagnose_ai_error(
             f"Try raising the timeout to {suggested}s or switching to a smaller/faster model."
         )
 
-    if "unexpected endpoint" in lower or "http 404" in lower:
+    if "http 503" in lower or "high demand" in lower or "overloaded" in lower:
         if de:
             return (
-                "Tipp: Prüfe die API-Basis-URL. Bei LM Studio/Ollama sollte sie z. B. "
-                "http://IP:1234/v1 oder http://IP:1234 lauten und der Modellname exakt übereinstimmen."
+                "Tipp: Hohe Auslastung ist meist vorübergehend. Warte kurz und versuche es erneut."
             )
-        return (
-            "Hint: Check the API base URL. For LM Studio/Ollama it should look like "
-            "http://IP:1234/v1 or http://IP:1234, and the model name must match exactly."
-        )
+        return "Hint: High demand spikes are usually temporary. Wait a moment and try again."
+
+    if "unexpected endpoint" in lower or "http 404" in lower:
+        return _hint_not_found(de=de, is_gemini=is_gemini)
 
     if "http 401" in lower or "http 403" in lower or "unauthorized" in lower:
         if de:
@@ -213,19 +278,7 @@ def diagnose_ai_error(
         or "refused" in lower
         or "name or service" in lower
     ):
-        if de:
-            if is_local:
-                return (
-                    "Tipp: Lokaler Server nicht erreichbar. Prüfe, ob LM Studio/Ollama läuft, "
-                    "auf 0.0.0.0 (LAN) lauscht und von Home Assistant aus erreichbar ist."
-                )
-            return "Tipp: Verbindung fehlgeschlagen. Prüfe Netzwerk, DNS und die Basis-URL."
-        if is_local:
-            return (
-                "Hint: Local server unreachable. Verify LM Studio/Ollama is running, "
-                "bound to 0.0.0.0 (LAN), and reachable from Home Assistant."
-            )
-        return "Hint: Connection failed. Verify network access, DNS, and the base URL."
+        return _hint_connection(de=de, is_gemini=is_gemini, is_local=is_local)
 
     if "not configured" in lower or "nicht konfiguriert" in lower:
         if de:
