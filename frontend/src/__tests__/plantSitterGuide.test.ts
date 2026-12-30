@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { computeFlowerStatus } from "../api/status";
 import type { ComputedFlowerStatus, Floor, Flower, PlaceableItem } from "../api/types";
 import { escapeHtml, sanitizeImageDataUrl } from "../components/sitter/sitterEscape";
 import { renderSitterFloorSvg, resolvePinPositions } from "../components/sitter/sitterFloorSvg";
 import { buildSitterGuideHtml } from "../components/sitter/sitterHtml";
 import { resolvePhotoToDataUrl } from "../components/sitter/sitterPhotos";
+import { triggerIframePrint } from "../components/sitter/sitterPrint";
 import {
   buildSitterGuideModel,
   formatLocalDateKey,
@@ -593,5 +594,209 @@ describe("buildSitterGuideHtml", () => {
     );
     expect(html).toContain("check-square");
     expect(html).not.toContain("backdrop-filter");
+  });
+});
+
+describe("triggerIframePrint", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function createFakePrintEnv(options: { hasFocus?: boolean; printImpl?: () => void } = {}) {
+    const events: string[] = [];
+    const createEmitter = () => {
+      const listeners = new Map<string, Set<(ev?: unknown) => void>>();
+      return {
+        addEventListener: (type: string, cb: (ev?: unknown) => void) => {
+          let set = listeners.get(type);
+          if (!set) {
+            set = new Set();
+            listeners.set(type, set);
+          }
+          set.add(cb);
+        },
+        removeEventListener: (type: string, cb: (ev?: unknown) => void) => {
+          listeners.get(type)?.delete(cb);
+        },
+        emit: (type: string, ev?: unknown) => {
+          for (const cb of [...(listeners.get(type) ?? [])]) {
+            cb(ev);
+          }
+        },
+      };
+    };
+
+    const parentEmitter = createEmitter();
+    const frameEmitter = createEmitter();
+    const iframeEmitter = createEmitter();
+
+    let removed = false;
+    let srcdocValue = "";
+    let focusRestored = 0;
+    const attrs = new Map<string, string>();
+    const fakeFrameWin = {
+      addEventListener: frameEmitter.addEventListener,
+      removeEventListener: frameEmitter.removeEventListener,
+      focus: () => events.push("frame.focus"),
+      print: () => {
+        events.push("frame.print");
+        options.printImpl?.();
+      },
+    };
+
+    const fakeIframe = {
+      style: {} as CSSStyleDeclaration,
+      setAttribute: (k: string, v: string) => attrs.set(k, v),
+      getAttribute: (k: string) => attrs.get(k) ?? null,
+      addEventListener: iframeEmitter.addEventListener,
+      removeEventListener: iframeEmitter.removeEventListener,
+      remove: () => {
+        removed = true;
+        events.push("iframe.remove");
+      },
+      contentWindow: fakeFrameWin,
+      get srcdoc() {
+        return srcdocValue;
+      },
+      set srcdoc(val: string) {
+        events.push("iframe.srcdoc");
+        srcdocValue = val;
+      },
+    };
+
+    const fakeDoc = {
+      createElement: () => fakeIframe,
+      hasFocus: () => options.hasFocus ?? true,
+      body: {
+        appendChild: () => {
+          events.push("body.appendChild");
+        },
+      },
+    };
+
+    const fakeWin = {
+      addEventListener: parentEmitter.addEventListener,
+      removeEventListener: parentEmitter.removeEventListener,
+    };
+
+    const restoreFocusTo = {
+      focus: () => {
+        focusRestored += 1;
+      },
+    } as unknown as HTMLElement;
+
+    return {
+      events,
+      attrs,
+      parentEmitter,
+      frameEmitter,
+      iframeEmitter,
+      fakeDoc: fakeDoc as unknown as Document,
+      fakeWin: fakeWin as unknown as Window,
+      restoreFocusTo,
+      isRemoved: () => removed,
+      getFocusRestored: () => focusRestored,
+    };
+  }
+
+  it("finishes immediately and restores focus when print() returns with no afterprint", () => {
+    vi.useFakeTimers();
+    const env = createFakePrintEnv({ hasFocus: true });
+    let finishedCount = 0;
+
+    triggerIframePrint({
+      html: "<!doctype html><html><body>hi</body></html>",
+      doc: env.fakeDoc,
+      win: env.fakeWin,
+      restoreFocusTo: env.restoreFocusTo,
+      onFinished: () => {
+        finishedCount += 1;
+      },
+      postReturnCleanupMs: 1500,
+    });
+
+    expect(env.attrs.get("sandbox")).toBe("allow-same-origin allow-modals");
+    expect(env.events).toEqual(["iframe.srcdoc", "body.appendChild"]);
+
+    env.iframeEmitter.emit("load");
+    expect(finishedCount).toBe(1);
+    expect(env.getFocusRestored()).toBe(1);
+    expect(env.isRemoved()).toBe(false);
+
+    vi.advanceTimersByTime(1500);
+    expect(env.isRemoved()).toBe(true);
+  });
+
+  it("recovers on parent window focus for async print dialogs and forwards Escape from iframe", () => {
+    vi.useFakeTimers();
+    const env = createFakePrintEnv({ hasFocus: false });
+    let finishedCount = 0;
+    let escapedCount = 0;
+
+    triggerIframePrint({
+      html: "<!doctype html><html><body>hi</body></html>",
+      doc: env.fakeDoc,
+      win: env.fakeWin,
+      restoreFocusTo: env.restoreFocusTo,
+      onFinished: () => {
+        finishedCount += 1;
+      },
+      onEscape: () => {
+        escapedCount += 1;
+      },
+      focusCleanupDelayMs: 300,
+    });
+
+    env.iframeEmitter.emit("load");
+    expect(finishedCount).toBe(0);
+
+    env.frameEmitter.emit("keydown", {
+      key: "Escape",
+      stopPropagation: vi.fn(),
+      preventDefault: vi.fn(),
+    });
+    expect(escapedCount).toBe(1);
+    expect(finishedCount).toBe(1);
+    expect(env.isRemoved()).toBe(true);
+
+    // Second run: parent window focus closes out async print
+    const env2 = createFakePrintEnv({ hasFocus: false });
+    let finished2 = 0;
+    triggerIframePrint({
+      html: "<!doctype html><html><body>hi</body></html>",
+      doc: env2.fakeDoc,
+      win: env2.fakeWin,
+      restoreFocusTo: env2.restoreFocusTo,
+      onFinished: () => {
+        finished2 += 1;
+      },
+      focusCleanupDelayMs: 300,
+    });
+    env2.iframeEmitter.emit("load");
+    env2.parentEmitter.emit("focus");
+    expect(finished2).toBe(1);
+    expect(env2.getFocusRestored()).toBe(1);
+    vi.advanceTimersByTime(300);
+    expect(env2.isRemoved()).toBe(true);
+  });
+
+  it("cleans up on load timeout instead of staying stuck preparing forever", () => {
+    vi.useFakeTimers();
+    const env = createFakePrintEnv();
+    let finishedCount = 0;
+
+    triggerIframePrint({
+      html: "<!doctype html><html><body>hi</body></html>",
+      doc: env.fakeDoc,
+      win: env.fakeWin,
+      onFinished: () => {
+        finishedCount += 1;
+      },
+      loadTimeoutMs: 5000,
+    });
+
+    vi.advanceTimersByTime(5000);
+    expect(finishedCount).toBe(1);
+    expect(env.isRemoved()).toBe(true);
   });
 });

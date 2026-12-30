@@ -11,6 +11,7 @@ import type {
 import type { Translator } from "../../i18n";
 import { buildSitterGuideHtml } from "./sitterHtml";
 import { loadSitterPhotoDataUrls } from "./sitterPhotos";
+import { type ActivePrintSession, triggerIframePrint } from "./sitterPrint";
 import { buildSitterGuideModel } from "./sitterSchedule";
 
 export interface PlantSitterDialogProps {
@@ -29,8 +30,6 @@ type PhotoLoadState =
   | { kind: "idle" }
   | { kind: "loading"; loaded: number; total: number }
   | { kind: "ready"; loaded: number; total: number };
-
-const PRINT_CLEANUP_FALLBACK_MS = 60_000;
 
 export function PlantSitterDialog({
   t,
@@ -58,21 +57,33 @@ export function PlantSitterDialog({
   const [isPrinting, setIsPrinting] = useState(false);
 
   const generatedAt = useMemo(() => new Date(), []);
-  const printFrameRef = useRef<HTMLIFrameElement | null>(null);
-  const printTimerRef = useRef<number | null>(null);
+  const printSessionRef = useRef<ActivePrintSession | null>(null);
+  const printButtonRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const mountedRef = useRef(true);
+
+  const cancelActivePrint = () => {
+    if (printSessionRef.current) {
+      printSessionRef.current.cancel();
+      printSessionRef.current = null;
+    }
+  };
+
+  const handleClose = () => {
+    if (printSessionRef.current) {
+      printSessionRef.current.cancel();
+      printSessionRef.current = null;
+    }
+    onClose();
+  };
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      if (printTimerRef.current !== null) {
-        window.clearTimeout(printTimerRef.current);
-        printTimerRef.current = null;
-      }
-      if (printFrameRef.current) {
-        printFrameRef.current.remove();
-        printFrameRef.current = null;
+      if (printSessionRef.current) {
+        printSessionRef.current.cancel();
+        printSessionRef.current = null;
       }
     };
   }, []);
@@ -82,6 +93,10 @@ export function PlantSitterDialog({
       if (event.key !== "Escape") return;
       event.stopPropagation();
       event.preventDefault();
+      if (printSessionRef.current) {
+        printSessionRef.current.cancel();
+        printSessionRef.current = null;
+      }
       onClose();
     };
     window.addEventListener("keydown", handleKeyDown, true);
@@ -223,66 +238,25 @@ export function PlantSitterDialog({
 
   const handlePrint = () => {
     if (isPrinting) return;
+    cancelActivePrint();
     setIsPrinting(true);
 
-    // Clean up any previous print frame before mounting a fresh one
-    if (printTimerRef.current !== null) {
-      window.clearTimeout(printTimerRef.current);
-      printTimerRef.current = null;
-    }
-    if (printFrameRef.current) {
-      printFrameRef.current.remove();
-      printFrameRef.current = null;
-    }
-
-    const iframe = document.createElement("iframe");
-    iframe.setAttribute("sandbox", "allow-same-origin allow-modals");
-    iframe.setAttribute("aria-hidden", "true");
-    iframe.setAttribute("tabindex", "-1");
-    iframe.style.position = "fixed";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    iframe.style.opacity = "0";
-    iframe.style.pointerEvents = "none";
-    iframe.srcdoc = previewHtml;
-    printFrameRef.current = iframe;
-
-    const cleanup = () => {
-      if (printTimerRef.current !== null) {
-        window.clearTimeout(printTimerRef.current);
-        printTimerRef.current = null;
-      }
-      if (printFrameRef.current === iframe) {
-        iframe.remove();
-        printFrameRef.current = null;
-      }
-      if (mountedRef.current) {
-        setIsPrinting(false);
-      }
-    };
-
-    iframe.addEventListener(
-      "load",
-      () => {
-        const win = iframe.contentWindow;
-        if (!win) {
-          cleanup();
-          return;
-        }
-        win.addEventListener("afterprint", cleanup, { once: true });
-        printTimerRef.current = window.setTimeout(cleanup, PRINT_CLEANUP_FALLBACK_MS);
-        try {
-          win.focus();
-          win.print();
-        } catch {
-          cleanup();
+    const session = triggerIframePrint({
+      html: previewHtml,
+      restoreFocusTo: printButtonRef.current ?? dialogRef.current,
+      onFinished: () => {
+        if (mountedRef.current) {
+          setIsPrinting(false);
         }
       },
-      { once: true },
-    );
-
-    document.body.appendChild(iframe);
+      onEscape: () => {
+        if (mountedRef.current) {
+          printSessionRef.current = null;
+          onClose();
+        }
+      },
+    });
+    printSessionRef.current = session;
   };
 
   const hasAnyDateInput = Boolean(startDate || endDate);
@@ -292,10 +266,17 @@ export function PlantSitterDialog({
       className="fm-sitter-backdrop"
       role="presentation"
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) handleClose();
       }}
     >
-      <div className="fm-sitter-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="fm-sitter-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
         <header className="fm-sitter-header">
           <div className="fm-sitter-title-wrap">
             <ClipboardList size={18} className="fm-sitter-title-icon" aria-hidden="true" />
@@ -309,7 +290,7 @@ export function PlantSitterDialog({
           <button
             type="button"
             className="fm-btn fm-btn-icon"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label={t("sitter.close")}
             title={t("sitter.close")}
           >
@@ -456,10 +437,11 @@ export function PlantSitterDialog({
         <footer className="fm-sitter-footer">
           <span className="fm-sitter-footer-hint">{t("sitter.printHint")}</span>
           <div className="fm-sitter-footer-actions">
-            <button type="button" className="fm-btn" onClick={onClose}>
+            <button type="button" className="fm-btn" onClick={handleClose}>
               {t("sitter.closeShort")}
             </button>
             <button
+              ref={printButtonRef}
               type="button"
               className="fm-btn fm-btn-primary"
               onClick={handlePrint}
