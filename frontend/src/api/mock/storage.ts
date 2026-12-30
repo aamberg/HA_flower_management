@@ -128,6 +128,41 @@ export function resolveFlowerCareLifecycle(
   };
 }
 
+function normalizeCareEventRecord(ev: unknown): CareEvent | null {
+  if (!ev || typeof ev !== "object") {
+    return null;
+  }
+  const raw = ev as Record<string, unknown>;
+  const rawId = typeof raw.id === "string" ? raw.id.trim().slice(0, 64) : "";
+  const rawType = typeof raw.type === "string" ? raw.type : "";
+  const parsedTs = typeof raw.timestamp === "string" ? parseIsoDate(raw.timestamp) : null;
+  if (!rawId || !VALID_CARE_EVENT_TYPES.has(rawType) || !parsedTs) {
+    return null;
+  }
+  const normalized: CareEvent = {
+    id: rawId,
+    type: rawType as CareEventType,
+    timestamp: formatIsoUtc(parsedTs),
+  };
+  if (typeof raw.note === "string") {
+    const trimmedNote = raw.note.trim().slice(0, MAX_CARE_NOTE_LENGTH);
+    if (trimmedNote) {
+      normalized.note = trimmedNote;
+    }
+  }
+  return normalized;
+}
+
+function sortAndCapCareHistory(history: CareEvent[]): CareEvent[] {
+  return [...history]
+    .sort((a, b) => {
+      const ta = parseIsoDate(a.timestamp)?.getTime() ?? 0;
+      const tb = parseIsoDate(b.timestamp)?.getTime() ?? 0;
+      return ta - tb;
+    })
+    .slice(-MAX_CARE_HISTORY_PER_FLOWER);
+}
+
 export function appendMockCareEvent(
   flower: Flower,
   input: LogCareEventInput,
@@ -151,7 +186,7 @@ export function appendMockCareEvent(
     }
   }
   const history = flower.care_history ? [...flower.care_history, event] : [event];
-  flower.care_history = history.slice(-MAX_CARE_HISTORY_PER_FLOWER);
+  flower.care_history = sortAndCapCareHistory(history);
   flower.updated_at = formatIsoUtc(now);
   return event;
 }
@@ -372,15 +407,11 @@ function normalizeFlowerCareLifecycleInPlace(flower: Flower): void {
     delete flower.rotate_interval_days;
   }
   if (Array.isArray(flower.care_history)) {
-    const cleaned = flower.care_history
-      .filter(
-        (ev): ev is CareEvent =>
-          Boolean(ev) &&
-          typeof ev.id === "string" &&
-          VALID_CARE_EVENT_TYPES.has(ev.type) &&
-          parseIsoDate(ev.timestamp) !== null,
-      )
-      .slice(-MAX_CARE_HISTORY_PER_FLOWER);
+    const cleaned = sortAndCapCareHistory(
+      flower.care_history
+        .map((ev) => normalizeCareEventRecord(ev))
+        .filter((ev): ev is CareEvent => ev !== null),
+    );
     if (cleaned.length > 0) {
       flower.care_history = cleaned;
     } else {

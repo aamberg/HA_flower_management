@@ -99,18 +99,31 @@ describe("MockApiClient & HaApiClient care lifecycle API", () => {
     expect(created.flower.pest_quarantine?.flagged_at).toBeTruthy();
     expect(created.flower_statuses[fid]?.is_quarantined).toBe(true);
 
-    // Log 22 events -> capped at 20
+    // Log 22 events -> capped at 20 (latest event is 2 days ago, within 14d interval)
     let lastEventId = "";
+    const baseMs = Date.now() - 23 * 86_400_000;
     for (let i = 0; i < 22; i++) {
       const res = await client.logCareEvent({
         flower_id: fid,
         care_type: i === 21 ? "fertilize" : "prune",
+        timestamp: new Date(baseMs + i * 86_400_000).toISOString(),
         note: `Step ${i}`,
       });
       lastEventId = res.event.id;
     }
+    // Backdated event older than all 20 retained entries is evicted and order stays chronological
+    await client.logCareEvent({
+      flower_id: fid,
+      care_type: "repot",
+      timestamp: new Date(baseMs - 10 * 86_400_000).toISOString(),
+      note: "Too old",
+    });
     const afterLog = await client.getState();
-    expect(afterLog.data.flowers[fid]?.care_history).toHaveLength(20);
+    const history = afterLog.data.flowers[fid]?.care_history ?? [];
+    expect(history).toHaveLength(20);
+    expect(history.every((ev) => ev.note !== "Too old")).toBe(true);
+    const tsList = history.map((ev) => ev.timestamp);
+    expect(tsList).toEqual([...tsList].sort());
     expect(afterLog.flower_statuses[fid]?.fertilize_status?.state).toBe("ok");
 
     // Delete the fertilize event

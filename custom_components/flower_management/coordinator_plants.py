@@ -38,6 +38,7 @@ from .storage import (
     normalize_pest_quarantine,
     round_m,
 )
+from .storage_care import normalize_positive_interval
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -110,7 +111,10 @@ def _apply_care_lifecycle_fields(
         if raw_fert is None:
             flower.pop("fertilize_interval_days", None)
         else:
-            flower["fertilize_interval_days"] = round(max(1.0, min(365.0, float(raw_fert))), 2)
+            norm_fert = normalize_positive_interval(raw_fert)
+            if norm_fert is None:
+                raise ValueError("fertilize_interval_days must be a positive finite number")
+            flower["fertilize_interval_days"] = norm_fert
             if "fertilize_winter_pause" not in payload and "fertilize_winter_pause" not in flower:
                 flower["fertilize_winter_pause"] = True
     if "fertilize_winter_pause" in payload:
@@ -120,7 +124,10 @@ def _apply_care_lifecycle_fields(
         if raw_rot is None:
             flower.pop("rotate_interval_days", None)
         else:
-            flower["rotate_interval_days"] = round(max(1.0, min(365.0, float(raw_rot))), 2)
+            norm_rot = normalize_positive_interval(raw_rot)
+            if norm_rot is None:
+                raise ValueError("rotate_interval_days must be a positive finite number")
+            flower["rotate_interval_days"] = norm_rot
     if "pest_quarantine" in payload:
         raw_q = payload["pest_quarantine"]
         normalized_q = normalize_pest_quarantine(raw_q)
@@ -520,6 +527,11 @@ class _CoordinatorPlantsMixin:
 
             history = flower.setdefault("care_history", [])
             history.append(event)
+            history.sort(
+                key=lambda ev: (
+                    parse_iso_datetime(ev.get("timestamp")) or datetime.min.replace(tzinfo=UTC)
+                )
+            )
             if len(history) > MAX_CARE_HISTORY_PER_FLOWER:
                 del history[: len(history) - MAX_CARE_HISTORY_PER_FLOWER]
             flower["updated_at"] = format_iso_utc(now_utc)

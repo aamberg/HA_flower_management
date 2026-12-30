@@ -402,5 +402,27 @@ async def test_ha_sensor_todo_and_calendar_include_care_lifecycle(
         winter_summaries = [ev.summary for ev in winter_events]
         assert "Fertilize Monstera" not in winter_summaries
         assert "Rotate Monstera" in winter_summaries
+
+        # Backdated event onto a full 20-event care_history keeps chronological order & latest 20
+        base_dt = summer_now - timedelta(days=30)
+        for day_idx in range(1, 22):
+            await coordinator.async_log_care_event(
+                flower_id,
+                "prune",
+                timestamp=format_iso_utc(base_dt + timedelta(days=day_idx)),
+                note=f"Day {day_idx}",
+            )
+        # Log an older backdated event (before the 20 latest) -> evicted, order stays ascending
+        await coordinator.async_log_care_event(
+            flower_id,
+            "repot",
+            timestamp=format_iso_utc(base_dt - timedelta(days=10)),
+            note="Very old repot",
+        )
+        history = coordinator.data["flowers"][flower_id]["care_history"]
+        assert len(history) == MAX_CARE_HISTORY_PER_FLOWER
+        timestamps = [ev["timestamp"] for ev in history]
+        assert timestamps == sorted(timestamps)
+        assert all(ev.get("note") != "Very old repot" for ev in history)
     finally:
         await async_unload_entry(hass, config_entry)

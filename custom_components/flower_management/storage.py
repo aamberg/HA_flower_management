@@ -544,6 +544,7 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
             if isinstance(raw_item, dict) and (item := normalize_care_event(raw_item)) is not None
         ]
         if cleaned_care:
+            cleaned_care.sort(key=lambda ev: ev["timestamp"])
             normalized["care_history"] = cleaned_care[-MAX_CARE_HISTORY_PER_FLOWER:]
     quarantine = normalize_pest_quarantine(flower.get("pest_quarantine"))
     if quarantine is not None:
