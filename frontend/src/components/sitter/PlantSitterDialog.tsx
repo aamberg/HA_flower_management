@@ -88,8 +88,13 @@ export function PlantSitterDialog({
     return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [onClose]);
 
+  const sortedFloors = useMemo(
+    () => [...floors].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)),
+    [floors],
+  );
+
   const effectiveFloorId =
-    selectedFloorId !== "all" && floors.some((f) => f.id === selectedFloorId)
+    selectedFloorId !== "all" && sortedFloors.some((f) => f.id === selectedFloorId)
       ? selectedFloorId
       : null;
 
@@ -101,10 +106,46 @@ export function PlantSitterDialog({
     [flowers, effectiveFloorId],
   );
 
-  // Fetch thumbnails as validated data: URLs so sandboxed preview & print iframes embed them cleanly.
+  const photoSignature = useMemo(
+    () =>
+      scopedFlowers
+        .map((f) => {
+          const latestId = f.photos?.[f.photos.length - 1]?.id ?? "";
+          return latestId ? `${f.id}:${latestId}` : "";
+        })
+        .filter(Boolean)
+        .sort()
+        .join("|"),
+    [scopedFlowers],
+  );
+
+  const scopedFlowersRef = useRef(scopedFlowers);
+  scopedFlowersRef.current = scopedFlowers;
+
+  // Fetch thumbnails as validated data: URLs keyed on (flowerId, latestPhotoId) pairs
+  // so unrelated live sensor updates don't refetch, and deleted photos are pruned.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally keyed on photoSignature
   useEffect(() => {
     let cancelled = false;
-    const totalWithPhotos = scopedFlowers.filter((f) => (f.photos?.length ?? 0) > 0).length;
+    const currentFlowers = scopedFlowersRef.current;
+    const activePhotoFlowerIds = new Set(
+      currentFlowers.filter((f) => (f.photos?.length ?? 0) > 0).map((f) => f.id),
+    );
+    const totalWithPhotos = activePhotoFlowerIds.size;
+
+    setPhotoDataUrls((prev) => {
+      let changed = false;
+      const next: Record<string, string> = {};
+      for (const [id, dataUrl] of Object.entries(prev)) {
+        if (activePhotoFlowerIds.has(id)) {
+          next[id] = dataUrl;
+        } else {
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+
     if (totalWithPhotos === 0) {
       setPhotoState({ kind: "ready", loaded: 0, total: 0 });
       return;
@@ -112,7 +153,7 @@ export function PlantSitterDialog({
 
     setPhotoState({ kind: "loading", loaded: 0, total: totalWithPhotos });
     void loadSitterPhotoDataUrls({
-      flowers: scopedFlowers,
+      flowers: currentFlowers,
       getPhotoUrl,
       isCancelled: () => cancelled || !mountedRef.current,
       onProgress: (loaded, total) => {
@@ -124,23 +165,13 @@ export function PlantSitterDialog({
       },
     }).then((loadedMap) => {
       if (cancelled || !mountedRef.current) return;
-      setPhotoDataUrls((prev) => {
-        let changed = false;
-        const next = { ...prev };
-        for (const [id, dataUrl] of Object.entries(loadedMap)) {
-          if (next[id] !== dataUrl) {
-            next[id] = dataUrl;
-            changed = true;
-          }
-        }
-        return changed ? next : prev;
-      });
+      setPhotoDataUrls(loadedMap);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [scopedFlowers, getPhotoUrl]);
+  }, [photoSignature, getPhotoUrl]);
 
   const model = useMemo(
     () =>
@@ -205,6 +236,7 @@ export function PlantSitterDialog({
     }
 
     const iframe = document.createElement("iframe");
+    iframe.setAttribute("sandbox", "allow-same-origin allow-modals");
     iframe.setAttribute("aria-hidden", "true");
     iframe.setAttribute("tabindex", "-1");
     iframe.style.position = "fixed";
@@ -298,7 +330,7 @@ export function PlantSitterDialog({
                 onChange={(e) => setSelectedFloorId(e.target.value)}
               >
                 <option value="all">{t("floors.allFloors")}</option>
-                {floors.map((floor) => (
+                {sortedFloors.map((floor) => (
                   <option key={floor.id} value={floor.id}>
                     {floor.name}
                   </option>
@@ -393,7 +425,7 @@ export function PlantSitterDialog({
                   <span>
                     {t("sitter.photosReady", {
                       loaded: Object.keys(photoDataUrls).filter((id) =>
-                        scopedFlowers.some((f) => f.id === id),
+                        scopedFlowers.some((f) => f.id === id && (f.photos?.length ?? 0) > 0),
                       ).length,
                       total: photoState.total,
                     })}

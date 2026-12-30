@@ -4,6 +4,7 @@ import type { ComputedFlowerStatus, Floor, Flower, PlaceableItem } from "../api/
 import { escapeHtml, sanitizeImageDataUrl } from "../components/sitter/sitterEscape";
 import { renderSitterFloorSvg, resolvePinPositions } from "../components/sitter/sitterFloorSvg";
 import { buildSitterGuideHtml } from "../components/sitter/sitterHtml";
+import { resolvePhotoToDataUrl } from "../components/sitter/sitterPhotos";
 import {
   buildSitterGuideModel,
   formatLocalDateKey,
@@ -140,6 +141,11 @@ describe("sitterEscape", () => {
     expect(sanitizeImageDataUrl("data:text/html,<script>alert(1)</script>")).toBeNull();
     expect(sanitizeImageDataUrl('data:image/png;base64,AAA" onclick="alert(1)')).toBeNull();
   });
+
+  it("returns null immediately for empty photo URLs", async () => {
+    expect(await resolvePhotoToDataUrl("")).toBeNull();
+    expect(await resolvePhotoToDataUrl("   ")).toBeNull();
+  });
 });
 
 describe("sitterSchedule date parsing & task projection", () => {
@@ -238,6 +244,85 @@ describe("sitterSchedule date parsing & task projection", () => {
       latitude: -33.86,
     });
     expect(tasks.filter((t) => t.kind === "fertilize")).toEqual([]);
+  });
+
+  it("marks overdue summer fertilizing as overdue even with default fertilize_winter_pause", () => {
+    const now = new Date(2026, 6, 15, 12, 0, 0); // Jul 15, 2026 (summer)
+    const flower = makeFlower({
+      watering_interval_days: 7,
+      watering_history: [],
+      fertilize_interval_days: 14,
+      fertilize_winter_pause: true,
+      care_history: [
+        { id: "c1", type: "fertilize", timestamp: new Date(2026, 5, 20, 12, 0, 0).toISOString() },
+      ],
+    });
+    const status = computeFlowerStatus(flower, null, now, { latitude: 52.52 });
+    expect(status.fertilize_status?.state).toBe("overdue");
+
+    const tasks = projectVacationTasks({
+      flower,
+      status,
+      startDate: "2026-07-15",
+      endDate: "2026-08-05",
+      now,
+      latitude: 52.52,
+    });
+    const fertTasks = tasks.filter((t) => t.kind === "fertilize");
+    expect(fertTasks[0]).toMatchObject({ dateKey: "2026-07-15", overdue: true });
+    expect(fertTasks[1]).toMatchObject({ dateKey: "2026-07-29", overdue: false });
+  });
+
+  it("does not snap an autumn-fertilized winter-dormant plant as overdue on March 1", () => {
+    const now = new Date(2026, 1, 20, 12, 0, 0); // Feb 20, 2026 (winter)
+    const flower = makeFlower({
+      watering_interval_days: 10,
+      watering_history: [],
+      fertilize_interval_days: 14,
+      fertilize_winter_pause: true,
+      care_history: [
+        { id: "c1", type: "fertilize", timestamp: new Date(2025, 9, 1, 12, 0, 0).toISOString() }, // Oct 1, 2025
+      ],
+    });
+    const status = computeFlowerStatus(flower, null, now, { latitude: 52.52 });
+    expect(status.fertilize_status?.state).toBe("paused_winter");
+
+    const tasks = projectVacationTasks({
+      flower,
+      status,
+      startDate: "2026-03-01",
+      endDate: "2026-03-20",
+      now,
+      latitude: 52.52,
+    });
+    const fertTasks = tasks.filter((t) => t.kind === "fertilize");
+    // Cadence from Oct 15 + 14*10d = Mar 4 (not falsely overdue on Mar 1)
+    expect(fertTasks.every((t) => !t.overdue)).toBe(true);
+    expect(fertTasks[0]?.dateKey).not.toBe("2026-03-01");
+  });
+
+  it("steps fractional adaptive watering intervals cumulatively without whole-day drift", () => {
+    const now = new Date(2026, 5, 1, 12, 0, 0);
+    const flower = makeFlower({
+      watering_interval_days: 3.5,
+      watering_history: [{ id: "w1", timestamp: new Date(2026, 4, 30, 12, 0, 0).toISOString() }],
+    });
+    const status = computeFlowerStatus(flower, null, now);
+    const tasks = projectVacationTasks({
+      flower,
+      status,
+      startDate: "2026-06-01",
+      endDate: "2026-06-20",
+      now,
+    });
+    // May 30 12:00 + 3.5d = Jun 3 00:00; +0 (Jun 3), +4 (Jun 7), +7 (Jun 10), +11 (Jun 14), +14 (Jun 17)
+    expect(tasks.filter((t) => t.kind === "water").map((t) => t.dateKey)).toEqual([
+      "2026-06-03",
+      "2026-06-07",
+      "2026-06-10",
+      "2026-06-14",
+      "2026-06-17",
+    ]);
   });
 
   it("returns no projected tasks for an invalid or reversed date range", () => {
@@ -435,6 +520,12 @@ describe("buildSitterGuideHtml", () => {
             timestamp: "2026-05-01T00:00:00Z",
             note: "Repotted into terracotta",
           },
+          {
+            id: "r_old",
+            type: "repot",
+            timestamp: "2025-11-01T00:00:00Z",
+            note: "Stale older repot note",
+          },
         ],
       }),
       makeFlower({
@@ -493,6 +584,7 @@ describe("buildSitterGuideHtml", () => {
     expect(html).not.toContain('<a href="javascript:1">');
     expect(html).toContain("Moisture &lt; 35% (42%)");
     expect(html).toContain("Repotted into terracotta");
+    expect(html).not.toContain("Stale older repot note");
     expect(html).toContain(
       'Rotate:</span> Every 7 days · <span class="status-overdue">Overdue</span>',
     );

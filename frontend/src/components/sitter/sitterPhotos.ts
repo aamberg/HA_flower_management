@@ -38,6 +38,7 @@ function blobToDataUrl(blob: Blob): Promise<string | null> {
  * `data:image/...` URL so it renders reliably inside sandboxed preview and print iframes.
  */
 export async function resolvePhotoToDataUrl(url: string): Promise<string | null> {
+  if (!url || !url.trim()) return null;
   const direct = sanitizeImageDataUrl(url);
   if (direct) return direct;
   if (typeof fetch !== "function") return null;

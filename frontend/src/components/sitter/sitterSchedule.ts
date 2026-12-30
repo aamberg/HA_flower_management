@@ -57,11 +57,17 @@ export function parseLocalDateKey(value: string | null | undefined): Date | null
   return date;
 }
 
-function getPositiveIntervalDays(raw: number | null | undefined): number | null {
+function getPositiveRawIntervalDays(raw: number | null | undefined): number | null {
   if (typeof raw !== "number" || !Number.isFinite(raw) || raw <= 0) {
     return null;
   }
-  return Math.max(1, Math.round(raw));
+  return raw;
+}
+
+function getPositiveIntervalDays(raw: number | null | undefined): number | null {
+  const positive = getPositiveRawIntervalDays(raw);
+  if (positive === null) return null;
+  return Math.max(1, Math.round(positive));
 }
 
 function dateToUtcNoon(localDate: Date): Date {
@@ -114,48 +120,69 @@ function projectWateringTasks(
   today: Date,
 ): SitterProjectedTask[] {
   const tasks: SitterProjectedTask[] = [];
-  const intervalDays = getPositiveIntervalDays(
+  const rawInterval = getPositiveRawIntervalDays(
     status?.effective_interval_days ?? flower.watering_interval_days,
   );
   const isSnoozed = Boolean(status?.is_snoozed);
   const isCurrentlyOverdue = !isSnoozed && status?.state === "overdue";
 
-  let firstDay: Date | null = null;
+  let anchorDay: Date | null = null;
   let firstOverdue = false;
 
   if (isCurrentlyOverdue) {
-    firstDay = today.getTime() < startDay.getTime() ? startDay : today;
+    anchorDay = today.getTime() < startDay.getTime() ? startDay : today;
     firstOverdue = true;
   } else if (status?.next_water_at) {
     const parsed = parseIsoDate(status.next_water_at);
     if (parsed) {
       const nextDay = toLocalStartOfDay(parsed);
-      if (nextDay.getTime() < startDay.getTime()) {
-        firstDay =
-          intervalDays !== null ? advanceCursorToStart(nextDay, startDay, intervalDays) : null;
-      } else {
-        firstDay = nextDay;
-      }
+      anchorDay = nextDay;
       firstOverdue = !isSnoozed && nextDay.getTime() < today.getTime();
     }
   }
 
-  if (!firstDay) return tasks;
+  if (!anchorDay) return tasks;
 
-  let cursor = firstDay;
-  let count = 0;
-  while (cursor.getTime() <= endDay.getTime() && count < MAX_OCCURRENCES_PER_TASK) {
-    if (cursor.getTime() >= startDay.getTime()) {
+  if (rawInterval === null) {
+    if (anchorDay.getTime() >= startDay.getTime() && anchorDay.getTime() <= endDay.getTime()) {
       tasks.push({
         kind: "water",
-        dateKey: formatLocalDateKey(cursor),
-        date: cursor,
-        overdue: count === 0 && firstOverdue,
+        dateKey: formatLocalDateKey(anchorDay),
+        date: anchorDay,
+        overdue: firstOverdue,
       });
     }
-    if (intervalDays === null) break;
-    cursor = addLocalDays(cursor, intervalDays);
-    count += 1;
+    return tasks;
+  }
+
+  // Step cumulatively from anchorDay using the exact fractional interval so adaptive
+  // intervals (e.g. 3.5 days) do not drift by whole days over long vacation windows.
+  const effectiveStep = Math.max(1, rawInterval);
+  const startStep =
+    anchorDay.getTime() < startDay.getTime()
+      ? Math.max(
+          0,
+          Math.floor((startDay.getTime() - anchorDay.getTime()) / (effectiveStep * MS_PER_DAY)) - 1,
+        )
+      : 0;
+  let emitted = 0;
+  let guard = 0;
+  for (let step = startStep; guard < MAX_OCCURRENCES_PER_TASK * 2; step += 1) {
+    guard += 1;
+    const dayOffset = Math.round(step * effectiveStep);
+    const cursor = addLocalDays(anchorDay, dayOffset);
+    if (cursor.getTime() > endDay.getTime()) break;
+    if (cursor.getTime() < startDay.getTime()) continue;
+    const dateKey = formatLocalDateKey(cursor);
+    if (tasks.some((t) => t.dateKey === dateKey)) continue;
+    tasks.push({
+      kind: "water",
+      dateKey,
+      date: cursor,
+      overdue: emitted === 0 && firstOverdue,
+    });
+    emitted += 1;
+    if (emitted >= MAX_OCCURRENCES_PER_TASK) break;
   }
 
   return tasks;
@@ -191,6 +218,7 @@ function projectPeriodicCareTasks(params: {
 
   let anchorDay: Date | null = null;
   let isInitialOverdue = false;
+  const isPausedRightNow = pauseInWinter && state === "paused_winter";
 
   if (nextAtIso) {
     const parsed = parseIsoDate(nextAtIso);
@@ -202,14 +230,17 @@ function projectPeriodicCareTasks(params: {
     const { date: lastDate } = getLastCareEvent(flower.care_history, taskKind as CareEventType);
     if (lastDate) {
       anchorDay = addLocalDays(toLocalStartOfDay(lastDate), intervalDays);
-      isInitialOverdue = anchorDay.getTime() <= today.getTime();
+      isInitialOverdue =
+        !isPausedRightNow &&
+        !(pauseInWinter && isWinterForLocalDate(anchorDay, latitude)) &&
+        anchorDay.getTime() <= today.getTime();
     }
   }
 
   if (!anchorDay) return [];
 
   let cursor = anchorDay;
-  if (isInitialOverdue && cursor.getTime() < startDay.getTime()) {
+  if (isInitialOverdue && !isPausedRightNow && cursor.getTime() < startDay.getTime()) {
     cursor = startDay;
   } else if (cursor.getTime() < startDay.getTime()) {
     cursor = advanceCursorToStart(cursor, startDay, intervalDays);
@@ -226,7 +257,7 @@ function projectPeriodicCareTasks(params: {
         kind: taskKind,
         dateKey: formatLocalDateKey(cursor),
         date: cursor,
-        overdue: emitted === 0 && isInitialOverdue && !pauseInWinter,
+        overdue: emitted === 0 && isInitialOverdue,
       });
       emitted += 1;
     } else if (cursor.getTime() >= startDay.getTime() && skippedForWinter && isInitialOverdue) {
