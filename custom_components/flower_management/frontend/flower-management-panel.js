@@ -38553,15 +38553,6 @@ function wj({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 								})
 							]
 						}),
-						/* @__PURE__ */ Y.jsx(ij, {
-							t: e,
-							language: t,
-							flower: n,
-							status: l,
-							noteFormOpen: U,
-							onNoteFormOpenChange: W,
-							onLogCareEvent: x
-						}),
 						/* @__PURE__ */ Y.jsxs("section", {
 							className: "fm-care-card",
 							"aria-label": e("plant.careCardTitle"),
@@ -38661,6 +38652,15 @@ function wj({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 									})
 								]
 							})]
+						}),
+						/* @__PURE__ */ Y.jsx(ij, {
+							t: e,
+							language: t,
+							flower: n,
+							status: l,
+							noteFormOpen: U,
+							onNoteFormOpenChange: W,
+							onLogCareEvent: x
 						}),
 						/* @__PURE__ */ Y.jsx(sj, {
 							t: e,

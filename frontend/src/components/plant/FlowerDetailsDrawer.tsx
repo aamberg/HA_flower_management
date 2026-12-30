@@ -1405,17 +1405,6 @@ export function FlowerDetailsDrawer({
                 </section>
               )}
 
-              {/* Care Lifecycle Card */}
-              <CareLifecycleCard
-                t={t}
-                language={language}
-                flower={flower}
-                status={status}
-                noteFormOpen={careNoteFormOpen}
-                onNoteFormOpenChange={setCareNoteFormOpen}
-                onLogCareEvent={onLogCareEvent}
-              />
-
               {/* Care Guide Card */}
               <section className="fm-care-card" aria-label={t("plant.careCardTitle")}>
                 <div className="fm-drawer-section-header">
@@ -1492,6 +1481,17 @@ export function FlowerDetailsDrawer({
                   </div>
                 )}
               </section>
+
+              {/* Care Lifecycle Card */}
+              <CareLifecycleCard
+                t={t}
+                language={language}
+                flower={flower}
+                status={status}
+                noteFormOpen={careNoteFormOpen}
+                onNoteFormOpenChange={setCareNoteFormOpen}
+                onLogCareEvent={onLogCareEvent}
+              />
 
               {/* Unified Care Log Card */}
               <CareLogSection
