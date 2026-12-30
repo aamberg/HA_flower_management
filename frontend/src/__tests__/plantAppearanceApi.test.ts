@@ -73,7 +73,7 @@ describe("Plant appearance schema, API, and AskAI parity", () => {
   });
 
   it("MockApiClient.askAi returns suggested_archetype and auto-applies only when unset", async () => {
-    const client = new MockApiClient({ persist: false });
+    const client = new MockApiClient({ persist: false, aiDelayMs: 0 });
     const initial = await client.getState();
     const floorId = initial.data.floors[0]!.id;
 

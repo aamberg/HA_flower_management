@@ -1,5 +1,6 @@
 import type {
   AiPlantResult,
+  ApplyAiResultInput,
   AskAiInput,
   BackupEnvelope,
   BinarySensorOption,
@@ -73,6 +74,7 @@ export interface ApiClient {
   ): Promise<{ blueprint: FloorBlueprint } & FlowerManagementStatePayload>;
   deleteBlueprint(floorId: string): Promise<void>;
   askAi(input: AskAiInput): Promise<AiPlantResult>;
+  applyAiResult(input: ApplyAiResultInput): Promise<Flower>;
   exportBackup(input?: ExportBackupInput): Promise<{ backup: BackupEnvelope }>;
   importBackup(
     input: ImportBackupInput,

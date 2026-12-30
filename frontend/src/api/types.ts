@@ -515,12 +515,26 @@ export interface AiPlantResult {
   suggested_watering_interval_days?: number;
   suggested_archetype?: PlantArchetype;
   photo_health_assessment?: string;
+  analyzed_photo_id?: string;
 }
 
 export interface AskAiInput {
   flower_id: string;
   language?: Language;
   apply_care_info?: boolean;
+  hint_name?: string | null;
+  hint_species?: string | null;
+}
+
+export interface ApplyAiResultInput {
+  flower_id: string;
+  care_info: PlantCareInfo;
+  ai_health_note?: string | null;
+  analyzed_photo_id?: string | null;
+  name?: string;
+  species?: string | null;
+  watering_interval_days?: number;
+  plant_archetype?: PlantArchetype;
 }
 
 export interface MoistureSensorOption {

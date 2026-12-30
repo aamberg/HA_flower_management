@@ -1,5 +1,5 @@
 import type { ApiClient } from "./ApiClient";
-import { applyMockAiAdvice, buildMockAiAdvice } from "./mock/ai";
+import { applyMockAiAdvice, applyMockAiResult, buildMockAiAdvice } from "./mock/ai";
 import { buildMockBackupEnvelope, prepareMockBackupImport } from "./mock/backup";
 import { applyBlueprintUpdate, createMockBlueprint, readBlueprintFile } from "./mock/blueprint";
 import { buildMockStatePayload } from "./mock/payload";
@@ -44,6 +44,7 @@ import {
 } from "./status";
 import type {
   AiPlantResult,
+  ApplyAiResultInput,
   AskAiInput,
   BackupEnvelope,
   BinarySensorOption,
@@ -96,12 +97,15 @@ export class MockApiClient implements ApiClient {
   private lastScannedTag: LastScannedTag | null = null;
   private listeners = new Set<(state: FlowerManagementStatePayload) => void>();
   private persistToStorage: boolean;
+  private aiDelayMs: number;
 
   constructor(options?: {
     initialData?: FlowerManagementData;
     persist?: boolean;
+    aiDelayMs?: number;
   }) {
     this.persistToStorage = options?.persist ?? hasLocalStorage();
+    this.aiDelayMs = options?.aiDelayMs ?? 800;
     if (options?.initialData) {
       this.data = structuredClone(options.initialData);
     } else {
@@ -778,14 +782,36 @@ export class MockApiClient implements ApiClient {
     if (!flower) {
       throw new Error(`Unknown flower_id: ${input.flower_id}`);
     }
+    const snapshot = structuredClone(flower);
+    if (this.aiDelayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, this.aiDelayMs));
+    }
+    const currentFlower = this.data.flowers[input.flower_id];
+    if (!currentFlower) {
+      throw new Error(`Unknown flower_id: ${input.flower_id}`);
+    }
     const lang = input.language ?? "en";
-    const result = buildMockAiAdvice(flower, lang);
+    const result = buildMockAiAdvice(snapshot, lang, {
+      hintName: input.hint_name,
+      hintSpecies: input.hint_species,
+    });
     if (input.apply_care_info !== false) {
-      applyMockAiAdvice(flower, result, lang, formatIsoUtc(new Date()));
+      applyMockAiAdvice(currentFlower, result, lang, formatIsoUtc(new Date()));
       this.saveToStorage();
       this.notify(this.buildPayload());
     }
     return result;
+  }
+
+  async applyAiResult(input: ApplyAiResultInput): Promise<Flower> {
+    const flower = this.data.flowers[input.flower_id];
+    if (!flower) {
+      throw new Error(`Unknown flower_id: ${input.flower_id}`);
+    }
+    applyMockAiResult(flower, input, formatIsoUtc(new Date()));
+    this.saveToStorage();
+    this.notify(this.buildPayload());
+    return structuredClone(flower);
   }
 
   async exportBackup(input: ExportBackupInput = {}): Promise<{ backup: BackupEnvelope }> {

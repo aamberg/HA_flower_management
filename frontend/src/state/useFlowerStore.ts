@@ -3,6 +3,7 @@ import type { ApiClient } from "../api/ApiClient";
 import { extractErrorMessage } from "../api/errors";
 import type {
   AiPlantResult,
+  ApplyAiResultInput,
   AskAiInput,
   BackupEnvelope,
   BinarySensorOption,
@@ -86,6 +87,7 @@ export interface FlowerStore {
   updateBlueprint: (input: UpdateBlueprintInput) => Promise<FloorBlueprint | null>;
   deleteBlueprint: (floorId: string, options?: { rethrow?: boolean }) => Promise<boolean>;
   askAi: (input: AskAiInput) => Promise<AiPlantResult | null>;
+  applyAiResult: (input: ApplyAiResultInput) => Promise<Flower | null>;
   exportBackup: (input?: ExportBackupInput) => Promise<{ backup: BackupEnvelope }>;
   importBackup: (input: ImportBackupInput) => Promise<ImportBackupResult>;
   listMoistureSensors: () => MoistureSensorOption[];
@@ -552,10 +554,34 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
   const askAi = useCallback(
     async (input: AskAiInput): Promise<AiPlantResult | null> => {
       // Do not record AskAI failures in the global banner; the Plant Details drawer
-      // displays AskAI errors inline in context.
+      // and Flower AI popover display AskAI errors inline in context.
       let result: AiPlantResult;
       try {
         result = await client.askAi(input);
+      } catch (err) {
+        throw new Error(extractErrorMessage(err));
+      }
+      if (input.apply_care_info !== false) {
+        const opStart = errorTrackerRef.current.beginOperation();
+        const requestSeq = syncGuardRef.current.beginRequest();
+        try {
+          const latest = await client.getState();
+          applyPayloadIfFresh(latest, requestSeq);
+          clearErrorOnSuccess(opStart);
+        } catch (err) {
+          recordError(err);
+        }
+      }
+      return result;
+    },
+    [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
+  );
+
+  const applyAiResult = useCallback(
+    async (input: ApplyAiResultInput): Promise<Flower | null> => {
+      let flower: Flower;
+      try {
+        flower = await client.applyAiResult(input);
       } catch (err) {
         throw new Error(extractErrorMessage(err));
       }
@@ -568,7 +594,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
       } catch (err) {
         recordError(err);
       }
-      return result;
+      return flower;
     },
     [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],
   );
@@ -672,6 +698,7 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
     updateBlueprint,
     deleteBlueprint,
     askAi,
+    applyAiResult,
     exportBackup,
     importBackup,
     listMoistureSensors,

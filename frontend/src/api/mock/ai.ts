@@ -1,8 +1,24 @@
 import { findPlantSpeciesPreset } from "../../geometry/plantNeeds";
-import type { AiPlantResult, Flower, Language, PlantArchetype } from "../types";
+import {
+  type AiPlantResult,
+  type ApplyAiResultInput,
+  type Flower,
+  type Language,
+  PLANT_ARCHETYPES,
+  type PlantArchetype,
+} from "../types";
 
-function inferMockArchetype(flower: Flower): PlantArchetype {
-  const hint = `${flower.species ?? ""} ${flower.name}`.toLowerCase();
+const MAX_NAME_LEN = 120;
+const MAX_HEALTH_NOTE_LEN = 500;
+const VALID_ARCHETYPES = new Set<string>(PLANT_ARCHETYPES);
+
+export interface MockAiHints {
+  hintName?: string | null;
+  hintSpecies?: string | null;
+}
+
+function inferMockArchetype(name: string, species?: string): PlantArchetype {
+  const hint = `${species ?? ""} ${name}`.toLowerCase();
   if (/\b(pothos|ivy|vine|string|trailing|tradescantia|hoya)\b/.test(hint)) {
     return "trailing";
   }
@@ -24,20 +40,49 @@ function inferMockArchetype(flower: Flower): PlantArchetype {
   return "broadleaf";
 }
 
-export function buildMockAiAdvice(flower: Flower, lang: Language): AiPlantResult {
+function attachPhotoHealthNote(
+  photos: Flower["photos"],
+  note: string | null | undefined,
+  analyzedPhotoId: string | null | undefined,
+  allowLatestFallback: boolean,
+): void {
+  if (typeof note !== "string") return;
+  const trimmed = note.trim().slice(0, MAX_HEALTH_NOTE_LEN);
+  if (!trimmed || photos.length === 0) return;
+  if (typeof analyzedPhotoId === "string" && analyzedPhotoId) {
+    const target = photos.find((p) => p.id === analyzedPhotoId);
+    if (target) target.ai_health_note = trimmed;
+    return;
+  }
+  if (allowLatestFallback) {
+    photos[photos.length - 1]!.ai_health_note = trimmed;
+  }
+}
+
+export function buildMockAiAdvice(
+  flower: Flower,
+  lang: Language,
+  hints?: MockAiHints,
+): AiPlantResult {
+  const hintName = typeof hints?.hintName === "string" ? hints.hintName.trim() : "";
+  const hintSpecies = typeof hints?.hintSpecies === "string" ? hints.hintSpecies.trim() : "";
+  const effectiveName = hintName || flower.name;
+  const effectiveSpecies = hintSpecies || flower.species;
   const preset =
-    findPlantSpeciesPreset(flower.species) ?? findPlantSpeciesPreset(flower.name) ?? null;
+    findPlantSpeciesPreset(effectiveSpecies) ?? findPlantSpeciesPreset(effectiveName) ?? null;
   const lightLevel = preset?.light_level ?? "bright_indirect";
   const tempMinC = preset?.temp_min_c ?? 18;
   const tempMaxC = preset?.temp_max_c ?? 27;
   const humidityMinPct = preset?.humidity_min_pct ?? 45;
   const humidityMaxPct = preset?.humidity_max_pct ?? 70;
-  const suggestedArchetype = inferMockArchetype(flower);
+  const suggestedArchetype = inferMockArchetype(effectiveName, effectiveSpecies);
+  const latestPhoto = flower.photos[flower.photos.length - 1];
+  const analyzedPhotoId = latestPhoto?.id;
 
   if (lang === "de") {
     return {
-      identified_species: flower.species ?? preset?.botanical_name ?? "Zimmerpflanze (Demo)",
-      suggested_name: flower.name,
+      identified_species: effectiveSpecies ?? preset?.botanical_name ?? "Zimmerpflanze (Demo)",
+      suggested_name: effectiveName,
       care_summary:
         "Heller Standort ohne pralle Mittagssonne. Obere Erdschicht vor dem nächsten Gießen leicht antrocknen lassen.",
       light_needs: "Helles, indirektes Licht",
@@ -50,15 +95,15 @@ export function buildMockAiAdvice(flower: Flower, lang: Language): AiPlantResult
       soil_needs: "Lockere, gut durchlässige Pflanzenerde",
       suggested_watering_interval_days: flower.watering_interval_days ?? 7,
       suggested_archetype: suggestedArchetype,
-      photo_health_assessment:
-        flower.photos.length > 0
-          ? "Blätter wirken kräftig und gesund, keine sichtbaren Schädlinge."
-          : undefined,
+      photo_health_assessment: latestPhoto
+        ? "Blätter wirken kräftig und gesund, keine sichtbaren Schädlinge."
+        : undefined,
+      ...(analyzedPhotoId ? { analyzed_photo_id: analyzedPhotoId } : {}),
     };
   }
   return {
-    identified_species: flower.species ?? preset?.botanical_name ?? "Houseplant (Demo)",
-    suggested_name: flower.name,
+    identified_species: effectiveSpecies ?? preset?.botanical_name ?? "Houseplant (Demo)",
+    suggested_name: effectiveName,
     care_summary:
       "Keep in bright, indirect light and allow the top 2–3 cm of soil to dry before watering again.",
     light_needs: "Bright indirect light",
@@ -71,10 +116,10 @@ export function buildMockAiAdvice(flower: Flower, lang: Language): AiPlantResult
     soil_needs: "Well-draining indoor potting mix",
     suggested_watering_interval_days: flower.watering_interval_days ?? 7,
     suggested_archetype: suggestedArchetype,
-    photo_health_assessment:
-      flower.photos.length > 0
-        ? "Foliage looks vibrant with no visible yellowing or pests."
-        : undefined,
+    photo_health_assessment: latestPhoto
+      ? "Foliage looks vibrant with no visible yellowing or pests."
+      : undefined,
+    ...(analyzedPhotoId ? { analyzed_photo_id: analyzedPhotoId } : {}),
   };
 }
 
@@ -99,12 +144,86 @@ export function applyMockAiAdvice(
     updated_at: nowIso,
     source: "ai",
   };
-  const latestPhoto = flower.photos[flower.photos.length - 1];
-  if (latestPhoto && result.photo_health_assessment) {
-    latestPhoto.ai_health_note = result.photo_health_assessment;
-  }
+  attachPhotoHealthNote(
+    flower.photos,
+    result.photo_health_assessment,
+    result.analyzed_photo_id,
+    true,
+  );
   if (result.suggested_archetype && !flower.plant_archetype) {
     flower.plant_archetype = result.suggested_archetype;
+  }
+  flower.updated_at = nowIso;
+}
+
+function validateOptionalAiFields(input: ApplyAiResultInput): {
+  nextName?: string;
+  hasSpecies: boolean;
+  nextSpecies?: string;
+  nextInterval?: number;
+  nextArchetype?: PlantArchetype;
+} {
+  let nextName: string | undefined;
+  if ("name" in input && input.name !== undefined) {
+    const trimmed = input.name.trim();
+    if (!trimmed || trimmed.length > MAX_NAME_LEN) {
+      throw new Error(`name must be a non-empty string up to ${MAX_NAME_LEN} characters`);
+    }
+    nextName = trimmed;
+  }
+
+  let hasSpecies = false;
+  let nextSpecies: string | undefined;
+  if ("species" in input && input.species !== undefined) {
+    hasSpecies = true;
+    if (input.species !== null) {
+      const trimmed = input.species.trim();
+      if (trimmed.length > MAX_NAME_LEN) {
+        throw new Error(`species must be at most ${MAX_NAME_LEN} characters`);
+      }
+      nextSpecies = trimmed || undefined;
+    }
+  }
+
+  let nextInterval: number | undefined;
+  if ("watering_interval_days" in input && input.watering_interval_days !== undefined) {
+    const val = input.watering_interval_days;
+    if (!Number.isFinite(val) || val < 0.1 || val > 365.0) {
+      throw new Error("watering_interval_days must be between 0.1 and 365.0");
+    }
+    nextInterval = val;
+  }
+
+  let nextArchetype: PlantArchetype | undefined;
+  if ("plant_archetype" in input && input.plant_archetype !== undefined) {
+    if (!VALID_ARCHETYPES.has(input.plant_archetype)) {
+      throw new Error(`Invalid plant_archetype: ${String(input.plant_archetype)}`);
+    }
+    nextArchetype = input.plant_archetype;
+  }
+
+  return { nextName, hasSpecies, nextSpecies, nextInterval, nextArchetype };
+}
+
+export function applyMockAiResult(flower: Flower, input: ApplyAiResultInput, nowIso: string): void {
+  const validated = validateOptionalAiFields(input);
+  flower.care_info = structuredClone(input.care_info);
+  if (typeof input.analyzed_photo_id === "string" && input.analyzed_photo_id) {
+    attachPhotoHealthNote(flower.photos, input.ai_health_note, input.analyzed_photo_id, false);
+  }
+  if (validated.nextName !== undefined) flower.name = validated.nextName;
+  if (validated.hasSpecies) {
+    if (validated.nextSpecies !== undefined) {
+      flower.species = validated.nextSpecies;
+    } else {
+      delete flower.species;
+    }
+  }
+  if (validated.nextInterval !== undefined) {
+    flower.watering_interval_days = validated.nextInterval;
+  }
+  if (validated.nextArchetype !== undefined) {
+    flower.plant_archetype = validated.nextArchetype;
   }
   flower.updated_at = nowIso;
 }
