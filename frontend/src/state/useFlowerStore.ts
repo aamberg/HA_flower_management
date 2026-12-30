@@ -62,7 +62,7 @@ export interface FlowerStore {
   deleteFlower: (flowerId: string) => Promise<void>;
   upsertPlaceable: (input: UpsertPlaceableInput) => Promise<PlaceableItem | null>;
   deletePlaceable: (placeableId: string) => Promise<void>;
-  waterFlower: (input: WaterFlowerInput) => Promise<void>;
+  waterFlower: (input: WaterFlowerInput) => Promise<boolean>;
   unwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
   logCareEvent: (input: LogCareEventInput) => Promise<CareEvent | null>;
   deleteCareEvent: (flowerId: string, eventId: string) => Promise<void>;
@@ -301,15 +301,17 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
   );
 
   const waterFlower = useCallback(
-    async (input: WaterFlowerInput) => {
+    async (input: WaterFlowerInput): Promise<boolean> => {
       const opStart = errorTrackerRef.current.beginOperation();
       const requestSeq = syncGuardRef.current.beginRequest();
       try {
         const payload = await client.waterFlower(input);
         applyPayloadIfFresh(payload, requestSeq);
         clearErrorOnSuccess(opStart);
+        return true;
       } catch (err) {
         recordError(err);
+        return false;
       }
     },
     [client, applyPayloadIfFresh, clearErrorOnSuccess, recordError],

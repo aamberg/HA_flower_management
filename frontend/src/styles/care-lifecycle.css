@@ -1,0 +1,381 @@
+/* ===========================
+   Plant Care Lifecycle UX (Quarantine banner, Care card, Unified Care Log)
+   =========================== */
+
+/* Sticky Hero Header — Quarantine Alert Banner */
+.fm-drawer-quarantine-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fm-status-overdue) 10%, var(--fm-surface));
+  border: 1px solid color-mix(in srgb, var(--fm-status-overdue) 38%, var(--fm-divider));
+  color: var(--fm-text);
+}
+
+.fm-drawer-quarantine-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.fm-drawer-quarantine-icon {
+  color: var(--fm-status-overdue);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.fm-drawer-quarantine-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.fm-drawer-quarantine-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fm-status-overdue);
+  line-height: 1.25;
+}
+
+.fm-drawer-quarantine-note {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--fm-text);
+  word-break: break-word;
+}
+
+.fm-drawer-quarantine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.fm-drawer-quarantine-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--fm-status-overdue) 36%, var(--fm-divider));
+  background: var(--fm-surface);
+  color: var(--fm-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color 0.14s ease,
+    color 0.14s ease,
+    background 0.14s ease;
+}
+
+.fm-drawer-quarantine-btn:hover:not(:disabled) {
+  border-color: var(--fm-status-overdue);
+  color: var(--fm-status-overdue);
+}
+
+.fm-drawer-quarantine-btn.is-done {
+  border-color: var(--fm-status-ok);
+  color: var(--fm-status-ok);
+}
+
+.fm-drawer-quarantine-btn-clear:hover:not(:disabled) {
+  border-color: var(--fm-primary);
+  color: var(--fm-primary);
+}
+
+.fm-drawer-quarantine-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Overview Tab — Care Lifecycle Card */
+.fm-lifecycle-card {
+  gap: 10px;
+}
+
+.fm-lifecycle-note-toggle.is-active {
+  border-color: var(--fm-primary);
+  color: var(--fm-primary);
+  background: var(--fm-emerald-soft);
+}
+
+.fm-lifecycle-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fm-lifecycle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--fm-surface-elevated);
+  border: 1px solid var(--fm-divider);
+}
+
+.fm-lifecycle-row-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fm-lifecycle-row-icon.is-fertilize {
+  background: color-mix(in srgb, #16a34a 14%, var(--fm-surface));
+  color: #15803d;
+}
+
+.fm-lifecycle-row-icon.is-rotate {
+  background: color-mix(in srgb, #0284c7 14%, var(--fm-surface));
+  color: #0369a1;
+}
+
+.fm-root[data-theme="dark"] .fm-lifecycle-row-icon.is-fertilize {
+  color: #4ade80;
+}
+
+.fm-root[data-theme="dark"] .fm-lifecycle-row-icon.is-rotate {
+  color: #38bdf8;
+}
+
+.fm-lifecycle-row-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fm-lifecycle-row-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fm-lifecycle-row-name {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--fm-text);
+}
+
+.fm-lifecycle-row-meta {
+  font-size: 11.5px;
+  color: var(--fm-text-muted);
+}
+
+.fm-lifecycle-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.fm-lifecycle-badge-ok {
+  background: var(--fm-status-ok-bg);
+  color: var(--fm-status-ok);
+}
+
+.fm-lifecycle-badge-due_soon {
+  background: var(--fm-status-due-bg);
+  color: var(--fm-status-due);
+}
+
+.fm-lifecycle-badge-overdue {
+  background: var(--fm-status-overdue-bg);
+  color: var(--fm-status-overdue);
+}
+
+.fm-lifecycle-badge-paused_winter {
+  background: color-mix(in srgb, #64748b 16%, transparent);
+  color: #475569;
+  border: 1px solid color-mix(in srgb, #64748b 30%, transparent);
+}
+
+.fm-root[data-theme="dark"] .fm-lifecycle-badge-paused_winter {
+  color: #cbd5e1;
+}
+
+.fm-lifecycle-badge-unconfigured {
+  background: var(--fm-status-unknown-bg);
+  color: var(--fm-status-unknown);
+}
+
+.fm-lifecycle-quick-btn {
+  flex-shrink: 0;
+}
+
+.fm-lifecycle-quick-btn.is-done {
+  border-color: var(--fm-status-ok);
+  color: var(--fm-status-ok);
+  background: var(--fm-status-ok-bg);
+}
+
+.fm-lifecycle-unconfigured-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Inline care note form (Repot / Prune / Pest treatment) */
+.fm-lifecycle-note-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--fm-surface-elevated);
+  border: 1px solid color-mix(in srgb, var(--fm-primary) 35%, var(--fm-divider));
+}
+
+.fm-lifecycle-type-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fm-lifecycle-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--fm-divider);
+  background: var(--fm-surface);
+  color: var(--fm-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    color 0.12s ease,
+    background 0.12s ease;
+}
+
+.fm-lifecycle-type-pill:hover {
+  border-color: var(--fm-primary);
+  color: var(--fm-text);
+}
+
+.fm-lifecycle-type-pill.is-selected {
+  background: var(--fm-emerald-soft);
+  border-color: var(--fm-primary);
+  color: var(--fm-primary);
+}
+
+.fm-lifecycle-note-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fm-lifecycle-note-input-row .fm-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Overview Tab — Unified Care Log Badges */
+.fm-care-log-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.fm-care-log-badge.is-water {
+  background: color-mix(in srgb, #0284c7 14%, transparent);
+  color: #0369a1;
+}
+
+.fm-care-log-badge.is-fertilize {
+  background: var(--fm-status-ok-bg);
+  color: var(--fm-status-ok);
+}
+
+.fm-care-log-badge.is-rotate {
+  background: color-mix(in srgb, #6366f1 14%, transparent);
+  color: #4338ca;
+}
+
+.fm-care-log-badge.is-repot {
+  background: color-mix(in srgb, #b45309 14%, transparent);
+  color: #92400e;
+}
+
+.fm-care-log-badge.is-prune {
+  background: color-mix(in srgb, #0f766e 14%, transparent);
+  color: #0f766e;
+}
+
+.fm-care-log-badge.is-pest_treatment {
+  background: var(--fm-status-overdue-bg);
+  color: var(--fm-status-overdue);
+}
+
+.fm-root[data-theme="dark"] .fm-care-log-badge.is-water {
+  color: #38bdf8;
+}
+
+.fm-root[data-theme="dark"] .fm-care-log-badge.is-rotate {
+  color: #a5b4fc;
+}
+
+.fm-root[data-theme="dark"] .fm-care-log-badge.is-repot {
+  color: #fbbf24;
+}
+
+.fm-root[data-theme="dark"] .fm-care-log-badge.is-prune {
+  color: #5eead4;
+}
+
+.fm-care-log-time {
+  font-size: 12px;
+  color: var(--fm-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Setup Tab — Winter pause & Quarantine cards */
+.fm-lifecycle-winter-icon {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.fm-root[data-theme="dark"] .fm-lifecycle-winter-icon {
+  color: #cbd5e1;
+}
+
+.fm-quarantine-toggle-icon {
+  color: var(--fm-status-overdue);
+  flex-shrink: 0;
+}
+
+.fm-quarantine-toggle-card.is-active {
+  border-color: color-mix(in srgb, var(--fm-status-overdue) 42%, var(--fm-divider));
+  background: color-mix(in srgb, var(--fm-status-overdue) 7%, var(--fm-surface-elevated));
+}
+
+.fm-quarantine-note-field {
+  margin-top: 4px;
+}
