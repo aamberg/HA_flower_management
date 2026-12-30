@@ -41,6 +41,7 @@ export interface CheckableOverrideField {
   label: string;
   currentValue?: string;
   suggestedValue: string;
+  unchanged?: boolean;
 }
 
 export interface FlowerAiAccordionItemProps {
@@ -71,6 +72,22 @@ function isValidArchetype(value: unknown): value is PlantArchetype {
   return typeof value === "string" && (PLANT_ARCHETYPES as readonly string[]).includes(value);
 }
 
+function buildOverrideEntry(
+  field: keyof ApplyFieldSelection,
+  label: string,
+  currentValue: string | undefined,
+  suggestedValue: string,
+): CheckableOverrideField {
+  const unchanged = Boolean(currentValue && currentValue === suggestedValue);
+  return {
+    field,
+    label,
+    currentValue: currentValue && currentValue !== suggestedValue ? currentValue : undefined,
+    suggestedValue,
+    ...(unchanged ? { unchanged: true } : {}),
+  };
+}
+
 export function getCheckableOverrideFields(
   flower: Pick<Flower, "name" | "species" | "watering_interval_days" | "plant_archetype">,
   result: AiPlantResult,
@@ -80,25 +97,26 @@ export function getCheckableOverrideFields(
 
   const suggestedSpecies = result.identified_species?.trim();
   if (suggestedSpecies) {
-    const currentSpecies = flower.species?.trim();
-    fields.push({
-      field: "species",
-      label: t("plant.flowerAi.fieldSpecies"),
-      currentValue:
-        currentSpecies && currentSpecies !== suggestedSpecies ? currentSpecies : undefined,
-      suggestedValue: suggestedSpecies,
-    });
+    fields.push(
+      buildOverrideEntry(
+        "species",
+        t("plant.flowerAi.fieldSpecies"),
+        flower.species?.trim() || undefined,
+        suggestedSpecies,
+      ),
+    );
   }
 
   const suggestedName = result.suggested_name?.trim();
   if (suggestedName) {
-    const currentName = flower.name.trim();
-    fields.push({
-      field: "name",
-      label: t("plant.flowerAi.fieldSuggestedName"),
-      currentValue: currentName && currentName !== suggestedName ? currentName : undefined,
-      suggestedValue: suggestedName,
-    });
+    fields.push(
+      buildOverrideEntry(
+        "name",
+        t("plant.flowerAi.fieldSuggestedName"),
+        flower.name.trim() || undefined,
+        suggestedName,
+      ),
+    );
   }
 
   if (isValidInterval(result.suggested_watering_interval_days)) {
@@ -106,30 +124,32 @@ export function getCheckableOverrideFields(
       days: result.suggested_watering_interval_days,
     });
     const currentInterval =
-      flower.watering_interval_days != null &&
-      flower.watering_interval_days !== result.suggested_watering_interval_days
+      flower.watering_interval_days != null
         ? t("plant.flowerAi.fieldWateringIntervalValue", { days: flower.watering_interval_days })
         : undefined;
-    fields.push({
-      field: "wateringIntervalDays",
-      label: t("plant.flowerAi.fieldWateringInterval"),
-      currentValue: currentInterval,
-      suggestedValue: suggestedInterval,
-    });
+    fields.push(
+      buildOverrideEntry(
+        "wateringIntervalDays",
+        t("plant.flowerAi.fieldWateringInterval"),
+        currentInterval,
+        suggestedInterval,
+      ),
+    );
   }
 
   if (isValidArchetype(result.suggested_archetype)) {
     const suggestedArchetype = t(getArchetypeLabelKey(result.suggested_archetype));
-    const currentArchetype =
-      flower.plant_archetype && flower.plant_archetype !== result.suggested_archetype
-        ? t(getArchetypeLabelKey(flower.plant_archetype))
-        : undefined;
-    fields.push({
-      field: "plantArchetype",
-      label: t("plant.flowerAi.fieldArchetype"),
-      currentValue: currentArchetype,
-      suggestedValue: suggestedArchetype,
-    });
+    const currentArchetype = flower.plant_archetype
+      ? t(getArchetypeLabelKey(flower.plant_archetype))
+      : undefined;
+    fields.push(
+      buildOverrideEntry(
+        "plantArchetype",
+        t("plant.flowerAi.fieldArchetype"),
+        currentArchetype,
+        suggestedArchetype,
+      ),
+    );
   }
 
   return fields;
@@ -274,7 +294,15 @@ function FinishedItemBody({
                       {entry.currentValue} → <strong>{entry.suggestedValue}</strong>
                     </span>
                   ) : (
-                    <span className="fm-ai-override-value">{entry.suggestedValue}</span>
+                    <span className="fm-ai-override-value">
+                      {entry.suggestedValue}
+                      {entry.unchanged && (
+                        <span className="fm-ai-override-unchanged">
+                          {" "}
+                          ({t("plant.flowerAi.fieldUnchanged")})
+                        </span>
+                      )}
+                    </span>
                   )}
                 </span>
               </label>
@@ -398,11 +426,6 @@ export function FlowerAiAccordionItem({
         className={`fm-ai-item-header${isMutedHeader ? " fm-ai-item-header-muted" : ""}`}
         disabled={!isSettled}
         aria-expanded={isExpanded}
-        aria-label={
-          isSettled
-            ? `${flower.name} — ${isExpanded ? t("plant.flowerAi.collapseAria") : t("plant.flowerAi.expandAria")}`
-            : flower.name
-        }
         onClick={() => {
           if (isSettled) onToggleExpanded(flower.id);
         }}

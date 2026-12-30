@@ -104,6 +104,9 @@ export function FlowerAiPopover({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
+  const tRef = useRef(t);
+  tRef.current = t;
+
   const mountedRef = useRef(true);
   const sessionIdRef = useRef(0);
   if (sessionIdRef.current === 0) {
@@ -228,7 +231,7 @@ export function FlowerAiPopover({
             sessionRef.current,
             activeFlowerId,
             activeRequestId,
-            "Plant is no longer available.",
+            tRef.current("plant.flowerAi.plantUnavailable"),
           );
           if (next !== sessionRef.current) commitSession(next);
           return;
@@ -267,7 +270,8 @@ export function FlowerAiPopover({
           setThumbUrls((prev) => (prev[photoId] === url ? prev : { ...prev, [photoId]: url }));
         })
         .catch(() => {
-          requestedThumbIdsRef.current.delete(photoId);
+          // Keep failed photo IDs marked for this popover session so broken thumbnails
+          // do not retry on every accordion toggle, checkbox change, or queue update.
         });
     }
   }, [session.items, flowers, getPhotoUrl]);

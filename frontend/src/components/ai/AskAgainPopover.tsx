@@ -78,7 +78,7 @@ export function AskAgainPopover({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form className="fm-ask-again-form" onSubmit={handleSubmit}>
           <div className="fm-ask-again-body">
             <div className="fm-ask-again-grid">
               {thumbUrl ? (

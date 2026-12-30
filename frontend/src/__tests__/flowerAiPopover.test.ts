@@ -163,6 +163,7 @@ describe("Flower AI display helpers", () => {
         label: "Watering interval",
         currentValue: undefined,
         suggestedValue: "Every 7 days",
+        unchanged: true,
       },
       {
         field: "plantArchetype",
@@ -261,9 +262,12 @@ describe("FlowerAiAccordionItem rendering", () => {
     expect(html).toContain("Well-draining indoor potting mix");
     expect(html).toContain("Photo health note");
     expect(html).toContain("Leaves look healthy and vibrant.");
+    expect(html).toContain("(Unchanged)");
     expect(html).toContain("Ask again");
     expect(html).toContain("Cancel");
     expect(html).toContain(">Save<");
+    // Header button must not override accessible name with aria-label (screen readers need location & status)
+    expect(html).not.toContain('aria-label="Monstera Deliciosa —');
   });
 
   it("hides absent optional tiles and omits photo health note without analyzed_photo_id", () => {
