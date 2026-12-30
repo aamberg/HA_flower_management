@@ -1,13 +1,14 @@
-import { DatabaseBackup, MoreVertical } from "lucide-react";
+import { ClipboardList, DatabaseBackup, MoreVertical } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Translator } from "../i18n";
 
 export interface TopBarToolsMenuProps {
   t: Translator;
   onOpenBackup: () => void;
+  onOpenSitterGuide: () => void;
 }
 
-export function TopBarToolsMenu({ t, onOpenBackup }: TopBarToolsMenuProps) {
+export function TopBarToolsMenu({ t, onOpenBackup, onOpenSitterGuide }: TopBarToolsMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -43,6 +44,11 @@ export function TopBarToolsMenu({ t, onOpenBackup }: TopBarToolsMenuProps) {
     onOpenBackup();
   };
 
+  const handleOpenSitterGuide = () => {
+    setOpen(false);
+    onOpenSitterGuide();
+  };
+
   return (
     <div className="fm-tools-menu" ref={containerRef}>
       <button
@@ -64,12 +70,20 @@ export function TopBarToolsMenu({ t, onOpenBackup }: TopBarToolsMenuProps) {
             type="button"
             role="menuitem"
             className="fm-tools-item"
+            onClick={handleOpenSitterGuide}
+          >
+            <ClipboardList size={15} className="fm-tools-item-icon" aria-hidden="true" />
+            <span className="fm-tools-item-label">{t("tools.sitterGuide")}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="fm-tools-item"
             onClick={handleOpenBackup}
           >
             <DatabaseBackup size={15} className="fm-tools-item-icon" aria-hidden="true" />
             <span className="fm-tools-item-label">{t("tools.backupExport")}</span>
           </button>
-          {/* Reserved slot for Plant Sitter Guide (follow-up issue) */}
         </div>
       )}
     </div>

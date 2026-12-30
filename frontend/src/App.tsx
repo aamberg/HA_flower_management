@@ -13,6 +13,7 @@ import { MobileBottomNav } from "./components/MobileBottomNav";
 import { TopBar } from "./components/TopBar";
 import { BackupDialog } from "./components/backup/BackupDialog";
 import { CareView } from "./components/care/CareView";
+import { PlantSitterDialog } from "./components/sitter/PlantSitterDialog";
 import { FloorplanEditor2D } from "./components/editor/FloorplanEditor2D";
 import { StarterChecklistCard } from "./components/editor/StarterChecklistCard";
 import { FlowerDetailsDrawer, type DrawerTab } from "./components/plant/FlowerDetailsDrawer";
@@ -116,6 +117,7 @@ export function App({
   const [openBlueprintSignal, setOpenBlueprintSignal] = useState(0);
   const [blueprintPopoverOpen, setBlueprintPopoverOpen] = useState(false);
   const [backupDialogOpen, setBackupDialogOpen] = useState(false);
+  const [sitterDialogOpen, setSitterDialogOpen] = useState(false);
   const [editorHistory, setEditorHistory] = useState<EditorHistoryState>(() =>
     createEmptyEditorHistory(),
   );
@@ -516,6 +518,7 @@ export function App({
         language={language}
         onToggleLanguage={onToggleLanguage}
         onOpenBackup={() => setBackupDialogOpen(true)}
+        onOpenSitterGuide={() => setSitterDialogOpen(true)}
       />
 
       {store.error && store.state && (
@@ -723,6 +726,19 @@ export function App({
           getPhotoUrl={store.getPhotoUrl}
           onAskAi={store.askAi}
           onFindBetterSpot={handleFindBetterSpot}
+        />
+      )}
+      {sitterDialogOpen && store.state && (
+        <PlantSitterDialog
+          t={t}
+          language={language}
+          floors={store.state.data.floors}
+          flowers={allFlowers}
+          placeables={allPlaceables}
+          flowerStatuses={store.state.flower_statuses}
+          location={store.state.location}
+          getPhotoUrl={store.getPhotoUrl}
+          onClose={() => setSitterDialogOpen(false)}
         />
       )}
       {backupDialogOpen && store.state && (

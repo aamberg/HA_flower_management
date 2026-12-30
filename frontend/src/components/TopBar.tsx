@@ -35,6 +35,7 @@ export interface TopBarProps {
   language: Language;
   onToggleLanguage?: () => void;
   onOpenBackup: () => void;
+  onOpenSitterGuide: () => void;
 }
 
 export function TopBar({
@@ -60,6 +61,7 @@ export function TopBar({
   language,
   onToggleLanguage,
   onOpenBackup,
+  onOpenSitterGuide,
 }: TopBarProps) {
   const { dueCount, hasOverdue, waterDueCount, waterOverdueCount } = computeCareBadgeCounts(
     allFlowers,
@@ -165,7 +167,11 @@ export function TopBar({
             </button>
           )}
 
-          <TopBarToolsMenu t={t} onOpenBackup={onOpenBackup} />
+          <TopBarToolsMenu
+            t={t}
+            onOpenBackup={onOpenBackup}
+            onOpenSitterGuide={onOpenSitterGuide}
+          />
         </div>
 
         {isDevMode && onToggleTheme && (
