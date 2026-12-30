@@ -1,4 +1,4 @@
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   Floor,
   Flower,
@@ -12,8 +12,7 @@ import type {
 } from "../../api/types";
 import { evaluateFloorSpotMap } from "../../geometry/spotSampler";
 import type { Translator } from "../../i18n";
-import type { SceneController } from "./SceneController";
-import { buildSpotPinAnchors, SPOT_TOAST_DURATION_MS } from "./sceneView3dHelpers";
+import { SPOT_TOAST_DURATION_MS } from "./sceneView3dHelpers";
 import {
   buildCreateFlowerAtSpotInput,
   buildMoveFlowerToSpotInput,
@@ -41,7 +40,6 @@ interface UseSceneSpotFinderParams {
   effectiveLocation: HomeLocation;
   roomClimate: Record<string, RoomClimateReadings>;
   zoneClimate: Record<string, ZoneClimateReadings>;
-  controllerRef: RefObject<SceneController | null>;
   onSwitchFloor?: (floorId: string) => void;
   onUpsertFlower?: (input: UpsertFlowerInput) => Promise<Flower | null>;
 }
@@ -60,7 +58,6 @@ export function useSceneSpotFinder({
   effectiveLocation,
   roomClimate,
   zoneClimate,
-  controllerRef,
   onSwitchFloor,
   onUpsertFlower,
 }: UseSceneSpotFinderParams) {
@@ -179,26 +176,6 @@ export function useSceneSpotFinder({
     () => rankedSpotPins.find((p) => p.sample.id === activeSpotPinId) ?? null,
     [rankedSpotPins, activeSpotPinId],
   );
-
-  useEffect(() => {
-    controllerRef.current?.setSpotFinderMode(spotFinderMode);
-  }, [controllerRef, spotFinderMode]);
-
-  useEffect(() => {
-    const controller = controllerRef.current;
-    if (!controller) return;
-    controller.setSpotPinAnchors(buildSpotPinAnchors(rankedSpotPins, currentSpotFlower));
-  }, [controllerRef, rankedSpotPins, currentSpotFlower]);
-
-  useEffect(() => {
-    const controller = controllerRef.current;
-    if (!controller) return;
-    if (spotFinderMode && spotMap) {
-      controller.setSpotFinderHeatmap(spotMap, resolvedSpotTarget?.highlightFlowerId ?? null);
-    } else {
-      controller.clearSpotFinderHeatmap();
-    }
-  }, [controllerRef, spotFinderMode, spotMap, resolvedSpotTarget?.highlightFlowerId]);
 
   const handleSelectSpotTarget = useCallback(
     (nextTarget: SpotFinderTarget) => {

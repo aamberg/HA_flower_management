@@ -45337,14 +45337,14 @@ function eV({ enabled: e, floor: t, placeables: n, location: r, openingStates: i
 	]), o;
 }
 // src/components/three/useSceneSpotFinder.ts
-function tV({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, floor: i, effectiveAllFloors: a, flowers: o, effectiveAllFlowers: s, placeables: c, openingStates: l, effectiveLocation: u, roomClimate: d, zoneClimate: f, controllerRef: p, onSwitchFloor: m, onUpsertFlower: h }) {
-	let g = y.useRef(null), [_, v] = y.useState(r), [b, x] = y.useState(null), [S, C] = y.useState(!1), [w, T] = y.useState(null);
+function tV({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, floor: i, effectiveAllFloors: a, flowers: o, effectiveAllFlowers: s, placeables: c, openingStates: l, effectiveLocation: u, roomClimate: d, zoneClimate: f, onSwitchFloor: p, onUpsertFlower: m }) {
+	let h = y.useRef(null), [g, _] = y.useState(r), [v, b] = y.useState(null), [x, S] = y.useState(!1), [C, w] = y.useState(null);
 	y.useEffect(() => {
-		r && v(r);
+		r && _(r);
 	}, [r]), y.useEffect(() => () => {
-		g.current !== null && window.clearTimeout(g.current);
+		h.current !== null && window.clearTimeout(h.current);
 	}, []);
-	let E = y.useMemo(() => _ && (_.kind === "species" || s.some((e) => e.id === _.flowerId)) ? _ : function(e, t) {
+	let T = y.useMemo(() => g && (g.kind === "species" || s.some((e) => e.id === g.flowerId)) ? g : function(e, t) {
 		return e.length > 0 ? {
 			kind: "flower",
 			flowerId: e[0].id
@@ -45356,152 +45356,122 @@ function tV({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 			presetId: wc[0].id
 		};
 	}(o, s), [
-		_,
+		g,
 		o,
 		s
-	]), D = y.useMemo(() => n ? oB(E, s, a, i.id, t) : null, [
+	]), E = y.useMemo(() => n ? oB(T, s, a, i.id, t) : null, [
 		n,
-		E,
+		T,
 		s,
 		a,
 		i.id,
 		t
-	]), O = eV({
+	]), D = eV({
 		enabled: n,
 		floor: i,
 		placeables: c,
 		location: u,
 		openingStates: l
-	}), k = y.useMemo(() => !n || O.status !== "ready" ? null : of(O.grid, D?.needs, d, f), [
+	}), O = y.useMemo(() => !n || D.status !== "ready" ? null : of(D.grid, E?.needs, d, f), [
 		n,
-		O,
-		D?.needs,
+		D,
+		E?.needs,
 		d,
 		f
 	]);
 	y.useEffect(() => {
-		x(null);
+		b(null);
 	}, [
 		n,
 		i.id,
-		E
+		T
 	]);
-	let A = y.useCallback((e) => {
-		g.current !== null && window.clearTimeout(g.current), T(e), g.current = window.setTimeout(() => {
-			g.current = null, T(null);
+	let k = y.useCallback((e) => {
+		h.current !== null && window.clearTimeout(h.current), w(e), h.current = window.setTimeout(() => {
+			h.current = null, w(null);
 		}, eB);
-	}, []), j = n && D?.flower && D.flower.floor_id === i.id ? D.flower : null, M = y.useMemo(() => uB(j, D?.needs ?? null, k, d, f), [
-		j,
-		D?.needs,
-		k,
+	}, []), A = n && E?.flower && E.flower.floor_id === i.id ? E.flower : null, j = y.useMemo(() => uB(A, E?.needs ?? null, O, d, f), [
+		A,
+		E?.needs,
+		O,
 		d,
 		f
-	]), N = y.useMemo(() => n && k ? pB(k.best_spots, j, i.id) : [], [
+	]), M = y.useMemo(() => n && O ? pB(O.best_spots, A, i.id) : [], [
 		n,
-		k,
-		j,
+		O,
+		A,
 		i.id
-	]), P = y.useMemo(() => N.find((e) => e.sample.id === b) ?? null, [N, b]);
-	return y.useEffect(() => {
-		p.current?.setSpotFinderMode(n);
-	}, [p, n]), y.useEffect(() => {
-		let e = p.current;
-		e && e.setSpotPinAnchors(function(e, t) {
-			let n = e.map((e) => ({
-				id: e.sample.id,
-				x: e.sample.x,
-				y: e.sample.z,
-				z: e.sample.y
-			}));
-			return t && n.push({
-				id: tB,
-				x: t.x,
-				y: (t.z ?? 0) + Math.max(.35, t.height_m ?? .45),
-				z: t.y
-			}), n;
-		}(N, j));
-	}, [
-		p,
-		N,
-		j
-	]), y.useEffect(() => {
-		let e = p.current;
-		e && (n && k ? e.setSpotFinderHeatmap(k, D?.highlightFlowerId ?? null) : e.clearSpotFinderHeatmap());
-	}, [
-		p,
-		n,
-		k,
-		D?.highlightFlowerId
-	]), {
-		resolvedSpotTarget: D,
-		spotGridState: O,
-		spotMap: k,
-		currentSpotFlower: j,
-		currentSpotFit: M,
-		rankedSpotPins: N,
-		activeSpotPin: P,
-		activeSpotPinId: b,
-		setActiveSpotPinId: x,
-		spotActionBusy: S,
-		spotToast: w,
+	]), N = y.useMemo(() => M.find((e) => e.sample.id === v) ?? null, [M, v]);
+	return {
+		resolvedSpotTarget: E,
+		spotGridState: D,
+		spotMap: O,
+		currentSpotFlower: A,
+		currentSpotFit: j,
+		rankedSpotPins: M,
+		activeSpotPin: N,
+		activeSpotPinId: v,
+		setActiveSpotPinId: b,
+		spotActionBusy: x,
+		spotToast: C,
 		handleSelectSpotTarget: y.useCallback((e) => {
-			if (v(e), e.kind === "flower" && m) {
+			if (_(e), e.kind === "flower" && p) {
 				let t = s.find((t) => t.id === e.flowerId);
-				t && t.floor_id !== i.id && m(t.floor_id);
+				t && t.floor_id !== i.id && p(t.floor_id);
 			}
 		}, [
 			s,
 			i.id,
-			m
+			p
 		]),
 		handleMoveFlowerToActivePin: y.useCallback(async () => {
-			if (!P || !D?.flower || !h || S) return;
-			let t = D.flower, n = cB(P, i, c, e);
-			C(!0);
+			if (!N || !E?.flower || !m || x) return;
+			let t = E.flower, n = cB(N, i, c, e);
+			S(!0);
 			try {
-				let r = await h(hB(t, P, i.id));
-				r && (x(null), A(e("scene3d.spotMovedToast", {
+				let r = await m(hB(t, N, i.id));
+				r && (b(null), k(e("scene3d.spotMovedToast", {
 					name: r.name,
 					location: n
 				})));
 			} finally {
-				C(!1);
+				S(!1);
 			}
 		}, [
-			P,
+			N,
 			i,
-			h,
+			m,
 			c,
-			D,
-			A,
-			S,
+			E,
+			k,
+			x,
 			e
 		]),
 		handleAddSpeciesAtActivePin: y.useCallback(async () => {
-			if (!P || !D?.preset || !h || S) return;
-			let n = D.preset, r = cB(P, i, c, e);
-			C(!0);
+			if (!N || !E?.preset || !m || x) return;
+			let n = E.preset, r = cB(N, i, c, e);
+			S(!0);
 			try {
-				let a = await h(gB(n, P, i.id, t));
-				a && (x(null), v({
+				let a = await m(gB(n, N, i.id, t));
+				a && (b(null), _({
 					kind: "flower",
 					flowerId: a.id
-				}), A(e("scene3d.spotAddedToast", {
+				}), k(e("scene3d.spotAddedToast", {
 					name: aB(n, t),
 					location: r
 				})));
 			} finally {
-				C(!1);
+				S(!1);
 			}
 		}, [
-			P,
+			N,
 			i,
 			t,
-			h,
+			m,
 			c,
-			D,
-			A,
-			S,
+			E,
+			k,
+			x,
 			e
 		])
 	};
@@ -45644,7 +45614,6 @@ function rV({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 		effectiveLocation: w,
 		roomClimate: l,
 		zoneClimate: u,
-		controllerRef: E,
 		onSwitchFloor: v,
 		onUpsertFlower: S
 	}), ue = y.useMemo(() => nu(B, V, w.time_zone), [
@@ -45709,6 +45678,31 @@ function rV({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 	}, [z]), y.useEffect(() => {
 		E.current?.setWateringRunWateredIds(G.sessionWateredIds);
 	}, [G.sessionWateredIds]), y.useEffect(() => {
+		E.current?.setSpotFinderMode(ee);
+	}, [ee]), y.useEffect(() => {
+		let e = E.current;
+		e && e.setSpotPinAnchors(function(e, t) {
+			let n = e.map((e) => ({
+				id: e.sample.id,
+				x: e.sample.x,
+				y: e.sample.z,
+				z: e.sample.y
+			}));
+			return t && n.push({
+				id: tB,
+				x: t.x,
+				y: (t.z ?? 0) + Math.max(.35, t.height_m ?? .45),
+				z: t.y
+			}), n;
+		}(le.rankedSpotPins, le.currentSpotFlower));
+	}, [le.rankedSpotPins, le.currentSpotFlower]), y.useEffect(() => {
+		let e = E.current;
+		e && (ee && le.spotMap ? e.setSpotFinderHeatmap(le.spotMap, le.resolvedSpotTarget?.highlightFlowerId ?? null) : e.clearSpotFinderHeatmap());
+	}, [
+		ee,
+		le.spotMap,
+		le.resolvedSpotTarget?.highlightFlowerId
+	]), y.useEffect(() => {
 		if (!se) {
 			E.current?.setRealisticSunLighting(H);
 			try {

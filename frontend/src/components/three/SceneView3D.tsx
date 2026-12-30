@@ -25,7 +25,12 @@ import type { Translator } from "../../i18n";
 import { type HoverTooltipState, SceneController } from "./SceneController";
 import { SceneLensDock } from "./SceneLensDock";
 import { SceneOverlays3D } from "./SceneOverlays3D";
-import { buildSceneBadgeEntries, FALLBACK_LOCATION, type SceneLens } from "./sceneView3dHelpers";
+import {
+  buildSceneBadgeEntries,
+  buildSpotPinAnchors,
+  FALLBACK_LOCATION,
+  type SceneLens,
+} from "./sceneView3dHelpers";
 import { SpotFinderCard } from "./SpotFinderCard";
 import { SpotPinPopover } from "./SpotPinPopover";
 import type { SpotFinderTarget } from "./spotFinderHelpers";
@@ -170,7 +175,6 @@ export function SceneView3D({
     effectiveLocation,
     roomClimate,
     zoneClimate,
-    controllerRef,
     onSwitchFloor,
     onUpsertFlower,
   });
@@ -276,6 +280,31 @@ export function SceneView3D({
   useEffect(() => {
     controllerRef.current?.setWateringRunWateredIds(watering.sessionWateredIds);
   }, [watering.sessionWateredIds]);
+
+  useEffect(() => {
+    controllerRef.current?.setSpotFinderMode(spotFinderMode);
+  }, [spotFinderMode]);
+
+  useEffect(() => {
+    const controller = controllerRef.current;
+    if (!controller) return;
+    controller.setSpotPinAnchors(
+      buildSpotPinAnchors(spotFinder.rankedSpotPins, spotFinder.currentSpotFlower),
+    );
+  }, [spotFinder.rankedSpotPins, spotFinder.currentSpotFlower]);
+
+  useEffect(() => {
+    const controller = controllerRef.current;
+    if (!controller) return;
+    if (spotFinderMode && spotFinder.spotMap) {
+      controller.setSpotFinderHeatmap(
+        spotFinder.spotMap,
+        spotFinder.resolvedSpotTarget?.highlightFlowerId ?? null,
+      );
+    } else {
+      controller.clearSpotFinderHeatmap();
+    }
+  }, [spotFinderMode, spotFinder.spotMap, spotFinder.resolvedSpotTarget?.highlightFlowerId]);
 
   useEffect(() => {
     if (isTouchDevice) return;

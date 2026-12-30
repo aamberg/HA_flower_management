@@ -134,5 +134,10 @@ describe("sceneView3dHelpers", () => {
 
     const anchorsTall = buildSpotPinAnchors([], tallFlower);
     expect(anchorsTall).toEqual([{ id: CURRENT_SPOT_PIN_ID, x: 2, y: 1.9, z: 4 }]);
+
+    const defaultFlower = makeFlower("f3", { x: 1, y: 2, z: undefined, height_m: undefined });
+    expect(buildSpotPinAnchors([], defaultFlower)).toEqual([
+      { id: CURRENT_SPOT_PIN_ID, x: 1, y: 0.45, z: 2 },
+    ]);
   });
 });
