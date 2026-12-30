@@ -579,16 +579,20 @@ export function useFlowerStore(client: ApiClient): FlowerStore {
       const result = await client.importBackup(input);
       if (result.applied && !input.dry_run) {
         const requestSeq = syncGuardRef.current.beginRequest();
-        if (result.data && result.flower_statuses) {
+        if (result.data && result.flower_statuses && result.room_statuses && result.zone_statuses) {
           applyPayloadIfFresh(result as FlowerManagementStatePayload, requestSeq);
         } else {
-          const latest = await client.getState();
-          applyPayloadIfFresh(latest, requestSeq);
+          try {
+            const latest = await client.getState();
+            applyPayloadIfFresh(latest, requestSeq);
+          } catch (err) {
+            recordError(err);
+          }
         }
       }
       return result;
     },
-    [client, applyPayloadIfFresh],
+    [client, applyPayloadIfFresh, recordError],
   );
 
   const listMoistureSensors = useCallback(() => {

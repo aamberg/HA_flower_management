@@ -20,6 +20,7 @@ export interface BackupDialogProps {
   activeFloor: Floor | null;
   onExportBackup: (input?: ExportBackupInput) => Promise<{ backup: BackupEnvelope }>;
   onImportBackup: (input: ImportBackupInput) => Promise<ImportBackupResult>;
+  onImportApplied?: () => void;
   onClose: () => void;
 }
 
@@ -32,6 +33,7 @@ export function BackupDialog({
   activeFloor,
   onExportBackup,
   onImportBackup,
+  onImportApplied,
   onClose,
 }: BackupDialogProps) {
   const [tab, setTab] = useState<BackupTab>("export");
@@ -41,10 +43,11 @@ export function BackupDialog({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.stopPropagation();
+      event.preventDefault();
       onClose();
     };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [onClose]);
 
   return (
@@ -107,7 +110,12 @@ export function BackupDialog({
               onExportBackup={onExportBackup}
             />
           ) : (
-            <BackupImportTab t={t} onImportBackup={onImportBackup} onDone={onClose} />
+            <BackupImportTab
+              t={t}
+              onImportBackup={onImportBackup}
+              onImportApplied={onImportApplied}
+              onDone={onClose}
+            />
           )}
         </div>
       </div>

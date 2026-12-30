@@ -1,5 +1,5 @@
 import { CheckCircle2, Download, FileJson, FileSpreadsheet, Layers } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   BackupEnvelope,
   ComputedFlowerStatus,
@@ -33,6 +33,14 @@ export function BackupExportTab({
 }: BackupExportTabProps) {
   const [floorScope, setFloorScope] = useState<"all" | "active">("all");
   const [status, setStatus] = useState<ExportStatus>({ kind: "idle" });
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const busy = status.kind === "exporting";
   const hasMultipleFloors = data.floors.length > 1;
@@ -48,10 +56,12 @@ export function BackupExportTab({
         backup_kind: target,
         floor_id: floorId ?? null,
       });
+      if (!mountedRef.current) return;
       const filename = buildBackupFilename(target, new Date(), floorName);
       downloadTextFile(filename, JSON.stringify(backup, null, 2), "application/json;charset=utf-8");
       setStatus({ kind: "success", filename });
     } catch (err) {
+      if (!mountedRef.current) return;
       setStatus({
         kind: "error",
         message: err instanceof Error ? err.message : t("backup.exportError"),

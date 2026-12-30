@@ -733,6 +733,10 @@ export function App({
           activeFloor={store.activeFloor}
           onExportBackup={store.exportBackup}
           onImportBackup={store.importBackup}
+          onImportApplied={() => {
+            commitHistory(createEmptyEditorHistory());
+            setCareFloorFilterId(null);
+          }}
           onClose={() => setBackupDialogOpen(false)}
         />
       )}

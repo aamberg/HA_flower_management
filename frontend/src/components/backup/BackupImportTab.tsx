@@ -13,6 +13,7 @@ import { parseBackupJsonText, validateImportFileSize } from "./backupHelpers";
 export interface BackupImportTabProps {
   t: Translator;
   onImportBackup: (input: ImportBackupInput) => Promise<ImportBackupResult>;
+  onImportApplied?: () => void;
   onDone: () => void;
 }
 
@@ -57,7 +58,24 @@ function getFileErrorMessage(t: Translator, reason: FileErrorReason): string {
   }
 }
 
-export function BackupImportTab({ t, onImportBackup, onDone }: BackupImportTabProps) {
+function getApplicableBackup(
+  phase: ImportPhase,
+): { fileName: string; backup: Record<string, unknown>; result: ImportBackupResult } | null {
+  if (phase.kind === "preview" && phase.result.valid) {
+    return phase;
+  }
+  if (phase.kind === "error" && phase.backup && phase.result?.valid) {
+    return { fileName: phase.fileName, backup: phase.backup, result: phase.result };
+  }
+  return null;
+}
+
+export function BackupImportTab({
+  t,
+  onImportBackup,
+  onImportApplied,
+  onDone,
+}: BackupImportTabProps) {
   const [phase, setPhase] = useState<ImportPhase>({ kind: "idle" });
   const [mode, setMode] = useState<BackupImportMode>("merge");
   const [conflictStrategy, setConflictStrategy] = useState<BackupConflictStrategy>("keep");
@@ -157,11 +175,12 @@ export function BackupImportTab({ t, onImportBackup, onDone }: BackupImportTabPr
   };
 
   const handleApply = async () => {
-    if (phase.kind !== "preview" || !phase.result.valid) return;
+    const target = getApplicableBackup(phase);
+    if (!target) return;
     if (mode === "replace" && !replaceConfirmed) return;
 
     const seq = ++requestSeqRef.current;
-    const { fileName, backup, result: previewResult } = phase;
+    const { fileName, backup, result: previewResult } = target;
     setPhase({ kind: "applying", fileName, backup, result: previewResult });
     try {
       const appliedResult = await onImportBackup({
@@ -174,6 +193,9 @@ export function BackupImportTab({ t, onImportBackup, onDone }: BackupImportTabPr
       if (!appliedResult.valid) {
         setPhase({ kind: "preview", fileName, backup, result: appliedResult });
         return;
+      }
+      if (appliedResult.applied) {
+        onImportApplied?.();
       }
       setPhase({ kind: "applied", fileName, result: appliedResult });
     } catch (err) {
@@ -201,8 +223,7 @@ export function BackupImportTab({ t, onImportBackup, onDone }: BackupImportTabPr
     phase.kind === "preview" || phase.kind === "applying" || phase.kind === "error"
       ? (phase.result ?? null)
       : null;
-  const canApply =
-    phase.kind === "preview" && phase.result.valid && (mode === "merge" || replaceConfirmed);
+  const canApply = Boolean(getApplicableBackup(phase)) && (mode === "merge" || replaceConfirmed);
   const pickerLabel =
     phase.kind === "idle" || phase.kind === "file_error"
       ? t("backup.chooseFile")
