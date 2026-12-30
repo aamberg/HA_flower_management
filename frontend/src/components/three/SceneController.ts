@@ -77,6 +77,7 @@ export interface HoverTooltipState {
   id: string;
   label: string;
   statusState?: FlowerStatusState;
+  isQuarantined?: boolean;
   x: number;
   y: number;
 }
@@ -1006,11 +1007,13 @@ export class SceneController {
       this.hoveredFlowerId = flowerId;
       this.renderer.domElement.style.cursor = "pointer";
       if (flower) {
+        const status = this.flowerStatuses[flower.id];
         this.callbacks.onHoverChange({
           kind: "flower",
           id: flower.id,
           label: flower.name,
-          statusState: this.flowerStatuses[flower.id]?.state ?? "unknown",
+          statusState: status?.state ?? "unknown",
+          isQuarantined: Boolean(status?.is_quarantined),
           x: e.clientX - rect.left,
           y: e.clientY - rect.top,
         });

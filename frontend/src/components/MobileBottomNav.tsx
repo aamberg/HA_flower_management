@@ -1,6 +1,7 @@
 import { Box, Droplets, PenTool } from "lucide-react";
 import type { ComputedFlowerStatus, Flower, ViewMode } from "../api/types";
 import type { Translator } from "../i18n";
+import { computeCareBadgeCounts } from "./care/careGrouping";
 
 export interface MobileBottomNavProps {
   t: Translator;
@@ -17,14 +18,7 @@ export function MobileBottomNav({
   allFlowers,
   flowerStatuses,
 }: MobileBottomNavProps) {
-  let overdueCount = 0;
-  let dueSoonCount = 0;
-  for (const flower of allFlowers) {
-    const state = flowerStatuses[flower.id]?.state ?? "unknown";
-    if (state === "overdue") overdueCount += 1;
-    else if (state === "due_soon") dueSoonCount += 1;
-  }
-  const dueCount = overdueCount + dueSoonCount;
+  const { dueCount, hasOverdue } = computeCareBadgeCounts(allFlowers, flowerStatuses);
 
   return (
     <nav className="fm-bottom-nav" role="tablist" aria-label={t("nav.bottomAria")}>
@@ -52,9 +46,7 @@ export function MobileBottomNav({
           <Droplets size={20} aria-hidden="true" />
           {dueCount > 0 && (
             <span
-              className={
-                overdueCount > 0 ? "fm-bottom-badge fm-bottom-badge-overdue" : "fm-bottom-badge"
-              }
+              className={hasOverdue ? "fm-bottom-badge fm-bottom-badge-overdue" : "fm-bottom-badge"}
               aria-label={t("topbar.duePill", { count: dueCount })}
             >
               {dueCount}

@@ -34,6 +34,7 @@ import {
   MIN_HIT_RADIUS_M,
   MIN_PLANT_HEIGHT_M,
   POT_COLORS,
+  QUARANTINE_RING_COLOR,
   STATUS_RING_COLORS,
   clampPlantHeight,
   computePlantPotHeightM,
@@ -61,6 +62,7 @@ export {
   MIN_HIT_RADIUS_M,
   MIN_PLANT_HEIGHT_M,
   POT_COLORS,
+  QUARANTINE_RING_COLOR,
   selectArchetype,
   selectPotStyle,
   STATUS_RING_COLORS,
@@ -74,6 +76,7 @@ export interface PlantRenderHandle {
   worldZ: number;
   badgeWorldY: number;
   isDue: boolean;
+  isQuarantined: boolean;
 }
 
 export interface PlantsSceneHandles {
@@ -127,6 +130,7 @@ export function buildPlantsMeshes(
   const hitMeshes: THREE.Mesh[] = [];
   const shadowMeshes: THREE.Mesh[] = [];
   const guideMeshes: THREE.Mesh[] = [];
+  const quarantineRingMeshes: THREE.Mesh[] = [];
   const pulseRingEntries: Array<{
     flowerId: string;
     mesh: THREE.Mesh;
@@ -168,6 +172,7 @@ export function buildPlantsMeshes(
     const status = statuses[flower.id];
     const statusState: FlowerStatusState = status?.state ?? "unknown";
     const isOverdue = statusState === "overdue";
+    const isQuarantined = Boolean(status?.is_quarantined);
     const isDue =
       !status?.is_snoozed &&
       !status?.snoozed_until &&
@@ -223,6 +228,16 @@ export function buildPlantsMeshes(
     ringMesh.scale.set(ringScale, 1, ringScale);
     bodyGroup.add(ringMesh);
 
+    let quarantineRingMesh: THREE.Mesh | null = null;
+    if (isQuarantined) {
+      quarantineRingMesh = new THREE.Mesh(cache.quarantineRingGeom, cache.quarantineRingMat);
+      quarantineRingMesh.name = "quarantine_ring";
+      quarantineRingMesh.position.y = 0.01;
+      quarantineRingMesh.scale.set(ringScale, 1, ringScale);
+      bodyGroup.add(quarantineRingMesh);
+      quarantineRingMeshes.push(quarantineRingMesh);
+    }
+
     if (isDue) {
       const pulseState = statusState === "overdue" ? "overdue" : "due_soon";
       const pulseMesh = new THREE.Mesh(cache.pulseRingGeom, cache.pulseRingMaterials[pulseState]);
@@ -256,6 +271,13 @@ export function buildPlantsMeshes(
         dimmedMat: cache.dimmedRingMat,
       },
     ];
+    if (quarantineRingMesh) {
+      meshes.push({
+        mesh: quarantineRingMesh,
+        originalMat: cache.quarantineRingMat,
+        dimmedMat: cache.dimmedRingMat,
+      });
+    }
     addPotMeshes(bodyGroup, potStyle, potDiameter, potHeight, potMat, cache, meshes);
 
     // Foliage group mounted at pot rim (y = potHeight) absorbs explicit height scaling
@@ -332,6 +354,7 @@ export function buildPlantsMeshes(
       worldZ: flower.y,
       badgeWorldY: elevationZ + canopyTopLocalY + 0.14,
       isDue,
+      isQuarantined,
     });
   }
 
@@ -339,6 +362,7 @@ export function buildPlantsMeshes(
     ...shadowMeshes,
     ...guideMeshes,
     ...hitMeshes,
+    ...quarantineRingMeshes,
     ...pulseRingEntries.map((entry) => entry.mesh),
   ]);
 

@@ -222,7 +222,8 @@ describe("careAutoWatered", () => {
     );
 
     expect(afterItems.some((item) => item.event.id === target.event.id)).toBe(false);
-    // Reverting Monstera's auto-detected watering from today makes it due/overdue again
-    expect(afterCounts.all_due).toBeGreaterThan(beforeCounts.all_due);
+    // Reverting Monstera's auto-detected watering from today makes it watering-overdue again
+    // (all_due may already include Monstera if its rotate/fertilize task was due).
+    expect(afterCounts.overdue).toBeGreaterThan(beforeCounts.overdue);
   });
 });

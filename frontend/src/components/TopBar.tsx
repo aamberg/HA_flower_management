@@ -9,6 +9,7 @@ import type {
 } from "../api/types";
 import type { Translator } from "../i18n";
 import { FloorSwitcherPopover } from "./FloorSwitcherPopover";
+import { computeCareBadgeCounts } from "./care/careGrouping";
 
 export interface TopBarProps {
   t: Translator;
@@ -57,14 +58,10 @@ export function TopBar({
   language,
   onToggleLanguage,
 }: TopBarProps) {
-  let overdueCount = 0;
-  let dueSoonCount = 0;
-  for (const flower of allFlowers) {
-    const state = flowerStatuses[flower.id]?.state ?? "unknown";
-    if (state === "overdue") overdueCount += 1;
-    else if (state === "due_soon") dueSoonCount += 1;
-  }
-  const dueCount = overdueCount + dueSoonCount;
+  const { dueCount, hasOverdue, waterDueCount, waterOverdueCount } = computeCareBadgeCounts(
+    allFlowers,
+    flowerStatuses,
+  );
 
   return (
     <header className="fm-topbar">
@@ -110,7 +107,7 @@ export function TopBar({
             <span>{t("views.care")}</span>
             {dueCount > 0 && (
               <span
-                className={overdueCount > 0 ? "fm-tab-badge fm-tab-badge-overdue" : "fm-tab-badge"}
+                className={hasOverdue ? "fm-tab-badge fm-tab-badge-overdue" : "fm-tab-badge"}
                 aria-label={t("topbar.duePill", { count: dueCount })}
               >
                 {dueCount}
@@ -144,23 +141,23 @@ export function TopBar({
           onDeleteFloor={onDeleteFloor}
         />
 
-        {dueCount > 0 && (
+        {waterDueCount > 0 && (
           <button
             type="button"
             className={
-              overdueCount > 0
+              waterOverdueCount > 0
                 ? "fm-due-pill fm-due-pill-overdue"
                 : "fm-due-pill fm-due-pill-due_soon"
             }
             onClick={onStartWateringRun}
-            aria-label={t("topbar.startWateringRunAria", { count: dueCount })}
-            title={t("topbar.startWateringRunAria", { count: dueCount })}
+            aria-label={t("topbar.startWateringRunAria", { count: waterDueCount })}
+            title={t("topbar.startWateringRunAria", { count: waterDueCount })}
           >
             <Droplets size={13} aria-hidden="true" />
             <span className="fm-due-pill-text">
-              {t("topbar.startWateringRun", { count: dueCount })}
+              {t("topbar.startWateringRun", { count: waterDueCount })}
             </span>
-            <span className="fm-due-pill-count">{dueCount}</span>
+            <span className="fm-due-pill-count">{waterDueCount}</span>
           </button>
         )}
 

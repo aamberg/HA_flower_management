@@ -99,10 +99,17 @@
   opacity: 0.55;
 }
 
-.fm-3d-droplet-badge {
+.fm-3d-badge-group {
   position: absolute;
   top: 0;
   left: 0;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fm-3d-droplet-badge {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
@@ -129,6 +136,22 @@
 
 .fm-3d-droplet-due_soon {
   background: #e09f24;
+}
+
+.fm-3d-quarantine-badge {
+  background: #9333ea;
+}
+
+.fm-3d-tooltip-quarantine {
+  background: color-mix(in srgb, #9333ea 16%, transparent);
+  color: #7e22ce;
+  border: 1px solid color-mix(in srgb, #9333ea 35%, transparent);
+}
+
+.fm-root[data-theme="dark"] .fm-3d-tooltip-quarantine {
+  background: color-mix(in srgb, #a855f7 24%, transparent);
+  color: #d8b4fe;
+  border-color: color-mix(in srgb, #a855f7 42%, transparent);
 }
 
 @keyframes fm-droplet-pulse {

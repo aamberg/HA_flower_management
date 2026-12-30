@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { ComputedFlowerStatus, Floor, Flower } from "../api/types";
-import { computeCareFilterCounts, groupFlowersForCare } from "../components/care/careGrouping";
+import {
+  computeCareBadgeCounts,
+  computeCareFilterCounts,
+  groupFlowersForCare,
+} from "../components/care/careGrouping";
 
 function makeFloor(
   id: string,
@@ -111,6 +115,7 @@ describe("careGrouping", () => {
       due_soon: 2,
       ok: 1,
       snoozed: 0,
+      quarantine: 0,
       unknown: 1,
     });
   });
@@ -138,6 +143,7 @@ describe("careGrouping", () => {
       due_soon: 2,
       ok: 1,
       snoozed: 2,
+      quarantine: 0,
       unknown: 1,
     });
 
@@ -280,5 +286,102 @@ describe("careGrouping", () => {
     expect(unknownGroups).toHaveLength(1);
     expect(unknownGroups[0]?.kind).toBe("unassigned");
     expect(unknownGroups[0]?.title).toBe("Unassigned");
+  });
+
+  it("counts fertilize/rotate due plants once per plant and keeps Water All Due strictly watering-scoped", () => {
+    const lifecycleStatuses: Record<string, ComputedFlowerStatus> = {
+      // Water overdue + fertilize overdue + rotate due_soon -> counted ONCE
+      p2: {
+        ...makeStatus("overdue", -12),
+        fertilize_status: { state: "overdue", last_at: null, next_at: null, hours_until: -5 },
+        rotate_status: { state: "due_soon", last_at: null, next_at: null, hours_until: 6 },
+        is_quarantined: true,
+      },
+      // Water ok + fertilize due_soon -> included in All Due, NOT in Water All Due
+      p3: {
+        ...makeStatus("ok", 72),
+        fertilize_status: { state: "due_soon", last_at: null, next_at: null, hours_until: 12 },
+      },
+      // Water snoozed + rotate overdue -> STILL included in All Due & badge (snooze is watering-only)
+      p5: {
+        ...makeStatus("ok", 48),
+        reason: "snoozed",
+        is_snoozed: true,
+        snoozed_until: "2026-12-31T12:00:00.000Z",
+        rotate_status: { state: "overdue", last_at: null, next_at: null, hours_until: -2 },
+        is_quarantined: true,
+      },
+      // Water ok + fertilize paused_winter -> NOT due
+      p6: {
+        ...makeStatus("ok", 96),
+        fertilize_status: {
+          state: "paused_winter",
+          last_at: null,
+          next_at: null,
+          hours_until: null,
+        },
+      },
+      p1: makeStatus("ok", 100),
+      p4: makeStatus("ok", 100),
+    };
+
+    const counts = computeCareFilterCounts(flowers, lifecycleStatuses);
+    expect(counts).toEqual({
+      all_due: 3, // p2, p3, p5
+      overdue: 1, // p2 (watering)
+      due_soon: 0,
+      ok: 4, // p1, p3, p4, p6
+      snoozed: 1, // p5
+      quarantine: 2, // p2, p5
+      unknown: 0,
+    });
+
+    const badge = computeCareBadgeCounts(flowers, lifecycleStatuses);
+    expect(badge).toEqual({
+      dueCount: 3, // p2, p3, p5
+      hasOverdue: true,
+      waterDueCount: 1, // p2 only
+      waterOverdueCount: 1, // p2 only
+    });
+
+    // When only fertilize/rotate is overdue (no water overdue), Care badge is red but Watering Run has 0
+    const taskOnlyBadge = computeCareBadgeCounts([flowers[4]!], lifecycleStatuses);
+    expect(taskOnlyBadge).toEqual({
+      dueCount: 1,
+      hasOverdue: true,
+      waterDueCount: 0,
+      waterOverdueCount: 0,
+    });
+
+    const dueGroups = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: null,
+      flowers,
+      flowerStatuses: lifecycleStatuses,
+      filter: "all_due",
+      unassignedLabel: "Unassigned",
+    });
+
+    // Urgency order: Living Room (water overdue), Unassigned (rotate overdue), Balcony (fertilize due_soon)
+    expect(dueGroups.map((g) => g.title)).toEqual(["Living Room", "Unassigned", "Balcony"]);
+    expect(dueGroups[0]?.overdueCount).toBe(1);
+    expect(dueGroups[0]?.dueSoonCount).toBe(0);
+    expect(dueGroups[1]?.overdueCount).toBe(0);
+    expect(dueGroups[1]?.hasCareTaskOverdue).toBe(true);
+    expect(dueGroups[2]?.overdueCount).toBe(0);
+    expect(dueGroups[2]?.hasCareTaskDueSoon).toBe(true);
+
+    const quarantineGroups = groupFlowersForCare({
+      floors: [ground, upper],
+      selectedFloorId: null,
+      flowers,
+      flowerStatuses: lifecycleStatuses,
+      filter: "quarantine",
+      unassignedLabel: "Unassigned",
+    });
+    expect(quarantineGroups.flatMap((g) => g.items.map((i) => i.flower.id)).sort()).toEqual([
+      "p2",
+      "p5",
+    ]);
   });
 });

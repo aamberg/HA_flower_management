@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Bug,
   Check,
   CheckCircle2,
   Compass,
@@ -327,6 +328,35 @@ export function SceneView3D({
     () => (wateringMode ? alertFlowers.filter((f) => !sessionWateredIds.has(f.id)) : alertFlowers),
     [alertFlowers, sessionWateredIds, wateringMode],
   );
+
+  const badgeEntries = useMemo(() => {
+    const alertIdSet = new Set(visibleAlertFlowers.map((f) => f.id));
+    const entryMap = new Map<
+      string,
+      { flower: Flower; showDroplet: boolean; showQuarantine: boolean }
+    >();
+    for (const flower of visibleAlertFlowers) {
+      entryMap.set(flower.id, {
+        flower,
+        showDroplet: true,
+        showQuarantine:
+          activeLens === "overview" && Boolean(flowerStatuses[flower.id]?.is_quarantined),
+      });
+    }
+    if (activeLens === "overview") {
+      for (const flower of flowers) {
+        if (!flowerStatuses[flower.id]?.is_quarantined || alertIdSet.has(flower.id)) {
+          continue;
+        }
+        entryMap.set(flower.id, {
+          flower,
+          showDroplet: false,
+          showQuarantine: true,
+        });
+      }
+    }
+    return Array.from(entryMap.values());
+  }, [activeLens, flowers, flowerStatuses, visibleAlertFlowers]);
 
   const flowerById = useMemo(() => {
     const map = new Map<string, Flower>();
@@ -764,12 +794,12 @@ export function SceneView3D({
         ))}
       </div>
 
-      {/* Projected 2D HTML Clickable Water-Droplet Badges (positions updated imperatively) */}
+      {/* Projected 2D HTML Clickable Badges (water-droplet & Overview quarantine; positions updated imperatively) */}
       <div className="fm-scene3d-badges-layer">
-        {visibleAlertFlowers.map((flower) => {
+        {badgeEntries.map(({ flower, showDroplet, showQuarantine }) => {
           const state = flowerStatuses[flower.id]?.state ?? "overdue";
           return (
-            <button
+            <div
               key={flower.id}
               ref={(el) => {
                 if (el) {
@@ -779,24 +809,44 @@ export function SceneView3D({
                 }
                 controllerRef.current?.registerBadgeElement(flower.id, el);
               }}
-              type="button"
-              className={`fm-3d-droplet-badge fm-3d-droplet-${state}`}
+              className="fm-3d-badge-group"
               style={{ visibility: "hidden" }}
-              title={`${flower.name} — ${t(`status.${state}`)}`}
-              aria-label={`${flower.name}: ${t(`status.${state}`)}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (spotFinderMode) {
-                  handleSelectSpotTarget({ kind: "flower", flowerId: flower.id });
-                } else if (wateringMode && isDueForWateringRun(flowerStatuses[flower.id])) {
-                  void handleWaterPlantImmediate(flower.id);
-                } else {
-                  onOpenFlowerDetails(flower.id);
-                }
-              }}
             >
-              <Droplets size={14} aria-hidden="true" />
-            </button>
+              {showDroplet && (
+                <button
+                  type="button"
+                  className={`fm-3d-droplet-badge fm-3d-droplet-${state}`}
+                  title={`${flower.name} — ${t(`status.${state}`)}`}
+                  aria-label={`${flower.name}: ${t(`status.${state}`)}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (spotFinderMode) {
+                      handleSelectSpotTarget({ kind: "flower", flowerId: flower.id });
+                    } else if (wateringMode && isDueForWateringRun(flowerStatuses[flower.id])) {
+                      void handleWaterPlantImmediate(flower.id);
+                    } else {
+                      onOpenFlowerDetails(flower.id);
+                    }
+                  }}
+                >
+                  <Droplets size={14} aria-hidden="true" />
+                </button>
+              )}
+              {showQuarantine && (
+                <button
+                  type="button"
+                  className="fm-3d-droplet-badge fm-3d-quarantine-badge"
+                  title={`${flower.name} — ${t("scene3d.quarantineBadgeLabel")}`}
+                  aria-label={`${flower.name}: ${t("scene3d.quarantineBadgeLabel")}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenFlowerDetails(flower.id);
+                  }}
+                >
+                  <Bug size={14} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           );
         })}
       </div>
@@ -1170,6 +1220,9 @@ export function SceneView3D({
             <span className={`fm-pill fm-pill-${hover.statusState}`}>
               {t(`status.${hover.statusState}`)}
             </span>
+          )}
+          {hover.isQuarantined && (
+            <span className="fm-pill fm-3d-tooltip-quarantine">{t("care.pillQuarantine")}</span>
           )}
           {wateringMode &&
             !sessionWateredIds.has(hover.id) &&

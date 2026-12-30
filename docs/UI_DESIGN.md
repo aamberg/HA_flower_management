@@ -39,7 +39,7 @@ HA Flower Management serves both **Day-1 beginners** (3–5 plants, first floorp
 ### Layout & Controls
 - **Top-Right Utility Pill**: `Walls: Auto` / `All Low` + `Reset` view.
 - **Bottom-Center Floating Lens Switcher**:
-  - **`Overview`** *(v0.5.0)*: Calm default 3D apartment with room/zone climate chips and clickable water-droplet alerts.
+  - **`Overview`** *(v0.5.0 / v0.8.0)*: Calm default 3D apartment with room/zone climate chips, clickable water-droplet alerts, and — for quarantined plants — a distinct violet **quarantine ring** around the pot base paired with a clickable floating **Quarantine badge** (bug icon; opens the Plant Details Drawer). Fertilize/Rotate reminders stay out of 3D floating badges so `3D Home` remains calm.
   - **`Sun`** *(v0.5.0)*: Opens the live Date/Time scrubber + desktop Realistic Lighting toggle.
   - **`Watering Run`** *(v0.6.0)*: Dims healthy plants, highlights only due/overdue plants, and displays a compact progress pill (*"3 of 7 watered"*).
   - **`Spot Finder`** *(v0.7.0)*: Opens a compact floating card to pick an existing plant or species and renders a translucent suitability heatmap (emerald = best match, amber = harsh sun / too dark / dry) with ranked floating pins (`Best Spot · 95%`).
@@ -65,9 +65,9 @@ HA Flower Management serves both **Day-1 beginners** (3–5 plants, first floorp
 
 ### Layout & Release Progression
 - **Main Column (`Today's Care`)**:
-  - Filter chips: `All Due (N)` · `Overdue (N)` · `Due Soon (N)` · `Healthy` *(v0.5.0)* + `Snoozed (N)` *(v0.6.0)*.
-  - Group cards with per-group **`Water All Due (N)`** batch button *(v0.6.0)*.
-  - Plant rows show thumbnail, name, zone/room, status pill, schedule/sensor hint, and 1-tap **`Water`** *(v0.5.0)* + **`Still Moist +2d`** *(v0.6.0)*. Clicking a row opens the Plant Details Drawer.
+  - Filter chips: `All Due (N)` · `Overdue (N)` · `Due Soon (N)` · `Healthy` *(v0.5.0)* + `Snoozed (N)` *(v0.6.0)* + `Quarantine (N)` *(v0.8.0)*. `All Due (N)` and the TopBar/Mobile `Care (N)` badge count each unique plant once when watering (not snoozed), fertilize, or rotate is due/overdue.
+  - Group cards with per-group **`Water All Due (N)`** batch button *(v0.6.0)*, strictly scoped to watering-due plants.
+  - Plant rows show thumbnail, name, zone/room, status pill, inline lifecycle pills (`Quarantine`, `Fertilize due`, `Rotate due` *(v0.8.0)*), schedule/sensor hint, and 1-tap **`Water`** *(v0.5.0)*, **`Still Moist +2d`** *(v0.6.0)*, and inline **`Fertilize`** / **`Rotate`** buttons with Undo toast *(v0.8.0)*. Clicking a row opens the Plant Details Drawer.
   - Collapsed **`Auto-Watered Today`** summary bar *(v0.7.0)* when moisture sensors auto-log watering.
   - When nothing is due: calm **"All caught up"** empty state alongside the 7-Day Forecast.
 - **Right Column (Desktop) / Stacked Below (Mobile)**:
