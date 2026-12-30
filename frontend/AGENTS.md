@@ -25,6 +25,7 @@ Applies to all TypeScript, React 19, Three.js, CSS, and Vitest code under `front
 2. **Guard Every Async Continuation**: Verify target identity (`flowerId`, `photoId`, active lens/floor, monotonic revision) and mounted/active status after every `await`. Always re-check cancellation *after* `await client.subscribe(...)` and immediately unsubscribe if already unmounted.
 3. **Protect User Drafts & Photo Caches**: Never reset editable form drafts in `useEffect(..., [entity])` on object-reference churn (background WS pushes will wipe unsaved edits) — key resets on `(entity.id, entity.updated_at)` or dirty tracking. Never put a fetched cache map (`thumbUrls`) in the `useEffect` deps that populates it; deduplicate in-flight `getPhotoUrl` fetches and revoke overwritten or deleted `ObjectURL`s.
 4. **No Silent Success on Failure**: Propagate API errors before playing success UI (`WaterNowButton`) or committing optimistic undo/redo stack pops.
+5. **Controller-Ref Effect Order**: Keep `useEffect` calls that sync state into an imperative controller ref (e.g., `SceneController`) declared *after* the parent's mount `useEffect` initializes the ref — never move them into a child hook invoked earlier, or initial mount syncs are silently dropped.
 
 ---
 
