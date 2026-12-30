@@ -100,7 +100,6 @@
         "src/components/three/FloorplanMeshBuilder.ts",
         "src/components/three/ProceduralPlantBuilder.ts",
         "src/components/three/SceneController.ts",
-        "src/components/three/SceneView3D.tsx",
         "src/components/three/lightmapUvAtlas.ts",
         "src/geometry/planarGraph.ts",
         "src/geometry/sunlightEstimate.ts"
