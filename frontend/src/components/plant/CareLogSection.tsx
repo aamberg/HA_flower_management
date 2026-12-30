@@ -8,7 +8,7 @@ import {
   Stethoscope,
   Trash2,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CareEvent, CareEventType, Language, WateringEvent } from "../../api/types";
 import type { Translator } from "../../i18n";
 import {
@@ -24,7 +24,7 @@ export interface CareLogSectionProps {
   wateringHistory: readonly WateringEvent[];
   careHistory: readonly CareEvent[] | undefined;
   watering: boolean;
-  onLogWateringWithNote: (note: string) => Promise<void>;
+  onLogWateringWithNote: (note: string) => Promise<boolean>;
   onUnwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
   onDeleteCareEvent: (flowerId: string, eventId: string) => Promise<void>;
 }
@@ -49,6 +49,21 @@ export function CareLogSection({
   onDeleteCareEvent,
 }: CareLogSectionProps) {
   const [waterNote, setWaterNote] = useState("");
+  const mountedRef = useRef(true);
+  const activeFlowerIdRef = useRef(flowerId);
+  activeFlowerIdRef.current = flowerId;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset draft watering note when switching plants
+  useEffect(() => {
+    setWaterNote("");
+  }, [flowerId]);
 
   const entries = useMemo(
     () => mergeCareLogEntries(wateringHistory, careHistory),
@@ -56,8 +71,12 @@ export function CareLogSection({
   );
 
   const handleLog = async () => {
-    await onLogWateringWithNote(waterNote.trim());
-    setWaterNote("");
+    if (watering) return;
+    const targetFlowerId = flowerId;
+    const ok = await onLogWateringWithNote(waterNote.trim());
+    if (ok && mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
+      setWaterNote("");
+    }
   };
 
   return (

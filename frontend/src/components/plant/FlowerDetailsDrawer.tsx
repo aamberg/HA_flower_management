@@ -120,7 +120,7 @@ export interface FlowerDetailsDrawerProps {
   onSimulateTagScan?: (tagId: string) => void;
   onClose: () => void;
   onUpsertFlower: (input: UpsertFlowerInput) => Promise<Flower | null>;
-  onWaterFlower: (flowerId: string, note?: string) => Promise<void>;
+  onWaterFlower: (flowerId: string, note?: string) => Promise<boolean>;
   onUnwaterFlower: (flowerId: string, eventId: string) => Promise<void>;
   onLogCareEvent: (input: LogCareEventInput) => Promise<CareEvent | null>;
   onDeleteCareEvent: (flowerId: string, eventId: string) => Promise<void>;
@@ -244,6 +244,7 @@ export function FlowerDetailsDrawer({
     setEditingName(false);
     setSnoozeMenuOpen(false);
     setCareNoteFormOpen(false);
+    setWatering(false);
     setScanningNfc(false);
     setNfcSaveError(null);
     setLinkCopied(false);
@@ -663,13 +664,17 @@ export function FlowerDetailsDrawer({
     }
   };
 
-  const handleWaterNow = async (note?: string) => {
+  const handleWaterNow = async (note?: string): Promise<boolean> => {
     const targetFlowerId = flower.id;
     setWatering(true);
     try {
-      await onWaterFlower(targetFlowerId, note || undefined);
+      return await onWaterFlower(targetFlowerId, note || undefined);
+    } catch {
+      return false;
     } finally {
-      if (mountedRef.current) setWatering(false);
+      if (mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
+        setWatering(false);
+      }
     }
   };
 
@@ -987,7 +992,9 @@ export function FlowerDetailsDrawer({
               iconSize={15}
               label={t("plant.waterNowAction")}
               doneLabel={t("plant.wateredDone")}
-              onWater={() => handleWaterNow()}
+              onWater={async () => {
+                await handleWaterNow();
+              }}
             />
 
             <div className="fm-drawer-snooze-wrap" ref={snoozeMenuRef}>

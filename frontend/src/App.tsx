@@ -552,7 +552,9 @@ export function App({
           zoneClimate={store.state.zone_climate ?? {}}
           openingStates={store.state.opening_states ?? {}}
           location={store.state.location}
-          onWaterFlower={(flowerId) => store.waterFlower({ flower_id: flowerId })}
+          onWaterFlower={async (flowerId) => {
+            await store.waterFlower({ flower_id: flowerId });
+          }}
           onUnwaterFlower={store.unwaterFlower}
           onSnoozeFlower={async (flowerId, days) => {
             await store.snoozeFlower({ flower_id: flowerId, days });
@@ -595,7 +597,9 @@ export function App({
             canRedo={store.activeFloorId ? canRedoFloor(editorHistory, store.activeFloorId) : false}
             onUndo={handleUndo}
             onRedo={handleRedo}
-            onWaterFlower={(flowerId) => store.waterFlower({ flower_id: flowerId })}
+            onWaterFlower={async (flowerId) => {
+              await store.waterFlower({ flower_id: flowerId });
+            }}
             onOpenFlowerDetails={openFlowerDetails}
             isDevMode={isDevMode}
             onResetDemo={onResetDemo}
@@ -694,9 +698,7 @@ export function App({
           onSimulateTagScan={handleSimulateTagScan}
           onClose={() => setDetailsFlowerId(null)}
           onUpsertFlower={handleDrawerUpsertFlower}
-          onWaterFlower={async (flowerId, note) => {
-            await store.waterFlower({ flower_id: flowerId, note });
-          }}
+          onWaterFlower={(flowerId, note) => store.waterFlower({ flower_id: flowerId, note })}
           onUnwaterFlower={store.unwaterFlower}
           onLogCareEvent={store.logCareEvent}
           onDeleteCareEvent={store.deleteCareEvent}
