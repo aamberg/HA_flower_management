@@ -221,7 +221,7 @@ export function FlowerDetailsDrawer({
   // biome-ignore lint/correctness/useExhaustiveDependencies: updateDraft only writes the scanned tag field
   useEffect(() => {
     if (isIncomingNfcScan(scanningNfc, lastScannedTag, scanBaselineRef.current)) {
-      updateDraft("nfcTag", lastScannedTag.tag_id!);
+      updateDraft("nfcTag", lastScannedTag.tag_id);
       setNfcSaveError(null);
       setScanningNfc(false);
     }

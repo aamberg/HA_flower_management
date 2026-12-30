@@ -123,16 +123,18 @@ describe("flowerUpsertHelpers", () => {
     expect(payload.rotate_interval_days).toBeNull();
   });
 
-  it("buildSetupUpsertPayload rounds diameter to 0.001 m and clears invalid/small inputs", () => {
-    const flower = makeFlower({ diameter_m: 0.35, z: 0.6 });
+  it("buildSetupUpsertPayload rounds diameter and height to 0.001 m and clears invalid/small inputs", () => {
+    const flower = makeFlower({ diameter_m: 0.35, height_m: 0.8, z: 0.6, due_soon_hours: 24 });
     const rounded = buildSetupUpsertPayload(flower, {
       ...extractFlowerDraftValues(flower),
       diameter: "0.4567",
+      height: "1.2345",
       z: "-1",
       moistureThreshold: "-10",
       nfcTag: "   ",
     });
     expect(rounded.diameter_m).toBe(0.457);
+    expect(rounded.height_m).toBe(1.235);
     expect(rounded.z).toBe(0.6);
     expect(rounded.moisture_low_threshold).toBe(0);
     expect(rounded.nfc_tag_id).toBeNull();
@@ -140,9 +142,17 @@ describe("flowerUpsertHelpers", () => {
     const fallback = buildSetupUpsertPayload(flower, {
       ...extractFlowerDraftValues(flower),
       diameter: "0.01",
+      height: "abc",
+      z: "abc",
+      dueSoon: "abc",
+      interval: "abc",
       moistureThreshold: "",
     });
     expect(fallback.diameter_m).toBe(0.35);
+    expect(fallback.height_m).toBe(0.8);
+    expect(fallback.z).toBe(0.6);
+    expect(fallback.due_soon_hours).toBe(24);
+    expect(fallback.watering_interval_days).toBeNull();
     expect(fallback.moisture_low_threshold).toBeNull();
   });
 
@@ -205,6 +215,14 @@ describe("flowerUpsertHelpers", () => {
     expect(result.activeTemp?.value).toBe(22.5);
     expect(result.activeHumidity).toBeNull();
     expect(result.hasClimate).toBe(true);
+
+    const unavailable = extractActiveClimate({
+      temperature: { entity_id: "sensor.t", value: 21, unit: "°C", available: false },
+      humidity: { entity_id: "sensor.h", value: 55, unit: "%", available: false },
+    });
+    expect(unavailable.activeTemp).toBeNull();
+    expect(unavailable.activeHumidity).toBeNull();
+    expect(unavailable.hasClimate).toBe(false);
     expect(extractActiveClimate(null).hasClimate).toBe(false);
   });
 

@@ -41197,9 +41197,9 @@ function yI(e, t, n) {
 }
 // src/components/plant/useFlowerHeroMedia.ts
 function bI({ flower: e, latestPhotoId: t, mountedRef: n, activeFlowerIdRef: r, getPhotoUrl: i, onUploadPhoto: a }) {
-	let o = y.useRef(null), s = y.useRef(/* @__PURE__ */ new Set()), [c, l] = y.useState(!1), [u, d] = y.useState(""), [f, p] = y.useState(!1), [m, h] = y.useState(null), [g, _] = y.useState(""), [v, b] = y.useState({});
+	let o = y.useRef(null), s = y.useRef(/* @__PURE__ */ new Set()), [c, l] = y.useState(!1), [u, d] = y.useState(""), [f, p] = y.useState(!1), [m, h] = y.useState(null), [g, _] = y.useState(null), [v, b] = y.useState(""), [x, S] = y.useState({}), C = f && m === e.id;
 	return y.useEffect(() => {
-		s.current.clear(), p(!1), h(null), _(""), b({});
+		s.current.clear(), p(!1), h(null), _(null), b(""), S({});
 	}, [e.id]), y.useEffect(() => {
 		let e = !1;
 		if (!t) d(""), p(!1);
@@ -41211,26 +41211,26 @@ function bI({ flower: e, latestPhotoId: t, mountedRef: n, activeFlowerIdRef: r, 
 			e = !0;
 		};
 	}, [t, i]), y.useEffect(() => {
-		if (!f) return;
-		let e = !1, n = m ?? t;
-		if (!n) _("");
+		if (!C) return;
+		let e = !1, n = g ?? t;
+		if (!n) b("");
 		else return i(n, "full").then((t) => {
-			e || _(t);
+			e || b(t);
 		}).catch(() => {
-			e || _("");
+			e || b("");
 		}), () => {
 			e = !0;
 		};
 	}, [
-		f,
-		m,
+		C,
+		g,
 		t,
 		i
 	]), y.useEffect(() => {
-		if (!f) return;
+		if (!C) return;
 		let t = e.id;
 		for (let a of e.photos) s.current.has(a.id) || (s.current.add(a.id), i(a.id, "thumb").then((e) => {
-			n.current && r.current === t && e && b((t) => t[a.id] === e ? t : {
+			n.current && r.current === t && e && S((t) => t[a.id] === e ? t : {
 				...t,
 				[a.id]: e
 			});
@@ -41238,7 +41238,7 @@ function bI({ flower: e, latestPhotoId: t, mountedRef: n, activeFlowerIdRef: r, 
 			r.current === t && s.current.delete(a.id);
 		}));
 	}, [
-		f,
+		C,
 		e.id,
 		e.photos,
 		i,
@@ -41248,12 +41248,12 @@ function bI({ flower: e, latestPhotoId: t, mountedRef: n, activeFlowerIdRef: r, 
 		heroFileInputRef: o,
 		uploadingHero: c,
 		heroUrl: u,
-		heroLightboxOpen: f,
-		heroLightboxId: m,
-		heroLightboxUrl: g,
-		heroThumbUrls: v,
+		heroLightboxOpen: C,
+		heroLightboxId: g,
+		heroLightboxUrl: v,
+		heroThumbUrls: x,
 		setHeroLightboxOpen: p,
-		setHeroLightboxId: h,
+		setHeroLightboxId: _,
 		handleHeroFileChange: async (t) => {
 			let r = t.target.files?.[0];
 			if (t.target.value = "", r) {
@@ -41266,7 +41266,7 @@ function bI({ flower: e, latestPhotoId: t, mountedRef: n, activeFlowerIdRef: r, 
 			}
 		},
 		handleOpenHeroLightbox: () => {
-			t && (h(t), _(u), p(!0));
+			t && (h(e.id), _(t), b(u), p(!0));
 		}
 	};
 }

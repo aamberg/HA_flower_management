@@ -23,15 +23,18 @@ export function useFlowerHeroMedia({
   const [uploadingHero, setUploadingHero] = useState(false);
   const [heroUrl, setHeroUrl] = useState("");
   const [heroLightboxOpen, setHeroLightboxOpen] = useState(false);
+  const [heroLightboxFlowerId, setHeroLightboxFlowerId] = useState<string | null>(null);
   const [heroLightboxId, setHeroLightboxId] = useState<string | null>(null);
   const [heroLightboxUrl, setHeroLightboxUrl] = useState("");
   const [heroThumbUrls, setHeroThumbUrls] = useState<Record<string, string>>({});
+  const isHeroLightboxOpen = heroLightboxOpen && heroLightboxFlowerId === flower.id;
 
   // Reset cached hero lightbox state when switching plants
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally reset hero lightbox state on flower change
   useEffect(() => {
     requestedHeroThumbIdsRef.current.clear();
     setHeroLightboxOpen(false);
+    setHeroLightboxFlowerId(null);
     setHeroLightboxId(null);
     setHeroLightboxUrl("");
     setHeroThumbUrls({});
@@ -63,7 +66,7 @@ export function useFlowerHeroMedia({
 
   // Load active full image when hero lightbox is open
   useEffect(() => {
-    if (!heroLightboxOpen) return;
+    if (!isHeroLightboxOpen) return;
     let cancelled = false;
     const targetId = heroLightboxId ?? latestPhotoId;
     if (!targetId) {
@@ -80,11 +83,11 @@ export function useFlowerHeroMedia({
     return () => {
       cancelled = true;
     };
-  }, [heroLightboxOpen, heroLightboxId, latestPhotoId, getPhotoUrl]);
+  }, [isHeroLightboxOpen, heroLightboxId, latestPhotoId, getPhotoUrl]);
 
   // Load lightbox thumbnails once per photo (without heroThumbUrls in deps)
   useEffect(() => {
-    if (!heroLightboxOpen) return;
+    if (!isHeroLightboxOpen) return;
     const targetFlowerId = flower.id;
     for (const photo of flower.photos) {
       if (requestedHeroThumbIdsRef.current.has(photo.id)) continue;
@@ -102,7 +105,7 @@ export function useFlowerHeroMedia({
           }
         });
     }
-  }, [heroLightboxOpen, flower.id, flower.photos, getPhotoUrl, mountedRef, activeFlowerIdRef]);
+  }, [isHeroLightboxOpen, flower.id, flower.photos, getPhotoUrl, mountedRef, activeFlowerIdRef]);
 
   const handleHeroFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -118,6 +121,7 @@ export function useFlowerHeroMedia({
 
   const handleOpenHeroLightbox = () => {
     if (!latestPhotoId) return;
+    setHeroLightboxFlowerId(flower.id);
     setHeroLightboxId(latestPhotoId);
     setHeroLightboxUrl(heroUrl);
     setHeroLightboxOpen(true);
@@ -127,7 +131,7 @@ export function useFlowerHeroMedia({
     heroFileInputRef,
     uploadingHero,
     heroUrl,
-    heroLightboxOpen,
+    heroLightboxOpen: isHeroLightboxOpen,
     heroLightboxId,
     heroLightboxUrl,
     heroThumbUrls,
