@@ -19,6 +19,7 @@ from .const import (
     CARE_TEMP_MIN_UPPER_C,
     DOMAIN,
     MAX_OPENINGS_PER_WALL,
+    MAX_QUARANTINE_NOTE_LENGTH,
     PLANT_LIGHT_LEVELS,
     WALL_OPENING_HINGES,
     WALL_OPENING_KINDS,
@@ -233,6 +234,16 @@ CARE_INFO_SCHEMA = vol.Schema(
         vol.Required("language"): vol.In(["en", "de"]),
         vol.Required("updated_at"): _bounded_str(64),
         vol.Required("source"): vol.In(["ai", "manual"]),
+    }
+)
+
+PEST_QUARANTINE_SCHEMA = vol.Schema(
+    {
+        vol.Required("active"): bool,
+        vol.Optional("note"): vol.Any(
+            None, _bounded_str(MAX_QUARANTINE_NOTE_LENGTH, allow_empty=True)
+        ),
+        vol.Optional("flagged_at"): vol.Any(None, _bounded_str(64, allow_empty=True)),
     }
 )
 

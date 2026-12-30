@@ -15,6 +15,7 @@ import {
 } from "./mock/sensors";
 import {
   MAX_WATERING_HISTORY_PER_FLOWER,
+  appendMockCareEvent,
   hasLocalStorage,
   loadMockBlueprintsFromStorage,
   loadMockDataFromStorage,
@@ -22,7 +23,10 @@ import {
   normalizeRoomRecord,
   normalizeWallSegment,
   normalizeZoneRecord,
+  removeMockCareEvent,
   resolveFlowerAppearance,
+  resolveFlowerCareLifecycle,
+  resolveValidatedNfcTag,
   saveMockToStorage,
 } from "./mock/storage";
 import {
@@ -41,6 +45,7 @@ import type {
   AiPlantResult,
   AskAiInput,
   BinarySensorOption,
+  CareEvent,
   ClimateSensorKind,
   ClimateSensorOption,
   Floor,
@@ -49,6 +54,7 @@ import type {
   FlowerManagementData,
   FlowerManagementStatePayload,
   LastScannedTag,
+  LogCareEventInput,
   MoistureSensorOption,
   PlaceableItem,
   PlantPhoto,
@@ -335,24 +341,12 @@ export class MockApiClient implements ApiClient {
     const roomId = findRoomForPoint(x, y, floor);
     const zoneId = findZoneForPoint(x, y, floor);
 
-    const nfcTagProvided = input.nfc_tag_id !== undefined;
-    let nextNfcTagId: string | undefined = existing?.nfc_tag_id ?? undefined;
-    if (nfcTagProvided) {
-      const trimmed = (input.nfc_tag_id ?? "").trim();
-      if (trimmed.length > 128) {
-        throw new Error("nfc_tag_id exceeds maximum length of 128");
-      }
-      if (trimmed) {
-        for (const [otherId, otherFlower] of Object.entries(this.data.flowers)) {
-          if (otherId !== flowerId && otherFlower.nfc_tag_id === trimmed) {
-            throw new Error(`NFC tag '${trimmed}' is already bound to another flower`);
-          }
-        }
-        nextNfcTagId = trimmed;
-      } else {
-        nextNfcTagId = undefined;
-      }
-    }
+    const nextNfcTagId = resolveValidatedNfcTag(
+      input.nfc_tag_id,
+      flowerId,
+      this.data.flowers,
+      existing?.nfc_tag_id,
+    );
 
     const nextZ = roundMeters(
       Math.max(0, Math.min(20, input.z !== undefined ? input.z : (existing?.z ?? 0.0))),
@@ -421,6 +415,7 @@ export class MockApiClient implements ApiClient {
       ...(sunlightEstimate ? { sunlight_estimate: sunlightEstimate } : {}),
       ...(nextNfcTagId ? { nfc_tag_id: nextNfcTagId } : {}),
       ...resolveFlowerAppearance(input, existing),
+      ...resolveFlowerCareLifecycle(input, existing, nowIso),
       created_at: existing?.created_at ?? nowIso,
       updated_at: nowIso,
     };
@@ -551,6 +546,28 @@ export class MockApiClient implements ApiClient {
     }
     flower.watering_history.splice(idx, 1);
     flower.updated_at = formatIsoUtc(new Date());
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return payload;
+  }
+
+  async logCareEvent(
+    input: LogCareEventInput,
+  ): Promise<{ event: CareEvent } & FlowerManagementStatePayload> {
+    const flower = this.data.flowers[input.flower_id];
+    if (!flower) throw new Error(`Unknown flower_id: ${input.flower_id}`);
+    const event = appendMockCareEvent(flower, input, generateId("care"));
+    this.saveToStorage();
+    const payload = this.buildPayload();
+    this.notify(payload);
+    return { event, ...payload };
+  }
+
+  async deleteCareEvent(flowerId: string, eventId: string): Promise<FlowerManagementStatePayload> {
+    const flower = this.data.flowers[flowerId];
+    if (!flower) throw new Error(`Unknown flower_id: ${flowerId}`);
+    removeMockCareEvent(flower, eventId);
     this.saveToStorage();
     const payload = this.buildPayload();
     this.notify(payload);

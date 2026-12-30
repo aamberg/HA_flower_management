@@ -8,6 +8,10 @@
 import { findRoomForPoint, findZoneForPoint, pointInPolygon } from "../geometry/pointInPolygon";
 import type {
   AdaptiveSeason,
+  CareEvent,
+  CareEventType,
+  CareTaskStatusState,
+  ComputedCareTaskStatus,
   ComputedFlowerStatus,
   ComputedRoomStatus,
   ComputedZoneStatus,
@@ -274,6 +278,87 @@ export interface ComputeFlowerStatusOptions {
   humidityPct?: number | null;
 }
 
+export function getLastCareEvent(
+  careHistory: CareEvent[] | null | undefined,
+  eventType: CareEventType,
+): { iso: string | null; date: Date | null } {
+  if (!careHistory || careHistory.length === 0) {
+    return { iso: null, date: null };
+  }
+
+  let latestDate: Date | null = null;
+  for (const event of careHistory) {
+    if (!event || event.type !== eventType) {
+      continue;
+    }
+    const parsed = parseIsoDate(event.timestamp);
+    if (!parsed) {
+      continue;
+    }
+    if (latestDate === null || parsed.getTime() > latestDate.getTime()) {
+      latestDate = parsed;
+    }
+  }
+
+  return {
+    iso: latestDate ? formatIsoUtc(latestDate) : null,
+    date: latestDate,
+  };
+}
+
+export function computeCareTaskStatus(
+  intervalDaysRaw: number | null | undefined,
+  careHistory: CareEvent[] | null | undefined,
+  eventType: CareEventType,
+  now: Date = new Date(),
+  options?: {
+    dueSoonHours?: number;
+    pauseInWinter?: boolean;
+    latitude?: number | null;
+  },
+): ComputedCareTaskStatus {
+  const intervalDays =
+    typeof intervalDaysRaw === "number" && Number.isFinite(intervalDaysRaw) && intervalDaysRaw > 0
+      ? intervalDaysRaw
+      : null;
+  const { iso: lastAt, date: lastDate } = getLastCareEvent(careHistory, eventType);
+
+  if (intervalDays === null) {
+    return { state: "unconfigured", last_at: lastAt, next_at: null, hours_until: null };
+  }
+
+  if (options?.pauseInWinter && getMeteorologicalSeason(now, options.latitude) === "winter") {
+    return { state: "paused_winter", last_at: lastAt, next_at: null, hours_until: null };
+  }
+
+  if (lastDate === null) {
+    return { state: "unconfigured", last_at: null, next_at: null, hours_until: null };
+  }
+
+  const dueSoonHours =
+    typeof options?.dueSoonHours === "number" && Number.isFinite(options.dueSoonHours)
+      ? Math.max(0, options.dueSoonHours)
+      : DEFAULT_DUE_SOON_HOURS;
+
+  const nextMs = lastDate.getTime() + intervalDays * 86_400_000;
+  const hoursUntil = Math.round(((nextMs - now.getTime()) / 3_600_000) * 100) / 100;
+  let state: CareTaskStatusState;
+  if (hoursUntil <= 0) {
+    state = "overdue";
+  } else if (hoursUntil <= dueSoonHours) {
+    state = "due_soon";
+  } else {
+    state = "ok";
+  }
+
+  return {
+    state,
+    last_at: lastAt,
+    next_at: formatIsoUtc(new Date(nextMs)),
+    hours_until: hoursUntil,
+  };
+}
+
 export function computeFlowerStatus(
   flower: Flower,
   moistureValue: number | null = null,
@@ -369,6 +454,35 @@ export function computeFlowerStatus(
     reason = "unconfigured";
   }
 
+  const fertilizeStatus = computeCareTaskStatus(
+    flower.fertilize_interval_days,
+    flower.care_history,
+    "fertilize",
+    now,
+    {
+      dueSoonHours,
+      pauseInWinter: flower.fertilize_winter_pause !== false,
+      latitude: options?.latitude,
+    },
+  );
+  const rotateStatus = computeCareTaskStatus(
+    flower.rotate_interval_days,
+    flower.care_history,
+    "rotate",
+    now,
+    {
+      dueSoonHours,
+      pauseInWinter: false,
+      latitude: options?.latitude,
+    },
+  );
+  const isQuarantined = Boolean(flower.pest_quarantine?.active);
+  const rawQNote = flower.pest_quarantine?.note;
+  const quarantineNote =
+    isQuarantined && typeof rawQNote === "string" && rawQNote.trim().length > 0
+      ? rawQNote.trim()
+      : null;
+
   return {
     state,
     reason,
@@ -382,6 +496,10 @@ export function computeFlowerStatus(
     adaptive_factor: adaptiveFactor,
     adaptive_season: adaptiveSeason,
     adaptive_climate_applied: adaptiveClimateApplied,
+    fertilize_status: fertilizeStatus,
+    rotate_status: rotateStatus,
+    is_quarantined: isQuarantined,
+    quarantine_note: quarantineNote,
   };
 }
 

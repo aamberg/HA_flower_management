@@ -17,6 +17,10 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
+    CARE_EVENT_TYPE_FERTILIZE,
+    CARE_EVENT_TYPE_ROTATE,
+    CARE_TASK_STATUS_DUE_SOON,
+    CARE_TASK_STATUS_OVERDUE,
     DOMAIN,
     REASON_LOW_MOISTURE,
     SIGNAL_STATE_UPDATED,
@@ -60,6 +64,19 @@ def _build_todo_description(status: dict[str, Any]) -> str:
     return "Due soon: watering schedule"
 
 
+_CARE_TODO_TASKS: tuple[tuple[str, str, str, str], ...] = (
+    (CARE_EVENT_TYPE_FERTILIZE, "fertilize_status", "Fertilize", "fertilizing"),
+    (CARE_EVENT_TYPE_ROTATE, "rotate_status", "Rotate", "rotation"),
+)
+
+
+def _build_care_todo_description(task_state: str, label: str) -> str:
+    """Format a descriptive status reason for a non-watering care to-do item."""
+    if task_state == CARE_TASK_STATUS_OVERDUE:
+        return f"Overdue: {label} schedule"
+    return f"Due soon: {label} schedule"
+
+
 class FlowerCareTodoListEntity(TodoListEntity):
     """To-Do list exposing overdue and due-soon plants as actionable care tasks."""
 
@@ -87,41 +104,69 @@ class FlowerCareTodoListEntity(TodoListEntity):
 
         for flower_id, flower in flowers.items():
             status = statuses.get(flower_id, {})
-            state = status.get("state")
-            if state not in (STATUS_OVERDUE, STATUS_DUE_SOON):
-                continue
-
             name = str(flower.get("name") or flower_id)
             location = _format_flower_location(self._coordinator, flower)
-            summary = f"Water {name} ({location})" if location else f"Water {name}"
+            state = status.get("state")
 
-            next_dt = parse_iso_datetime(status.get("next_water_at"))
-            due_date = next_dt.date() if next_dt is not None else None
+            if state in (STATUS_OVERDUE, STATUS_DUE_SOON):
+                summary = f"Water {name} ({location})" if location else f"Water {name}"
+                next_dt = parse_iso_datetime(status.get("next_water_at"))
+                due_date = next_dt.date() if next_dt is not None else None
+                hours_raw = status.get("hours_until_water")
+                hours_sort = (
+                    float(hours_raw) if isinstance(hours_raw, int | float) else float("-inf")
+                )
+                severity_rank = 0 if state == STATUS_OVERDUE else 1
+                item = TodoItem(
+                    uid=flower_id,
+                    summary=summary,
+                    status=TodoItemStatus.NEEDS_ACTION,
+                    due=due_date,
+                    description=_build_todo_description(status),
+                )
+                candidates.append((severity_rank, hours_sort, name.lower(), flower_id, item))
 
-            hours_raw = status.get("hours_until_water")
-            hours_sort = float(hours_raw) if isinstance(hours_raw, int | float) else float("-inf")
-            severity_rank = 0 if state == STATUS_OVERDUE else 1
-
-            item = TodoItem(
-                uid=flower_id,
-                summary=summary,
-                status=TodoItemStatus.NEEDS_ACTION,
-                due=due_date,
-                description=_build_todo_description(status),
-            )
-            candidates.append((severity_rank, hours_sort, name.lower(), flower_id, item))
+            for care_type, status_key, verb, desc_label in _CARE_TODO_TASKS:
+                task_status = status.get(status_key)
+                if not isinstance(task_status, dict):
+                    continue
+                task_state = task_status.get("state")
+                if task_state not in (CARE_TASK_STATUS_OVERDUE, CARE_TASK_STATUS_DUE_SOON):
+                    continue
+                uid = f"{flower_id}:{care_type}"
+                summary = f"{verb} {name} ({location})" if location else f"{verb} {name}"
+                next_dt = parse_iso_datetime(task_status.get("next_at"))
+                due_date = next_dt.date() if next_dt is not None else None
+                hours_raw = task_status.get("hours_until")
+                hours_sort = (
+                    float(hours_raw) if isinstance(hours_raw, int | float) else float("-inf")
+                )
+                severity_rank = 0 if task_state == CARE_TASK_STATUS_OVERDUE else 1
+                item = TodoItem(
+                    uid=uid,
+                    summary=summary,
+                    status=TodoItemStatus.NEEDS_ACTION,
+                    due=due_date,
+                    description=_build_care_todo_description(str(task_state), desc_label),
+                )
+                candidates.append((severity_rank, hours_sort, name.lower(), uid, item))
 
         candidates.sort(key=lambda entry: (entry[0], entry[1], entry[2], entry[3]))
         return [entry[4] for entry in candidates]
 
     async def async_update_todo_item(self, item: TodoItem) -> None:
-        """Water the plant when its To-Do item is checked off as completed."""
+        """Complete a watering or care task when its To-Do item is checked off."""
         if item.status == TodoItemStatus.COMPLETED:
             if not item.uid:
                 raise HomeAssistantError("To-Do item is missing flower UID")
             try:
+                if ":" in item.uid:
+                    flower_id, care_type = item.uid.rsplit(":", 1)
+                    if care_type in (CARE_EVENT_TYPE_FERTILIZE, CARE_EVENT_TYPE_ROTATE):
+                        await self._coordinator.async_log_care_event(flower_id, care_type)
+                        return
                 await self._coordinator.async_water_flower(item.uid)
-            except KeyError as err:
+            except (KeyError, ValueError) as err:
                 raise HomeAssistantError(str(err)) from err
             return
 

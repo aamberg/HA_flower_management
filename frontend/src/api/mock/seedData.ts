@@ -257,6 +257,9 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
       diameter_m: 0.65,
       watering_interval_days: 7,
       auto_water_detection_enabled: true,
+      fertilize_interval_days: 14,
+      fertilize_winter_pause: true,
+      rotate_interval_days: 7,
       due_soon_hours: DEFAULT_DUE_SOON_HOURS,
       moisture_entity_id: "sensor.living_room_monstera_moisture",
       moisture_low_threshold: 25,
@@ -272,6 +275,19 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
           timestamp: earlierTodayIso(now),
           note: "Auto-detected from moisture sensor (24% -> 46%)",
           source: "auto",
+        },
+      ],
+      care_history: [
+        {
+          id: "care_monstera_fert_1",
+          type: "fertilize",
+          timestamp: hoursAgoIso(360, now), // 15 days ago -> overdue when not winter
+          note: "Liquid houseplant fertilizer (half strength)",
+        },
+        {
+          id: "care_monstera_rot_1",
+          type: "rotate",
+          timestamp: hoursAgoIso(180, now), // 7.5 days ago -> overdue
         },
       ],
       photos: [
@@ -344,6 +360,11 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
           timestamp: hoursAgoIso(156, now), // 12h remaining -> due_soon
         },
       ],
+      pest_quarantine: {
+        active: true,
+        note: "Suspected fungus gnats — isolated and monitoring soil surface.",
+        flagged_at: hoursAgoIso(48, now),
+      },
       photos: [],
       care_info: null,
       sunlight_estimate: {

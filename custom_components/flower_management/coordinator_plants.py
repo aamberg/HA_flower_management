@@ -10,10 +10,13 @@ from uuid import uuid4
 
 from .ai_service import async_generate_plant_advice
 from .const import (
+    CARE_EVENT_TYPES,
     CONF_DEFAULT_DUE_SOON_HOURS,
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_FLOWER_DIAMETER_M,
     DEFAULT_FLOWER_Z_M,
+    MAX_CARE_HISTORY_PER_FLOWER,
+    MAX_CARE_NOTE_LENGTH,
     MAX_FLOWER_HEIGHT_M,
     MAX_MILESTONE_LABEL_LENGTH,
     MAX_MILESTONE_PHOTOS_PER_FLOWER,
@@ -29,7 +32,13 @@ from .const import (
 )
 from .photo_store import PhotoNotFoundError, PhotoStore, PhotoValidationError
 from .status import find_room_for_point, find_zone_for_point, format_iso_utc, parse_iso_datetime
-from .storage import normalize_care_info, normalize_hex_color, round_m
+from .storage import (
+    normalize_care_info,
+    normalize_hex_color,
+    normalize_pest_quarantine,
+    round_m,
+)
+from .storage_care import normalize_positive_interval
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -89,6 +98,53 @@ def _apply_appearance_fields(flower: dict[str, Any], payload: dict[str, Any]) ->
             if normalized_color is None:
                 raise ValueError("pot_color must be a valid hex string (#RGB or #RRGGBB)")
             flower["pot_color"] = normalized_color
+
+
+def _apply_care_lifecycle_fields(
+    flower: dict[str, Any],
+    payload: dict[str, Any],
+    now_iso: str,
+) -> None:
+    """Validate and apply optional care lifecycle fields (fertilize, rotate, quarantine)."""
+    if "fertilize_interval_days" in payload:
+        raw_fert = payload["fertilize_interval_days"]
+        if raw_fert is None:
+            flower.pop("fertilize_interval_days", None)
+        else:
+            norm_fert = normalize_positive_interval(raw_fert)
+            if norm_fert is None:
+                raise ValueError("fertilize_interval_days must be a positive finite number")
+            flower["fertilize_interval_days"] = norm_fert
+            if "fertilize_winter_pause" not in payload and "fertilize_winter_pause" not in flower:
+                flower["fertilize_winter_pause"] = True
+    if "fertilize_winter_pause" in payload:
+        flower["fertilize_winter_pause"] = bool(payload["fertilize_winter_pause"])
+    if "rotate_interval_days" in payload:
+        raw_rot = payload["rotate_interval_days"]
+        if raw_rot is None:
+            flower.pop("rotate_interval_days", None)
+        else:
+            norm_rot = normalize_positive_interval(raw_rot)
+            if norm_rot is None:
+                raise ValueError("rotate_interval_days must be a positive finite number")
+            flower["rotate_interval_days"] = norm_rot
+    if "pest_quarantine" in payload:
+        raw_q = payload["pest_quarantine"]
+        normalized_q = normalize_pest_quarantine(raw_q)
+        if normalized_q is None:
+            flower.pop("pest_quarantine", None)
+        else:
+            existing_q = flower.get("pest_quarantine")
+            if "flagged_at" not in normalized_q:
+                if (
+                    isinstance(existing_q, dict)
+                    and existing_q.get("active")
+                    and existing_q.get("flagged_at")
+                ):
+                    normalized_q["flagged_at"] = existing_q["flagged_at"]
+                else:
+                    normalized_q["flagged_at"] = now_iso
+            flower["pest_quarantine"] = normalized_q
 
 
 def _apply_optional_flower_fields(
@@ -192,6 +248,7 @@ def _build_new_flower(
     if normalized_nfc_tag_id is not None:
         flower["nfc_tag_id"] = normalized_nfc_tag_id
     _apply_appearance_fields(flower, payload)
+    _apply_care_lifecycle_fields(flower, payload, now_iso)
     return flower
 
 
@@ -271,6 +328,7 @@ class _CoordinatorPlantsMixin:
                     nfc_tag_provided=nfc_tag_provided,
                     normalized_nfc_tag_id=normalized_nfc_tag_id,
                 )
+                _apply_care_lifecycle_fields(flower, payload, now_iso)
                 flower["updated_at"] = now_iso
             else:
                 flower = _build_new_flower(
@@ -438,6 +496,77 @@ class _CoordinatorPlantsMixin:
             if removed_count > 0:
                 await self._async_persist_and_notify()
             return removed_count
+
+    async def async_log_care_event(
+        self,
+        flower_id: str,
+        care_type: str,
+        timestamp: str | None = None,
+        note: str | None = None,
+    ) -> dict[str, Any]:
+        """Append a non-watering care event to a flower and persist."""
+        if care_type not in CARE_EVENT_TYPES:
+            raise ValueError(f"Invalid care_type: {care_type!r}")
+        async with self._transaction():
+            flower = self.data.get("flowers", {}).get(flower_id)
+            if flower is None:
+                raise KeyError(f"Unknown flower_id: {flower_id}")
+
+            now_utc = self._now_utc()
+            parsed = parse_iso_datetime(timestamp) if timestamp else None
+            effective_dt = min(parsed, now_utc) if parsed is not None else now_utc
+            event: dict[str, Any] = {
+                "id": f"care_{uuid4().hex[:8]}",
+                "type": care_type,
+                "timestamp": format_iso_utc(effective_dt),
+            }
+            if note is not None:
+                trimmed_note = str(note).strip()[:MAX_CARE_NOTE_LENGTH]
+                if trimmed_note:
+                    event["note"] = trimmed_note
+
+            history = flower.setdefault("care_history", [])
+            history.append(event)
+            history.sort(
+                key=lambda ev: (
+                    parse_iso_datetime(ev.get("timestamp")) or datetime.min.replace(tzinfo=UTC)
+                )
+            )
+            if len(history) > MAX_CARE_HISTORY_PER_FLOWER:
+                del history[: len(history) - MAX_CARE_HISTORY_PER_FLOWER]
+            flower["updated_at"] = format_iso_utc(now_utc)
+            await self._async_persist_and_notify()
+            return event
+
+    async def async_delete_care_event(
+        self,
+        flower_id: str,
+        event_id: str,
+    ) -> dict[str, Any]:
+        """Remove a non-watering care event by ID and persist."""
+        async with self._transaction():
+            flower = self.data.get("flowers", {}).get(flower_id)
+            if flower is None:
+                raise KeyError(f"Unknown flower_id: {flower_id}")
+
+            history = flower.get("care_history", [])
+            removed: dict[str, Any] | None = None
+            new_history: list[dict[str, Any]] = []
+            for ev in history:
+                if ev.get("id") == event_id and removed is None:
+                    removed = ev
+                else:
+                    new_history.append(ev)
+            if removed is None:
+                raise KeyError(f"Unknown care event_id: {event_id}")
+
+            if new_history:
+                flower["care_history"] = new_history
+            else:
+                flower.pop("care_history", None)
+            flower["updated_at"] = format_iso_utc(self._now_utc())
+            await self._async_persist_and_notify()
+            return removed
 
     async def async_unwater_flower(
         self,

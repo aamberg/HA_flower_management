@@ -2,11 +2,13 @@ import type {
   AiPlantResult,
   AskAiInput,
   BinarySensorOption,
+  CareEvent,
   ClimateSensorKind,
   ClimateSensorOption,
   FloorBlueprint,
   Flower,
   FlowerManagementStatePayload,
+  LogCareEventInput,
   MoistureSensorOption,
   PlaceableItem,
   PlantPhoto,
@@ -41,6 +43,10 @@ export interface ApiClient {
     input: WaterFlowerInput,
   ): Promise<{ event: WateringEvent } & FlowerManagementStatePayload>;
   unwaterFlower(flowerId: string, eventId: string): Promise<FlowerManagementStatePayload>;
+  logCareEvent(
+    input: LogCareEventInput,
+  ): Promise<{ event: CareEvent } & FlowerManagementStatePayload>;
+  deleteCareEvent(flowerId: string, eventId: string): Promise<FlowerManagementStatePayload>;
   snoozeFlower(
     input: SnoozeFlowerInput,
   ): Promise<{ flower: Flower } & FlowerManagementStatePayload>;

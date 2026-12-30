@@ -1,10 +1,21 @@
-import { normalizeHexColor, normalizeNorthAngleDeg, roundMeters } from "../status";
 import {
+  formatIsoUtc,
+  normalizeHexColor,
+  normalizeNorthAngleDeg,
+  parseIsoDate,
+  roundMeters,
+} from "../status";
+import {
+  CARE_EVENT_TYPES,
   PLANT_ARCHETYPES,
   POT_STYLES,
+  type CareEvent,
+  type CareEventType,
   type Floor,
   type Flower,
   type FlowerManagementData,
+  type LogCareEventInput,
+  type PestQuarantine,
   type PlaceableItem,
   type PlantArchetype,
   type PlantPhoto,
@@ -22,13 +33,178 @@ const PHOTO_STORAGE_KEY = "ha_flower_management_mock_photos_v1";
 const BLUEPRINT_STORAGE_KEY = "ha_flower_management_mock_blueprints_v1";
 
 export const MAX_WATERING_HISTORY_PER_FLOWER = 10;
+export const MAX_CARE_HISTORY_PER_FLOWER = 20;
+export const MAX_CARE_NOTE_LENGTH = 500;
+export const MAX_QUARANTINE_NOTE_LENGTH = 300;
 export const MAX_PHOTOS_PER_FLOWER = 5;
 export const MAX_MILESTONE_PHOTOS_PER_FLOWER = 12;
 export const MAX_MILESTONE_LABEL_LENGTH = 60;
 
 const VALID_WATERING_SOURCES = new Set(["manual", "auto", "nfc"]);
+const VALID_CARE_EVENT_TYPES = new Set<string>(CARE_EVENT_TYPES);
 const VALID_PLANT_ARCHETYPES = new Set<string>(PLANT_ARCHETYPES);
 const VALID_POT_STYLES = new Set<string>(POT_STYLES);
+
+function normalizePositiveInterval(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    return undefined;
+  }
+  return Math.round(Math.max(1, Math.min(365, value)) * 100) / 100;
+}
+
+export function normalizePestQuarantine(
+  value: PestQuarantine | null | undefined,
+  fallbackFlaggedAt?: string,
+): PestQuarantine | undefined {
+  if (!value || !value.active) {
+    return undefined;
+  }
+  const normalized: PestQuarantine = { active: true };
+  if (typeof value.note === "string") {
+    const trimmed = value.note.trim().slice(0, MAX_QUARANTINE_NOTE_LENGTH);
+    if (trimmed) {
+      normalized.note = trimmed;
+    }
+  }
+  const parsedFlagged = parseIsoDate(value.flagged_at);
+  if (parsedFlagged) {
+    normalized.flagged_at = formatIsoUtc(parsedFlagged);
+  } else if (fallbackFlaggedAt) {
+    normalized.flagged_at = fallbackFlaggedAt;
+  }
+  return normalized;
+}
+
+export function resolveFlowerCareLifecycle(
+  input: Pick<
+    UpsertFlowerInput,
+    | "fertilize_interval_days"
+    | "fertilize_winter_pause"
+    | "rotate_interval_days"
+    | "pest_quarantine"
+  >,
+  existing: Flower | undefined,
+  nowIso: string,
+): Pick<
+  Flower,
+  | "fertilize_interval_days"
+  | "fertilize_winter_pause"
+  | "rotate_interval_days"
+  | "care_history"
+  | "pest_quarantine"
+> {
+  const fertInterval =
+    input.fertilize_interval_days !== undefined
+      ? normalizePositiveInterval(input.fertilize_interval_days)
+      : normalizePositiveInterval(existing?.fertilize_interval_days);
+  const fertWinterPause =
+    input.fertilize_winter_pause !== undefined
+      ? Boolean(input.fertilize_winter_pause)
+      : existing?.fertilize_winter_pause !== undefined
+        ? Boolean(existing.fertilize_winter_pause)
+        : fertInterval !== undefined
+          ? true
+          : undefined;
+  const rotInterval =
+    input.rotate_interval_days !== undefined
+      ? normalizePositiveInterval(input.rotate_interval_days)
+      : normalizePositiveInterval(existing?.rotate_interval_days);
+  const quarantine =
+    input.pest_quarantine !== undefined
+      ? normalizePestQuarantine(
+          input.pest_quarantine,
+          existing?.pest_quarantine?.active
+            ? (existing.pest_quarantine.flagged_at ?? nowIso)
+            : nowIso,
+        )
+      : normalizePestQuarantine(existing?.pest_quarantine);
+
+  return {
+    ...(fertInterval !== undefined ? { fertilize_interval_days: fertInterval } : {}),
+    ...(fertWinterPause !== undefined ? { fertilize_winter_pause: fertWinterPause } : {}),
+    ...(rotInterval !== undefined ? { rotate_interval_days: rotInterval } : {}),
+    ...(existing?.care_history?.length ? { care_history: [...existing.care_history] } : {}),
+    ...(quarantine ? { pest_quarantine: quarantine } : {}),
+  };
+}
+
+function normalizeCareEventRecord(ev: unknown): CareEvent | null {
+  if (!ev || typeof ev !== "object") {
+    return null;
+  }
+  const raw = ev as Record<string, unknown>;
+  const rawId = typeof raw.id === "string" ? raw.id.trim().slice(0, 64) : "";
+  const rawType = typeof raw.type === "string" ? raw.type : "";
+  const parsedTs = typeof raw.timestamp === "string" ? parseIsoDate(raw.timestamp) : null;
+  if (!rawId || !VALID_CARE_EVENT_TYPES.has(rawType) || !parsedTs) {
+    return null;
+  }
+  const normalized: CareEvent = {
+    id: rawId,
+    type: rawType as CareEventType,
+    timestamp: formatIsoUtc(parsedTs),
+  };
+  if (typeof raw.note === "string") {
+    const trimmedNote = raw.note.trim().slice(0, MAX_CARE_NOTE_LENGTH);
+    if (trimmedNote) {
+      normalized.note = trimmedNote;
+    }
+  }
+  return normalized;
+}
+
+function sortAndCapCareHistory(history: CareEvent[]): CareEvent[] {
+  return [...history]
+    .sort((a, b) => {
+      const ta = parseIsoDate(a.timestamp)?.getTime() ?? 0;
+      const tb = parseIsoDate(b.timestamp)?.getTime() ?? 0;
+      return ta - tb;
+    })
+    .slice(-MAX_CARE_HISTORY_PER_FLOWER);
+}
+
+export function appendMockCareEvent(
+  flower: Flower,
+  input: LogCareEventInput,
+  eventId: string,
+): CareEvent {
+  if (!VALID_CARE_EVENT_TYPES.has(input.care_type)) {
+    throw new Error(`Invalid care_type: ${String(input.care_type)}`);
+  }
+  const now = new Date();
+  const parsed = input.timestamp ? parseIsoDate(input.timestamp) : null;
+  const effective = parsed && parsed.getTime() < now.getTime() ? parsed : now;
+  const event: CareEvent = {
+    id: eventId,
+    type: input.care_type as CareEventType,
+    timestamp: formatIsoUtc(effective),
+  };
+  if (typeof input.note === "string") {
+    const trimmed = input.note.trim().slice(0, MAX_CARE_NOTE_LENGTH);
+    if (trimmed) {
+      event.note = trimmed;
+    }
+  }
+  const history = flower.care_history ? [...flower.care_history, event] : [event];
+  flower.care_history = sortAndCapCareHistory(history);
+  flower.updated_at = formatIsoUtc(now);
+  return event;
+}
+
+export function removeMockCareEvent(flower: Flower, eventId: string): void {
+  const history = flower.care_history ?? [];
+  const idx = history.findIndex((ev) => ev.id === eventId);
+  if (idx === -1) {
+    throw new Error(`Unknown care event_id: ${eventId}`);
+  }
+  const next = history.filter((_, i) => i !== idx);
+  if (next.length > 0) {
+    flower.care_history = next;
+  } else {
+    delete flower.care_history;
+  }
+  flower.updated_at = formatIsoUtc(new Date());
+}
 
 function resolveValidatedEnum<T extends string>(
   fieldName: string,
@@ -214,6 +390,66 @@ function normalizePhotoInPlace(photo: PlantPhoto): void {
   }
 }
 
+function normalizeFlowerCareLifecycleInPlace(flower: Flower): void {
+  const fertInterval = normalizePositiveInterval(flower.fertilize_interval_days);
+  if (fertInterval !== undefined) {
+    flower.fertilize_interval_days = fertInterval;
+    if (flower.fertilize_winter_pause === undefined) {
+      flower.fertilize_winter_pause = true;
+    }
+  } else {
+    delete flower.fertilize_interval_days;
+  }
+  const rotInterval = normalizePositiveInterval(flower.rotate_interval_days);
+  if (rotInterval !== undefined) {
+    flower.rotate_interval_days = rotInterval;
+  } else {
+    delete flower.rotate_interval_days;
+  }
+  if (Array.isArray(flower.care_history)) {
+    const cleaned = sortAndCapCareHistory(
+      flower.care_history
+        .map((ev) => normalizeCareEventRecord(ev))
+        .filter((ev): ev is CareEvent => ev !== null),
+    );
+    if (cleaned.length > 0) {
+      flower.care_history = cleaned;
+    } else {
+      delete flower.care_history;
+    }
+  }
+  const normQuarantine = normalizePestQuarantine(flower.pest_quarantine);
+  if (normQuarantine) {
+    flower.pest_quarantine = normQuarantine;
+  } else {
+    delete flower.pest_quarantine;
+  }
+}
+
+export function resolveValidatedNfcTag(
+  incoming: string | null | undefined,
+  flowerId: string,
+  flowers: Record<string, Flower>,
+  existingTag: string | null | undefined,
+): string | undefined {
+  if (incoming === undefined) {
+    return existingTag ?? undefined;
+  }
+  const trimmed = (incoming ?? "").trim();
+  if (trimmed.length > 128) {
+    throw new Error("nfc_tag_id exceeds maximum length of 128");
+  }
+  if (!trimmed) {
+    return undefined;
+  }
+  for (const [otherId, otherFlower] of Object.entries(flowers)) {
+    if (otherId !== flowerId && otherFlower.nfc_tag_id === trimmed) {
+      throw new Error(`NFC tag '${trimmed}' is already bound to another flower`);
+    }
+  }
+  return trimmed;
+}
+
 function normalizeFlowerInPlace(flower: Flower): void {
   if (typeof flower.z !== "number" || !Number.isFinite(flower.z)) {
     flower.z = 0.0;
@@ -250,6 +486,7 @@ function normalizeFlowerInPlace(flower: Flower): void {
   } else {
     delete flower.pot_color;
   }
+  normalizeFlowerCareLifecycleInPlace(flower);
 }
 
 function normalizePlaceableInPlace(item: PlaceableItem): void {

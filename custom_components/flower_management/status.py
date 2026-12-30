@@ -11,6 +11,13 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from .const import (
+    CARE_EVENT_TYPE_FERTILIZE,
+    CARE_EVENT_TYPE_ROTATE,
+    CARE_TASK_STATUS_DUE_SOON,
+    CARE_TASK_STATUS_OK,
+    CARE_TASK_STATUS_OVERDUE,
+    CARE_TASK_STATUS_PAUSED_WINTER,
+    CARE_TASK_STATUS_UNCONFIGURED,
     DEFAULT_DUE_SOON_HOURS,
     MOISTURE_GRACE_HOURS,
     REASON_LOW_MOISTURE,
@@ -209,6 +216,140 @@ def get_last_watered(
     return latest_raw, latest_dt
 
 
+def get_last_care_event(
+    care_history: list[dict[str, Any]] | None,
+    event_type: str,
+) -> tuple[str | None, datetime | None]:
+    """Return the latest (iso_timestamp, datetime) for a given care event type."""
+    if not care_history:
+        return None, None
+
+    latest_dt: datetime | None = None
+    latest_raw: str | None = None
+    for event in care_history:
+        if not isinstance(event, dict) or event.get("type") != event_type:
+            continue
+        parsed = parse_iso_datetime(event.get("timestamp"))
+        if parsed is None:
+            continue
+        if latest_dt is None or parsed > latest_dt:
+            latest_dt = parsed
+            latest_raw = format_iso_utc(parsed)
+
+    return latest_raw, latest_dt
+
+
+def _parse_positive_interval_days(raw: Any) -> float | None:
+    """Return a positive finite float interval in days, or None."""
+    if raw is None or isinstance(raw, bool):
+        return None
+    try:
+        candidate = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(candidate) or candidate <= 0:
+        return None
+    return candidate
+
+
+def compute_care_task_status(
+    interval_raw: Any,
+    care_history: list[dict[str, Any]] | None,
+    event_type: str,
+    now_utc: datetime,
+    *,
+    due_soon_hours: float = float(DEFAULT_DUE_SOON_HOURS),
+    pause_in_winter: bool = False,
+    latitude: float | None = None,
+) -> dict[str, Any]:
+    """Compute runtime status for an optional recurring care task (fertilize/rotate)."""
+    interval_days = _parse_positive_interval_days(interval_raw)
+    last_at, last_dt = get_last_care_event(care_history, event_type)
+
+    if interval_days is None:
+        return {
+            "state": CARE_TASK_STATUS_UNCONFIGURED,
+            "last_at": last_at,
+            "next_at": None,
+            "hours_until": None,
+        }
+
+    if pause_in_winter and get_meteorological_season(now_utc, latitude=latitude) == "winter":
+        return {
+            "state": CARE_TASK_STATUS_PAUSED_WINTER,
+            "last_at": last_at,
+            "next_at": None,
+            "hours_until": None,
+        }
+
+    if last_dt is None:
+        return {
+            "state": CARE_TASK_STATUS_UNCONFIGURED,
+            "last_at": None,
+            "next_at": None,
+            "hours_until": None,
+        }
+
+    next_dt = last_dt + timedelta(days=interval_days)
+    hours_until = round((next_dt - now_utc).total_seconds() / 3600.0, 2)
+    if hours_until <= 0:
+        state = CARE_TASK_STATUS_OVERDUE
+    elif hours_until <= due_soon_hours:
+        state = CARE_TASK_STATUS_DUE_SOON
+    else:
+        state = CARE_TASK_STATUS_OK
+
+    return {
+        "state": state,
+        "last_at": last_at,
+        "next_at": format_iso_utc(next_dt),
+        "hours_until": hours_until,
+    }
+
+
+def _compute_care_lifecycle_fields(
+    flower: dict[str, Any],
+    now_utc: datetime,
+    *,
+    due_soon_hours: float,
+    latitude: float | None,
+) -> dict[str, Any]:
+    """Compute fertilize_status, rotate_status, and quarantine status fields."""
+    care_history = flower.get("care_history")
+    fertilize_status = compute_care_task_status(
+        flower.get("fertilize_interval_days"),
+        care_history,
+        CARE_EVENT_TYPE_FERTILIZE,
+        now_utc,
+        due_soon_hours=due_soon_hours,
+        pause_in_winter=bool(flower.get("fertilize_winter_pause", True)),
+        latitude=latitude,
+    )
+    rotate_status = compute_care_task_status(
+        flower.get("rotate_interval_days"),
+        care_history,
+        CARE_EVENT_TYPE_ROTATE,
+        now_utc,
+        due_soon_hours=due_soon_hours,
+        pause_in_winter=False,
+        latitude=latitude,
+    )
+    raw_quarantine = flower.get("pest_quarantine")
+    is_quarantined = isinstance(raw_quarantine, dict) and bool(raw_quarantine.get("active", False))
+    raw_q_note = raw_quarantine.get("note") if isinstance(raw_quarantine, dict) else None
+    quarantine_note = (
+        str(raw_q_note).strip()
+        if is_quarantined and isinstance(raw_q_note, str) and raw_q_note.strip()
+        else None
+    )
+    return {
+        "fertilize_status": fertilize_status,
+        "rotate_status": rotate_status,
+        "is_quarantined": is_quarantined,
+        "quarantine_note": quarantine_note,
+    }
+
+
 def compute_flower_status(
     flower: dict[str, Any],
     moisture_value: float | None = None,
@@ -340,6 +481,13 @@ def compute_flower_status(
         state = STATUS_UNKNOWN
         reason = REASON_UNCONFIGURED
 
+    lifecycle = _compute_care_lifecycle_fields(
+        flower,
+        now_utc,
+        due_soon_hours=due_soon_hours,
+        latitude=latitude,
+    )
+
     return {
         "state": state,
         "reason": reason,
@@ -353,6 +501,7 @@ def compute_flower_status(
         "adaptive_factor": adaptive_factor,
         "adaptive_season": adaptive_season,
         "adaptive_climate_applied": adaptive_climate_applied,
+        **lifecycle,
     }
 
 
@@ -442,7 +591,56 @@ def compute_next_status_transition(
         if due_soon_dt > now_utc:
             candidates.append(due_soon_dt)
 
+    for flower in flowers.values():
+        _append_care_task_transitions(flower, now_utc, latitude, candidates)
+
     return min(candidates)
+
+
+def _append_care_task_transitions(
+    flower: dict[str, Any],
+    now_utc: datetime,
+    latitude: float | None,
+    candidates: list[datetime],
+) -> None:
+    """Append upcoming fertilize/rotate due_soon and overdue boundaries."""
+    due_soon_raw = flower.get("due_soon_hours")
+    due_soon_hours = float(DEFAULT_DUE_SOON_HOURS)
+    if due_soon_raw is not None:
+        try:
+            candidate_due = float(due_soon_raw)
+            if math.isfinite(candidate_due):
+                due_soon_hours = max(0.0, candidate_due)
+        except (TypeError, ValueError):
+            due_soon_hours = float(DEFAULT_DUE_SOON_HOURS)
+
+    care_history = flower.get("care_history")
+    is_winter = get_meteorological_season(now_utc, latitude=latitude) == "winter"
+    fert_pause = bool(flower.get("fertilize_winter_pause", True))
+
+    task_specs = (
+        (
+            flower.get("fertilize_interval_days"),
+            CARE_EVENT_TYPE_FERTILIZE,
+            fert_pause and is_winter,
+        ),
+        (flower.get("rotate_interval_days"), CARE_EVENT_TYPE_ROTATE, False),
+    )
+    for interval_raw, event_type, is_paused in task_specs:
+        if is_paused:
+            continue
+        interval_days = _parse_positive_interval_days(interval_raw)
+        if interval_days is None:
+            continue
+        _, last_dt = get_last_care_event(care_history, event_type)
+        if last_dt is None:
+            continue
+        overdue_dt = last_dt + timedelta(days=interval_days)
+        if overdue_dt > now_utc:
+            candidates.append(overdue_dt)
+        due_soon_dt = overdue_dt - timedelta(hours=due_soon_hours)
+        if due_soon_dt > now_utc:
+            candidates.append(due_soon_dt)
 
 
 def _compute_container_status(

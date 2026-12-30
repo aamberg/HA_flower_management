@@ -123,6 +123,9 @@ class FlowerStatusSensor(SensorEntity):
         photos = flower.get("photos") or []
         latest_ai_note = photos[-1].get("ai_health_note") if photos else None
 
+        fert_status = status.get("fertilize_status") or {}
+        rot_status = status.get("rotate_status") or {}
+
         return {
             "flower_id": self._flower_id,
             "room_id": room_id,
@@ -141,6 +144,12 @@ class FlowerStatusSensor(SensorEntity):
             "snoozed_until": status.get("snoozed_until"),
             "nfc_tag_id": flower.get("nfc_tag_id"),
             "ai_health_note": latest_ai_note,
+            "fertilize_status": fert_status.get("state"),
+            "next_fertilize_at": fert_status.get("next_at"),
+            "rotate_status": rot_status.get("state"),
+            "next_rotate_at": rot_status.get("next_at"),
+            "is_quarantined": bool(status.get("is_quarantined", False)),
+            "quarantine_note": status.get("quarantine_note"),
         }
 
 

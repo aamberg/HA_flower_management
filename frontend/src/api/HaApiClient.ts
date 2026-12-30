@@ -3,12 +3,14 @@ import type {
   AiPlantResult,
   AskAiInput,
   BinarySensorOption,
+  CareEvent,
   ClimateSensorKind,
   ClimateSensorOption,
   FloorBlueprint,
   Flower,
   FlowerManagementStatePayload,
   HomeAssistant,
+  LogCareEventInput,
   MoistureSensorOption,
   PlaceableItem,
   PlantPhoto,
@@ -275,6 +277,18 @@ export class HaApiClient implements ApiClient {
     if (input.pot_color !== undefined) {
       payload.pot_color = input.pot_color;
     }
+    if (input.fertilize_interval_days !== undefined) {
+      payload.fertilize_interval_days = input.fertilize_interval_days;
+    }
+    if (input.fertilize_winter_pause !== undefined) {
+      payload.fertilize_winter_pause = input.fertilize_winter_pause;
+    }
+    if (input.rotate_interval_days !== undefined) {
+      payload.rotate_interval_days = input.rotate_interval_days;
+    }
+    if (input.pest_quarantine !== undefined) {
+      payload.pest_quarantine = input.pest_quarantine;
+    }
     return this.hass.callWS<{ flower: Flower } & FlowerManagementStatePayload>(payload);
   }
 
@@ -340,6 +354,27 @@ export class HaApiClient implements ApiClient {
   async unwaterFlower(flowerId: string, eventId: string): Promise<FlowerManagementStatePayload> {
     return this.hass.callWS<FlowerManagementStatePayload>({
       type: `${DOMAIN}/flower/unwater`,
+      flower_id: flowerId,
+      event_id: eventId,
+    });
+  }
+
+  async logCareEvent(
+    input: LogCareEventInput,
+  ): Promise<{ event: CareEvent } & FlowerManagementStatePayload> {
+    const payload: Record<string, unknown> = {
+      type: `${DOMAIN}/flower/log_care`,
+      flower_id: input.flower_id,
+      care_type: input.care_type,
+    };
+    if (input.timestamp !== undefined) payload.timestamp = input.timestamp;
+    if (input.note !== undefined) payload.note = input.note;
+    return this.hass.callWS<{ event: CareEvent } & FlowerManagementStatePayload>(payload);
+  }
+
+  async deleteCareEvent(flowerId: string, eventId: string): Promise<FlowerManagementStatePayload> {
+    return this.hass.callWS<FlowerManagementStatePayload>({
+      type: `${DOMAIN}/flower/delete_care_event`,
       flower_id: flowerId,
       event_id: eventId,
     });
