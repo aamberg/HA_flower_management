@@ -19,12 +19,14 @@ import type {
 import { estimatePlantSeasonalSunlight } from "../../geometry/sunlightEstimate";
 import type { Translator } from "../../i18n";
 import { getEffectivePlantHeightM, selectArchetype } from "../three/plants/plantSizing";
+import { FlowerAppearanceTab } from "./FlowerAppearanceTab";
 import { FlowerDrawerHeader } from "./FlowerDrawerHeader";
 import { FlowerOverviewTab } from "./FlowerOverviewTab";
 import { FlowerSetupTab } from "./FlowerSetupTab";
 import { formatDrawerStatusPill, resolveFlowerLocationSubtitle } from "./flowerDetailsHelpers";
 import {
   AI_DRAFT_FIELDS,
+  APPEARANCE_DRAFT_FIELDS,
   commitSavedDraftFields,
   createFlowerDraftState,
   extractFlowerDraftValues,
@@ -38,6 +40,7 @@ import {
   syncFlowerDraftState,
 } from "./flowerDrawerState";
 import {
+  buildAppearanceUpsertPayload,
   buildFlowerUpsertPayload,
   buildRenameUpsertPayload,
   buildSetupUpsertPayload,
@@ -55,7 +58,7 @@ import {
 import { buildPlantDeepLink, findConflictingNfcTagFlower } from "./plantDeepLink";
 import { useFlowerHeroMedia } from "./useFlowerHeroMedia";
 
-export type DrawerTab = "overview" | "photos" | "setup";
+export type DrawerTab = "overview" | "appearance" | "photos" | "setup";
 
 export interface FlowerDetailsDrawerProps {
   t: Translator;
@@ -146,7 +149,11 @@ export function FlowerDetailsDrawer({
   const [snoozing, setSnoozing] = useState(false);
   const [snoozeMenuOpen, setSnoozeMenuOpen] = useState(false);
   const snoozeMenuRef = useRef<HTMLDivElement | null>(null);
-  const [savingSetup, setSavingSetup] = useState(false);
+  const [savingTab, setSavingTab] = useState<"appearance" | "setup" | null>(null);
+  const savingTabRef = useRef<{ flowerId: string; tab: "appearance" | "setup" } | null>(null);
+  const savingAppearance = savingTab === "appearance";
+  const savingSetup = savingTab === "setup";
+  const [appearanceSaveError, setAppearanceSaveError] = useState<string | null>(null);
   const [calculatingSun, setCalculatingSun] = useState(false);
 
   const mountedRef = useRef(true);
@@ -207,6 +214,8 @@ export function FlowerDetailsDrawer({
     setCareNoteFormOpen(false);
     setWatering(false);
     setScanningNfc(false);
+    setSavingTab(savingTabRef.current?.flowerId === flower.id ? savingTabRef.current.tab : null);
+    setAppearanceSaveError(null);
     setNfcSaveError(null);
     setLinkCopied(false);
   }, [flower.id, initialTab]);
@@ -303,13 +312,46 @@ export function FlowerDetailsDrawer({
     }
   };
 
+  const handleSaveAppearance = async () => {
+    const targetFlowerId = flower.id;
+    if (savingTabRef.current?.flowerId === targetFlowerId) return;
+    savingTabRef.current = { flowerId: targetFlowerId, tab: "appearance" };
+    setSavingTab("appearance");
+    setAppearanceSaveError(null);
+    try {
+      const saved = await onUpsertFlower(buildAppearanceUpsertPayload(flower, drafts));
+      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId) return;
+      if (saved) {
+        setDraftState((prev) => commitSavedDraftFields(prev, saved, APPEARANCE_DRAFT_FIELDS));
+      } else {
+        setAppearanceSaveError(t("plant.saveError"));
+      }
+    } catch (err) {
+      if (mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
+        setAppearanceSaveError(extractErrorMessage(err));
+      }
+    } finally {
+      if (
+        savingTabRef.current?.flowerId === targetFlowerId &&
+        savingTabRef.current.tab === "appearance"
+      ) {
+        savingTabRef.current = null;
+      }
+      if (mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
+        setSavingTab(null);
+      }
+    }
+  };
+
   const handleSaveSetup = async () => {
+    const targetFlowerId = flower.id;
+    if (savingTabRef.current?.flowerId === targetFlowerId) return;
     if (conflictingNfcFlower) {
       setNfcSaveError(t("plant.nfcDuplicateError", { name: conflictingNfcFlower.name }));
       return;
     }
-    const targetFlowerId = flower.id;
-    setSavingSetup(true);
+    savingTabRef.current = { flowerId: targetFlowerId, tab: "setup" };
+    setSavingTab("setup");
     setNfcSaveError(null);
     try {
       const saved = await onUpsertFlower(buildSetupUpsertPayload(flower, drafts));
@@ -324,7 +366,15 @@ export function FlowerDetailsDrawer({
         setNfcSaveError(extractErrorMessage(err));
       }
     } finally {
-      if (mountedRef.current) setSavingSetup(false);
+      if (
+        savingTabRef.current?.flowerId === targetFlowerId &&
+        savingTabRef.current.tab === "setup"
+      ) {
+        savingTabRef.current = null;
+      }
+      if (mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
+        setSavingTab(null);
+      }
     }
   };
 
@@ -367,20 +417,6 @@ export function FlowerDetailsDrawer({
   const handleOpenFlowerAi = () => {
     if (!aiAvailable) return;
     onOpenFlowerAi(flower.id);
-  };
-
-  const handleApplyElevationPreset = async (presetM: number) => {
-    const targetFlowerId = flower.id;
-    updateDraft("z", presetM.toFixed(2));
-    try {
-      const saved = await onUpsertFlower(buildFlowerUpsertPayload(flower, { z: presetM }));
-      if (!mountedRef.current || activeFlowerIdRef.current !== targetFlowerId || !saved) return;
-      setDraftState((prev) => commitSavedDraftFields(prev, saved, ["z"]));
-    } catch (err) {
-      if (mountedRef.current && activeFlowerIdRef.current === targetFlowerId) {
-        setNfcSaveError(extractErrorMessage(err));
-      }
-    }
   };
 
   const handleWaterNow = async (note?: string): Promise<boolean> => {
@@ -569,6 +605,21 @@ export function FlowerDetailsDrawer({
             />
           )}
 
+          {activeTab === "appearance" && (
+            <FlowerAppearanceTab
+              t={t}
+              flower={flower}
+              drafts={drafts}
+              updateDraft={updateDraft}
+              inferredArchetype={inferredArchetype}
+              savingAppearance={savingAppearance}
+              saveDisabled={savingSetup}
+              appearanceSaveError={appearanceSaveError}
+              onClearAppearanceSaveError={() => setAppearanceSaveError(null)}
+              onSaveAppearance={handleSaveAppearance}
+            />
+          )}
+
           {activeTab === "photos" && (
             <PhotoTimeline
               t={t}
@@ -591,7 +642,6 @@ export function FlowerDetailsDrawer({
               status={status}
               moistureSensors={moistureSensors}
               adaptivePreview={adaptivePreview}
-              inferredArchetype={inferredArchetype}
               conflictingNfcFlower={conflictingNfcFlower}
               nfcSaveError={nfcSaveError}
               onClearNfcSaveError={() => setNfcSaveError(null)}
@@ -600,8 +650,8 @@ export function FlowerDetailsDrawer({
               onSimulateTagScan={onSimulateTagScan}
               linkCopied={linkCopied}
               onCopyPlantLink={handleCopyPlantLink}
-              onApplyElevationPreset={handleApplyElevationPreset}
               savingSetup={savingSetup}
+              saveDisabled={savingAppearance}
               onSaveSetup={handleSaveSetup}
             />
           )}

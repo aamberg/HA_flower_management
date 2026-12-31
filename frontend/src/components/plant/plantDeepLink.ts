@@ -1,13 +1,13 @@
 import type { Flower } from "../../api/types";
 
-export type DeepLinkDrawerTab = "overview" | "photos" | "setup";
+export type DeepLinkDrawerTab = "overview" | "appearance" | "photos" | "setup";
 
 export interface PlantDeepLink {
   flowerId: string;
   tab?: DeepLinkDrawerTab;
 }
 
-const VALID_TABS = new Set<DeepLinkDrawerTab>(["overview", "photos", "setup"]);
+const VALID_TABS = new Set<DeepLinkDrawerTab>(["overview", "appearance", "photos", "setup"]);
 
 /**
  * Parse a URL search string (e.g. "?flower=flower_monstera&tab=setup") into

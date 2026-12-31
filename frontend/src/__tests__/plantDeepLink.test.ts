@@ -14,6 +14,14 @@ describe("plantDeepLink helpers", () => {
       flowerId: "flower_fern",
       tab: "setup",
     });
+    expect(parsePlantDeepLink("?flower=flower_ficus&tab=appearance")).toEqual({
+      flowerId: "flower_ficus",
+      tab: "appearance",
+    });
+    expect(parsePlantDeepLink("?flower=flower_ficus&tab=APPEARANCE")).toEqual({
+      flowerId: "flower_ficus",
+      tab: "appearance",
+    });
     expect(parsePlantDeepLink("flower=flower_pothos&tab=PHOTOS")).toEqual({
       flowerId: "flower_pothos",
       tab: "photos",
@@ -33,6 +41,9 @@ describe("plantDeepLink helpers", () => {
     expect(buildPlantDeepLink("flower_monstera")).toBe("/flower-management?flower=flower_monstera");
     expect(buildPlantDeepLink("flower_monstera", "setup")).toBe(
       "/flower-management?flower=flower_monstera&tab=setup",
+    );
+    expect(buildPlantDeepLink("flower_monstera", "appearance")).toBe(
+      "/flower-management?flower=flower_monstera&tab=appearance",
     );
   });
 

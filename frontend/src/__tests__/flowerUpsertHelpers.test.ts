@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Flower, RoomClimateReadings } from "../api/types";
 import { extractFlowerDraftValues } from "../components/plant/flowerDrawerState";
 import {
+  buildAppearanceUpsertPayload,
   buildFlowerUpsertPayload,
   buildRenameUpsertPayload,
   buildSetupUpsertPayload,
@@ -79,18 +80,101 @@ describe("flowerUpsertHelpers", () => {
     expect(payload?.watering_interval_days).toBe(7);
   });
 
-  it("buildSetupUpsertPayload clamps dimensions, thresholds, and intervals safely", () => {
+  it("buildAppearanceUpsertPayload clamps and rounds dimensions while isolating from Setup drafts", () => {
+    const flower = makeFlower({
+      diameter_m: 0.35,
+      height_m: 0.8,
+      z: 0.6,
+      watering_interval_days: 7,
+      due_soon_hours: 18,
+      moisture_entity_id: "sensor.soil_1",
+      moisture_low_threshold: 30,
+      fertilize_interval_days: 14,
+      rotate_interval_days: 30,
+      plant_archetype: "broadleaf",
+      pot_style: "classic",
+      pot_color: "#c76f4a",
+    });
+
+    const clamped = buildAppearanceUpsertPayload(flower, {
+      ...extractFlowerDraftValues(flower),
+      diameter: "5.5",
+      height: "99",
+      z: "40",
+      plantArchetype: "orchid",
+      potStyle: "cylinder",
+      potColor: "#8ea18f",
+      // Dirty Setup fields must NOT be persisted by Appearance save
+      interval: "99",
+      dueSoon: "72",
+      moistureEntity: "",
+      moistureThreshold: "10",
+      nfcTag: "tag-unsaved",
+      fertilizeInterval: "60",
+      rotateInterval: "5",
+      quarantineActive: true,
+      quarantineNote: "Unsaved quarantine",
+    });
+
+    expect(clamped.diameter_m).toBe(MAX_DIAMETER_M);
+    expect(clamped.height_m).toBe(0.8);
+    expect(clamped.z).toBe(MAX_ELEVATION_M);
+    expect(clamped.plant_archetype).toBe("orchid");
+    expect(clamped.pot_style).toBe("cylinder");
+    expect(clamped.pot_color).toBe("#8ea18f");
+    expect(clamped.watering_interval_days).toBe(7);
+    expect(clamped.due_soon_hours).toBe(18);
+    expect(clamped.moisture_entity_id).toBe("sensor.soil_1");
+    expect(clamped.moisture_low_threshold).toBe(30);
+    expect(clamped.nfc_tag_id).toBeUndefined();
+    expect(clamped.fertilize_interval_days).toBe(14);
+    expect(clamped.rotate_interval_days).toBe(30);
+    expect(clamped.pest_quarantine).toBeNull();
+
+    const rounded = buildAppearanceUpsertPayload(flower, {
+      ...extractFlowerDraftValues(flower),
+      diameter: "0.4567",
+      height: "1.2345",
+      z: "-1",
+      plantArchetype: "",
+      potColor: "",
+    });
+    expect(rounded.diameter_m).toBe(0.457);
+    expect(rounded.height_m).toBe(1.235);
+    expect(rounded.z).toBe(0.6);
+    expect(rounded.plant_archetype).toBeNull();
+    expect(rounded.pot_color).toBeNull();
+
+    const fallback = buildAppearanceUpsertPayload(flower, {
+      ...extractFlowerDraftValues(flower),
+      diameter: "0.01",
+      height: "abc",
+      z: "abc",
+    });
+    expect(fallback.diameter_m).toBe(0.35);
+    expect(fallback.height_m).toBe(0.8);
+    expect(fallback.z).toBe(0.6);
+  });
+
+  it("buildSetupUpsertPayload clamps intervals and thresholds while isolating from Appearance drafts", () => {
     const flower = makeFlower({
       diameter_m: 0.4,
       height_m: 0.8,
       z: 0.5,
       due_soon_hours: 18,
+      plant_archetype: "broadleaf",
+      pot_style: "classic",
+      pot_color: "#c76f4a",
     });
     const drafts = {
       ...extractFlowerDraftValues(flower),
-      diameter: "5.5",
-      height: "99",
-      z: "40",
+      // Dirty Appearance fields must NOT be persisted by Setup save
+      diameter: "2.2",
+      height: "1.9",
+      z: "1.5",
+      plantArchetype: "succulent" as const,
+      potStyle: "ribbed" as const,
+      potColor: "#112233",
       interval: "0",
       dueSoon: "-4",
       moistureThreshold: "150",
@@ -101,48 +185,39 @@ describe("flowerUpsertHelpers", () => {
 
     const payload = buildSetupUpsertPayload(flower, drafts);
 
-    expect(payload.diameter_m).toBe(MAX_DIAMETER_M);
+    expect(payload.diameter_m).toBe(0.4);
     expect(payload.height_m).toBe(0.8);
-    expect(payload.z).toBe(MAX_ELEVATION_M);
+    expect(payload.z).toBe(0.5);
+    expect(payload.plant_archetype).toBe("broadleaf");
+    expect(payload.pot_style).toBe("classic");
+    expect(payload.pot_color).toBe("#c76f4a");
     expect(payload.watering_interval_days).toBeNull();
     expect(payload.due_soon_hours).toBe(18);
     expect(payload.moisture_low_threshold).toBe(100);
     expect(payload.nfc_tag_id).toBe("tag-abc");
     expect(payload.fertilize_interval_days).toBe(21);
     expect(payload.rotate_interval_days).toBeNull();
-  });
-
-  it("buildSetupUpsertPayload rounds diameter and height to 0.001 m and clears invalid/small inputs", () => {
-    const flower = makeFlower({ diameter_m: 0.35, height_m: 0.8, z: 0.6, due_soon_hours: 24 });
-    const rounded = buildSetupUpsertPayload(flower, {
-      ...extractFlowerDraftValues(flower),
-      diameter: "0.4567",
-      height: "1.2345",
-      z: "-1",
-      moistureThreshold: "-10",
-      nfcTag: "   ",
-    });
-    expect(rounded.diameter_m).toBe(0.457);
-    expect(rounded.height_m).toBe(1.235);
-    expect(rounded.z).toBe(0.6);
-    expect(rounded.moisture_low_threshold).toBe(0);
-    expect(rounded.nfc_tag_id).toBeNull();
 
     const fallback = buildSetupUpsertPayload(flower, {
       ...extractFlowerDraftValues(flower),
-      diameter: "0.01",
-      height: "abc",
-      z: "abc",
       dueSoon: "abc",
       interval: "abc",
       moistureThreshold: "",
+      nfcTag: "   ",
     });
-    expect(fallback.diameter_m).toBe(0.35);
-    expect(fallback.height_m).toBe(0.8);
-    expect(fallback.z).toBe(0.6);
-    expect(fallback.due_soon_hours).toBe(24);
+    expect(fallback.due_soon_hours).toBe(18);
     expect(fallback.watering_interval_days).toBeNull();
     expect(fallback.moisture_low_threshold).toBeNull();
+    expect(fallback.nfc_tag_id).toBeNull();
+  });
+
+  it("buildSetupUpsertPayload clamps negative moisture threshold to zero", () => {
+    const flower = makeFlower();
+    const payload = buildSetupUpsertPayload(flower, {
+      ...extractFlowerDraftValues(flower),
+      moistureThreshold: "-10",
+    });
+    expect(payload.moisture_low_threshold).toBe(0);
   });
 
   it("buildSetupUpsertPayload disables auto-water detection without a sensor", () => {

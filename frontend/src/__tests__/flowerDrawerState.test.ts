@@ -6,6 +6,7 @@ import { PLANT_ARCHETYPES, POT_STYLES } from "../api/types";
 import { POT_COLOR_PRESETS } from "../components/editor/ColorPickerField";
 import {
   AI_DRAFT_FIELDS,
+  APPEARANCE_DRAFT_FIELDS,
   commitSavedDraftFields,
   createFlowerDraftState,
   RENAME_DRAFT_FIELDS,
@@ -269,17 +270,21 @@ describe("Plant appearance draft state and i18n", () => {
     expect(state.values.potStyle).toBe("classic");
     expect(state.values.potColor).toBe("");
 
-    // User edits appearance in Setup tab
+    // User edits both Appearance and Setup tabs
     state = setDraftFieldValue(state, "plantArchetype", "palm_fern");
     state = setDraftFieldValue(state, "potStyle", "raised_stand");
     state = setDraftFieldValue(state, "potColor", "#8ea18f");
+    state = setDraftFieldValue(state, "z", "0.90");
+    state = setDraftFieldValue(state, "interval", "12");
+    state = setDraftFieldValue(state, "nfcTag", "tag-unsaved");
 
-    // Incoming WS push updates updated_at and species without clobbering dirty appearance edits
+    // Incoming WS push updates updated_at and species without clobbering dirty appearance or setup edits
     const wsPushed = makeFlower({
       species: "Chamaedorea elegans",
       plant_archetype: "broadleaf",
       pot_style: "cylinder",
       pot_color: "#c76f4a",
+      z: 0,
       updated_at: "2026-01-01T11:00:00Z",
     });
     const synced = syncFlowerDraftState(state, wsPushed);
@@ -287,19 +292,52 @@ describe("Plant appearance draft state and i18n", () => {
     expect(synced.values.plantArchetype).toBe("palm_fern");
     expect(synced.values.potStyle).toBe("raised_stand");
     expect(synced.values.potColor).toBe("#8ea18f");
+    expect(synced.values.z).toBe("0.90");
+    expect(synced.values.interval).toBe("12");
+    expect(synced.values.nfcTag).toBe("tag-unsaved");
 
-    // Saving Setup commits and clears dirty appearance flags
-    const saved = makeFlower({
+    // Saving Appearance commits only APPEARANCE_DRAFT_FIELDS and keeps dirty Setup edits
+    const savedAppearance = makeFlower({
       plant_archetype: "palm_fern",
       pot_style: "raised_stand",
       pot_color: "#8ea18f",
+      z: 0.9,
       updated_at: "2026-01-01T11:05:00Z",
     });
-    const committed = commitSavedDraftFields(synced, saved, SETUP_DRAFT_FIELDS);
-    expect(committed.dirtyFields.size).toBe(0);
-    expect(committed.values.plantArchetype).toBe("palm_fern");
-    expect(committed.values.potStyle).toBe("raised_stand");
-    expect(committed.values.potColor).toBe("#8ea18f");
+    const afterAppearance = commitSavedDraftFields(
+      synced,
+      savedAppearance,
+      APPEARANCE_DRAFT_FIELDS,
+    );
+    expect(afterAppearance.values.plantArchetype).toBe("palm_fern");
+    expect(afterAppearance.values.potStyle).toBe("raised_stand");
+    expect(afterAppearance.values.potColor).toBe("#8ea18f");
+    expect(afterAppearance.values.z).toBe("0.90");
+    expect(afterAppearance.dirtyFields.has("plantArchetype")).toBe(false);
+    expect(afterAppearance.dirtyFields.has("potStyle")).toBe(false);
+    expect(afterAppearance.dirtyFields.has("potColor")).toBe(false);
+    expect(afterAppearance.dirtyFields.has("z")).toBe(false);
+    expect(afterAppearance.values.interval).toBe("12");
+    expect(afterAppearance.values.nfcTag).toBe("tag-unsaved");
+    expect(afterAppearance.dirtyFields.has("interval")).toBe(true);
+    expect(afterAppearance.dirtyFields.has("nfcTag")).toBe(true);
+
+    // Editing Appearance again and saving Setup keeps dirty Appearance edits
+    const withDiameterDraft = setDraftFieldValue(afterAppearance, "diameter", "0.60");
+    const savedSetup = makeFlower({
+      plant_archetype: "palm_fern",
+      pot_style: "raised_stand",
+      pot_color: "#8ea18f",
+      z: 0.9,
+      watering_interval_days: 12,
+      nfc_tag_id: "tag-unsaved",
+      updated_at: "2026-01-01T11:06:00Z",
+    });
+    const afterSetup = commitSavedDraftFields(withDiameterDraft, savedSetup, SETUP_DRAFT_FIELDS);
+    expect(afterSetup.dirtyFields.has("interval")).toBe(false);
+    expect(afterSetup.dirtyFields.has("nfcTag")).toBe(false);
+    expect(afterSetup.values.diameter).toBe("0.60");
+    expect(afterSetup.dirtyFields.has("diameter")).toBe(true);
   });
 
   it("provides valid EN/DE labels for all archetypes, pot styles, and pot color presets", () => {

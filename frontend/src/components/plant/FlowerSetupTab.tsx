@@ -1,21 +1,9 @@
 import { Check, Droplets, Link2, Loader2, Nfc } from "lucide-react";
-import type {
-  ComputedFlowerStatus,
-  Flower,
-  MoistureSensorOption,
-  PlantArchetype,
-} from "../../api/types";
+import type { ComputedFlowerStatus, Flower, MoistureSensorOption } from "../../api/types";
 import type { Translator } from "../../i18n";
-import { MAX_PLANT_HEIGHT_M, MIN_PLANT_HEIGHT_M } from "../three/plants/plantSizing";
 import { CareLifecycleSetupSection } from "./CareLifecycleSetupSection";
 import type { FlowerDraftField, FlowerDraftValues } from "./flowerDrawerState";
-import {
-  type AdaptiveIntervalPreview,
-  ELEVATION_PRESETS,
-  MAX_DIAMETER_M,
-  MIN_DIAMETER_M,
-} from "./flowerUpsertHelpers";
-import { PlantAppearancePicker } from "./PlantAppearancePicker";
+import type { AdaptiveIntervalPreview } from "./flowerUpsertHelpers";
 
 export interface FlowerSetupTabProps {
   t: Translator;
@@ -25,7 +13,6 @@ export interface FlowerSetupTabProps {
   status: ComputedFlowerStatus | undefined;
   moistureSensors: MoistureSensorOption[];
   adaptivePreview: AdaptiveIntervalPreview | null;
-  inferredArchetype: PlantArchetype;
   conflictingNfcFlower: Pick<Flower, "id" | "name" | "nfc_tag_id"> | null;
   nfcSaveError: string | null;
   onClearNfcSaveError: () => void;
@@ -34,8 +21,8 @@ export interface FlowerSetupTabProps {
   onSimulateTagScan?: (tagId: string) => void;
   linkCopied: boolean;
   onCopyPlantLink: () => Promise<void>;
-  onApplyElevationPreset: (presetM: number) => Promise<void>;
   savingSetup: boolean;
+  saveDisabled?: boolean;
   onSaveSetup: () => Promise<void>;
 }
 
@@ -47,7 +34,6 @@ export function FlowerSetupTab({
   status,
   moistureSensors,
   adaptivePreview,
-  inferredArchetype,
   conflictingNfcFlower,
   nfcSaveError,
   onClearNfcSaveError,
@@ -56,8 +42,8 @@ export function FlowerSetupTab({
   onSimulateTagScan,
   linkCopied,
   onCopyPlantLink,
-  onApplyElevationPreset,
   savingSetup,
+  saveDisabled = false,
   onSaveSetup,
 }: FlowerSetupTabProps) {
   return (
@@ -198,85 +184,6 @@ export function FlowerSetupTab({
 
       <div className="fm-drawer-setup-divider" />
 
-      <h3 className="fm-drawer-section-title">{t("plant.appearanceTitle")}</h3>
-
-      <PlantAppearancePicker
-        t={t}
-        variant="drawer"
-        flowerId={flower.id}
-        archetype={drafts.plantArchetype}
-        inferredArchetype={inferredArchetype}
-        potStyle={drafts.potStyle}
-        potColor={drafts.potColor}
-        onChangeArchetype={(next) => updateDraft("plantArchetype", next ?? "")}
-        onChangePotStyle={(next) => updateDraft("potStyle", next)}
-        onChangePotColor={(next) => updateDraft("potColor", next ?? "")}
-      />
-
-      <div className="fm-drawer-setup-divider" />
-
-      <h3 className="fm-drawer-section-title">{t("plant.dimensionsTitle")}</h3>
-
-      <div className="fm-form-grid">
-        <label className="fm-form-field">
-          <span>{t("inspector.flowerDiameter")}</span>
-          <input
-            type="number"
-            min={MIN_DIAMETER_M}
-            max={MAX_DIAMETER_M}
-            step={0.05}
-            className="fm-input"
-            value={drafts.diameter}
-            onChange={(e) => updateDraft("diameter", e.target.value)}
-          />
-        </label>
-
-        <label className="fm-form-field">
-          <span>{t("inspector.flowerHeight")}</span>
-          <input
-            type="number"
-            min={MIN_PLANT_HEIGHT_M}
-            max={MAX_PLANT_HEIGHT_M}
-            step={0.05}
-            className="fm-input"
-            value={drafts.height}
-            onChange={(e) => updateDraft("height", e.target.value)}
-          />
-        </label>
-
-        <div className="fm-form-field fm-form-field-full">
-          <label className="fm-form-field">
-            <span>{t("plant.elevationLabel")}</span>
-            <input
-              type="number"
-              min={0}
-              max={2.5}
-              step={0.05}
-              className="fm-input"
-              value={drafts.z}
-              onChange={(e) => updateDraft("z", e.target.value)}
-            />
-          </label>
-          <div className="fm-preset-row">
-            {ELEVATION_PRESETS.map(([presetM, labelKey]) => {
-              const isActive = Math.abs((flower.z ?? 0) - presetM) < 0.01;
-              return (
-                <button
-                  key={presetM}
-                  type="button"
-                  className={`fm-preset-chip ${isActive ? "fm-preset-chip-active" : ""}`}
-                  onClick={() => void onApplyElevationPreset(presetM)}
-                >
-                  {t(labelKey)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div className="fm-drawer-setup-divider" />
-
       <h3 className="fm-drawer-section-title">{t("plant.nfcSectionTitle")}</h3>
 
       <div className="fm-form-grid">
@@ -359,7 +266,7 @@ export function FlowerSetupTab({
         <button
           type="button"
           className="fm-btn fm-btn-primary"
-          disabled={savingSetup || Boolean(conflictingNfcFlower)}
+          disabled={savingSetup || saveDisabled || Boolean(conflictingNfcFlower)}
           onClick={() => void onSaveSetup()}
         >
           {savingSetup ? (
