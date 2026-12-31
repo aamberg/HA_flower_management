@@ -176,6 +176,7 @@ export interface PestQuarantine {
 
 export interface Flower {
   id: string;
+  data_version: number;   // independent per-flower schema version (FLOWER_DATA_VERSION = 1; stamped on create & AI-apply only, NOT on normal updates; defaults to 1 if missing/invalid)
   floor_id: string;
   room_id: string | null; // auto-assigned via point-in-polygon
   zone_id: string | null; // auto-assigned via point-in-polygon (smallest-area tie-break)

@@ -450,7 +450,15 @@ export function resolveValidatedNfcTag(
   return trimmed;
 }
 
+export function normalizeFlowerDataVersion(value: unknown): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1) {
+    return 1;
+  }
+  return value;
+}
+
 function normalizeFlowerInPlace(flower: Flower): void {
+  flower.data_version = normalizeFlowerDataVersion(flower.data_version);
   if (typeof flower.z !== "number" || !Number.isFinite(flower.z)) {
     flower.z = 0.0;
   }

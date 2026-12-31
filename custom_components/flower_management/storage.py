@@ -450,6 +450,17 @@ def _normalize_photo(photo: dict[str, Any]) -> dict[str, Any]:
     return normalized
 
 
+def normalize_flower_data_version(value: Any) -> int:
+    """Return a valid positive flower data_version, defaulting missing/invalid values to 1.
+
+    Intentionally defaults to literal 1 (not FLOWER_DATA_VERSION) so future bumps
+    preserve older or unversioned records as v1 until explicitly re-run via AI.
+    """
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        return 1
+    return value
+
+
 def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
     """Normalize a flower record and round meter coordinates/diameter."""
     fid = str(flower.get("id") or flower_id)
@@ -457,6 +468,7 @@ def _normalize_flower(flower_id: str, flower: dict[str, Any]) -> dict[str, Any]:
     raw_due_soon = flower.get("due_soon_hours")
     normalized: dict[str, Any] = {
         "id": fid,
+        "data_version": normalize_flower_data_version(flower.get("data_version")),
         "floor_id": str(flower.get("floor_id") or DEFAULT_FLOOR_ID),
         "room_id": str(flower["room_id"]) if flower.get("room_id") is not None else None,
         "zone_id": str(flower["zone_id"]) if flower.get("zone_id") is not None else None,

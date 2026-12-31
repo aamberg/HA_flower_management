@@ -10,6 +10,7 @@ function makeFlower(
 ): Flower {
   return {
     id,
+    data_version: 1,
     floor_id,
     room_id: null,
     zone_id: null,

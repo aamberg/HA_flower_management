@@ -24,6 +24,7 @@ function makeFloor(id: string, name: string, order: number): Floor {
 function makeFlower(id: string, floorId: string, name: string): Flower {
   return {
     id,
+    data_version: 1,
     floor_id: floorId,
     room_id: null,
     zone_id: null,

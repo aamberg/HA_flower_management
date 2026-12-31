@@ -1375,3 +1375,110 @@ async def test_options_flow_clears_omitted_optional_text_fields(
     assert local_saved["type"] == "create_entry"
     assert local_saved["data"][CONF_AI_MODEL] == ""
     assert local_saved["data"][CONF_AI_TIMEOUT_SECONDS] == 120
+
+
+async def test_flower_data_version_normalization_and_update_preservation(
+    hass: Any, config_entry: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """data_version defaults to 1, preserves valid ints on load/update, and stamps on create."""
+    from custom_components.flower_management import coordinator_plants
+    from custom_components.flower_management.const import FLOWER_DATA_VERSION
+    from custom_components.flower_management.storage import normalize_flower_data_version
+
+    assert FLOWER_DATA_VERSION == 1
+    assert normalize_flower_data_version(None) == 1
+    assert normalize_flower_data_version(True) == 1
+    assert normalize_flower_data_version(False) == 1
+    assert normalize_flower_data_version("2") == 1
+    assert normalize_flower_data_version(0) == 1
+    assert normalize_flower_data_version(-3) == 1
+    assert normalize_flower_data_version(1.5) == 1
+    assert normalize_flower_data_version(1) == 1
+    assert normalize_flower_data_version(3) == 3
+
+    storage = FlowerManagementStorage(hass)
+    await storage.async_save(
+        {
+            "schema_version": SCHEMA_VERSION,
+            "floors": [
+                {
+                    "id": DEFAULT_FLOOR_ID,
+                    "name": "Ground",
+                    "order": 0,
+                    "wall_height_m": 2.5,
+                    "wall_thickness_m": 0.15,
+                    "vertices": {},
+                    "walls": {},
+                    "rooms": {},
+                }
+            ],
+            "flowers": {
+                "f_legacy": {
+                    "id": "f_legacy",
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "name": "Legacy",
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 0.0,
+                    "diameter_m": 0.3,
+                },
+                "f_bad_bool": {
+                    "id": "f_bad_bool",
+                    "data_version": True,
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "name": "Bad Bool",
+                    "x": 1.5,
+                    "y": 1.0,
+                    "z": 0.0,
+                    "diameter_m": 0.3,
+                },
+                "f_v2": {
+                    "id": "f_v2",
+                    "data_version": 2,
+                    "floor_id": DEFAULT_FLOOR_ID,
+                    "name": "V2",
+                    "x": 2.0,
+                    "y": 1.0,
+                    "z": 0.0,
+                    "diameter_m": 0.3,
+                },
+            },
+            "placeables": {},
+        }
+    )
+
+    coordinator = FlowerManagementCoordinator(hass, config_entry, storage=storage)
+    await coordinator.async_load()
+    assert coordinator.data["flowers"]["f_legacy"]["data_version"] == 1
+    assert coordinator.data["flowers"]["f_bad_bool"]["data_version"] == 1
+    assert coordinator.data["flowers"]["f_v2"]["data_version"] == 2
+
+    # Simulate a future FLOWER_DATA_VERSION bump to verify create stamps it while update preserves
+    monkeypatch.setattr(coordinator_plants, "FLOWER_DATA_VERSION", 2)
+
+    updated = await coordinator.async_upsert_flower(
+        {
+            "id": "f_legacy",
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Legacy Tall",
+            "x": 1.0,
+            "y": 1.0,
+            "height_m": 1.2,
+            "diameter_m": 0.35,
+        }
+    )
+    assert updated["data_version"] == 1
+    assert updated["height_m"] == 1.2
+
+    created = await coordinator.async_upsert_flower(
+        {
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Fresh",
+            "x": 3.0,
+            "y": 1.0,
+            "diameter_m": 0.3,
+        }
+    )
+    assert created["data_version"] == 2
+
+    await coordinator.async_unload()

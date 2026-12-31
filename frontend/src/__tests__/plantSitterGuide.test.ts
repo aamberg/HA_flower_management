@@ -78,6 +78,7 @@ function makeFloor(overrides: Partial<Floor> = {}): Floor {
 function makeFlower(overrides: Partial<Flower> = {}): Flower {
   return {
     id: "f1",
+    data_version: 1,
     floor_id: "fl1",
     room_id: "r1",
     zone_id: null,

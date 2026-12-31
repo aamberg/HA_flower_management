@@ -70,6 +70,7 @@ function makeFloor(id: string, name: string): Floor {
 
 function makeFlower(overrides: Partial<Flower> & { id: string; name: string }): Flower {
   return {
+    data_version: 1,
     floor_id: "floor_1",
     room_id: "room_living",
     zone_id: null,

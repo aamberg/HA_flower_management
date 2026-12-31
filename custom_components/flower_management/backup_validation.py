@@ -339,6 +339,19 @@ def _validate_flower(fid: str, flower: Any, errors: list[dict[str, str]]) -> Non
         errors.append(make_error("invalid_type", path, "Expected flower object"))
         return
     _check_matching_inner_id(flower, fid, path, errors)
+    raw_data_version = flower.get("data_version")
+    if "data_version" in flower and (
+        isinstance(raw_data_version, bool)
+        or not isinstance(raw_data_version, int)
+        or raw_data_version < 1
+    ):
+        errors.append(
+            make_error(
+                "invalid_number",
+                f"{path}.data_version",
+                "Expected integer >= 1",
+            )
+        )
     if flower.get("floor_id") is not None and not _is_valid_id(flower.get("floor_id")):
         errors.append(make_error("invalid_id", f"{path}.floor_id", "Invalid floor_id"))
     _check_optional_list(flower.get("photos"), f"{path}.photos", errors)

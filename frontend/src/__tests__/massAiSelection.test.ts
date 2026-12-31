@@ -21,6 +21,7 @@ const tDe = createTranslator("de");
 function makeFlower(id: string, name: string, hasPhoto: boolean): Flower {
   return {
     id,
+    data_version: 1,
     floor_id: "f1",
     room_id: "r1",
     zone_id: null,

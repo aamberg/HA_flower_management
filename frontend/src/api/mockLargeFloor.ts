@@ -5,7 +5,7 @@ import {
   DEFAULT_WALL_THICKNESS_M,
   formatIsoUtc,
 } from "./status";
-import type { Floor, Flower, PlaceableItem } from "./types";
+import { FLOWER_DATA_VERSION, type Floor, type Flower, type PlaceableItem } from "./types";
 import { getFurnitureItem } from "../furniture/catalog";
 
 function hoursAgo(hours: number, now: Date): string {
@@ -946,6 +946,7 @@ export function createLargeDemoFloor(now: Date = new Date()): {
     const id = `lfl_${idx + 1}`;
     flowers[id] = {
       id,
+      data_version: FLOWER_DATA_VERSION,
       floor_id: "floor_large",
       room_id: spec.room,
       zone_id: spec.zone ?? null,

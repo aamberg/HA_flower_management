@@ -7,6 +7,7 @@ import type { Flower, HomeAssistant } from "../api/types";
 function makeFlower(overrides: Partial<Flower> = {}): Flower {
   return {
     id: "flower_test",
+    data_version: 1,
     floor_id: "floor_1",
     room_id: "room_living",
     zone_id: null,

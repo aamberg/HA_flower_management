@@ -7,6 +7,9 @@ DOMAIN = "flower_management"
 STORAGE_KEY = "flower_management"
 STORAGE_VERSION = 1
 SCHEMA_VERSION = 1
+# Independent per-flower schema version (do NOT tie to manifest.json version).
+# Bump whenever Flower fields or AI-populated flower data change.
+FLOWER_DATA_VERSION = 1
 
 # Spatial & physical defaults (all persisted in meters, rounded to 0.001 m)
 COORD_PRECISION = 3
