@@ -71,7 +71,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px 16px 0;
+  padding: 14px 16px 12px;
   background: var(--fm-surface);
   border-bottom: 1px solid var(--fm-divider);
 }
@@ -305,40 +305,62 @@
 
 .fm-drawer-tabs {
   display: flex;
-  align-items: stretch;
-  gap: 4px;
-  margin-top: 2px;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--fm-surface-elevated);
+  border: 1px solid var(--fm-divider);
+  gap: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fm-drawer-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .fm-drawer-tab {
-  position: relative;
-  flex: 0 0 auto;
-  padding: 8px 12px 10px;
-  border: 0;
-  border-bottom: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 7px;
   background: transparent;
   color: var(--fm-text-muted);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 550;
+  white-space: nowrap;
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    border-color 0.15s ease;
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
-.fm-drawer-tab:hover {
+.fm-drawer-tab:hover:not([aria-selected="true"]):not(.fm-drawer-tab-active) {
   color: var(--fm-text);
 }
 
 .fm-drawer-tab:focus-visible {
-  outline: 2px solid var(--fm-primary);
+  outline: 2px solid var(--fm-emerald);
   outline-offset: -2px;
-  border-radius: 6px 6px 0 0;
 }
 
+.fm-drawer-tab[aria-selected="true"],
 .fm-drawer-tab-active {
-  color: var(--fm-primary);
-  border-bottom-color: var(--fm-primary);
+  background: var(--fm-emerald);
+  color: var(--fm-emerald-contrast);
+}
+
+.fm-drawer-tab[aria-selected="true"]:focus-visible,
+.fm-drawer-tab-active:focus-visible {
+  outline: 2px solid var(--fm-emerald-contrast);
+  outline-offset: -3px;
 }
 
 .fm-drawer-body {
@@ -435,7 +457,7 @@
   }
 
   .fm-drawer-sticky-header {
-    padding: 0 14px 0;
+    padding: 0 14px 10px;
     gap: 10px;
   }
 
