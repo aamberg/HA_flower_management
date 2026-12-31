@@ -385,7 +385,7 @@ export function FlowerDrawerHeader({
         </div>
       )}
 
-      {/* 3-Tab Underline Switcher */}
+      {/* Segmented Tab Switcher */}
       <div className="fm-drawer-tabs" role="tablist" aria-label={t("plant.tabsAria")}>
         <button
           type="button"
