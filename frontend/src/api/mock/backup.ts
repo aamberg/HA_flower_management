@@ -532,8 +532,7 @@ function validateFlowers(raw: unknown, errors: BackupValidationError[]): Record<
     }
     checkInnerId(flower, fid, fp, errors);
     if (
-      flower.data_version !== undefined &&
-      flower.data_version !== null &&
+      "data_version" in flower &&
       (typeof flower.data_version !== "number" ||
         !Number.isInteger(flower.data_version) ||
         flower.data_version < 1)

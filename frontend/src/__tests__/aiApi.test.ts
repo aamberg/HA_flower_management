@@ -387,21 +387,23 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
     expect(importMissing.valid).toBe(true);
     expect(importMissing.data?.flowers[fid]?.data_version).toBe(1);
 
-    const backupInvalid = structuredClone(exported.backup);
-    const invalidFlowers = backupInvalid.payload.flowers;
-    if (!invalidFlowers?.[fid]) throw new Error("Expected cloned flower");
-    (invalidFlowers[fid] as unknown as Record<string, unknown>).data_version = true;
-    const importInvalid = await client.importBackup({
-      backup: backupInvalid as unknown as Record<string, unknown>,
-      mode: "replace",
-      dry_run: true,
-    });
-    expect(importInvalid.valid).toBe(false);
-    expect(
-      importInvalid.errors.some(
-        (e) => e.code === "invalid_number" && e.path === `payload.flowers.${fid}.data_version`,
-      ),
-    ).toBe(true);
+    for (const badVersion of [null, true, "1", 0, -1, 1.5]) {
+      const backupInvalid = structuredClone(exported.backup);
+      const invalidFlowers = backupInvalid.payload.flowers;
+      if (!invalidFlowers?.[fid]) throw new Error("Expected cloned flower");
+      (invalidFlowers[fid] as unknown as Record<string, unknown>).data_version = badVersion;
+      const importInvalid = await client.importBackup({
+        backup: backupInvalid as unknown as Record<string, unknown>,
+        mode: "replace",
+        dry_run: true,
+      });
+      expect(importInvalid.valid).toBe(false);
+      expect(
+        importInvalid.errors.some(
+          (e) => e.code === "invalid_number" && e.path === `payload.flowers.${fid}.data_version`,
+        ),
+      ).toBe(true);
+    }
 
     // Import v3 flower and verify normal update preserves version 3
     const backupV3 = structuredClone(exported.backup);
@@ -427,7 +429,30 @@ describe("AI hints, analyzed_photo_id, and applyAiResult API", () => {
     });
     expect(updated.flower.data_version).toBe(3);
 
-    // AI-apply stamps current FLOWER_DATA_VERSION (1)
+    // Dry-run askAi (apply_care_info: false) preserves existing version 3
+    await client.askAi({
+      flower_id: fid,
+      language: "en",
+      apply_care_info: false,
+    });
+    expect((await client.getState()).data.flowers[fid]?.data_version).toBe(3);
+
+    // AI-apply via askAi (apply_care_info: true) stamps current FLOWER_DATA_VERSION (1)
+    await client.askAi({
+      flower_id: fid,
+      language: "en",
+      apply_care_info: true,
+    });
+    expect((await client.getState()).data.flowers[fid]?.data_version).toBe(FLOWER_DATA_VERSION);
+
+    // Reset back to version 3 and verify applyAiResult also stamps current FLOWER_DATA_VERSION
+    const importV3Again = await client.importBackup({
+      backup: backupV3 as unknown as Record<string, unknown>,
+      mode: "replace",
+      dry_run: false,
+    });
+    expect(importV3Again.data?.flowers[fid]?.data_version).toBe(3);
+
     const applied = await client.applyAiResult({
       flower_id: fid,
       care_info: SAMPLE_CARE,

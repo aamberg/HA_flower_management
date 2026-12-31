@@ -1101,6 +1101,17 @@ async def test_ai_apply_stamps_flower_data_version(
 
     monkeypatch.setattr(coordinator_plants_ai, "FLOWER_DATA_VERSION", 2)
 
+    async def _fake_ai(_call: Any) -> dict[str, Any]:
+        return {
+            "data": {
+                "care_summary": "Bright indirect light.",
+            }
+        }
+
+    hass.services.async_register("ai_task", "generate_data", _fake_ai)
+    await coordinator.async_ask_ai(fid, language="en", apply_care_info=False)
+    assert coordinator.data["flowers"][fid]["data_version"] == 1
+
     await coordinator.async_update_care_info(
         fid,
         {

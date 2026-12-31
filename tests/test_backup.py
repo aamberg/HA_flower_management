@@ -553,7 +553,7 @@ def test_validate_import_placeable_conflicts_and_floorplan_merge() -> None:
     assert next_over["placeables"]["p1"]["label"] == "New Table"
 
 
-@pytest.mark.parametrize("bad_version", [True, False, "1", 0, -2, 1.5])
+@pytest.mark.parametrize("bad_version", [None, True, False, "1", 0, -2, 1.5])
 def test_validate_import_rejects_invalid_flower_data_version(bad_version: Any) -> None:
     """Optional flower data_version must be an int >= 1 when present."""
     current = _sample_state()

@@ -340,7 +340,7 @@ def _validate_flower(fid: str, flower: Any, errors: list[dict[str, str]]) -> Non
         return
     _check_matching_inner_id(flower, fid, path, errors)
     raw_data_version = flower.get("data_version")
-    if raw_data_version is not None and (
+    if "data_version" in flower and (
         isinstance(raw_data_version, bool)
         or not isinstance(raw_data_version, int)
         or raw_data_version < 1
