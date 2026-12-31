@@ -22,6 +22,7 @@ export interface FlowerSetupTabProps {
   linkCopied: boolean;
   onCopyPlantLink: () => Promise<void>;
   savingSetup: boolean;
+  saveDisabled?: boolean;
   onSaveSetup: () => Promise<void>;
 }
 
@@ -42,6 +43,7 @@ export function FlowerSetupTab({
   linkCopied,
   onCopyPlantLink,
   savingSetup,
+  saveDisabled = false,
   onSaveSetup,
 }: FlowerSetupTabProps) {
   return (
@@ -264,7 +266,7 @@ export function FlowerSetupTab({
         <button
           type="button"
           className="fm-btn fm-btn-primary"
-          disabled={savingSetup || Boolean(conflictingNfcFlower)}
+          disabled={savingSetup || saveDisabled || Boolean(conflictingNfcFlower)}
           onClick={() => void onSaveSetup()}
         >
           {savingSetup ? (

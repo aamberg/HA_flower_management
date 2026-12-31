@@ -13,6 +13,7 @@ export interface FlowerAppearanceTabProps {
   updateDraft: <K extends FlowerDraftField>(field: K, value: FlowerDraftValues[K]) => void;
   inferredArchetype: PlantArchetype;
   savingAppearance: boolean;
+  saveDisabled?: boolean;
   appearanceSaveError: string | null;
   onClearAppearanceSaveError: () => void;
   onSaveAppearance: () => Promise<void>;
@@ -25,12 +26,13 @@ export function FlowerAppearanceTab({
   updateDraft,
   inferredArchetype,
   savingAppearance,
+  saveDisabled = false,
   appearanceSaveError,
   onClearAppearanceSaveError,
   onSaveAppearance,
 }: FlowerAppearanceTabProps) {
   const parsedDraftZ = Number.parseFloat(drafts.z);
-  const activeZ = Number.isFinite(parsedDraftZ) ? parsedDraftZ : (flower.z ?? 0);
+  const activeZ = Number.isFinite(parsedDraftZ) ? parsedDraftZ : null;
 
   return (
     <section className="fm-drawer-section">
@@ -113,7 +115,7 @@ export function FlowerAppearanceTab({
           </label>
           <div className="fm-preset-row">
             {ELEVATION_PRESETS.map(([presetM, labelKey]) => {
-              const isActive = Math.abs(activeZ - presetM) < 0.01;
+              const isActive = activeZ !== null && Math.abs(activeZ - presetM) < 0.01;
               return (
                 <button
                   key={presetM}
@@ -143,7 +145,7 @@ export function FlowerAppearanceTab({
         <button
           type="button"
           className="fm-btn fm-btn-primary"
-          disabled={savingAppearance}
+          disabled={savingAppearance || saveDisabled}
           onClick={() => void onSaveAppearance()}
         >
           {savingAppearance ? (

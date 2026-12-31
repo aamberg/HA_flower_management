@@ -40358,8 +40358,8 @@ function oL(e, t, n, r, i = /* @__PURE__ */ new Date()) {
 	};
 }
 // src/components/plant/FlowerAppearanceTab.tsx
-function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, savingAppearance: a, appearanceSaveError: o, onClearAppearanceSaveError: s, onSaveAppearance: c }) {
-	let l = Number.parseFloat(n.z), u = Number.isFinite(l) ? l : t.z ?? 0;
+function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, savingAppearance: a, saveDisabled: o = !1, appearanceSaveError: s, onClearAppearanceSaveError: c, onSaveAppearance: l }) {
+	let u = Number.parseFloat(n.z), d = Number.isFinite(u) ? u : null;
 	return /* @__PURE__ */ Y.jsxs("section", {
 		className: "fm-drawer-section",
 		children: [
@@ -40376,13 +40376,13 @@ function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, 
 				potStyle: n.potStyle,
 				potColor: n.potColor,
 				onChangeArchetype: (e) => {
-					r("plantArchetype", e ?? ""), s();
+					r("plantArchetype", e ?? ""), c();
 				},
 				onChangePotStyle: (e) => {
-					r("potStyle", e), s();
+					r("potStyle", e), c();
 				},
 				onChangePotColor: (e) => {
-					r("potColor", e ?? ""), s();
+					r("potColor", e ?? ""), c();
 				}
 			}),
 			/* @__PURE__ */ Y.jsx("div", { className: "fm-drawer-setup-divider" }),
@@ -40403,7 +40403,7 @@ function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, 
 							className: "fm-input",
 							value: n.diameter,
 							onChange: (e) => {
-								r("diameter", e.target.value), s();
+								r("diameter", e.target.value), c();
 							}
 						})]
 					}),
@@ -40417,7 +40417,7 @@ function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, 
 							className: "fm-input",
 							value: n.height,
 							onChange: (e) => {
-								r("height", e.target.value), s();
+								r("height", e.target.value), c();
 							}
 						})]
 					}),
@@ -40433,19 +40433,19 @@ function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, 
 								className: "fm-input",
 								value: n.z,
 								onChange: (e) => {
-									r("z", e.target.value), s();
+									r("z", e.target.value), c();
 								}
 							})]
 						}), /* @__PURE__ */ Y.jsx("div", {
 							className: "fm-preset-row",
 							children: EI.map(([t, n]) => {
-								let i = Math.abs(u - t) < .01;
+								let i = d !== null && Math.abs(d - t) < .01;
 								return /* @__PURE__ */ Y.jsx("button", {
 									type: "button",
 									"aria-pressed": i,
 									className: `fm-preset-chip ${i ? "fm-preset-chip-active" : ""}`,
 									onClick: () => {
-										r("z", t.toFixed(2)), s();
+										r("z", t.toFixed(2)), c();
 									},
 									children: e(n)
 								}, t);
@@ -40454,18 +40454,18 @@ function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, 
 					})
 				]
 			}),
-			o && /* @__PURE__ */ Y.jsx("p", {
+			s && /* @__PURE__ */ Y.jsx("p", {
 				className: "fm-drawer-save-error",
 				role: "alert",
-				children: o
+				children: s
 			}),
 			/* @__PURE__ */ Y.jsx("div", {
 				className: "fm-drawer-setup-actions",
 				children: /* @__PURE__ */ Y.jsxs("button", {
 					type: "button",
 					className: "fm-btn fm-btn-primary",
-					disabled: a,
-					onClick: () => void c(),
+					disabled: a || o,
+					onClick: () => void l(),
 					children: [a ? /* @__PURE__ */ Y.jsx(ln, {
 						size: 14,
 						className: "fm-spin",
@@ -41707,7 +41707,7 @@ function TL({ t: e, flowerId: t, fertilizeInterval: n, fertilizeWinterPause: r, 
 	] });
 }
 // src/components/plant/FlowerSetupTab.tsx
-function EL({ t: e, flower: t, drafts: n, updateDraft: r, status: i, moistureSensors: a, adaptivePreview: o, conflictingNfcFlower: s, nfcSaveError: c, onClearNfcSaveError: l, scanningNfc: u, onToggleScanNfc: d, onSimulateTagScan: f, linkCopied: p, onCopyPlantLink: m, savingSetup: h, onSaveSetup: g }) {
+function EL({ t: e, flower: t, drafts: n, updateDraft: r, status: i, moistureSensors: a, adaptivePreview: o, conflictingNfcFlower: s, nfcSaveError: c, onClearNfcSaveError: l, scanningNfc: u, onToggleScanNfc: d, onSimulateTagScan: f, linkCopied: p, onCopyPlantLink: m, savingSetup: h, saveDisabled: g = !1, onSaveSetup: _ }) {
 	return /* @__PURE__ */ Y.jsxs("section", {
 		className: "fm-drawer-section",
 		children: [
@@ -41927,8 +41927,8 @@ function EL({ t: e, flower: t, drafts: n, updateDraft: r, status: i, moistureSen
 				children: /* @__PURE__ */ Y.jsxs("button", {
 					type: "button",
 					className: "fm-btn fm-btn-primary",
-					disabled: h || !!s,
-					onClick: () => void g(),
+					disabled: h || g || !!s,
+					onClick: () => void _(),
 					children: [h ? /* @__PURE__ */ Y.jsx(ln, {
 						size: 14,
 						className: "fm-spin",
@@ -42784,34 +42784,34 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				dirtyFields: r
 			};
 		}(r.flowerId === n.id ? r : bI(n), e, t));
-	}, [ee, B] = y.useState(!1), te = y.useRef(null), [V, ne] = y.useState(null), [re, ie] = y.useState(!1), ae = y.useRef(null), [oe, se] = y.useState(!1), [H, U] = y.useState(!1), [W, G] = y.useState(!1), [K, ce] = y.useState(!1), le = y.useRef(null), [ue, de] = y.useState(!1), [q, fe] = y.useState(null), [pe, me] = y.useState(!1), [J, he] = y.useState(!1), ge = y.useRef(!0), _e = y.useRef(n.id);
-	_e.current = n.id;
-	let ve = y.useRef(n);
-	ve.current = n;
-	let ye = y.useRef(null), be = n.photos.length > 0 ? n.photos[n.photos.length - 1] : void 0, xe = y.useMemo(() => [...n.photos].reverse(), [n.photos]), Se = pR({
+	}, [ee, B] = y.useState(!1), te = y.useRef(null), [V, ne] = y.useState(null), [re, ie] = y.useState(!1), ae = y.useRef(null), [oe, se] = y.useState(!1), [H, U] = y.useState(!1), [W, G] = y.useState(!1), [K, ce] = y.useState(!1), le = y.useRef(null), [ue, de] = y.useState(null), q = y.useRef(null), fe = ue === "appearance", pe = ue === "setup", [me, J] = y.useState(null), [he, ge] = y.useState(!1), _e = y.useRef(!0), ve = y.useRef(n.id);
+	ve.current = n.id;
+	let ye = y.useRef(n);
+	ye.current = n;
+	let be = y.useRef(null), xe = n.photos.length > 0 ? n.photos[n.photos.length - 1] : void 0, Se = y.useMemo(() => [...n.photos].reverse(), [n.photos]), Ce = pR({
 		flower: n,
-		latestPhotoId: be?.id ?? null,
-		mountedRef: ge,
-		activeFlowerIdRef: _e,
+		latestPhotoId: xe?.id ?? null,
+		mountedRef: _e,
+		activeFlowerIdRef: ve,
 		getPhotoUrl: O,
 		onUploadPhoto: T
-	}), Ce = y.useCallback(() => {
+	}), we = y.useCallback(() => {
 		ae.current !== null && (window.clearTimeout(ae.current), ae.current = null);
 	}, []);
-	y.useEffect(() => (ge.current = !0, () => {
-		ge.current = !1, Ce();
-	}), [Ce]), y.useEffect(() => {
+	y.useEffect(() => (_e.current = !0, () => {
+		_e.current = !1, we();
+	}), [we]), y.useEffect(() => {
 		L((e) => xI(e, n));
 	}, [n]), y.useEffect(() => {
-		A && ye.current !== A.seq && A.flowerId === ve.current.id && (ye.current = A.seq, L((e) => wI(e, ve.current, gI)));
+		A && be.current !== A.seq && A.flowerId === ye.current.id && (be.current = A.seq, L((e) => wI(e, ye.current, gI)));
 	}, [A]), y.useEffect(() => {
-		Ce(), N(f), F(!1), ce(!1), se(!1), U(!1), B(!1), de(!1), me(!1), fe(null), ne(null), ie(!1);
+		we(), N(f), F(!1), ce(!1), se(!1), U(!1), B(!1), de(q.current?.flowerId === n.id ? q.current.tab : null), J(null), ne(null), ie(!1);
 	}, [n.id, f]), y.useEffect(() => {
 		(function(e, t, n) {
 			return !!(e && t?.tag_id && t.scanned_at !== n);
 		})(ee, m, te.current) && (z("nfcTag", m.tag_id), ne(null), B(!1));
 	}, [ee, m]);
-	let we = y.useMemo(() => fR(p, n.id, R.nfcTag), [
+	let Te = y.useMemo(() => fR(p, n.id, R.nfcTag), [
 		p,
 		n.id,
 		R.nfcTag
@@ -42828,7 +42828,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 			var t;
 			if (e.key !== "Escape") return;
 			let r = (t = {
-				heroLightboxOpen: Se.heroLightboxOpen,
+				heroLightboxOpen: Ce.heroLightboxOpen,
 				snoozeMenuOpen: K,
 				careNoteFormOpen: oe,
 				editingName: P
@@ -42838,31 +42838,31 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [
 		g,
-		Se.heroLightboxOpen,
+		Ce.heroLightboxOpen,
 		K,
 		oe,
 		P,
 		n
 	]);
-	let Te = async (e) => {
+	let Ee = async (e) => {
 		if (ce(!1), !W) {
 			G(!0);
 			try {
 				await C(n.id, e);
 			} finally {
-				ge.current && G(!1);
+				_e.current && G(!1);
 			}
 		}
-	}, Ee = async () => {
+	}, et = async () => {
 		if (ce(!1), !W) {
 			G(!0);
 			try {
 				await w(n.id);
 			} finally {
-				ge.current && G(!1);
+				_e.current && G(!1);
 			}
 		}
-	}, et = async () => {
+	}, tt = async () => {
 		let e = function(e, t, n) {
 			let r = t.trim();
 			return r ? eL(e, {
@@ -42874,54 +42874,63 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		let t = n.id;
 		try {
 			let n = await _(e);
-			if (!ge.current || _e.current !== t || !n) return;
+			if (!_e.current || ve.current !== t || !n) return;
 			L((e) => CI(e, n, hI)), F(!1);
 		} catch {}
-	}, tt = async () => {
-		let t = n.id;
-		de(!0), fe(null);
-		try {
-			let r = await _(rL(n, R));
-			if (!ge.current || _e.current !== t) return;
-			r ? L((e) => CI(e, r, _I)) : fe(e("plant.saveError"));
-		} catch (e) {
-			ge.current && _e.current === t && fe(os(e));
-		} finally {
-			ge.current && _e.current === t && de(!1);
-		}
 	}, nt = async () => {
-		if (we) {
-			ne(e("plant.nfcDuplicateError", { name: we.name }));
-			return;
-		}
 		let t = n.id;
-		me(!0), ne(null);
-		try {
-			let r = await _(iL(n, R));
-			if (!ge.current || _e.current !== t) return;
-			r ? L((e) => CI(e, r, vI)) : ne(e("plant.saveError"));
-		} catch (e) {
-			ge.current && _e.current === t && ne(os(e));
-		} finally {
-			ge.current && _e.current === t && me(!1);
+		if (q.current?.flowerId !== t) {
+			q.current = {
+				flowerId: t,
+				tab: "appearance"
+			}, de("appearance"), J(null);
+			try {
+				let r = await _(rL(n, R));
+				if (!_e.current || ve.current !== t) return;
+				r ? L((e) => CI(e, r, _I)) : J(e("plant.saveError"));
+			} catch (e) {
+				_e.current && ve.current === t && J(os(e));
+			} finally {
+				q.current?.flowerId === t && q.current.tab === "appearance" && (q.current = null), _e.current && ve.current === t && de(null);
+			}
 		}
-	}, rt = () => {
+	}, rt = async () => {
+		let t = n.id;
+		if (q.current?.flowerId !== t) {
+			if (Te) ne(e("plant.nfcDuplicateError", { name: Te.name }));
+			else {
+				q.current = {
+					flowerId: t,
+					tab: "setup"
+				}, de("setup"), ne(null);
+				try {
+					let r = await _(iL(n, R));
+					if (!_e.current || ve.current !== t) return;
+					r ? L((e) => CI(e, r, vI)) : ne(e("plant.saveError"));
+				} catch (e) {
+					_e.current && ve.current === t && ne(os(e));
+				} finally {
+					q.current?.flowerId === t && q.current.tab === "setup" && (q.current = null), _e.current && ve.current === t && de(null);
+				}
+			}
+		}
+	}, it = () => {
 		ee ? B(!1) : (te.current = m?.scanned_at ?? null, ne(null), B(!0));
-	}, it = async () => {
+	}, at = async () => {
 		let e = n.id, t = function(e, t) {
 			return `/flower-management?${new URLSearchParams({ flower: e }).toString()}`;
 		}(e), r = typeof window < "u" && window.location?.origin ? `${window.location.origin}${t}` : t;
 		try {
-			if (navigator.clipboard?.writeText && await navigator.clipboard.writeText(r), !ge.current || _e.current !== e) return;
-			Ce(), ie(!0), ae.current = window.setTimeout(() => {
-				ae.current = null, ge.current && _e.current === e && ie(!1);
+			if (navigator.clipboard?.writeText && await navigator.clipboard.writeText(r), !_e.current || ve.current !== e) return;
+			we(), ie(!0), ae.current = window.setTimeout(() => {
+				ae.current = null, _e.current && ve.current === e && ie(!1);
 			}, 2e3);
 		} catch {
-			ge.current && _e.current === e && (Ce(), ie(!1));
+			_e.current && ve.current === e && (we(), ie(!1));
 		}
-	}, at = () => {
+	}, ot = () => {
 		u && k(n.id);
-	}, ot = async (e) => {
+	}, st = async (e) => {
 		let t = n.id;
 		U(!0);
 		try {
@@ -42929,19 +42938,19 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		} catch {
 			return !1;
 		} finally {
-			ge.current && _e.current === t && U(!1);
+			_e.current && ve.current === t && U(!1);
 		}
-	}, st = async () => {
+	}, ct = async () => {
 		let e = n.id;
 		try {
 			let t = await _(eL(n, { pest_quarantine: null }));
-			return !ge.current || _e.current !== e || !t ? !1 : (L((e) => CI(e, t, ["quarantineActive", "quarantineNote"])), !0);
+			return !_e.current || ve.current !== e || !t ? !1 : (L((e) => CI(e, t, ["quarantineActive", "quarantineNote"])), !0);
 		} catch {
 			return !1;
 		}
-	}, ct = async () => {
+	}, lt = async () => {
 		if (r) {
-			he(!0);
+			ge(!0);
 			try {
 				await _(eL(n, { sunlight_estimate: SE(n, r, i, o ?? {
 					latitude: 52.52,
@@ -42950,10 +42959,10 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 					configured: !1
 				}, a, { effectiveHeightM: f9(n) }) }));
 			} catch {} finally {
-				ge.current && he(!1);
+				_e.current && ge(!1);
 			}
 		}
-	}, lt = y.useMemo(() => s9({
+	}, ut = y.useMemo(() => s9({
 		id: n.id,
 		name: n.name,
 		species: n.species,
@@ -42962,7 +42971,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		n.id,
 		n.name,
 		n.species
-	]), { activeTemp: ut, activeHumidity: dt, hasClimate: ft } = aL(c), pt = y.useMemo(() => CD(n, {
+	]), { activeTemp: dt, activeHumidity: ft, hasClimate: pt } = aL(c), mt = y.useMemo(() => CD(n, {
 		floors: r ? [r] : [],
 		placeables: i,
 		climate: c,
@@ -42975,7 +42984,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		c,
 		o,
 		a
-	]), mt = y.useMemo(() => oL(R.interval, R.adaptiveWatering, c, o), [
+	]), ht = y.useMemo(() => oL(R.interval, R.adaptiveWatering, c, o), [
 		R.interval,
 		R.adaptiveWatering,
 		c,
@@ -42994,12 +43003,12 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 			children: [/* @__PURE__ */ Y.jsx(uL, {
 				t: e,
 				flower: n,
-				latestPhoto: be,
-				heroUrl: Se.heroUrl,
-				uploadingHero: Se.uploadingHero,
-				heroFileInputRef: Se.heroFileInputRef,
-				onHeroFileChange: Se.handleHeroFileChange,
-				onOpenHeroLightbox: Se.handleOpenHeroLightbox,
+				latestPhoto: xe,
+				heroUrl: Ce.heroUrl,
+				uploadingHero: Ce.uploadingHero,
+				heroFileInputRef: Ce.heroFileInputRef,
+				onHeroFileChange: Ce.handleHeroFileChange,
+				onOpenHeroLightbox: Ce.handleOpenHeroLightbox,
 				onClose: g,
 				editingName: P,
 				nameDraft: R.name,
@@ -43007,7 +43016,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				onChangeNameDraft: (e) => z("name", e),
 				onChangeSpeciesDraft: (e) => z("species", e),
 				onStartEditingName: () => F(!0),
-				onSaveName: et,
+				onSaveName: tt,
 				onCancelEditingName: () => {
 					F(!1), L((e) => wI(e, n, hI));
 				},
@@ -43018,25 +43027,25 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 					let r = e.zone_id && t?.zones ? t.zones[e.zone_id] : void 0, i = e.room_id && t?.rooms ? t.rooms[e.room_id] : void 0;
 					return r && i ? `${r.name} · ${i.name}` : r ? r.name : i ? i.name : n;
 				}(n, r, s || e("summary.unassigned")),
-				onWaterNow: () => ot(),
+				onWaterNow: () => st(),
 				snoozing: W,
 				snoozeMenuOpen: K,
 				snoozeMenuRef: le,
 				onToggleSnoozeMenu: () => ce((e) => !e),
-				onSnoozeOption: Te,
-				onClearSnooze: Ee,
+				onSnoozeOption: Ee,
+				onClearSnooze: et,
 				aiAvailable: u,
-				onAskAi: at,
+				onAskAi: ot,
 				isQuarantined: !!n.pest_quarantine?.active,
 				quarantineNote: l?.quarantine_note ?? n.pest_quarantine?.note ?? null,
 				onLogTreatment: () => x({
 					flower_id: n.id,
 					care_type: "pest_treatment"
 				}),
-				onClearQuarantine: st,
-				hasPlacementIssue: pt.suitability.has_issue,
-				placementIssueSummary: pt.suitability.has_issue ? nO(pt.suitability, e) : null,
-				hasCriticalPlacementWarning: pt.suitability.warnings.some((e) => e.severity === "critical"),
+				onClearQuarantine: ct,
+				hasPlacementIssue: mt.suitability.has_issue,
+				placementIssueSummary: mt.suitability.has_issue ? nO(mt.suitability, e) : null,
+				hasCriticalPlacementWarning: mt.suitability.warnings.some((e) => e.severity === "critical"),
 				onFindBetterSpot: j,
 				activeTab: M,
 				onChangeTab: N
@@ -43053,21 +43062,21 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 						floor: r,
 						location: o,
 						status: l,
-						spotMatchBadgeLabel: rO(pt.suitability, e),
-						spotSuitabilityBand: pt.suitability.band,
-						activeTemp: ut,
-						activeHumidity: dt,
-						hasClimate: ft,
-						calculatingSun: J,
-						onCalculateSunlight: ct,
+						spotMatchBadgeLabel: rO(mt.suitability, e),
+						spotSuitabilityBand: mt.suitability.band,
+						activeTemp: dt,
+						activeHumidity: ft,
+						hasClimate: pt,
+						calculatingSun: he,
+						onCalculateSunlight: lt,
 						onFindBetterSpot: j,
 						aiAvailable: u,
-						onAskAi: at,
+						onAskAi: ot,
 						careNoteFormOpen: oe,
 						onCareNoteFormOpenChange: se,
 						watering: H,
 						onLogCareEvent: x,
-						onLogWateringWithNote: (e) => ot(e),
+						onLogWateringWithNote: (e) => st(e),
 						onUnwaterFlower: b,
 						onDeleteCareEvent: S
 					}),
@@ -43076,11 +43085,12 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 						flower: n,
 						drafts: R,
 						updateDraft: z,
-						inferredArchetype: lt,
-						savingAppearance: ue,
-						appearanceSaveError: q,
-						onClearAppearanceSaveError: () => fe(null),
-						onSaveAppearance: tt
+						inferredArchetype: ut,
+						savingAppearance: fe,
+						saveDisabled: pe,
+						appearanceSaveError: me,
+						onClearAppearanceSaveError: () => J(null),
+						onSaveAppearance: nt
 					}),
 					M === "photos" && /* @__PURE__ */ Y.jsx(lR, {
 						t: e,
@@ -43099,29 +43109,30 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 						updateDraft: z,
 						status: l,
 						moistureSensors: d,
-						adaptivePreview: mt,
-						conflictingNfcFlower: we,
+						adaptivePreview: ht,
+						conflictingNfcFlower: Te,
 						nfcSaveError: V,
 						onClearNfcSaveError: () => ne(null),
 						scanningNfc: ee,
-						onToggleScanNfc: rt,
+						onToggleScanNfc: it,
 						onSimulateTagScan: h,
 						linkCopied: re,
-						onCopyPlantLink: it,
+						onCopyPlantLink: at,
 						savingSetup: pe,
-						onSaveSetup: nt
+						saveDisabled: fe,
+						onSaveSetup: rt
 					})
 				]
 			})]
-		}), Se.heroLightboxOpen && be && /* @__PURE__ */ Y.jsx(nR, {
+		}), Ce.heroLightboxOpen && xe && /* @__PURE__ */ Y.jsx(nR, {
 			t: e,
 			language: t,
-			photos: xe,
-			activePhotoId: Se.heroLightboxId ?? be.id,
-			fullImageUrl: Se.heroLightboxUrl || Se.heroUrl,
-			thumbUrls: Se.heroThumbUrls,
-			onSelectPhoto: Se.setHeroLightboxId,
-			onClose: () => Se.setHeroLightboxOpen(!1)
+			photos: Se,
+			activePhotoId: Ce.heroLightboxId ?? xe.id,
+			fullImageUrl: Ce.heroLightboxUrl || Ce.heroUrl,
+			thumbUrls: Ce.heroThumbUrls,
+			onSelectPhoto: Ce.setHeroLightboxId,
+			onClose: () => Ce.setHeroLightboxOpen(!1)
 		})]
 	});
 }

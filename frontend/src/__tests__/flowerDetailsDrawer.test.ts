@@ -237,6 +237,8 @@ describe("FlowerDetailsDrawer Flower AI popover integration", () => {
     expect(setupHtml).toContain("Save Settings");
     expect(setupHtml).not.toContain("Physical Dimensions");
     expect(setupHtml).not.toContain("fm-preset-chip");
+    expect(setupHtml).not.toContain("fm-appearance-picker");
     expect(setupHtml).not.toContain("Save Appearance");
+    expect(setupHtml).not.toContain("Pot style");
   });
 });
