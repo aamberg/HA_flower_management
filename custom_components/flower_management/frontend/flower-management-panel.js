@@ -829,22 +829,22 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		return null;
 	}
-	var se = Array.isArray, H = r.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, U = a.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, W = {
+	var se = Array.isArray, H = r.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, U = a.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, ce = {
 		pending: !1,
 		data: null,
 		method: null,
 		action: null
-	}, G = [], K = -1;
-	function ce(e) {
+	}, W = [], G = -1;
+	function K(e) {
 		return { current: e };
 	}
 	function le(e) {
-		0 > K || (e.current = G[K], G[K] = null, K--);
+		0 > G || (e.current = W[G], W[G] = null, G--);
 	}
 	function ue(e, t) {
-		K++, G[K] = e.current, e.current = t;
+		G++, W[G] = e.current, e.current = t;
 	}
-	var de = ce(null), q = ce(null), fe = ce(null), pe = ce(null);
+	var de = K(null), q = K(null), fe = K(null), pe = K(null);
 	function me(e, t) {
 		switch (ue(fe, t), ue(q, e), ue(de, null), t.nodeType) {
 			case 9:
@@ -874,7 +874,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		t !== n && (ue(q, e), ue(de, n));
 	}
 	function ge(e) {
-		q.current === e && (le(de), le(q)), pe.current === e && (le(pe), y5._currentValue = W);
+		q.current === e && (le(de), le(q)), pe.current === e && (le(pe), y5._currentValue = ce);
 	}
 	var _e, ve;
 	function ye(e) {
@@ -2306,7 +2306,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	function ru(e) {
 		xl === null ? xl = [e] : xl.push(e);
 	}
-	var iu = ce(null), au = null, ou = null;
+	var iu = K(null), au = null, ou = null;
 	function su(e, t, n) {
 		ue(iu, t._currentValue), t._currentValue = n;
 	}
@@ -2502,7 +2502,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		ad !== null && ad(e, t);
 	};
-	var od = ce(null);
+	var od = K(null);
 	function sd() {
 		var e = od.current;
 		return e === null ? yy.pooledCache : e;
@@ -2914,7 +2914,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		var n = e.callbacks;
 		if (n !== null) for (e.callbacks = null, e = 0; e < n.length; e++) ff(n[e], t);
 	}
-	var mf = ce(null), hf = ce(0);
+	var mf = K(null), hf = K(0);
 	function gf(e, t) {
 		e = e2, ue(hf, e), ue(mf, t), e2 = e | t.baseLanes;
 	}
@@ -2924,7 +2924,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	function vf() {
 		e2 = hf.current, le(mf), le(hf);
 	}
-	var yf = ce(null), bf = null;
+	var yf = K(null), bf = null;
 	function xf(e) {
 		var t = e.alternate;
 		ue(Ef, Ef.current & 1), ue(yf, e), bf === null && (t === null || mf.current !== null || t.memoizedState !== null) && (bf = e);
@@ -2941,7 +2941,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	function Tf(e) {
 		le(yf), bf === e && (bf = null), le(Ef);
 	}
-	var Ef = ce(0);
+	var Ef = K(0);
 	function X(e, t) {
 		ue(yf, yf.current), ue(Ef, t);
 	}
@@ -3488,7 +3488,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	function hh() {}
 	function gh(e, t, n, r) {
 		if (e.tag !== 5) throw Error(s(476));
-		mh(e, _h(e).queue, t, W, n === null ? hh : function() {
+		mh(e, _h(e).queue, t, ce, n === null ? hh : function() {
 			return vh(e), n(r);
 		});
 	}
@@ -3496,15 +3496,15 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		var t = e.memoizedState;
 		if (t !== null) return t;
 		t = {
-			memoizedState: W,
-			baseState: W,
+			memoizedState: ce,
+			baseState: ce,
 			baseQueue: null,
 			queue: {
 				pending: null,
 				lanes: 0,
 				dispatch: null,
 				lastRenderedReducer: em,
-				lastRenderedState: W
+				lastRenderedState: ce
 			},
 			next: null
 		};
@@ -8515,8 +8515,8 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		$$typeof: P,
 		Provider: null,
 		Consumer: null,
-		_currentValue: W,
-		_currentValue2: W,
+		_currentValue: ce,
+		_currentValue2: ce,
 		_threadCount: 0
 	};
 	function b5(e, t, n, r, i, a, o, s, c) {
@@ -9358,7 +9358,7 @@ var se = C(oe), H = {
 	}]]
 };
 H.node;
-var U = C(H), W = {
+var U = C(H), ce = {
 	name: "circle-check",
 	size: 24,
 	node: [["circle", {
@@ -9372,8 +9372,8 @@ var U = C(H), W = {
 	}]],
 	aliases: ["check-circle-2"]
 };
-W.node;
-var G = C(W), K = {
+ce.node;
+var W = C(ce), G = {
 	name: "circle-exclamation-point",
 	size: 24,
 	node: [
@@ -9400,8 +9400,8 @@ var G = C(W), K = {
 	],
 	aliases: ["alert-circle", "circle-alert"]
 };
-K.node;
-var ce = C(K), le = {
+G.node;
+var K = C(G), le = {
 	name: "circle-x",
 	size: 24,
 	node: [
@@ -11935,7 +11935,7 @@ function wo({ t: e, data: t, flowerStatuses: n, activeFloor: r, onExportBackup: 
 			s.kind === "success" && /* @__PURE__ */ Y.jsxs("div", {
 				className: "fm-backup-banner fm-backup-banner-ok",
 				role: "status",
-				children: [/* @__PURE__ */ Y.jsx(G, {
+				children: [/* @__PURE__ */ Y.jsx(W, {
 					size: 15,
 					"aria-hidden": "true"
 				}), /* @__PURE__ */ Y.jsx("span", { children: e("backup.exportSuccess", { filename: s.filename }) })]
@@ -12331,7 +12331,7 @@ function is({ t: e, onImportBackup: t, onImportApplied: n, onDone: r }) {
 					/* @__PURE__ */ Y.jsxs("div", {
 						className: "fm-backup-banner fm-backup-banner-ok",
 						role: "status",
-						children: [/* @__PURE__ */ Y.jsx(G, {
+						children: [/* @__PURE__ */ Y.jsx(W, {
 							size: 16,
 							"aria-hidden": "true"
 						}), /* @__PURE__ */ Y.jsx("span", { children: e("backup.importSuccess", { filename: i.fileName }) })]
@@ -22491,7 +22491,7 @@ function r5(e, t, n, r, i, a) {
 				let e = s.getVertexShaderStage(i), t = s.getFragmentShaderStage(i);
 				s.update(i, e, t), k = e.id, A = t.id;
 			}
-			let j = e.getRenderTarget(), M = e.state.buffers.depth.getReversed(), N = m.isInstancedMesh === !0, P = m.isBatchedMesh === !0, F = !!i.map, I = !!i.matcap, L = !!x, R = L && x.isPMREMTexture === !0, z = !!i.aoMap, ee = !!i.lightMap, B = !!i.bumpMap && i.wireframe === !1, te = !!i.normalMap, V = !!i.displacementMap, ne = !!i.emissiveMap, re = !!i.metalnessMap, ie = !!i.roughnessMap, ae = i.anisotropy > 0, oe = i.clearcoat > 0, se = i.diffuseRoughness > 0, H = i.dispersion > 0, U = i.retroreflectivity > 0, W = i.iridescence > 0, G = i.sheen > 0, K = i.transmission > 0, ce = ae && !!i.anisotropyMap, le = oe && !!i.clearcoatMap, ue = oe && !!i.clearcoatNormalMap, de = oe && !!i.clearcoatRoughnessMap, q = se && !!i.diffuseRoughnessMap, fe = W && !!i.iridescenceMap, pe = W && !!i.iridescenceThicknessMap, me = G && !!i.sheenColorMap, J = G && !!i.sheenRoughnessMap, he = !!i.specularMap, ge = !!i.specularColorMap, _e = !!i.specularIntensityMap, ve = K && !!i.transmissionMap, ye = K && !!i.thicknessMap, be = !!i.gradientMap, xe = !!i.alphaMap, Se = i.alphaTest > 0, Ce = !!i.alphaHash, we = !!i.extensions, Te = 0;
+			let j = e.getRenderTarget(), M = e.state.buffers.depth.getReversed(), N = m.isInstancedMesh === !0, P = m.isBatchedMesh === !0, F = !!i.map, I = !!i.matcap, L = !!x, R = L && x.isPMREMTexture === !0, z = !!i.aoMap, ee = !!i.lightMap, B = !!i.bumpMap && i.wireframe === !1, te = !!i.normalMap, V = !!i.displacementMap, ne = !!i.emissiveMap, re = !!i.metalnessMap, ie = !!i.roughnessMap, ae = i.anisotropy > 0, oe = i.clearcoat > 0, se = i.diffuseRoughness > 0, H = i.dispersion > 0, U = i.retroreflectivity > 0, ce = i.iridescence > 0, W = i.sheen > 0, G = i.transmission > 0, K = ae && !!i.anisotropyMap, le = oe && !!i.clearcoatMap, ue = oe && !!i.clearcoatNormalMap, de = oe && !!i.clearcoatRoughnessMap, q = se && !!i.diffuseRoughnessMap, fe = ce && !!i.iridescenceMap, pe = ce && !!i.iridescenceThicknessMap, me = W && !!i.sheenColorMap, J = W && !!i.sheenRoughnessMap, he = !!i.specularMap, ge = !!i.specularColorMap, _e = !!i.specularIntensityMap, ve = G && !!i.transmissionMap, ye = G && !!i.thicknessMap, be = !!i.gradientMap, xe = !!i.alphaMap, Se = i.alphaTest > 0, Ce = !!i.alphaHash, we = !!i.extensions, Te = 0;
 			i.toneMapped && (j === null || j.isXRRenderTarget === !0) && (Te = e.toneMapping);
 			let Ee = R ? x.isCompressedCubeTexture ? x.image[0].mipmaps : x.mipmaps : null, et = {
 				shaderID: S,
@@ -22531,7 +22531,7 @@ function r5(e, t, n, r, i, a) {
 				metalnessMap: re,
 				roughnessMap: ie,
 				anisotropy: ae,
-				anisotropyMap: ce,
+				anisotropyMap: K,
 				clearcoat: oe,
 				clearcoatMap: le,
 				clearcoatNormalMap: ue,
@@ -22540,16 +22540,16 @@ function r5(e, t, n, r, i, a) {
 				diffuseRoughnessMap: q,
 				dispersion: H,
 				retroreflection: U,
-				iridescence: W,
+				iridescence: ce,
 				iridescenceMap: fe,
 				iridescenceThicknessMap: pe,
-				sheen: G,
+				sheen: W,
 				sheenColorMap: me,
 				sheenRoughnessMap: J,
 				specularMap: he,
 				specularColorMap: ge,
 				specularIntensityMap: _e,
-				transmission: K,
+				transmission: G,
 				transmissionMap: ve,
 				thicknessMap: ye,
 				gradientMap: be,
@@ -22567,7 +22567,7 @@ function r5(e, t, n, r, i, a) {
 				emissiveMapUv: ne && p(i.emissiveMap.channel),
 				metalnessMapUv: re && p(i.metalnessMap.channel),
 				roughnessMapUv: ie && p(i.roughnessMap.channel),
-				anisotropyMapUv: ce && p(i.anisotropyMap.channel),
+				anisotropyMapUv: K && p(i.anisotropyMap.channel),
 				clearcoatMapUv: le && p(i.clearcoatMap.channel),
 				clearcoatNormalMapUv: ue && p(i.clearcoatNormalMap.channel),
 				clearcoatRoughnessMapUv: de && p(i.clearcoatRoughnessMap.channel),
@@ -23525,7 +23525,7 @@ function T5(e, t, n, r, i, a, o) {
 		return g ? new OffscreenCanvas(e, t) : nf("canvas");
 	}
 	function v(e, t, n) {
-		let r = 1, i = ce(e);
+		let r = 1, i = K(e);
 		if ((i.width > n || i.height > n) && (r = n / Math.max(i.width, i.height)), r < 1) {
 			if (typeof HTMLImageElement < "u" && e instanceof HTMLImageElement || typeof HTMLCanvasElement < "u" && e instanceof HTMLCanvasElement || typeof ImageBitmap < "u" && e instanceof ImageBitmap || typeof VideoFrame < "u" && e instanceof VideoFrame) {
 				let n = Math.floor(r * i.width), a = Math.floor(r * i.height);
@@ -23732,7 +23732,7 @@ function T5(e, t, n, r, i, a, o) {
 			}
 			n.pixelStorei(e.UNPACK_ALIGNMENT, o.unpackAlignment);
 			let t = v(o.image, !1, i.maxTextureSize);
-			t = K(o, t);
+			t = G(o, t);
 			let r = a.convert(o.format, o.colorSpace), p = a.convert(o.type), m = S(o.internalFormat, r, p, o.normalized, o.colorSpace, o.isVideoTexture);
 			B(c, o);
 			let h, g = o.mipmaps, _ = o.isVideoTexture !== !0, x = f.__version === void 0 || l === !0, T = u.dataReady, E = w(o, t);
@@ -23807,14 +23807,14 @@ function T5(e, t, n, r, i, a, o) {
 				}
 			} else if (g.length > 0) {
 				if (_ && x) {
-					let t = ce(g[0]);
+					let t = K(g[0]);
 					n.texStorage2D(e.TEXTURE_2D, E, m, t.width, t.height);
 				}
 				for (let t = 0, i = g.length; t < i; t++) h = g[t], _ ? T && n.texSubImage2D(e.TEXTURE_2D, t, 0, 0, r, p, h) : n.texImage2D(e.TEXTURE_2D, t, m, r, p, h);
 				o.generateMipmaps = !1;
 			} else if (_) {
 				if (x) {
-					let r = ce(t);
+					let r = K(t);
 					n.texStorage2D(e.TEXTURE_2D, E, m, r.width, r.height);
 				}
 				T && n.texSubImage2D(e.TEXTURE_2D, 0, 0, 0, r, p, t);
@@ -23833,7 +23833,7 @@ function T5(e, t, n, r, i, a, o) {
 			let t = sp.getPrimaries(sp.workingColorSpace), r = o.colorSpace === "" ? null : sp.getPrimaries(o.colorSpace), d = o.colorSpace === "" || t === r ? e.NONE : e.BROWSER_DEFAULT_WEBGL;
 			n.pixelStorei(e.UNPACK_FLIP_Y_WEBGL, o.flipY), n.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL, o.premultiplyAlpha), n.pixelStorei(e.UNPACK_ALIGNMENT, o.unpackAlignment), n.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL, d);
 			let f = o.isCompressedTexture || o.image[0].isCompressedTexture, p = o.image[0] && o.image[0].isDataTexture, m = [];
-			for (let e = 0; e < 6; e++) !f && !p ? m[e] = v(o.image[e], !0, i.maxCubemapSize) : m[e] = p ? o.image[e].image : o.image[e], m[e] = K(o, m[e]);
+			for (let e = 0; e < 6; e++) !f && !p ? m[e] = v(o.image[e], !0, i.maxCubemapSize) : m[e] = p ? o.image[e].image : o.image[e], m[e] = G(o, m[e]);
 			let h = m[0], g = a.convert(o.format, o.colorSpace), _ = a.convert(o.type), x = S(o.internalFormat, g, _, o.normalized, o.colorSpace), T = o.isVideoTexture !== !0, E = u.__version === void 0 || c === !0, D = l.dataReady, O = w(o, h), k;
 			if (B(e.TEXTURE_CUBE_MAP, o), o.isDepthTexture) {
 				if (x = C(o.format === wl, o.type), E) {
@@ -23852,7 +23852,7 @@ function T5(e, t, n, r, i, a, o) {
 			} else {
 				if (k = o.mipmaps, T && E) {
 					k.length > 0 && O++;
-					let t = ce(m[0]);
+					let t = K(m[0]);
 					n.texStorage2D(e.TEXTURE_CUBE_MAP, O, x, t.width, t.height);
 				}
 				for (let t = 0; t < 6; t++) if (p) {
@@ -23879,17 +23879,17 @@ function T5(e, t, n, r, i, a, o) {
 			let t = Math.max(1, i.width >> u), r = Math.max(1, i.height >> u);
 			l === e.TEXTURE_3D || l === e.TEXTURE_2D_ARRAY ? n.texImage3D(l, u, p, t, r, i.depth, 0, d, f, null) : n.texImage2D(l, u, p, t, r, 0, d, f, null);
 		}
-		n.bindFramebuffer(e.FRAMEBUFFER, t), G(i) ? s.framebufferTexture2DMultisampleEXT(e.FRAMEBUFFER, c, l, h.__webglTexture, 0, W(i)) : (l === e.TEXTURE_2D || l >= e.TEXTURE_CUBE_MAP_POSITIVE_X && l <= e.TEXTURE_CUBE_MAP_NEGATIVE_Z) && e.framebufferTexture2D(e.FRAMEBUFFER, c, l, h.__webglTexture, u), n.bindFramebuffer(e.FRAMEBUFFER, null);
+		n.bindFramebuffer(e.FRAMEBUFFER, t), W(i) ? s.framebufferTexture2DMultisampleEXT(e.FRAMEBUFFER, c, l, h.__webglTexture, 0, ce(i)) : (l === e.TEXTURE_2D || l >= e.TEXTURE_CUBE_MAP_POSITIVE_X && l <= e.TEXTURE_CUBE_MAP_NEGATIVE_Z) && e.framebufferTexture2D(e.FRAMEBUFFER, c, l, h.__webglTexture, u), n.bindFramebuffer(e.FRAMEBUFFER, null);
 	}
 	function oe(t, n, r) {
 		if (e.bindRenderbuffer(e.RENDERBUFFER, t), n.depthBuffer) {
 			let i = n.depthTexture, a = i && i.isDepthTexture ? i.type : null, o = C(n.stencilBuffer, a), c = n.stencilBuffer ? e.DEPTH_STENCIL_ATTACHMENT : e.DEPTH_ATTACHMENT;
-			G(n) ? s.renderbufferStorageMultisampleEXT(e.RENDERBUFFER, W(n), o, n.width, n.height) : r ? e.renderbufferStorageMultisample(e.RENDERBUFFER, W(n), o, n.width, n.height) : e.renderbufferStorage(e.RENDERBUFFER, o, n.width, n.height), e.framebufferRenderbuffer(e.FRAMEBUFFER, c, e.RENDERBUFFER, t);
+			W(n) ? s.renderbufferStorageMultisampleEXT(e.RENDERBUFFER, ce(n), o, n.width, n.height) : r ? e.renderbufferStorageMultisample(e.RENDERBUFFER, ce(n), o, n.width, n.height) : e.renderbufferStorage(e.RENDERBUFFER, o, n.width, n.height), e.framebufferRenderbuffer(e.FRAMEBUFFER, c, e.RENDERBUFFER, t);
 		} else {
 			let t = n.textures;
 			for (let i = 0; i < t.length; i++) {
 				let o = t[i], c = a.convert(o.format, o.colorSpace), l = a.convert(o.type), u = S(o.internalFormat, c, l, o.normalized, o.colorSpace);
-				G(n) ? s.renderbufferStorageMultisampleEXT(e.RENDERBUFFER, W(n), u, n.width, n.height) : r ? e.renderbufferStorageMultisample(e.RENDERBUFFER, W(n), u, n.width, n.height) : e.renderbufferStorage(e.RENDERBUFFER, u, n.width, n.height);
+				W(n) ? s.renderbufferStorageMultisampleEXT(e.RENDERBUFFER, ce(n), u, n.width, n.height) : r ? e.renderbufferStorageMultisample(e.RENDERBUFFER, ce(n), u, n.width, n.height) : e.renderbufferStorage(e.RENDERBUFFER, u, n.width, n.height);
 			}
 		}
 		e.bindRenderbuffer(e.RENDERBUFFER, null);
@@ -23901,9 +23901,9 @@ function T5(e, t, n, r, i, a, o) {
 		c.__renderTarget = i;
 		let l = o ? i.depthTexture.image[0] : i.depthTexture.image;
 		c.__webglTexture && l.width === i.width && l.height === i.height || (l.width = i.width, l.height = i.height, i.depthTexture.needsUpdate = !0), o ? L(i.depthTexture, 0) : I(i.depthTexture, 0);
-		let u = c.__webglTexture, d = W(i), f = o ? e.TEXTURE_CUBE_MAP_POSITIVE_X + a : e.TEXTURE_2D, p = i.depthTexture.format === 1027 ? e.DEPTH_STENCIL_ATTACHMENT : e.DEPTH_ATTACHMENT;
-		if (i.depthTexture.format === 1026) G(i) ? s.framebufferTexture2DMultisampleEXT(e.FRAMEBUFFER, p, f, u, 0, d) : e.framebufferTexture2D(e.FRAMEBUFFER, p, f, u, 0);
-		else if (i.depthTexture.format === 1027) G(i) ? s.framebufferTexture2DMultisampleEXT(e.FRAMEBUFFER, p, f, u, 0, d) : e.framebufferTexture2D(e.FRAMEBUFFER, p, f, u, 0);
+		let u = c.__webglTexture, d = ce(i), f = o ? e.TEXTURE_CUBE_MAP_POSITIVE_X + a : e.TEXTURE_2D, p = i.depthTexture.format === 1027 ? e.DEPTH_STENCIL_ATTACHMENT : e.DEPTH_ATTACHMENT;
+		if (i.depthTexture.format === 1026) W(i) ? s.framebufferTexture2DMultisampleEXT(e.FRAMEBUFFER, p, f, u, 0, d) : e.framebufferTexture2D(e.FRAMEBUFFER, p, f, u, 0);
+		else if (i.depthTexture.format === 1027) W(i) ? s.framebufferTexture2DMultisampleEXT(e.FRAMEBUFFER, p, f, u, 0, d) : e.framebufferTexture2D(e.FRAMEBUFFER, p, f, u, 0);
 		else throw Error("THREE.WebGLTextures: Unknown depthTexture format.");
 	}
 	function H(t) {
@@ -23936,18 +23936,18 @@ function T5(e, t, n, r, i, a, o) {
 		n.bindFramebuffer(e.FRAMEBUFFER, null);
 	}
 	let U = [];
-	function W(e) {
+	function ce(e) {
 		return Math.min(i.maxSamples, e.samples);
 	}
-	function G(e) {
+	function W(e) {
 		let n = r.get(e);
 		return e.samples > 0 && t.has("WEBGL_multisampled_render_to_texture") === !0 && n.__useRenderToTexture !== !1;
 	}
-	function K(e, t) {
+	function G(e, t) {
 		let n = e.colorSpace, r = e.format, i = e.type;
 		return e.isCompressedTexture === !0 || e.isVideoTexture === !0 || n !== "srgb-linear" && n !== "" && (sp.getTransfer(n) === "srgb" ? (r !== 1023 || i !== 1009) && cf("WebGLTextures: sRGB encoded textures have to use RGBAFormat and UnsignedByteType.") : lf("WebGLTextures: Unsupported texture color space:", n)), t;
 	}
-	function ce(e) {
+	function K(e) {
 		return typeof HTMLImageElement < "u" && e instanceof HTMLImageElement ? (l.width = e.naturalWidth || e.width, l.height = e.naturalHeight || e.height) : typeof VideoFrame < "u" && e instanceof VideoFrame ? (l.width = e.displayWidth, l.height = e.displayHeight) : (l.width = e.width, l.height = e.height), l;
 	}
 	this.allocateTextureUnit = function() {
@@ -23987,12 +23987,12 @@ function T5(e, t, n, r, i, a, o) {
 				let n = r.get(l[t]);
 				n.__webglTexture === void 0 && (n.__webglTexture = e.createTexture(), o.memory.textures++);
 			}
-			if (t.samples > 0 && G(t) === !1) {
+			if (t.samples > 0 && W(t) === !1) {
 				s.__webglMultisampledFramebuffer = e.createFramebuffer(), s.__webglColorRenderbuffer = [], n.bindFramebuffer(e.FRAMEBUFFER, s.__webglMultisampledFramebuffer);
 				for (let n = 0; n < l.length; n++) {
 					let r = l[n];
 					s.__webglColorRenderbuffer[n] = e.createRenderbuffer(), e.bindRenderbuffer(e.RENDERBUFFER, s.__webglColorRenderbuffer[n]);
-					let i = a.convert(r.format, r.colorSpace), o = a.convert(r.type), c = S(r.internalFormat, i, o, r.normalized, r.colorSpace, t.isXRRenderTarget === !0), u = W(t);
+					let i = a.convert(r.format, r.colorSpace), o = a.convert(r.type), c = S(r.internalFormat, i, o, r.normalized, r.colorSpace, t.isXRRenderTarget === !0), u = ce(t);
 					e.renderbufferStorageMultisample(e.RENDERBUFFER, u, c, t.width, t.height), e.framebufferRenderbuffer(e.FRAMEBUFFER, e.COLOR_ATTACHMENT0 + n, e.RENDERBUFFER, s.__webglColorRenderbuffer[n]);
 				}
 				e.bindRenderbuffer(e.RENDERBUFFER, null), t.depthBuffer && (s.__webglDepthRenderbuffer = e.createRenderbuffer(), oe(s.__webglDepthRenderbuffer, t, !0)), n.bindFramebuffer(e.FRAMEBUFFER, null);
@@ -24027,7 +24027,7 @@ function T5(e, t, n, r, i, a, o) {
 		}
 	}, this.updateMultisampleRenderTarget = function(t) {
 		if (t.samples > 0) {
-			if (G(t) === !1) {
+			if (W(t) === !1) {
 				let i = t.textures, a = t.width, o = t.height, s = e.COLOR_BUFFER_BIT, l = t.stencilBuffer ? e.DEPTH_STENCIL_ATTACHMENT : e.DEPTH_ATTACHMENT, u = r.get(t), d = i.length > 1;
 				if (d) for (let t = 0; t < i.length; t++) n.bindFramebuffer(e.FRAMEBUFFER, u.__webglMultisampledFramebuffer), e.framebufferRenderbuffer(e.FRAMEBUFFER, e.COLOR_ATTACHMENT0 + t, e.RENDERBUFFER, null), n.bindFramebuffer(e.FRAMEBUFFER, u.__webglFramebuffer), e.framebufferTexture2D(e.DRAW_FRAMEBUFFER, e.COLOR_ATTACHMENT0 + t, e.TEXTURE_2D, null, 0);
 				n.bindFramebuffer(e.READ_FRAMEBUFFER, u.__webglMultisampledFramebuffer), t.texture.mipmaps.length > 0 ? n.bindFramebuffer(e.DRAW_FRAMEBUFFER, u.__webglFramebuffer[0]) : n.bindFramebuffer(e.DRAW_FRAMEBUFFER, u.__webglFramebuffer);
@@ -24050,7 +24050,7 @@ function T5(e, t, n, r, i, a, o) {
 				e.invalidateFramebuffer(e.DRAW_FRAMEBUFFER, [n]);
 			}
 		}
-	}, this.setupDepthRenderbuffer = H, this.setupFrameBufferTexture = ae, this.useMultisampledRTT = G, this.dispose = function() {
+	}, this.setupDepthRenderbuffer = H, this.setupFrameBufferTexture = ae, this.useMultisampledRTT = W, this.dispose = function() {
 		for (let e of m) {
 			let t = e.deref();
 			t !== void 0 && (t.isRenderTarget === !0 ? A(t) : k(t));
@@ -25085,7 +25085,7 @@ var d7 = class {
 		}, this.autoClear = !0, this.autoClearColor = !0, this.autoClearDepth = !0, this.autoClearStencil = !0, this.sortObjects = !0, this.clippingPlanes = [], this.localClippingEnabled = !1, this.toneMapping = 0, this.toneMappingExposure = 1, this.transmissionResolutionScale = 1;
 		let T = this, E = !1, D = null, O = null, k = null, A = null;
 		this._outputColorSpace = bd;
-		let j = 0, M = 0, N = null, P = -1, F = null, I = new vp(), L = new vp(), R = null, z = new ih(0), ee = 0, B = t.width, te = t.height, V = 1, ne = null, re = null, ie = new vp(0, 0, B, te), ae = new vp(0, 0, B, te), oe = !1, se = new i1(), H = new o1(), U = !1, W = !1, G = new Cp(), K = new Z(), ce = new vp(), le = {
+		let j = 0, M = 0, N = null, P = -1, F = null, I = new vp(), L = new vp(), R = null, z = new ih(0), ee = 0, B = t.width, te = t.height, V = 1, ne = null, re = null, ie = new vp(0, 0, B, te), ae = new vp(0, 0, B, te), oe = !1, se = new i1(), H = new o1(), U = !1, ce = !1, W = new Cp(), G = new Z(), K = new vp(), le = {
 			background: null,
 			fog: null,
 			environment: null,
@@ -25270,7 +25270,7 @@ var d7 = class {
 				e.isLight && e.layers.test(t.layers) && (x.pushLight(e), e.castShadow && x.pushShadow(e));
 			}), e !== n && e.traverseVisible(function(e) {
 				e.isLight && e.layers.test(t.layers) && (x.pushLight(e), e.castShadow && x.pushShadow(e));
-			}), x.setupLights(), D !== null && D.updateLights(x.state.lightsArray), W = this.localClippingEnabled, (U = Ee.init(this.clippingPlanes, W)) === !0 && Ee.setGlobalState(this.clippingPlanes, t), D !== null && et.render(x.state.shadowsArray, n, t);
+			}), x.setupLights(), D !== null && D.updateLights(x.state.lightsArray), ce = this.localClippingEnabled, (U = Ee.init(this.clippingPlanes, ce)) === !0 && Ee.setGlobalState(this.clippingPlanes, t), D !== null && et.render(x.state.shadowsArray, n, t);
 			let r = /* @__PURE__ */ new Set();
 			return e.traverse(function(e) {
 				if (!(e.isMesh || e.isPoints || e.isLine || e.isSprite)) return;
@@ -25315,7 +25315,7 @@ var d7 = class {
 			if (E === !0) return;
 			D !== null && D.renderStart(e, t);
 			let n = lt.enabled === !0 && lt.isPresenting === !0, r = w !== null && (N === null || n) && w.begin(T, N);
-			if (e.matrixWorldAutoUpdate === !0 && e.updateMatrixWorld(), t.parent === null && t.matrixWorldAutoUpdate === !0 && t.updateMatrixWorld(), lt.enabled === !0 && lt.isPresenting === !0 && (w === null || w.isCompositing() === !1) && (lt.cameraAutoUpdate === !0 && lt.updateCamera(t), t = lt.getCamera()), e.isScene === !0 && e.onBeforeRender(T, e, t, N), x = Te.get(e, C.length), x.init(t), x.state.textureUnits = _e.getTextureUnits(), C.push(x), G.multiplyMatrices(t.projectionMatrix, t.matrixWorldInverse), t.isArrayCamera ? H.setFromArrayCamera(t) : se.setFromProjectionMatrix(G, Ed, t.reversedDepth), W = this.localClippingEnabled, U = Ee.init(this.clippingPlanes, W), b = we.get(e, S.length), b.init(), S.push(b), this.info.render.frame++, lt.enabled === !0 && lt.isPresenting === !0) {
+			if (e.matrixWorldAutoUpdate === !0 && e.updateMatrixWorld(), t.parent === null && t.matrixWorldAutoUpdate === !0 && t.updateMatrixWorld(), lt.enabled === !0 && lt.isPresenting === !0 && (w === null || w.isCompositing() === !1) && (lt.cameraAutoUpdate === !0 && lt.updateCamera(t), t = lt.getCamera()), e.isScene === !0 && e.onBeforeRender(T, e, t, N), x = Te.get(e, C.length), x.init(t), x.state.textureUnits = _e.getTextureUnits(), C.push(x), W.multiplyMatrices(t.projectionMatrix, t.matrixWorldInverse), t.isArrayCamera ? H.setFromArrayCamera(t) : se.setFromProjectionMatrix(W, Ed, t.reversedDepth), ce = this.localClippingEnabled, U = Ee.init(this.clippingPlanes, ce), b = we.get(e, S.length), b.init(), S.push(b), this.info.render.frame++, lt.enabled === !0 && lt.isPresenting === !0) {
 				let e = T.xr.getDepthSensingMesh();
 				e !== null && yt(e, t, -1e400, T.sortObjects);
 			}
@@ -25344,21 +25344,21 @@ var d7 = class {
 				else if (e.isSprite) {
 					let i = t.isArrayCamera ? H : se;
 					if (!e.frustumCulled || e.intersectsFrustum(i)) {
-						r && ce.setFromMatrixPosition(e.matrixWorld).applyMatrix4(G);
+						r && K.setFromMatrixPosition(e.matrixWorld).applyMatrix4(W);
 						let i = xe.update(e), a = e.material;
-						a.visible && b.push(e, i, a, n, ce.z, null, t);
+						a.visible && b.push(e, i, a, n, K.z, null, t);
 					}
 				} else if (e.isMesh || e.isLine || e.isPoints) {
 					let i = t.isArrayCamera ? H : se;
 					if (!e.frustumCulled || e.intersectsFrustum(i)) {
 						let i = xe.update(e), a = e.material;
-						if (r && (e.boundingSphere === void 0 ? (i.boundingSphere === null && i.computeBoundingSphere(), ce.copy(i.boundingSphere.center)) : (e.boundingSphere === null && e.computeBoundingSphere(), ce.copy(e.boundingSphere.center)), ce.applyMatrix4(e.matrixWorld).applyMatrix4(G)), Array.isArray(a)) {
+						if (r && (e.boundingSphere === void 0 ? (i.boundingSphere === null && i.computeBoundingSphere(), K.copy(i.boundingSphere.center)) : (e.boundingSphere === null && e.computeBoundingSphere(), K.copy(e.boundingSphere.center)), K.applyMatrix4(e.matrixWorld).applyMatrix4(W)), Array.isArray(a)) {
 							let r = i.groups;
 							for (let o = 0, s = r.length; o < s; o++) {
 								let s = r[o], c = a[s.materialIndex];
-								c && c.visible && b.push(e, i, c, n, ce.z, s, t);
+								c && c.visible && b.push(e, i, c, n, K.z, s, t);
 							}
-						} else a.visible && b.push(e, i, a, n, ce.z, null, t);
+						} else a.visible && b.push(e, i, a, n, K.z, null, t);
 					}
 				}
 			}
@@ -25454,7 +25454,7 @@ var d7 = class {
 			let a = t.fog, o = r.isMeshStandardMaterial || r.isMeshLambertMaterial || r.isMeshPhongMaterial ? t.environment : null, s = N === null ? T.outputColorSpace : N.isXRRenderTarget === !0 ? N.texture.colorSpace : sp.workingColorSpace, c = r.isMeshStandardMaterial || r.isMeshLambertMaterial && !r.envMap || r.isMeshPhongMaterial && !r.envMap, l = ve.get(r.envMap || o, c), u = r.vertexColors === !0 && !!n.attributes.color && n.attributes.color.itemSize === 4, d = !!n.attributes.tangent && (!!r.normalMap || r.anisotropy > 0), f = !!n.morphAttributes.position, p = !!n.morphAttributes.normal, m = !!n.morphAttributes.color, h = 0;
 			r.toneMapped && (N === null || N.isXRRenderTarget === !0) && (h = T.toneMapping);
 			let g = n.morphAttributes.position || n.morphAttributes.normal || n.morphAttributes.color, _ = g === void 0 ? 0 : g.length, v = ge.get(r), b = x.state.lights;
-			if (U === !0 && (W === !0 || e !== F)) {
+			if (U === !0 && (ce === !0 || e !== F)) {
 				let t = e === F && r.id === P;
 				Ee.setState(r, e, t);
 			}
@@ -25466,7 +25466,7 @@ var d7 = class {
 			if (J.useProgram(w.program) && (k = O = E = !0), r.id !== P && (P = r.id, O = !0), E || F !== e) {
 				J.buffers.depth.getReversed() && e.reversedDepth !== !0 && (e._reversedDepth = !0, e.updateProjectionMatrix()), A.setValue(q, "projectionMatrix", e.projectionMatrix), A.setValue(q, "viewMatrix", e.matrixWorldInverse);
 				let t = A.map.cameraPosition;
-				t !== void 0 && t.setValue(q, K.setFromMatrixPosition(e.matrixWorld)), me.logarithmicDepthBuffer && A.setValue(q, "logDepthBufFC", 2 / (Math.log(e.far + 1) / Math.LN2)), (r.isMeshPhongMaterial || r.isMeshToonMaterial || r.isMeshLambertMaterial || r.isMeshBasicMaterial || r.isMeshStandardMaterial || r.isShaderMaterial) && A.setValue(q, "isOrthographic", e.isOrthographicCamera === !0), F !== e && (F = e, k = O = !0);
+				t !== void 0 && t.setValue(q, G.setFromMatrixPosition(e.matrixWorld)), me.logarithmicDepthBuffer && A.setValue(q, "logDepthBufFC", 2 / (Math.log(e.far + 1) / Math.LN2)), (r.isMeshPhongMaterial || r.isMeshToonMaterial || r.isMeshLambertMaterial || r.isMeshBasicMaterial || r.isMeshStandardMaterial || r.isShaderMaterial) && A.setValue(q, "isOrthographic", e.isOrthographicCamera === !0), F !== e && (F = e, k = O = !0);
 			}
 			if (v.needsLights && (b.state.sunShadowMap.length > 0 && A.setValue(q, "sunShadowMap", b.state.sunShadowMap, _e), b.state.directionalShadowMap.length > 0 && A.setValue(q, "directionalShadowMap", b.state.directionalShadowMap, _e), b.state.spotShadowMap.length > 0 && A.setValue(q, "spotShadowMap", b.state.spotShadowMap, _e), b.state.pointShadowMap.length > 0 && A.setValue(q, "pointShadowMap", b.state.pointShadowMap, _e)), i.isSkinnedMesh) {
 				A.setOptional(q, i, "bindMatrix"), A.setOptional(q, i, "bindMatrixInverse");
@@ -27042,14 +27042,14 @@ function vC(e, t, n) {
 		});
 		case "finished": return /* @__PURE__ */ Y.jsxs("span", {
 			className: "fm-ai-status-pill fm-ai-status-finished",
-			children: [/* @__PURE__ */ Y.jsx(G, {
+			children: [/* @__PURE__ */ Y.jsx(W, {
 				size: 13,
 				"aria-hidden": "true"
 			}), n(t ? "plant.flowerAi.statusReady" : "plant.flowerAi.statusFinished")]
 		});
 		case "error": return /* @__PURE__ */ Y.jsxs("span", {
 			className: "fm-ai-status-pill fm-ai-status-error",
-			children: [/* @__PURE__ */ Y.jsx(ce, {
+			children: [/* @__PURE__ */ Y.jsx(K, {
 				size: 13,
 				"aria-hidden": "true"
 			}), n("plant.flowerAi.statusFailed")]
@@ -27219,7 +27219,7 @@ function yC({ flower: e, result: t, selection: n, saving: r, saveError: i, t: a,
 			i && /* @__PURE__ */ Y.jsxs("div", {
 				className: "fm-ai-error-box",
 				role: "alert",
-				children: [/* @__PURE__ */ Y.jsx(ce, {
+				children: [/* @__PURE__ */ Y.jsx(K, {
 					size: 16,
 					"aria-hidden": "true"
 				}), /* @__PURE__ */ Y.jsxs("div", { children: [/* @__PURE__ */ Y.jsx("strong", { children: a("plant.flowerAi.saveError") }), /* @__PURE__ */ Y.jsx("p", { children: i })] })]
@@ -27294,7 +27294,7 @@ function bC({ item: e, flower: t, locationLabel: n, thumbUrl: r, saving: i, save
 						children: /* @__PURE__ */ Y.jsxs("div", {
 							className: "fm-ai-error-box",
 							role: "alert",
-							children: [/* @__PURE__ */ Y.jsx(ce, {
+							children: [/* @__PURE__ */ Y.jsx(K, {
 								size: 16,
 								"aria-hidden": "true"
 							}), /* @__PURE__ */ Y.jsxs("div", { children: [/* @__PURE__ */ Y.jsx("strong", { children: o("plant.flowerAi.errorTitle") }), /* @__PURE__ */ Y.jsx("p", { children: f.message })] })]
@@ -27529,7 +27529,7 @@ function wC({ flowerIds: e, source: t, flowers: n, floors: r, language: i, t: a,
 		s,
 		L,
 		R
-	]), W = nC(d), G = h ? d.items.find((e) => e.flowerId === h) ?? null : null, K = h ? n[h] ?? I.current[h] ?? null : null, ce = K ? SC(K) : null;
+	]), ce = nC(d), W = h ? d.items.find((e) => e.flowerId === h) ?? null : null, G = h ? n[h] ?? I.current[h] ?? null : null, K = G ? SC(G) : null;
 	return /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [/* @__PURE__ */ Y.jsx("div", {
 		className: "fm-ai-backdrop",
 		role: "presentation",
@@ -27557,8 +27557,8 @@ function wC({ flowerIds: e, source: t, flowers: n, floors: r, language: i, t: a,
 						}), /* @__PURE__ */ Y.jsx("p", {
 							className: "fm-ai-subtitle",
 							children: a("plant.flowerAi.progressSubtitle", {
-								done: W.done,
-								total: W.total
+								done: ce.done,
+								total: ce.total
 							})
 						})]
 					}), /* @__PURE__ */ Y.jsx("button", {
@@ -27620,14 +27620,14 @@ function wC({ flowerIds: e, source: t, flowers: n, floors: r, language: i, t: a,
 				})
 			]
 		})
-	}), K && G && /* @__PURE__ */ Y.jsx(ss, {
-		flower: K,
-		initialHintName: G.phase.hintName,
-		initialHintSpecies: G.phase.hintSpecies,
-		thumbUrl: ce ? S[ce] : void 0,
+	}), G && W && /* @__PURE__ */ Y.jsx(ss, {
+		flower: G,
+		initialHintName: W.phase.hintName,
+		initialHintSpecies: W.phase.hintSpecies,
+		thumbUrl: K ? S[K] : void 0,
 		t: a,
 		onCancel: () => g(null),
-		onSubmit: (e, t) => se(K.id, e, t)
+		onSubmit: (e, t) => se(G.id, e, t)
 	})] });
 }
 function TC({ t: e, language: t, items: n, defaultExpanded: r = !1, onOpenFlowerDetails: i, onUnwaterFlower: a }) {
@@ -30076,7 +30076,7 @@ function iO({ t: e, floors: t, selectedFloorId: n, flowers: r, placeables: i, ro
 					size: 16,
 					className: "fm-care-health-icon is-warn",
 					"aria-hidden": "true"
-				}) : p.evaluatedCount > 0 ? /* @__PURE__ */ Y.jsx(G, {
+				}) : p.evaluatedCount > 0 ? /* @__PURE__ */ Y.jsx(W, {
 					size: 16,
 					className: "fm-care-health-icon is-ok",
 					"aria-hidden": "true"
@@ -30214,15 +30214,15 @@ function oO({ t: e, language: t, floors: n, selectedFloorId: r, flowers: i, plac
 		o,
 		w,
 		e
-	]), W = y.useRef(!0), K = y.useRef(/* @__PURE__ */ new Set());
-	y.useEffect(() => (W.current = !0, () => {
-		W.current = !1;
+	]), ce = y.useRef(!0), G = y.useRef(/* @__PURE__ */ new Set());
+	y.useEffect(() => (ce.current = !0, () => {
+		ce.current = !1;
 	}), []);
-	let ce = () => {
+	let K = () => {
 		if (!S) return;
 		let e = _w(U, E);
 		e.length !== 0 && S(e, { onClosed: ({ anySaved: e }) => {
-			W.current && D((t) => function(e, t) {
+			ce.current && D((t) => function(e, t) {
 				return t ? /* @__PURE__ */ new Set() : e;
 			}(t, e));
 		} });
@@ -30231,15 +30231,15 @@ function oO({ t: e, language: t, floors: n, selectedFloorId: r, flowers: i, plac
 		let e = [];
 		for (let t of U) for (let n of t.items) {
 			let t = n.flower.photos.length > 0 ? n.flower.photos[n.flower.photos.length - 1] : null;
-			t && !K.current.has(t.id) && (K.current.add(t.id), e.push(t.id));
+			t && !G.current.has(t.id) && (G.current.add(t.id), e.push(t.id));
 		}
 		if (e.length !== 0) for (let t of e) C(t, "thumb").then((e) => {
-			W.current && e && V((n) => n[t] === e ? n : {
+			ce.current && e && V((n) => n[t] === e ? n : {
 				...n,
 				[t]: e
 			});
 		}).catch(() => {
-			K.current.delete(t);
+			G.current.delete(t);
 		});
 	}, [U, C]);
 	let le = async (e) => {
@@ -30297,13 +30297,13 @@ function oO({ t: e, language: t, floors: n, selectedFloorId: r, flowers: i, plac
 			}));
 			try {
 				let n = await h(t);
-				W.current && n.length > 0 && re({
+				ce.current && n.length > 0 && re({
 					kind: "batch_water",
 					groupTitle: e.title,
 					events: n
 				});
 			} finally {
-				W.current && I((t) => {
+				ce.current && I((t) => {
 					let n = { ...t };
 					return delete n[e.key], n;
 				});
@@ -30321,7 +30321,7 @@ function oO({ t: e, language: t, floors: n, selectedFloorId: r, flowers: i, plac
 					flower_id: e.id,
 					care_type: t
 				});
-				W.current && n && re({
+				ce.current && n && re({
 					kind: "care_event",
 					flowerId: e.id,
 					flowerName: e.name,
@@ -30329,7 +30329,7 @@ function oO({ t: e, language: t, floors: n, selectedFloorId: r, flowers: i, plac
 					taskType: t
 				});
 			} finally {
-				W.current && N((e) => {
+				ce.current && N((e) => {
 					let t = { ...e };
 					return delete t[n], t;
 				});
@@ -30339,9 +30339,9 @@ function oO({ t: e, language: t, floors: n, selectedFloorId: r, flowers: i, plac
 		if (L && !z) {
 			ee(!0);
 			try {
-				L.kind === "batch_water" ? await g(L.events) : await v(L.flowerId, L.eventId), W.current && ne();
+				L.kind === "batch_water" ? await g(L.events) : await v(L.flowerId, L.eventId), ce.current && ne();
 			} finally {
-				W.current && ee(!1);
+				ce.current && ee(!1);
 			}
 		}
 	}, me = w === "all_due" || w === "overdue" || w === "due_soon", he = w === "mass_ai", ge = e(w === "snoozed" ? "care.emptySnoozedHint" : w === "quarantine" ? "care.emptyQuarantineHint" : "care.emptyFilterHint"), _e = L ? L.kind === "batch_water" ? L.events.length === 1 ? e("care.batchWateredToastOne", { group: L.groupTitle }) : e("care.batchWateredToast", {
@@ -30376,7 +30376,7 @@ function oO({ t: e, language: t, floors: n, selectedFloorId: r, flowers: i, plac
 						U.length === 0 ? /* @__PURE__ */ Y.jsxs("section", {
 							className: "fm-careview-empty",
 							children: [
-								/* @__PURE__ */ Y.jsx(G, {
+								/* @__PURE__ */ Y.jsx(W, {
 									size: 32,
 									className: "fm-careview-empty-icon",
 									"aria-hidden": "true"
@@ -30621,14 +30621,14 @@ function oO({ t: e, language: t, floors: n, selectedFloorId: r, flowers: i, plac
 				t: e,
 				selectedCount: E.size,
 				onClear: () => D(/* @__PURE__ */ new Set()),
-				onAskAi: ce
+				onAskAi: K
 			}),
 			!he && L && /* @__PURE__ */ Y.jsxs("div", {
 				className: "fm-careview-toast",
 				role: "status",
 				"aria-live": "polite",
 				children: [
-					/* @__PURE__ */ Y.jsx(G, {
+					/* @__PURE__ */ Y.jsx(W, {
 						size: 16,
 						className: "fm-careview-toast-icon",
 						"aria-hidden": "true"
@@ -33516,7 +33516,7 @@ function aM({ t: e, language: t, floors: n, flowers: r, placeables: i, flowerSta
 									B.dateRangeInvalid ? /* @__PURE__ */ Y.jsxs("p", {
 										className: "fm-sitter-warn",
 										role: "alert",
-										children: [/* @__PURE__ */ Y.jsx(ce, {
+										children: [/* @__PURE__ */ Y.jsx(K, {
 											size: 13,
 											"aria-hidden": "true"
 										}), /* @__PURE__ */ Y.jsx("span", { children: e("sitter.invalidDateRange") })]
@@ -34153,22 +34153,32 @@ function hN(e, t) {
 		}
 	};
 }
-function gN(e) {
-	let { sx: t, sy: n, shiftKey: r, gridSnap: i, vertices: a, screenToWorld: o, worldToScreen: s, ignoreVertexId: c } = e, l = o(t, n), u = null, d = 12;
-	for (let e of Object.values(a)) {
-		if (e.id === c) continue;
-		let r = s(e.x, e.y), i = Math.hypot(r.x - t, r.y - n);
-		i <= d && (d = i, u = {
-			x: e.x,
-			y: e.y
-		});
+function gN(e, t, n = !1) {
+	let r = e >= .7 ? .2 : .5;
+	if (!n) return r;
+	let i = r / 2;
+	return i * t >= 4 ? i : r;
+}
+function _N(e) {
+	let { sx: t, sy: n, shiftKey: r, gridSnap: i, vertices: a, screenToWorld: o, worldToScreen: s, ignoreVertexId: c } = e, l = o(t, n);
+	if (!r) {
+		let e = null, r = 12;
+		for (let i of Object.values(a)) {
+			if (i.id === c) continue;
+			let a = s(i.x, i.y), o = Math.hypot(a.x - t, a.y - n);
+			o <= r && (r = o, e = {
+				x: i.x,
+				y: i.y
+			});
+		}
+		if (e) return e;
 	}
-	return u || {
+	return {
 		x: mN(l.x, i, r),
 		y: mN(l.y, i, r)
 	};
 }
-function _N(e) {
+function vN(e) {
 	let { sx: t, sy: n, fine: r, gridSnap: i, floor: a, scale: o, screenToWorld: s } = e, c = s(t, n), l = null;
 	for (let e of Object.values(a.walls)) {
 		let t = a.vertices[e.start_vertex_id], n = a.vertices[e.end_vertex_id];
@@ -34187,7 +34197,7 @@ function _N(e) {
 	}
 	return l;
 }
-function vN(e, t, n, r) {
+function yN(e, t, n, r) {
 	if (!Number.isFinite(r) || r < .1 || r > 200 || !Number.isFinite(e.meters_per_px) || e.meters_per_px <= 0) return null;
 	let i = ds(t, n);
 	if (!Number.isFinite(i) || i < .005) return null;
@@ -34201,12 +34211,12 @@ function vN(e, t, n, r) {
 	};
 }
 // src/components/editor/BlueprintCalibrationBar.tsx
-var yN = (e) => {
+var bN = (e) => {
 	e.stopPropagation();
-}, bN = (e) => {
+}, xN = (e) => {
 	e.stopPropagation();
 };
-function xN({ t: e, floorId: t, blueprint: n, calibration: r, onApply: i, onReset: a, onCancel: o }) {
+function SN({ t: e, floorId: t, blueprint: n, calibration: r, onApply: i, onReset: a, onCancel: o }) {
 	let s = y.useRef(null), c = y.useRef(!0), l = `${t}:${n.id}`, u = y.useRef(l);
 	u.current = l;
 	let [d, f] = y.useState(""), [p, m] = y.useState(null), [h, g] = y.useState(!1), _ = y.useRef(null);
@@ -34235,7 +34245,7 @@ function xN({ t: e, floorId: t, blueprint: n, calibration: r, onApply: i, onRese
 			}));
 			return;
 		}
-		let f = vN(n, r.pointA, r.pointB, s);
+		let f = yN(n, r.pointA, r.pointB, s);
 		if (!f || f.clamped) {
 			m(e("blueprint.calibrateInvalidDistance", {
 				min: sN.toFixed(2),
@@ -34267,8 +34277,8 @@ function xN({ t: e, floorId: t, blueprint: n, calibration: r, onApply: i, onRese
 		className: "fm-calibration-bar",
 		role: "region",
 		"aria-label": e("blueprint.calibrateBarAria"),
-		onPointerDown: yN,
-		onWheel: bN,
+		onPointerDown: bN,
+		onWheel: xN,
 		children: [/* @__PURE__ */ Y.jsxs("div", {
 			className: "fm-calibration-bar-main",
 			children: [
@@ -34363,19 +34373,19 @@ function xN({ t: e, floorId: t, blueprint: n, calibration: r, onApply: i, onRese
 	});
 }
 // src/components/editor/CompassWidget.tsx
-var SN = 15, CN = 1;
-function wN(e) {
+var CN = 15, wN = 1;
+function TN(e) {
 	let t = mc(e);
 	return Number.isInteger(t) ? String(t) : t.toFixed(1);
 }
-function TN(e, t, n, r) {
-	let i = n.left + n.width / 2, a = n.top + n.height / 2, o = e - i, s = t - a, c = (Math.atan2(o, -s) * 180 / Math.PI + 360) % 360, l = r ? CN : SN;
+function EN(e, t, n, r) {
+	let i = n.left + n.width / 2, a = n.top + n.height / 2, o = e - i, s = t - a, c = (Math.atan2(o, -s) * 180 / Math.PI + 360) % 360, l = r ? wN : CN;
 	return mc(Math.round(c / l) * l);
 }
-var EN = y.memo(function({ t: e, angleDeg: t, onChange: n }) {
-	let r = y.useRef(null), i = mc(t), [a, o] = y.useState(null), [s, c] = y.useState(() => wN(i)), [l, u] = y.useState(!1), d = a ?? i;
+var eP = y.memo(function({ t: e, angleDeg: t, onChange: n }) {
+	let r = y.useRef(null), i = mc(t), [a, o] = y.useState(null), [s, c] = y.useState(() => TN(i)), [l, u] = y.useState(!1), d = a ?? i;
 	y.useEffect(() => {
-		!l && a === null && c(wN(i));
+		!l && a === null && c(TN(i));
 	}, [
 		i,
 		a,
@@ -34385,32 +34395,32 @@ var EN = y.memo(function({ t: e, angleDeg: t, onChange: n }) {
 		u(!1);
 		let t = Number.parseFloat(e.replace(",", "."));
 		if (!Number.isFinite(t)) {
-			c(wN(i));
+			c(TN(i));
 			return;
 		}
 		let r = mc(t);
-		c(wN(r)), r !== i && n(r);
+		c(TN(r)), r !== i && n(r);
 	}, p = (e) => {
 		e.stopPropagation();
 		let t = r.current;
 		if (!t) return;
 		t.setPointerCapture(e.pointerId);
-		let n = TN(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey);
-		o(n), c(wN(n));
+		let n = EN(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey);
+		o(n), c(TN(n));
 	}, m = (e) => {
 		if (a === null) return;
 		e.stopPropagation();
 		let t = r.current;
 		if (!t) return;
-		let n = TN(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey);
-		o(n), c(wN(n));
+		let n = EN(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey);
+		o(n), c(TN(n));
 	}, h = (e) => {
 		if (a === null) return;
 		e.stopPropagation();
 		let t = r.current;
 		t?.hasPointerCapture(e.pointerId) && t.releasePointerCapture(e.pointerId);
-		let s = t ? TN(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey) : a;
-		o(null), c(wN(s)), s !== i && n(s);
+		let s = t ? EN(e.clientX, e.clientY, t.getBoundingClientRect(), e.shiftKey) : a;
+		o(null), c(TN(s)), s !== i && n(s);
 	};
 	return /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-compass-widget",
@@ -34428,13 +34438,13 @@ var EN = y.memo(function({ t: e, angleDeg: t, onChange: n }) {
 			"aria-valuemin": 0,
 			"aria-valuemax": 359.9,
 			"aria-valuenow": d,
-			"aria-valuetext": `${wN(d)}°`,
+			"aria-valuetext": `${TN(d)}°`,
 			onPointerDown: p,
 			onPointerMove: m,
 			onPointerUp: h,
 			onPointerCancel: h,
 			onKeyDown: (e) => {
-				let t = e.shiftKey ? CN : SN;
+				let t = e.shiftKey ? wN : CN;
 				e.key === "ArrowRight" || e.key === "ArrowUp" ? (e.preventDefault(), n(mc(i + t))) : (e.key === "ArrowLeft" || e.key === "ArrowDown") && (e.preventDefault(), n(mc(i - t)));
 			},
 			children: /* @__PURE__ */ Y.jsxs("svg", {
@@ -34509,7 +34519,7 @@ var EN = y.memo(function({ t: e, angleDeg: t, onChange: n }) {
 						onChange: (e) => c(e.target.value),
 						onBlur: () => f(s),
 						onKeyDown: (e) => {
-							e.key === "Enter" ? e.currentTarget.blur() : e.key === "Escape" && (u(!1), c(wN(i)), e.currentTarget.blur());
+							e.key === "Enter" ? e.currentTarget.blur() : e.key === "Escape" && (u(!1), c(TN(i)), e.currentTarget.blur());
 						}
 					}),
 					/* @__PURE__ */ Y.jsx("span", {
@@ -34535,8 +34545,8 @@ var EN = y.memo(function({ t: e, angleDeg: t, onChange: n }) {
 			})]
 		})]
 	});
-}), eP = "image/png,image/jpeg,image/webp";
-function tP({ t: e, floorId: t, blueprint: n, uploading: r, removing: i, confirmRemove: a, onSetConfirmRemove: o, onTriggerFilePicker: s, onUpdateBlueprint: c, onConfirmRemove: l, onPreviewOpacity: u, onStartCalibration: d, onClose: f }) {
+}), tP = "image/png,image/jpeg,image/webp";
+function nP({ t: e, floorId: t, blueprint: n, uploading: r, removing: i, confirmRemove: a, onSetConfirmRemove: o, onTriggerFilePicker: s, onUpdateBlueprint: c, onConfirmRemove: l, onPreviewOpacity: u, onStartCalibration: d, onClose: f }) {
 	let p = y.useRef(!0), m = y.useRef(null), h = y.useRef(!1), g = y.useRef(null), _ = y.useRef({
 		floorId: t,
 		blueprintId: n.id,
@@ -34739,7 +34749,7 @@ function tP({ t: e, floorId: t, blueprint: n, uploading: r, removing: i, confirm
 		]
 	});
 }
-function nP({ t: e, floorId: t, blueprint: n, onClose: r, onUploadBlueprint: i, onUpdateBlueprint: a, onDeleteBlueprint: o, onPreviewOpacity: s, onStartCalibration: c }) {
+function rP({ t: e, floorId: t, blueprint: n, onClose: r, onUploadBlueprint: i, onUpdateBlueprint: a, onDeleteBlueprint: o, onPreviewOpacity: s, onStartCalibration: c }) {
 	let l = y.useRef(null), u = y.useRef(!0), d = y.useRef(t);
 	d.current = t;
 	let f = `${t}:${n?.id ?? "none"}`, p = y.useRef(f), [m, h] = y.useState(null), [g, _] = y.useState(null), [v, b] = y.useState(!1), [x, S] = y.useState(null);
@@ -34773,7 +34783,7 @@ function nP({ t: e, floorId: t, blueprint: n, onClose: r, onUploadBlueprint: i, 
 			/* @__PURE__ */ Y.jsx("input", {
 				ref: l,
 				type: "file",
-				accept: eP,
+				accept: tP,
 				className: "fm-visually-hidden",
 				onChange: (e) => void E(e)
 			}),
@@ -34805,7 +34815,7 @@ function nP({ t: e, floorId: t, blueprint: n, onClose: r, onUploadBlueprint: i, 
 				role: "alert",
 				children: x
 			}),
-			n ? /* @__PURE__ */ Y.jsx(tP, {
+			n ? /* @__PURE__ */ Y.jsx(nP, {
 				t: e,
 				floorId: t,
 				blueprint: n,
@@ -34852,7 +34862,7 @@ function nP({ t: e, floorId: t, blueprint: n, onClose: r, onUploadBlueprint: i, 
 	});
 }
 // src/components/editor/FurnitureSymbol2D.tsx
-function rP(e, t) {
+function iP(e, t) {
 	switch (e.kind) {
 		case "rect": return /* @__PURE__ */ Y.jsx("rect", {
 			x: e.x,
@@ -34895,7 +34905,7 @@ function rP(e, t) {
 		}, t);
 	}
 }
-var iP = y.memo(function({ item: e, width_m: t, depth_m: n, color: r }) {
+var aP = y.memo(function({ item: e, width_m: t, depth_m: n, color: r }) {
 	let i = y.useMemo(() => {
 		let i = mO(r, e.defaultColor);
 		return e.render2D({
@@ -34905,7 +34915,7 @@ var iP = y.memo(function({ item: e, width_m: t, depth_m: n, color: r }) {
 			accentColor: i.accent,
 			highlightColor: i.highlight,
 			strokeColor: i.stroke
-		}).map(rP);
+		}).map(iP);
 	}, [
 		e,
 		t,
@@ -34916,36 +34926,36 @@ var iP = y.memo(function({ item: e, width_m: t, depth_m: n, color: r }) {
 		className: "fm-furniture-symbol",
 		children: i
 	});
-}), aP = 1, oP = 5, sP = 1, cP = 540, lP = 280, uP = 1200, dP = 86, fP = 8, pP = 94, mP = "fm_furniture_catalog_size_v1";
-function hP(e, t, n) {
+}), oP = 1, sP = 5, cP = 1, lP = 540, uP = 280, dP = 1200, fP = 86, pP = 8, mP = 94, hP = "fm_furniture_catalog_size_v1";
+function gP(e, t, n) {
 	return Math.min(n, Math.max(t, e));
 }
-function gP() {
+function _P() {
 	try {
-		let e = window.localStorage.getItem(mP);
+		let e = window.localStorage.getItem(hP);
 		if (!e) return {
-			width: cP,
-			rows: sP
+			width: lP,
+			rows: cP
 		};
 		let t = JSON.parse(e);
 		return {
-			width: typeof t.width == "number" && Number.isFinite(t.width) ? hP(Math.round(t.width), lP, uP) : cP,
-			rows: typeof t.rows == "number" && Number.isFinite(t.rows) ? hP(Math.round(t.rows), aP, oP) : sP
+			width: typeof t.width == "number" && Number.isFinite(t.width) ? gP(Math.round(t.width), uP, dP) : lP,
+			rows: typeof t.rows == "number" && Number.isFinite(t.rows) ? gP(Math.round(t.rows), oP, sP) : cP
 		};
 	} catch {
 		return {
-			width: cP,
-			rows: sP
+			width: lP,
+			rows: cP
 		};
 	}
 }
-function _P(e) {
+function vP(e) {
 	try {
-		window.localStorage.setItem(mP, JSON.stringify(e));
+		window.localStorage.setItem(hP, JSON.stringify(e));
 	} catch {}
 }
-function vP({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
-	let [r, i] = y.useState("all"), [a, o] = y.useState(() => gP()), [s, c] = y.useState(!1), l = y.useRef(null), u = y.useRef(null), d = y.useRef(null), f = y.useRef(null), p = r === "all" ? Ck : Ck.filter((e) => e.category === r);
+function yP({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
+	let [r, i] = y.useState("all"), [a, o] = y.useState(() => _P()), [s, c] = y.useState(!1), l = y.useRef(null), u = y.useRef(null), d = y.useRef(null), f = y.useRef(null), p = r === "all" ? Ck : Ck.filter((e) => e.category === r);
 	y.useEffect(() => {
 		let e = (e) => {
 			if (!e) return () => {};
@@ -34977,14 +34987,14 @@ function vP({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 		e.stopPropagation();
 		let n = e.clientX - t.startX, r = e.clientY - t.startY;
 		if ((Math.abs(n) > 4 || Math.abs(r) > 4) && (t.moved = !0), typeof window < "u" && window.matchMedia("(max-width: 767px)").matches) {
-			let e = hP(Math.round(t.startRows - r / pP), aP, oP);
+			let e = gP(Math.round(t.startRows - r / mP), oP, sP);
 			o((t) => t.rows === e ? t : {
 				...t,
 				rows: e
 			});
 			return;
 		}
-		let i = hP((d.current?.parentElement?.parentElement?.clientWidth ?? window.innerWidth) - 110, lP, uP), a = hP(Math.round(t.startWidth + n), lP, i), s = hP(Math.round(t.startRows + r / pP), aP, oP);
+		let i = gP((d.current?.parentElement?.parentElement?.clientWidth ?? window.innerWidth) - 110, uP, dP), a = gP(Math.round(t.startWidth + n), uP, i), s = gP(Math.round(t.startRows + r / mP), oP, sP);
 		o((e) => e.width === a && e.rows === s ? e : {
 			width: a,
 			rows: s
@@ -34995,13 +35005,13 @@ function vP({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 		e.stopPropagation(), e.currentTarget.hasPointerCapture(e.pointerId) && e.currentTarget.releasePointerCapture(e.pointerId);
 		let r = !t && !n.moved;
 		f.current = null, c(!1), o(r ? (e) => {
-			let t = e.rows >= oP ? aP : e.rows + 1, n = {
+			let t = e.rows >= sP ? oP : e.rows + 1, n = {
 				...e,
 				rows: t
 			};
-			return _P(n), n;
-		} : (e) => (_P(e), e));
-	}, []), _ = a.rows > 1 ? a.rows * dP + (a.rows - 1) * fP + 8 : void 0;
+			return vP(n), n;
+		} : (e) => (vP(e), e));
+	}, []), _ = a.rows > 1 ? a.rows * fP + (a.rows - 1) * pP + 8 : void 0;
 	return /* @__PURE__ */ Y.jsxs("div", {
 		ref: d,
 		className: `fm-furniture-catalog-bar ${a.rows > 1 ? "is-multirow" : ""} ${s ? "is-resizing" : ""}`,
@@ -35043,7 +35053,7 @@ function vP({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 								className: "fm-catalog-chip-icon",
 								viewBox: `${-a / 2} ${-a / 2} ${a} ${a}`,
 								"aria-hidden": "true",
-								children: /* @__PURE__ */ Y.jsx(iP, {
+								children: /* @__PURE__ */ Y.jsx(aP, {
 									item: r,
 									width_m: r.defaultWidthM,
 									depth_m: r.defaultDepthM,
@@ -35101,11 +35111,11 @@ function vP({ t: e, selectedCatalogId: t, onSelectCatalogId: n }) {
 	});
 }
 // src/components/editor/EditorToolbar.tsx
-var yP = (e) => {
+var bP = (e) => {
 	e.stopPropagation();
-}, bP = (e) => {
+}, xP = (e) => {
 	e.stopPropagation();
-}, xP = y.memo(function({ t: e, activeTool: t, onSelectTool: n, openingKind: r = "window", onSelectOpeningKind: i, zoneDrawMode: a = "rect", onSelectZoneDrawMode: o, selectedCatalogId: s = "dining_table", onSelectCatalogId: c, onAddExactRoom: l, gridSnap: u, onToggleGridSnap: d, zoom: f, onZoomIn: p, onZoomOut: m, onFitView: h, canUndo: g = !1, canRedo: _ = !1, onUndo: v, onRedo: b, typedLengthBuffer: x, floorId: S, blueprint: C, blueprintPopoverOpen: w = !1, onToggleBlueprintPopover: E, onCloseBlueprintPopover: D, onUploadBlueprint: O, onUpdateBlueprint: k, onDeleteBlueprint: A, onPreviewBlueprintOpacity: j, onStartBlueprintCalibration: M, isDevMode: N = !1, onResetDemo: P }) {
+}, SP = y.memo(function({ t: e, activeTool: t, onSelectTool: n, openingKind: r = "window", onSelectOpeningKind: i, zoneDrawMode: a = "rect", onSelectZoneDrawMode: o, selectedCatalogId: s = "dining_table", onSelectCatalogId: c, onAddExactRoom: l, gridSnap: u, onToggleGridSnap: d, zoom: f, onZoomIn: p, onZoomOut: m, onFitView: h, canUndo: g = !1, canRedo: _ = !1, onUndo: v, onRedo: b, typedLengthBuffer: x, floorId: S, blueprint: C, blueprintPopoverOpen: w = !1, onToggleBlueprintPopover: E, onCloseBlueprintPopover: D, onUploadBlueprint: O, onUpdateBlueprint: k, onDeleteBlueprint: A, onPreviewBlueprintOpacity: j, onStartBlueprintCalibration: M, isDevMode: N = !1, onResetDemo: P }) {
 	let [F, I] = y.useState(!1), [L, R] = y.useState("4.0"), [z, ee] = y.useState("3.5"), [B, te] = y.useState(""), V = y.useRef(null), ne = y.useRef(null);
 	y.useEffect(() => {
 		if (!w || !D) return;
@@ -35144,8 +35154,8 @@ var yP = (e) => {
 			className: "fm-editor-rail",
 			role: "toolbar",
 			"aria-label": e("views.editor"),
-			onPointerDown: yP,
-			onWheel: bP,
+			onPointerDown: bP,
+			onWheel: xP,
 			children: [
 				/* @__PURE__ */ Y.jsx("div", {
 					className: "fm-rail-group",
@@ -35289,8 +35299,8 @@ var yP = (e) => {
 		}),
 		ie && /* @__PURE__ */ Y.jsxs("div", {
 			className: "fm-editor-subpill-anchor",
-			onPointerDown: yP,
-			onWheel: bP,
+			onPointerDown: bP,
+			onWheel: xP,
 			children: [
 				t === "room" && /* @__PURE__ */ Y.jsxs("div", {
 					ref: V,
@@ -35429,7 +35439,7 @@ var yP = (e) => {
 						children: e("editor.zonePolygon")
 					})]
 				}),
-				t === "furniture" && c && /* @__PURE__ */ Y.jsx(vP, {
+				t === "furniture" && c && /* @__PURE__ */ Y.jsx(yP, {
 					t: e,
 					selectedCatalogId: s,
 					onSelectCatalogId: c
@@ -35449,8 +35459,8 @@ var yP = (e) => {
 			className: `fm-canvas-pill ${w ? "is-popover-open" : ""}`,
 			role: "toolbar",
 			"aria-label": e("editor.canvasControlsAria"),
-			onPointerDown: yP,
-			onWheel: bP,
+			onPointerDown: bP,
+			onWheel: xP,
 			children: [
 				v && b && /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [
 					/* @__PURE__ */ Y.jsx("button", {
@@ -35515,7 +35525,7 @@ var yP = (e) => {
 							className: `fm-blueprint-pill-dot ${C.calibrated ? "is-calibrated" : "is-uncalibrated"}`,
 							"aria-hidden": "true"
 						})]
-					}), w && /* @__PURE__ */ Y.jsx(nP, {
+					}), w && /* @__PURE__ */ Y.jsx(rP, {
 						t: e,
 						floorId: S,
 						blueprint: C,
@@ -35590,11 +35600,11 @@ var yP = (e) => {
 			]
 		})
 	] });
-}), SP = 1e3, CP = {
+}), CP = 1e3, wP = {
 	setTimeout: (e, t) => globalThis.setTimeout(e, t),
 	clearTimeout: (e) => globalThis.clearTimeout(e)
 };
-function wP({ onWater: e, onPhase: t, reducedMotion: n, timers: r = CP }) {
+function TP({ onWater: e, onPhase: t, reducedMotion: n, timers: r = wP }) {
 	let i = !1, a = [], o = () => {
 		for (let e of a) r.clearTimeout(e);
 		a.length = 0;
@@ -35610,7 +35620,7 @@ function wP({ onWater: e, onPhase: t, reducedMotion: n, timers: r = CP }) {
 		c = Promise.reject(e);
 	}
 	if (n) t("splashing"), c.then(() => {
-		i || s(() => t("idle"), SP);
+		i || s(() => t("idle"), CP);
 	}, () => {
 		i || (o(), t("idle"));
 	});
@@ -35624,7 +35634,7 @@ function wP({ onWater: e, onPhase: t, reducedMotion: n, timers: r = CP }) {
 				t("fading"), s(() => {
 					t("idle");
 				}, 350);
-			}, SP));
+			}, CP));
 		}, () => {
 			i || (o(), t("idle"));
 		});
@@ -35633,7 +35643,7 @@ function wP({ onWater: e, onPhase: t, reducedMotion: n, timers: r = CP }) {
 		i = !0, o();
 	};
 }
-var TP = [
+var EP = [
 	{
 		id: 0,
 		left: "96%",
@@ -35715,7 +35725,7 @@ var TP = [
 		rot: "25deg"
 	}
 ];
-function EP({ resetKey: e, label: t, doneLabel: n, onWater: r, className: i = "", iconSize: a = 14, disabled: o = !1 }) {
+function eF({ resetKey: e, label: t, doneLabel: n, onWater: r, className: i = "", iconSize: a = 14, disabled: o = !1 }) {
 	let [s, c] = y.useState("idle"), l = y.useRef(null);
 	y.useEffect(() => {
 		l.current?.(), l.current = null, c("idle");
@@ -35723,7 +35733,7 @@ function EP({ resetKey: e, label: t, doneLabel: n, onWater: r, className: i = ""
 		l.current?.(), l.current = null;
 	}, []);
 	let u = () => {
-		o || s !== "idle" || (l.current?.(), l.current = wP({
+		o || s !== "idle" || (l.current?.(), l.current = TP({
 			onWater: r,
 			onPhase: (e) => {
 				e === "idle" && (l.current = null), c(e);
@@ -35759,7 +35769,7 @@ function EP({ resetKey: e, label: t, doneLabel: n, onWater: r, className: i = ""
 			}), /* @__PURE__ */ Y.jsx("span", {
 				className: "fm-water-droplets",
 				"aria-hidden": "true",
-				children: TP.map((e) => /* @__PURE__ */ Y.jsx("span", {
+				children: EP.map((e) => /* @__PURE__ */ Y.jsx("span", {
 					className: "fm-water-droplet",
 					style: {
 						left: e.left,
@@ -35788,7 +35798,7 @@ function EP({ resetKey: e, label: t, doneLabel: n, onWater: r, className: i = ""
 	});
 }
 // src/components/editor/FurnitureInspectorSection.tsx
-var eF = [
+var tF = [
 	{
 		hex: "#a47a51",
 		label: "Warm Oak"
@@ -35822,7 +35832,7 @@ var eF = [
 		label: "Cognac"
 	}
 ];
-function tF({ t: e, item: t, onUpdate: n, onDelete: r }) {
+function nF({ t: e, item: t, onUpdate: n, onDelete: r }) {
 	let i = Tk(t.catalog_id), [a, o] = y.useState(t.label ?? ""), [s, c] = y.useState(t.width_m.toFixed(2)), [l, u] = y.useState(t.depth_m.toFixed(2)), [d, f] = y.useState(t.height_m.toFixed(2)), [p, m] = y.useState((t.z ?? 0).toFixed(2)), [h, g] = y.useState(String(Math.round(t.rotation_rad * 180 / Math.PI)));
 	y.useEffect(() => {
 		o(t.label ?? ""), c(t.width_m.toFixed(2)), u(t.depth_m.toFixed(2)), f(t.height_m.toFixed(2)), m((t.z ?? 0).toFixed(2)), g(String(Math.round(t.rotation_rad * 180 / Math.PI)));
@@ -35976,7 +35986,7 @@ function tF({ t: e, item: t, onUpdate: n, onDelete: r }) {
 				label: e("inspector.furnitureColor"),
 				value: t.color,
 				defaultPreviewHex: i?.defaultColor ?? "#a47a51",
-				presets: eF,
+				presets: tF,
 				resetLabel: e("inspector.colorReset"),
 				invalidHint: e("inspector.colorInvalid"),
 				customAriaLabel: e("inspector.colorCustomAria"),
@@ -36057,7 +36067,7 @@ function tF({ t: e, item: t, onUpdate: n, onDelete: r }) {
 		]
 	});
 }
-function nF(e, t, n) {
+function rF(e, t, n) {
 	if (!t) return null;
 	if (!e || !e.available || e.value === null) return {
 		text: n("inspector.sensorUnavailable"),
@@ -36069,8 +36079,8 @@ function nF(e, t, n) {
 		unavailable: !1
 	};
 }
-function rF({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureReading: r, humidityReading: i, temperatureSensors: a, humiditySensors: o, onChange: s }) {
-	let c = nF(r, t, e), l = nF(i, n, e), u = !!t && !a.some((e) => e.entity_id === t), d = !!n && !o.some((e) => e.entity_id === n);
+function iF({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureReading: r, humidityReading: i, temperatureSensors: a, humiditySensors: o, onChange: s }) {
+	let c = rF(r, t, e), l = rF(i, n, e), u = !!t && !a.some((e) => e.entity_id === t), d = !!n && !o.some((e) => e.entity_id === n);
 	return /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-climate-fields",
 		children: [
@@ -36149,14 +36159,14 @@ function rF({ t: e, temperatureEntityId: t, humidityEntityId: n, temperatureRead
 		]
 	});
 }
-var iF = y.memo(
+var aF = y.memo(
 	// src/components/editor/InspectorPanel.tsx
 	function({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, selection: a, onClose: o, onResizeWall: s, onDeleteWall: c, onSetWallColor: l, onSelectOpening: u, onUpdateOpening: d, onDeleteOpening: f, onRenameRoom: p, onSetRoomColor: m, onSetRoomClimate: h, roomClimate: g, zoneClimate: _, openingStates: v = {}, temperatureSensors: b, humiditySensors: x, openingSensors: S = [], onUpdateZone: C, onDeleteZone: w, zoneError: T, onUpdateFlower: E, onWaterFlower: O, onDeleteFlower: k, onOpenFlowerDetails: A, onUpsertPlaceable: j, onDeletePlaceable: M }) {
-		let N = a?.kind === "wall" ? t.walls[a.id] : void 0, P = a?.kind === "opening" ? t.walls[a.wallId] : void 0, F = a?.kind === "opening" ? P?.openings?.find((e) => e.id === a.id) : void 0, I = a?.kind === "room" ? t.rooms[a.id] : void 0, L = a?.kind === "zone" ? t.zones?.[a.id] : void 0, R = a?.kind === "flower" ? n.find((e) => e.id === a.id) : void 0, z = a?.kind === "furniture" ? r.find((e) => e.id === a.id) : void 0, ee = N ? tN(t, N.id) : null, te = P ? tN(t, P.id) : null, [V, ne] = y.useState(""), [re, ie] = y.useState(!0), [ae, oe] = y.useState(""), [se, H] = y.useState(""), [U, W] = y.useState(""), [G, K] = y.useState(""), [ce, le] = y.useState(""), [ue, de] = y.useState(""), [q, fe] = y.useState(""), [pe, me] = y.useState("0.35"), [J, he] = y.useState("0.50"), [ge, _e] = y.useState("0.00");
+		let N = a?.kind === "wall" ? t.walls[a.id] : void 0, P = a?.kind === "opening" ? t.walls[a.wallId] : void 0, F = a?.kind === "opening" ? P?.openings?.find((e) => e.id === a.id) : void 0, I = a?.kind === "room" ? t.rooms[a.id] : void 0, L = a?.kind === "zone" ? t.zones?.[a.id] : void 0, R = a?.kind === "flower" ? n.find((e) => e.id === a.id) : void 0, z = a?.kind === "furniture" ? r.find((e) => e.id === a.id) : void 0, ee = N ? tN(t, N.id) : null, te = P ? tN(t, P.id) : null, [V, ne] = y.useState(""), [re, ie] = y.useState(!0), [ae, oe] = y.useState(""), [se, H] = y.useState(""), [U, ce] = y.useState(""), [W, G] = y.useState(""), [K, le] = y.useState(""), [ue, de] = y.useState(""), [q, fe] = y.useState(""), [pe, me] = y.useState("0.35"), [J, he] = y.useState("0.50"), [ge, _e] = y.useState("0.00");
 		y.useEffect(() => {
 			ee !== null && ne(ee.toFixed(2));
 		}, [ee]), y.useEffect(() => {
-			F && (oe(F.width_m.toFixed(2)), H(F.offset_m.toFixed(2)), W(F.height_m === void 0 ? "" : F.height_m.toFixed(2)), K(F.sill_height_m === void 0 ? "" : F.sill_height_m.toFixed(2)));
+			F && (oe(F.width_m.toFixed(2)), H(F.offset_m.toFixed(2)), ce(F.height_m === void 0 ? "" : F.height_m.toFixed(2)), G(F.sill_height_m === void 0 ? "" : F.sill_height_m.toFixed(2)));
 		}, [F]), y.useEffect(() => {
 			I && le(I.name);
 		}, [I]), y.useEffect(() => {
@@ -36372,7 +36382,7 @@ var iF = y.memo(
 										step: "0.05",
 										placeholder: e("inspector.openingDefaultPlaceholder", { value: yT[F.kind].height_m.toFixed(2) }),
 										value: U,
-										onChange: (e) => W(e.target.value),
+										onChange: (e) => ce(e.target.value),
 										onBlur: () => {
 											let e = U.trim();
 											if (!e) {
@@ -36398,10 +36408,10 @@ var iF = y.memo(
 										max: Math.max(0, t.wall_height_m - .1),
 										step: "0.05",
 										placeholder: e("inspector.openingDefaultPlaceholder", { value: yT[F.kind].sill_height_m.toFixed(2) }),
-										value: G,
-										onChange: (e) => K(e.target.value),
+										value: W,
+										onChange: (e) => G(e.target.value),
 										onBlur: () => {
-											let e = G.trim();
+											let e = W.trim();
 											if (!e) {
 												let e = { ...F };
 												delete e.sill_height_m, d(P.id, e);
@@ -36543,7 +36553,7 @@ var iF = y.memo(
 							/* @__PURE__ */ Y.jsxs("form", {
 								className: "fm-inspector-form",
 								onSubmit: (e) => {
-									e.preventDefault(), ce.trim() && p(I.id, ce.trim()), uM(e.currentTarget);
+									e.preventDefault(), K.trim() && p(I.id, K.trim()), uM(e.currentTarget);
 								},
 								children: [/* @__PURE__ */ Y.jsxs("label", {
 									className: "fm-field",
@@ -36551,7 +36561,7 @@ var iF = y.memo(
 										type: "text",
 										enterKeyHint: "done",
 										className: "fm-input",
-										value: ce,
+										value: K,
 										onChange: (e) => le(e.target.value)
 									})]
 								}), /* @__PURE__ */ Y.jsx("button", {
@@ -36570,7 +36580,7 @@ var iF = y.memo(
 								customAriaLabel: e("inspector.colorCustomAria"),
 								onChange: (e) => m(I.id, e)
 							}),
-							/* @__PURE__ */ Y.jsx(rF, {
+							/* @__PURE__ */ Y.jsx(iF, {
 								t: e,
 								temperatureEntityId: I.temperature_entity_id ?? null,
 								humidityEntityId: I.humidity_entity_id ?? null,
@@ -36642,7 +36652,7 @@ var iF = y.memo(
 									e ? t.floor_color = e : delete t.floor_color, C(t);
 								}
 							}),
-							/* @__PURE__ */ Y.jsx(rF, {
+							/* @__PURE__ */ Y.jsx(iF, {
 								t: e,
 								temperatureEntityId: L.temperature_entity_id ?? null,
 								humidityEntityId: L.humidity_entity_id ?? null,
@@ -36947,7 +36957,7 @@ var iF = y.memo(
 											"aria-hidden": "true"
 										}), /* @__PURE__ */ Y.jsx("span", { children: e("inspector.openPlantDetails") })]
 									}),
-									/* @__PURE__ */ Y.jsx(EP, {
+									/* @__PURE__ */ Y.jsx(eF, {
 										resetKey: R.id,
 										label: e("summary.waterNow"),
 										doneLabel: e("plant.wateredDone"),
@@ -36966,7 +36976,7 @@ var iF = y.memo(
 							})
 						]
 					}, R.id),
-					z && j && M && /* @__PURE__ */ Y.jsx(tF, {
+					z && j && M && /* @__PURE__ */ Y.jsx(nF, {
 						t: e,
 						item: z,
 						onUpdate: j,
@@ -36976,8 +36986,8 @@ var iF = y.memo(
 			})]
 		}) : null;
 	}
-), aF = { kind: "idle" };
-function oF(e) {
+), oF = { kind: "idle" };
+function sF(e) {
 	switch (e.kind) {
 		case "pinch":
 		case "pan":
@@ -36997,7 +37007,7 @@ function oF(e) {
 		case "zonePoly": return !1;
 	}
 }
-function sF(e) {
+function cF(e) {
 	switch (e.kind) {
 		case "pan":
 		case "roomRect":
@@ -37017,7 +37027,7 @@ function sF(e) {
 		case "zonePoly": return null;
 	}
 }
-function cF(e) {
+function lF(e) {
 	switch (e.kind) {
 		case "wallChain":
 		case "roomRect":
@@ -37038,27 +37048,27 @@ function cF(e) {
 	}
 }
 // src/components/editor/editorInteractionMachine.ts
-function lF(e, t, n) {
-	return `translate(${e * n}, ${t * n})`;
-}
 function uF(e, t, n) {
 	return `translate(${e * n}, ${t * n})`;
 }
-function dF(e, t, n, r) {
+function dF(e, t, n) {
+	return `translate(${e * n}, ${t * n})`;
+}
+function fF(e, t, n, r) {
 	let i = n * 180 / Math.PI;
 	return `translate(${e * r}, ${t * r}) rotate(${i}) scale(${r})`;
 }
-function fF(e, t, n) {
-	e?.setAttribute("transform", lF(t.x, t.y, n));
-}
 function pF(e, t, n) {
-	e?.setAttribute("transform", uF(t.offset_x_m, t.offset_y_m, n));
+	e?.setAttribute("transform", uF(t.x, t.y, n));
 }
 function mF(e, t, n) {
-	e?.setAttribute("transform", dF(t.x, t.y, t.rotation_rad, n));
+	e?.setAttribute("transform", dF(t.offset_x_m, t.offset_y_m, n));
 }
-function hF({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releasePointer: r, restorePan: i, restorePinchViewport: a, onCancelExtra: o, scheduleRaf: s = (e) => requestAnimationFrame(e), cancelRaf: c = (e) => cancelAnimationFrame(e) }) {
-	let l = aF, u = "idle", d = /* @__PURE__ */ new Map(), f = null, p = null, m = 0, h = 0, g = null, _ = () => {
+function hF(e, t, n) {
+	e?.setAttribute("transform", fF(t.x, t.y, t.rotation_rad, n));
+}
+function gF({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releasePointer: r, restorePan: i, restorePinchViewport: a, onCancelExtra: o, scheduleRaf: s = (e) => requestAnimationFrame(e), cancelRaf: c = (e) => cancelAnimationFrame(e) }) {
+	let l = oF, u = "idle", d = /* @__PURE__ */ new Map(), f = null, p = null, m = 0, h = 0, g = null, _ = () => {
 		f !== null && (c(f), f = null), p = null;
 	}, v = (e) => {
 		p = e, f === null && (f = s(() => {
@@ -37067,18 +37077,18 @@ function hF({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releas
 			p = null, e?.();
 		}));
 	}, y = (t) => {
-		let n = cF(t) ? t : (t.kind === "pan" || t.kind === "pinch") && t.resumeCalibration ? t.resumeCalibration : aF;
+		let n = lF(t) ? t : (t.kind === "pan" || t.kind === "pinch") && t.resumeCalibration ? t.resumeCalibration : oF;
 		(n.kind !== "idle" || u !== "idle") && (u = n.kind, e(n));
 	}, b = (e, n) => {
 		switch (e.kind) {
 			case "dragFlower":
-				fF(e.node, e.flower, t());
+				pF(e.node, e.flower, t());
 				break;
 			case "dragBlueprint":
-				pF(e.node, e.blueprint, t());
+				mF(e.node, e.blueprint, t());
 				break;
 			case "dragFurniture":
-				mF(e.node, e.item, t());
+				hF(e.node, e.item, t());
 				break;
 			case "pan":
 				n?.skipRestorePan || i({
@@ -37093,22 +37103,22 @@ function hF({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releas
 			for (let n of e.pointerIds) n !== t && r(n);
 			return;
 		}
-		let n = sF(e);
+		let n = cF(e);
 		n !== null && n !== t && r(n);
 	}, S = (e, t) => {
-		let r = l, i = sF(e);
+		let r = l, i = cF(e);
 		r.kind !== "idle" && (_(), b(r, { skipRestorePan: t?.skipRestorePan }), t?.preserveTouchPointers || x(r, i)), l = e, e.kind === "pinch" ? (n(e.pointerIds[0]), n(e.pointerIds[1])) : i !== null && n(i), y(e);
 	}, C = (e, t) => {
-		let i = sF(l), a = sF(e);
+		let i = cF(l), a = cF(e);
 		i !== null && i !== a && r(i), a !== null && a !== i && n(a), l = e, t?.deferRender ? v(() => {
 			y(l);
 		}) : y(e);
 	}, w = (e) => {
 		_();
-		let t = l, n = (t.kind === "pan" || t.kind === "pinch") && t.resumeCalibration ? t.resumeCalibration : aF;
+		let t = l, n = (t.kind === "pan" || t.kind === "pinch") && t.resumeCalibration ? t.resumeCalibration : oF;
 		if (l = n, t.kind === "pinch") e != null && r(e);
 		else {
-			let n = sF(t);
+			let n = cF(t);
 			n === null ? e != null && r(e) : r(n);
 		}
 		return y(n), t;
@@ -37126,9 +37136,9 @@ function hF({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releas
 		cancelInteraction: () => {
 			_(), T();
 			let e = l;
-			l = aF, b(e), x(e);
+			l = oF, b(e), x(e);
 			for (let e of d.keys()) r(e);
-			d.clear(), y(aF), o?.();
+			d.clear(), y(oF), o?.();
 		},
 		beginAsyncPlacement: () => g === null ? (g = h += 1, {
 			token: h,
@@ -37140,11 +37150,11 @@ function hF({ onRenderStateChange: e, getLiveScale: t, capturePointer: n, releas
 		},
 		invalidateAsyncPlacements: T,
 		dispose: () => {
-			_(), T(), d.clear(), l = aF;
+			_(), T(), d.clear(), l = oF;
 		}
 	};
 }
-var gF = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, isBlueprintPopoverOpen: i, isCalibrating: a = !1, opacityOverride: o, getBlueprintUrl: s, onStartBlueprintDrag: c }) {
+var _F = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, isBlueprintPopoverOpen: i, isCalibrating: a = !1, opacityOverride: o, getBlueprintUrl: s, onStartBlueprintDrag: c }) {
 	let [l, u] = y.useState(null), d = y.useRef(null), f = y.useRef(null), p = y.useRef(""), m = t?.id ?? null, h = !!t?.visible;
 	if (y.useEffect(() => {
 		let t = m ? `${e}:${m}` : "";
@@ -37184,7 +37194,7 @@ var gF = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			heightPx: a,
 			rotationTransform: e.rotation_deg === 0 ? void 0 : `rotate(${e.rotation_deg}, ${i / 2}, ${a / 2})`
 		};
-	}(t, n), x = o ?? t.opacity, S = !a && !t.locked && (r === "select" || i), C = uF(t.offset_x_m, t.offset_y_m, n);
+	}(t, n), x = o ?? t.opacity, S = !a && !t.locked && (r === "select" || i), C = dF(t.offset_x_m, t.offset_y_m, n);
 	return /* @__PURE__ */ Y.jsx("g", {
 		className: `fm-blueprint-layer ${S ? "is-draggable" : ""}`,
 		"data-blueprint-id": t.id,
@@ -37215,33 +37225,33 @@ var gF = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			})]
 		})
 	});
-}), _F = y.memo(function({ viewport: e, zoom: t, scale: n, pan: r, axisRulers: i, minorPatternRef: a, majorPatternRef: o }) {
-	let s = y.useId(), c = `fm-grid-minor-${s}`, l = `fm-grid-major-${s}`, u = Math.max(4, (t >= .7 ? .2 : .5) * n), d = Math.max(8, n), f = `translate(${r.x}, ${r.y})`;
+}), vF = y.memo(function({ viewport: e, zoom: t, scale: n, pan: r, fineSnap: i = !1, axisRulers: a, minorPatternRef: o, majorPatternRef: s }) {
+	let c = y.useId(), l = `fm-grid-minor-${c}`, u = `fm-grid-major-${c}`, d = gN(t, n, i), f = Math.max(4, d * n), p = Math.max(8, n), m = `translate(${r.x}, ${r.y})`;
 	return /* @__PURE__ */ Y.jsxs("g", {
 		className: "fm-grid-layer",
 		pointerEvents: "none",
 		children: [
 			/* @__PURE__ */ Y.jsxs("defs", { children: [/* @__PURE__ */ Y.jsx("pattern", {
-				ref: a,
-				id: c,
-				width: u,
-				height: u,
-				patternUnits: "userSpaceOnUse",
-				patternTransform: f,
-				children: /* @__PURE__ */ Y.jsx("path", {
-					d: `M ${u} 0 L 0 0 0 ${u}`,
-					fill: "none",
-					className: "fm-grid-minor"
-				})
-			}), /* @__PURE__ */ Y.jsx("pattern", {
 				ref: o,
 				id: l,
-				width: d,
-				height: d,
+				width: f,
+				height: f,
 				patternUnits: "userSpaceOnUse",
-				patternTransform: f,
+				patternTransform: m,
 				children: /* @__PURE__ */ Y.jsx("path", {
-					d: `M ${d} 0 L 0 0 0 ${d}`,
+					d: `M ${f} 0 L 0 0 0 ${f}`,
+					fill: "none",
+					className: i ? "fm-grid-minor is-fine" : "fm-grid-minor"
+				})
+			}), /* @__PURE__ */ Y.jsx("pattern", {
+				ref: s,
+				id: u,
+				width: p,
+				height: p,
+				patternUnits: "userSpaceOnUse",
+				patternTransform: m,
+				children: /* @__PURE__ */ Y.jsx("path", {
+					d: `M ${p} 0 L 0 0 0 ${p}`,
 					fill: "none",
 					className: "fm-grid-major"
 				})
@@ -37251,22 +37261,22 @@ var gF = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 				y: 0,
 				width: e.width,
 				height: e.height,
-				fill: `url(#${c})`
+				fill: `url(#${l})`
 			}),
 			/* @__PURE__ */ Y.jsx("rect", {
 				x: 0,
 				y: 0,
 				width: e.width,
 				height: e.height,
-				fill: `url(#${l})`
+				fill: `url(#${u})`
 			}),
-			i.verticals.map((e) => /* @__PURE__ */ Y.jsxs("text", {
+			a.verticals.map((e) => /* @__PURE__ */ Y.jsxs("text", {
 				x: e.screenX + 4,
 				y: 14,
 				className: "fm-grid-label",
 				children: [e.x, "m"]
 			}, `vx-${e.x}`)),
-			i.horizontals.map((e) => /* @__PURE__ */ Y.jsxs("text", {
+			a.horizontals.map((e) => /* @__PURE__ */ Y.jsxs("text", {
 				x: 6,
 				y: e.screenY - 4,
 				className: "fm-grid-label",
@@ -37274,7 +37284,7 @@ var gF = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			}, `hy-${e.y}`))
 		]
 	});
-}), vF = y.memo(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSelected: a, showElevationBadge: o, isCoarsePointer: s, activeTool: c, worldToCanvas: l, onStartFurnitureDrag: u, onStartFurnitureRotate: d }) {
+}), yF = y.memo(function({ item: e, fx: t, fy: n, rotRad: r, scale: i, isSelected: a, showElevationBadge: o, isCoarsePointer: s, activeTool: c, worldToCanvas: l, onStartFurnitureDrag: u, onStartFurnitureRotate: d }) {
 	let f = Tk(e.catalog_id);
 	if (!f) return null;
 	let p = r * 180 / Math.PI, m = l(t, n), h = -e.depth_m / 2 - .28, g = e.z ?? 0;
@@ -37285,7 +37295,7 @@ var gF = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			c === "select" && (t.stopPropagation(), u(e, t.clientX, t.clientY, t.currentTarget, t.pointerType, t.pointerId));
 		},
 		children: [
-			/* @__PURE__ */ Y.jsx(iP, {
+			/* @__PURE__ */ Y.jsx(aP, {
 				item: f,
 				width_m: e.width_m,
 				depth_m: e.depth_m,
@@ -37357,7 +37367,7 @@ var gF = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			] })
 		]
 	});
-}), yF = y.memo(function({ flower: e, statusState: t, scale: n, isSelected: r, showLabel: i, showElevationBadge: a, isCoarsePointer: o, activeTool: s, worldToCanvas: c, onStartFlowerDrag: l }) {
+}), bF = y.memo(function({ flower: e, statusState: t, scale: n, isSelected: r, showLabel: i, showElevationBadge: a, isCoarsePointer: o, activeTool: s, worldToCanvas: c, onStartFlowerDrag: l }) {
 	let u = c(e.x, e.y), d = Math.max(10, e.diameter_m / 2 * n), f = t === "overdue" ? "var(--fm-status-overdue)" : t === "due_soon" ? "var(--fm-status-due)" : t === "ok" ? "var(--fm-status-ok)" : "var(--fm-status-unknown)";
 	return /* @__PURE__ */ Y.jsxs("g", {
 		className: "fm-flower-node",
@@ -37425,13 +37435,13 @@ var gF = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 			})
 		]
 	});
-}), bF = y.memo(function({ placeables: e, flowers: t, flowerStatuses: n, scale: r, lod: i, isCoarsePointer: a, activeTool: o, selection: s, draggingFurniture: c, rotatingFurniture: l, worldToCanvas: u, onStartFurnitureDrag: d, onStartFurnitureRotate: f, onStartFlowerDrag: p }) {
+}), xF = y.memo(function({ placeables: e, flowers: t, flowerStatuses: n, scale: r, lod: i, isCoarsePointer: a, activeTool: o, selection: s, draggingFurniture: c, rotatingFurniture: l, worldToCanvas: u, onStartFurnitureDrag: d, onStartFurnitureRotate: f, onStartFlowerDrag: p }) {
 	let m = y.useMemo(() => e.filter((e) => e.kind === "furniture"), [e]);
 	return /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [/* @__PURE__ */ Y.jsx("g", {
 		className: "fm-furniture-layer",
 		children: m.map((e) => {
 			let t = s?.kind === "furniture" && s.id === e.id, n = c?.item.id === e.id ? c.x : e.x, p = c?.item.id === e.id ? c.y : e.y, m = l?.item.id === e.id ? l.rotationRad : c?.item.id === e.id ? c.rotationRad : e.rotation_rad;
-			return /* @__PURE__ */ Y.jsx(vF, {
+			return /* @__PURE__ */ Y.jsx(yF, {
 				item: e,
 				fx: n,
 				fy: p,
@@ -37450,7 +37460,7 @@ var gF = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 		className: "fm-flowers-layer",
 		children: t.map((e) => {
 			let t = s?.kind === "flower" && s.id === e.id;
-			return /* @__PURE__ */ Y.jsx(yF, {
+			return /* @__PURE__ */ Y.jsx(bF, {
 				flower: e,
 				statusState: n[e.id]?.state,
 				scale: r,
@@ -37466,7 +37476,7 @@ var gF = y.memo(function({ floorId: e, blueprint: t, scale: n, activeTool: r, is
 	})] });
 });
 // src/components/editor/layers/EditorPreviewLayer.tsx
-function xF({ label: e, point: t, draggable: n, isCoarsePointer: r, onStartDrag: i }) {
+function SF({ label: e, point: t, draggable: n, isCoarsePointer: r, onStartDrag: i }) {
 	return /* @__PURE__ */ Y.jsxs("g", {
 		className: `fm-cal-handle ${n ? "is-draggable" : ""}`,
 		transform: `translate(${t.x}, ${t.y})`,
@@ -37542,7 +37552,7 @@ function xF({ label: e, point: t, draggable: n, isCoarsePointer: r, onStartDrag:
 		]
 	});
 }
-function SF({ calibration: e, cursorWorld: t, isCoarsePointer: n, worldToCanvas: r, onStartEndpointDrag: i }) {
+function CF({ calibration: e, cursorWorld: t, isCoarsePointer: n, worldToCanvas: r, onStartEndpointDrag: i }) {
 	if (e.step === "pickingA") {
 		if (!t) return null;
 		let e = r(t.x, t.y);
@@ -37616,14 +37626,14 @@ function SF({ calibration: e, cursorWorld: t, isCoarsePointer: n, worldToCanvas:
 					})
 				]
 			}),
-			/* @__PURE__ */ Y.jsx(xF, {
+			/* @__PURE__ */ Y.jsx(SF, {
 				label: "A",
 				point: o,
 				draggable: l,
 				isCoarsePointer: n,
 				onStartDrag: (e) => i?.("A", e)
 			}),
-			l && s && /* @__PURE__ */ Y.jsx(xF, {
+			l && s && /* @__PURE__ */ Y.jsx(SF, {
 				label: "B",
 				point: s,
 				draggable: !0,
@@ -37633,8 +37643,8 @@ function SF({ calibration: e, cursorWorld: t, isCoarsePointer: n, worldToCanvas:
 		]
 	});
 }
-var CF = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, selectedCatalogId: i, isCoarsePointer: a = !1, wallAnchor: o, cursorWorld: s, typedLength: c, roomDrag: l, zoneRectDrag: u, zonePolyDraft: d, calibration: f = null, onStartCalibrationEndpointDrag: p, worldToCanvas: m, validateZonePoints: h }) {
-	return f ? /* @__PURE__ */ Y.jsx(SF, {
+var wF = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, selectedCatalogId: i, isCoarsePointer: a = !1, wallAnchor: o, cursorWorld: s, typedLength: c, roomDrag: l, zoneRectDrag: u, zonePolyDraft: d, calibration: f = null, onStartCalibrationEndpointDrag: p, worldToCanvas: m, validateZonePoints: h }) {
+	return f ? /* @__PURE__ */ Y.jsx(CF, {
 		calibration: f,
 		cursorWorld: s,
 		isCoarsePointer: a,
@@ -37782,7 +37792,7 @@ var CF = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 				pointerEvents: "none",
 				opacity: .55,
 				transform: `translate(${a.x}, ${a.y}) rotate(${o}) scale(${t})`,
-				children: /* @__PURE__ */ Y.jsx(iP, {
+				children: /* @__PURE__ */ Y.jsx(aP, {
 					item: n,
 					width_m: n.defaultWidthM,
 					depth_m: n.defaultDepthM,
@@ -37803,7 +37813,7 @@ var CF = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 			})()
 		})
 	] });
-}), wF = y.memo(function({ floor: e, effectiveVertices: t, scale: n, activeTool: r, selection: i, isCoarsePointer: a, draggingZoneVertex: o, draggingZoneBody: s, worldToCanvas: c, validateZonePoints: l, onSelectRoom: u, onStartZoneBodyDrag: d, onStartZoneVertexDrag: f, onUpdateZone: p }) {
+}), TF = y.memo(function({ floor: e, effectiveVertices: t, scale: n, activeTool: r, selection: i, isCoarsePointer: a, draggingZoneVertex: o, draggingZoneBody: s, worldToCanvas: c, validateZonePoints: l, onSelectRoom: u, onStartZoneBodyDrag: d, onStartZoneVertexDrag: f, onUpdateZone: p }) {
 	let m = y.useMemo(() => Object.values(e.rooms).map((e) => {
 		let n = ys(e, t);
 		if (n.length < 3) return null;
@@ -37944,7 +37954,7 @@ var CF = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 			}, e.id);
 		})
 	})] });
-}), TF = y.memo(function({ ax: e, ay: t, bx: n, by: r, wallLenM: i, scale: a, thicknessPx: o, opening: s, selected: c = !1, preview: l = !1, invalid: u = !1, onPointerDown: d }) {
+}), EF = y.memo(function({ ax: e, ay: t, bx: n, by: r, wallLenM: i, scale: a, thicknessPx: o, opening: s, selected: c = !1, preview: l = !1, invalid: u = !1, onPointerDown: d }) {
 	if (i <= 1e-4) return null;
 	let f = s.offset_m / i, p = e + (n - e) * f, m = t + (r - t) * f, h = Math.atan2(r - t, n - e) * 180 / Math.PI, g = Math.max(8, s.width_m * a), _ = g / 2, v = Math.max(2, o / 2), y = s.swing_side === "right" ? 1 : -1, b = s.hinge === "end", x = u ? "fm-opening-invalid" : c ? "fm-opening-selected" : l ? "fm-opening-preview" : "", S = (e, t, n, r) => {
 		let i = y * v, a = i + y * n, o = e + t * n, s = +(t * y > 0);
@@ -38046,7 +38056,7 @@ var CF = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 			] })
 		]
 	});
-}), EF = y.memo(function({ floor: e, effectiveVertices: t, scale: n, lod: r, isCoarsePointer: i, activeTool: a, selection: o, draggingOpening: s, hoverOpeningPreview: c, worldToCanvas: l, onSelectWall: u, onStartOpeningDrag: d, onStartVertexDrag: f }) {
+}), eI = y.memo(function({ floor: e, effectiveVertices: t, scale: n, lod: r, isCoarsePointer: i, activeTool: a, selection: o, draggingOpening: s, hoverOpeningPreview: c, worldToCanvas: l, onSelectWall: u, onStartOpeningDrag: d, onStartVertexDrag: f }) {
 	let p = y.useMemo(() => Object.values(e.walls), [e.walls]), m = y.useMemo(() => Object.values(t), [t]);
 	return /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [
 		/* @__PURE__ */ Y.jsx("g", {
@@ -38112,7 +38122,7 @@ var CF = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 						...e,
 						offset_m: s.currentOffset
 					} : e, i = o?.kind === "opening" && o.wallId === r.id && o.id === e.id;
-					return /* @__PURE__ */ Y.jsx(TF, {
+					return /* @__PURE__ */ Y.jsx(EF, {
 						ax: u.x,
 						ay: u.y,
 						bx: f.x,
@@ -38131,7 +38141,7 @@ var CF = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 				let r = e.walls[c.wallId], i = r ? t[r.start_vertex_id] : void 0, a = r ? t[r.end_vertex_id] : void 0;
 				if (!r || !i || !a) return null;
 				let o = l(i.x, i.y), s = l(a.x, a.y), u = ds(i, a), d = Math.max(4, (r.thickness_m ?? e.wall_thickness_m) * n);
-				return /* @__PURE__ */ Y.jsx(TF, {
+				return /* @__PURE__ */ Y.jsx(EF, {
 					ax: o.x,
 					ay: o.y,
 					bx: s.x,
@@ -38167,8 +38177,8 @@ var CF = y.memo(function({ floor: e, scale: t, activeTool: n, zoneDrawMode: r, s
 			})
 		})
 	] });
-}), eI = [];
-function tI(e) {
+}), tI = [];
+function nI(e) {
 	if (e.kind === "calibrateBlueprint") return e.step === "confirm" ? {
 		...e,
 		draggingEndpoint: null,
@@ -38176,19 +38186,19 @@ function tI(e) {
 	} : e;
 	if ((e.kind === "pan" || e.kind === "pinch") && e.resumeCalibration) return e.resumeCalibration;
 }
-function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewportRef: a, refreshSvgRect: o, getSvgRect: s, applyImperativePan: c, applyImperativeGesture: l, commitViewport: u, worldToScreen: d, screenToWorld: f, resolveSnappedPoint: p, findNearestWall: m, activeTool: h, setActiveTool: g, selectedCatalogId: _, openingKind: v, zoneDrawMode: b, gridSnap: x, selection: S, setSelection: C, setZoneError: w, commitGraph: T, commitWalls: E, commitNewZone: D, handleUpdateZone: O, handleDeleteZone: k, handleUpdateOpening: A, handleDeleteOpening: j, onUpsertFlower: M, onDeleteFlower: N, onUpsertPlaceable: P, onDeletePlaceable: F, onUpdateBlueprint: I, canUndo: L, canRedo: R, onUndo: z, onRedo: ee }) {
-	let [B, te] = y.useState(aF), [V, ne] = y.useState(null), [re, ie] = y.useState(null), [ae, oe] = y.useState(!1), se = y.useRef(!0), H = y.useRef(!1), U = y.useRef(null), W = y.useRef({
+function rI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewportRef: a, refreshSvgRect: o, getSvgRect: s, applyImperativePan: c, applyImperativeGesture: l, commitViewport: u, worldToScreen: d, screenToWorld: f, resolveSnappedPoint: p, findNearestWall: m, activeTool: h, setActiveTool: g, selectedCatalogId: _, openingKind: v, zoneDrawMode: b, gridSnap: x, selection: S, setSelection: C, setZoneError: w, commitGraph: T, commitWalls: E, commitNewZone: D, handleUpdateZone: O, handleDeleteZone: k, handleUpdateOpening: A, handleDeleteOpening: j, onUpsertFlower: M, onDeleteFlower: N, onUpsertPlaceable: P, onDeletePlaceable: F, onUpdateBlueprint: I, canUndo: L, canRedo: R, onUndo: z, onRedo: ee }) {
+	let [B, te] = y.useState(oF), [V, ne] = y.useState(null), [re, ie] = y.useState(null), [ae, oe] = y.useState(!1), se = y.useRef(!0), H = y.useRef(!1), U = y.useRef(null), ce = y.useRef({
 		applyImperativePan: c,
 		commitViewport: u,
 		setZoneError: w
 	});
-	W.current = {
+	ce.current = {
 		applyImperativePan: c,
 		commitViewport: u,
 		setZoneError: w
 	};
-	let G = y.useRef(null);
-	G.current ||= hF({
+	let W = y.useRef(null);
+	W.current ||= gF({
 		onRenderStateChange: (e) => te(e),
 		getLiveScale: () => 80 * a.current.zoom,
 		capturePointer: (e) => {
@@ -38202,55 +38212,55 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			} catch {}
 		},
 		restorePan: (e) => {
-			W.current.applyImperativePan(e);
+			ce.current.applyImperativePan(e);
 		},
 		restorePinchViewport: (e, t) => {
-			W.current.commitViewport(e, t);
+			ce.current.commitViewport(e, t);
 		},
 		onCancelExtra: () => {
-			U.current = null, W.current.setZoneError(null), ie(null);
+			U.current = null, ce.current.setZoneError(null), ie(null);
 		}
 	});
-	let K = G.current, ce = y.useCallback(() => {
-		K.cancelInteraction();
-	}, [K]), le = y.useCallback(() => {
-		let e = K.getState();
-		e.kind === "zoneRect" || e.kind === "zonePoly" ? K.cancelInteraction() : w(null);
-	}, [K, w]), ue = y.useCallback(() => {
+	let G = W.current, K = y.useCallback(() => {
+		G.cancelInteraction();
+	}, [G]), le = y.useCallback(() => {
+		let e = G.getState();
+		e.kind === "zoneRect" || e.kind === "zonePoly" ? G.cancelInteraction() : w(null);
+	}, [G, w]), ue = y.useCallback(() => {
 		ie(null);
 	}, []), de = y.useCallback(() => {
-		z && L && (K.cancelInteraction(), z());
+		z && L && (G.cancelInteraction(), z());
 	}, [
-		K,
+		G,
 		z,
 		L
 	]), q = y.useCallback(() => {
-		ee && R && (K.cancelInteraction(), ee());
+		ee && R && (G.cancelInteraction(), ee());
 	}, [
-		K,
+		G,
 		ee,
 		R
 	]), fe = y.useCallback(() => {
 		U.current = null;
-		let e = K.getState();
-		e.kind === "calibrateBlueprint" && e.step === "confirm" && e.draggingEndpoint !== null ? K.updateInteraction({
+		let e = G.getState();
+		e.kind === "calibrateBlueprint" && e.step === "confirm" && e.draggingEndpoint !== null ? G.updateInteraction({
 			...e,
 			draggingEndpoint: null,
 			dragPointerId: null
-		}) : (e.kind === "pan" || e.kind === "pinch") && e.resumeCalibration ? (e.kind === "pan" ? W.current.applyImperativePan({
+		}) : (e.kind === "pan" || e.kind === "pinch") && e.resumeCalibration ? (e.kind === "pan" ? ce.current.applyImperativePan({
 			x: e.origPanX,
 			y: e.origPanY
-		}) : W.current.commitViewport(e.startPan, e.startZoom), K.activePointers.clear(), K.finishInteraction()) : oF(e) && K.cancelInteraction();
-	}, [K]), pe = y.useCallback((e, t, n) => {
+		}) : ce.current.commitViewport(e.startPan, e.startZoom), G.activePointers.clear(), G.finishInteraction()) : sF(e) && G.cancelInteraction();
+	}, [G]), pe = y.useCallback((e, t, n) => {
 		let r = f(t, n), i = {
 			x: vM(r.x),
 			y: vM(r.y)
 		};
-		e.step === "pickingA" ? (K.updateInteraction({
+		e.step === "pickingA" ? (G.updateInteraction({
 			kind: "calibrateBlueprint",
 			step: "pickingB",
 			pointA: i
-		}), ne(i)) : e.step === "pickingB" && ds(e.pointA, i) >= .005 && K.updateInteraction({
+		}), ne(i)) : e.step === "pickingB" && ds(e.pointA, i) >= .005 && G.updateInteraction({
 			kind: "calibrateBlueprint",
 			step: "confirm",
 			pointA: e.pointA,
@@ -38258,30 +38268,30 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			draggingEndpoint: null,
 			dragPointerId: null
 		});
-	}, [K, f]), me = y.useCallback((e) => {
-		e.pointerType === "touch" && K.activePointers.delete(e.pointerId);
-		let n = K.getState();
+	}, [G, f]), me = y.useCallback((e) => {
+		e.pointerType === "touch" && G.activePointers.delete(e.pointerId);
+		let n = G.getState();
 		if (e.pointerType === "touch" && U.current?.pointerId === e.pointerId && n.kind === "calibrateBlueprint" && (n.step === "pickingA" || n.step === "pickingB")) {
 			let e = U.current;
 			U.current = null, pe(n, e.sx, e.sy);
 			return;
 		}
 		if (U.current?.pointerId === e.pointerId && (U.current = null), n.kind === "pinch") {
-			K.activePointers.size < 2 && (K.finishInteraction(e.pointerId), u());
+			G.activePointers.size < 2 && (G.finishInteraction(e.pointerId), u());
 			return;
 		}
-		if (!oF(n)) return;
-		let i = sF(n);
+		if (!sF(n)) return;
+		let i = cF(n);
 		if (i !== null && i !== e.pointerId) return;
 		if (n.kind === "calibrateBlueprint" && n.step === "confirm" && n.draggingEndpoint !== null) {
-			K.updateInteraction({
+			G.updateInteraction({
 				...n,
 				draggingEndpoint: null,
 				dragPointerId: null
 			});
 			return;
 		}
-		let o = K.finishInteraction(e.pointerId);
+		let o = G.finishInteraction(e.pointerId);
 		switch (o.kind) {
 			case "pan": {
 				let e = a.current.pan;
@@ -38361,11 +38371,11 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 						moisture_low_threshold: e.moisture_low_threshold,
 						care_info: e.care_info
 					}).then((n) => {
-						!n && se.current && fF(t, e, 80 * a.current.zoom);
+						!n && se.current && pF(t, e, 80 * a.current.zoom);
 					}).catch(() => {
-						se.current && fF(t, e, 80 * a.current.zoom);
+						se.current && pF(t, e, 80 * a.current.zoom);
 					});
-				} else fF(t, e, c);
+				} else pF(t, e, c);
 				break;
 			}
 			case "dragBlueprint": {
@@ -38375,10 +38385,10 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					offset_x_m: vM(r),
 					offset_y_m: vM(i)
 				}).then((t) => {
-					!t && se.current && pF(n, e, 80 * a.current.zoom);
+					!t && se.current && mF(n, e, 80 * a.current.zoom);
 				}).catch(() => {
-					se.current && pF(n, e, 80 * a.current.zoom);
-				}) : pF(n, e, c);
+					se.current && mF(n, e, 80 * a.current.zoom);
+				}) : mF(n, e, c);
 				break;
 			}
 			case "dragFurniture": {
@@ -38410,11 +38420,11 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 						label: t.label ?? null,
 						metadata: t.metadata
 					}).then((e) => {
-						!e && se.current && mF(n, t, 80 * a.current.zoom);
+						!e && se.current && hF(n, t, 80 * a.current.zoom);
 					}).catch(() => {
-						se.current && mF(n, t, 80 * a.current.zoom);
+						se.current && hF(n, t, 80 * a.current.zoom);
 					});
-				} else mF(n, t, d);
+				} else hF(n, t, d);
 				break;
 			}
 			case "rotateFurniture": {
@@ -38456,7 +38466,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			}
 		}
 	}, [
-		K,
+		G,
 		u,
 		a,
 		T,
@@ -38473,7 +38483,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 	J.current = me, y.useEffect(() => {
 		se.current = !0;
 		let e = (e) => {
-			oF(K.getState()) && J.current({
+			sF(G.getState()) && J.current({
 				pointerId: e.pointerId,
 				pointerType: e.pointerType,
 				shiftKey: e.shiftKey
@@ -38484,9 +38494,9 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			H.current = !1, oe(!1), fe();
 		};
 		return window.addEventListener("pointerup", e), window.addEventListener("pointercancel", t), window.addEventListener("blur", n), () => {
-			se.current = !1, window.removeEventListener("pointerup", e), window.removeEventListener("pointercancel", t), window.removeEventListener("blur", n), K.dispose();
+			se.current = !1, window.removeEventListener("pointerup", e), window.removeEventListener("pointercancel", t), window.removeEventListener("blur", n), G.dispose();
 		};
-	}, [K, fe]), y.useEffect(() => {
+	}, [G, fe]), y.useEffect(() => {
 		let e = (e) => {
 			if (cM(e)) return;
 			if (e.ctrlKey || e.metaKey) {
@@ -38500,30 +38510,30 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					return;
 				}
 			}
-			if (e.code === "Space" && tI(K.getState())) {
+			if (e.code === "Space" && nI(G.getState())) {
 				let t = e.target;
 				if (t instanceof Element && t.closest("button, a, [role='button'], input, select, textarea")) return;
 				e.preventDefault(), H.current || (H.current = !0, oe(!0));
 				return;
 			}
 			if (e.key === "Escape") {
-				ce(), C(null);
+				K(), C(null);
 				return;
 			}
-			let n = K.getState();
-			if (h === "zone" && b === "polygon" && e.key === "Enter" && n.kind === "zonePoly" && n.points.length >= 3) e.preventDefault(), D(n.points) && K.cancelInteraction();
+			let n = G.getState();
+			if (h === "zone" && b === "polygon" && e.key === "Enter" && n.kind === "zonePoly" && n.points.length >= 3) e.preventDefault(), D(n.points) && G.cancelInteraction();
 			else {
 				if (h === "wall" && n.kind === "wallChain") {
 					if (/^[0-9.]$/.test(e.key)) {
 						if (e.key === "." && n.typedLength.includes(".")) return;
-						e.preventDefault(), K.updateInteraction({
+						e.preventDefault(), G.updateInteraction({
 							...n,
 							typedLength: n.typedLength + e.key
 						});
 						return;
 					}
 					if (e.key === "Backspace" && n.typedLength.length > 0) {
-						e.preventDefault(), K.updateInteraction({
+						e.preventDefault(), G.updateInteraction({
 							...n,
 							typedLength: n.typedLength.slice(0, -1)
 						});
@@ -38537,12 +38547,12 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 								x: n.anchor.x + 1,
 								y: n.anchor.y
 							}, r);
-							T(EM(t, n.anchor, e)), K.updateInteraction({
+							T(EM(t, n.anchor, e)), G.updateInteraction({
 								kind: "wallChain",
 								anchor: e,
 								typedLength: ""
 							});
-						} else K.updateInteraction({
+						} else G.updateInteraction({
 							...n,
 							typedLength: ""
 						});
@@ -38568,8 +38578,8 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		T,
 		S,
 		C,
-		ce,
 		K,
+		G,
 		N,
 		F,
 		z,
@@ -38583,20 +38593,20 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		let s = o();
 		if (!s) return;
 		let c = i.clientX - s.left, l = i.clientY - s.top;
-		if (i.pointerType === "touch" && (K.activePointers.set(i.pointerId, {
+		if (i.pointerType === "touch" && (G.activePointers.set(i.pointerId, {
 			x: c,
 			y: l
-		}), K.activePointers.size === 2)) {
+		}), G.activePointers.size === 2)) {
 			U.current = null;
-			let e = Array.from(K.activePointers.entries()), [t, n] = e[0], [r, i] = e[1];
-			K.beginInteraction({
+			let e = Array.from(G.activePointers.entries()), [t, n] = e[0], [r, i] = e[1];
+			G.beginInteraction({
 				kind: "pinch",
 				pointerIds: [t, r],
 				startP1: { ...n },
 				startP2: { ...i },
 				startPan: { ...a.current.pan },
 				startZoom: a.current.zoom,
-				resumeCalibration: tI(K.getState())
+				resumeCalibration: nI(G.getState())
 			}, {
 				preserveTouchPointers: !0,
 				skipRestorePan: !0
@@ -38604,29 +38614,29 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			return;
 		}
 		if (i.button === 1) {
-			i.preventDefault(), K.beginInteraction({
+			i.preventDefault(), G.beginInteraction({
 				kind: "pan",
 				pointerId: i.pointerId,
 				startScreenX: c,
 				startScreenY: l,
 				origPanX: a.current.pan.x,
 				origPanY: a.current.pan.y,
-				resumeCalibration: tI(K.getState())
+				resumeCalibration: nI(G.getState())
 			});
 			return;
 		}
 		if (i.button !== 0) return;
-		let u = K.getState();
+		let u = G.getState();
 		if (u.kind === "calibrateBlueprint") {
 			if (H.current || u.step === "confirm") {
-				K.beginInteraction({
+				G.beginInteraction({
 					kind: "pan",
 					pointerId: i.pointerId,
 					startScreenX: c,
 					startScreenY: l,
 					origPanX: a.current.pan.x,
 					origPanY: a.current.pan.y,
-					resumeCalibration: tI(u)
+					resumeCalibration: nI(u)
 				});
 				return;
 			}
@@ -38644,11 +38654,11 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			return;
 		}
 		let f = p(i.clientX, i.clientY, i.shiftKey);
-		if (h === "wall") u.kind === "wallChain" ? ds(u.anchor, f) >= .02 && (T(EM(t, u.anchor, f)), K.updateInteraction({
+		if (h === "wall") u.kind === "wallChain" ? ds(u.anchor, f) >= .02 && (T(EM(t, u.anchor, f)), G.updateInteraction({
 			kind: "wallChain",
 			anchor: f,
 			typedLength: ""
-		})) : (K.beginInteraction({
+		})) : (G.beginInteraction({
 			kind: "wallChain",
 			anchor: f,
 			typedLength: ""
@@ -38670,14 +38680,14 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				wallId: e.wall.id,
 				id: a.id
 			}), ie(null);
-		} else if (h === "room") K.beginInteraction({
+		} else if (h === "room") G.beginInteraction({
 			kind: "roomRect",
 			pointerId: i.pointerId,
 			start: f,
 			current: f
 		});
 		else if (h === "zone") {
-			if (w(null), b === "rect") K.beginInteraction({
+			if (w(null), b === "rect") G.beginInteraction({
 				kind: "zoneRect",
 				pointerId: i.pointerId,
 				start: f,
@@ -38688,17 +38698,17 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				if (e.length >= 3) {
 					let t = d(e[0].x, e[0].y);
 					if (Math.hypot(t.x - c, t.y - l) <= 14) {
-						D(e) && K.cancelInteraction();
+						D(e) && G.cancelInteraction();
 						return;
 					}
 				}
 				let t = e[e.length - 1];
 				if (!t || ds(t, f) >= .05) {
 					let t = [...e, f];
-					u.kind === "zonePoly" ? K.updateInteraction({
+					u.kind === "zonePoly" ? G.updateInteraction({
 						kind: "zonePoly",
 						points: t
-					}) : K.beginInteraction({
+					}) : G.beginInteraction({
 						kind: "zonePoly",
 						points: t
 					});
@@ -38707,7 +38717,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		} else if (h === "furniture") {
 			let e = Tk(_);
 			if (e && P) {
-				let n = K.beginAsyncPlacement();
+				let n = G.beginAsyncPlacement();
 				if (!n) return;
 				let a = e.defaultCanWallMount && !i.shiftKey ? x7({
 					x: f.x,
@@ -38741,16 +38751,16 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					can_place_flowers: e.defaultCanPlaceFlowers,
 					can_wall_mount: e.defaultCanWallMount
 				}).then((e) => {
-					se.current && K.isAsyncPlacementValid(n) && e && (C({
+					se.current && G.isAsyncPlacementValid(n) && e && (C({
 						kind: "furniture",
 						id: e.id
 					}), g("select"));
 				}).finally(() => {
-					K.endAsyncPlacement(n.token);
+					G.endAsyncPlacement(n.token);
 				});
 			}
 		} else if (h === "flower") {
-			let i = K.beginAsyncPlacement();
+			let i = G.beginAsyncPlacement();
 			if (!i) return;
 			let a = n.length + 1, o = function(e, t, n) {
 				let r = g7(e, t, n);
@@ -38764,14 +38774,14 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				z: o,
 				diameter_m: tc
 			}).then((e) => {
-				se.current && K.isAsyncPlacementValid(i) && e && (C({
+				se.current && G.isAsyncPlacementValid(i) && e && (C({
 					kind: "flower",
 					id: e.id
 				}), g("select"));
 			}).finally(() => {
-				K.endAsyncPlacement(i.token);
+				G.endAsyncPlacement(i.token);
 			});
-		} else C(null), K.beginInteraction({
+		} else C(null), G.beginInteraction({
 			kind: "pan",
 			pointerId: i.pointerId,
 			startScreenX: c,
@@ -38783,24 +38793,24 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		let n = s();
 		if (!n) return;
 		let r = e.clientX - n.left, i = e.clientY - n.top;
-		if (e.pointerType === "touch" && K.activePointers.has(e.pointerId)) {
-			K.activePointers.set(e.pointerId, {
+		if (e.pointerType === "touch" && G.activePointers.has(e.pointerId)) {
+			G.activePointers.set(e.pointerId, {
 				x: r,
 				y: i
 			});
 			let t = U.current;
 			t && t.pointerId === e.pointerId && Math.hypot(e.clientX - t.startX, e.clientY - t.startY) > 10 && (U.current = null);
 		}
-		let o = K.getState();
+		let o = G.getState();
 		if (o.kind === "pinch") {
-			let e = K.activePointers.get(o.pointerIds[0]), t = K.activePointers.get(o.pointerIds[1]);
+			let e = G.activePointers.get(o.pointerIds[0]), t = G.activePointers.get(o.pointerIds[1]);
 			if (e && t) {
 				let n = fN(o.startP1, o.startP2, e, t, o.startPan, o.startZoom);
 				l(n.gestureTx, n.gestureTy, n.gestureRatio, n.zoom);
 			}
 			return;
 		}
-		let u = sF(o);
+		let u = cF(o);
 		if (u !== null && u !== e.pointerId) return;
 		switch (o.kind) {
 			case "pan":
@@ -38813,16 +38823,16 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				let t = Math.hypot(e.clientX - o.startClientX, e.clientY - o.startClientY), n = o.pointerType === "touch" ? 10 : 5;
 				if (!o.started && t < n) return;
 				let r = p(e.clientX, e.clientY, e.shiftKey);
-				K.updateInteraction({
+				G.updateInteraction({
 					...o,
 					started: !0,
 					x: r.x,
 					y: r.y
 				});
 				let i = 80 * a.current.zoom;
-				K.scheduleDragRaf(() => {
-					let e = K.getState();
-					e.kind === "dragFlower" && e.node?.setAttribute("transform", lF(e.x, e.y, i));
+				G.scheduleDragRaf(() => {
+					let e = G.getState();
+					e.kind === "dragFlower" && e.node?.setAttribute("transform", uF(e.x, e.y, i));
 				});
 				return;
 			}
@@ -38830,16 +38840,16 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				let t = Math.hypot(e.clientX - o.startClientX, e.clientY - o.startClientY), n = o.pointerType === "touch" ? 8 : 3;
 				if (!o.started && t < n) return;
 				let s = f(r, i), c = vM(s.x + o.grabOffsetX), l = vM(s.y + o.grabOffsetY);
-				K.updateInteraction({
+				G.updateInteraction({
 					...o,
 					started: !0,
 					offsetX: c,
 					offsetY: l
 				});
 				let u = 80 * a.current.zoom;
-				K.scheduleDragRaf(() => {
-					let e = K.getState();
-					e.kind === "dragBlueprint" && e.node?.setAttribute("transform", uF(e.offsetX, e.offsetY, u));
+				G.scheduleDragRaf(() => {
+					let e = G.getState();
+					e.kind === "dragBlueprint" && e.node?.setAttribute("transform", dF(e.offsetX, e.offsetY, u));
 				});
 				return;
 			}
@@ -38855,7 +38865,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 						floor: t
 					});
 					if (e.snapped) {
-						K.updateInteraction({
+						G.updateInteraction({
 							...o,
 							started: !0,
 							x: e.x,
@@ -38868,7 +38878,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					}
 				}
 				let d = mN(l, x, e.shiftKey), p = mN(u, x, e.shiftKey);
-				K.updateInteraction({
+				G.updateInteraction({
 					...o,
 					started: !0,
 					x: d,
@@ -38878,15 +38888,15 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					isSnappedRender: !1
 				});
 				let m = 80 * a.current.zoom;
-				K.scheduleDragRaf(() => {
-					let e = K.getState();
-					e.kind === "dragFurniture" && !e.isSnappedRender && e.node?.setAttribute("transform", dF(e.x, e.y, e.rotationRad, m));
+				G.scheduleDragRaf(() => {
+					let e = G.getState();
+					e.kind === "dragFurniture" && !e.isSnappedRender && e.node?.setAttribute("transform", fF(e.x, e.y, e.rotationRad, m));
 				});
 				return;
 			}
 			case "rotateFurniture": {
 				let t = f(r, i), n = C7(Math.atan2(t.y - o.item.y, t.x - o.item.x) + Math.PI / 2, e.shiftKey ? 1 : 15);
-				K.updateInteraction({
+				G.updateInteraction({
 					...o,
 					rotationRad: n
 				}, { deferRender: !0 });
@@ -38894,7 +38904,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			}
 			case "dragVertex": {
 				let t = p(e.clientX, e.clientY, e.shiftKey, o.vertexId);
-				K.updateInteraction({
+				G.updateInteraction({
 					...o,
 					x: t.x,
 					y: t.y
@@ -38903,7 +38913,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			}
 			case "dragZoneVertex": {
 				let t = p(e.clientX, e.clientY, e.shiftKey), n = o.points.map((e, n) => n === o.index ? t : e);
-				K.updateInteraction({
+				G.updateInteraction({
 					...o,
 					points: n
 				}, { deferRender: !0 });
@@ -38914,7 +38924,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					x: vM(e.x + s),
 					y: vM(e.y + c)
 				}));
-				K.updateInteraction({
+				G.updateInteraction({
 					...o,
 					points: l
 				}, { deferRender: !0 });
@@ -38924,7 +38934,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 				let n = t.walls[o.wallId], a = n ? t.vertices[n.start_vertex_id] : void 0, s = n ? t.vertices[n.end_vertex_id] : void 0, c = n?.openings?.find((e) => e.id === o.openingId);
 				if (n && a && s && c) {
 					let t = ds(a, s), l = TT(mN(fs(f(r, i), a, s).t * t, x, e.shiftKey), c.width_m, t, n.openings ?? [], c.id);
-					l !== null && l !== o.currentOffset && K.updateInteraction({
+					l !== null && l !== o.currentOffset && G.updateInteraction({
 						...o,
 						currentOffset: l
 					}, { deferRender: !0 });
@@ -38934,7 +38944,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			case "roomRect":
 			case "zoneRect": {
 				let t = p(e.clientX, e.clientY, e.shiftKey);
-				K.updateInteraction({
+				G.updateInteraction({
 					...o,
 					current: t
 				}, { deferRender: !0 });
@@ -38946,7 +38956,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					y: vM(e.y)
 				};
 				if (o.step === "confirm" && o.draggingEndpoint !== null) {
-					K.updateInteraction(o.draggingEndpoint === "A" ? {
+					G.updateInteraction(o.draggingEndpoint === "A" ? {
 						...o,
 						pointA: t
 					} : {
@@ -38955,7 +38965,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 					}, { deferRender: !0 });
 					return;
 				}
-				(o.step === "pickingA" || o.step === "pickingB") && K.scheduleDragRaf(() => {
+				(o.step === "pickingA" || o.step === "pickingB") && G.scheduleDragRaf(() => {
 					ne(t);
 				});
 				return;
@@ -38980,7 +38990,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			return;
 		}
 		let d = p(e.clientX, e.clientY, e.shiftKey);
-		K.scheduleDragRaf(() => {
+		G.scheduleDragRaf(() => {
 			ne(d);
 		});
 	}, _e = (e) => {
@@ -38992,8 +39002,8 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 	}, ve = () => {
 		fe();
 	}, ye = () => {
-		let e = K.getState();
-		h === "zone" && b === "polygon" && e.kind === "zonePoly" && e.points.length >= 3 && D(e.points) && K.cancelInteraction();
+		let e = G.getState();
+		h === "zone" && b === "polygon" && e.kind === "zonePoly" && e.points.length >= 3 && D(e.points) && G.cancelInteraction();
 	}, be = () => {
 		ne(null), ie(null);
 	}, xe = y.useCallback((e, t, n, r) => {
@@ -39002,7 +39012,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			id: e.id
 		}), w(null);
 		let i = o(), a = f(i ? t - i.left : t, i ? n - i.top : n);
-		K.beginInteraction({
+		G.beginInteraction({
 			kind: "dragZoneBody",
 			pointerId: r ?? null,
 			zoneId: e.id,
@@ -39011,25 +39021,25 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			points: e.points
 		});
 	}, [
-		K,
+		G,
 		o,
 		f,
 		C,
 		w
 	]), Se = y.useCallback((e, t, n) => {
-		w(null), K.beginInteraction({
+		w(null), G.beginInteraction({
 			kind: "dragZoneVertex",
 			pointerId: n ?? null,
 			zoneId: e.id,
 			index: t,
 			points: e.points
 		});
-	}, [K, w]), Ce = y.useCallback((e, t, n) => {
+	}, [G, w]), Ce = y.useCallback((e, t, n) => {
 		C({
 			kind: "opening",
 			wallId: e,
 			id: t.id
-		}), K.beginInteraction({
+		}), G.beginInteraction({
 			kind: "dragOpening",
 			pointerId: n ?? null,
 			wallId: e,
@@ -39037,23 +39047,23 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			origOffset: t.offset_m,
 			currentOffset: t.offset_m
 		});
-	}, [K, C]), we = y.useCallback((e, t, n, r) => {
-		K.beginInteraction({
+	}, [G, C]), we = y.useCallback((e, t, n, r) => {
+		G.beginInteraction({
 			kind: "dragVertex",
 			pointerId: r ?? null,
 			vertexId: e,
 			x: t,
 			y: n
 		});
-	}, [K]), Te = y.useCallback((e, t, n, r, i = "mouse", a) => {
-		if (tI(K.getState())) return;
+	}, [G]), Te = y.useCallback((e, t, n, r, i = "mouse", a) => {
+		if (nI(G.getState())) return;
 		let s = o();
 		if (!s) return;
 		let c = f(t - s.left, n - s.top);
 		C({
 			kind: "furniture",
 			id: e.id
-		}), K.beginInteraction({
+		}), G.beginInteraction({
 			kind: "dragFurniture",
 			pointerId: a ?? null,
 			item: e,
@@ -39070,22 +39080,22 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			startClientY: n
 		});
 	}, [
-		K,
+		G,
 		o,
 		f,
 		C
 	]), Ee = y.useCallback((e, t) => {
-		K.beginInteraction({
+		G.beginInteraction({
 			kind: "rotateFurniture",
 			pointerId: t ?? null,
 			item: e,
 			rotationRad: e.rotation_rad
 		});
-	}, [K]), et = y.useCallback((e, t, n, r, i = "mouse", a) => {
+	}, [G]), et = y.useCallback((e, t, n, r, i = "mouse", a) => {
 		o(), C({
 			kind: "flower",
 			id: e.id
-		}), K.beginInteraction({
+		}), G.beginInteraction({
 			kind: "dragFlower",
 			pointerId: a ?? null,
 			flower: e,
@@ -39098,15 +39108,15 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			startClientY: n
 		});
 	}, [
-		K,
+		G,
 		o,
 		C
 	]), tt = y.useCallback((e, t, n, r, i = "mouse", a) => {
-		if (tI(K.getState())) return;
+		if (nI(G.getState())) return;
 		let s = o();
 		if (!s) return;
 		let c = f(t - s.left, n - s.top);
-		K.beginInteraction({
+		G.beginInteraction({
 			kind: "dragBlueprint",
 			pointerId: a ?? null,
 			blueprint: e,
@@ -39121,36 +39131,36 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			startClientY: n
 		});
 	}, [
-		K,
+		G,
 		o,
 		f
 	]), nt = y.useCallback(() => {
 		t.blueprint && I && (C(null), t.blueprint.visible || I({
 			floor_id: t.id,
 			visible: !0
-		}), K.beginInteraction({
+		}), G.beginInteraction({
 			kind: "calibrateBlueprint",
 			step: "pickingA"
 		}));
 	}, [
 		t.blueprint,
 		t.id,
-		K,
+		G,
 		I,
 		C
 	]), rt = y.useCallback(() => {
-		tI(K.getState()) && K.beginInteraction({
+		nI(G.getState()) && G.beginInteraction({
 			kind: "calibrateBlueprint",
 			step: "pickingA"
 		});
-	}, [K]), it = y.useCallback((e, t) => {
-		let n = K.getState();
-		n.kind === "calibrateBlueprint" && n.step === "confirm" && (o(), K.updateInteraction({
+	}, [G]), it = y.useCallback((e, t) => {
+		let n = G.getState();
+		n.kind === "calibrateBlueprint" && n.step === "confirm" && (o(), G.updateInteraction({
 			...n,
 			draggingEndpoint: e,
 			dragPointerId: t ?? null
 		}));
-	}, [K, o]), at = B.kind === "calibrateBlueprint" ? B : null, ot = B.kind === "wallChain" ? B.anchor : null, st = B.kind === "wallChain" ? B.typedLength : "", ct = B.kind === "roomRect" ? B : null, lt = B.kind === "zoneRect" ? B : null, ut = B.kind === "zonePoly" ? B.points : eI, dt = B.kind === "dragZoneVertex" ? B : null, ft = B.kind === "dragZoneBody" ? B : null, pt = B.kind === "dragFurniture" && B.isSnappedRender ? B : null, mt = B.kind === "rotateFurniture" ? B : null, ht = B.kind === "dragOpening" ? B : null, gt = B.kind === "dragVertex" ? B : null;
+	}, [G, o]), at = B.kind === "calibrateBlueprint" ? B : null, ot = B.kind === "wallChain" ? B.anchor : null, st = B.kind === "wallChain" ? B.typedLength : "", ct = B.kind === "roomRect" ? B : null, lt = B.kind === "zoneRect" ? B : null, ut = B.kind === "zonePoly" ? B.points : tI, dt = B.kind === "dragZoneVertex" ? B : null, ft = B.kind === "dragZoneBody" ? B : null, pt = B.kind === "dragFurniture" && B.isSnappedRender ? B : null, mt = B.kind === "rotateFurniture" ? B : null, ht = B.kind === "dragOpening" ? B : null, gt = B.kind === "dragVertex" ? B : null;
 	return {
 		wallAnchor: ot,
 		cursorWorld: V,
@@ -39175,7 +39185,7 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 		} : t.vertices, [t.vertices, gt]),
 		calibration: at,
 		isSpacePanning: ae,
-		cancelInteraction: ce,
+		cancelInteraction: K,
 		clearZoneDraft: le,
 		clearHoverOpeningPreview: ue,
 		handleUndo: de,
@@ -39200,8 +39210,8 @@ function nI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 	};
 }
 // src/components/editor/useEditorViewport.ts
-var rI = 120;
-function iI({ floor: e, gridSnap: t }) {
+var iI = 120;
+function aI({ floor: e, gridSnap: t }) {
 	let n = y.useRef(null), r = y.useRef(null), i = y.useRef(null), a = y.useRef(null), o = y.useRef(null), [s, c] = y.useState({
 		width: 900,
 		height: 600
@@ -39343,7 +39353,7 @@ function iI({ floor: e, gridSnap: t }) {
 			let i = m.current, a = p.current, o = 80 * a.zoom, s = (n - a.pan.x) / o, c = (r - a.pan.y) / o, l = e.deltaY < 0 ? 1.12 : 1 / 1.12, u = dN(a.zoom * l), d = 80 * u, f = n - s * d, h = r - c * d, g = u / i.zoom;
 			w(f, h, g, u), _.current !== null && window.clearTimeout(_.current), _.current = window.setTimeout(() => {
 				_.current = null, T();
-			}, rI);
+			}, iI);
 		}, [
 			E,
 			w,
@@ -39351,7 +39361,7 @@ function iI({ floor: e, gridSnap: t }) {
 		]),
 		resolveSnappedPoint: y.useCallback((n, r, i, a) => {
 			let o = D();
-			return gN({
+			return _N({
 				sx: o ? n - o.left : n,
 				sy: o ? r - o.top : r,
 				shiftKey: i,
@@ -39368,7 +39378,7 @@ function iI({ floor: e, gridSnap: t }) {
 			k,
 			D
 		]),
-		findNearestWall: y.useCallback((n, r, i) => _N({
+		findNearestWall: y.useCallback((n, r, i) => vN({
 			sx: n,
 			sy: r,
 			fine: i,
@@ -39389,7 +39399,7 @@ function iI({ floor: e, gridSnap: t }) {
 	};
 }
 // src/components/editor/useFloorplanMutations.ts
-function aI({ t: e, floor: t, onSaveFloorplan: n, onUpsertFlower: r, setSelection: i, setActiveTool: a, setZoneError: o }) {
+function oI({ t: e, floor: t, onSaveFloorplan: n, onUpsertFlower: r, setSelection: i, setActiveTool: a, setZoneError: o }) {
 	let s = y.useCallback((e) => {
 		n({
 			floor_id: t.id,
@@ -39663,60 +39673,71 @@ function aI({ t: e, floor: t, onSaveFloorplan: n, onUpsertFlower: r, setSelectio
 	};
 }
 // src/components/editor/FloorplanEditor2D.tsx
-function oI({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a, zoneClimate: o, openingStates: s = {}, temperatureSensors: c, humiditySensors: l, openingSensors: u = [], onSaveFloorplan: d, onUpsertFlower: f, onDeleteFlower: p, onUpsertPlaceable: m, onDeletePlaceable: h, onUploadBlueprint: g, getBlueprintUrl: _, onUpdateBlueprint: v, onDeleteBlueprint: b, openBlueprintSignal: x = 0, onBlueprintPopoverOpenChange: S, canUndo: C = !1, canRedo: w = !1, onUndo: T, onRedo: E, onWaterFlower: D, onOpenFlowerDetails: O, isDevMode: k, onResetDemo: A }) {
-	let [j, M] = y.useState("select"), [N, P] = y.useState("dining_table"), [F, I] = y.useState("window"), [L, R] = y.useState("rect"), [z, ee] = y.useState(null), [B, te] = y.useState(!0), [V, ne] = y.useState(null), [re, ie] = y.useState(!1), [ae, oe] = y.useState(null);
+function sI({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i, roomClimate: a, zoneClimate: o, openingStates: s = {}, temperatureSensors: c, humiditySensors: l, openingSensors: u = [], onSaveFloorplan: d, onUpsertFlower: f, onDeleteFlower: p, onUpsertPlaceable: m, onDeletePlaceable: h, onUploadBlueprint: g, getBlueprintUrl: _, onUpdateBlueprint: v, onDeleteBlueprint: b, openBlueprintSignal: x = 0, onBlueprintPopoverOpenChange: S, canUndo: C = !1, canRedo: w = !1, onUndo: T, onRedo: E, onWaterFlower: D, onOpenFlowerDetails: O, isDevMode: k, onResetDemo: A }) {
+	let [j, M] = y.useState("select"), [N, P] = y.useState("dining_table"), [F, I] = y.useState("window"), [L, R] = y.useState("rect"), [z, ee] = y.useState(null), [B, te] = y.useState(!0), [V, ne] = y.useState(!1), [re, ie] = y.useState(null), [ae, oe] = y.useState(!1), [se, H] = y.useState(null);
 	y.useEffect(() => {
-		S?.(re);
-	}, [re, S]), y.useEffect(() => () => {
+		let e = (e) => {
+			e.key === "Shift" && !cM(e) && ne(!0);
+		}, t = (e) => {
+			e.key === "Shift" && ne(!1);
+		}, n = () => ne(!1), r = () => {
+			document.visibilityState !== "visible" && n();
+		};
+		return window.addEventListener("keydown", e), window.addEventListener("keyup", t), window.addEventListener("blur", n), document.addEventListener("visibilitychange", r), () => {
+			window.removeEventListener("keydown", e), window.removeEventListener("keyup", t), window.removeEventListener("blur", n), document.removeEventListener("visibilitychange", r);
+		};
+	}, []), y.useEffect(() => {
+		S?.(ae);
+	}, [ae, S]), y.useEffect(() => () => {
 		S?.(!1);
 	}, [S]);
-	let se = y.useRef(x);
+	let U = y.useRef(x);
 	y.useEffect(() => {
-		x !== se.current && (se.current = x, x > 0 && ie(!0));
+		x !== U.current && (U.current = x, x > 0 && oe(!0));
 	}, [x]);
-	let H = y.useMemo(() => typeof window < "u" && window.matchMedia?.("(pointer: coarse)").matches === !0, []), U = iI({
+	let ce = y.useMemo(() => typeof window < "u" && window.matchMedia?.("(pointer: coarse)").matches === !0, []), W = aI({
 		floor: t,
 		gridSnap: B
-	}), W = aI({
+	}), G = oI({
 		t: e,
 		floor: t,
 		onSaveFloorplan: d,
 		onUpsertFlower: f,
-		setSelection: ne,
+		setSelection: ie,
 		setActiveTool: M,
 		setZoneError: ee
-	}), G = nI({
+	}), K = rI({
 		t: e,
 		floor: t,
 		flowers: n,
 		placeables: r,
-		svgRef: U.svgRef,
-		liveViewportRef: U.liveViewportRef,
-		refreshSvgRect: U.refreshSvgRect,
-		getSvgRect: U.getSvgRect,
-		applyImperativePan: U.applyImperativePan,
-		applyImperativeGesture: U.applyImperativeGesture,
-		commitViewport: U.commitViewport,
-		worldToScreen: U.worldToScreen,
-		screenToWorld: U.screenToWorld,
-		resolveSnappedPoint: U.resolveSnappedPoint,
-		findNearestWall: U.findNearestWall,
+		svgRef: W.svgRef,
+		liveViewportRef: W.liveViewportRef,
+		refreshSvgRect: W.refreshSvgRect,
+		getSvgRect: W.getSvgRect,
+		applyImperativePan: W.applyImperativePan,
+		applyImperativeGesture: W.applyImperativeGesture,
+		commitViewport: W.commitViewport,
+		worldToScreen: W.worldToScreen,
+		screenToWorld: W.screenToWorld,
+		resolveSnappedPoint: W.resolveSnappedPoint,
+		findNearestWall: W.findNearestWall,
 		activeTool: j,
 		setActiveTool: M,
 		selectedCatalogId: N,
 		openingKind: F,
 		zoneDrawMode: L,
 		gridSnap: B,
-		selection: V,
-		setSelection: ne,
+		selection: re,
+		setSelection: ie,
 		setZoneError: ee,
-		commitGraph: W.commitGraph,
-		commitWalls: W.commitWalls,
-		commitNewZone: W.commitNewZone,
-		handleUpdateZone: W.handleUpdateZone,
-		handleDeleteZone: W.handleDeleteZone,
-		handleUpdateOpening: W.handleUpdateOpening,
-		handleDeleteOpening: W.handleDeleteOpening,
+		commitGraph: G.commitGraph,
+		commitWalls: G.commitWalls,
+		commitNewZone: G.commitNewZone,
+		handleUpdateZone: G.handleUpdateZone,
+		handleDeleteZone: G.handleDeleteZone,
+		handleUpdateOpening: G.handleUpdateOpening,
+		handleDeleteOpening: G.handleDeleteOpening,
 		onUpsertFlower: f,
 		onDeleteFlower: p,
 		onUpsertPlaceable: m,
@@ -39726,276 +39747,286 @@ function oI({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 		canRedo: w,
 		onUndo: T,
 		onRedo: E
-	}), K = y.useCallback((e) => {
-		M(e), G.cancelInteraction();
-	}, [G.cancelInteraction]), ce = y.useCallback((e) => {
-		I(e), G.clearHoverOpeningPreview();
-	}, [G.clearHoverOpeningPreview]), le = y.useCallback((e) => {
-		R(e), G.clearZoneDraft();
-	}, [G.clearZoneDraft]), ue = y.useCallback(() => {
+	}), le = y.useCallback((e) => {
+		M(e), K.cancelInteraction();
+	}, [K.cancelInteraction]), ue = y.useCallback((e) => {
+		I(e), K.clearHoverOpeningPreview();
+	}, [K.clearHoverOpeningPreview]), de = y.useCallback((e) => {
+		R(e), K.clearZoneDraft();
+	}, [K.clearZoneDraft]), q = y.useCallback(() => {
 		te((e) => !e);
-	}, []), de = y.useCallback(() => {
-		ie((e) => !e);
-	}, []), q = y.useCallback(() => {
-		ie(!1), oe(null);
-	}, []), fe = y.useCallback((e) => {
-		ne({
+	}, []), fe = y.useCallback(() => {
+		oe((e) => !e);
+	}, []), pe = y.useCallback(() => {
+		oe(!1), H(null);
+	}, []), me = y.useCallback((e) => {
+		ie({
 			kind: "room",
 			id: e
 		});
-	}, []), pe = y.useCallback((e) => {
-		ne({
+	}, []), J = y.useCallback((e) => {
+		ie({
 			kind: "wall",
 			id: e
 		});
-	}, []), me = y.useCallback((e, t) => {
-		ne({
+	}, []), he = y.useCallback((e, t) => {
+		ie({
 			kind: "opening",
 			wallId: e,
 			id: t
 		});
-	}, []), J = y.useCallback((e) => D(e), [D]), he = y.useCallback((e) => {
-		p(e), ne(null);
-	}, [p]), ge = y.useCallback((e) => {
+	}, []), ge = y.useCallback((e) => D(e), [D]), _e = y.useCallback((e) => {
+		p(e), ie(null);
+	}, [p]), ve = y.useCallback((e) => {
 		m && m(e);
-	}, [m]), _e = y.useCallback((e) => {
-		h && h(e), ne(null);
-	}, [h]), ve = y.useCallback(() => {
-		ne(null);
-	}, []), ye = y.useMemo(() => {
-		if (!V) return !1;
-		switch (V.kind) {
-			case "wall": return !!t.walls[V.id];
-			case "opening": return !!t.walls[V.wallId]?.openings?.some((e) => e.id === V.id);
-			case "room": return !!t.rooms[V.id];
-			case "zone": return !!t.zones?.[V.id];
-			case "flower": return n.some((e) => e.id === V.id);
-			case "furniture": return r.some((e) => e.id === V.id);
+	}, [m]), ye = y.useCallback((e) => {
+		h && h(e), ie(null);
+	}, [h]), be = y.useCallback(() => {
+		ie(null);
+	}, []), xe = y.useMemo(() => {
+		if (!re) return !1;
+		switch (re.kind) {
+			case "wall": return !!t.walls[re.id];
+			case "opening": return !!t.walls[re.wallId]?.openings?.some((e) => e.id === re.id);
+			case "room": return !!t.rooms[re.id];
+			case "zone": return !!t.zones?.[re.id];
+			case "flower": return n.some((e) => e.id === re.id);
+			case "furniture": return r.some((e) => e.id === re.id);
 			default: return !1;
 		}
 	}, [
 		t,
 		n,
 		r,
-		V
-	]), be = y.useRef(null);
+		re
+	]), Se = y.useRef(null);
 	y.useEffect(() => {
-		be.current !== t.id && (be.current = t.id, ne(null), oe(null), G.cancelInteraction(), U.fitView());
+		Se.current !== t.id && (Se.current = t.id, ie(null), H(null), K.cancelInteraction(), W.fitView());
 	}, [
 		t.id,
-		G.cancelInteraction,
-		U.fitView
+		K.cancelInteraction,
+		W.fitView
 	]);
-	let xe = G.calibration !== null, Se = t.blueprint ? `${t.blueprint.id}:${t.blueprint.rotation_deg}:${t.blueprint.width_px}:${t.blueprint.height_px}` : null, Ce = y.useRef(null);
+	let Ce = K.calibration !== null, we = V && B && !Ce, Te = t.blueprint ? `${t.blueprint.id}:${t.blueprint.rotation_deg}:${t.blueprint.width_px}:${t.blueprint.height_px}` : null, Ee = y.useRef(null);
 	y.useEffect(() => {
-		xe ? !Se || !v ? (Ce.current = null, G.cancelInteraction()) : Ce.current === null ? Ce.current = Se : Ce.current !== Se && (Ce.current = null, G.cancelInteraction()) : Ce.current = null;
+		Ce ? !Te || !v ? (Ee.current = null, K.cancelInteraction()) : Ee.current === null ? Ee.current = Te : Ee.current !== Te && (Ee.current = null, K.cancelInteraction()) : Ee.current = null;
 	}, [
-		xe,
-		Se,
+		Ce,
+		Te,
 		v,
-		G.cancelInteraction
+		K.cancelInteraction
 	]);
-	let we = xe ? G.isSpacePanning || G.calibration?.step === "confirm" ? "fm-cursor-select" : "fm-cursor-calibrate" : `fm-cursor-${j}`;
+	let et = Ce ? K.isSpacePanning || K.calibration?.step === "confirm" ? "fm-cursor-select" : "fm-cursor-calibrate" : `fm-cursor-${j}`;
 	return /* @__PURE__ */ Y.jsx("div", {
 		className: "fm-editor-shell",
 		children: /* @__PURE__ */ Y.jsx("div", {
 			className: "fm-editor-workspace",
 			children: /* @__PURE__ */ Y.jsxs("div", {
-				className: `fm-canvas-wrap ${ye ? "is-inspector-open" : ""}`,
+				className: `fm-canvas-wrap ${xe ? "is-inspector-open" : ""}`,
 				children: [
 					/* @__PURE__ */ Y.jsxs("svg", {
-						ref: U.svgRef,
-						className: `fm-canvas ${we}`,
+						ref: W.svgRef,
+						className: `fm-canvas ${et}`,
 						"aria-label": e("editor.canvasAria"),
-						onWheel: U.handleWheel,
+						onWheel: W.handleWheel,
 						onPointerDownCapture: (e) => dM(e.currentTarget),
-						onPointerDown: G.handleCanvasPointerDown,
-						onPointerMove: G.handleCanvasPointerMove,
-						onPointerUp: G.handleCanvasPointerUp,
-						onPointerCancel: G.handleCanvasPointerCancel,
-						onDoubleClick: G.handleCanvasDoubleClick,
-						onPointerLeave: G.handleCanvasPointerLeave,
-						children: [/* @__PURE__ */ Y.jsx(_F, {
-							viewport: U.viewport,
-							zoom: U.zoom,
-							scale: U.scale,
-							pan: U.pan,
-							axisRulers: U.axisRulers,
-							minorPatternRef: U.minorPatternRef,
-							majorPatternRef: U.majorPatternRef
+						onPointerDown: K.handleCanvasPointerDown,
+						onPointerMove: K.handleCanvasPointerMove,
+						onPointerUp: K.handleCanvasPointerUp,
+						onPointerCancel: K.handleCanvasPointerCancel,
+						onDoubleClick: K.handleCanvasDoubleClick,
+						onPointerLeave: K.handleCanvasPointerLeave,
+						children: [/* @__PURE__ */ Y.jsx(vF, {
+							viewport: W.viewport,
+							zoom: W.zoom,
+							scale: W.scale,
+							pan: W.pan,
+							fineSnap: we,
+							axisRulers: W.axisRulers,
+							minorPatternRef: W.minorPatternRef,
+							majorPatternRef: W.majorPatternRef
 						}), /* @__PURE__ */ Y.jsxs("g", {
-							ref: U.cameraGroupRef,
-							transform: `translate(${U.pan.x}, ${U.pan.y})`,
+							ref: W.cameraGroupRef,
+							transform: `translate(${W.pan.x}, ${W.pan.y})`,
 							children: [/* @__PURE__ */ Y.jsxs("g", {
-								className: xe ? "fm-canvas-layers-disabled" : void 0,
-								pointerEvents: xe ? "none" : void 0,
+								className: Ce ? "fm-canvas-layers-disabled" : void 0,
+								pointerEvents: Ce ? "none" : void 0,
 								children: [
-									_ && /* @__PURE__ */ Y.jsx(gF, {
+									_ && /* @__PURE__ */ Y.jsx(_F, {
 										floorId: t.id,
 										blueprint: t.blueprint,
-										scale: U.scale,
+										scale: W.scale,
 										activeTool: j,
-										isBlueprintPopoverOpen: re,
-										isCalibrating: xe,
-										opacityOverride: ae,
+										isBlueprintPopoverOpen: ae,
+										isCalibrating: Ce,
+										opacityOverride: se,
 										getBlueprintUrl: _,
-										onStartBlueprintDrag: G.startBlueprintDrag
+										onStartBlueprintDrag: K.startBlueprintDrag
 									}),
-									/* @__PURE__ */ Y.jsx(wF, {
+									/* @__PURE__ */ Y.jsx(TF, {
 										floor: t,
-										effectiveVertices: G.effectiveVertices,
-										scale: U.scale,
+										effectiveVertices: K.effectiveVertices,
+										scale: W.scale,
 										activeTool: j,
-										selection: V,
-										isCoarsePointer: H,
-										draggingZoneVertex: G.draggingZoneVertex,
-										draggingZoneBody: G.draggingZoneBody,
-										worldToCanvas: U.worldToCanvas,
-										validateZonePoints: W.validateZonePoints,
-										onSelectRoom: fe,
-										onStartZoneBodyDrag: G.startZoneBodyDrag,
-										onStartZoneVertexDrag: G.startZoneVertexDrag,
-										onUpdateZone: W.handleUpdateZone
+										selection: re,
+										isCoarsePointer: ce,
+										draggingZoneVertex: K.draggingZoneVertex,
+										draggingZoneBody: K.draggingZoneBody,
+										worldToCanvas: W.worldToCanvas,
+										validateZonePoints: G.validateZonePoints,
+										onSelectRoom: me,
+										onStartZoneBodyDrag: K.startZoneBodyDrag,
+										onStartZoneVertexDrag: K.startZoneVertexDrag,
+										onUpdateZone: G.handleUpdateZone
 									}),
-									/* @__PURE__ */ Y.jsx(EF, {
+									/* @__PURE__ */ Y.jsx(eI, {
 										floor: t,
-										effectiveVertices: G.effectiveVertices,
-										scale: U.scale,
-										lod: U.lod,
-										isCoarsePointer: H,
+										effectiveVertices: K.effectiveVertices,
+										scale: W.scale,
+										lod: W.lod,
+										isCoarsePointer: ce,
 										activeTool: j,
-										selection: V,
-										draggingOpening: G.draggingOpening,
-										hoverOpeningPreview: G.hoverOpeningPreview,
-										worldToCanvas: U.worldToCanvas,
-										onSelectWall: pe,
-										onStartOpeningDrag: G.startOpeningDrag,
-										onStartVertexDrag: G.startVertexDrag
+										selection: re,
+										draggingOpening: K.draggingOpening,
+										hoverOpeningPreview: K.hoverOpeningPreview,
+										worldToCanvas: W.worldToCanvas,
+										onSelectWall: J,
+										onStartOpeningDrag: K.startOpeningDrag,
+										onStartVertexDrag: K.startVertexDrag
 									}),
-									/* @__PURE__ */ Y.jsx(bF, {
+									/* @__PURE__ */ Y.jsx(xF, {
 										placeables: r,
 										flowers: n,
 										flowerStatuses: i,
-										scale: U.scale,
-										lod: U.lod,
-										isCoarsePointer: H,
+										scale: W.scale,
+										lod: W.lod,
+										isCoarsePointer: ce,
 										activeTool: j,
-										selection: V,
-										draggingFurniture: G.draggingFurniture,
-										rotatingFurniture: G.rotatingFurniture,
-										draggingFlower: G.draggingFlower,
-										worldToCanvas: U.worldToCanvas,
-										onStartFurnitureDrag: G.startFurnitureDrag,
-										onStartFurnitureRotate: G.startFurnitureRotate,
-										onStartFlowerDrag: G.startFlowerDrag
+										selection: re,
+										draggingFurniture: K.draggingFurniture,
+										rotatingFurniture: K.rotatingFurniture,
+										draggingFlower: K.draggingFlower,
+										worldToCanvas: W.worldToCanvas,
+										onStartFurnitureDrag: K.startFurnitureDrag,
+										onStartFurnitureRotate: K.startFurnitureRotate,
+										onStartFlowerDrag: K.startFlowerDrag
 									})
 								]
-							}), /* @__PURE__ */ Y.jsx(CF, {
+							}), /* @__PURE__ */ Y.jsx(wF, {
 								floor: t,
-								scale: U.scale,
+								scale: W.scale,
 								activeTool: j,
 								zoneDrawMode: L,
 								selectedCatalogId: N,
-								isCoarsePointer: H,
-								wallAnchor: G.wallAnchor,
-								cursorWorld: G.cursorWorld,
-								typedLength: G.typedLength,
-								roomDrag: G.roomDrag,
-								zoneRectDrag: G.zoneRectDrag,
-								zonePolyDraft: G.zonePolyDraft,
-								calibration: G.calibration,
-								onStartCalibrationEndpointDrag: G.startCalibrationEndpointDrag,
-								worldToCanvas: U.worldToCanvas,
-								validateZonePoints: W.validateZonePoints
+								isCoarsePointer: ce,
+								wallAnchor: K.wallAnchor,
+								cursorWorld: K.cursorWorld,
+								typedLength: K.typedLength,
+								roomDrag: K.roomDrag,
+								zoneRectDrag: K.zoneRectDrag,
+								zonePolyDraft: K.zonePolyDraft,
+								calibration: K.calibration,
+								onStartCalibrationEndpointDrag: K.startCalibrationEndpointDrag,
+								worldToCanvas: W.worldToCanvas,
+								validateZonePoints: G.validateZonePoints
 							})]
 						})]
 					}),
-					G.calibration && t.blueprint && v && /* @__PURE__ */ Y.jsx(xN, {
+					we && /* @__PURE__ */ Y.jsx("div", {
+						className: `fm-fine-snap-floating ${K.typedLength ? "is-below-length" : ""}`,
+						role: "status",
+						"aria-live": "polite",
+						children: /* @__PURE__ */ Y.jsx("span", {
+							className: "fm-fine-snap-pill",
+							children: e("editor.fineSnapBadge")
+						})
+					}),
+					K.calibration && t.blueprint && v && /* @__PURE__ */ Y.jsx(SN, {
 						t: e,
 						floorId: t.id,
 						blueprint: t.blueprint,
-						calibration: G.calibration,
+						calibration: K.calibration,
 						onApply: v,
-						onReset: G.resetBlueprintCalibration,
-						onCancel: G.cancelInteraction
+						onReset: K.resetBlueprintCalibration,
+						onCancel: K.cancelInteraction
 					}),
-					/* @__PURE__ */ Y.jsx(xP, {
+					/* @__PURE__ */ Y.jsx(SP, {
 						t: e,
 						activeTool: j,
-						onSelectTool: K,
+						onSelectTool: le,
 						openingKind: F,
-						onSelectOpeningKind: ce,
+						onSelectOpeningKind: ue,
 						zoneDrawMode: L,
-						onSelectZoneDrawMode: le,
+						onSelectZoneDrawMode: de,
 						selectedCatalogId: N,
 						onSelectCatalogId: P,
-						onAddExactRoom: W.handleAddExactRoom,
+						onAddExactRoom: G.handleAddExactRoom,
 						gridSnap: B,
-						onToggleGridSnap: ue,
-						zoom: U.zoom,
-						onZoomIn: U.zoomIn,
-						onZoomOut: U.zoomOut,
-						onFitView: U.fitView,
-						typedLengthBuffer: G.typedLength,
+						onToggleGridSnap: q,
+						zoom: W.zoom,
+						onZoomIn: W.zoomIn,
+						onZoomOut: W.zoomOut,
+						onFitView: W.fitView,
+						typedLengthBuffer: K.typedLength,
 						floorId: t.id,
 						blueprint: t.blueprint,
-						blueprintPopoverOpen: re,
-						onToggleBlueprintPopover: de,
-						onCloseBlueprintPopover: q,
+						blueprintPopoverOpen: ae,
+						onToggleBlueprintPopover: fe,
+						onCloseBlueprintPopover: pe,
 						onUploadBlueprint: g,
 						onUpdateBlueprint: v,
 						onDeleteBlueprint: b,
-						onPreviewBlueprintOpacity: oe,
-						onStartBlueprintCalibration: v ? G.startBlueprintCalibration : void 0,
+						onPreviewBlueprintOpacity: H,
+						onStartBlueprintCalibration: v ? K.startBlueprintCalibration : void 0,
 						canUndo: C,
 						canRedo: w,
-						onUndo: G.handleUndo,
-						onRedo: G.handleRedo,
+						onUndo: K.handleUndo,
+						onRedo: K.handleRedo,
 						isDevMode: k,
 						onResetDemo: A
 					}),
-					/* @__PURE__ */ Y.jsx(EN, {
+					/* @__PURE__ */ Y.jsx(eP, {
 						t: e,
 						angleDeg: t.north_angle_deg ?? 0,
-						onChange: W.handleSetNorthAngle
+						onChange: G.handleSetNorthAngle
 					}),
 					z && /* @__PURE__ */ Y.jsx("div", {
 						className: "fm-zone-error-toast",
 						role: "alert",
 						children: z
 					}),
-					ye && /* @__PURE__ */ Y.jsx(iF, {
+					xe && /* @__PURE__ */ Y.jsx(aF, {
 						t: e,
 						floor: t,
 						flowers: n,
 						placeables: r,
 						flowerStatuses: i,
-						selection: V,
-						onClose: ve,
-						onResizeWall: W.handleResizeWall,
-						onDeleteWall: W.handleDeleteWall,
-						onSetWallColor: W.handleSetWallColor,
-						onSelectOpening: me,
-						onUpdateOpening: W.handleUpdateOpening,
-						onDeleteOpening: W.handleDeleteOpening,
-						onRenameRoom: W.handleRenameRoom,
-						onSetRoomColor: W.handleSetRoomColor,
-						onSetRoomClimate: W.handleSetRoomClimate,
+						selection: re,
+						onClose: be,
+						onResizeWall: G.handleResizeWall,
+						onDeleteWall: G.handleDeleteWall,
+						onSetWallColor: G.handleSetWallColor,
+						onSelectOpening: he,
+						onUpdateOpening: G.handleUpdateOpening,
+						onDeleteOpening: G.handleDeleteOpening,
+						onRenameRoom: G.handleRenameRoom,
+						onSetRoomColor: G.handleSetRoomColor,
+						onSetRoomClimate: G.handleSetRoomClimate,
 						roomClimate: a,
 						zoneClimate: o,
 						openingStates: s,
 						temperatureSensors: c,
 						humiditySensors: l,
 						openingSensors: u,
-						onUpdateZone: W.handleUpdateZone,
-						onDeleteZone: W.handleDeleteZone,
+						onUpdateZone: G.handleUpdateZone,
+						onDeleteZone: G.handleDeleteZone,
 						zoneError: z,
-						onUpdateFlower: W.handleUpdateFlower,
-						onWaterFlower: J,
-						onDeleteFlower: he,
+						onUpdateFlower: G.handleUpdateFlower,
+						onWaterFlower: ge,
+						onDeleteFlower: _e,
 						onOpenFlowerDetails: O,
-						onUpsertPlaceable: ge,
-						onDeletePlaceable: _e
+						onUpsertPlaceable: ve,
+						onDeletePlaceable: ye
 					})
 				]
 			})
@@ -40003,7 +40034,7 @@ function oI({ t: e, floor: t, flowers: n, placeables: r = [], flowerStatuses: i,
 	});
 }
 // src/components/editor/StarterChecklistCard.tsx
-function sI({ t: e, hasRoom: t, hasOpening: n, hasPlant: r, hasBlueprint: i = !1, onImportBlueprint: a, onDismiss: o }) {
+function cI({ t: e, hasRoom: t, hasOpening: n, hasPlant: r, hasBlueprint: i = !1, onImportBlueprint: a, onDismiss: o }) {
 	let s = [
 		{
 			id: "room",
@@ -40080,21 +40111,21 @@ function sI({ t: e, hasRoom: t, hasOpening: n, hasPlant: r, hasBlueprint: i = !1
 	});
 }
 // src/components/plant/careLifecycleHelpers.ts
-var cI = [
+var lI = [
 	"repot",
 	"prune",
 	"pest_treatment"
-], lI = {
+], uI = {
 	fertilize: "plant.careEvent.fertilize",
 	rotate: "plant.careEvent.rotate",
 	repot: "plant.careEvent.repot",
 	prune: "plant.careEvent.prune",
 	pest_treatment: "plant.careEvent.pest_treatment"
 };
-function uI(e) {
-	return lI[e];
+function dI(e) {
+	return uI[e];
 }
-function dI(e, t) {
+function fI(e, t) {
 	let n = [];
 	if (e) for (let t of e) {
 		let e = gc(t.timestamp);
@@ -40120,7 +40151,7 @@ function dI(e, t) {
 	}
 	return n.sort((e, t) => t.sortMs === e.sortMs ? e.kind === t.kind ? t.id.localeCompare(e.id) : e.kind === "water" ? -1 : 1 : t.sortMs - e.sortMs), n;
 }
-function fI(e, t, n) {
+function pI(e, t, n) {
 	if (!(typeof n == "number" && Number.isFinite(n) && n > 0)) return e("plant.careTaskNotSet");
 	let r = t?.state ?? "unconfigured";
 	if (r === "paused_winter") return e("plant.careTaskPausedWinter");
@@ -40135,31 +40166,31 @@ function fI(e, t, n) {
 	}
 	return r === "due_soon" ? i == null ? e("status.due_soon") : i >= 24 ? e("plant.careTaskDueSoonDays", { days: Math.max(1, Math.round(i / 24)) }) : e("plant.careTaskDueSoonHours", { hours: Math.max(1, Math.round(i)) }) : i == null ? e("plant.careTaskOk") : i >= 24 ? e("plant.careTaskOkDays", { days: Math.round(i / 24) }) : e("plant.careTaskOkHours", { hours: Math.max(1, Math.round(i)) });
 }
-function pI(e) {
+function mI(e) {
 	let t = e.trim();
 	if (!t) return null;
 	let n = Number.parseFloat(t);
 	return !Number.isFinite(n) || n <= 0 ? null : Math.max(1, Math.min(365, Math.round(n)));
 }
-function mI(e, t, n) {
+function hI(e, t, n) {
 	if (!e) return null;
 	let r = t.trim().slice(0, 300), i = { active: !0 };
 	return r && (i.note = r), n && (i.flagged_at = n), i;
 }
 // src/components/plant/flowerDrawerState.ts
-var hI = ["name", "species"], gI = [
+var gI = ["name", "species"], _I = [
 	"name",
 	"species",
 	"interval",
 	"plantArchetype"
-], _I = [
+], vI = [
 	"plantArchetype",
 	"potStyle",
 	"potColor",
 	"diameter",
 	"height",
 	"z"
-], vI = [
+], yI = [
 	"interval",
 	"adaptiveWatering",
 	"autoWaterDetection",
@@ -40173,7 +40204,7 @@ var hI = ["name", "species"], gI = [
 	"quarantineActive",
 	"quarantineNote"
 ];
-function yI(e) {
+function bI(e) {
 	return {
 		name: e.name,
 		species: e.species ?? "",
@@ -40197,18 +40228,18 @@ function yI(e) {
 		quarantineNote: e.pest_quarantine?.note ?? ""
 	};
 }
-function bI(e) {
+function xI(e) {
 	return {
 		flowerId: e.id,
 		updatedAt: e.updated_at,
-		values: yI(e),
+		values: bI(e),
 		dirtyFields: /* @__PURE__ */ new Set()
 	};
 }
-function xI(e, t) {
-	if (e.flowerId !== t.id) return bI(t);
+function SI(e, t) {
+	if (e.flowerId !== t.id) return xI(t);
 	if (e.updatedAt === t.updated_at) return e;
-	let n = yI(t);
+	let n = bI(t);
 	if (e.dirtyFields.size === 0) return {
 		flowerId: t.id,
 		updatedAt: t.updated_at,
@@ -40216,7 +40247,7 @@ function xI(e, t) {
 		dirtyFields: e.dirtyFields
 	};
 	let r = { ...n };
-	for (let t of e.dirtyFields) SI(r, t, e.values[t]);
+	for (let t of e.dirtyFields) CI(r, t, e.values[t]);
 	return {
 		flowerId: t.id,
 		updatedAt: t.updated_at,
@@ -40224,15 +40255,15 @@ function xI(e, t) {
 		dirtyFields: e.dirtyFields
 	};
 }
-function SI(e, t, n) {
+function CI(e, t, n) {
 	e[t] = n;
 }
-function CI(e, t, n) {
-	if (e.flowerId !== t.id) return bI(t);
+function wI(e, t, n) {
+	if (e.flowerId !== t.id) return xI(t);
 	let r = new Set(e.dirtyFields);
 	for (let e of n) r.delete(e);
-	let i = { ...yI(t) };
-	for (let t of r) SI(i, t, e.values[t]);
+	let i = { ...bI(t) };
+	for (let t of r) CI(i, t, e.values[t]);
 	return {
 		flowerId: t.id,
 		updatedAt: t.updated_at,
@@ -40240,10 +40271,10 @@ function CI(e, t, n) {
 		dirtyFields: r
 	};
 }
-function wI(e, t, n) {
-	if (e.flowerId !== t.id) return bI(t);
-	let r = yI(t), i = new Set(e.dirtyFields), a = { ...e.values };
-	for (let e of n) i.delete(e), SI(a, e, r[e]);
+function TI(e, t, n) {
+	if (e.flowerId !== t.id) return xI(t);
+	let r = bI(t), i = new Set(e.dirtyFields), a = { ...e.values };
+	for (let e of n) i.delete(e), CI(a, e, r[e]);
 	return {
 		...e,
 		values: a,
@@ -40251,13 +40282,13 @@ function wI(e, t, n) {
 	};
 }
 // src/components/plant/flowerUpsertHelpers.ts
-var TI = .05, EI = [
+var EI = .05, eL = [
 	[0, "plant.elevationPresetFloor"],
 	[.75, "plant.elevationPresetTable"],
 	[.9, "plant.elevationPresetSill"],
 	[1.5, "plant.elevationPresetShelf"]
 ];
-function eL(e, t) {
+function tL(e, t) {
 	return {
 		flower_id: e.id,
 		floor_id: e.floor_id,
@@ -40285,20 +40316,20 @@ function eL(e, t) {
 		...t
 	};
 }
-function tL(e) {
+function nL(e) {
 	let t = e.trim();
 	if (!t) return null;
 	let n = Number.parseFloat(t);
 	return Number.isFinite(n) && n > 0 ? n : null;
 }
-function nL(e) {
+function rL(e) {
 	let t = e.trim();
 	if (!t) return null;
 	let n = Number.parseFloat(t);
 	return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
 }
-function rL(e, t) {
-	return eL(e, {
+function iL(e, t) {
+	return tL(e, {
 		diameter_m: function(e, t) {
 			let n = Number.parseFloat(e);
 			return Number.isFinite(n) && n >= .05 ? Math.min(3, Math.round(n * 1e3) / 1e3) : t;
@@ -40316,25 +40347,25 @@ function rL(e, t) {
 		pot_color: t.potColor || null
 	});
 }
-function iL(e, t) {
+function aL(e, t) {
 	let n = Number.parseFloat(t.dueSoon), r = t.nfcTag.trim(), i = e.pest_quarantine?.active ? e.pest_quarantine.flagged_at : null;
-	return eL(e, {
-		watering_interval_days: tL(t.interval),
+	return tL(e, {
+		watering_interval_days: nL(t.interval),
 		adaptive_watering_enabled: t.adaptiveWatering,
 		auto_water_detection_enabled: function(e, t) {
 			return !!e.trim() && t;
 		}(t.moistureEntity, t.autoWaterDetection),
 		due_soon_hours: Number.isFinite(n) && n >= 0 ? n : e.due_soon_hours,
 		moisture_entity_id: t.moistureEntity || null,
-		moisture_low_threshold: nL(t.moistureThreshold),
+		moisture_low_threshold: rL(t.moistureThreshold),
 		nfc_tag_id: r || null,
-		fertilize_interval_days: pI(t.fertilizeInterval),
+		fertilize_interval_days: mI(t.fertilizeInterval),
 		fertilize_winter_pause: t.fertilizeWinterPause,
-		rotate_interval_days: pI(t.rotateInterval),
-		pest_quarantine: mI(t.quarantineActive, t.quarantineNote, i)
+		rotate_interval_days: mI(t.rotateInterval),
+		pest_quarantine: hI(t.quarantineActive, t.quarantineNote, i)
 	});
 }
-function aL(e) {
+function oL(e) {
 	let t = e?.temperature?.available && e.temperature.value !== null ? e.temperature : null, n = e?.humidity?.available && e.humidity.value !== null ? e.humidity : null;
 	return {
 		activeTemp: t,
@@ -40342,10 +40373,10 @@ function aL(e) {
 		hasClimate: !!(t || n)
 	};
 }
-function oL(e, t, n, r, i = /* @__PURE__ */ new Date()) {
+function sL(e, t, n, r, i = /* @__PURE__ */ new Date()) {
 	let a = e.trim() ? Number.parseFloat(e) : NaN;
 	if (!t || !Number.isFinite(a) || a <= 0) return null;
-	let { activeTemp: o, activeHumidity: s } = aL(n), c = o ? uc(o.value, o.unit) : null, l = s ? s.value : null, u = fc(a, i, {
+	let { activeTemp: o, activeHumidity: s } = oL(n), c = o ? uc(o.value, o.unit) : null, l = s ? s.value : null, u = fc(a, i, {
 		latitude: r?.latitude,
 		temperatureC: c,
 		humidityPct: l
@@ -40358,7 +40389,7 @@ function oL(e, t, n, r, i = /* @__PURE__ */ new Date()) {
 	};
 }
 // src/components/plant/FlowerAppearanceTab.tsx
-function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, savingAppearance: a, saveDisabled: o = !1, appearanceSaveError: s, onClearAppearanceSaveError: c, onSaveAppearance: l }) {
+function cL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, savingAppearance: a, saveDisabled: o = !1, appearanceSaveError: s, onClearAppearanceSaveError: c, onSaveAppearance: l }) {
 	let u = Number.parseFloat(n.z), d = Number.isFinite(u) ? u : null;
 	return /* @__PURE__ */ Y.jsxs("section", {
 		className: "fm-drawer-section",
@@ -40397,7 +40428,7 @@ function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, 
 						className: "fm-form-field",
 						children: [/* @__PURE__ */ Y.jsx("span", { children: e("inspector.flowerDiameter") }), /* @__PURE__ */ Y.jsx("input", {
 							type: "number",
-							min: TI,
+							min: EI,
 							max: 3,
 							step: .05,
 							className: "fm-input",
@@ -40438,7 +40469,7 @@ function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, 
 							})]
 						}), /* @__PURE__ */ Y.jsx("div", {
 							className: "fm-preset-row",
-							children: EI.map(([t, n]) => {
+							children: eL.map(([t, n]) => {
 								let i = d !== null && Math.abs(d - t) < .01;
 								return /* @__PURE__ */ Y.jsx("button", {
 									type: "button",
@@ -40480,7 +40511,7 @@ function sL({ t: e, flower: t, drafts: n, updateDraft: r, inferredArchetype: i, 
 	});
 }
 // src/components/plant/QuarantineBanner.tsx
-function cL({ t: e, flowerId: t, note: n, onLogTreatment: r, onClearQuarantine: i }) {
+function lL({ t: e, flowerId: t, note: n, onLogTreatment: r, onClearQuarantine: i }) {
 	let [a, o] = y.useState(!1), [s, c] = y.useState(!1), [l, u] = y.useState(!1), d = y.useRef(!0), f = y.useRef(t);
 	f.current = t;
 	let p = y.useRef(null);
@@ -40570,7 +40601,7 @@ function cL({ t: e, flowerId: t, note: n, onLogTreatment: r, onClearQuarantine: 
 	});
 }
 // src/components/plant/FlowerDrawerHeader.tsx
-function lL({ t: e, flowerName: t, hasHeroPhoto: n, heroUrl: r, uploadingHero: i, heroFileInputRef: a, onHeroFileChange: o, onOpenHeroLightbox: s, onClose: c }) {
+function uL({ t: e, flowerName: t, hasHeroPhoto: n, heroUrl: r, uploadingHero: i, heroFileInputRef: a, onHeroFileChange: o, onOpenHeroLightbox: s, onClose: c }) {
 	return /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-drawer-hero",
 		children: [
@@ -40634,7 +40665,7 @@ function lL({ t: e, flowerName: t, hasHeroPhoto: n, heroUrl: r, uploadingHero: i
 		]
 	});
 }
-function uL({ t: e, flower: t, latestPhoto: n, heroUrl: r, uploadingHero: i, heroFileInputRef: a, onHeroFileChange: o, onOpenHeroLightbox: s, onClose: c, editingName: l, nameDraft: u, speciesDraft: d, onChangeNameDraft: f, onChangeSpeciesDraft: p, onStartEditingName: m, onSaveName: h, onCancelEditingName: g, stateKey: _, isSnoozed: v, statusPillText: y, locationSubtitle: b, onWaterNow: x, snoozing: S, snoozeMenuOpen: C, snoozeMenuRef: w, onToggleSnoozeMenu: T, onSnoozeOption: E, onClearSnooze: D, aiAvailable: O, onAskAi: A, isQuarantined: j, quarantineNote: M, onLogTreatment: N, onClearQuarantine: P, hasPlacementIssue: F, placementIssueSummary: I, hasCriticalPlacementWarning: L, onFindBetterSpot: R, activeTab: z, onChangeTab: ee }) {
+function dL({ t: e, flower: t, latestPhoto: n, heroUrl: r, uploadingHero: i, heroFileInputRef: a, onHeroFileChange: o, onOpenHeroLightbox: s, onClose: c, editingName: l, nameDraft: u, speciesDraft: d, onChangeNameDraft: f, onChangeSpeciesDraft: p, onStartEditingName: m, onSaveName: h, onCancelEditingName: g, stateKey: _, isSnoozed: v, statusPillText: y, locationSubtitle: b, onWaterNow: x, snoozing: S, snoozeMenuOpen: C, snoozeMenuRef: w, onToggleSnoozeMenu: T, onSnoozeOption: E, onClearSnooze: D, aiAvailable: O, onAskAi: A, isQuarantined: j, quarantineNote: M, onLogTreatment: N, onClearQuarantine: P, hasPlacementIssue: F, placementIssueSummary: I, hasCriticalPlacementWarning: L, onFindBetterSpot: R, activeTab: z, onChangeTab: ee }) {
 	let B = !!(n && r);
 	return /* @__PURE__ */ Y.jsxs("header", {
 		className: "fm-drawer-sticky-header",
@@ -40643,7 +40674,7 @@ function uL({ t: e, flower: t, latestPhoto: n, heroUrl: r, uploadingHero: i, her
 				className: "fm-drawer-sheet-handle",
 				"aria-hidden": "true"
 			}),
-			/* @__PURE__ */ Y.jsx(lL, {
+			/* @__PURE__ */ Y.jsx(uL, {
 				t: e,
 				flowerName: t.name,
 				hasHeroPhoto: B,
@@ -40729,7 +40760,7 @@ function uL({ t: e, flower: t, latestPhoto: n, heroUrl: r, uploadingHero: i, her
 			/* @__PURE__ */ Y.jsxs("div", {
 				className: "fm-drawer-actions",
 				children: [
-					/* @__PURE__ */ Y.jsx(EP, {
+					/* @__PURE__ */ Y.jsx(eF, {
 						resetKey: t.id,
 						className: "fm-btn-primary fm-drawer-action-water",
 						iconSize: 15,
@@ -40806,7 +40837,7 @@ function uL({ t: e, flower: t, latestPhoto: n, heroUrl: r, uploadingHero: i, her
 					})
 				]
 			}),
-			j && /* @__PURE__ */ Y.jsx(cL, {
+			j && /* @__PURE__ */ Y.jsx(lL, {
 				t: e,
 				flowerId: t.id,
 				note: M,
@@ -40889,7 +40920,7 @@ function uL({ t: e, flower: t, latestPhoto: n, heroUrl: r, uploadingHero: i, her
 	});
 }
 // src/components/plant/CareLifecycleCard.tsx
-function dL({ type: e }) {
+function fL({ type: e }) {
 	return e === "repot" ? /* @__PURE__ */ Y.jsx(di, {
 		size: 13,
 		"aria-hidden": "true"
@@ -40901,7 +40932,7 @@ function dL({ type: e }) {
 		"aria-hidden": "true"
 	});
 }
-function fL({ t: e, task: t, busy: n, done: r, disabled: i, onClick: a }) {
+function pL({ t: e, task: t, busy: n, done: r, disabled: i, onClick: a }) {
 	let o = t === "fertilize" ? _t : Sr, s = t === "fertilize" ? "plant.careQuickFertilize" : "plant.careQuickRotate";
 	return /* @__PURE__ */ Y.jsxs("button", {
 		type: "button",
@@ -40922,7 +40953,7 @@ function fL({ t: e, task: t, busy: n, done: r, disabled: i, onClick: a }) {
 		}), /* @__PURE__ */ Y.jsx("span", { children: e(r ? "plant.careLoggedDone" : s) })]
 	});
 }
-function pL({ t: e, language: t, task: n, intervalDays: r, taskStatus: i, busyTask: a, doneTask: o, onQuickLog: s }) {
+function mL({ t: e, language: t, task: n, intervalDays: r, taskStatus: i, busyTask: a, doneTask: o, onQuickLog: s }) {
 	let c = i?.state ?? "unconfigured", l = function(e, t) {
 		let n = gc(e);
 		return n ? new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
@@ -40945,21 +40976,21 @@ function pL({ t: e, language: t, task: n, intervalDays: r, taskStatus: i, busyTa
 					className: "fm-lifecycle-row-head",
 					children: [/* @__PURE__ */ Y.jsx("span", {
 						className: "fm-lifecycle-row-name",
-						children: e(uI(n))
+						children: e(dI(n))
 					}), /* @__PURE__ */ Y.jsxs("span", {
 						className: `fm-lifecycle-badge fm-lifecycle-badge-${c}`,
 						"data-testid": `care-task-badge-${n}`,
 						children: [n === "fertilize" && c === "paused_winter" && /* @__PURE__ */ Y.jsx(pi, {
 							size: 11,
 							"aria-hidden": "true"
-						}), /* @__PURE__ */ Y.jsx("span", { children: fI(e, i, r) })]
+						}), /* @__PURE__ */ Y.jsx("span", { children: pI(e, i, r) })]
 					})]
 				}), /* @__PURE__ */ Y.jsxs("span", {
 					className: "fm-lifecycle-row-meta",
 					children: [e("plant.careEveryDays", { days: r }), l ? ` · ${e("plant.careLastLogged", { date: l })}` : ""]
 				})]
 			}),
-			/* @__PURE__ */ Y.jsx(fL, {
+			/* @__PURE__ */ Y.jsx(pL, {
 				t: e,
 				task: n,
 				busy: a === n,
@@ -40970,7 +41001,7 @@ function pL({ t: e, language: t, task: n, intervalDays: r, taskStatus: i, busyTa
 		]
 	});
 }
-function mL({ t: e, noteType: t, noteText: n, busyTask: r, onChangeType: i, onChangeText: a, onSubmit: o }) {
+function hL({ t: e, noteType: t, noteText: n, busyTask: r, onChangeType: i, onChangeText: a, onSubmit: o }) {
 	return /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-lifecycle-note-form",
 		"data-testid": "care-log-note-form",
@@ -40978,7 +41009,7 @@ function mL({ t: e, noteType: t, noteText: n, busyTask: r, onChangeType: i, onCh
 			className: "fm-lifecycle-type-pills",
 			role: "radiogroup",
 			"aria-label": e("plant.careNoteTypeAria"),
-			children: cI.map((n) => {
+			children: lI.map((n) => {
 				let r = t === n;
 				return /* @__PURE__ */ Y.jsxs("button", {
 					type: "button",
@@ -40986,7 +41017,7 @@ function mL({ t: e, noteType: t, noteText: n, busyTask: r, onChangeType: i, onCh
 					"aria-checked": r,
 					className: `fm-lifecycle-type-pill ${r ? "is-selected" : ""}`,
 					onClick: () => i(n),
-					children: [/* @__PURE__ */ Y.jsx(dL, { type: n }), /* @__PURE__ */ Y.jsx("span", { children: e(uI(n)) })]
+					children: [/* @__PURE__ */ Y.jsx(fL, { type: n }), /* @__PURE__ */ Y.jsx("span", { children: e(dI(n)) })]
 				}, n);
 			})
 		}), /* @__PURE__ */ Y.jsxs("div", {
@@ -41020,7 +41051,7 @@ function mL({ t: e, noteType: t, noteText: n, busyTask: r, onChangeType: i, onCh
 		})]
 	});
 }
-function hL({ t: e, language: t, flower: n, status: r, noteFormOpen: i, onNoteFormOpenChange: a, onLogCareEvent: o }) {
+function gL({ t: e, language: t, flower: n, status: r, noteFormOpen: i, onNoteFormOpenChange: a, onLogCareEvent: o }) {
 	let [s, c] = y.useState(null), [l, u] = y.useState(null), [d, f] = y.useState("repot"), [p, m] = y.useState(""), h = y.useRef(!0), g = y.useRef(n.id);
 	g.current = n.id;
 	let _ = y.useRef(null);
@@ -41090,7 +41121,7 @@ function hL({ t: e, language: t, flower: n, status: r, noteFormOpen: i, onNoteFo
 			}),
 			(v !== null || b !== null) && /* @__PURE__ */ Y.jsxs("div", {
 				className: "fm-lifecycle-rows",
-				children: [v !== null && /* @__PURE__ */ Y.jsx(pL, {
+				children: [v !== null && /* @__PURE__ */ Y.jsx(mL, {
 					t: e,
 					language: t,
 					task: "fertilize",
@@ -41099,7 +41130,7 @@ function hL({ t: e, language: t, flower: n, status: r, noteFormOpen: i, onNoteFo
 					busyTask: s,
 					doneTask: l,
 					onQuickLog: (e) => void S(e)
-				}), b !== null && /* @__PURE__ */ Y.jsx(pL, {
+				}), b !== null && /* @__PURE__ */ Y.jsx(mL, {
 					t: e,
 					language: t,
 					task: "rotate",
@@ -41112,14 +41143,14 @@ function hL({ t: e, language: t, flower: n, status: r, noteFormOpen: i, onNoteFo
 			}),
 			(v === null || b === null) && /* @__PURE__ */ Y.jsxs("div", {
 				className: "fm-lifecycle-unconfigured-actions",
-				children: [v === null && /* @__PURE__ */ Y.jsx(fL, {
+				children: [v === null && /* @__PURE__ */ Y.jsx(pL, {
 					t: e,
 					task: "fertilize",
 					busy: s === "fertilize",
 					done: l === "fertilize",
 					disabled: s !== null,
 					onClick: () => void S("fertilize")
-				}), b === null && /* @__PURE__ */ Y.jsx(fL, {
+				}), b === null && /* @__PURE__ */ Y.jsx(pL, {
 					t: e,
 					task: "rotate",
 					busy: s === "rotate",
@@ -41128,7 +41159,7 @@ function hL({ t: e, language: t, flower: n, status: r, noteFormOpen: i, onNoteFo
 					onClick: () => void S("rotate")
 				})]
 			}),
-			i && /* @__PURE__ */ Y.jsx(mL, {
+			i && /* @__PURE__ */ Y.jsx(hL, {
 				t: e,
 				noteType: d,
 				noteText: p,
@@ -41141,7 +41172,7 @@ function hL({ t: e, language: t, flower: n, status: r, noteFormOpen: i, onNoteFo
 	});
 }
 // src/components/plant/CareLogSection.tsx
-function gL({ type: e }) {
+function _L({ type: e }) {
 	return e === "fertilize" ? /* @__PURE__ */ Y.jsx(_t, {
 		size: 13,
 		"aria-hidden": "true"
@@ -41159,14 +41190,14 @@ function gL({ type: e }) {
 		"aria-hidden": "true"
 	});
 }
-function _L({ t: e, language: t, flowerId: n, wateringHistory: r, careHistory: i, watering: a, onLogWateringWithNote: o, onUnwaterFlower: s, onDeleteCareEvent: c }) {
+function vL({ t: e, language: t, flowerId: n, wateringHistory: r, careHistory: i, watering: a, onLogWateringWithNote: o, onUnwaterFlower: s, onDeleteCareEvent: c }) {
 	let [l, u] = y.useState(""), d = y.useRef(!0), f = y.useRef(n);
 	f.current = n, y.useEffect(() => (d.current = !0, () => {
 		d.current = !1;
 	}), []), y.useEffect(() => {
 		u("");
 	}, [n]);
-	let p = y.useMemo(() => dI(r, i), [r, i]), m = async () => {
+	let p = y.useMemo(() => fI(r, i), [r, i]), m = async () => {
 		if (a) return;
 		let e = n;
 		await o(l.trim()) && d.current && f.current === e && u("");
@@ -41221,7 +41252,7 @@ function _L({ t: e, language: t, flowerId: n, wateringHistory: r, careHistory: i
 										children: [i ? /* @__PURE__ */ Y.jsx(tt, {
 											size: 12,
 											"aria-hidden": "true"
-										}) : /* @__PURE__ */ Y.jsx(gL, { type: r.type }), /* @__PURE__ */ Y.jsx("span", { children: e(i ? "plant.careEvent.water" : uI(r.type)) })]
+										}) : /* @__PURE__ */ Y.jsx(_L, { type: r.type }), /* @__PURE__ */ Y.jsx("span", { children: e(i ? "plant.careEvent.water" : dI(r.type)) })]
 									}),
 									/* @__PURE__ */ Y.jsx("span", {
 										className: "fm-care-log-time",
@@ -41270,18 +41301,18 @@ function _L({ t: e, language: t, flowerId: n, wateringHistory: r, careHistory: i
 		]
 	});
 }
-function vL(e, t, n) {
+function yL(e, t, n) {
 	let r = e.zone_id ? n?.[e.zone_id] : void 0, i = e.room_id ? t?.[e.room_id] : void 0, a = (e, t) => e && e.available && e.value !== null ? e : t && t.available && t.value !== null ? t : null, o = a(r?.temperature, i?.temperature), s = a(r?.humidity, i?.humidity);
 	return !o && !s ? null : {
 		temperature: o,
 		humidity: s
 	};
 }
-function yL(e) {
+function bL(e) {
 	let t = e.value === null ? "" : Number.isInteger(e.value) ? String(e.value) : e.value.toFixed(1);
 	return e.unit ? e.unit === "%" ? `${t}%` : `${t} ${e.unit}` : t;
 }
-function bL(e, t, n = "en") {
+function xL(e, t, n = "en") {
 	if (t?.is_snoozed) {
 		if (t.snoozed_until) {
 			let r = new Date(t.snoozed_until);
@@ -41303,7 +41334,7 @@ function bL(e, t, n = "en") {
 	}
 	return r === "due_soon" ? t?.hours_until_water !== null && t?.hours_until_water !== void 0 ? e("plant.statusDueSoonHours", { hours: Math.max(1, Math.round(t.hours_until_water)) }) : e("status.due_soon") : r === "ok" ? t?.hours_until_water !== null && t?.hours_until_water !== void 0 ? t.hours_until_water >= 24 ? e("plant.statusOkDays", { days: Math.round(t.hours_until_water / 24) }) : e("plant.statusOkHours", { hours: Math.max(1, Math.round(t.hours_until_water)) }) : e("status.ok") : e("status.unknown");
 }
-function xL(e, t, n = 480) {
+function SL(e, t, n = 480) {
 	let r = Math.max(1, n), i = Math.max(0, Number.isFinite(e) ? e : 0), a = typeof t == "number" && Number.isFinite(t) ? Math.max(0, t) : 0, o = Math.min(100, i / r * 100), s = Math.min(Math.max(0, 100 - o), a / r * 100);
 	return {
 		directPct: Math.round(o * 10) / 10,
@@ -41311,7 +41342,7 @@ function xL(e, t, n = 480) {
 	};
 }
 // src/components/plant/FlowerOverviewTab.tsx
-function SL({ t: e, estimate: t }) {
+function CL({ t: e, estimate: t }) {
 	let n = [
 		[
 			"plant.sunlightSpring",
@@ -41337,7 +41368,7 @@ function SL({ t: e, estimate: t }) {
 	return /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [/* @__PURE__ */ Y.jsx("div", {
 		className: "fm-sunlight-bars-grid",
 		children: n.map(([t, n, r]) => {
-			let i = cE(n), a = typeof r == "number", o = a ? cE(r) : null, { directPct: s, indirectPct: c } = xL(n, r), l = a ? e("plant.sunlightDirectIndirectTooltip", {
+			let i = cE(n), a = typeof r == "number", o = a ? cE(r) : null, { directPct: s, indirectPct: c } = SL(n, r), l = a ? e("plant.sunlightDirectIndirectTooltip", {
 				direct: n,
 				indirect: r
 			}) : e("plant.sunlightMinutesTooltip", { minutes: n });
@@ -41398,7 +41429,7 @@ function SL({ t: e, estimate: t }) {
 		})]
 	})] });
 }
-function CL({ t: e, flower: t, aiAvailable: n, onAskAi: r }) {
+function wL({ t: e, flower: t, aiAvailable: n, onAskAi: r }) {
 	return /* @__PURE__ */ Y.jsxs("section", {
 		className: "fm-care-card",
 		"aria-label": e("plant.careCardTitle"),
@@ -41480,7 +41511,7 @@ function CL({ t: e, flower: t, aiAvailable: n, onAskAi: r }) {
 		})]
 	});
 }
-function wL({ t: e, language: t, flower: n, floor: r, location: i, status: a, spotMatchBadgeLabel: o, spotSuitabilityBand: s, activeTemp: c, activeHumidity: l, hasClimate: u, calculatingSun: d, onCalculateSunlight: f, onFindBetterSpot: p, aiAvailable: m, onAskAi: h, careNoteFormOpen: g, onCareNoteFormOpenChange: _, watering: v, onLogCareEvent: y, onLogWateringWithNote: b, onUnwaterFlower: x, onDeleteCareEvent: S }) {
+function TL({ t: e, language: t, flower: n, floor: r, location: i, status: a, spotMatchBadgeLabel: o, spotSuitabilityBand: s, activeTemp: c, activeHumidity: l, hasClimate: u, calculatingSun: d, onCalculateSunlight: f, onFindBetterSpot: p, aiAvailable: m, onAskAi: h, careNoteFormOpen: g, onCareNoteFormOpenChange: _, watering: v, onLogCareEvent: y, onLogWateringWithNote: b, onUnwaterFlower: x, onDeleteCareEvent: S }) {
 	return /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [
 		(r || u) && /* @__PURE__ */ Y.jsxs("section", {
 			className: "fm-drawer-section fm-sunlight-card",
@@ -41532,7 +41563,7 @@ function wL({ t: e, language: t, flower: n, floor: r, location: i, status: a, sp
 						})]
 					})]
 				}),
-				r && (n.sunlight_estimate ? /* @__PURE__ */ Y.jsx(SL, {
+				r && (n.sunlight_estimate ? /* @__PURE__ */ Y.jsx(CL, {
 					t: e,
 					estimate: n.sunlight_estimate
 				}) : /* @__PURE__ */ Y.jsxs("p", {
@@ -41548,7 +41579,7 @@ function wL({ t: e, language: t, flower: n, floor: r, location: i, status: a, sp
 							children: [/* @__PURE__ */ Y.jsx(na, {
 								size: 13,
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ Y.jsx("span", { children: yL(c) })]
+							}), /* @__PURE__ */ Y.jsx("span", { children: bL(c) })]
 						}),
 						c && l && /* @__PURE__ */ Y.jsx("span", {
 							"aria-hidden": "true",
@@ -41559,7 +41590,7 @@ function wL({ t: e, language: t, flower: n, floor: r, location: i, status: a, sp
 							children: [/* @__PURE__ */ Y.jsx(tt, {
 								size: 13,
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ Y.jsx("span", { children: yL(l) })]
+							}), /* @__PURE__ */ Y.jsx("span", { children: bL(l) })]
 						})
 					]
 				}),
@@ -41575,13 +41606,13 @@ function wL({ t: e, language: t, flower: n, floor: r, location: i, status: a, sp
 				})
 			]
 		}),
-		/* @__PURE__ */ Y.jsx(CL, {
+		/* @__PURE__ */ Y.jsx(wL, {
 			t: e,
 			flower: n,
 			aiAvailable: m,
 			onAskAi: h
 		}),
-		/* @__PURE__ */ Y.jsx(hL, {
+		/* @__PURE__ */ Y.jsx(gL, {
 			t: e,
 			language: t,
 			flower: n,
@@ -41590,7 +41621,7 @@ function wL({ t: e, language: t, flower: n, floor: r, location: i, status: a, sp
 			onNoteFormOpenChange: _,
 			onLogCareEvent: y
 		}),
-		/* @__PURE__ */ Y.jsx(_L, {
+		/* @__PURE__ */ Y.jsx(vL, {
 			t: e,
 			language: t,
 			flowerId: n.id,
@@ -41604,7 +41635,7 @@ function wL({ t: e, language: t, flower: n, floor: r, location: i, status: a, sp
 	] });
 }
 // src/components/plant/CareLifecycleSetupSection.tsx
-function TL({ t: e, flowerId: t, fertilizeInterval: n, fertilizeWinterPause: r, rotateInterval: i, quarantineActive: a, quarantineNote: o, onChangeFertilizeInterval: s, onChangeFertilizeWinterPause: c, onChangeRotateInterval: l, onChangeQuarantineActive: u, onChangeQuarantineNote: d }) {
+function EL({ t: e, flowerId: t, fertilizeInterval: n, fertilizeWinterPause: r, rotateInterval: i, quarantineActive: a, quarantineNote: o, onChangeFertilizeInterval: s, onChangeFertilizeWinterPause: c, onChangeRotateInterval: l, onChangeQuarantineActive: u, onChangeQuarantineNote: d }) {
 	return /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [
 		/* @__PURE__ */ Y.jsx("div", { className: "fm-drawer-setup-divider" }),
 		/* @__PURE__ */ Y.jsx("h3", {
@@ -41707,7 +41738,7 @@ function TL({ t: e, flowerId: t, fertilizeInterval: n, fertilizeWinterPause: r, 
 	] });
 }
 // src/components/plant/FlowerSetupTab.tsx
-function EL({ t: e, flower: t, drafts: n, updateDraft: r, status: i, moistureSensors: a, adaptivePreview: o, conflictingNfcFlower: s, nfcSaveError: c, onClearNfcSaveError: l, scanningNfc: u, onToggleScanNfc: d, onSimulateTagScan: f, linkCopied: p, onCopyPlantLink: m, savingSetup: h, saveDisabled: g = !1, onSaveSetup: _ }) {
+function eR({ t: e, flower: t, drafts: n, updateDraft: r, status: i, moistureSensors: a, adaptivePreview: o, conflictingNfcFlower: s, nfcSaveError: c, onClearNfcSaveError: l, scanningNfc: u, onToggleScanNfc: d, onSimulateTagScan: f, linkCopied: p, onCopyPlantLink: m, savingSetup: h, saveDisabled: g = !1, onSaveSetup: _ }) {
 	return /* @__PURE__ */ Y.jsxs("section", {
 		className: "fm-drawer-section",
 		children: [
@@ -41824,7 +41855,7 @@ function EL({ t: e, flower: t, drafts: n, updateDraft: r, status: i, moistureSen
 					})
 				]
 			}),
-			/* @__PURE__ */ Y.jsx(TL, {
+			/* @__PURE__ */ Y.jsx(EL, {
 				t: e,
 				flowerId: t.id,
 				fertilizeInterval: n.fertilizeInterval,
@@ -41943,19 +41974,19 @@ function EL({ t: e, flower: t, drafts: n, updateDraft: r, status: i, moistureSen
 	});
 }
 // src/components/plant/PhotoLightbox.tsx
-function eR(e, t) {
+function tR(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short"
 	}).format(n);
 }
-function tR(e, t, n) {
+function nR(e, t, n) {
 	if (e.length <= 1) return null;
 	let r = e.findIndex((e) => e.id === t);
 	return r < 0 ? e[0]?.id ?? null : e[(r + n + e.length) % e.length]?.id ?? null;
 }
-function nR({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
+function rR({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, thumbUrls: a, onSelectPhoto: o, onClose: s }) {
 	let c = y.useRef(null), l = y.useRef(null), u = Math.max(0, n.findIndex((e) => e.id === r)), d = n[u], f = n.length > 1;
 	if (y.useEffect(() => {
 		l.current?.focus();
@@ -41964,10 +41995,10 @@ function nR({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			if (e.key === "Escape") e.stopPropagation(), e.preventDefault(), s();
 			else if (f) {
 				if (e.key === "ArrowLeft") {
-					let t = tR(n, r, -1);
+					let t = nR(n, r, -1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				} else if (e.key === "ArrowRight") {
-					let t = tR(n, r, 1);
+					let t = nR(n, r, 1);
 					t && (e.stopPropagation(), e.preventDefault(), o(t));
 				}
 			}
@@ -41986,8 +42017,8 @@ function nR({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 			inline: "center"
 		});
 	}, [r, f]), !d) return null;
-	let p = eR(d.timestamp, t), m = (e) => {
-		let t = tR(n, r, e);
+	let p = tR(d.timestamp, t), m = (e) => {
+		let t = nR(n, r, e);
 		t && o(t);
 	};
 	return /* @__PURE__ */ Y.jsxs("div", {
@@ -42073,7 +42104,7 @@ function nR({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 				role: "list",
 				"aria-label": e("plant.photoTimelineAria"),
 				children: n.map((n) => {
-					let r = n.id === d.id, i = a[n.id], s = eR(n.timestamp, t), l = function(e, t) {
+					let r = n.id === d.id, i = a[n.id], s = tR(n.timestamp, t), l = function(e, t) {
 						let n = new Date(e);
 						return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 							month: "short",
@@ -42111,7 +42142,7 @@ function nR({ t: e, language: t, photos: n, activePhotoId: r, fullImageUrl: i, t
 }
 new Set(cs);
 // src/api/mock/seedData.ts
-function rR(e) {
+function iR(e) {
 	let t = [];
 	for (let n = 0; n < e.leafCount; n++) {
 		let r = -42 + n * 84 / Math.max(1, e.leafCount - 1), i = Math.round((78 + n % 2 * 18) * e.leafScale);
@@ -42120,20 +42151,20 @@ function rR(e) {
 	let n = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${e.bgTop}"/><stop offset="100%" stop-color="${e.bgBottom}"/></linearGradient></defs><rect width="640" height="400" fill="url(#g)"/><ellipse cx="320" cy="342" rx="95" ry="16" fill="rgba(0,0,0,0.14)"/>` + t.join("") + `<path d="M262 260 L378 260 L362 340 L278 340 Z" fill="#c47a57"/><rect x="254" y="248" width="132" height="16" rx="6" fill="#d38b68"/><text x="28" y="42" font-family="system-ui,sans-serif" font-size="18" font-weight="600" fill="#244032" opacity="0.82">${e.label}</text></svg>`;
 	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(n)}`;
 }
-rR({
+iR({
 	bgTop: "#edf4ef",
 	bgBottom: "#d7e5db",
 	leafScale: .72,
 	leafCount: 3,
 	label: "Monstera · Day 1"
-}), rR({
+}), iR({
 	bgTop: "#e6f2ea",
 	bgBottom: "#c8dfd0",
 	leafScale: 1.05,
 	leafCount: 5,
 	label: "Monstera · +6 Weeks"
 }), new Set(us), new Set(cs), new Set(ls);
-function iR(e) {
+function aR(e) {
 	if (e.length < 2) return {
 		beforeId: null,
 		afterId: null
@@ -42152,22 +42183,22 @@ function iR(e) {
 		afterId: t.id
 	};
 }
-function aR(e) {
+function oR(e) {
 	return Number.isFinite(e) ? Math.max(0, Math.min(100, e)) : 50;
 }
-function oR(e, t) {
+function sR(e, t) {
 	let n = new Date(e);
 	return Number.isNaN(n.getTime()) ? e : new Intl.DateTimeFormat(t === "de" ? "de-DE" : "en-US", {
 		month: "short",
 		day: "numeric"
 	}).format(n);
 }
-function sR(e, t) {
-	let n = oR(e.timestamp, t), r = e.milestone_label?.trim();
+function cR(e, t) {
+	let n = sR(e.timestamp, t), r = e.milestone_label?.trim();
 	return r ? `${n} · ${r}` : n;
 }
 // src/components/plant/GrowthComparisonSlider.tsx
-function cR({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBefore: a, onChangeAfter: o, onSwap: s, getPhotoUrl: c }) {
+function lR({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBefore: a, onChangeAfter: o, onSwap: s, getPhotoUrl: c }) {
 	let l = y.useRef(null), u = y.useRef(!1), [d, f] = y.useState(50), [p, m] = y.useState(""), [h, g] = y.useState(""), _ = n.find((e) => e.id === r) ?? n[0], v = n.find((e) => e.id === i) ?? n[n.length - 1], b = _?.id ?? null, x = v?.id ?? null;
 	y.useEffect(() => {
 		let e = !1;
@@ -42196,7 +42227,7 @@ function cR({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 		let n = t.getBoundingClientRect();
 		if (n.width <= 0) return;
 		let r = (e - n.left) / n.width * 100;
-		f(aR(r));
+		f(oR(r));
 	}, C = (e) => {
 		u.current = !0, e.currentTarget.setPointerCapture?.(e.pointerId), S(e.clientX);
 	}, w = (e) => {
@@ -42205,8 +42236,8 @@ function cR({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 		u.current = !1, e.currentTarget.releasePointerCapture?.(e.pointerId);
 	}, E = (e) => {
 		let t = e.shiftKey ? 1 : 5;
-		e.key === "ArrowLeft" ? (e.preventDefault(), f((e) => aR(e - t))) : e.key === "ArrowRight" ? (e.preventDefault(), f((e) => aR(e + t))) : e.key === "Home" ? (e.preventDefault(), f(0)) : e.key === "End" && (e.preventDefault(), f(100));
-	}, O = Math.round(d), k = _ ? _.milestone_label?.trim() || oR(_.timestamp, t) : "", A = v ? v.milestone_label?.trim() || oR(v.timestamp, t) : "";
+		e.key === "ArrowLeft" ? (e.preventDefault(), f((e) => oR(e - t))) : e.key === "ArrowRight" ? (e.preventDefault(), f((e) => oR(e + t))) : e.key === "Home" ? (e.preventDefault(), f(0)) : e.key === "End" && (e.preventDefault(), f(100));
+	}, O = Math.round(d), k = _ ? _.milestone_label?.trim() || sR(_.timestamp, t) : "", A = v ? v.milestone_label?.trim() || sR(v.timestamp, t) : "";
 	return /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-compare-wrap",
 		children: [/* @__PURE__ */ Y.jsxs("div", {
@@ -42288,7 +42319,7 @@ function cR({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 						onChange: (e) => a(e.target.value),
 						children: n.map((e) => /* @__PURE__ */ Y.jsxs("option", {
 							value: e.id,
-							children: [e.is_milestone ? "★ " : "", sR(e, t)]
+							children: [e.is_milestone ? "★ " : "", cR(e, t)]
 						}, e.id))
 					})]
 				}),
@@ -42315,7 +42346,7 @@ function cR({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 						onChange: (e) => o(e.target.value),
 						children: n.map((e) => /* @__PURE__ */ Y.jsxs("option", {
 							value: e.id,
-							children: [e.is_milestone ? "★ " : "", sR(e, t)]
+							children: [e.is_milestone ? "★ " : "", cR(e, t)]
 						}, e.id))
 					})]
 				})
@@ -42324,7 +42355,7 @@ function cR({ t: e, language: t, photos: n, beforeId: r, afterId: i, onChangeBef
 	});
 }
 // src/components/plant/PhotoTimeline.tsx
-function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onUpdatePhoto: o, onDeletePhoto: s }) {
+function uR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploadPhoto: a, onUpdatePhoto: o, onDeletePhoto: s }) {
 	let c = y.useRef(null), l = y.useRef(!0), u = y.useRef(n);
 	u.current = n;
 	let d = y.useRef(/* @__PURE__ */ new Set()), f = y.useRef(!1), p = y.useRef(!1), [m, h] = y.useState(r.length > 0 ? r[r.length - 1]?.id ?? null : null), [g, _] = y.useState(""), [v, b] = y.useState({}), [x, S] = y.useState(!1), [C, w] = y.useState(!1), [T, E] = y.useState(null), [D, O] = y.useState("timeline"), [k, A] = y.useState(null), [j, M] = y.useState(null), [N, P] = y.useState(""), F = D === "lightbox", I = D === "compare";
@@ -42339,11 +42370,11 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 			A(null), M(null);
 			return;
 		}
-		let e = iR(r);
+		let e = aR(r);
 		A((t) => t && r.some((e) => e.id === t) ? t : e.beforeId), M((t) => t && r.some((e) => e.id === t) ? t : e.afterId);
 	}, [r]), y.useEffect(() => {
 		d.current.clear(), p.current = !1, O("timeline"), _(""), b({}), h(r.length > 0 ? r[r.length - 1]?.id ?? null : null);
-		let e = iR(r);
+		let e = aR(r);
 		A(e.beforeId), M(e.afterId);
 	}, [n]);
 	let B = r.find((e) => e.id === m) ?? (r.length > 0 ? r[r.length - 1] : void 0), te = B?.id ?? null, V = B?.milestone_label ?? "";
@@ -42425,7 +42456,7 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 	}, oe = () => {
 		if (!(r.length < 2)) {
 			if (D !== "compare") {
-				let e = iR(r);
+				let e = aR(r);
 				A((t) => t && r.some((e) => e.id === t) ? t : e.beforeId), M((t) => t && r.some((e) => e.id === t) ? t : e.afterId), O("compare");
 			} else O("timeline");
 		}
@@ -42433,13 +42464,13 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 		A(j), M(k);
 	}, H = (e) => {
 		h(e), O("timeline");
-	}, U = [...r].reverse(), W = r.length >= 2, G = !!B?.is_milestone, K = C || !G && ee;
+	}, U = [...r].reverse(), ce = r.length >= 2, W = !!B?.is_milestone, G = C || !W && ee;
 	return /* @__PURE__ */ Y.jsxs("section", {
 		className: "fm-drawer-section",
 		children: [
 			/* @__PURE__ */ Y.jsxs("div", {
 				className: "fm-photo-toolbar",
-				children: [W ? /* @__PURE__ */ Y.jsxs("div", {
+				children: [ce ? /* @__PURE__ */ Y.jsxs("div", {
 					className: "fm-photo-mode-switch",
 					role: "group",
 					"aria-label": e("plant.photosTitle"),
@@ -42475,7 +42506,7 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					}), /* @__PURE__ */ Y.jsx("span", { children: e(x ? "plant.uploadingPhoto" : "plant.uploadShort") })]
 				})]
 			}),
-			I && W && k && j ? /* @__PURE__ */ Y.jsx(cR, {
+			I && ce && k && j ? /* @__PURE__ */ Y.jsx(lR, {
 				t: e,
 				language: t,
 				photos: r,
@@ -42495,7 +42526,7 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					onClick: () => O("lightbox"),
 					children: [/* @__PURE__ */ Y.jsx("img", {
 						src: g,
-						alt: eR(B.timestamp, t)
+						alt: tR(B.timestamp, t)
 					}), /* @__PURE__ */ Y.jsx("span", {
 						className: "fm-photo-expand-badge",
 						"aria-hidden": "true",
@@ -42505,25 +42536,25 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					className: "fm-photo-hero-overlay",
 					children: [/* @__PURE__ */ Y.jsxs("span", {
 						className: "fm-photo-date-badge",
-						children: [G && /* @__PURE__ */ Y.jsx(mr, {
+						children: [W && /* @__PURE__ */ Y.jsx(mr, {
 							size: 11,
 							className: "fm-photo-date-pin",
 							"aria-hidden": "true"
-						}), eR(B.timestamp, t)]
+						}), tR(B.timestamp, t)]
 					}), /* @__PURE__ */ Y.jsxs("div", {
 						className: "fm-photo-hero-btns",
 						children: [/* @__PURE__ */ Y.jsx("button", {
 							type: "button",
-							className: `fm-icon-btn fm-photo-pin-btn ${G ? "is-pinned" : ""}`,
-							disabled: K,
-							"aria-pressed": G,
-							title: !G && ee ? e("plant.milestoneCapReached", { max: 12 }) : e(G ? "plant.milestoneUnpin" : "plant.milestonePin"),
-							"aria-label": e(G ? "plant.milestoneUnpin" : "plant.milestonePin"),
+							className: `fm-icon-btn fm-photo-pin-btn ${W ? "is-pinned" : ""}`,
+							disabled: G,
+							"aria-pressed": W,
+							title: !W && ee ? e("plant.milestoneCapReached", { max: 12 }) : e(W ? "plant.milestoneUnpin" : "plant.milestonePin"),
+							"aria-label": e(W ? "plant.milestoneUnpin" : "plant.milestonePin"),
 							onPointerDown: () => {
-								G && (p.current = !0);
+								W && (p.current = !0);
 							},
 							onClick: () => void re(),
-							children: G ? /* @__PURE__ */ Y.jsx(fr, { size: 14 }) : /* @__PURE__ */ Y.jsx(mr, { size: 14 })
+							children: W ? /* @__PURE__ */ Y.jsx(fr, { size: 14 }) : /* @__PURE__ */ Y.jsx(mr, { size: 14 })
 						}), /* @__PURE__ */ Y.jsx("button", {
 							type: "button",
 							className: "fm-icon-btn",
@@ -42542,7 +42573,7 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					}), /* @__PURE__ */ Y.jsx("span", { children: e("plant.photosEmpty") })]
 				})
 			}),
-			!I && B && G && /* @__PURE__ */ Y.jsxs("div", {
+			!I && B && W && /* @__PURE__ */ Y.jsxs("div", {
 				className: "fm-milestone-label-row",
 				children: [/* @__PURE__ */ Y.jsx(mr, {
 					size: 13,
@@ -42563,7 +42594,7 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					}
 				})]
 			}),
-			!I && B && !G && ee && /* @__PURE__ */ Y.jsx("p", {
+			!I && B && !W && ee && /* @__PURE__ */ Y.jsx("p", {
 				className: "fm-milestone-cap-hint",
 				children: e("plant.milestoneCapReached", { max: 12 })
 			}),
@@ -42590,7 +42621,7 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 					role: "list",
 					"aria-label": e("plant.milestonesStripAria"),
 					children: L.map((e) => {
-						let n = !I && e.id === B?.id, r = v[e.id], i = sR(e, t);
+						let n = !I && e.id === B?.id, r = v[e.id], i = cR(e, t);
 						return /* @__PURE__ */ Y.jsxs("button", {
 							type: "button",
 							role: "listitem",
@@ -42630,12 +42661,12 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 							type: "button",
 							role: "listitem",
 							className: `fm-photo-thumb ${r ? "fm-photo-thumb-active" : ""}`,
-							title: sR(n, t),
+							title: cR(n, t),
 							onClick: () => H(n.id),
 							children: [
 								i && /* @__PURE__ */ Y.jsx("img", {
 									src: i,
-									alt: eR(n.timestamp, t)
+									alt: tR(n.timestamp, t)
 								}),
 								n.is_milestone && /* @__PURE__ */ Y.jsx("span", {
 									className: "fm-photo-pin-badge",
@@ -42659,7 +42690,7 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 				hidden: !0,
 				onChange: (e) => void ne(e)
 			}),
-			F && B && /* @__PURE__ */ Y.jsx(nR, {
+			F && B && /* @__PURE__ */ Y.jsx(rR, {
 				t: e,
 				language: t,
 				photos: U,
@@ -42673,30 +42704,30 @@ function lR({ t: e, language: t, flowerId: n, photos: r, getPhotoUrl: i, onUploa
 	});
 }
 // src/components/plant/plantDeepLink.ts
-var uR = /* @__PURE__ */ new Set([
+var dR = /* @__PURE__ */ new Set([
 	"overview",
 	"appearance",
 	"photos",
 	"setup"
 ]);
-function dR(e) {
+function fR(e) {
 	if (!e || typeof e != "string") return null;
 	let t = new URLSearchParams(e.startsWith("?") ? e.slice(1) : e), n = t.get("flower")?.trim();
 	if (!n) return null;
 	let r = t.get("tab")?.trim().toLowerCase();
-	return r && uR.has(r) ? {
+	return r && dR.has(r) ? {
 		flowerId: n,
 		tab: r
 	} : { flowerId: n };
 }
-function fR(e, t, n) {
+function pR(e, t, n) {
 	let r = n.trim();
 	if (!r) return null;
 	for (let n of e) if (n.id !== t && n.nfc_tag_id?.trim() === r) return n;
 	return null;
 }
 // src/components/plant/useFlowerHeroMedia.ts
-function pR({ flower: e, latestPhotoId: t, mountedRef: n, activeFlowerIdRef: r, getPhotoUrl: i, onUploadPhoto: a }) {
+function mR({ flower: e, latestPhotoId: t, mountedRef: n, activeFlowerIdRef: r, getPhotoUrl: i, onUploadPhoto: a }) {
 	let o = y.useRef(null), s = y.useRef(/* @__PURE__ */ new Set()), [c, l] = y.useState(!1), [u, d] = y.useState(""), [f, p] = y.useState(!1), [m, h] = y.useState(null), [g, _] = y.useState(null), [v, b] = y.useState(""), [x, S] = y.useState({}), C = f && m === e.id;
 	return y.useEffect(() => {
 		s.current.clear(), p(!1), h(null), _(null), b(""), S({});
@@ -42771,8 +42802,8 @@ function pR({ flower: e, latestPhotoId: t, mountedRef: n, activeFlowerIdRef: r, 
 	};
 }
 // src/components/plant/FlowerDetailsDrawer.tsx
-function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openingStates: a, location: o, roomName: s, climate: c, status: l, aiAvailable: u, moistureSensors: d, initialTab: f = "overview", allFlowers: p = [], lastScannedTag: m = null, onSimulateTagScan: h, onClose: g, onUpsertFlower: _, onWaterFlower: v, onUnwaterFlower: b, onLogCareEvent: x, onDeleteCareEvent: S, onSnoozeFlower: C, onUnsnoozeFlower: w, onUploadPhoto: T, onUpdatePhoto: E, onDeletePhoto: D, getPhotoUrl: O, onOpenFlowerAi: k, aiRefreshSignal: A = null, onFindBetterSpot: j }) {
-	let [M, N] = y.useState(f), [P, F] = y.useState(!1), [I, L] = y.useState(() => bI(n)), R = I.flowerId === n.id ? I.values : yI(n), z = (e, t) => {
+function hR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openingStates: a, location: o, roomName: s, climate: c, status: l, aiAvailable: u, moistureSensors: d, initialTab: f = "overview", allFlowers: p = [], lastScannedTag: m = null, onSimulateTagScan: h, onClose: g, onUpsertFlower: _, onWaterFlower: v, onUnwaterFlower: b, onLogCareEvent: x, onDeleteCareEvent: S, onSnoozeFlower: C, onUnsnoozeFlower: w, onUploadPhoto: T, onUpdatePhoto: E, onDeletePhoto: D, getPhotoUrl: O, onOpenFlowerAi: k, aiRefreshSignal: A = null, onFindBetterSpot: j }) {
+	let [M, N] = y.useState(f), [P, F] = y.useState(!1), [I, L] = y.useState(() => xI(n)), R = I.flowerId === n.id ? I.values : bI(n), z = (e, t) => {
 		L((r) => function(e, t, n) {
 			let r = new Set(e.dirtyFields);
 			return r.add(t), {
@@ -42783,12 +42814,12 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				},
 				dirtyFields: r
 			};
-		}(r.flowerId === n.id ? r : bI(n), e, t));
-	}, [ee, B] = y.useState(!1), te = y.useRef(null), [V, ne] = y.useState(null), [re, ie] = y.useState(!1), ae = y.useRef(null), [oe, se] = y.useState(!1), [H, U] = y.useState(!1), [W, G] = y.useState(!1), [K, ce] = y.useState(!1), le = y.useRef(null), [ue, de] = y.useState(null), q = y.useRef(null), fe = ue === "appearance", pe = ue === "setup", [me, J] = y.useState(null), [he, ge] = y.useState(!1), _e = y.useRef(!0), ve = y.useRef(n.id);
+		}(r.flowerId === n.id ? r : xI(n), e, t));
+	}, [ee, B] = y.useState(!1), te = y.useRef(null), [V, ne] = y.useState(null), [re, ie] = y.useState(!1), ae = y.useRef(null), [oe, se] = y.useState(!1), [H, U] = y.useState(!1), [ce, W] = y.useState(!1), [G, K] = y.useState(!1), le = y.useRef(null), [ue, de] = y.useState(null), q = y.useRef(null), fe = ue === "appearance", pe = ue === "setup", [me, J] = y.useState(null), [he, ge] = y.useState(!1), _e = y.useRef(!0), ve = y.useRef(n.id);
 	ve.current = n.id;
 	let ye = y.useRef(n);
 	ye.current = n;
-	let be = y.useRef(null), xe = n.photos.length > 0 ? n.photos[n.photos.length - 1] : void 0, Se = y.useMemo(() => [...n.photos].reverse(), [n.photos]), Ce = pR({
+	let be = y.useRef(null), xe = n.photos.length > 0 ? n.photos[n.photos.length - 1] : void 0, Se = y.useMemo(() => [...n.photos].reverse(), [n.photos]), Ce = mR({
 		flower: n,
 		latestPhotoId: xe?.id ?? null,
 		mountedRef: _e,
@@ -42801,71 +42832,71 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 	y.useEffect(() => (_e.current = !0, () => {
 		_e.current = !1, we();
 	}), [we]), y.useEffect(() => {
-		L((e) => xI(e, n));
+		L((e) => SI(e, n));
 	}, [n]), y.useEffect(() => {
-		A && be.current !== A.seq && A.flowerId === ye.current.id && (be.current = A.seq, L((e) => wI(e, ye.current, gI)));
+		A && be.current !== A.seq && A.flowerId === ye.current.id && (be.current = A.seq, L((e) => TI(e, ye.current, _I)));
 	}, [A]), y.useEffect(() => {
-		we(), N(f), F(!1), ce(!1), se(!1), U(!1), B(!1), de(q.current?.flowerId === n.id ? q.current.tab : null), J(null), ne(null), ie(!1);
+		we(), N(f), F(!1), K(!1), se(!1), U(!1), B(!1), de(q.current?.flowerId === n.id ? q.current.tab : null), J(null), ne(null), ie(!1);
 	}, [n.id, f]), y.useEffect(() => {
 		(function(e, t, n) {
 			return !!(e && t?.tag_id && t.scanned_at !== n);
 		})(ee, m, te.current) && (z("nfcTag", m.tag_id), ne(null), B(!1));
 	}, [ee, m]);
-	let Te = y.useMemo(() => fR(p, n.id, R.nfcTag), [
+	let Te = y.useMemo(() => pR(p, n.id, R.nfcTag), [
 		p,
 		n.id,
 		R.nfcTag
 	]);
 	y.useEffect(() => {
-		if (!K) return;
+		if (!G) return;
 		let e = (e) => {
 			let t = e.target;
-			le.current && t && !le.current.contains(t) && ce(!1);
+			le.current && t && !le.current.contains(t) && K(!1);
 		};
 		return document.addEventListener("mousedown", e), () => document.removeEventListener("mousedown", e);
-	}, [K]), y.useEffect(() => {
+	}, [G]), y.useEffect(() => {
 		let e = (e) => {
 			var t;
 			if (e.key !== "Escape") return;
 			let r = (t = {
 				heroLightboxOpen: Ce.heroLightboxOpen,
-				snoozeMenuOpen: K,
+				snoozeMenuOpen: G,
 				careNoteFormOpen: oe,
 				editingName: P
 			}).heroLightboxOpen ? "ignore_lightbox" : t.snoozeMenuOpen ? "close_snooze_menu" : t.careNoteFormOpen ? "close_care_note_form" : t.editingName ? "cancel_rename" : "close_drawer";
-			r !== "ignore_lightbox" && (r === "close_snooze_menu" ? (e.preventDefault(), ce(!1)) : r === "close_care_note_form" ? (e.preventDefault(), se(!1)) : r === "cancel_rename" ? (e.preventDefault(), F(!1), L((e) => wI(e, n, hI))) : g());
+			r !== "ignore_lightbox" && (r === "close_snooze_menu" ? (e.preventDefault(), K(!1)) : r === "close_care_note_form" ? (e.preventDefault(), se(!1)) : r === "cancel_rename" ? (e.preventDefault(), F(!1), L((e) => TI(e, n, gI))) : g());
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [
 		g,
 		Ce.heroLightboxOpen,
-		K,
+		G,
 		oe,
 		P,
 		n
 	]);
 	let Ee = async (e) => {
-		if (ce(!1), !W) {
-			G(!0);
+		if (K(!1), !ce) {
+			W(!0);
 			try {
 				await C(n.id, e);
 			} finally {
-				_e.current && G(!1);
+				_e.current && W(!1);
 			}
 		}
 	}, et = async () => {
-		if (ce(!1), !W) {
-			G(!0);
+		if (K(!1), !ce) {
+			W(!0);
 			try {
 				await w(n.id);
 			} finally {
-				_e.current && G(!1);
+				_e.current && W(!1);
 			}
 		}
 	}, tt = async () => {
 		let e = function(e, t, n) {
 			let r = t.trim();
-			return r ? eL(e, {
+			return r ? tL(e, {
 				name: r,
 				species: n.trim() || null
 			}) : null;
@@ -42875,7 +42906,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		try {
 			let n = await _(e);
 			if (!_e.current || ve.current !== t || !n) return;
-			L((e) => CI(e, n, hI)), F(!1);
+			L((e) => wI(e, n, gI)), F(!1);
 		} catch {}
 	}, nt = async () => {
 		let t = n.id;
@@ -42885,9 +42916,9 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				tab: "appearance"
 			}, de("appearance"), J(null);
 			try {
-				let r = await _(rL(n, R));
+				let r = await _(iL(n, R));
 				if (!_e.current || ve.current !== t) return;
-				r ? L((e) => CI(e, r, _I)) : J(e("plant.saveError"));
+				r ? L((e) => wI(e, r, vI)) : J(e("plant.saveError"));
 			} catch (e) {
 				_e.current && ve.current === t && J(os(e));
 			} finally {
@@ -42904,9 +42935,9 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 					tab: "setup"
 				}, de("setup"), ne(null);
 				try {
-					let r = await _(iL(n, R));
+					let r = await _(aL(n, R));
 					if (!_e.current || ve.current !== t) return;
-					r ? L((e) => CI(e, r, vI)) : ne(e("plant.saveError"));
+					r ? L((e) => wI(e, r, yI)) : ne(e("plant.saveError"));
 				} catch (e) {
 					_e.current && ve.current === t && ne(os(e));
 				} finally {
@@ -42943,8 +42974,8 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 	}, ct = async () => {
 		let e = n.id;
 		try {
-			let t = await _(eL(n, { pest_quarantine: null }));
-			return !_e.current || ve.current !== e || !t ? !1 : (L((e) => CI(e, t, ["quarantineActive", "quarantineNote"])), !0);
+			let t = await _(tL(n, { pest_quarantine: null }));
+			return !_e.current || ve.current !== e || !t ? !1 : (L((e) => wI(e, t, ["quarantineActive", "quarantineNote"])), !0);
 		} catch {
 			return !1;
 		}
@@ -42952,7 +42983,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		if (r) {
 			ge(!0);
 			try {
-				await _(eL(n, { sunlight_estimate: SE(n, r, i, o ?? {
+				await _(tL(n, { sunlight_estimate: SE(n, r, i, o ?? {
 					latitude: 52.52,
 					longitude: 13.405,
 					time_zone: "UTC",
@@ -42971,7 +43002,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		n.id,
 		n.name,
 		n.species
-	]), { activeTemp: dt, activeHumidity: ft, hasClimate: pt } = aL(c), mt = y.useMemo(() => CD(n, {
+	]), { activeTemp: dt, activeHumidity: ft, hasClimate: pt } = oL(c), mt = y.useMemo(() => CD(n, {
 		floors: r ? [r] : [],
 		placeables: i,
 		climate: c,
@@ -42984,7 +43015,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 		c,
 		o,
 		a
-	]), ht = y.useMemo(() => oL(R.interval, R.adaptiveWatering, c, o), [
+	]), ht = y.useMemo(() => sL(R.interval, R.adaptiveWatering, c, o), [
 		R.interval,
 		R.adaptiveWatering,
 		c,
@@ -43000,7 +43031,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 			role: "dialog",
 			"aria-modal": "true",
 			"aria-label": n.name,
-			children: [/* @__PURE__ */ Y.jsx(uL, {
+			children: [/* @__PURE__ */ Y.jsx(dL, {
 				t: e,
 				flower: n,
 				latestPhoto: xe,
@@ -43018,20 +43049,20 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				onStartEditingName: () => F(!0),
 				onSaveName: tt,
 				onCancelEditingName: () => {
-					F(!1), L((e) => wI(e, n, hI));
+					F(!1), L((e) => TI(e, n, gI));
 				},
 				stateKey: l?.state ?? "unknown",
 				isSnoozed: !!l?.is_snoozed,
-				statusPillText: bL(e, l, t),
+				statusPillText: xL(e, l, t),
 				locationSubtitle: function(e, t, n) {
 					let r = e.zone_id && t?.zones ? t.zones[e.zone_id] : void 0, i = e.room_id && t?.rooms ? t.rooms[e.room_id] : void 0;
 					return r && i ? `${r.name} · ${i.name}` : r ? r.name : i ? i.name : n;
 				}(n, r, s || e("summary.unassigned")),
 				onWaterNow: () => st(),
-				snoozing: W,
-				snoozeMenuOpen: K,
+				snoozing: ce,
+				snoozeMenuOpen: G,
 				snoozeMenuRef: le,
-				onToggleSnoozeMenu: () => ce((e) => !e),
+				onToggleSnoozeMenu: () => K((e) => !e),
 				onSnoozeOption: Ee,
 				onClearSnooze: et,
 				aiAvailable: u,
@@ -43055,7 +43086,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 				id: `fm-drawer-panel-${M}`,
 				"aria-labelledby": `fm-drawer-tab-${M}`,
 				children: [
-					M === "overview" && /* @__PURE__ */ Y.jsx(wL, {
+					M === "overview" && /* @__PURE__ */ Y.jsx(TL, {
 						t: e,
 						language: t,
 						flower: n,
@@ -43080,7 +43111,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 						onUnwaterFlower: b,
 						onDeleteCareEvent: S
 					}),
-					M === "appearance" && /* @__PURE__ */ Y.jsx(sL, {
+					M === "appearance" && /* @__PURE__ */ Y.jsx(cL, {
 						t: e,
 						flower: n,
 						drafts: R,
@@ -43092,7 +43123,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 						onClearAppearanceSaveError: () => J(null),
 						onSaveAppearance: nt
 					}),
-					M === "photos" && /* @__PURE__ */ Y.jsx(lR, {
+					M === "photos" && /* @__PURE__ */ Y.jsx(uR, {
 						t: e,
 						language: t,
 						flowerId: n.id,
@@ -43102,7 +43133,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 						onUpdatePhoto: E,
 						onDeletePhoto: D
 					}),
-					M === "setup" && /* @__PURE__ */ Y.jsx(EL, {
+					M === "setup" && /* @__PURE__ */ Y.jsx(eR, {
 						t: e,
 						flower: n,
 						drafts: R,
@@ -43124,7 +43155,7 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 					})
 				]
 			})]
-		}), Ce.heroLightboxOpen && xe && /* @__PURE__ */ Y.jsx(nR, {
+		}), Ce.heroLightboxOpen && xe && /* @__PURE__ */ Y.jsx(rR, {
 			t: e,
 			language: t,
 			photos: Se,
@@ -43137,8 +43168,8 @@ function mR({ t: e, language: t, flower: n, floor: r, placeables: i = [], openin
 	});
 }
 // src/components/plant/FlowerQuickMenu.tsx
-var hR = 268, gR = 320;
-function _R({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
+var gR = 268, _R = 320;
+function vR({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, onClose: o, onWaterNow: s, onUploadPhoto: c, onRename: l, onShowDetails: u, onResizeDiameter: d, onResizeHeight: f, onDeleteFlower: p }) {
 	let m = y.useRef(null), [h, g] = y.useState(!1), [_, v] = y.useState(t.name), [b, x] = y.useState(!1);
 	y.useEffect(() => {
 		v(t.name);
@@ -43148,7 +43179,7 @@ function _R({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [o]);
-	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - hR - 12)), T = Math.max(12, Math.min(a.y + 8, C - gR - 12)), E = r?.state ?? "unknown", D = async () => {
+	let S = typeof window < "u" ? window.innerWidth : 1024, C = typeof window < "u" ? window.innerHeight : 768, w = Math.max(12, Math.min(a.x + 8, S - gR - 12)), T = Math.max(12, Math.min(a.y + 8, C - _R - 12)), E = r?.state ?? "unknown", D = async () => {
 		let e = _.trim();
 		e && (await l(t, e), g(!1));
 	}, O = async (e) => {
@@ -43337,16 +43368,16 @@ function _R({ t: e, flower: t, roomName: n, status: r, viewMode: i, anchor: a, o
 	})] });
 }
 // src/geometry/wateringRun.ts
-function vR(e) {
+function yR(e) {
 	return !e || e.is_snoozed || e.snoozed_until ? !1 : e.state === "overdue" || e.state === "due_soon";
 }
-function yR(e, t) {
-	return e.filter((e) => vR(t[e.id]));
+function bR(e, t) {
+	return e.filter((e) => yR(t[e.id]));
 }
-function bR(e, t, n, r) {
+function xR(e, t, n, r) {
 	if (e.length === 0) return null;
 	let i = /* @__PURE__ */ new Map();
-	for (let e of t) vR(n[e.id]) && i.set(e.floor_id, (i.get(e.floor_id) ?? 0) + 1);
+	for (let e of t) yR(n[e.id]) && i.set(e.floor_id, (i.get(e.floor_id) ?? 0) + 1);
 	let a = r ? e.findIndex((e) => e.id === r) : -1;
 	for (let t = 1; t <= e.length; t++) {
 		let n = e[(a + t + e.length) % e.length];
@@ -43360,7 +43391,7 @@ function bR(e, t, n, r) {
 	return null;
 }
 // node_modules/.pnpm/three@0.187.0/node_modules/three/examples/jsm/controls/OrbitControls.js
-var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = new d_(), TR = new i_(), ER = Math.cos(70 * Ef.DEG2RAD), ez = new Z(), tz = 2 * Math.PI, nz = {
+var SR = { type: "change" }, CR = { type: "start" }, wR = { type: "end" }, TR = new d_(), ER = new i_(), ez = Math.cos(70 * Ef.DEG2RAD), tz = new Z(), nz = 2 * Math.PI, rz = {
 	NONE: -1,
 	ROTATE: 0,
 	DOLLY: 1,
@@ -43369,9 +43400,9 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 	TOUCH_PAN: 4,
 	TOUCH_DOLLY_PAN: 5,
 	TOUCH_DOLLY_ROTATE: 6
-}, rz = 1e-6, iz = class extends a3 {
+}, iz = 1e-6, az = class extends a3 {
 	constructor(e, t = null) {
-		super(e, t), this.state = nz.NONE, this.target = new Z(), this.cursor = new Z(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
+		super(e, t), this.state = rz.NONE, this.target = new Z(), this.cursor = new Z(), this.minDistance = 0, this.maxDistance = 1e400, this.minZoom = 0, this.maxZoom = 1e400, this.minTargetRadius = 0, this.maxTargetRadius = 1e400, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1e400, this.maxAzimuthAngle = 1e400, this.enableDamping = !1, this.dampingFactor = .05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = {
 			LEFT: "ArrowLeft",
 			UP: "ArrowUp",
 			RIGHT: "ArrowRight",
@@ -43383,7 +43414,7 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 		}, this.touches = {
 			ONE: wc.ROTATE,
 			TWO: wc.DOLLY_PAN
-		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new Z(), this._lastQuaternion = new ep(), this._lastTargetPosition = new Z(), this._quat = new ep().setFromUnitVectors(e.up, new Z(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new i3(), this._sphericalDelta = new i3(), this._scale = 1, this._panOffset = new Z(), this._rotateStart = new X(), this._rotateEnd = new X(), this._rotateDelta = new X(), this._panStart = new X(), this._panEnd = new X(), this._panDelta = new X(), this._dollyStart = new X(), this._dollyEnd = new X(), this._dollyDelta = new X(), this._dollyDirection = new Z(), this._mouse = new X(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = oz.bind(this), this._onPointerDown = az.bind(this), this._onPointerUp = sz.bind(this), this._onContextMenu = mz.bind(this), this._onMouseWheel = uz.bind(this), this._onKeyDown = dz.bind(this), this._onTouchStart = fz.bind(this), this._onTouchMove = pz.bind(this), this._onMouseDown = cz.bind(this), this._onMouseMove = lz.bind(this), this._interceptControlDown = hz.bind(this), this._interceptControlUp = gz.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
+		}, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._cursorStyle = "auto", this._domElementKeyEvents = null, this._lastPosition = new Z(), this._lastQuaternion = new ep(), this._lastTargetPosition = new Z(), this._quat = new ep().setFromUnitVectors(e.up, new Z(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new i3(), this._sphericalDelta = new i3(), this._scale = 1, this._panOffset = new Z(), this._rotateStart = new X(), this._rotateEnd = new X(), this._rotateDelta = new X(), this._panStart = new X(), this._panEnd = new X(), this._panDelta = new X(), this._dollyStart = new X(), this._dollyEnd = new X(), this._dollyDelta = new X(), this._dollyDirection = new Z(), this._mouse = new X(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = sz.bind(this), this._onPointerDown = oz.bind(this), this._onPointerUp = cz.bind(this), this._onContextMenu = hz.bind(this), this._onMouseWheel = dz.bind(this), this._onKeyDown = fz.bind(this), this._onTouchStart = pz.bind(this), this._onTouchMove = mz.bind(this), this._onMouseDown = lz.bind(this), this._onMouseMove = uz.bind(this), this._interceptControlDown = gz.bind(this), this._interceptControlUp = _z.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
 	}
 	set cursorStyle(e) {
 		this._cursorStyle = e, e === "grab" ? this.domElement.style.cursor = "grab" : this.domElement.style.cursor = "auto";
@@ -43398,7 +43429,7 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 		}), this.domElement.style.touchAction = "none";
 	}
 	disconnect() {
-		this.state = nz.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
+		this.state = rz.NONE, this.domElement.removeEventListener("pointerdown", this._onPointerDown), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.domElement.removeEventListener("pointercancel", this._onPointerUp), this.domElement.removeEventListener("wheel", this._onMouseWheel), this.domElement.removeEventListener("contextmenu", this._onContextMenu), this.stopListenToKeyEvents(), this.domElement.ownerDocument.removeEventListener("keydown", this._interceptControlDown, { capture: !0 }), this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, { capture: !0 }), this._controlActive = !1, this._pointers.length = 0, this._pointerPositions = {}, this.domElement.style.touchAction = "", this.domElement.style.cursor = "auto";
 	}
 	dispose() {
 		this.disconnect();
@@ -43422,7 +43453,7 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 		this.target0.copy(this.target), this.position0.copy(this.object.position), this.zoom0 = this.object.zoom;
 	}
 	reset() {
-		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(xR), this.update(), this.state = nz.NONE;
+		this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(SR), this.update(), this.state = rz.NONE;
 	}
 	pan(e, t) {
 		this._pan(e, t), this.update();
@@ -43441,19 +43472,19 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 	}
 	update(e = null) {
 		let t = this.object.position;
-		ez.copy(t).sub(this.target), ez.applyQuaternion(this._quat), this._spherical.setFromVector3(ez), this.autoRotate && this.state === nz.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
+		tz.copy(t).sub(this.target), tz.applyQuaternion(this._quat), this._spherical.setFromVector3(tz), this.autoRotate && this.state === rz.NONE && this._rotateLeft(this._getAutoRotationAngle(e)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
 		let n = this.minAzimuthAngle, r = this.maxAzimuthAngle;
-		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += tz : n > Math.PI && (n -= tz), r < -Math.PI ? r += tz : r > Math.PI && (r -= tz), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
+		isFinite(n) && isFinite(r) && (n < -Math.PI ? n += nz : n > Math.PI && (n -= nz), r < -Math.PI ? r += nz : r > Math.PI && (r -= nz), n <= r ? this._spherical.theta = Math.max(n, Math.min(r, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + r) / 2 ? Math.max(n, this._spherical.theta) : Math.min(r, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
 		let i = !1;
 		if (this.zoomToCursor && this._performCursorZoom || this.object.isOrthographicCamera) this._spherical.radius = this._clampDistance(this._spherical.radius);
 		else {
 			let e = this._spherical.radius;
 			this._spherical.radius = this._clampDistance(this._spherical.radius * this._scale), i = e != this._spherical.radius;
 		}
-		if (ez.setFromSpherical(this._spherical), ez.applyQuaternion(this._quatInverse), t.copy(this.target).add(ez), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
+		if (tz.setFromSpherical(this._spherical), tz.applyQuaternion(this._quatInverse), t.copy(this.target).add(tz), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
 			let e = null;
 			if (this.object.isPerspectiveCamera) {
-				let t = ez.length();
+				let t = tz.length();
 				e = this._clampDistance(t * this._scale);
 				let n = t - e;
 				this.object.position.addScaledVector(this._dollyDirection, n), this.object.updateMatrixWorld(), i = !!n;
@@ -43463,17 +43494,17 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 				let n = this.object.zoom;
 				this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), this.object.updateProjectionMatrix(), i = n !== this.object.zoom;
 				let r = new Z(this._mouse.x, this._mouse.y, 0);
-				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = ez.length();
+				r.unproject(this.object), this.object.position.sub(r).add(t), this.object.updateMatrixWorld(), e = tz.length();
 			} else console.warn("WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled."), this.zoomToCursor = !1;
-			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (wR.origin.copy(this.object.position), wR.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(wR.direction)) < ER ? this.object.lookAt(this.target) : (TR.setFromNormalAndCoplanarPoint(this.object.up, this.target), wR.intersectPlane(TR, this.target))));
+			e !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(e).add(this.object.position) : (TR.origin.copy(this.object.position), TR.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(TR.direction)) < ez ? this.object.lookAt(this.target) : (ER.setFromNormalAndCoplanarPoint(this.object.up, this.target), TR.intersectPlane(ER, this.target))));
 		} else if (this.object.isOrthographicCamera) {
 			let e = this.object.zoom;
 			this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), e !== this.object.zoom && (this.object.updateProjectionMatrix(), i = !0);
 		}
-		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > rz || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > rz || this._lastTargetPosition.distanceToSquared(this.target) > rz ? (this.dispatchEvent(xR), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
+		return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > iz || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > iz || this._lastTargetPosition.distanceToSquared(this.target) > iz ? (this.dispatchEvent(SR), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
 	}
 	_getAutoRotationAngle(e) {
-		return e === null ? tz / 60 / 60 * this.autoRotateSpeed : tz / 60 * this.autoRotateSpeed * e;
+		return e === null ? nz / 60 / 60 * this.autoRotateSpeed : nz / 60 * this.autoRotateSpeed * e;
 	}
 	_getZoomScale(e) {
 		let t = Math.abs(e * .01);
@@ -43486,17 +43517,17 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 		this._sphericalDelta.phi -= e;
 	}
 	_panLeft(e, t) {
-		ez.setFromMatrixColumn(t, 0), ez.multiplyScalar(-e), this._panOffset.add(ez);
+		tz.setFromMatrixColumn(t, 0), tz.multiplyScalar(-e), this._panOffset.add(tz);
 	}
 	_panUp(e, t) {
-		this.screenSpacePanning === !0 ? ez.setFromMatrixColumn(t, 1) : (ez.setFromMatrixColumn(t, 0), ez.crossVectors(this.object.up, ez)), ez.multiplyScalar(e), this._panOffset.add(ez);
+		this.screenSpacePanning === !0 ? tz.setFromMatrixColumn(t, 1) : (tz.setFromMatrixColumn(t, 0), tz.crossVectors(this.object.up, tz)), tz.multiplyScalar(e), this._panOffset.add(tz);
 	}
 	_pan(e, t) {
 		let n = this.domElement;
 		if (this.object.isPerspectiveCamera) {
 			let r = this.object.position;
-			ez.copy(r).sub(this.target);
-			let i = ez.length();
+			tz.copy(r).sub(this.target);
+			let i = tz.length();
 			i *= Math.tan(this.object.fov / 2 * Math.PI / 180), this._panLeft(2 * e * i / n.clientHeight, this.object.matrix), this._panUp(2 * t * i / n.clientHeight, this.object.matrix);
 		} else this.object.isOrthographicCamera ? (this._panLeft(e * (this.object.right - this.object.left) / this.object.zoom / n.clientWidth, this.object.matrix), this._panUp(t * (this.object.top - this.object.bottom) / this.object.zoom / n.clientHeight, this.object.matrix)) : (console.warn("WARNING: OrbitControls.js encountered an unknown camera type - pan disabled."), this.enablePan = !1);
 	}
@@ -43527,7 +43558,7 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 	_handleMouseMoveRotate(e) {
 		this._rotateEnd.set(e.clientX, e.clientY), this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(tz * this._rotateDelta.x / t.clientHeight), this._rotateUp(tz * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
+		this._rotateLeft(nz * this._rotateDelta.x / t.clientHeight), this._rotateUp(nz * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
 	}
 	_handleMouseMoveDolly(e) {
 		this._dollyEnd.set(e.clientX, e.clientY), this._dollyDelta.subVectors(this._dollyEnd, this._dollyStart), this._dollyDelta.y > 0 ? this._dollyOut(this._getZoomScale(this._dollyDelta.y)) : this._dollyDelta.y < 0 && this._dollyIn(this._getZoomScale(this._dollyDelta.y)), this._dollyStart.copy(this._dollyEnd), this.zoomToCursor && (this._performCursorZoom = !0, this._dollyDirection.set(this._mouse.x, this._mouse.y, 1).unproject(this.object).sub(this.object.position).normalize()), this.update();
@@ -43542,15 +43573,15 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 		let t = !1;
 		switch (e.code) {
 			case this.keys.UP:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(tz * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(nz * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.BOTTOM:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-tz * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateUp(-nz * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(0, -this.keyPanSpeed), t = !0;
 				break;
 			case this.keys.LEFT:
-				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(tz * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
+				e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(nz * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(this.keyPanSpeed, 0), t = !0;
 				break;
-			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-tz * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
+			case this.keys.RIGHT: e.ctrlKey || e.metaKey || e.shiftKey ? this.enableRotate && this._rotateLeft(-nz * this.keyRotateSpeed / this.domElement.clientHeight) : this.enablePan && this._pan(-this.keyPanSpeed, 0), t = !0;
 		}
 		t && (e.preventDefault(), this.update());
 	}
@@ -43586,7 +43617,7 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 		}
 		this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
 		let t = this.domElement;
-		this._rotateLeft(tz * this._rotateDelta.x / t.clientHeight), this._rotateUp(tz * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
+		this._rotateLeft(nz * this._rotateDelta.x / t.clientHeight), this._rotateUp(nz * this._rotateDelta.y / t.clientHeight), this._rotateStart.copy(this._rotateEnd);
 	}
 	_handleTouchMovePan(e) {
 		if (this._pointers.length === 1) this._panEnd.set(e.pageX, e.pageY);
@@ -43645,16 +43676,16 @@ var xR = { type: "change" }, SR = { type: "start" }, CR = { type: "end" }, wR = 
 		return e.ctrlKey && !this._controlActive && (n.deltaY *= 10), n;
 	}
 };
-function az(e) {
+function oz(e) {
 	this.enabled !== !1 && (this._pointers.length === 0 && (this.domElement.setPointerCapture(e.pointerId), this.domElement.ownerDocument.addEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.addEventListener("pointerup", this._onPointerUp)), this._isTrackingPointer(e) || (this._addPointer(e), e.pointerType === "touch" ? this._onTouchStart(e) : this._onMouseDown(e), this._cursorStyle === "grab" && (this.domElement.style.cursor = "grabbing")));
 }
-function oz(e) {
+function sz(e) {
 	this.enabled !== !1 && (e.pointerType === "touch" ? this._onTouchMove(e) : this._onMouseMove(e));
 }
-function sz(e) {
+function cz(e) {
 	switch (this._removePointer(e), this._pointers.length) {
 		case 0:
-			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(CR), this.state = nz.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
+			this.domElement.releasePointerCapture(e.pointerId), this.domElement.ownerDocument.removeEventListener("pointermove", this._onPointerMove), this.domElement.ownerDocument.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(wR), this.state = rz.NONE, this._cursorStyle === "grab" && (this.domElement.style.cursor = "grab");
 			break;
 		case 1:
 			let t = this._pointers[0], n = this._pointerPositions[t];
@@ -43665,7 +43696,7 @@ function sz(e) {
 			});
 	}
 }
-function cz(e) {
+function lz(e) {
 	let t;
 	switch (e.button) {
 		case 0:
@@ -43682,131 +43713,131 @@ function cz(e) {
 	switch (t) {
 		case Cc.DOLLY:
 			if (this.enableZoom === !1) return;
-			this._handleMouseDownDolly(e), this.state = nz.DOLLY;
+			this._handleMouseDownDolly(e), this.state = rz.DOLLY;
 			break;
 		case Cc.ROTATE:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = nz.PAN;
+				this._handleMouseDownPan(e), this.state = rz.PAN;
 			} else {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = nz.ROTATE;
+				this._handleMouseDownRotate(e), this.state = rz.ROTATE;
 			}
 			break;
 		case Cc.PAN:
 			if (e.ctrlKey || e.metaKey || e.shiftKey) {
 				if (this.enableRotate === !1) return;
-				this._handleMouseDownRotate(e), this.state = nz.ROTATE;
+				this._handleMouseDownRotate(e), this.state = rz.ROTATE;
 			} else {
 				if (this.enablePan === !1) return;
-				this._handleMouseDownPan(e), this.state = nz.PAN;
+				this._handleMouseDownPan(e), this.state = rz.PAN;
 			}
 			break;
-		default: this.state = nz.NONE;
+		default: this.state = rz.NONE;
 	}
-	this.state !== nz.NONE && this.dispatchEvent(SR);
+	this.state !== rz.NONE && this.dispatchEvent(CR);
 }
-function lz(e) {
+function uz(e) {
 	switch (this.state) {
-		case nz.ROTATE:
+		case rz.ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleMouseMoveRotate(e);
 			break;
-		case nz.DOLLY:
+		case rz.DOLLY:
 			if (this.enableZoom === !1) return;
 			this._handleMouseMoveDolly(e);
 			break;
-		case nz.PAN:
+		case rz.PAN:
 			if (this.enablePan === !1) return;
 			this._handleMouseMovePan(e);
 	}
 }
-function uz(e) {
-	this.enabled !== !1 && this.enableZoom !== !1 && this.state === nz.NONE && (e.preventDefault(), this.dispatchEvent(SR), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(CR));
-}
 function dz(e) {
-	this.enabled !== !1 && this._handleKeyDown(e);
+	this.enabled !== !1 && this.enableZoom !== !1 && this.state === rz.NONE && (e.preventDefault(), this.dispatchEvent(CR), this._handleMouseWheel(this._customWheelEvent(e)), this.dispatchEvent(wR));
 }
 function fz(e) {
+	this.enabled !== !1 && this._handleKeyDown(e);
+}
+function pz(e) {
 	switch (this._trackPointer(e), this._pointers.length) {
 		case 1:
 			switch (this.touches.ONE) {
 				case wc.ROTATE:
 					if (this.enableRotate === !1) {
-						this.state = nz.NONE;
+						this.state = rz.NONE;
 						break;
 					}
-					this._handleTouchStartRotate(e), this.state = nz.TOUCH_ROTATE;
+					this._handleTouchStartRotate(e), this.state = rz.TOUCH_ROTATE;
 					break;
 				case wc.PAN:
 					if (this.enablePan === !1) {
-						this.state = nz.NONE;
+						this.state = rz.NONE;
 						break;
 					}
-					this._handleTouchStartPan(e), this.state = nz.TOUCH_PAN;
+					this._handleTouchStartPan(e), this.state = rz.TOUCH_PAN;
 					break;
-				default: this.state = nz.NONE;
+				default: this.state = rz.NONE;
 			}
 			break;
 		case 2:
 			switch (this.touches.TWO) {
 				case wc.DOLLY_PAN:
 					if (this.enableZoom === !1 && this.enablePan === !1) return;
-					this._handleTouchStartDollyPan(e), this.state = nz.TOUCH_DOLLY_PAN;
+					this._handleTouchStartDollyPan(e), this.state = rz.TOUCH_DOLLY_PAN;
 					break;
 				case wc.DOLLY_ROTATE:
 					if (this.enableZoom === !1 && this.enableRotate === !1) return;
-					this._handleTouchStartDollyRotate(e), this.state = nz.TOUCH_DOLLY_ROTATE;
+					this._handleTouchStartDollyRotate(e), this.state = rz.TOUCH_DOLLY_ROTATE;
 					break;
-				default: this.state = nz.NONE;
+				default: this.state = rz.NONE;
 			}
 			break;
-		default: this.state = nz.NONE;
+		default: this.state = rz.NONE;
 	}
-	this.state !== nz.NONE && this.dispatchEvent(SR);
+	this.state !== rz.NONE && this.dispatchEvent(CR);
 }
-function pz(e) {
+function mz(e) {
 	switch (this._trackPointer(e), this.state) {
-		case nz.TOUCH_ROTATE:
+		case rz.TOUCH_ROTATE:
 			if (this.enableRotate === !1) return;
 			this._handleTouchMoveRotate(e), this.update();
 			break;
-		case nz.TOUCH_PAN:
+		case rz.TOUCH_PAN:
 			if (this.enablePan === !1) return;
 			this._handleTouchMovePan(e), this.update();
 			break;
-		case nz.TOUCH_DOLLY_PAN:
+		case rz.TOUCH_DOLLY_PAN:
 			if (this.enableZoom === !1 && this.enablePan === !1) return;
 			this._handleTouchMoveDollyPan(e), this.update();
 			break;
-		case nz.TOUCH_DOLLY_ROTATE:
+		case rz.TOUCH_DOLLY_ROTATE:
 			if (this.enableZoom === !1 && this.enableRotate === !1) return;
 			this._handleTouchMoveDollyRotate(e), this.update();
 			break;
-		default: this.state = nz.NONE;
+		default: this.state = rz.NONE;
 	}
 }
-function mz(e) {
+function hz(e) {
 	this.enabled !== !1 && e.preventDefault();
 }
-function hz(e) {
+function gz(e) {
 	e.key === "Control" && (this._controlActive = !0, this.domElement.ownerDocument.addEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
-function gz(e) {
+function _z(e) {
 	e.key === "Control" && (this._controlActive = !1, this.domElement.ownerDocument.removeEventListener("keyup", this._interceptControlUp, {
 		passive: !0,
 		capture: !0
 	}));
 }
 // src/geometry/wallCutaway.ts
-var _z = .8, vz = .3, yz = .15;
-function bz(e) {
+var vz = .8, yz = .3, bz = .15;
+function xz(e) {
 	return e === 0 ? 0 : e;
 }
-function xz(e, t, n) {
+function Sz(e, t, n) {
 	let r = e.walls[n];
 	if (!r) return null;
 	let i = e.vertices[r.start_vertex_id], a = e.vertices[r.end_vertex_id];
@@ -43816,11 +43847,11 @@ function xz(e, t, n) {
 	let l = ys(t, e.vertices);
 	if (l.length < 3) return null;
 	let u = {
-		x: bz(s / c),
-		y: bz(-o / c)
+		x: xz(s / c),
+		y: xz(-o / c)
 	}, d = {
-		x: bz(-s / c),
-		y: bz(o / c)
+		x: xz(-s / c),
+		y: xz(o / c)
 	}, f = (i.x + a.x) / 2, p = (i.y + a.y) / 2, m = Math.min(.01, c * .1), h = ms({
 		x: f + u.x * m,
 		y: p + u.y * m
@@ -43844,7 +43875,7 @@ function xz(e, t, n) {
 	}
 	return u;
 }
-function Sz(e) {
+function Cz(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of Object.values(e.rooms)) for (let e of n.wall_ids) {
 		let r = t.get(e);
@@ -43857,14 +43888,14 @@ function Sz(e) {
 		let s = o.x - a.x, c = o.y - a.y, l = Math.hypot(s, c);
 		if (l < 1e-6) continue;
 		let u = {
-			x: bz(c / l),
-			y: bz(-s / l)
+			x: xz(c / l),
+			y: xz(-s / l)
 		}, d = {
-			x: bz(-c / l),
-			y: bz(s / l)
+			x: xz(-c / l),
+			y: xz(s / l)
 		}, f = t.get(i.id), p;
 		if (f && f.length === 1) {
-			let t = xz(e, f[0], i.id);
+			let t = Sz(e, f[0], i.id);
 			p = t ? [t] : [u, d];
 		} else p = [u, d];
 		n.push({
@@ -43881,12 +43912,12 @@ function Sz(e) {
 		vertexIds: Array.from(r)
 	};
 }
-function Cz(e, t, n, r, i, a = yz) {
+function wz(e, t, n, r, i, a = bz) {
 	if (r.clear(), i.clear(), n === "all_low") {
-		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, vz);
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], vz);
+		for (let t = 0; t < e.walls.length; t++) r.set(e.walls[t].id, yz);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], yz);
 	} else {
-		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], _z);
+		for (let t = 0; t < e.vertexIds.length; t++) i.set(e.vertexIds[t], vz);
 		for (let n = 0; n < e.walls.length; n++) {
 			let o = e.walls[n], s = t.x - o.midX, c = t.y - o.midY, l = Math.hypot(s, c), u = !1;
 			if (l >= 1e-6) {
@@ -43899,17 +43930,17 @@ function Cz(e, t, n, r, i, a = yz) {
 					}
 				}
 			}
-			let d = u ? vz : _z;
+			let d = u ? yz : vz;
 			r.set(o.id, d), d < (i.get(o.startVertexId) ?? .8) && i.set(o.startVertexId, d), d < (i.get(o.endVertexId) ?? .8) && i.set(o.endVertexId, d);
 		}
 	}
 }
-function wz(e, t, n, r = 14) {
+function Tz(e, t, n, r = 14) {
 	let i = Math.max(0, Math.min(n, .1)), a = e + (t - e) * (1 - Math.exp(-r * i));
 	return Math.abs(t - a) < .002 ? t : a;
 }
 // src/components/three/lightmapUvAtlas.ts
-function Tz(e, t = 2, n = 512) {
+function Ez(e, t = 2, n = 512) {
 	let r = /* @__PURE__ */ new Map();
 	if (e.length === 0) return r;
 	let i = [...e].sort((e, t) => {
@@ -43941,7 +43972,7 @@ function Tz(e, t = 2, n = 512) {
 	});
 	return r;
 }
-function Ez(e, t, n = 512) {
+function eB(e, t, n = 512) {
 	let r = [], i = [];
 	for (let t of e) {
 		let e = t.geometry.getAttribute("position");
@@ -43995,7 +44026,7 @@ function Ez(e, t, n = 512) {
 			});
 		}
 	}
-	let o = Tz(r, 2, n);
+	let o = Ez(r, 2, n);
 	for (let e of i) {
 		let t = o.get(`f_${e.target.id}`);
 		if (!t) continue;
@@ -44021,7 +44052,7 @@ function Ez(e, t, n = 512) {
 	}
 }
 // src/components/three/FloorplanMeshBuilder.ts
-var eB = {
+var tB = {
 	wallColor: 0xf1ede5,
 	pillarColor: 0xeae4da,
 	groundColor: 0xe6e2da,
@@ -44031,7 +44062,7 @@ var eB = {
 	doorLeafColor: 0xd9cbb8,
 	thresholdColor: 0xc2bab0,
 	glassColor: 0x9fd0f0
-}, tB = {
+}, nB = {
 	wallColor: 3883855,
 	pillarColor: 3423303,
 	groundColor: 1711652,
@@ -44042,7 +44073,7 @@ var eB = {
 	thresholdColor: 4542043,
 	glassColor: 6064821
 };
-function nB(e, t, n = .52) {
+function rB(e, t, n = .52) {
 	let r = new ih(e), i = {
 		h: 0,
 		s: 0,
@@ -44055,14 +44086,14 @@ function nB(e, t, n = .52) {
 		dark: new ih(t).lerp(a, n)
 	};
 }
-function rB(e) {
+function iB(e) {
 	let t = hc(e.floor_color);
-	return t ? nB(t, tB.defaultRoomFloor, .58) : {
-		light: new ih(eB.defaultRoomFloor),
-		dark: new ih(tB.defaultRoomFloor)
+	return t ? rB(t, nB.defaultRoomFloor, .58) : {
+		light: new ih(tB.defaultRoomFloor),
+		dark: new ih(nB.defaultRoomFloor)
 	};
 }
-function iB(e) {
+function aB(e) {
 	let t = Object.values(e.vertices);
 	if (t.length === 0) return {
 		minX: -3,
@@ -44086,7 +44117,7 @@ function iB(e) {
 		radius: u
 	};
 }
-function aB(e, t, n) {
+function oB(e, t, n) {
 	if (e.currentRatio = t, e.singleMesh) {
 		e.singleMesh.scale.y = t;
 		return;
@@ -44099,7 +44130,7 @@ function aB(e, t, n) {
 		t.yBottom >= i - 1e-4 ? t.mesh.visible = !1 : t.yTop <= i ? (t.mesh.visible = !0, t.mesh.scale.y = 1) : (t.mesh.visible = !0, t.mesh.scale.y = Math.max(.001, (i - t.yBottom) / (t.yTop - t.yBottom)));
 	}
 }
-function oB(e, t, n) {
+function sB(e, t, n) {
 	let r = new wm();
 	r.name = `floorplan_${e.id}`;
 	let i = new wm();
@@ -44111,7 +44142,7 @@ function oB(e, t, n) {
 		shadowSide: 2
 	});
 	o.push(d);
-	let f = t === "dark" ? tB : eB, p = new Ty({ color: f.wallColor }), m = new Ty({ color: f.pillarColor }), h = new Ty({ color: f.groundColor }), g = new Ty({ color: f.frameColor }), _ = new Ty({ color: f.doorLeafColor }), v = new Ty({ color: f.thresholdColor }), y = new Ty({
+	let f = t === "dark" ? nB : tB, p = new Ty({ color: f.wallColor }), m = new Ty({ color: f.pillarColor }), h = new Ty({ color: f.groundColor }), g = new Ty({ color: f.frameColor }), _ = new Ty({ color: f.doorLeafColor }), v = new Ty({ color: f.thresholdColor }), y = new Ty({
 		color: f.glassColor,
 		transparent: !0,
 		opacity: .42,
@@ -44121,7 +44152,7 @@ function oB(e, t, n) {
 	let b = e.wall_height_m > 0 ? e.wall_height_m : 2.5, x = e.wall_thickness_m > 0 ? e.wall_thickness_m : .15, S = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map(), w = /* @__PURE__ */ new Map(), T = /* @__PURE__ */ new Map(), E = /* @__PURE__ */ new Map(), D = /* @__PURE__ */ new Map(), O = /* @__PURE__ */ new Map(), k = /* @__PURE__ */ new Map(), A = (e) => {
 		let n = E.get(e);
 		if (!n) {
-			let { light: r, dark: i } = nB(e, tB.wallColor, .68), a = new Ty({ color: t === "dark" ? i : r });
+			let { light: r, dark: i } = rB(e, nB.wallColor, .68), a = new Ty({ color: t === "dark" ? i : r });
 			o.push(a), n = {
 				mat: a,
 				light: r,
@@ -44155,9 +44186,9 @@ function oB(e, t, n) {
 			let e = new C1(m, b, h);
 			e.translate(0, b / 2, 0), a.push(e);
 			let n = new w_(e, T);
-			n.name = `wall_${t.id}`, n.position.set((o.x + s.x) / 2, 0, (o.y + s.y) / 2), n.rotation.y = -Math.atan2(f, l), n.scale.y = _z, n.userData.wallId = t.id, r.add(n), S.set(t.id, n), C.set(t.id, {
+			n.name = `wall_${t.id}`, n.position.set((o.x + s.x) / 2, 0, (o.y + s.y) / 2), n.rotation.y = -Math.atan2(f, l), n.scale.y = vz, n.userData.wallId = t.id, r.add(n), S.set(t.id, n), C.set(t.id, {
 				id: t.id,
-				currentRatio: _z,
+				currentRatio: vz,
 				singleMesh: n,
 				masonryMeshes: [n]
 			});
@@ -44282,11 +44313,11 @@ function oB(e, t, n) {
 		z < m - .005 && F(z, m, 0, b, h, T, !0);
 		let ee = {
 			id: t.id,
-			currentRatio: _z,
+			currentRatio: vz,
 			slices: N,
 			masonryMeshes: P
 		};
-		aB(ee, _z, b), C.set(t.id, ee), P[0] && S.set(t.id, P[0]);
+		oB(ee, vz, b), C.set(t.id, ee), P[0] && S.set(t.id, P[0]);
 	}
 	let M = new T1(.5, .5, b, 10), N = M.attributes.uv;
 	if (N) {
@@ -44302,7 +44333,7 @@ function oB(e, t, n) {
 		let c = new w_(M, s);
 		c.name = `pillar_${t}`, c.position.set(i.x, 0, i.y);
 		let l = n + .002;
-		c.scale.set(l, _z, l), c.userData.vertexId = t, r.add(c), w.set(t, c);
+		c.scale.set(l, vz, l), c.userData.vertexId = t, r.add(c), w.set(t, c);
 	}
 	for (let n of Object.values(e.rooms)) {
 		let s = ys(n, e.vertices);
@@ -44313,7 +44344,7 @@ function oB(e, t, n) {
 		c.closePath();
 		let u = new fy(c);
 		a.push(u);
-		let { light: f, dark: p } = rB(n), m = new Ty({ color: t === "dark" ? p : f });
+		let { light: f, dark: p } = iB(n), m = new Ty({ color: t === "dark" ? p : f });
 		o.push(m);
 		let h = new w_(u, m);
 		h.name = `room_${n.id}`, h.rotation.x = -Math.PI / 2, h.position.y = .002, h.userData.roomId = n.id, r.add(h);
@@ -44341,7 +44372,7 @@ function oB(e, t, n) {
 		i.closePath();
 		let s = new fy(i);
 		a.push(s);
-		let { light: c, dark: l } = nB(e, tB.defaultRoomFloor, .62), u = new Ty({
+		let { light: c, dark: l } = rB(e, nB.defaultRoomFloor, .62), u = new Ty({
 			color: t === "dark" ? l : c,
 			transparent: !0,
 			opacity: t === "dark" ? .58 : .65,
@@ -44356,18 +44387,18 @@ function oB(e, t, n) {
 			dark: l
 		});
 	}
-	let F = iB(e), I = Math.max(3, F.radius * .65), L = new uy(Math.max(8, F.maxX - F.minX + I * 2), Math.max(8, F.maxZ - F.minZ + I * 2));
+	let F = aB(e), I = Math.max(3, F.radius * .65), L = new uy(Math.max(8, F.maxX - F.minX + I * 2), Math.max(8, F.maxZ - F.minZ + I * 2));
 	a.push(L);
 	let R = new w_(L, h);
 	R.name = "floorplan_ground", R.rotation.x = -Math.PI / 2, R.position.set(F.centerX, 0, F.centerZ), r.add(R);
 	let z = t, ee = null, B = new ih(), te = () => {
-		B.setHex(z === "dark" ? tB.activeRoomTint : eB.activeRoomTint);
+		B.setHex(z === "dark" ? nB.activeRoomTint : tB.activeRoomTint);
 		for (let e of T.values()) {
 			let t = z === "dark" ? e.baseColorDark : e.baseColorLight;
 			e.id === ee ? e.plainMat.color.copy(t).lerp(B, .55) : e.plainMat.color.copy(t);
 		}
 	}, V = () => {
-		let e = z === "dark" ? tB : eB;
+		let e = z === "dark" ? nB : tB;
 		g.color.setHex(e.frameColor), _.color.setHex(e.doorLeafColor), v.color.setHex(e.thresholdColor), y.color.setHex(e.glassColor);
 	}, ne = () => {
 		for (let e of E.values()) e.mat.color.copy(z === "dark" ? e.dark : e.light);
@@ -44387,12 +44418,12 @@ function oB(e, t, n) {
 		id: e.id,
 		geometry: e.geometry
 	});
-	Ez(ie, oe, 512);
+	eB(ie, oe, 512);
 	let se = {
 		floorMeshes: re,
 		wallReceivers: ae,
 		occluderMeshes: l
-	}, H = null, U = 1, W = (e, t) => {
+	}, H = null, U = 1, ce = (e, t) => {
 		let n = H !== e;
 		H = e, U = t;
 		let r = (r) => {
@@ -44413,7 +44444,7 @@ function oB(e, t, n) {
 		lightmapReceivers: se,
 		setWallHeightRatio(e, t) {
 			let n = C.get(e);
-			n && aB(n, t, b);
+			n && oB(n, t, b);
 		},
 		setActiveRoomHighlight(e) {
 			ee !== e && (ee = e, te());
@@ -44424,12 +44455,12 @@ function oB(e, t, n) {
 			for (let t of P) t.mesh.receiveShadow = e;
 		},
 		setLightmap(e, t = 1) {
-			W(e, t);
+			ce(e, t);
 		},
 		applyTheme(e) {
 			z = e;
-			let t = e === "dark" ? tB : eB;
-			p.color.setHex(t.wallColor), m.color.setHex(t.pillarColor), h.color.setHex(t.groundColor), V(), ne(), te(), H && W(H, U);
+			let t = e === "dark" ? nB : tB;
+			p.color.setHex(t.wallColor), m.color.setHex(t.pillarColor), h.color.setHex(t.groundColor), V(), ne(), te(), H && ce(H, U);
 		},
 		dispose() {
 			for (let e of a) e.dispose();
@@ -44440,7 +44471,7 @@ function oB(e, t, n) {
 	};
 }
 // src/components/three/FurnitureSceneBuilder.ts
-function sB(e, t) {
+function cB(e, t) {
 	let n = new wm();
 	n.name = "furniture_root";
 	let r = [];
@@ -44473,7 +44504,7 @@ function sB(e, t) {
 		}
 	};
 }
-var cB = Math.PI / 180, lB = (() => {
+var lB = Math.PI / 180, uB = (() => {
 	let e = Math.PI * (3 - Math.sqrt(5)), t = [];
 	for (let n = 0; n < 32; n++) {
 		let r = .24 + (n + .5) / 32 * .74, i = Math.sqrt(Math.max(0, 1 - r * r)), a = n * e;
@@ -44484,7 +44515,7 @@ var cB = Math.PI / 180, lB = (() => {
 		});
 	}
 	return t;
-})(), uB = [
+})(), dB = [
 	[0, 0],
 	[.032, .014],
 	[-.028, .024],
@@ -44497,7 +44528,7 @@ var cB = Math.PI / 180, lB = (() => {
 	[.008, .022],
 	[-.018, .006],
 	[.02, -.018]
-], dB = class {
+], fB = class {
 	renderer;
 	res;
 	rtA;
@@ -44666,12 +44697,12 @@ var cB = Math.PI / 180, lB = (() => {
 		let i = Math.max(18, this.bounds.radius * 2.8);
 		if (this.bakeDirLight.target.position.set(this.bounds.centerX, 0, this.bounds.centerZ), this.bakeDirLight.target.updateMatrixWorld(), !this.solarPos.isDaylight) this.bakeDirLight.intensity = 0, this.bakeDirLight.castShadow = !1, this.bakeBounceLight.intensity = 0, this.bakeBounceLight.castShadow = !1, this.bakeAmbient.intensity = r;
 		else {
-			let t = Math.max(0, Math.min(1, this.solarPos.elevationDeg / 22)), n = Math.max(.05, Math.sin(this.solarPos.elevationDeg * cB));
+			let t = Math.max(0, Math.min(1, this.solarPos.elevationDeg / 22)), n = Math.max(.05, Math.sin(this.solarPos.elevationDeg * lB));
 			if (this.bakeAmbient.intensity = r * .7, e % 5 < 2) {
-				let [n, r] = uB[e % uB.length], a = this.sunDir.x + n, o = Math.max(.05, this.sunDir.y + r * .4), s = this.sunDir.z + r, c = 1 / Math.hypot(a, o, s);
+				let [n, r] = dB[e % dB.length], a = this.sunDir.x + n, o = Math.max(.05, this.sunDir.y + r * .4), s = this.sunDir.z + r, c = 1 / Math.hypot(a, o, s);
 				this.bakeDirLight.position.set(this.bounds.centerX + a * c * i, o * c * i, this.bounds.centerZ + s * c * i), this.bakeDirLight.color.copy(this.sunLowColor).lerp(this.sunHighColor, t), this.bakeDirLight.intensity = 2.2 + t * 2, this.bakeDirLight.castShadow = !0;
 			} else {
-				let t = lB[e % lB.length];
+				let t = uB[e % uB.length];
 				this.bakeDirLight.position.set(this.bounds.centerX + t.x * i, t.y * i, this.bounds.centerZ + t.z * i), this.bakeDirLight.color.copy(this.skyColor), this.bakeDirLight.intensity = 1.1 + 1.1 * Math.sqrt(n), this.bakeDirLight.castShadow = !0;
 			}
 			if (this.exteriorPortals.length > 0) {
@@ -44686,7 +44717,7 @@ var cB = Math.PI / 180, lB = (() => {
 	dispose() {
 		this.disposed || (this.disposed = !0, this.hasGeometry = !1, this.clearGeometry(), this.rtA.dispose(), this.rtB.dispose(), this.bakeMat.dispose(), this.occluderMat.dispose(), this.dilateMat.dispose(), this.dilateQuadGeom.dispose());
 	}
-}, fB = .015, pB = .008, mB = .02, hB = 512, gB = 64, _B = 128, vB = 24, yB = .35, bB = [
+}, pB = .015, mB = .008, hB = .02, gB = 512, _B = 64, vB = 128, yB = 24, bB = .35, xB = [
 	{
 		score: 0,
 		r: 224,
@@ -44715,7 +44746,7 @@ var cB = Math.PI / 180, lB = (() => {
 		b: 92,
 		a: .62
 	}
-], xB = [
+], SB = [
 	{
 		score: 0,
 		r: 236,
@@ -44745,23 +44776,23 @@ var cB = Math.PI / 180, lB = (() => {
 		a: .58
 	}
 ];
-function SB(e, t, n) {
+function CB(e, t, n) {
 	return Math.max(t, Math.min(n, e));
 }
-function CB(e, t, n) {
+function wB(e, t, n) {
 	return e + (t - e) * n;
 }
-function wB(e, t) {
-	let n = SB(Number.isFinite(e) ? e : 0, 0, 100), r = t === "dark" ? xB : bB;
+function TB(e, t) {
+	let n = CB(Number.isFinite(e) ? e : 0, 0, 100), r = t === "dark" ? SB : xB;
 	for (let e = 0; e < r.length - 1; e++) {
 		let t = r[e], i = r[e + 1];
 		if (n <= i.score) {
-			let e = Math.max(1e-6, i.score - t.score), r = SB((n - t.score) / e, 0, 1);
+			let e = Math.max(1e-6, i.score - t.score), r = CB((n - t.score) / e, 0, 1);
 			return {
-				r: Math.round(CB(t.r, i.r, r)),
-				g: Math.round(CB(t.g, i.g, r)),
-				b: Math.round(CB(t.b, i.b, r)),
-				a: Number(CB(t.a, i.a, r).toFixed(3))
+				r: Math.round(wB(t.r, i.r, r)),
+				g: Math.round(wB(t.g, i.g, r)),
+				b: Math.round(wB(t.b, i.b, r)),
+				a: Number(wB(t.a, i.a, r).toFixed(3))
 			};
 		}
 	}
@@ -44773,7 +44804,7 @@ function wB(e, t) {
 		a: i.a
 	};
 }
-function TB(e) {
+function EB(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of e) {
 		if (n.surface !== "furniture" || !n.placeable_id) continue;
@@ -44791,7 +44822,7 @@ function TB(e) {
 		let t = r.sum / r.count, i = Math.round(r.max * .65 + t * .35);
 		n.set(e, {
 			placeableId: e,
-			score: SB(i, 0, 100),
+			score: CB(i, 0, 100),
 			avgScore: Number(t.toFixed(1)),
 			maxScore: r.max,
 			sampleCount: r.count
@@ -44799,7 +44830,7 @@ function TB(e) {
 	}
 	return n;
 }
-function EB(e) {
+function eV(e) {
 	let t = [];
 	for (let n of Object.values(e.rooms)) {
 		let r = ys(n, e.vertices);
@@ -44808,17 +44839,17 @@ function EB(e) {
 	for (let n of Object.values(e.zones ?? {})) n.points && n.points.length >= 3 && t.push(n.points);
 	return t;
 }
-function eV(e, t) {
+function tV(e, t) {
 	let n = t.filter((e) => e.surface === "floor" && e.suitability.score !== null);
 	if (n.length === 0) return null;
 	let r = 1e400, i = -1e400, a = 1e400, o = -1e400, s = (e, t) => {
 		e < r && (r = e), e > i && (i = e), t < a && (a = t), t > o && (o = t);
 	};
-	for (let t of EB(e)) for (let e of t) s(e.x, e.y);
+	for (let t of eV(e)) for (let e of t) s(e.x, e.y);
 	for (let e of n) s(e.x, e.y);
 	if (!Number.isFinite(r) || !Number.isFinite(a)) return null;
-	r -= yB, i += yB, a -= yB, o += yB;
-	let c = Math.max(.5, i - r), l = Math.max(.5, o - a), u = Math.max(c, l), d = SB(Math.round(c / u * hB), gB, hB), f = SB(Math.round(l / u * hB), gB, hB), p = SB(Math.round(c / u * _B), vB, _B), m = SB(Math.round(l / u * _B), vB, _B);
+	r -= bB, i += bB, a -= bB, o += bB;
+	let c = Math.max(.5, i - r), l = Math.max(.5, o - a), u = Math.max(c, l), d = CB(Math.round(c / u * gB), _B, gB), f = CB(Math.round(l / u * gB), _B, gB), p = CB(Math.round(c / u * vB), yB, vB), m = CB(Math.round(l / u * vB), yB, vB);
 	return {
 		minX: r,
 		maxX: i,
@@ -44832,11 +44863,11 @@ function eV(e, t) {
 		fieldHeight: m
 	};
 }
-function tV(e, t, n, r) {
+function nV(e, t, n, r) {
 	let { fieldWidth: i, fieldHeight: a, minX: o, minY: s, widthM: c, depthM: l } = t, u = i * a, d = new Float32Array(u), f = new Float32Array(u), p = new Float32Array(u), m = new Float32Array(u), h = new Float32Array(u), g = Math.max(.25, n) * 1.15, _ = g * 2.6, v = 1 / (2 * g * g), y = i / c, b = a / l, x = Math.ceil(_ * y), S = Math.ceil(_ * b);
 	for (let t of e) {
 		if (t.surface !== "floor" || t.suitability.score === null) continue;
-		let e = wB(t.suitability.score, r), n = (t.x - o) * y, u = (t.y - s) * b, g = Math.max(0, Math.floor(n) - x), C = Math.min(i - 1, Math.ceil(n) + x), w = Math.max(0, Math.floor(u) - S), T = Math.min(a - 1, Math.ceil(u) + S);
+		let e = TB(t.suitability.score, r), n = (t.x - o) * y, u = (t.y - s) * b, g = Math.max(0, Math.floor(n) - x), C = Math.min(i - 1, Math.ceil(n) + x), w = Math.max(0, Math.floor(u) - S), T = Math.min(a - 1, Math.ceil(u) + S);
 		for (let n = w; n <= T; n++) {
 			let r = s + (n + .5) / a * l - t.y, u = r * r, y = n * i;
 			for (let n = g; n <= C; n++) {
@@ -44851,22 +44882,22 @@ function tV(e, t, n, r) {
 	for (let e = 0; e < u; e++) {
 		let t = h[e];
 		if (t <= 1e-4) continue;
-		let n = 1 / t, r = SB(t / .55, 0, 1), i = m[e] * n, a = e * 4;
-		C[a] = Math.round(SB(d[e] * n, 0, 255)), C[a + 1] = Math.round(SB(f[e] * n, 0, 255)), C[a + 2] = Math.round(SB(p[e] * n, 0, 255)), C[a + 3] = Math.round(SB(i * r * 255, 0, 255));
+		let n = 1 / t, r = CB(t / .55, 0, 1), i = m[e] * n, a = e * 4;
+		C[a] = Math.round(CB(d[e] * n, 0, 255)), C[a + 1] = Math.round(CB(f[e] * n, 0, 255)), C[a + 2] = Math.round(CB(p[e] * n, 0, 255)), C[a + 3] = Math.round(CB(i * r * 255, 0, 255));
 	}
 	return C;
 }
-function nV(e, t, n, r, i, a) {
+function rV(e, t, n, r, i, a) {
 	let o = e.getContext("2d");
 	if (!o) return !1;
 	e.width = r.canvasWidth, e.height = r.canvasHeight, o.clearRect(0, 0, r.canvasWidth, r.canvasHeight);
-	let s = tV(n, r, i, a), c = document.createElement("canvas");
+	let s = nV(n, r, i, a), c = document.createElement("canvas");
 	c.width = r.fieldWidth, c.height = r.fieldHeight;
 	let l = c.getContext("2d");
 	if (!l) return !1;
 	let u = l.createImageData(r.fieldWidth, r.fieldHeight);
 	u.data.set(s), l.putImageData(u, 0, 0);
-	let d = EB(t);
+	let d = eV(t);
 	if (o.save(), d.length > 0) {
 		o.beginPath();
 		for (let e of d) {
@@ -44880,32 +44911,32 @@ function nV(e, t, n, r, i, a) {
 	}
 	return o.imageSmoothingEnabled = !0, o.imageSmoothingQuality = "high", o.drawImage(c, 0, 0, r.canvasWidth, r.canvasHeight), o.restore(), !0;
 }
-function rV(e, t, n) {
+function iV(e, t, n) {
 	let r = e / 2, i = t / 2, a = Math.min(n, r * .45, i * .45), o = new T0();
 	return o.moveTo(-r + a, -i), o.lineTo(r - a, -i), o.quadraticCurveTo(r, -i, r, -i + a), o.lineTo(r, i - a), o.quadraticCurveTo(r, i, r - a, i), o.lineTo(-r + a, i), o.quadraticCurveTo(-r, i, -r, i - a), o.lineTo(-r, -i + a), o.quadraticCurveTo(-r, -i, -r + a, -i), o;
 }
-function iV(e, t, n) {
+function aV(e, t, n) {
 	return (e & 255) << 16 | (t & 255) << 8 | n & 255;
 }
-function aV(e, t, n, r, i, a, o) {
+function oV(e, t, n, r, i, a, o) {
 	let s = [];
 	for (let c of n) {
 		if (c.floor_id !== t || c.kind !== "furniture" || !c.can_place_flowers) continue;
 		let n = r.get(c.id);
 		if (!n) continue;
-		let l = rV(Math.max(.12, c.width_m - .04), Math.max(.12, c.depth_m - .04), .04), u = new fy(l);
+		let l = iV(Math.max(.12, c.width_m - .04), Math.max(.12, c.depth_m - .04), .04), u = new fy(l);
 		a.push(u);
-		let d = wB(n.score, i), f = iV(d.r, d.g, d.b), p = new f_({
+		let d = TB(n.score, i), f = aV(d.r, d.g, d.b), p = new f_({
 			color: f,
 			transparent: !0,
-			opacity: SB(d.a + .04, .35, .68),
+			opacity: CB(d.a + .04, .35, .68),
 			depthWrite: !1,
 			polygonOffset: !0,
 			polygonOffsetFactor: -2,
 			polygonOffsetUnits: -2
 		});
 		o.push(p);
-		let m = m7(c) + pB, h = new wm();
+		let m = m7(c) + mB, h = new wm();
 		h.name = `spot_heatmap_furniture_${c.id}`, h.position.set(c.x, m, c.y), h.rotation.y = -c.rotation_rad;
 		let g = new w_(u, p);
 		g.rotation.x = -Math.PI / 2, g.renderOrder = 3, h.add(g);
@@ -44932,11 +44963,11 @@ function aV(e, t, n, r, i, a, o) {
 	}
 	return s;
 }
-function oV(e, t, n, r, i, a, o) {
+function sV(e, t, n, r, i, a, o) {
 	if (!r) return null;
 	let s = n.find((e) => e.id === r && e.floor_id === t);
 	if (!s) return null;
-	let c = Math.max(.24, (s.diameter_m || .3) * .68), l = Math.max(.18, c - .045), u = (s.z ?? 0) + mB, d = new w1(c + .06, 32);
+	let c = Math.max(.24, (s.diameter_m || .3) * .68), l = Math.max(.18, c - .045), u = (s.z ?? 0) + hB, d = new w1(c + .06, 32);
 	a.push(d);
 	let f = new f_({
 		color: i === "dark" ? 0xffffff : 1844512,
@@ -44962,13 +44993,13 @@ function oV(e, t, n, r, i, a, o) {
 		haloMat: f
 	};
 }
-function sV(e, t, n, r, i, a) {
+function cV(e, t, n, r, i, a) {
 	let o = new wm();
 	o.name = "spot_heatmap_root";
-	let s = [], c = [], l = [], u = t.samples.filter((e) => e.surface === "floor" && e.suitability.score !== null), d = eV(e, u), f = null, p = null, m = !1;
+	let s = [], c = [], l = [], u = t.samples.filter((e) => e.surface === "floor" && e.suitability.score !== null), d = tV(e, u), f = null, p = null, m = !1;
 	if (d && typeof document < "u") {
 		let n = document.createElement("canvas");
-		if (nV(n, e, u, d, t.grid_spacing_m, i)) {
+		if (rV(n, e, u, d, t.grid_spacing_m, i)) {
 			f = n;
 			let e = new y1(n);
 			e.colorSpace = bd, e.minFilter = il, e.magFilter = il, e.generateMipmaps = !1, e.needsUpdate = !0, l.push(e), p = e;
@@ -44985,10 +45016,10 @@ function sV(e, t, n, r, i, a) {
 			});
 			c.push(r);
 			let i = new w_(t, r);
-			i.name = "spot_heatmap_floor", i.rotation.x = -Math.PI / 2, i.position.set(d.minX + d.widthM / 2, fB, d.minY + d.depthM / 2), i.renderOrder = 2, o.add(i), m = !0;
+			i.name = "spot_heatmap_floor", i.rotation.x = -Math.PI / 2, i.position.set(d.minX + d.widthM / 2, pB, d.minY + d.depthM / 2), i.renderOrder = 2, o.add(i), m = !0;
 		}
 	}
-	let h = aV(o, e.id, n, TB(t.samples), i, s, c), g = oV(o, e.id, r, a, i, s, c), _ = i;
+	let h = oV(o, e.id, n, EB(t.samples), i, s, c), g = sV(o, e.id, r, a, i, s, c), _ = i;
 	return {
 		root: o,
 		floorId: e.id,
@@ -44997,10 +45028,10 @@ function sV(e, t, n, r, i, a) {
 		hasTargetRing: g !== null,
 		applyTheme: (n) => {
 			if (n !== _) {
-				_ = n, f && p && d && (nV(f, e, u, d, t.grid_spacing_m, n), p.needsUpdate = !0);
+				_ = n, f && p && d && (rV(f, e, u, d, t.grid_spacing_m, n), p.needsUpdate = !0);
 				for (let e of h) {
-					let t = wB(e.score, n), r = iV(t.r, t.g, t.b);
-					e.fillMat.color.setHex(r), e.fillMat.opacity = SB(t.a + .04, .35, .68), e.borderMat.color.setHex(r);
+					let t = TB(e.score, n), r = aV(t.r, t.g, t.b);
+					e.fillMat.color.setHex(r), e.fillMat.opacity = CB(t.a + .04, .35, .68), e.borderMat.color.setHex(r);
 				}
 				g && (g.ringMat.color.setHex(n === "dark" ? 5025654 : 3046735), g.haloMat.color.setHex(n === "dark" ? 0xffffff : 1844512), g.haloMat.opacity = n === "dark" ? .16 : .12);
 			}
@@ -45014,17 +45045,17 @@ function sV(e, t, n, r, i, a) {
 	};
 }
 // src/components/three/SceneController.ts
-function cV(e) {
+function lV(e) {
 	return e.sunMode ? !e.isTouchDevice && e.realisticSunLighting ? "SunRealistic" : "SunDirect" : e.wateringRunMode ? "WateringRun" : "Overview";
 }
-var lV = 1.5, uV = 1, dV = 8, fV = 14, pV = 380;
-function mV() {
+var uV = 1.5, dV = 1, fV = 8, pV = 14, mV = 380;
+function hV() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(pointer: coarse)").matches;
 }
-function hV() {
+function gV() {
 	return typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-var gV = class {
+var _V = class {
 	container;
 	callbacks;
 	isTouchDevice;
@@ -45103,7 +45134,7 @@ var gV = class {
 	width = 1;
 	height = 1;
 	constructor(e, t, n) {
-		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = mV(), this.realisticSunLighting = !this.isTouchDevice, this.maxPixelRatio = this.isTouchDevice ? uV : lV, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new d7({
+		this.container = e, this.theme = t, this.callbacks = n, this.isTouchDevice = hV(), this.realisticSunLighting = !this.isTouchDevice, this.maxPixelRatio = this.isTouchDevice ? dV : uV, this.shadowMapSize = this.isTouchDevice ? 1024 : 2048, this.width = Math.max(1, e.clientWidth), this.height = Math.max(1, e.clientHeight), this.renderer = new d7({
 			antialias: !this.isTouchDevice,
 			alpha: !1,
 			powerPreference: "high-performance"
@@ -45112,13 +45143,13 @@ var gV = class {
 			renderer: this.renderer
 		});
 		let r = this.renderer.domElement;
-		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new oh(), this.camera = new s4(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new iz(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new S2(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new f4(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new p4(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointercancel", this.handlePointerCancel), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
+		r.style.width = "100%", r.style.height = "100%", r.style.display = "block", r.style.touchAction = "none", e.appendChild(r), this.scene = new oh(), this.camera = new s4(42, this.width / this.height, .1, 120), this.camera.position.set(8, 9, 10), this.controls = new az(this.camera, r), this.controls.enableDamping = !0, this.controls.dampingFactor = .08, this.controls.maxPolarAngle = Math.PI * .46, this.controls.minPolarAngle = .12, this.controls.minDistance = 1.8, this.controls.maxDistance = 42, this.controls.screenSpacePanning = !1, this.controls.addEventListener("change", this.handleControlsChange), this.hemiLight = new S2(0xfffdf8, 0xc8c0b4, .95), this.scene.add(this.hemiLight), this.dirLight = new f4(0xfff7e8, .85), this.dirLight.position.set(10, 18, 12), this.dirLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize), this.dirLight.shadow.bias = -5e-4, this.dirLight.shadow.normalBias = .025, this.scene.add(this.dirLight), this.scene.add(this.dirLight.target), this.ambientLight = new p4(0xffffff, .25), this.scene.add(this.ambientLight), this.applyThemeLighting(t), r.addEventListener("pointerdown", this.handlePointerDown), r.addEventListener("pointermove", this.handlePointerMove), r.addEventListener("pointerup", this.handlePointerUp), r.addEventListener("pointercancel", this.handlePointerCancel), r.addEventListener("pointerleave", this.handlePointerLeave), r.addEventListener("webglcontextlost", this.handleContextLost), r.addEventListener("webglcontextrestored", this.handleContextRestored);
 	}
 	getLifecycleState() {
 		return this.lifecycle;
 	}
 	getLightingMode() {
-		return cV({
+		return lV({
 			sunMode: this.sunMode,
 			wateringRunMode: this.wateringRunMode,
 			realisticSunLighting: this.realisticSunLighting,
@@ -45132,7 +45163,7 @@ var gV = class {
 		this.spotHeatmapHandles &&= (this.scene.remove(this.spotHeatmapHandles.root), this.spotHeatmapHandles.dispose(), null);
 	}
 	rebuildSpotHeatmap() {
-		this.disposeSpotHeatmap(), this.lifecycle === "active" && this.floor && this.spotMap && this.spotMap.floor_id === this.floor.id && (this.spotHeatmapHandles = sV(this.floor, this.spotMap, this.placeables, this.flowers, this.theme, this.spotHighlightFlowerId), this.scene.add(this.spotHeatmapHandles.root));
+		this.disposeSpotHeatmap(), this.lifecycle === "active" && this.floor && this.spotMap && this.spotMap.floor_id === this.floor.id && (this.spotHeatmapHandles = cV(this.floor, this.spotMap, this.placeables, this.flowers, this.theme, this.spotHighlightFlowerId), this.scene.add(this.spotHeatmapHandles.root));
 	}
 	setSpotFinderHeatmap(e, t = null) {
 		this.lifecycle !== "disposed" && (this.spotMap = e, this.spotHighlightFlowerId = t, this.lifecycle === "active" && (this.rebuildSpotHeatmap(), this.requestRender()));
@@ -45230,7 +45261,7 @@ var gV = class {
 		}
 	}
 	ensureSunlightBaker() {
-		this.getLightingMode() === "SunRealistic" && (this.sunlightBaker || (this.sunlightBaker = new dB(this.renderer), this.bakerGeometryDirty = !0));
+		this.getLightingMode() === "SunRealistic" && (this.sunlightBaker || (this.sunlightBaker = new fB(this.renderer), this.bakerGeometryDirty = !0));
 	}
 	syncBakerGeometry() {
 		if (!this.floor || !this.floorplanHandles) return;
@@ -45280,7 +45311,7 @@ var gV = class {
 		return n.sort(), n.join("|");
 	}
 	rebuildFloorplanMeshes() {
-		this.floor && (this.sunlightBaker &&= (this.sunlightBaker.dispose(), null), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.floorplanHandles = oB(this.floor, this.theme, this.openingStates), this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates), this.scene.add(this.floorplanHandles.root), this.cutawayDirty = !0, this.bakerGeometryDirty = !0, this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0);
+		this.floor && (this.sunlightBaker &&= (this.sunlightBaker.dispose(), null), this.floorplanHandles &&= (this.scene.remove(this.floorplanHandles.root), this.floorplanHandles.dispose(), null), this.floorplanHandles = sB(this.floor, this.theme, this.openingStates), this.openingStatesKey = this.computeOpeningStatesKey(this.floor, this.openingStates), this.scene.add(this.floorplanHandles.root), this.cutawayDirty = !0, this.bakerGeometryDirty = !0, this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0);
 	}
 	setOpeningStates(e) {
 		this.lifecycle === "active" && (this.openingStates = e, this.floor && this.computeOpeningStatesKey(this.floor, e) !== this.openingStatesKey && (this.rebuildFloorplanMeshes(), this.requestRender()));
@@ -45288,7 +45319,7 @@ var gV = class {
 	setFloorplan(e) {
 		if (this.lifecycle !== "active") return;
 		let t = !this.floor || this.floor.id !== e.id;
-		this.floor = e, this.cutawayCache = Sz(e), this.hiddenRoomLabelIds = ec(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
+		this.floor = e, this.cutawayCache = Cz(e), this.hiddenRoomLabelIds = ec(e), this.zoneLabelInfos = Object.values(e.zones ?? {}).filter((e) => e.points && e.points.length >= 3).map((e) => {
 			let t = _s(e.points);
 			return {
 				id: e.id,
@@ -45298,7 +45329,7 @@ var gV = class {
 		}), this.cutawayDirty = !0, this.overlaysDirty = !0, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.rebuildFloorplanMeshes(), this.spotMap && this.spotMap.floor_id !== e.id ? (this.spotMap = null, this.spotHighlightFlowerId = null, this.disposeSpotHeatmap()) : this.spotMap && this.rebuildSpotHeatmap(), t ? this.resetCamera() : this.requestRender();
 	}
 	setPlaceables(e) {
-		this.lifecycle === "active" && (this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = sB(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.spotMap && this.rebuildSpotHeatmap(), this.bakerGeometryDirty = !0, this.getLightingMode() === "SunRealistic" && (this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0), this.requestRender());
+		this.lifecycle === "active" && (this.placeables = e, this.furnitureHandles &&= (this.scene.remove(this.furnitureHandles.root), this.furnitureHandles.dispose(), null), this.furnitureHandles = cB(e, this.theme), this.furnitureHandles.setShadowsEnabled(this.sunMode), this.scene.add(this.furnitureHandles.root), this.rebuildPlants(), this.spotMap && this.rebuildSpotHeatmap(), this.bakerGeometryDirty = !0, this.getLightingMode() === "SunRealistic" && (this.applySunLighting(), this.renderer.shadowMap.needsUpdate = !0), this.requestRender());
 	}
 	rebuildPlants() {
 		this.plantsHandles &&= (this.scene.remove(this.plantsHandles.root), this.plantsHandles.dispose(), null);
@@ -45372,7 +45403,7 @@ var gV = class {
 		let t = this.pointerDownInfo;
 		if (this.pointerDownInfo = null, !t || this.lifecycle !== "active") return;
 		let n = Math.hypot(e.clientX - t.x, e.clientY - t.y), r = performance.now() - t.time;
-		if (n > (t.pointerType === "mouse" ? dV : fV) || r > pV) return;
+		if (n > (t.pointerType === "mouse" ? fV : pV) || r > mV) return;
 		let i = this.raycastFlower(e.clientX, e.clientY);
 		i && this.callbacks.onSelectFlower(i, {
 			x: e.clientX,
@@ -45456,21 +45487,21 @@ var gV = class {
 			}
 			if (this.cutawayCache && this.floorplanHandles) {
 				let e = this.camera.position.x, t = this.camera.position.z;
-				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, Cz(this.cutawayCache, {
+				(this.cutawayDirty || Math.abs(e - this.lastCamCutawayX) > .001 || Math.abs(t - this.lastCamCutawayZ) > .001) && (this.cutawayDirty = !1, this.lastCamCutawayX = e, this.lastCamCutawayZ = t, wz(this.cutawayCache, {
 					x: e,
 					y: t
 				}, this.wallMode, this.wallTargetMap, this.pillarTargetMap));
-				let r = hV();
+				let r = gV();
 				for (let [e, t] of this.floorplanHandles.wallHandles.entries()) {
-					let i = this.wallTargetMap.get(e) ?? .8, o = r ? i : wz(t.currentRatio, i, a);
+					let i = this.wallTargetMap.get(e) ?? .8, o = r ? i : Tz(t.currentRatio, i, a);
 					this.floorplanHandles.setWallHeightRatio(e, o), Math.abs(i - o) >= .002 && (n = !0);
 				}
 				for (let [e, t] of this.floorplanHandles.pillarMeshes.entries()) {
-					let i = this.pillarTargetMap.get(e) ?? .8, o = r ? i : wz(t.scale.y, i, a);
+					let i = this.pillarTargetMap.get(e) ?? .8, o = r ? i : Tz(t.scale.y, i, a);
 					t.scale.y = o, Math.abs(i - o) >= .002 && (n = !0);
 				}
 			}
-			this.wateringRunMode && this.plantsHandles && (i = this.plantsHandles.updatePulse(e / 1e3, hV())), this.renderer.render(this.scene, this.camera), this.syncOverlayPositions();
+			this.wateringRunMode && this.plantsHandles && (i = this.plantsHandles.updatePulse(e / 1e3, gV())), this.renderer.render(this.scene, this.camera), this.syncOverlayPositions();
 		} finally {
 			this.inTick = !1;
 		}
@@ -45486,7 +45517,7 @@ var gV = class {
 	}
 };
 // src/components/three/SceneLensDock.tsx
-function _V({ t: e, activeLens: t, onSelectLens: n, spotToast: r, undoToast: i, onUndoToast: a, visibleAlertCount: o, wateringProgress: s, nextDueFloor: c, onSwitchFloor: l, sunDateIso: u, onChangeSunDateIso: d, sunMinutes: f, onChangeSunMinutes: p, onSunScrubbingChange: m, onResetSunNow: h, isTouchDevice: g, realisticLight: _, onToggleRealisticLight: v, solarPos: y, effectiveLocation: b }) {
+function vV({ t: e, activeLens: t, onSelectLens: n, spotToast: r, undoToast: i, onUndoToast: a, visibleAlertCount: o, wateringProgress: s, nextDueFloor: c, onSwitchFloor: l, sunDateIso: u, onChangeSunDateIso: d, sunMinutes: f, onChangeSunMinutes: p, onSunScrubbingChange: m, onResetSunNow: h, isTouchDevice: g, realisticLight: _, onToggleRealisticLight: v, solarPos: y, effectiveLocation: b }) {
 	let x = t === "watering", S = t === "sun";
 	return /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-3d-bottom-dock",
@@ -45723,17 +45754,17 @@ function _V({ t: e, activeLens: t, onSelectLens: n, spotToast: r, undoToast: i, 
 	});
 }
 // src/components/three/sceneView3dHelpers.ts
-var vV = {
+var yV = {
 	latitude: 52.52,
 	longitude: 13.405,
 	time_zone: "UTC",
 	configured: !1
-}, yV = 6e3, bV = 4e3, xV = "__current_spot__";
-function SV(e) {
+}, bV = 6e3, xV = 4e3, SV = "__current_spot__";
+function CV(e) {
 	let t = Number.isInteger(e.value) || e.value === null ? String(e.value) : e.value.toFixed(1);
 	return e.unit ? `${t} ${e.unit}` : t;
 }
-function CV(e, t, n, r) {
+function wV(e, t, n, r) {
 	let i = new Set(n.map((e) => e.id)), a = /* @__PURE__ */ new Map();
 	for (let t of n) a.set(t.id, {
 		flower: t,
@@ -45748,13 +45779,13 @@ function CV(e, t, n, r) {
 	return Array.from(a.values());
 }
 // src/components/three/spotFinderHelpers.ts
-function wV(e) {
+function TV(e) {
 	return e >= 90 ? "high" : e >= 70 ? "mid" : "low";
 }
-function TV(e, t) {
+function EV(e, t) {
 	return t === "de" ? e.name_de : e.name_en;
 }
-function EV(e, t, n, r, i) {
+function eH(e, t, n, r, i) {
 	if (!e) return null;
 	if (e.kind === "flower") {
 		let i = t.find((t) => t.id === e.flowerId) ?? null;
@@ -45772,7 +45803,7 @@ function EV(e, t, n, r, i) {
 	}
 	let a = ww.find((t) => t.id === e.presetId) ?? null;
 	if (!a) return null;
-	let o = TV(a, i);
+	let o = EV(a, i);
 	return {
 		target: e,
 		label: o,
@@ -45783,7 +45814,7 @@ function EV(e, t, n, r, i) {
 		highlightFlowerId: null
 	};
 }
-function eH(e, t, n, r, i, a) {
+function tH(e, t, n, r, i, a) {
 	let o = e.trim().toLowerCase(), s = /* @__PURE__ */ new Map();
 	for (let e of n) s.set(e.id, e);
 	let c = [];
@@ -45813,11 +45844,11 @@ function eH(e, t, n, r, i, a) {
 			e.name_de,
 			e.botanical_name,
 			...e.aliases,
-			TV(e, i)
+			EV(e, i)
 		].join(" ").toLowerCase().includes(o))
 	};
 }
-function tH(e, t, n, r) {
+function nH(e, t, n, r) {
 	let { sample: i } = e, a = i.room_id ? t.rooms[i.room_id]?.name ?? null : null, o = i.zone_id ? t.zones?.[i.zone_id]?.name ?? null : null, s = null;
 	if (i.surface === "furniture" && i.placeable_id) {
 		let e = n.find((e) => e.id === i.placeable_id);
@@ -45833,10 +45864,10 @@ function tH(e, t, n, r) {
 	let c = [];
 	return a && c.push(a), o && o !== a && c.push(o), s && c.push(s), c.length > 0 ? c.join(" · ") : t.name;
 }
-function nH(e, t, n, r, i, a) {
+function rH(e, t, n, r, i, a) {
 	let o = e?.best_spots[0];
 	if (!o) return null;
-	let s = tH(o, t, n, a), { sample: c } = o, l = c.suitability.factors?.light, u = [];
+	let s = nH(o, t, n, a), { sample: c } = o, l = c.suitability.factors?.light, u = [];
 	if (l) {
 		let e = l.avg_direct_min / 60, t = l.avg_indirect_min / 60;
 		e >= 1 && e >= t * .6 ? u.push(a("scene3d.spotFinderMetricDirect", { hours: e.toFixed(1) })) : t >= .3 ? u.push(a("scene3d.spotFinderMetricIndirect", { hours: t.toFixed(1) })) : u.push(a("scene3d.spotFinderMetricTotal", { hours: (l.avg_total_min / 60).toFixed(1) }));
@@ -45851,7 +45882,7 @@ function nH(e, t, n, r, i, a) {
 		score: o.score
 	};
 }
-function rH(e, t, n, r, i) {
+function iH(e, t, n, r, i) {
 	if (!e || !t) return null;
 	let a = e.sunlight_estimate ?? null;
 	if (!a && n && n.floor_id === e.floor_id && n.samples.length > 0) {
@@ -45869,7 +45900,7 @@ function rH(e, t, n, r, i) {
 		band: s.band
 	};
 }
-function iH(e, t, n, r, i) {
+function aH(e, t, n, r, i) {
 	let a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
 	for (let e of i?.allFloors ?? []) o.set(e.id, e);
 	let s = /* @__PURE__ */ new Map(), c = i?.location;
@@ -45879,7 +45910,7 @@ function iH(e, t, n, r, i) {
 			a.set(l.id, null);
 			continue;
 		}
-		let u = rH(l, e, t, n, r);
+		let u = iH(l, e, t, n, r);
 		if (u) a.set(l.id, u.score);
 		else {
 			if (c?.configured) {
@@ -45905,16 +45936,16 @@ function iH(e, t, n, r, i) {
 	}
 	return a;
 }
-var aH = .65;
-function oH(e, t, n, r = aH) {
+var oH = .65;
+function sH(e, t, n, r = oH) {
 	return !t || t.floor_id !== n ? [...e] : e.filter((e) => Math.hypot(e.sample.x - t.x, e.sample.y - t.y) >= r);
 }
-function sH(e, t) {
+function cH(e, t) {
 	if (e.rank === 1) return t("scene3d.spotPinBest", { score: e.score });
 	let n = e.sample.suitability.band;
 	return t(n === "great" ? "scene3d.spotPinGreat" : n === "good" ? "scene3d.spotPinGood" : n === "fair" ? "scene3d.spotPinFair" : "scene3d.spotPinPoor", { score: e.score });
 }
-function cH(e, t, n) {
+function lH(e, t, n) {
 	return {
 		flower_id: e.id,
 		floor_id: n,
@@ -45936,10 +45967,10 @@ function cH(e, t, n) {
 		nfc_tag_id: e.nfc_tag_id ?? null
 	};
 }
-function lH(e, t, n, r) {
+function uH(e, t, n, r) {
 	return {
 		floor_id: n,
-		name: TV(e, r),
+		name: EV(e, r),
 		species: e.botanical_name,
 		x: t.sample.x,
 		y: t.sample.y,
@@ -45962,7 +45993,7 @@ function lH(e, t, n, r) {
 	};
 }
 // src/components/three/SceneOverlays3D.tsx
-function uH({ climate: e }) {
+function dH({ climate: e }) {
 	let t = function(e) {
 		let t = e?.temperature?.available && e.temperature.value !== null ? e.temperature : null, n = e?.humidity?.available && e.humidity.value !== null ? e.humidity : null;
 		return !t && !n ? null : {
@@ -45980,7 +46011,7 @@ function uH({ climate: e }) {
 				children: [/* @__PURE__ */ Y.jsx(na, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ Y.jsx("span", { children: SV(n) })]
+				}), /* @__PURE__ */ Y.jsx("span", { children: CV(n) })]
 			}),
 			n && r && /* @__PURE__ */ Y.jsx("span", {
 				className: "fm-3d-label-sep",
@@ -45992,36 +46023,36 @@ function uH({ climate: e }) {
 				children: [/* @__PURE__ */ Y.jsx(tt, {
 					size: 10,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ Y.jsx("span", { children: SV(r) })]
+				}), /* @__PURE__ */ Y.jsx("span", { children: CV(r) })]
 			})
 		]
 	});
 }
-function dH(e, t, n, r) {
+function fH(e, t, n, r) {
 	n ? e.set(t, n) : e.delete(t), r(t, n);
 }
-function fH({ t: e, floor: t, placeables: n, rooms: r, zones: i, roomClimate: a, zoneClimate: o, badgeEntries: s, flowerStatuses: c, spotFinderMode: l, wateringMode: u, sessionWateredIds: d, rankedSpotPins: f, currentSpotFlower: p, currentSpotFit: m, activeSpotPinId: h, onToggleSpotPin: g, onSelectSpotTarget: _, onWaterPlantImmediate: v, onOpenFlowerDetails: y, hover: b, controllerRef: x, roomLabelNodesRef: S, zoneLabelNodesRef: C, badgeNodesRef: w, spotPinNodesRef: T }) {
+function pH({ t: e, floor: t, placeables: n, rooms: r, zones: i, roomClimate: a, zoneClimate: o, badgeEntries: s, flowerStatuses: c, spotFinderMode: l, wateringMode: u, sessionWateredIds: d, rankedSpotPins: f, currentSpotFlower: p, currentSpotFit: m, activeSpotPinId: h, onToggleSpotPin: g, onSelectSpotTarget: _, onWaterPlantImmediate: v, onOpenFlowerDetails: y, hover: b, controllerRef: x, roomLabelNodesRef: S, zoneLabelNodesRef: C, badgeNodesRef: w, spotPinNodesRef: T }) {
 	let E = l && (f.length > 0 || !!p);
 	return /* @__PURE__ */ Y.jsxs(Y.Fragment, { children: [
 		/* @__PURE__ */ Y.jsxs("div", {
 			className: "fm-scene3d-overlay-layer",
 			"aria-hidden": "true",
 			children: [r.map((e) => /* @__PURE__ */ Y.jsxs("div", {
-				ref: (t) => dH(S.current, e.id, t, (e, t) => x.current?.registerRoomLabelElement(e, t)),
+				ref: (t) => fH(S.current, e.id, t, (e, t) => x.current?.registerRoomLabelElement(e, t)),
 				className: "fm-3d-room-label",
 				style: { visibility: "hidden" },
 				children: [/* @__PURE__ */ Y.jsx("span", {
 					className: "fm-3d-label-name",
 					children: e.name
-				}), /* @__PURE__ */ Y.jsx(uH, { climate: a[e.id] })]
+				}), /* @__PURE__ */ Y.jsx(dH, { climate: a[e.id] })]
 			}, e.id)), i.map((e) => /* @__PURE__ */ Y.jsxs("div", {
-				ref: (t) => dH(C.current, e.id, t, (e, t) => x.current?.registerZoneLabelElement(e, t)),
+				ref: (t) => fH(C.current, e.id, t, (e, t) => x.current?.registerZoneLabelElement(e, t)),
 				className: "fm-3d-zone-label",
 				style: { visibility: "hidden" },
 				children: [/* @__PURE__ */ Y.jsx("span", {
 					className: "fm-3d-label-name",
 					children: e.name
-				}), /* @__PURE__ */ Y.jsx(uH, { climate: o[e.id] })]
+				}), /* @__PURE__ */ Y.jsx(dH, { climate: o[e.id] })]
 			}, e.id))]
 		}),
 		/* @__PURE__ */ Y.jsx("div", {
@@ -46029,7 +46060,7 @@ function fH({ t: e, floor: t, placeables: n, rooms: r, zones: i, roomClimate: a,
 			children: s.map(({ flower: t, showDroplet: n, showQuarantine: r }) => {
 				let i = c[t.id]?.state ?? "overdue";
 				return /* @__PURE__ */ Y.jsxs("div", {
-					ref: (e) => dH(w.current, t.id, e, (e, t) => x.current?.registerBadgeElement(e, t)),
+					ref: (e) => fH(w.current, t.id, e, (e, t) => x.current?.registerBadgeElement(e, t)),
 					className: "fm-3d-badge-group",
 					style: { visibility: "hidden" },
 					children: [n && /* @__PURE__ */ Y.jsx("button", {
@@ -46041,7 +46072,7 @@ function fH({ t: e, floor: t, placeables: n, rooms: r, zones: i, roomClimate: a,
 							e.stopPropagation(), l ? _({
 								kind: "flower",
 								flowerId: t.id
-							}) : u && vR(c[t.id]) ? v(t.id) : y(t.id);
+							}) : u && yR(c[t.id]) ? v(t.id) : y(t.id);
 						},
 						children: /* @__PURE__ */ Y.jsx(tt, {
 							size: 14,
@@ -46066,8 +46097,8 @@ function fH({ t: e, floor: t, placeables: n, rooms: r, zones: i, roomClimate: a,
 		E && /* @__PURE__ */ Y.jsxs("div", {
 			className: "fm-scene3d-spot-pins-layer",
 			children: [p && /* @__PURE__ */ Y.jsxs("div", {
-				ref: (e) => dH(T.current, "__current_spot__", e, (e, t) => x.current?.registerSpotPinElement(e, t)),
-				className: `fm-spot-pin is-current ${m ? `fm-spot-tier-${wV(m.score)}` : ""}`,
+				ref: (e) => fH(T.current, "__current_spot__", e, (e, t) => x.current?.registerSpotPinElement(e, t)),
+				className: `fm-spot-pin is-current ${m ? `fm-spot-tier-${TV(m.score)}` : ""}`,
 				style: { visibility: "hidden" },
 				"data-testid": "spot-current-pin",
 				children: [
@@ -46088,21 +46119,21 @@ function fH({ t: e, floor: t, placeables: n, rooms: r, zones: i, roomClimate: a,
 					})
 				]
 			}, "__current_spot__"), f.map((r) => {
-				let i = r.sample.id, a = h === i, o = r.rank === 1, s = sH(r, e);
+				let i = r.sample.id, a = h === i, o = r.rank === 1, s = cH(r, e);
 				return /* @__PURE__ */ Y.jsxs("button", {
-					ref: (e) => dH(T.current, i, e, (e, t) => x.current?.registerSpotPinElement(e, t)),
+					ref: (e) => fH(T.current, i, e, (e, t) => x.current?.registerSpotPinElement(e, t)),
 					type: "button",
 					className: `fm-spot-pin ${o ? "is-best" : ""} ${a ? "is-active" : ""}`,
 					style: { visibility: "hidden" },
 					"aria-pressed": a,
-					"aria-label": `${s} — ${tH(r, t, n, e)}`,
+					"aria-label": `${s} — ${nH(r, t, n, e)}`,
 					onClick: (e) => {
 						e.stopPropagation(), g(i);
 					},
 					children: [
 						/* @__PURE__ */ Y.jsxs("span", {
 							className: "fm-spot-pin-pill",
-							children: [o && /* @__PURE__ */ Y.jsx(G, {
+							children: [o && /* @__PURE__ */ Y.jsx(W, {
 								size: 13,
 								"aria-hidden": "true"
 							}), /* @__PURE__ */ Y.jsx("span", { children: s })]
@@ -46133,7 +46164,7 @@ function fH({ t: e, floor: t, placeables: n, rooms: r, zones: i, roomClimate: a,
 					className: "fm-pill fm-3d-tooltip-quarantine",
 					children: e("care.pillQuarantine")
 				}),
-				u && !d.has(b.id) && vR(c[b.id]) && /* @__PURE__ */ Y.jsx("span", {
+				u && !d.has(b.id) && yR(c[b.id]) && /* @__PURE__ */ Y.jsx("span", {
 					className: "fm-3d-tooltip-hint",
 					children: e("scene3d.wateringTapToWater")
 				}),
@@ -46146,7 +46177,7 @@ function fH({ t: e, floor: t, placeables: n, rooms: r, zones: i, roomClimate: a,
 	] });
 }
 // src/components/three/SpotFinderCard.tsx
-function pH({ t: e, needs: t, hasTarget: n }) {
+function mH({ t: e, needs: t, hasTarget: n }) {
 	return t ? /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-spot-needs-row",
 		children: [
@@ -46171,7 +46202,7 @@ function pH({ t: e, needs: t, hasTarget: n }) {
 		children: e("scene3d.spotFinderNeedsUnknown")
 	}) : null;
 }
-function mH({ t: e, gridState: t, bestMatch: n }) {
+function hH({ t: e, gridState: t, bestMatch: n }) {
 	if (t.status === "unconfigured") return /* @__PURE__ */ Y.jsx("div", {
 		className: "fm-spot-summary",
 		children: /* @__PURE__ */ Y.jsx("span", {
@@ -46230,7 +46261,7 @@ function mH({ t: e, gridState: t, bestMatch: n }) {
 		})
 	});
 }
-function hH({ t: e, language: t, searchQuery: n, filtered: r, selectedTarget: i, searchInputRef: a, onSearchChange: o, onSelect: s }) {
+function gH({ t: e, language: t, searchQuery: n, filtered: r, selectedTarget: i, searchInputRef: a, onSearchChange: o, onSelect: s }) {
 	return /* @__PURE__ */ Y.jsxs("div", {
 		className: "fm-spot-dropdown",
 		role: "listbox",
@@ -46294,7 +46325,7 @@ function hH({ t: e, language: t, searchQuery: n, filtered: r, selectedTarget: i,
 									})]
 								}),
 								e.score !== null && /* @__PURE__ */ Y.jsx("span", {
-									className: `fm-spot-option-score fm-spot-tier-${wV(e.score)}`,
+									className: `fm-spot-option-score fm-spot-tier-${TV(e.score)}`,
 									"aria-label": `${e.score}%`,
 									children: e.score
 								}),
@@ -46316,7 +46347,7 @@ function hH({ t: e, language: t, searchQuery: n, filtered: r, selectedTarget: i,
 						className: "fm-spot-group-label",
 						children: e("scene3d.spotFinderGroupSpecies")
 					}), r.presets.map((e) => {
-						let n = i?.kind === "species" && i.presetId === e.id, r = TV(e, t);
+						let n = i?.kind === "species" && i.presetId === e.id, r = EV(e, t);
 						return /* @__PURE__ */ Y.jsxs("button", {
 							type: "button",
 							role: "option",
@@ -46351,7 +46382,7 @@ function hH({ t: e, language: t, searchQuery: n, filtered: r, selectedTarget: i,
 		})]
 	});
 }
-function gH({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeables: a, allPlaceables: o, openingStates: s, location: c, roomClimate: l, zoneClimate: u, resolvedTarget: d, gridState: f, spotMap: p, getPhotoUrl: m, onSelectTarget: h, onOpenFlowerDetails: g, onClose: _ }) {
+function _H({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeables: a, allPlaceables: o, openingStates: s, location: c, roomClimate: l, zoneClimate: u, resolvedTarget: d, gridState: f, spotMap: p, getPhotoUrl: m, onSelectTarget: h, onOpenFlowerDetails: g, onClose: _ }) {
 	let [v, b] = y.useState(!1), [x, S] = y.useState(""), [C, w] = y.useState(null), T = y.useRef(null), E = y.useRef(null), D = d?.flower ?? null, O = D && D.photos.length > 0 ? D.photos[D.photos.length - 1].id : null;
 	y.useEffect(() => {
 		if (!D || !O || !m) {
@@ -46384,7 +46415,7 @@ function gH({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 	}, [v]), y.useEffect(() => {
 		v ? E.current?.focus() : S("");
 	}, [v]);
-	let k = y.useMemo(() => iH(i, p, l, u, {
+	let k = y.useMemo(() => aH(i, p, l, u, {
 		allFloors: r,
 		allPlaceables: o ?? a,
 		location: c,
@@ -46399,14 +46430,14 @@ function gH({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 		a,
 		c,
 		s
-	]), A = y.useMemo(() => eH(x, i, r, n.id, t, k), [
+	]), A = y.useMemo(() => tH(x, i, r, n.id, t, k), [
 		x,
 		i,
 		r,
 		n.id,
 		t,
 		k
-	]), M = y.useMemo(() => f.status === "ready" ? nH(p, n, a, l, u, e) : null, [
+	]), M = y.useMemo(() => f.status === "ready" ? rH(p, n, a, l, u, e) : null, [
 		f.status,
 		p,
 		n,
@@ -46414,7 +46445,7 @@ function gH({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 		l,
 		u,
 		e
-	]), N = y.useMemo(() => rH(D, d?.needs ?? null, p, l, u), [
+	]), N = y.useMemo(() => iH(D, d?.needs ?? null, p, l, u), [
 		D,
 		d?.needs,
 		p,
@@ -46484,7 +46515,7 @@ function gH({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 							})
 						]
 					}),
-					v && /* @__PURE__ */ Y.jsx(hH, {
+					v && /* @__PURE__ */ Y.jsx(gH, {
 						t: e,
 						language: t,
 						searchQuery: x,
@@ -46496,7 +46527,7 @@ function gH({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 							h(e), b(!1);
 						}
 					}),
-					/* @__PURE__ */ Y.jsx(pH, {
+					/* @__PURE__ */ Y.jsx(mH, {
 						t: e,
 						needs: d?.needs ?? null,
 						hasTarget: d !== null
@@ -46504,7 +46535,7 @@ function gH({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 					D && (N || g) && /* @__PURE__ */ Y.jsxs("div", {
 						className: "fm-spot-flower-footer",
 						children: [N && /* @__PURE__ */ Y.jsx("span", {
-							className: `fm-spot-current-fit fm-spot-tier-${wV(N.score)}`,
+							className: `fm-spot-current-fit fm-spot-tier-${TV(N.score)}`,
 							"data-testid": "spot-finder-current-fit",
 							children: e("scene3d.spotFinderCurrentFit", { score: N.score })
 						}), g && /* @__PURE__ */ Y.jsxs("button", {
@@ -46519,7 +46550,7 @@ function gH({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 					})
 				]
 			}),
-			/* @__PURE__ */ Y.jsx(mH, {
+			/* @__PURE__ */ Y.jsx(hH, {
 				t: e,
 				gridState: f,
 				bestMatch: M
@@ -46528,7 +46559,7 @@ function gH({ t: e, language: t, floor: n, allFloors: r, allFlowers: i, placeabl
 	});
 }
 // src/components/three/SpotPinPopover.tsx
-function _H(e) {
+function vH(e) {
 	switch (e) {
 		case "too_dark": return "scene3d.spotWarningTooDark";
 		case "harsh_direct_sun": return "scene3d.spotWarningHarshSun";
@@ -46538,14 +46569,14 @@ function _H(e) {
 		case "too_warm": return "scene3d.spotWarningTooWarm";
 	}
 }
-function vH({ t: e, language: t, pin: n, floor: r, placeables: i, resolvedTarget: a, busy: o, onMoveHere: s, onAddHere: c, onClose: l }) {
+function yH({ t: e, language: t, pin: n, floor: r, placeables: i, resolvedTarget: a, busy: o, onMoveHere: s, onAddHere: c, onClose: l }) {
 	y.useEffect(() => {
 		let e = (e) => {
 			e.key === "Escape" && l();
 		};
 		return document.addEventListener("keydown", e), () => document.removeEventListener("keydown", e);
 	}, [l]);
-	let u = tH(n, r, i, e), { sample: d } = n, f = d.suitability.factors, p = d.suitability.warnings, m = d.surface === "furniture" ? e("scene3d.spotSurfaceFurniture") : e("scene3d.spotSurfaceFloor"), h = a?.flower ?? null, g = a?.preset ?? null;
+	let u = nH(n, r, i, e), { sample: d } = n, f = d.suitability.factors, p = d.suitability.warnings, m = d.surface === "furniture" ? e("scene3d.spotSurfaceFurniture") : e("scene3d.spotSurfaceFloor"), h = a?.flower ?? null, g = a?.preset ?? null;
 	return /* @__PURE__ */ Y.jsxs("aside", {
 		className: "fm-spot-popover",
 		role: "dialog",
@@ -46558,7 +46589,7 @@ function vH({ t: e, language: t, pin: n, floor: r, placeables: i, resolvedTarget
 					className: "fm-spot-popover-title-wrap",
 					children: [/* @__PURE__ */ Y.jsxs("span", {
 						className: `fm-spot-popover-rank ${n.rank === 1 ? "is-best" : ""}`,
-						children: [n.rank === 1 && /* @__PURE__ */ Y.jsx(G, {
+						children: [n.rank === 1 && /* @__PURE__ */ Y.jsx(W, {
 							size: 13,
 							"aria-hidden": "true"
 						}), /* @__PURE__ */ Y.jsx("span", { children: n.rank === 1 ? e("scene3d.spotPinBest", { score: n.score }) : e("scene3d.spotPopoverRank", {
@@ -46671,7 +46702,7 @@ function vH({ t: e, language: t, pin: n, floor: r, placeables: i, resolvedTarget
 					children: [/* @__PURE__ */ Y.jsx(oa, {
 						size: 12,
 						"aria-hidden": "true"
-					}), /* @__PURE__ */ Y.jsx("span", { children: e(_H(t.code)) })]
+					}), /* @__PURE__ */ Y.jsx("span", { children: e(vH(t.code)) })]
 				}, t.code))
 			}),
 			h && s && /* @__PURE__ */ Y.jsxs("button", {
@@ -46692,14 +46723,14 @@ function vH({ t: e, language: t, pin: n, floor: r, placeables: i, resolvedTarget
 				children: [/* @__PURE__ */ Y.jsx(gr, {
 					size: 14,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ Y.jsx("span", { children: e("scene3d.spotAddHere", { name: TV(g, t) }) })]
+				}), /* @__PURE__ */ Y.jsx("span", { children: e("scene3d.spotAddHere", { name: EV(g, t) }) })]
 			})
 		]
 	});
 }
 // src/components/three/useSpotFinderGrid.ts
-var yH = 12;
-function bH({ enabled: e, floor: t, placeables: n, location: r, openingStates: i }) {
+var bH = 12;
+function xH({ enabled: e, floor: t, placeables: n, location: r, openingStates: i }) {
 	let a = y.useRef(/* @__PURE__ */ new Map()), [o, s] = y.useState({ status: "idle" }), c = y.useMemo(() => e ? _D(t, n, r, i) : "", [
 		e,
 		t,
@@ -46754,7 +46785,7 @@ function bH({ enabled: e, floor: t, placeables: n, location: r, openingStates: i
 			}
 		}).then((e) => {
 			if (!n.signal.aborted && e) {
-				if (a.current.size >= yH) {
+				if (a.current.size >= bH) {
 					let e = a.current.keys().next().value;
 					e !== void 0 && a.current.delete(e);
 				}
@@ -46773,7 +46804,7 @@ function bH({ enabled: e, floor: t, placeables: n, location: r, openingStates: i
 	]), o;
 }
 // src/components/three/useSceneSpotFinder.ts
-function xH({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, floor: i, effectiveAllFloors: a, flowers: o, effectiveAllFlowers: s, placeables: c, openingStates: l, effectiveLocation: u, roomClimate: d, zoneClimate: f, onSwitchFloor: p, onUpsertFlower: m }) {
+function SH({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, floor: i, effectiveAllFloors: a, flowers: o, effectiveAllFlowers: s, placeables: c, openingStates: l, effectiveLocation: u, roomClimate: d, zoneClimate: f, onSwitchFloor: p, onUpsertFlower: m }) {
 	let h = y.useRef(null), [g, _] = y.useState(r), [v, b] = y.useState(null), [x, S] = y.useState(!1), [C, w] = y.useState(null);
 	y.useEffect(() => {
 		r && _(r);
@@ -46795,14 +46826,14 @@ function xH({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 		g,
 		o,
 		s
-	]), E = y.useMemo(() => n ? EV(T, s, a, i.id, t) : null, [
+	]), E = y.useMemo(() => n ? eH(T, s, a, i.id, t) : null, [
 		n,
 		T,
 		s,
 		a,
 		i.id,
 		t
-	]), D = bH({
+	]), D = xH({
 		enabled: n,
 		floor: i,
 		placeables: c,
@@ -46825,14 +46856,14 @@ function xH({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 	let k = y.useCallback((e) => {
 		h.current !== null && window.clearTimeout(h.current), w(e), h.current = window.setTimeout(() => {
 			h.current = null, w(null);
-		}, bV);
-	}, []), A = n && E?.flower && E.flower.floor_id === i.id ? E.flower : null, j = y.useMemo(() => rH(A, E?.needs ?? null, O, d, f), [
+		}, xV);
+	}, []), A = n && E?.flower && E.flower.floor_id === i.id ? E.flower : null, j = y.useMemo(() => iH(A, E?.needs ?? null, O, d, f), [
 		A,
 		E?.needs,
 		O,
 		d,
 		f
-	]), M = y.useMemo(() => n && O ? oH(O.best_spots, A, i.id) : [], [
+	]), M = y.useMemo(() => n && O ? sH(O.best_spots, A, i.id) : [], [
 		n,
 		O,
 		A,
@@ -46862,10 +46893,10 @@ function xH({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 		]),
 		handleMoveFlowerToActivePin: y.useCallback(async () => {
 			if (!N || !E?.flower || !m || x) return;
-			let t = E.flower, n = tH(N, i, c, e);
+			let t = E.flower, n = nH(N, i, c, e);
 			S(!0);
 			try {
-				let r = await m(cH(t, N, i.id));
+				let r = await m(lH(t, N, i.id));
 				r && (b(null), k(e("scene3d.spotMovedToast", {
 					name: r.name,
 					location: n
@@ -46885,15 +46916,15 @@ function xH({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 		]),
 		handleAddSpeciesAtActivePin: y.useCallback(async () => {
 			if (!N || !E?.preset || !m || x) return;
-			let n = E.preset, r = tH(N, i, c, e);
+			let n = E.preset, r = nH(N, i, c, e);
 			S(!0);
 			try {
-				let a = await m(lH(n, N, i.id, t));
+				let a = await m(uH(n, N, i.id, t));
 				a && (b(null), _({
 					kind: "flower",
 					flowerId: a.id
 				}), k(e("scene3d.spotAddedToast", {
-					name: TV(n, t),
+					name: EV(n, t),
 					location: r
 				})));
 			} finally {
@@ -46913,8 +46944,8 @@ function xH({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 	};
 }
 // src/components/three/useWateringRunSession.ts
-function SH({ wateringMode: e, floorId: t, allFloors: n, allFlowers: r, flowers: i, flowerStatuses: a, onOpenFlowerDetails: o, onWaterFlowersBatch: s, onUnwaterFlower: c }) {
-	let l = y.useRef(null), u = y.useRef(/* @__PURE__ */ new Set()), [d, f] = y.useState(null), [p, m] = y.useState(null), h = y.useMemo(() => yR(i, a), [i, a]), g = y.useRef(h);
+function CH({ wateringMode: e, floorId: t, allFloors: n, allFlowers: r, flowers: i, flowerStatuses: a, onOpenFlowerDetails: o, onWaterFlowersBatch: s, onUnwaterFlower: c }) {
+	let l = y.useRef(null), u = y.useRef(/* @__PURE__ */ new Set()), [d, f] = y.useState(null), [p, m] = y.useState(null), h = y.useMemo(() => bR(i, a), [i, a]), g = y.useRef(h);
 	g.current = h;
 	let _ = y.useMemo(() => {
 		let e = /* @__PURE__ */ new Map();
@@ -46963,7 +46994,7 @@ function SH({ wateringMode: e, floorId: t, allFloors: n, allFlowers: r, flowers:
 						key: Date.now()
 					}), l.current = window.setTimeout(() => {
 						l.current = null, m(null);
-					}, yV);
+					}, bV);
 				}
 			} finally {
 				u.current.delete(e);
@@ -47004,7 +47035,7 @@ function SH({ wateringMode: e, floorId: t, allFloors: n, allFlowers: r, flowers:
 			d,
 			b.length
 		]),
-		nextDueFloor: y.useMemo(() => bR(n, r, a, t), [
+		nextDueFloor: y.useMemo(() => xR(n, r, a, t), [
 			n,
 			r,
 			a,
@@ -47015,8 +47046,8 @@ function SH({ wateringMode: e, floorId: t, allFloors: n, allFlowers: r, flowers:
 	};
 }
 // src/components/three/SceneView3D.tsx
-function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i, allFlowers: a = [], placeables: o = [], allPlaceables: s, flowerStatuses: c, roomClimate: l = {}, zoneClimate: u = {}, openingStates: d = {}, location: f, theme: p, activeLens: m, initialSpotFinderTarget: h = null, onLensChange: g, onOpenFlowerDetails: _, onSwitchFloor: v, onWaterFlowersBatch: b, onUnwaterFlower: x, onUpsertFlower: S, getPhotoUrl: C }) {
-	let w = f ?? vV, T = y.useRef(null), E = y.useRef(null), D = y.useRef(/* @__PURE__ */ new Map()), O = y.useRef(/* @__PURE__ */ new Map()), k = y.useRef(/* @__PURE__ */ new Map()), A = y.useRef(/* @__PURE__ */ new Map()), j = y.useRef(_), [M, N] = y.useState("auto"), [P, F] = y.useState("overview"), I = m ?? P, L = y.useCallback((e) => {
+function wH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i, allFlowers: a = [], placeables: o = [], allPlaceables: s, flowerStatuses: c, roomClimate: l = {}, zoneClimate: u = {}, openingStates: d = {}, location: f, theme: p, activeLens: m, initialSpotFinderTarget: h = null, onLensChange: g, onOpenFlowerDetails: _, onSwitchFloor: v, onWaterFlowersBatch: b, onUnwaterFlower: x, onUpsertFlower: S, getPhotoUrl: C }) {
+	let w = f ?? yV, T = y.useRef(null), E = y.useRef(null), D = y.useRef(/* @__PURE__ */ new Map()), O = y.useRef(/* @__PURE__ */ new Map()), k = y.useRef(/* @__PURE__ */ new Map()), A = y.useRef(/* @__PURE__ */ new Map()), j = y.useRef(_), [M, N] = y.useState("auto"), [P, F] = y.useState("overview"), I = m ?? P, L = y.useCallback((e) => {
 		g ? g(e) : F(e);
 	}, [g]), R = I === "sun", z = I === "watering", ee = I === "spot_finder", [B, te] = y.useState(() => gT(w.time_zone).dateIso), [V, ne] = y.useState(() => gT(w.time_zone).minutes), [re, ie] = y.useState(null), [ae, oe] = y.useState(!1), se = typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(pointer: coarse)").matches, [H, U] = y.useState(() => {
 		if (se) return !1;
@@ -47026,7 +47057,7 @@ function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 		} catch {
 			return !0;
 		}
-	}), W = y.useMemo(() => r.length > 0 ? r : [n], [r, n]), G = y.useMemo(() => a.length > 0 ? a : i, [a, i]), K = SH({
+	}), ce = y.useMemo(() => r.length > 0 ? r : [n], [r, n]), W = y.useMemo(() => a.length > 0 ? a : i, [a, i]), G = CH({
 		wateringMode: z,
 		floorId: n.id,
 		allFloors: r,
@@ -47036,15 +47067,15 @@ function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 		onOpenFlowerDetails: _,
 		onWaterFlowersBatch: b,
 		onUnwaterFlower: x
-	}), ce = xH({
+	}), K = SH({
 		t: e,
 		language: t,
 		spotFinderMode: ee,
 		initialSpotFinderTarget: h,
 		floor: n,
-		effectiveAllFloors: W,
+		effectiveAllFloors: ce,
 		flowers: i,
-		effectiveAllFlowers: G,
+		effectiveAllFlowers: W,
 		placeables: o,
 		openingStates: d,
 		effectiveLocation: w,
@@ -47060,21 +47091,21 @@ function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 		le,
 		w.latitude,
 		w.longitude
-	]), de = y.useMemo(() => Object.values(n.rooms), [n.rooms]), q = y.useMemo(() => Object.values(n.zones ?? {}), [n.zones]), fe = y.useMemo(() => CV(I, i, K.visibleAlertFlowers, c), [
+	]), de = y.useMemo(() => Object.values(n.rooms), [n.rooms]), q = y.useMemo(() => Object.values(n.zones ?? {}), [n.zones]), fe = y.useMemo(() => wV(I, i, G.visibleAlertFlowers, c), [
 		I,
 		i,
-		K.visibleAlertFlowers,
+		G.visibleAlertFlowers,
 		c
 	]);
 	j.current = (e) => {
-		ee ? ce.handleSelectSpotTarget({
+		ee ? K.handleSelectSpotTarget({
 			kind: "flower",
 			flowerId: e
-		}) : z && !K.sessionWateredIds.has(e) && vR(c[e]) ? K.handleWaterPlantImmediate(e) : _(e);
+		}) : z && !G.sessionWateredIds.has(e) && yR(c[e]) ? G.handleWaterPlantImmediate(e) : _(e);
 	}, y.useEffect(() => {
 		let e = T.current;
 		if (!e) return;
-		let t = new gV(e, p, {
+		let t = new _V(e, p, {
 			onSelectFlower: (e) => j.current(e),
 			onHoverChange: ie,
 			onContextLostChange: oe
@@ -47112,8 +47143,8 @@ function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 	}, [R]), y.useEffect(() => {
 		E.current?.setWateringRunMode(z);
 	}, [z]), y.useEffect(() => {
-		E.current?.setWateringRunWateredIds(K.sessionWateredIds);
-	}, [K.sessionWateredIds]), y.useEffect(() => {
+		E.current?.setWateringRunWateredIds(G.sessionWateredIds);
+	}, [G.sessionWateredIds]), y.useEffect(() => {
 		E.current?.setSpotFinderMode(ee);
 	}, [ee]), y.useEffect(() => {
 		let e = E.current;
@@ -47125,19 +47156,19 @@ function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 				z: e.sample.y
 			}));
 			return t && n.push({
-				id: xV,
+				id: SV,
 				x: t.x,
 				y: (t.z ?? 0) + Math.max(.35, t.height_m ?? .45),
 				z: t.y
 			}), n;
-		}(ce.rankedSpotPins, ce.currentSpotFlower));
-	}, [ce.rankedSpotPins, ce.currentSpotFlower]), y.useEffect(() => {
+		}(K.rankedSpotPins, K.currentSpotFlower));
+	}, [K.rankedSpotPins, K.currentSpotFlower]), y.useEffect(() => {
 		let e = E.current;
-		e && (ee && ce.spotMap ? e.setSpotFinderHeatmap(ce.spotMap, ce.resolvedSpotTarget?.highlightFlowerId ?? null) : e.clearSpotFinderHeatmap());
+		e && (ee && K.spotMap ? e.setSpotFinderHeatmap(K.spotMap, K.resolvedSpotTarget?.highlightFlowerId ?? null) : e.clearSpotFinderHeatmap());
 	}, [
 		ee,
-		ce.spotMap,
-		ce.resolvedSpotTarget?.highlightFlowerId
+		K.spotMap,
+		K.resolvedSpotTarget?.highlightFlowerId
 	]), y.useEffect(() => {
 		if (!se) {
 			E.current?.setRealisticSunLighting(H);
@@ -47158,7 +47189,7 @@ function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 				className: "fm-scene3d-canvas-host",
 				"aria-label": e("shell.3dTitle")
 			}),
-			/* @__PURE__ */ Y.jsx(fH, {
+			/* @__PURE__ */ Y.jsx(pH, {
 				t: e,
 				floor: n,
 				placeables: o,
@@ -47170,14 +47201,14 @@ function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 				flowerStatuses: c,
 				spotFinderMode: ee,
 				wateringMode: z,
-				sessionWateredIds: K.sessionWateredIds,
-				rankedSpotPins: ce.rankedSpotPins,
-				currentSpotFlower: ce.currentSpotFlower,
-				currentSpotFit: ce.currentSpotFit,
-				activeSpotPinId: ce.activeSpotPinId,
-				onToggleSpotPin: (e) => ce.setActiveSpotPinId((t) => t === e ? null : e),
-				onSelectSpotTarget: ce.handleSelectSpotTarget,
-				onWaterPlantImmediate: K.handleWaterPlantImmediate,
+				sessionWateredIds: G.sessionWateredIds,
+				rankedSpotPins: K.rankedSpotPins,
+				currentSpotFlower: K.currentSpotFlower,
+				currentSpotFit: K.currentSpotFit,
+				activeSpotPinId: K.activeSpotPinId,
+				onToggleSpotPin: (e) => K.setActiveSpotPinId((t) => t === e ? null : e),
+				onSelectSpotTarget: K.handleSelectSpotTarget,
+				onWaterPlantImmediate: G.handleWaterPlantImmediate,
 				onOpenFlowerDetails: _,
 				hover: re,
 				controllerRef: E,
@@ -47186,35 +47217,35 @@ function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 				badgeNodesRef: k,
 				spotPinNodesRef: A
 			}),
-			ee && ce.activeSpotPin && /* @__PURE__ */ Y.jsx(vH, {
+			ee && K.activeSpotPin && /* @__PURE__ */ Y.jsx(yH, {
 				t: e,
 				language: t,
-				pin: ce.activeSpotPin,
+				pin: K.activeSpotPin,
 				floor: n,
 				placeables: o,
-				resolvedTarget: ce.resolvedSpotTarget,
-				busy: ce.spotActionBusy,
-				onMoveHere: S ? () => void ce.handleMoveFlowerToActivePin() : void 0,
-				onAddHere: S ? () => void ce.handleAddSpeciesAtActivePin() : void 0,
-				onClose: () => ce.setActiveSpotPinId(null)
+				resolvedTarget: K.resolvedSpotTarget,
+				busy: K.spotActionBusy,
+				onMoveHere: S ? () => void K.handleMoveFlowerToActivePin() : void 0,
+				onAddHere: S ? () => void K.handleAddSpeciesAtActivePin() : void 0,
+				onClose: () => K.setActiveSpotPinId(null)
 			}),
-			ee && /* @__PURE__ */ Y.jsx(gH, {
+			ee && /* @__PURE__ */ Y.jsx(_H, {
 				t: e,
 				language: t,
 				floor: n,
-				allFloors: W,
-				allFlowers: G,
+				allFloors: ce,
+				allFlowers: W,
 				placeables: o,
 				allPlaceables: s ?? o,
 				openingStates: d,
 				location: w,
 				roomClimate: l,
 				zoneClimate: u,
-				resolvedTarget: ce.resolvedSpotTarget,
-				gridState: ce.spotGridState,
-				spotMap: ce.spotMap,
+				resolvedTarget: K.resolvedSpotTarget,
+				gridState: K.spotGridState,
+				spotMap: K.spotMap,
 				getPhotoUrl: C,
-				onSelectTarget: ce.handleSelectSpotTarget,
+				onSelectTarget: K.handleSelectSpotTarget,
 				onOpenFlowerDetails: _,
 				onClose: () => L("overview")
 			}),
@@ -47245,16 +47276,16 @@ function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 					})
 				]
 			}),
-			/* @__PURE__ */ Y.jsx(_V, {
+			/* @__PURE__ */ Y.jsx(vV, {
 				t: e,
 				activeLens: I,
 				onSelectLens: L,
-				spotToast: ce.spotToast,
-				undoToast: K.undoToast,
-				onUndoToast: x ? K.handleUndoToast : void 0,
-				visibleAlertCount: K.visibleAlertFlowers.length,
-				wateringProgress: K.wateringProgress,
-				nextDueFloor: K.nextDueFloor,
+				spotToast: K.spotToast,
+				undoToast: G.undoToast,
+				onUndoToast: x ? G.handleUndoToast : void 0,
+				visibleAlertCount: G.visibleAlertFlowers.length,
+				wateringProgress: G.wateringProgress,
+				nextDueFloor: G.nextDueFloor,
 				onSwitchFloor: v,
 				sunDateIso: B,
 				onChangeSunDateIso: te,
@@ -47285,7 +47316,7 @@ function CH({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 	});
 }
 // src/i18n/de/core.ts
-var wH = {
+var TH = {
 	"app.title": "Pflanzenverwaltung",
 	"app.loading": "Grundriss wird geladen…",
 	"app.loadErrorTitle": "Grundriss konnte nicht geladen werden",
@@ -47364,7 +47395,7 @@ var wH = {
 	"tools.menuAria": "Werkzeugmenü",
 	"tools.backupExport": "Backup & Export",
 	"tools.sitterGuide": "Pflanzen-Sitter-Guide"
-}, TH = {
+}, EH = {
 	"editor.groupBuild": "Bauen",
 	"editor.groupPlace": "Platzieren",
 	"editor.toolSelect": "Auswahl",
@@ -47408,6 +47439,7 @@ var wH = {
 	"editor.hintFurniture": "Möbelstück unten auswählen und platzieren. Wandmontage-Möbel rasten an Wänden ein (Umschalt deaktiviert Einrasten).",
 	"editor.hintFlower": "Auf den Grundriss klicken, um eine neue Pflanze zu platzieren (automatische Raumzuordnung).",
 	"editor.liveLength": "Exakte Länge: {value} m (Enter zum Übernehmen)",
+	"editor.fineSnapBadge": "Feinraster (0,01 m)",
 	"editor.defaultFlowerName": "Neue Pflanze",
 	"editor.defaultZoneName": "Zone",
 	"editor.zoneOverlapError": "Zonen dürfen sich nicht überlappen.",
@@ -47453,7 +47485,7 @@ var wH = {
 	"blueprint.remove": "Entfernen",
 	"blueprint.confirmRemove": "Grundriss entfernen?",
 	"blueprint.removeConfirmAction": "Entfernen"
-}, EH = {
+}, eU = {
 	"furniture.category.tables": "Tische",
 	"furniture.category.storage": "Stauraum",
 	"furniture.category.seating": "Sitzmöbel",
@@ -47496,7 +47528,7 @@ var wH = {
 	"furniture.item.bathtub": "Badewanne",
 	"furniture.item.bathroom_cabinet": "Spiegelschrank",
 	"furniture.item.washing_machine": "Waschmaschine"
-}, eU = {
+}, tU = {
 	"inspector.title": "Inspektor",
 	"inspector.close": "Inspektor schließen",
 	"inspector.openPlantDetails": "Pflanzendetails öffnen",
@@ -47582,7 +47614,7 @@ var wH = {
 	"inspector.furnitureElevationEye": "Mitte (1,2m)",
 	"inspector.furnitureElevationHigh": "Hoch (1,6m)",
 	"inspector.furnitureDelete": "Möbel löschen"
-}, tU = {
+}, nU = {
 	"plant.quickMenuAria": "Schnellaktionen für Pflanze",
 	"plant.uploadPhoto": "Statusfoto hochladen",
 	"plant.uploadingPhoto": "Wird hochgeladen…",
@@ -47832,7 +47864,7 @@ var wH = {
 	"plant.flowerAi.askAgainPhotoNote": "Das aktuelle Foto wird weiterhin einbezogen.",
 	"plant.flowerAi.askAgainCloseAria": "Erneut-fragen-Dialog schließen",
 	"plant.flowerAi.plantUnavailable": "Pflanze ist nicht mehr verfügbar."
-}, nU = {
+}, rU = {
 	"scene3d.resetCamera": "Ansicht zurücksetzen",
 	"scene3d.wallsAuto": "Wände: Auto",
 	"scene3d.wallsAllLow": "Wände: Alle tief",
@@ -47914,7 +47946,7 @@ var wH = {
 	"scene3d.hintTouch": "Ziehen zum Drehen · Pflanze antippen",
 	"scene3d.webglLost": "3D-Ansicht pausiert (WebGL-Kontext verloren). Stelle wieder her…",
 	"scene3d.noFloorplan": "Zeichne Räume im 2D-Editor, um dein Zuhause in 3D zu erkunden."
-}, rU = {
+}, iU = {
 	"care.placeholderTitle": "Pflegeliste",
 	"care.placeholderSubtitle": "Pflanzen auf allen Etagen, die gegossen werden müssen.",
 	"care.placeholderSubtitleFloor": "Pflanzen auf {floor}, die gegossen werden müssen.",
@@ -47996,7 +48028,7 @@ var wH = {
 	"care.placementHealthShowFewer": "Weniger anzeigen",
 	"care.placementHealthAllHealthy": "Alle Standorte passen gut zu deinen Pflanzen.",
 	"care.placementHealthUnconfigured": "Standort konfigurieren oder Sonnenlicht berechnen, um die Standort-Gesundheit zu prüfen."
-}, iU = {
+}, aU = {
 	"backup.title": "Backup & Export",
 	"backup.close": "Backup-Dialog schließen",
 	"backup.tabExport": "Exportieren",
@@ -48059,7 +48091,7 @@ var wH = {
 	"backup.importAppliedSummary": "{floors} Etagen, {placeables} Möbel und {flowers} Pflanzen verarbeitet.",
 	"backup.importAnother": "Weitere Datei importieren",
 	"backup.done": "Fertig"
-}, aU = {
+}, oU = {
 	"sitter.title": "Pflanzen-Sitter-Guide",
 	"sitter.dialogSubtitle": "Druckbare Karten im hellen Design, Pflegekarten und Checkliste.",
 	"sitter.close": "Pflanzen-Sitter-Guide schließen",
@@ -48116,8 +48148,7 @@ var wH = {
 	"sitter.colTasksWindow": "Aufgaben im Zeitraum",
 	"sitter.colTasksGeneral": "Pflegekontrolle",
 	"sitter.noTasksInWindow": "Keine geplanten Aufgaben im Zeitraum"
-}, oU = {
-	...wH,
+}, sU = {
 	...TH,
 	...EH,
 	...eU,
@@ -48125,8 +48156,9 @@ var wH = {
 	...nU,
 	...rU,
 	...iU,
-	...aU
-}, sU = {
+	...aU,
+	...oU
+}, cU = {
 	"app.title": "Flower Management",
 	"app.loading": "Loading floorplan…",
 	"app.loadErrorTitle": "Could not load floorplan",
@@ -48205,7 +48237,7 @@ var wH = {
 	"tools.menuAria": "Tools menu",
 	"tools.backupExport": "Backup & Export",
 	"tools.sitterGuide": "Plant Sitter Guide"
-}, cU = {
+}, lU = {
 	"editor.groupBuild": "Build",
 	"editor.groupPlace": "Place",
 	"editor.toolSelect": "Select",
@@ -48249,6 +48281,7 @@ var wH = {
 	"editor.hintFurniture": "Pick an item below and click to place. Wall-mountable items snap to walls (hold Shift to bypass).",
 	"editor.hintFlower": "Click anywhere on the floorplan to place a new flower (auto-assigned to its room).",
 	"editor.liveLength": "Exact length: {value} m (Enter to lock)",
+	"editor.fineSnapBadge": "Fine snap (0.01 m)",
 	"editor.defaultFlowerName": "New Flower",
 	"editor.defaultZoneName": "Zone",
 	"editor.zoneOverlapError": "Zones cannot overlap each other.",
@@ -48294,7 +48327,7 @@ var wH = {
 	"blueprint.remove": "Remove",
 	"blueprint.confirmRemove": "Remove blueprint?",
 	"blueprint.removeConfirmAction": "Remove"
-}, lU = {
+}, uU = {
 	"furniture.category.tables": "Tables",
 	"furniture.category.storage": "Storage",
 	"furniture.category.seating": "Seating",
@@ -48337,7 +48370,7 @@ var wH = {
 	"furniture.item.bathtub": "Bathtub",
 	"furniture.item.bathroom_cabinet": "Bathroom Cabinet",
 	"furniture.item.washing_machine": "Washing Machine"
-}, uU = {
+}, dU = {
 	"inspector.title": "Inspector",
 	"inspector.close": "Close inspector",
 	"inspector.openPlantDetails": "Open Plant Details",
@@ -48423,7 +48456,7 @@ var wH = {
 	"inspector.furnitureElevationEye": "Mid (1.2m)",
 	"inspector.furnitureElevationHigh": "High (1.6m)",
 	"inspector.furnitureDelete": "Delete Furniture"
-}, dU = {
+}, fU = {
 	"plant.quickMenuAria": "Flower quick actions",
 	"plant.uploadPhoto": "Upload Status Photo",
 	"plant.uploadingPhoto": "Uploading…",
@@ -48673,7 +48706,7 @@ var wH = {
 	"plant.flowerAi.askAgainPhotoNote": "The current photo will still be included.",
 	"plant.flowerAi.askAgainCloseAria": "Close Ask again dialog",
 	"plant.flowerAi.plantUnavailable": "Plant is no longer available."
-}, fU = {
+}, pU = {
 	"scene3d.resetCamera": "Reset View",
 	"scene3d.wallsAuto": "Walls: Auto",
 	"scene3d.wallsAllLow": "Walls: All Low",
@@ -48755,7 +48788,7 @@ var wH = {
 	"scene3d.hintTouch": "Drag to orbit · Tap a plant to manage",
 	"scene3d.webglLost": "3D view paused (WebGL context lost). Restoring…",
 	"scene3d.noFloorplan": "Draw rooms in the 2D Editor to explore your home in 3D."
-}, pU = {
+}, mU = {
 	"care.placeholderTitle": "Care Queue",
 	"care.placeholderSubtitle": "Plants that need watering across all floors.",
 	"care.placeholderSubtitleFloor": "Plants that need watering on {floor}.",
@@ -48837,7 +48870,7 @@ var wH = {
 	"care.placementHealthShowFewer": "Show fewer",
 	"care.placementHealthAllHealthy": "All placements look healthy for your plants.",
 	"care.placementHealthUnconfigured": "Configure home location or calculate sunlight to check placement health."
-}, mU = {
+}, hU = {
 	"backup.title": "Backup & Export",
 	"backup.close": "Close backup dialog",
 	"backup.tabExport": "Export",
@@ -48900,7 +48933,7 @@ var wH = {
 	"backup.importAppliedSummary": "Processed {floors} floors, {placeables} furniture items, and {flowers} plants.",
 	"backup.importAnother": "Import another file",
 	"backup.done": "Done"
-}, hU = {
+}, gU = {
 	"sitter.title": "Plant Sitter Guide",
 	"sitter.dialogSubtitle": "Printable light-theme maps, plant care cards, and checklist.",
 	"sitter.close": "Close Plant Sitter Guide",
@@ -48957,9 +48990,8 @@ var wH = {
 	"sitter.colTasksWindow": "Tasks due in window",
 	"sitter.colTasksGeneral": "Care checks",
 	"sitter.noTasksInWindow": "No scheduled tasks in window"
-}, gU = {
+}, _U = {
 	en: {
-		...sU,
 		...cU,
 		...lU,
 		...uU,
@@ -48967,23 +48999,24 @@ var wH = {
 		...fU,
 		...pU,
 		...mU,
-		...hU
+		...hU,
+		...gU
 	},
-	de: oU
+	de: sU
 };
-function _U(e) {
+function vU(e) {
 	return e && e.toLowerCase().startsWith("de") ? "de" : "en";
 }
-function vU(e, t, n) {
-	let r = (gU[e] ?? gU.en)[t] ?? gU.en[t] ?? t;
+function yU(e, t, n) {
+	let r = (_U[e] ?? _U.en)[t] ?? _U.en[t] ?? t;
 	if (n) for (let [e, t] of Object.entries(n)) r = r.replaceAll(`{${e}}`, String(t));
 	return r;
 }
-function yU(e) {
+function bU(e) {
 	return JSON.parse(JSON.stringify(e));
 }
-function bU(e) {
-	return yU({
+function xU(e) {
+	return bU({
 		flower_id: e.id,
 		floor_id: e.floor_id,
 		name: e.name,
@@ -49005,8 +49038,8 @@ function bU(e) {
 		pot_color: e.pot_color ?? null
 	});
 }
-function xU(e) {
-	return yU({
+function SU(e) {
+	return bU({
 		placeable_id: e.id,
 		kind: e.kind,
 		floor_id: e.floor_id,
@@ -49025,17 +49058,17 @@ function xU(e) {
 		metadata: e.metadata ?? {}
 	});
 }
-function SU() {
+function CU() {
 	return {};
 }
-function CU(e, t) {
+function wU(e, t) {
 	return e[t] ?? {
 		past: [],
 		future: []
 	};
 }
-function wU(e, t, n = 10, r = 600) {
-	let i = CU(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
+function TU(e, t, n = 10, r = 600) {
+	let i = wU(e, t.floorId), a = i.past[i.past.length - 1], o = a !== void 0 && a.kind === t.kind && (t.kind === "floorplan" || t.kind === "flower_upsert" || t.kind === "placeable_upsert") && a.coalesceKey === t.coalesceKey && t.timestamp - a.timestamp >= 0 && t.timestamp - a.timestamp <= r, s;
 	if (o && a) {
 		let e = t.kind === "floorplan" && a.kind === "floorplan" || t.kind === "flower_upsert" && a.kind === "flower_upsert" || t.kind === "placeable_upsert" && a.kind === "placeable_upsert" ? {
 			...a,
@@ -49052,8 +49085,8 @@ function wU(e, t, n = 10, r = 600) {
 		}
 	};
 }
-function TU(e, t) {
-	let n = CU(e, t);
+function EU(e, t) {
+	let n = wU(e, t);
 	if (n.past.length === 0) return {
 		nextState: e,
 		entry: null
@@ -49070,8 +49103,8 @@ function TU(e, t) {
 		}
 	};
 }
-function EU(e, t) {
-	let n = CU(e, t);
+function eW(e, t) {
+	let n = wU(e, t);
 	if (n.future.length === 0) return {
 		nextState: e,
 		entry: null
@@ -49089,7 +49122,7 @@ function EU(e, t) {
 	};
 }
 // src/state/storeLifecycle.ts
-var eW = class {
+var tW = class {
 	seq = 0;
 	lastAppliedSeq = 0;
 	beginRequest() {
@@ -49101,7 +49134,7 @@ var eW = class {
 	shouldApply(e) {
 		return e < this.lastAppliedSeq ? !1 : (this.lastAppliedSeq = e, !0);
 	}
-}, tW = class {
+}, nW = class {
 	seq = 0;
 	beginOperation() {
 		return this.seq += 1, this.seq;
@@ -49116,7 +49149,7 @@ var eW = class {
 		return e ? t > e.recordedAtSeq ? null : e : null;
 	}
 };
-function nW(e) {
+function rW(e) {
 	let t = !0, n;
 	return (async () => {
 		try {
@@ -49140,8 +49173,8 @@ function nW(e) {
 	} };
 }
 // src/state/useFlowerStore.ts
-function rW(e) {
-	let [t, n] = y.useState(null), [r, i] = y.useState("loading"), [a, o] = y.useState(null), [s, c] = y.useState("3d"), [l, u] = y.useState(!1), d = y.useRef(!1), [f, p] = y.useState(null), [m, h] = y.useState(0), g = y.useRef(new eW()), _ = y.useRef(new tW()), v = y.useRef(r);
+function iW(e) {
+	let [t, n] = y.useState(null), [r, i] = y.useState("loading"), [a, o] = y.useState(null), [s, c] = y.useState("3d"), [l, u] = y.useState(!1), d = y.useRef(!1), [f, p] = y.useState(null), [m, h] = y.useState(0), g = y.useRef(new tW()), _ = y.useRef(new nW()), v = y.useRef(r);
 	v.current = r;
 	let b = y.useCallback((e) => {
 		let t = os(e);
@@ -49160,7 +49193,7 @@ function rW(e) {
 	}, [S]);
 	y.useEffect(() => {
 		i("loading");
-		let t = _.current.beginOperation(), n = nW({
+		let t = _.current.beginOperation(), n = rW({
 			getState: () => e.getState(),
 			subscribe: (t) => e.subscribe(t),
 			syncGuard: g.current,
@@ -49522,7 +49555,7 @@ function rW(e) {
 		e,
 		C,
 		b
-	]), U = y.useCallback(() => e.listMoistureSensors(), [e]), W = y.useCallback((t) => e.listClimateSensors(t), [e]), G = y.useCallback(() => e.listOpeningSensors(), [e]), K = y.useMemo(() => !t || !f ? null : t.data.floors.find((e) => e.id === f) ?? null, [t, f]), ce = y.useMemo(() => !t || !f ? [] : Object.values(t.data.flowers).filter((e) => e.floor_id === f).sort((e, t) => e.name.localeCompare(t.name)), [t, f]), le = y.useMemo(() => !t || !f ? [] : Object.values(t.data.placeables ?? {}).filter((e) => e.floor_id === f), [t, f]);
+	]), U = y.useCallback(() => e.listMoistureSensors(), [e]), ce = y.useCallback((t) => e.listClimateSensors(t), [e]), W = y.useCallback(() => e.listOpeningSensors(), [e]), G = y.useMemo(() => !t || !f ? null : t.data.floors.find((e) => e.id === f) ?? null, [t, f]), K = y.useMemo(() => !t || !f ? [] : Object.values(t.data.flowers).filter((e) => e.floor_id === f).sort((e, t) => e.name.localeCompare(t.name)), [t, f]), le = y.useMemo(() => !t || !f ? [] : Object.values(t.data.placeables ?? {}).filter((e) => e.floor_id === f), [t, f]);
 	return {
 		state: t,
 		loadState: r,
@@ -49533,8 +49566,8 @@ function rW(e) {
 		startedEmpty: l,
 		activeFloorId: f,
 		setActiveFloorId: p,
-		activeFloor: K,
-		activeFloorFlowers: ce,
+		activeFloor: G,
+		activeFloorFlowers: K,
 		activeFloorPlaceables: le,
 		refresh: w,
 		saveFloorplan: T,
@@ -49564,21 +49597,21 @@ function rW(e) {
 		exportBackup: se,
 		importBackup: H,
 		listMoistureSensors: U,
-		listClimateSensors: W,
-		listOpeningSensors: G
+		listClimateSensors: ce,
+		listOpeningSensors: W
 	};
 }
 // src/App.tsx
-function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, onToggleMenu: a, onToggleTheme: o, onToggleLanguage: s, onResetDemo: c }) {
+function aW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, onToggleMenu: a, onToggleTheme: o, onToggleLanguage: s, onResetDemo: c }) {
 	let l = y.useMemo(() => function(e) {
-		return (t, n) => vU(e, t, n);
-	}(n), [n]), u = rW(e), [d, f] = y.useState(null), [p, m] = y.useState(null), [h, g] = y.useState("overview"), [_, v] = y.useState(() => typeof window < "u" ? dR(window.location.search) : null), [b, x] = y.useState("overview"), [S, C] = y.useState(null), w = y.useCallback((e, t = "overview") => {
+		return (t, n) => yU(e, t, n);
+	}(n), [n]), u = iW(e), [d, f] = y.useState(null), [p, m] = y.useState(null), [h, g] = y.useState("overview"), [_, v] = y.useState(() => typeof window < "u" ? fR(window.location.search) : null), [b, x] = y.useState("overview"), [S, C] = y.useState(null), w = y.useCallback((e, t = "overview") => {
 		f(null), g(t), m(e);
 	}, []);
 	y.useEffect(() => {
 		if (typeof window > "u") return;
 		let e = () => {
-			let e = dR(window.location.search);
+			let e = fR(window.location.search);
 			e && v(e);
 		};
 		return window.addEventListener("popstate", e), () => window.removeEventListener("popstate", e);
@@ -49589,14 +49622,14 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	}, [_, u]), y.useEffect(() => {
 		f(null);
 	}, [u.activeView]);
-	let [T, E] = y.useState(null), [D, O] = y.useState(!1), [k, A] = y.useState(0), [j, M] = y.useState(!1), [N, P] = y.useState(!1), [F, I] = y.useState(!1), [L, R] = y.useState(null), [z, ee] = y.useState(null), [B, te] = y.useState(() => SU()), V = y.useRef(B);
+	let [T, E] = y.useState(null), [D, O] = y.useState(!1), [k, A] = y.useState(0), [j, M] = y.useState(!1), [N, P] = y.useState(!1), [F, I] = y.useState(!1), [L, R] = y.useState(null), [z, ee] = y.useState(null), [B, te] = y.useState(() => CU()), V = y.useRef(B);
 	V.current = B;
 	let ne = y.useRef(!1), re = y.useCallback((e) => {
 		V.current = e, te(e);
 	}, []), ie = y.useCallback((e) => {
-		ne.current || re(wU(V.current, e));
+		ne.current || re(TU(V.current, e));
 	}, [re]), ae = y.useCallback(async (e) => {
-		let t = u.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? yU({
+		let t = u.state?.data.floors.find((t) => t.id === e.floor_id), n = t ? bU({
 			floor_id: t.id,
 			vertices: t.vertices,
 			walls: t.walls,
@@ -49608,23 +49641,23 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			kind: "floorplan",
 			floorId: e.floor_id,
 			before: n,
-			after: yU(e),
+			after: bU(e),
 			coalesceKey: `floorplan:${e.floor_id}`,
 			timestamp: Date.now()
 		});
 	}, [ie, u]), oe = y.useCallback(async (e) => {
-		let t = e.flower_id ? u.state?.data.flowers[e.flower_id] : void 0, n = t ? bU(t) : null, r = await u.upsertFlower(e);
+		let t = e.flower_id ? u.state?.data.flowers[e.flower_id] : void 0, n = t ? xU(t) : null, r = await u.upsertFlower(e);
 		return r && ie({
 			kind: "flower_upsert",
 			floorId: r.floor_id,
 			flowerId: r.id,
 			before: n,
-			after: bU(r),
+			after: xU(r),
 			coalesceKey: `flower:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [ie, u]), se = y.useCallback(async (e) => {
-		let t = u.state?.data.flowers[e], n = t ? bU(t) : null;
+		let t = u.state?.data.flowers[e], n = t ? xU(t) : null;
 		await u.deleteFlower(e), t && n && ie({
 			kind: "flower_delete",
 			floorId: t.floor_id,
@@ -49634,18 +49667,18 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			timestamp: Date.now()
 		});
 	}, [ie, u]), H = y.useCallback(async (e) => {
-		let t = e.placeable_id ? u.state?.data.placeables[e.placeable_id] : void 0, n = t ? xU(t) : null, r = await u.upsertPlaceable(e);
+		let t = e.placeable_id ? u.state?.data.placeables[e.placeable_id] : void 0, n = t ? SU(t) : null, r = await u.upsertPlaceable(e);
 		return r && ie({
 			kind: "placeable_upsert",
 			floorId: r.floor_id,
 			placeableId: r.id,
 			before: n,
-			after: xU(r),
+			after: SU(r),
 			coalesceKey: `placeable:${r.id}`,
 			timestamp: Date.now()
 		}), r;
 	}, [ie, u]), U = y.useCallback(async (e) => {
-		let t = u.state?.data.placeables[e], n = t ? xU(t) : null;
+		let t = u.state?.data.placeables[e], n = t ? SU(t) : null;
 		await u.deletePlaceable(e), t && n && ie({
 			kind: "placeable_delete",
 			floorId: t.floor_id,
@@ -49654,32 +49687,32 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 			coalesceKey: `placeable_delete:${e}`,
 			timestamp: Date.now()
 		});
-	}, [ie, u]), W = y.useCallback(async (e, t) => {
+	}, [ie, u]), ce = y.useCallback(async (e, t) => {
 		ne.current = !0;
 		try {
 			e.kind === "floorplan" ? await u.saveFloorplan(t === "undo" ? e.before : e.after) : e.kind === "flower_upsert" ? t === "undo" ? e.before ? await u.upsertFlower(e.before) : await u.deleteFlower(e.flowerId) : await u.upsertFlower(e.after) : e.kind === "flower_delete" ? t === "undo" ? await u.upsertFlower(e.before) : await u.deleteFlower(e.flowerId) : e.kind === "placeable_upsert" ? t === "undo" ? e.before ? await u.upsertPlaceable(e.before) : await u.deletePlaceable(e.placeableId) : await u.upsertPlaceable(e.after) : e.kind === "placeable_delete" && (t === "undo" ? await u.upsertPlaceable(e.before) : await u.deletePlaceable(e.placeableId));
 		} finally {
 			ne.current = !1;
 		}
-	}, [u]), G = y.useCallback(() => {
-		let e = u.activeFloorId;
-		if (!e || ne.current) return;
-		let { nextState: t, entry: n } = TU(V.current, e);
-		n && (re(t), W(n, "undo"));
-	}, [
-		W,
-		re,
-		u.activeFloorId
-	]), K = y.useCallback(() => {
+	}, [u]), W = y.useCallback(() => {
 		let e = u.activeFloorId;
 		if (!e || ne.current) return;
 		let { nextState: t, entry: n } = EU(V.current, e);
-		n && (re(t), W(n, "redo"));
+		n && (re(t), ce(n, "undo"));
 	}, [
-		W,
+		ce,
 		re,
 		u.activeFloorId
-	]), ce = (e) => {
+	]), G = y.useCallback(() => {
+		let e = u.activeFloorId;
+		if (!e || ne.current) return;
+		let { nextState: t, entry: n } = eW(V.current, e);
+		n && (re(t), ce(n, "redo"));
+	}, [
+		ce,
+		re,
+		u.activeFloorId
+	]), K = (e) => {
 		let t = u.state?.data.floors.find((t) => t.id === e.floor_id);
 		return e.zone_id && t?.zones?.[e.zone_id] ? t.zones[e.zone_id].name : e.room_id && t?.rooms[e.room_id] ? t.rooms[e.room_id].name : l("summary.unassigned");
 	}, le = async (e, t) => {
@@ -49747,8 +49780,8 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 		u.deleteFloor(e);
 	}, ve = y.useMemo(() => Object.values(u.state?.data.flowers ?? {}), [u.state?.data.flowers]), ye = y.useMemo(() => Object.values(u.state?.data.placeables ?? {}), [u.state?.data.placeables]), be = y.useCallback(() => {
 		let e = u.state?.flower_statuses ?? {}, t = u.state?.data.floors ?? [];
-		if (yR(u.activeFloorFlowers, e).length === 0) {
-			let n = bR(t, ve, e, u.activeFloorId);
+		if (bR(u.activeFloorFlowers, e).length === 0) {
+			let n = xR(t, ve, e, u.activeFloorId);
 			n && u.setActiveFloorId(n.floor.id);
 		}
 		x("watering"), u.setActiveView("3d");
@@ -49875,7 +49908,7 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				getPhotoUrl: u.getPhotoUrl
 			}) : u.activeView === "editor" ? /* @__PURE__ */ Y.jsxs("div", {
 				className: "fm-editor-host",
-				children: [/* @__PURE__ */ Y.jsx(oI, {
+				children: [/* @__PURE__ */ Y.jsx(sI, {
 					t: l,
 					floor: u.activeFloor,
 					flowers: u.activeFloorFlowers,
@@ -49904,15 +49937,15 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					canRedo: u.activeFloorId ? function(e, t) {
 						return (e[t]?.future.length ?? 0) > 0;
 					}(B, u.activeFloorId) : !1,
-					onUndo: G,
-					onRedo: K,
+					onUndo: W,
+					onRedo: G,
 					onWaterFlower: async (e) => {
 						await u.waterFlower({ flower_id: e });
 					},
 					onOpenFlowerDetails: w,
 					isDevMode: r,
 					onResetDemo: c
-				}), Ee && /* @__PURE__ */ Y.jsx(sI, {
+				}), Ee && /* @__PURE__ */ Y.jsx(cI, {
 					t: l,
 					hasRoom: Ce,
 					hasOpening: we,
@@ -49921,7 +49954,7 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					onImportBlueprint: () => A((e) => e + 1),
 					onDismiss: () => O(!0)
 				})]
-			}) : /* @__PURE__ */ Y.jsx(CH, {
+			}) : /* @__PURE__ */ Y.jsx(wH, {
 				t: l,
 				language: n,
 				floor: u.activeFloor,
@@ -49946,10 +49979,10 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				onUpsertFlower: u.upsertFlower,
 				getPhotoUrl: u.getPhotoUrl
 			}),
-			d && q && /* @__PURE__ */ Y.jsx(_R, {
+			d && q && /* @__PURE__ */ Y.jsx(vR, {
 				t: l,
 				flower: q,
-				roomName: ce(q),
+				roomName: K(q),
 				status: u.state?.flower_statuses[q.id],
 				viewMode: u.activeView,
 				anchor: d.anchor,
@@ -49968,7 +50001,7 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 					await u.deleteFlower(e), p === e && m(null);
 				}
 			}),
-			fe && /* @__PURE__ */ Y.jsx(mR, {
+			fe && /* @__PURE__ */ Y.jsx(hR, {
 				t: l,
 				language: n,
 				flower: fe,
@@ -49976,8 +50009,8 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				placeables: Object.values(u.state?.data.placeables ?? {}).filter((e) => e.floor_id === fe.floor_id),
 				openingStates: u.state?.opening_states ?? {},
 				location: u.state?.location,
-				roomName: ce(fe),
-				climate: vL(fe, u.state?.room_climate, u.state?.zone_climate),
+				roomName: K(fe),
+				climate: yL(fe, u.state?.room_climate, u.state?.zone_climate),
 				status: u.state?.flower_statuses[fe.id],
 				aiAvailable: u.state?.ai_available ?? !1,
 				moistureSensors: u.listMoistureSensors(),
@@ -50048,7 +50081,7 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 				onExportBackup: u.exportBackup,
 				onImportBackup: u.importBackup,
 				onImportApplied: () => {
-					re(SU()), E(null);
+					re(CU()), E(null);
 				},
 				onClose: () => P(!1)
 			}),
@@ -50078,7 +50111,7 @@ function iW({ client: e, theme: t, language: n, isDevMode: r, narrow: i = !1, on
 	});
 }
 // src/api/HaApiClient.ts
-var aW = "flower_management", oW = class {
+var oW = "flower_management", sW = class {
 	hass;
 	photoObjectUrls = /* @__PURE__ */ new Map();
 	inFlightPhotoFetches = /* @__PURE__ */ new Map();
@@ -50121,7 +50154,7 @@ var aW = "flower_management", oW = class {
 			try {
 				let n = await t.subscribeMessage((t) => {
 					!this.disposed && !e.cancelled && (this.syncFloorBlueprints(t), e.onUpdate(t));
-				}, { type: `${aW}/subscribe` });
+				}, { type: `${oW}/subscribe` });
 				if (this.disposed || e.cancelled) {
 					n();
 					return;
@@ -50133,7 +50166,7 @@ var aW = "flower_management", oW = class {
 		}
 	}
 	async getState() {
-		let e = await this.hass.callWS({ type: `${aW}/get_state` });
+		let e = await this.hass.callWS({ type: `${oW}/get_state` });
 		return this.syncFloorBlueprints(e), e;
 	}
 	async subscribe(e) {
@@ -50151,7 +50184,7 @@ var aW = "flower_management", oW = class {
 	}
 	async saveFloorplan(e) {
 		let t = {
-			type: `${aW}/save_floorplan`,
+			type: `${oW}/save_floorplan`,
 			floor_id: e.floor_id,
 			vertices: e.vertices,
 			walls: e.walls,
@@ -50161,21 +50194,21 @@ var aW = "flower_management", oW = class {
 	}
 	async upsertFloor(e) {
 		let t = {
-			type: `${aW}/floor/upsert`,
+			type: `${oW}/floor/upsert`,
 			name: e.name
 		};
 		return e.floor_id !== void 0 && (t.floor_id = e.floor_id), e.order !== void 0 && (t.order = e.order), e.wall_height_m !== void 0 && (t.wall_height_m = e.wall_height_m), e.wall_thickness_m !== void 0 && (t.wall_thickness_m = e.wall_thickness_m), e.north_angle_deg !== void 0 && (t.north_angle_deg = e.north_angle_deg), this.hass.callWS(t);
 	}
 	async deleteFloor(e) {
 		let t = await this.hass.callWS({
-			type: `${aW}/floor/delete`,
+			type: `${oW}/floor/delete`,
 			floor_id: e
 		}), n = this.floorBlueprintIds.get(e);
 		return n && (this.revokeBlueprintObjectUrl(n), this.floorBlueprintIds.delete(e)), this.syncFloorBlueprints(t), t;
 	}
 	async upsertFlower(e) {
 		let t = {
-			type: `${aW}/flower/upsert`,
+			type: `${oW}/flower/upsert`,
 			floor_id: e.floor_id,
 			name: e.name,
 			x: e.x,
@@ -50186,13 +50219,13 @@ var aW = "flower_management", oW = class {
 	}
 	async deleteFlower(e) {
 		return this.hass.callWS({
-			type: `${aW}/flower/delete`,
+			type: `${oW}/flower/delete`,
 			flower_id: e
 		});
 	}
 	async upsertPlaceable(e) {
 		let t = {
-			type: `${aW}/placeable/upsert`,
+			type: `${oW}/placeable/upsert`,
 			floor_id: e.floor_id,
 			x: e.x,
 			y: e.y
@@ -50201,27 +50234,27 @@ var aW = "flower_management", oW = class {
 	}
 	async deletePlaceable(e) {
 		return this.hass.callWS({
-			type: `${aW}/placeable/delete`,
+			type: `${oW}/placeable/delete`,
 			placeable_id: e
 		});
 	}
 	async waterFlower(e) {
 		let t = {
-			type: `${aW}/flower/water`,
+			type: `${oW}/flower/water`,
 			flower_id: e.flower_id
 		};
 		return e.timestamp !== void 0 && (t.timestamp = e.timestamp), e.note !== void 0 && (t.note = e.note), this.hass.callWS(t);
 	}
 	async unwaterFlower(e, t) {
 		return this.hass.callWS({
-			type: `${aW}/flower/unwater`,
+			type: `${oW}/flower/unwater`,
 			flower_id: e,
 			event_id: t
 		});
 	}
 	async logCareEvent(e) {
 		let t = {
-			type: `${aW}/flower/log_care`,
+			type: `${oW}/flower/log_care`,
 			flower_id: e.flower_id,
 			care_type: e.care_type
 		};
@@ -50229,28 +50262,28 @@ var aW = "flower_management", oW = class {
 	}
 	async deleteCareEvent(e, t) {
 		return this.hass.callWS({
-			type: `${aW}/flower/delete_care_event`,
+			type: `${oW}/flower/delete_care_event`,
 			flower_id: e,
 			event_id: t
 		});
 	}
 	async snoozeFlower(e) {
 		let t = {
-			type: `${aW}/flower/snooze`,
+			type: `${oW}/flower/snooze`,
 			flower_id: e.flower_id
 		};
 		return e.days !== void 0 && (t.days = e.days), e.clear !== void 0 && (t.clear = e.clear), this.hass.callWS(t);
 	}
 	async waterFlowersBatch(e) {
 		let t = {
-			type: `${aW}/flower/water_batch`,
+			type: `${oW}/flower/water_batch`,
 			flower_ids: e.flower_ids
 		};
 		return e.timestamp !== void 0 && (t.timestamp = e.timestamp), e.note !== void 0 && (t.note = e.note), this.hass.callWS(t);
 	}
 	async unwaterFlowersBatch(e) {
 		return this.hass.callWS({
-			type: `${aW}/flower/unwater_batch`,
+			type: `${oW}/flower/unwater_batch`,
 			events: e
 		});
 	}
@@ -50265,7 +50298,7 @@ var aW = "flower_management", oW = class {
 	async uploadPhoto(e, t) {
 		let n = new FormData();
 		n.append("file", t);
-		let r = await this.authenticatedFetch(`/api/${aW}/flowers/${encodeURIComponent(e)}/photos`, {
+		let r = await this.authenticatedFetch(`/api/${oW}/flowers/${encodeURIComponent(e)}/photos`, {
 			method: "POST",
 			body: n
 		});
@@ -50275,13 +50308,13 @@ var aW = "flower_management", oW = class {
 	}
 	async updatePhoto(e) {
 		let t = {
-			type: `${aW}/photo/update`,
+			type: `${oW}/photo/update`,
 			photo_id: e.photo_id
 		};
 		return e.is_milestone !== void 0 && (t.is_milestone = e.is_milestone), e.milestone_label !== void 0 && (t.milestone_label = e.milestone_label), this.hass.callWS(t);
 	}
 	async deletePhoto(e) {
-		let t = await this.authenticatedFetch(`/api/${aW}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
+		let t = await this.authenticatedFetch(`/api/${oW}/photos/${encodeURIComponent(e)}`, { method: "DELETE" });
 		if (!t.ok) throw Error(`Photo delete failed (${t.status})`);
 		this.deletedPhotoIds.add(e);
 		for (let t of ["full", "thumb"]) {
@@ -50298,7 +50331,7 @@ var aW = "flower_management", oW = class {
 		let i = this.inFlightPhotoFetches.get(n);
 		if (i) return i;
 		let a = (async () => {
-			let r = await this.authenticatedFetch(`/api/${aW}/photos/${encodeURIComponent(e)}?size=${t}`);
+			let r = await this.authenticatedFetch(`/api/${oW}/photos/${encodeURIComponent(e)}?size=${t}`);
 			if (!r.ok) throw Error(`Failed to fetch photo (${r.status})`);
 			let i = await r.blob();
 			if (this.disposed || this.deletedPhotoIds.has(e)) throw Error(`Photo ${e} was deleted while loading`);
@@ -50322,7 +50355,7 @@ var aW = "flower_management", oW = class {
 	async uploadBlueprint(e, t) {
 		let n = new FormData();
 		n.append("file", t);
-		let r = await this.authenticatedFetch(`/api/${aW}/floors/${encodeURIComponent(e)}/blueprint`, {
+		let r = await this.authenticatedFetch(`/api/${oW}/floors/${encodeURIComponent(e)}/blueprint`, {
 			method: "POST",
 			body: n
 		});
@@ -50337,7 +50370,7 @@ var aW = "flower_management", oW = class {
 		let n = this.inFlightBlueprintFetches.get(e);
 		if (n) return n;
 		let r = (async () => {
-			let t = await this.authenticatedFetch(`/api/${aW}/blueprints/${encodeURIComponent(e)}`);
+			let t = await this.authenticatedFetch(`/api/${oW}/blueprints/${encodeURIComponent(e)}`);
 			if (!t.ok) throw Error(`Failed to fetch blueprint (${t.status})`);
 			let n = await t.blob();
 			if (this.disposed || this.deletedBlueprintIds.has(e)) throw Error(`Blueprint ${e} was deleted while loading`);
@@ -50355,7 +50388,7 @@ var aW = "flower_management", oW = class {
 	}
 	async updateBlueprint(e) {
 		let t = {
-			type: `${aW}/update_blueprint`,
+			type: `${oW}/update_blueprint`,
 			floor_id: e.floor_id
 		};
 		e.meters_per_px !== void 0 && (t.meters_per_px = e.meters_per_px), e.offset_x_m !== void 0 && (t.offset_x_m = e.offset_x_m), e.offset_y_m !== void 0 && (t.offset_y_m = e.offset_y_m), e.rotation_deg !== void 0 && (t.rotation_deg = e.rotation_deg), e.opacity !== void 0 && (t.opacity = e.opacity), e.visible !== void 0 && (t.visible = e.visible), e.locked !== void 0 && (t.locked = e.locked), e.calibrated !== void 0 && (t.calibrated = e.calibrated);
@@ -50363,14 +50396,14 @@ var aW = "flower_management", oW = class {
 		return this.syncFloorBlueprints(n), n;
 	}
 	async deleteBlueprint(e) {
-		let t = await this.authenticatedFetch(`/api/${aW}/floors/${encodeURIComponent(e)}/blueprint`, { method: "DELETE" });
+		let t = await this.authenticatedFetch(`/api/${oW}/floors/${encodeURIComponent(e)}/blueprint`, { method: "DELETE" });
 		if (!t.ok) throw Error(`Blueprint delete failed (${t.status})`);
 		let n = this.floorBlueprintIds.get(e);
 		n && (this.revokeBlueprintObjectUrl(n), this.floorBlueprintIds.delete(e));
 	}
 	async askAi(e) {
 		let t = {
-			type: `${aW}/flower/ask_ai`,
+			type: `${oW}/flower/ask_ai`,
 			flower_id: e.flower_id,
 			language: e.language,
 			apply_care_info: e.apply_care_info ?? !0
@@ -50381,19 +50414,19 @@ var aW = "flower_management", oW = class {
 	}
 	async applyAiResult(e) {
 		let t = {
-			type: `${aW}/flower/apply_ai_result`,
+			type: `${oW}/flower/apply_ai_result`,
 			flower_id: e.flower_id,
 			care_info: e.care_info
 		};
 		return e.ai_health_note !== void 0 && (t.ai_health_note = e.ai_health_note), e.analyzed_photo_id !== void 0 && (t.analyzed_photo_id = e.analyzed_photo_id), e.name !== void 0 && (t.name = e.name), e.species !== void 0 && (t.species = e.species), e.watering_interval_days !== void 0 && (t.watering_interval_days = e.watering_interval_days), e.plant_archetype !== void 0 && (t.plant_archetype = e.plant_archetype), this.hass.callWS(t);
 	}
 	async exportBackup(e = {}) {
-		let t = { type: `${aW}/export_backup` };
+		let t = { type: `${oW}/export_backup` };
 		return e.backup_kind !== void 0 && (t.backup_kind = e.backup_kind), e.floor_id !== void 0 && (t.floor_id = e.floor_id), this.hass.callWS(t);
 	}
 	async importBackup(e) {
 		let t = {
-			type: `${aW}/import_backup`,
+			type: `${oW}/import_backup`,
 			backup: e.backup
 		};
 		return e.mode !== void 0 && (t.mode = e.mode), e.conflict_strategy !== void 0 && (t.conflict_strategy = e.conflict_strategy), e.dry_run !== void 0 && (t.dry_run = e.dry_run), this.hass.callWS(t);
@@ -50452,7 +50485,7 @@ var aW = "flower_management", oW = class {
 			return r === i ? t.friendly_name.localeCompare(n.friendly_name) : r - i;
 		});
 	}
-}, sW = ":host{width:100%;height:calc(100vh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));height:calc(100dvh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-emerald:#2e7d4f;--fm-emerald-soft:#2e7d4f1f;--fm-emerald-contrast:#fff;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e7d4f;--fm-status-ok-bg:#2e7d4f1f;--fm-status-due:#b86e00;--fm-status-due-bg:#b86e0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-emerald:#4caf76;--fm-emerald-soft:#4caf7629;--fm-emerald-contrast:#0d1510;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4caf76;--fm-status-ok-bg:#4caf7629;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root[data-theme=light][data-palette=emerald]{--fm-bg:#f4f6f4;--fm-surface:#fff;--fm-surface-elevated:#eef2ee;--fm-text:#1b241d;--fm-text-muted:#5c6b5f;--fm-divider:#1b241d1f}.fm-root[data-theme=dark][data-palette=emerald]{--fm-bg:#111614;--fm-surface:#1a211e;--fm-surface-elevated:#232d28;--fm-text:#ebf2ec;--fm-text-muted:#9fb0a3;--fm-divider:#ebf2ec24}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-load-error{border-style:solid;border-color:var(--fm-status-overdue-bg);flex-direction:column;align-items:center;gap:10px;max-width:420px;margin:32px auto;display:flex}.fm-load-error-title{color:var(--fm-text);margin:0;font-size:15px;font-weight:600}.fm-load-error-detail{color:var(--fm-status-overdue);margin:0;font-size:13px}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-root *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--fm-text-muted) 40%, transparent) transparent}.fm-root ::-webkit-scrollbar{width:6px;height:6px}.fm-root ::-webkit-scrollbar-track{background:0 0}.fm-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--fm-text-muted) 38%, transparent);border-radius:999px}.fm-root ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--fm-emerald) 65%, var(--fm-text-muted))}.fm-root ::-webkit-scrollbar-corner{background:0 0;display:none}.fm-root ::-webkit-scrollbar-button{background:0 0;display:none}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);min-height:52px;box-shadow:var(--fm-shadow);z-index:40;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;display:flex;position:relative;overflow:visible}.fm-topbar-left,.fm-topbar-right{flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;display:flex}.fm-topbar-left{flex:auto}.fm-topbar-right{flex:none}.fm-brand{letter-spacing:-.01em;white-space:nowrap;flex-shrink:0;align-items:center;gap:7px;font-size:14px;font-weight:650;display:inline-flex}.fm-brand-title{white-space:nowrap}@media (width<=1020px){.fm-brand-title{display:none}}.fm-menu-btn{width:34px;height:34px;color:var(--fm-text);cursor:pointer;background:0 0;border:none;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;margin-left:-4px;padding:0;transition:background .15s;display:inline-flex}.fm-menu-btn:hover{background:var(--fm-surface-elevated)}.fm-menu-btn:active{background:var(--fm-divider)}.fm-brand-icon{color:var(--fm-emerald);flex-shrink:0;align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:600}@media (width<=1120px){.fm-dev-badge{display:none}}@media (width<=900px){.fm-topbar{gap:6px;padding:6px 10px}.fm-topbar-left,.fm-topbar-right{gap:5px}.fm-tab{gap:4px;padding:5px 7px;font-size:12px}.fm-floor-trigger{max-width:150px;padding:5px 8px;font-size:12px}.fm-due-pill{padding:4px 8px;font-size:11px}}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-shrink:0;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:5px;padding:5px 10px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-tab-badge{background:var(--fm-status-due-bg);min-width:18px;height:18px;color:var(--fm-status-due);border-radius:999px;justify-content:center;align-items:center;padding:0 5px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-tab-badge-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-tab[aria-selected=true] .fm-tab-badge{color:#fff;background:#ffffff3d}.fm-due-pill{white-space:nowrap;cursor:pointer;border:1px solid #0000;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:650;transition:opacity .15s,border-color .15s;display:inline-flex}.fm-due-pill:hover{opacity:.9}.fm-due-pill-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-due-pill-due_soon{background:var(--fm-status-due-bg);color:var(--fm-status-due);border-color:var(--fm-status-due-bg)}.fm-due-pill-count,.fm-bottom-nav{display:none}.fm-editor-host{flex-direction:column;flex:auto;min-height:0;display:flex;position:relative;overflow:hidden}.fm-starter-card{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:25;border-radius:12px;flex-direction:column;gap:8px;width:248px;max-width:calc(100% - 32px);padding:12px 14px;display:flex;position:absolute;bottom:70px;left:16px;box-shadow:0 10px 24px #00000024,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-starter-card{box-shadow:0 12px 28px #00000073,0 2px 6px #0000004d}.fm-starter-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-starter-heading{align-items:center;gap:8px;display:inline-flex}.fm-starter-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-starter-progress{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}.fm-starter-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-starter-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-starter-list{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}.fm-starter-step{color:var(--fm-text);align-items:center;gap:8px;font-size:12.5px;display:flex}.fm-starter-step-icon{width:18px;height:18px;color:var(--fm-text-muted);background:var(--fm-surface-elevated);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-starter-step-done .fm-starter-step-icon{color:var(--fm-emerald-contrast);background:var(--fm-emerald)}.fm-starter-step-done .fm-starter-step-label{color:var(--fm-text-muted);text-decoration:line-through}@media (width<=767px){.fm-desktop-only{display:none!important}.fm-topbar{grid-template-columns:minmax(36px,1fr) auto minmax(36px,1fr);align-items:center;gap:8px;min-height:48px;padding:6px 10px;display:grid}.fm-topbar-left{flex:initial;justify-content:flex-start}.fm-topbar-right{display:contents}.fm-floor-switcher{grid-column:2;justify-self:center}.fm-floor-trigger{max-width:180px;padding:5px 10px;font-size:13px}.fm-due-pill{grid-column:3;justify-self:end;padding:5px 9px;font-size:12px}.fm-due-pill-text{display:none}.fm-due-pill-count{display:inline}.fm-bottom-nav{background:var(--fm-surface);border-top:1px solid var(--fm-divider);padding:6px 8px calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:35;flex-shrink:0;grid-template-columns:repeat(3,1fr);display:grid}.fm-bottom-tab{min-height:44px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:10px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px 8px;font-size:11px;font-weight:600;transition:color .15s,background .15s;display:flex}.fm-bottom-tab[aria-selected=true]{color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-bottom-tab-icon{justify-content:center;align-items:center;display:inline-flex;position:relative}.fm-bottom-badge{text-align:center;background:var(--fm-status-due);color:#111614;border-radius:999px;min-width:16px;height:16px;padding:0 4px;font-size:10px;font-weight:700;line-height:16px;position:absolute;top:-4px;right:-10px}.fm-bottom-badge-overdue{background:var(--fm-status-overdue);color:#fff}.fm-starter-card{width:auto;max-width:none;bottom:62px;left:10px;right:10px}}.fm-floor-switcher{flex-shrink:0;align-items:center;display:inline-flex;position:relative}.fm-floor-trigger{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);max-width:210px;color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:5px 10px;font-size:13px;font-weight:550;transition:border-color .15s,background .15s;display:inline-flex}.fm-floor-trigger:hover,.fm-floor-trigger[aria-expanded=true]{border-color:var(--fm-emerald)}.fm-floor-trigger-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-floor-trigger-label{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .15s}.fm-floor-chevron-open{transform:rotate(180deg)}.fm-floor-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:60;border-radius:12px;flex-direction:column;gap:2px;min-width:256px;max-width:min(320px,100vw - 24px);padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 12px 28px #0000002e,0 2px 6px #00000014}.fm-root[data-theme=dark] .fm-floor-popover{box-shadow:0 14px 32px #00000080,0 2px 8px #00000059}.fm-floor-list{flex-direction:column;gap:2px;max-height:280px;display:flex;overflow-y:auto}.fm-floor-item{border-radius:8px;align-items:center;gap:2px;padding-right:4px;display:flex}.fm-floor-item:hover{background:var(--fm-surface-elevated)}.fm-floor-item-active{background:var(--fm-emerald-soft)}.fm-floor-option{min-width:0;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:8px;flex:auto;align-items:center;gap:8px;padding:7px 8px;font-size:13px;font-weight:500;display:flex}.fm-floor-option:hover{background:var(--fm-surface-elevated)}.fm-floor-item .fm-floor-option:hover{background:0 0}.fm-floor-option-active,.fm-floor-item-active .fm-floor-option{color:var(--fm-emerald);font-weight:600}.fm-floor-option-active{background:var(--fm-emerald-soft)}.fm-floor-check{width:16px;height:16px;color:var(--fm-emerald);flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-floor-option-name{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-item-actions{flex-shrink:0;align-items:center;gap:2px;display:inline-flex}.fm-floor-action-btn{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:background .12s,color .12s;display:inline-flex}.fm-floor-action-btn:hover:not(:disabled){background:var(--fm-divider);color:var(--fm-text)}.fm-floor-action-danger:hover:not(:disabled){background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-floor-action-btn:disabled{opacity:.35;cursor:not-allowed}.fm-floor-inline-edit{align-items:center;gap:4px;padding:4px;display:flex}.fm-floor-rename-input{flex:auto;min-width:0;padding:5px 8px;font-size:13px}.fm-floor-confirm-delete{background:var(--fm-status-overdue-bg);border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-floor-confirm-text{color:var(--fm-status-overdue);white-space:nowrap;font-size:12px;font-weight:600}.fm-floor-confirm-actions{flex-shrink:0;align-items:center;gap:4px;display:inline-flex}.fm-floor-confirm-btn{padding:4px 8px;font-size:11px;font-weight:600}.fm-floor-popover-divider{background:var(--fm-divider);height:1px;margin:4px}.fm-floor-add-btn{width:100%;color:var(--fm-emerald);cursor:pointer;background:0 0;border:none;border-radius:8px;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:600;transition:background .12s;display:flex}.fm-floor-add-btn:hover{background:var(--fm-emerald-soft)}@media (width<=767px){.fm-floor-popover{min-width:0;max-width:none;position:fixed;top:52px;left:12px;right:12px}}.fm-lang-btn{white-space:nowrap;padding:5px 7px;font-size:11px;font-weight:650}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-emerald)}.fm-btn-primary{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-careview{align-items:center;padding:20px 20px 32px;overflow-y:auto}.fm-careview-shell{grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:20px;width:100%;max-width:1120px;display:grid}.fm-careview-sidebar{flex-direction:column;gap:16px;display:flex;position:sticky;top:0}.fm-care-forecast-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-forecast-header{align-items:center;gap:8px;display:flex}.fm-care-forecast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-forecast-header h2{color:var(--fm-text);margin:0;font-size:14.5px;font-weight:700}.fm-care-forecast-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;display:grid}.fm-care-forecast-day{color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;transition:background .14s,border-color .14s;display:flex}.fm-care-forecast-day:hover{background:var(--fm-surface-elevated)}.fm-care-forecast-day.is-today{background:var(--fm-emerald-soft);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-care-forecast-day.is-selected{border-color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-care-forecast-label{color:var(--fm-text-muted);white-space:nowrap;font-size:11px;font-weight:600}.fm-care-forecast-day.is-today .fm-care-forecast-label,.fm-care-forecast-day.is-selected .fm-care-forecast-label{color:var(--fm-emerald)}.fm-care-forecast-dots{min-height:14px;color:var(--fm-emerald);flex-direction:row;justify-content:center;align-items:center;gap:2px;display:inline-flex}.fm-care-forecast-dots.is-empty{color:var(--fm-text-muted)}.fm-care-forecast-empty-dot{background:var(--fm-divider);border-radius:50%;width:5px;height:5px}.fm-care-forecast-preview{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:10px;display:flex}.fm-care-forecast-preview-head{color:var(--fm-text);justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;display:flex}.fm-care-forecast-preview-count{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-care-forecast-preview-empty{color:var(--fm-text-muted);margin:0;font-size:12px}.fm-care-forecast-preview-list{flex-direction:column;gap:4px;max-height:220px;margin:0;padding:0;list-style:none;display:flex;overflow-y:auto}.fm-care-forecast-preview-item{background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;border-radius:8px;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;display:flex}.fm-care-forecast-preview-item:hover{background:var(--fm-emerald-soft)}.fm-care-forecast-preview-name{font-size:12.5px;font-weight:650}.fm-care-forecast-preview-species{color:var(--fm-text-muted);font-size:11px}.fm-careview-main{flex-direction:column;gap:16px;min-width:0;display:flex}.fm-careview-header{justify-content:space-between;align-items:flex-end;gap:12px;display:flex}.fm-careview-header h1{color:var(--fm-text);margin:0 0 2px;font-size:22px;font-weight:700}.fm-careview-header p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-care-autowatered{background:var(--fm-surface);border:1px solid color-mix(in srgb, var(--fm-emerald) 30%, var(--fm-divider));border-radius:12px;overflow:hidden}.fm-care-autowatered-toggle{background:var(--fm-emerald-soft);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;font-size:13px;font-weight:600;transition:filter .14s;display:flex}.fm-care-autowatered-toggle:hover{filter:brightness(.98)}.fm-care-autowatered-title{align-items:center;gap:7px;min-width:0;display:inline-flex}.fm-care-autowatered-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-autowatered-chevron{color:var(--fm-text-muted);flex-shrink:0}.fm-care-autowatered-list{border-top:1px solid var(--fm-divider);margin:0;padding:0;list-style:none}.fm-care-autowatered-row{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;display:flex}.fm-care-autowatered-row:last-child{border-bottom:none}.fm-care-autowatered-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex-direction:column;flex:auto;gap:2px;padding:0;display:flex}.fm-care-autowatered-row-main:hover .fm-care-autowatered-name{color:var(--fm-emerald)}.fm-care-autowatered-name{color:var(--fm-text);font-size:13.5px;font-weight:600;transition:color .14s}.fm-care-autowatered-meta{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;font-size:12px;display:flex}.fm-care-autowatered-undo{flex-shrink:0}.fm-careview-empty{background:var(--fm-surface);border:1px solid var(--fm-divider);text-align:center;border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:44px 24px;display:flex}.fm-careview-empty-icon{color:var(--fm-emerald)}.fm-careview-empty h2{color:var(--fm-text);margin:0;font-size:17px;font-weight:650}.fm-careview-empty p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-groups{flex-direction:column;gap:14px;display:flex}.fm-careview-group{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;overflow:hidden}.fm-careview-group-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;display:flex}.fm-careview-group-title-wrap{align-items:center;gap:7px;min-width:0;display:flex}.fm-careview-group-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-careview-group-title{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;margin:0;font-size:14.5px;font-weight:700;overflow:hidden}.fm-careview-group-sub{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;overflow:hidden}.fm-careview-group-floor{color:var(--fm-text-muted);background:var(--fm-surface-elevated);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 8px;font-size:11.5px;font-weight:600}.fm-careview-list{margin:0;padding:0;list-style:none}.fm-careview-row{border-bottom:1px solid var(--fm-divider);align-items:center;gap:12px;padding:12px 16px;display:flex}.fm-careview-row:last-child{border-bottom:none}.fm-careview-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex:auto;align-items:center;gap:12px;padding:0;display:flex}.fm-careview-row-main:hover .fm-careview-row-title{color:var(--fm-emerald)}.fm-careview-thumb{background:var(--fm-emerald-soft);width:44px;height:44px;color:var(--fm-emerald);border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-careview-thumb-img{object-fit:cover;width:100%;height:100%;display:block}.fm-careview-row-body{flex-direction:column;gap:4px;min-width:0;display:flex}.fm-careview-row-title-line{flex-wrap:wrap;align-items:baseline;gap:5px;min-width:0;display:flex}.fm-careview-row-title{color:var(--fm-text);font-size:14px;font-weight:650;transition:color .14s}.fm-careview-row-species{color:var(--fm-text-muted);font-size:12px}.fm-careview-row-meta{flex-wrap:wrap;align-items:center;gap:6px 8px;display:flex}.fm-careview-row-hint{color:var(--fm-text-muted);font-size:12px}.fm-careview-group-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-batch-btn{white-space:nowrap;color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 40%, var(--fm-divider));background:var(--fm-emerald-soft);border-radius:8px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-careview-batch-btn:hover:not(:disabled){border-color:var(--fm-emerald)}.fm-careview-row-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-action-label-mobile{display:none}.fm-careview-snooze-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-snoozed{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider)}.fm-careview-water-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 13px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-careview-water-btn:disabled,.fm-careview-snooze-btn:disabled,.fm-careview-batch-btn:disabled{opacity:.65;cursor:wait}.fm-careview-toast{z-index:40;background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text);border-radius:12px;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 14px;font-size:13px;display:flex;position:fixed;bottom:24px;left:50%;transform:translate(-50%);box-shadow:0 10px 28px #0000002e}.fm-careview-toast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-careview-toast-msg{font-weight:550}.fm-careview-toast-undo{background:var(--fm-emerald-soft);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border:none;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700}.fm-careview-toast-undo:hover:not(:disabled){filter:brightness(.96)}.fm-careview-toast-close{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:4px;display:inline-flex}.fm-careview-toast-close:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}@media (width<=767px){.fm-careview{padding:14px 12px 24px}.fm-careview-shell{grid-template-columns:minmax(0,1fr);gap:16px}.fm-careview-sidebar{position:static}.fm-careview-header h1{font-size:20px}.fm-careview-group-header{flex-wrap:wrap;padding:10px 12px}.fm-careview-row{flex-wrap:nowrap;align-items:center;gap:10px;padding:10px 12px;position:relative}.fm-care-autowatered-toggle{padding:9px 12px}.fm-care-autowatered-row{padding:8px 12px}.fm-careview-row-main{flex:auto;gap:10px;min-width:0;overflow:hidden}.fm-careview-row-body{flex:auto;min-width:0;overflow:hidden}.fm-careview-row-title-line,.fm-careview-row-meta{white-space:nowrap;flex-wrap:nowrap;overflow:hidden}.fm-careview-row-title{flex-shrink:0}.fm-careview-row-species,.fm-careview-row-hint{white-space:nowrap}.fm-careview-row-actions{z-index:1;background:var(--fm-surface);justify-content:flex-end;align-items:center;gap:6px;width:auto;padding-left:6px;position:absolute;top:0;bottom:0;right:12px}.fm-careview-row-actions:before{content:\"\";background:linear-gradient(to right, transparent, var(--fm-surface));pointer-events:none;width:20px;position:absolute;top:0;bottom:0;left:-20px}.fm-careview-thumb{width:40px;height:40px}.fm-careview-snooze-btn,.fm-careview-task-btn,.fm-careview-water-btn{gap:4px;padding:7px 9px;font-size:11.5px}.fm-careview-action-label-desktop{display:none}.fm-careview-action-label-mobile{display:inline}.fm-careview-toast{bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));padding:9px 12px;font-size:12.5px}}.fm-care-filter-row{flex-wrap:wrap;align-items:center;gap:8px 12px;display:flex}.fm-care-filter-selector{display:inline-flex;position:relative}.fm-care-filter-trigger{border:1px solid var(--fm-divider);background:var(--fm-surface);min-height:36px;color:var(--fm-text);cursor:pointer;white-space:nowrap;box-shadow:var(--fm-shadow);border-radius:12px;align-items:center;gap:8px;padding:6px 12px 6px 13px;font-size:13px;font-weight:650;transition:border-color .14s,background .14s,color .14s;display:inline-flex}.fm-care-filter-trigger:hover{border-color:var(--fm-emerald)}.fm-care-filter-trigger:focus-visible{outline:2px solid var(--fm-emerald);outline-offset:2px}.fm-care-filter-trigger.is-mass-ai{border-color:var(--fm-ai-border);background:var(--fm-surface)}.fm-care-filter-trigger.is-mass-ai:hover{border-color:var(--fm-ai-accent-solid);background:color-mix(in srgb, var(--fm-ai-soft) 55%, var(--fm-surface))}.fm-care-filter-trigger.is-mass-ai:focus-visible{outline-color:var(--fm-ai-accent-solid)}.fm-care-filter-trigger.is-quarantine{border-color:color-mix(in srgb, #9333ea 45%, var(--fm-divider))}.fm-root[data-theme=dark] .fm-care-filter-trigger.is-quarantine{border-color:color-mix(in srgb, #a855f7 50%, var(--fm-divider))}.fm-care-filter-trigger-label{line-height:1.2}.fm-care-filter-sparkles{color:var(--fm-ai-accent);flex-shrink:0}.fm-care-filter-count{background:var(--fm-surface-elevated);min-width:22px;height:20px;color:var(--fm-text-muted);font-variant-numeric:tabular-nums;border-radius:999px;justify-content:center;align-items:center;padding:0 7px;font-size:11.5px;font-weight:700;display:inline-flex}.fm-care-filter-trigger.is-mass-ai .fm-care-filter-count{background:var(--fm-ai-soft);color:var(--fm-ai-accent)}.fm-care-filter-trigger.is-quarantine .fm-care-filter-count{color:#7e22ce;background:#9333ea24}.fm-root[data-theme=dark] .fm-care-filter-trigger.is-quarantine .fm-care-filter-count{color:#d8b4fe;background:#a855f738}.fm-care-filter-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .14s}.fm-care-filter-trigger.is-open .fm-care-filter-chevron{transform:rotate(180deg)}.fm-care-filter-dot{background:var(--fm-text-muted);border-radius:50%;flex-shrink:0;width:8px;height:8px}.fm-care-filter-dot.is-all-due{background:var(--fm-emerald)}.fm-care-filter-dot.is-overdue{background:var(--fm-status-overdue)}.fm-care-filter-dot.is-due-soon{background:var(--fm-status-due)}.fm-care-filter-dot.is-ok{background:var(--fm-status-ok)}.fm-care-filter-dot.is-snoozed{background:var(--fm-text-muted)}.fm-care-filter-dot.is-quarantine{background:#9333ea}.fm-root[data-theme=dark] .fm-care-filter-dot.is-quarantine{background:#c084fc}.fm-care-filter-dot.is-unknown{background:var(--fm-status-unknown)}.fm-care-filter-menu{z-index:35;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:14px;flex-direction:column;gap:2px;min-width:240px;max-width:min(320px,100vw - 24px);padding:6px;display:flex;position:absolute;top:calc(100% + 6px);left:0;box-shadow:0 14px 32px #00000029,0 3px 10px #00000014}.fm-root[data-theme=dark] .fm-care-filter-menu{box-shadow:0 16px 36px #0000007a,0 4px 12px #0000004d}.fm-care-filter-option{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;font-size:13px;font-weight:550;transition:background .12s,color .12s;display:flex}.fm-care-filter-option:hover,.fm-care-filter-option:focus-visible{background:var(--fm-surface-elevated);outline:none}.fm-care-filter-option.is-selected{background:var(--fm-emerald-soft);color:var(--fm-emerald);font-weight:650}.fm-care-filter-option.is-quarantine.is-selected{color:#7e22ce;background:#9333ea24}.fm-root[data-theme=dark] .fm-care-filter-option.is-quarantine.is-selected{color:#d8b4fe;background:#a855f733}.fm-care-filter-option.is-mass-ai{color:var(--fm-ai-accent);font-weight:650}.fm-care-filter-option.is-mass-ai:hover,.fm-care-filter-option.is-mass-ai:focus-visible{background:var(--fm-ai-soft-hover)}.fm-care-filter-option.is-mass-ai.is-selected{background:var(--fm-ai-soft);color:var(--fm-ai-accent)}.fm-care-filter-option-leading{align-items:center;gap:9px;min-width:0;display:inline-flex}.fm-care-filter-option-label{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.fm-care-filter-option-trailing{flex-shrink:0;align-items:center;gap:6px;display:inline-flex}.fm-care-filter-option-count{font-variant-numeric:tabular-nums;color:var(--fm-text-muted);font-size:12px;font-weight:650}.fm-care-filter-option.is-selected .fm-care-filter-option-count{color:inherit}.fm-care-filter-option.is-mass-ai .fm-care-filter-option-count{background:var(--fm-ai-soft);color:var(--fm-ai-accent);border-radius:999px;padding:1px 7px}.fm-care-filter-check{justify-content:center;align-items:center;width:14px;height:14px;display:inline-flex}.fm-care-filter-divider{background:var(--fm-divider);height:1px;margin:4px 6px}.fm-care-filter-hint{color:var(--fm-text-muted);font-size:13px;line-height:1.35}@media (width<=767px){.fm-care-filter-row{gap:6px 10px}.fm-care-filter-hint{flex-basis:100%;font-size:12px}}.fm-careview-groups.has-mass-ai-bar{padding-bottom:92px}.fm-mass-ai-group-header{gap:12px}.fm-mass-ai-group-title-wrap{flex-wrap:wrap;flex:auto;min-width:0}.fm-mass-ai-group-count{color:var(--fm-text-muted);white-space:nowrap;font-size:12.5px;font-weight:500}.fm-mass-ai-group-right{flex-shrink:0;align-items:center;gap:10px;display:inline-flex}.fm-mass-ai-checkbox-hit{cursor:pointer;flex-shrink:0;justify-content:center;align-items:center;width:20px;height:20px;display:inline-flex;position:relative}.fm-mass-ai-checkbox-native{opacity:0;cursor:pointer;width:32px;height:32px;margin:0;position:absolute;inset:-6px}.fm-mass-ai-checkbox{border:1.5px solid color-mix(in srgb, var(--fm-text-muted) 42%, var(--fm-divider));background:var(--fm-surface);width:20px;height:20px;color:var(--fm-emerald-contrast);pointer-events:none;border-radius:6px;justify-content:center;align-items:center;transition:background .12s,border-color .12s;display:inline-flex}.fm-mass-ai-checkbox.is-checked,.fm-mass-ai-checkbox.is-indeterminate{background:var(--fm-emerald);border-color:var(--fm-emerald)}.fm-mass-ai-checkbox-native:focus-visible+.fm-mass-ai-checkbox{outline:2px solid var(--fm-emerald);outline-offset:2px}.fm-mass-ai-row{padding:0;transition:background .12s}.fm-mass-ai-row:hover{background:color-mix(in srgb, var(--fm-surface-elevated) 55%, var(--fm-surface))}.fm-mass-ai-row.is-selected{background:color-mix(in srgb, var(--fm-emerald-soft) 42%, var(--fm-surface))}.fm-mass-ai-row.is-selected:hover{background:color-mix(in srgb, var(--fm-emerald-soft) 62%, var(--fm-surface))}.fm-mass-ai-row-btn{width:100%;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;align-items:center;gap:12px;padding:12px 16px;display:flex}.fm-mass-ai-row-btn:focus-visible{outline:2px solid var(--fm-emerald);outline-offset:-2px}.fm-mass-ai-row-body{flex:auto;min-width:0}.fm-mass-ai-row-check-wrap{flex-shrink:0;justify-content:center;align-items:center;width:20px;height:20px;margin-left:auto;display:inline-flex}.fm-mass-ai-photo-indicator{color:var(--fm-text-muted);white-space:nowrap;font-size:12px}.fm-mass-ai-photo-indicator.no-photo{color:var(--fm-text-muted);opacity:.85}.fm-mass-ai-bar{z-index:42;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:16px;justify-content:space-between;align-items:center;gap:16px;width:min(560px,100vw - 32px);padding:11px 14px 11px 20px;display:flex;position:fixed;bottom:24px;left:50%;transform:translate(-50%);box-shadow:0 16px 36px #00000029,0 4px 12px #00000014}.fm-root[data-theme=dark] .fm-mass-ai-bar{box-shadow:0 18px 40px #00000085,0 6px 16px #00000057}.fm-mass-ai-bar-left{align-items:center;gap:16px;min-width:0;display:flex}.fm-mass-ai-bar-count{color:var(--fm-text);white-space:nowrap;font-size:14px;font-weight:700}.fm-mass-ai-bar-clear{color:var(--fm-text-muted);cursor:pointer;white-space:nowrap;background:0 0;border:none;border-radius:8px;padding:6px 8px;font-size:13px;font-weight:550;transition:color .12s,background .12s}.fm-mass-ai-bar-clear:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}.fm-mass-ai-bar-clear:focus-visible{outline:2px solid var(--fm-emerald);outline-offset:1px}.fm-mass-ai-bar-submit{background:var(--fm-ai-accent-solid);color:var(--fm-ai-accent-contrast);cursor:pointer;white-space:nowrap;border:none;border-radius:10px;flex-shrink:0;align-items:center;gap:7px;padding:9px 15px;font-size:13px;font-weight:650;transition:background .14s;display:inline-flex}.fm-mass-ai-bar-submit:hover{background:var(--fm-ai-accent-solid-hover)}.fm-mass-ai-bar-submit:focus-visible{outline:2px solid var(--fm-ai-accent-solid);outline-offset:2px}@media (width<=767px){.fm-careview-groups.has-mass-ai-bar{padding-bottom:calc(108px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}.fm-mass-ai-row{padding:0}.fm-mass-ai-row-btn{gap:10px;padding:10px 12px}.fm-mass-ai-row .fm-careview-row-meta{flex-wrap:wrap;row-gap:4px}.fm-mass-ai-group-header{flex-wrap:nowrap;align-items:center;gap:8px}.fm-mass-ai-group-title-wrap{flex-wrap:wrap;flex:auto;row-gap:2px;min-width:0}.fm-mass-ai-group-right{flex-shrink:0;gap:8px;margin-left:auto}.fm-mass-ai-group-right .fm-careview-group-floor{text-overflow:ellipsis;max-width:110px;overflow:hidden}.fm-mass-ai-bar{bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));border-radius:14px;gap:10px;width:calc(100vw - 20px);padding:10px 12px}.fm-mass-ai-bar-left{flex-direction:column;flex:auto;align-items:flex-start;gap:2px;min-width:0;overflow:hidden}.fm-mass-ai-bar-count,.fm-mass-ai-bar-clear{text-overflow:ellipsis;max-width:100%;overflow:hidden}.fm-mass-ai-bar-count{font-size:13px}.fm-mass-ai-bar-clear{padding:2px 0;font-size:12px}.fm-mass-ai-bar-submit{gap:6px;padding:9px 12px;font-size:12.5px}}@media (width<=480px){.fm-careview-groups.has-mass-ai-bar{padding-bottom:calc(148px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}.fm-mass-ai-bar{flex-direction:column;align-items:stretch;gap:8px}.fm-mass-ai-bar-left{flex-direction:row;justify-content:space-between;align-items:center;gap:10px}.fm-mass-ai-bar-submit{justify-content:center;width:100%}}.fm-care-health-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-health-header{align-items:center;gap:8px;display:flex}.fm-care-health-icon{flex-shrink:0}.fm-care-health-icon.is-warn{color:#d97706}.fm-care-health-icon.is-ok{color:var(--fm-emerald)}.fm-care-health-icon.is-muted{color:var(--fm-text-muted)}.fm-care-health-header h2{color:var(--fm-text);flex:auto;margin:0;font-size:14.5px;font-weight:700}.fm-care-health-count{font-variant-numeric:tabular-nums;color:#b45309;background:#f59e0b29;border-radius:999px;padding:2px 7px;font-size:11.5px;font-weight:700}[data-theme=dark] .fm-care-health-icon.is-warn,[data-theme=dark] .fm-care-health-count{color:#fbbf24}.fm-care-health-list{flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;display:flex}.fm-care-health-item{background:color-mix(in srgb, #f59e0b 9%, var(--fm-surface));border:1px solid color-mix(in srgb, #f59e0b 32%, var(--fm-divider));border-radius:12px;flex-direction:column;gap:6px;padding:11px 12px;display:flex}.fm-care-health-item.is-critical{background:color-mix(in srgb, #f59e0b 13%, var(--fm-surface));border-color:color-mix(in srgb, #d97706 48%, var(--fm-divider))}.fm-care-health-item-head{justify-content:space-between;align-items:flex-start;gap:6px;display:flex}.fm-care-health-item-title{text-align:left;cursor:pointer;color:#92400e;background:0 0;border:none;flex:auto;min-width:0;padding:0;font-size:13px;line-height:1.35}[data-theme=dark] .fm-care-health-item-title{color:#fde68a}.fm-care-health-item-title:hover .fm-care-health-plant-name{text-decoration:underline}.fm-care-health-plant-name{font-weight:700}.fm-care-health-plant-loc{opacity:.88;font-weight:500}.fm-care-health-floor{background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text-muted);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 7px;font-size:10.5px;font-weight:600}.fm-care-health-reason{color:#78350f;margin:0;font-size:12px;line-height:1.4}[data-theme=dark] .fm-care-health-reason{color:#fcd34d}.fm-care-health-cta{background:var(--fm-surface);border-color:color-mix(in srgb, #d97706 30%, var(--fm-divider));color:var(--fm-text);border-radius:8px;align-self:flex-start;align-items:center;gap:5px;margin-top:2px;padding:6px 11px;font-size:12px;font-weight:650;display:inline-flex}.fm-care-health-cta:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-care-health-toggle{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:6px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-care-health-toggle:hover{color:var(--fm-text);border-color:var(--fm-emerald)}.fm-care-health-empty{color:var(--fm-text-muted);margin:0;font-size:12.5px;line-height:1.45}.fm-drawer-placement-banner{background:color-mix(in srgb, #f59e0b 11%, var(--fm-surface));border:1px solid color-mix(in srgb, #f59e0b 36%, var(--fm-divider));color:#78350f;border-radius:10px;align-items:center;gap:7px;margin:0 16px 10px;padding:7px 10px;font-size:12px;line-height:1.35;display:flex}.fm-drawer-placement-banner.is-critical{background:color-mix(in srgb, #f59e0b 15%, var(--fm-surface));border-color:color-mix(in srgb, #d97706 52%, var(--fm-divider))}[data-theme=dark] .fm-drawer-placement-banner{color:#fde68a}.fm-drawer-placement-banner-icon{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-drawer-placement-banner-icon{color:#fbbf24}.fm-drawer-placement-banner-text{flex:auto;min-width:0;font-weight:550}.fm-drawer-placement-banner-cta{border:1px solid color-mix(in srgb, #d97706 38%, var(--fm-divider));background:var(--fm-surface);color:var(--fm-text);cursor:pointer;white-space:nowrap;border-radius:7px;flex-shrink:0;align-items:center;gap:4px;padding:4px 8px;font-size:11.5px;font-weight:650;display:inline-flex}.fm-drawer-placement-banner-cta:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-sunlight-card .fm-drawer-section-header{flex-wrap:wrap}.fm-sunlight-header-actions{flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;display:inline-flex}.fm-spot-finder-shortcut{color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 38%, var(--fm-divider));background:var(--fm-emerald-soft)}.fm-spot-finder-shortcut:hover{border-color:var(--fm-emerald)}.fm-spot-match-badge{font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px;align-items:center;padding:2px 8px;font-size:11px;font-weight:700;display:inline-flex}.fm-spot-match-great{background:var(--fm-emerald-soft);color:var(--fm-emerald);border:1px solid color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-spot-match-good{color:#15803d;background:#16a34a1f;border:1px solid #16a34a4d}.fm-spot-match-fair{color:#b45309;background:#f59e0b26;border:1px solid #f59e0b5c}.fm-spot-match-poor{color:#b91c1c;background:#ef444421;border:1px solid #ef444457}[data-theme=dark] .fm-spot-match-good{color:#86efac}[data-theme=dark] .fm-spot-match-fair{color:#fbbf24}[data-theme=dark] .fm-spot-match-poor{color:#fca5a5}@media (width<=767px){.fm-drawer-placement-banner{flex-wrap:wrap;margin:0 12px 8px}}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-rail{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;align-items:center;gap:6px;width:64px;max-height:calc(100% - 88px);padding:8px 6px;display:flex;position:absolute;top:16px;left:16px;overflow:hidden auto;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-editor-rail,.fm-root[data-theme=dark] .fm-editor-subpill,.fm-root[data-theme=dark] .fm-exact-room-popover,.fm-root[data-theme=dark] .fm-canvas-pill,.fm-root[data-theme=dark] .fm-furniture-catalog-bar{box-shadow:0 10px 28px #00000070,0 2px 6px #00000047}.fm-rail-group{flex-direction:column;align-items:center;gap:4px;width:100%;display:flex}.fm-rail-group-label{letter-spacing:.01em;color:var(--fm-text-muted);text-overflow:ellipsis;white-space:nowrap;-webkit-user-select:none;user-select:none;max-width:100%;padding:1px 0 2px;font-size:9.5px;font-weight:600;line-height:1.2;overflow:hidden}.fm-rail-divider{background:var(--fm-divider);flex-shrink:0;width:28px;height:1px}.fm-rail-btn{width:38px;height:38px;color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-rail-btn:hover{background:var(--fm-surface-elevated)}.fm-rail-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:var(--fm-emerald)}.fm-rail-btn-label{display:none}.fm-editor-subpill-anchor{z-index:21;pointer-events:none;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 108px);display:flex;position:absolute;top:16px;left:92px}.fm-editor-subpill-anchor>*{pointer-events:auto}.fm-room-subpill-wrap{flex-direction:column;align-items:flex-start;gap:8px;display:flex;position:relative}.fm-editor-subpill{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:4px;max-width:100%;padding:4px;display:inline-flex;overflow-x:auto;box-shadow:0 8px 22px #0000001f,0 2px 6px #0000000f}.fm-subpill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:18px;margin:0 2px}.fm-subpill-btn{height:30px;color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:8px;flex-shrink:0;align-items:center;gap:5px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-subpill-btn:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-subpill-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-exact-room-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:248px;max-width:calc(100vw - 32px);padding:12px;display:flex;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-exact-room-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-exact-room-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-exact-room-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-exact-room-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-live-length-floating{z-index:22;pointer-events:none;position:absolute;top:14px;left:50%;transform:translate(-50%)}.fm-live-length-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;display:inline-block;box-shadow:0 6px 18px #0000002e}.fm-canvas-pill{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:3px;padding:4px 6px;display:inline-flex;position:absolute;bottom:16px;left:16px;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-canvas-pill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:20px;margin:0 3px}.fm-canvas-pill-zoom{align-items:center;gap:2px;display:inline-flex}.fm-canvas-pill-btn{height:32px;color:var(--fm-text);cursor:pointer;white-space:nowrap;background:0 0;border:1px solid #0000;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-canvas-pill-icon{width:32px;padding:0}.fm-canvas-pill-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-canvas-pill-btn:disabled{opacity:.38;cursor:default}.fm-canvas-pill-snap.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;font-variant-numeric:tabular-nums;min-width:40px;font-size:12px;font-weight:600}@media (width<=767px){.fm-editor-rail{scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-direction:row;align-items:center;gap:4px;width:auto;max-width:calc(100% - 16px);max-height:none;padding:5px 6px;inset:auto 8px 8px;overflow:auto hidden}.fm-editor-rail::-webkit-scrollbar{display:none}.fm-rail-group{flex-direction:row;flex-shrink:0;gap:4px;width:auto}.fm-rail-group-label{display:none}.fm-rail-divider{width:1px;height:22px;margin:0 2px}.fm-rail-btn{border-radius:9px;gap:5px;width:auto;height:34px;padding:0 10px}.fm-rail-btn svg{width:15px;height:15px}.fm-rail-btn-label{white-space:nowrap;font-size:12px;display:inline}.fm-editor-subpill-anchor{max-width:calc(100% - 16px);inset:auto 8px 64px}.fm-room-subpill-wrap{flex-direction:column-reverse;width:100%}.fm-exact-room-popover{width:100%;max-width:280px}.fm-canvas-pill{border-radius:10px;gap:2px;padding:3px 4px;top:10px;bottom:auto;left:10px}.fm-canvas-pill-btn{height:30px;padding:0 7px}.fm-canvas-pill-icon{width:30px;padding:0}.fm-canvas-pill-snap-label,.fm-canvas-pill-zoom{display:none}.fm-live-length-floating{top:52px}}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-compass-widget{z-index:19;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;transition:right .2s;display:flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}@media (width>=768px){.fm-canvas-wrap.is-inspector-open .fm-compass-widget{right:326px}}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=767px){.fm-compass-widget{gap:6px;padding:4px 6px;top:10px;right:10px}.fm-compass-dial{width:40px;height:40px}}.fm-visually-hidden{clip:rect(0, 0, 0, 0);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.fm-blueprint-layer.is-draggable{cursor:move}.fm-blueprint-image{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}.fm-blueprint-unlocked-outline{stroke:var(--fm-emerald);stroke-width:2px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}.fm-canvas-pill.is-popover-open{z-index:26}.fm-blueprint-pill-anchor{align-items:center;display:inline-flex;position:static}.fm-canvas-pill-blueprint{position:relative}.fm-canvas-pill-blueprint.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-blueprint-pill-dot{border:1px solid var(--fm-surface);border-radius:50%;width:6px;height:6px;position:absolute;top:4px;right:4px}.fm-blueprint-pill-dot.is-calibrated{background:var(--fm-emerald)}.fm-blueprint-pill-dot.is-uncalibrated{background:var(--fm-status-due-soon,#d97706)}.fm-blueprint-popover{z-index:26;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:288px;max-width:calc(100vw - 24px);padding:12px;display:flex;position:absolute;bottom:calc(100% + 8px);left:0;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-blueprint-popover-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-blueprint-popover-title-wrap{align-items:center;gap:6px;min-width:0;display:inline-flex}.fm-blueprint-popover-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-blueprint-badge{white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:700}.fm-blueprint-badge-warn{background:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 16%, transparent);color:var(--fm-status-due-soon,#d97706)}.fm-blueprint-popover-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;flex-shrink:0;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-blueprint-popover-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-blueprint-error{background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 12%, transparent);color:var(--fm-status-overdue,#dc2626);border-radius:8px;padding:6px 8px;font-size:11px;font-weight:500}.fm-blueprint-empty{flex-direction:column;gap:10px;display:flex}.fm-blueprint-hint{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-blueprint-upload-btn{justify-content:center;width:100%}.fm-blueprint-controls{flex-direction:column;gap:10px;display:flex}.fm-blueprint-quick-row{grid-template-columns:1fr 1fr auto;gap:6px;display:grid}.fm-blueprint-toggle-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:0;height:30px;color:var(--fm-text);cursor:pointer;white-space:nowrap;border-radius:8px;justify-content:center;align-items:center;gap:4px;padding:0 6px;font-size:11.5px;font-weight:600;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-blueprint-toggle-btn:hover{border-color:var(--fm-emerald)}.fm-blueprint-toggle-btn.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 40%, transparent)}.fm-blueprint-toggle-btn.is-unlocked{background:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 14%, transparent);color:var(--fm-status-due-soon,#d97706);border-color:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 38%, transparent)}.fm-blueprint-slider-field{flex-direction:column;gap:5px;display:flex}.fm-blueprint-slider-label{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;display:flex}.fm-blueprint-slider-value{font-variant-numeric:tabular-nums;color:var(--fm-text)}.fm-blueprint-slider{width:100%;accent-color:var(--fm-emerald);cursor:pointer}.fm-blueprint-drag-hint{color:var(--fm-emerald);margin:0;font-size:11px;line-height:1.35}.fm-blueprint-calibrate-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:32px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:6px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,border-color .14s;display:inline-flex}.fm-blueprint-calibrate-btn:hover:not(:disabled){border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-blueprint-calibrate-btn.is-attention:not(:disabled){border-color:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 45%, transparent)}.fm-blueprint-calibrate-btn:disabled{opacity:.55;cursor:not-allowed}.fm-blueprint-calibrate-dot{background:var(--fm-status-due-soon,#d97706);border-radius:50%;flex-shrink:0;width:6px;height:6px}.fm-blueprint-footer-row{border-top:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:6px;padding-top:8px;display:flex}.fm-blueprint-confirm-row{align-items:center;gap:6px;width:100%;display:flex}.fm-blueprint-confirm-text{color:var(--fm-text);margin-right:auto;font-size:11.5px;font-weight:600}.fm-blueprint-action-btn{border:1px solid var(--fm-divider);height:28px;color:var(--fm-text);cursor:pointer;background:0 0;border-radius:7px;flex:1;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-blueprint-action-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-blueprint-action-btn:disabled{opacity:.45;cursor:default}.fm-blueprint-danger-btn{color:var(--fm-status-overdue,#dc2626);border-color:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 30%, transparent)}.fm-blueprint-danger-btn:hover:not(:disabled){background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 10%, transparent)}.fm-starter-blueprint-btn{border:1px dashed color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider));background:var(--fm-emerald-soft);width:100%;height:30px;color:var(--fm-emerald);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:6px;margin-top:10px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,border-color .14s;display:inline-flex}.fm-starter-blueprint-btn:hover{border-color:var(--fm-emerald)}@media (width<=767px){.fm-blueprint-popover{width:272px;top:calc(100% + 8px);bottom:auto;left:0}}.fm-canvas-layers-disabled,.fm-canvas-layers-disabled *{pointer-events:none!important}.fm-cursor-calibrate{cursor:crosshair}.fm-cal-line-halo{stroke:var(--fm-surface);stroke-width:5px;stroke-linecap:round;opacity:.9}.fm-cal-line{stroke:var(--fm-emerald);stroke-width:2.5px;stroke-dasharray:6 4;stroke-linecap:round}.fm-cal-line.is-confirmed{stroke-dasharray:none}.fm-cal-crosshair{stroke:var(--fm-emerald);stroke-width:1.75px;stroke-linecap:round}.fm-cal-handle.is-draggable{cursor:grab}.fm-cal-handle.is-draggable:active{cursor:grabbing}.fm-cal-handle-ring{fill:var(--fm-surface);stroke:var(--fm-emerald);stroke-width:2.25px}.fm-cal-handle-core{fill:var(--fm-emerald)}.fm-cal-badge-bg{fill:var(--fm-emerald);stroke:var(--fm-surface);stroke-width:1.5px}.fm-cal-badge-text{fill:var(--fm-emerald-contrast);font-size:10px;font-weight:800}.fm-cal-pill-bg{fill:var(--fm-surface);stroke:var(--fm-emerald);stroke-width:1.25px}.fm-cal-pill-text{fill:var(--fm-text);font-variant-numeric:tabular-nums;font-size:11px;font-weight:700}.fm-calibration-bar{z-index:24;background:var(--fm-surface);border:1px solid color-mix(in srgb, var(--fm-emerald) 42%, var(--fm-divider));border-radius:12px;flex-direction:column;gap:6px;max-width:calc(100% - 32px);padding:7px 10px;display:flex;position:absolute;top:14px;left:50%;transform:translate(-50%);box-shadow:0 10px 26px #00000029,0 2px 6px #00000014}.fm-calibration-bar-main{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.fm-calibration-step-badge{background:var(--fm-emerald-soft);color:var(--fm-emerald);font-variant-numeric:tabular-nums;border-radius:999px;flex-shrink:0;align-items:center;gap:4px;padding:3px 8px;font-size:11px;font-weight:700;display:inline-flex}.fm-calibration-prompt{color:var(--fm-text);font-size:12.5px;font-weight:600}.fm-calibration-form{flex-wrap:wrap;align-items:center;gap:6px;display:inline-flex}.fm-calibration-input-wrap{align-items:center;gap:5px;display:inline-flex}.fm-calibration-input-label{color:var(--fm-text-muted);font-size:12px;font-weight:600}.fm-calibration-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:84px;height:30px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;appearance:textfield;border-radius:8px;padding:0 8px;font-size:13px;font-weight:600}.fm-calibration-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.fm-calibration-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.fm-calibration-input:focus{border-color:var(--fm-emerald);outline:none}.fm-calibration-unit{color:var(--fm-text-muted);font-size:12px;font-weight:600}.fm-calibration-apply-btn{height:30px;padding:0 11px;font-size:12px}.fm-calibration-actions{align-items:center;gap:4px;margin-left:auto;display:inline-flex}.fm-calibration-icon-btn{border:1px solid var(--fm-divider);width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border-radius:8px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-calibration-icon-btn:hover:not(:disabled){background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-calibration-icon-btn:disabled{opacity:.45;cursor:default}.fm-calibration-error{background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 12%, transparent);color:var(--fm-status-overdue,#dc2626);border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:500}@media (width<=767px){.fm-calibration-bar{max-width:none;padding:7px 9px;top:66px;left:10px;right:10px;transform:none}.fm-calibration-prompt{font-size:12px}.fm-calibration-input-label{display:none}}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px}.fm-flower-selected-ring{fill:none;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:4 3;opacity:.9}.fm-touch-hit{fill:#0000;stroke:none;pointer-events:all}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-furniture-catalog-bar{width:var(--fm-catalog-width,540px);background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:6px;max-width:100%;padding:8px 10px 14px;display:flex;position:relative;box-shadow:0 10px 26px #00000024,0 2px 6px #0000000f}.fm-furniture-catalog-bar.is-resizing{-webkit-user-select:none;user-select:none;border-color:var(--fm-emerald)}.fm-furniture-catalog-cats{flex-wrap:nowrap;gap:4px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-cats .fm-btn{white-space:nowrap;flex-shrink:0}.fm-furniture-catalog-items{gap:8px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-items.is-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));align-content:start;gap:8px;max-height:calc(100vh - 210px);padding-bottom:14px;padding-right:4px;display:grid;overflow:hidden auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;height:86px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;justify-content:center;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-resize-footer{pointer-events:none;align-items:center;gap:5px;display:inline-flex;position:absolute;bottom:3px;right:3px}.fm-catalog-size-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;line-height:1.4;box-shadow:0 2px 8px #0003}.fm-catalog-resize-handle{pointer-events:auto;width:22px;height:22px;color:var(--fm-text-muted);cursor:nwse-resize;touch-action:none;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:color .14s,background .14s;display:inline-flex}.fm-catalog-resize-handle:hover,.fm-furniture-catalog-bar.is-resizing .fm-catalog-resize-handle{color:var(--fm-emerald);background:var(--fm-surface-elevated)}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}@media (width<=767px){.fm-furniture-catalog-bar{width:100%;padding:8px 8px 6px}.fm-furniture-catalog-cats{margin-right:32px}.fm-furniture-catalog-items.is-grid{max-height:calc(100dvh - 260px);padding-bottom:4px}.fm-catalog-resize-footer{top:6px;bottom:auto;right:6px}.fm-catalog-resize-handle{cursor:ns-resize;width:26px;height:26px}.fm-catalog-resize-handle svg{transform:scaleY(-1)}}.fm-inspector{z-index:25;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;width:300px;max-width:calc(100% - 28px);display:flex;position:absolute;top:14px;bottom:14px;right:14px;overflow:hidden;box-shadow:0 12px 30px #00000029,0 2px 8px #00000014}.fm-root[data-theme=dark] .fm-inspector{box-shadow:0 14px 36px #00000080,0 2px 8px #00000052}.fm-inspector-topbar{border-bottom:1px solid var(--fm-divider);background:var(--fm-surface);flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 16px;display:flex}.fm-inspector-topbar-title{color:var(--fm-text);letter-spacing:.01em;font-size:13px;font-weight:700}.fm-inspector-close{width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .14s,color .14s;display:inline-flex}.fm-inspector-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-inspector-body{flex-direction:column;flex:auto;min-height:0;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-section:last-child{border-bottom:none}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}@media (width<=767px){.fm-inspector{z-index:28;border-bottom:none;border-left:none;border-right:none;border-radius:16px 16px 0 0;width:100%;max-width:none;height:50%;max-height:calc(100% - 56px);inset:auto 0 0;box-shadow:0 -10px 28px #00000038}}.fm-opening-status-wrap{align-items:center;gap:6px;display:inline-flex}.fm-opening-state-source{color:var(--fm-text-secondary);font-size:11px}.fm-drawer-backdrop{z-index:65;background:#00000061;justify-content:flex-end;animation:.18s ease-out fm-backdrop-fade-in;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-surface);width:clamp(360px,32vw,460px);max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;animation:.22s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-right;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000038}.fm-drawer-sheet-handle{display:none}@keyframes fm-backdrop-fade-in{0%{background-color:#0000}to{background-color:#00000061}}@keyframes fm-backdrop-fade-in-mobile{0%{background-color:#0000}to{background-color:#00000075}}@keyframes fm-drawer-slide-in-right{0%{transform:translate(28px)}to{transform:translate(0)}}@keyframes fm-drawer-slide-in-up{0%{transform:translateY(32px)}to{transform:translateY(0)}}.fm-drawer-sticky-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;gap:12px;padding:14px 16px 12px;display:flex}.fm-drawer-hero{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-shrink:0;width:100%;height:150px;position:relative;overflow:hidden}.fm-drawer-hero-photo-btn{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-drawer-hero-photo-btn:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-drawer-hero-photo-btn img{object-fit:cover;width:100%;height:100%;display:block}.fm-drawer-hero-expand{color:#fff;opacity:0;background:#0f14119e;border-radius:8px;justify-content:center;align-items:center;width:26px;height:26px;transition:opacity .15s;display:inline-flex;position:absolute;bottom:8px;left:8px}.fm-drawer-hero-photo-btn:hover .fm-drawer-hero-expand,.fm-drawer-hero-photo-btn:focus-visible .fm-drawer-hero-expand{opacity:1}.fm-drawer-hero-camera-btn{color:#fff;cursor:pointer;background:#0f1411ad;border:1px solid #ffffff47;border-radius:999px;justify-content:center;align-items:center;width:30px;height:30px;transition:background .15s;display:inline-flex;position:absolute;bottom:8px;right:8px}.fm-drawer-hero-camera-btn:hover:not(:disabled),.fm-drawer-hero-camera-btn:focus-visible{background:#0f1411e0;outline:none}.fm-drawer-hero-empty{border:1px dashed var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:12px;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:13px;font-weight:600;transition:border-color .15s,color .15s,background .15s;display:flex}.fm-drawer-hero-empty:hover:not(:disabled),.fm-drawer-hero-empty:focus-visible{border-color:var(--fm-primary);color:var(--fm-primary);background:var(--fm-emerald-soft);outline:none}.fm-drawer-close-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);width:30px;height:30px;color:var(--fm-text);cursor:pointer;z-index:2;border-radius:999px;justify-content:center;align-items:center;transition:background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-drawer-close-btn:hover,.fm-drawer-close-btn:focus-visible{background:var(--fm-surface-elevated);outline:none}.fm-drawer-close-btn.is-over-photo{color:#fff;background:#0f1411ad;border-color:#ffffff47}.fm-drawer-close-btn.is-over-photo:hover,.fm-drawer-close-btn.is-over-photo:focus-visible{background:#0f1411e0}.fm-drawer-identity{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-drawer-identity-top{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-name-group{flex:auto;align-items:center;gap:4px;min-width:0;display:flex}.fm-drawer-title{text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow:hidden}.fm-drawer-edit-btn{opacity:.72;flex-shrink:0;width:26px;height:26px}.fm-drawer-edit-btn:hover,.fm-drawer-edit-btn:focus-visible{opacity:1}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;margin:0;font-size:12.5px;display:flex}.fm-drawer-species{font-style:italic}.fm-drawer-actions{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-drawer-action-water{white-space:nowrap;border-radius:10px;flex:auto;justify-content:center;min-height:34px;padding:6px 9px;font-size:12.5px;font-weight:650}.fm-drawer-action-ai{white-space:nowrap;border-radius:10px;flex:none;min-height:34px;padding:6px 9px;font-size:12.5px}.fm-drawer-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:10px;align-items:center;gap:2px;width:100%;max-width:100%;padding:3px;display:flex;overflow-x:auto}.fm-drawer-tabs::-webkit-scrollbar{display:none}.fm-drawer-tab{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:7px;flex:1 0 auto;justify-content:center;align-items:center;padding:5px 7px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-drawer-tab:hover:not([aria-selected=true]):not(.fm-drawer-tab-active){color:var(--fm-text)}.fm-drawer-tab:focus-visible{outline:2px solid var(--fm-emerald);outline-offset:-2px}.fm-drawer-tab[aria-selected=true],.fm-drawer-tab-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-drawer-tab[aria-selected=true]:focus-visible,.fm-drawer-tab-active:focus-visible{outline:2px solid var(--fm-emerald-contrast);outline-offset:-3px}.fm-drawer-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--fm-bg);scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;flex:1;gap:14px;min-height:0;padding:14px 16px 28px;display:flex;overflow-y:auto}.fm-drawer-body::-webkit-scrollbar{width:6px}.fm-drawer-body::-webkit-scrollbar-track{background:0 0}.fm-drawer-body::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-drawer-climate-chip{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);color:var(--fm-text);font-variant-numeric:tabular-nums;border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-drawer-climate-item{align-items:center;gap:4px;display:inline-flex}.fm-drawer-setup-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-drawer-setup-actions{justify-content:flex-end;padding-top:4px;display:flex}@media (width<=767px){.fm-drawer-backdrop{background:#00000075;justify-content:center;align-items:flex-end;animation:.18s ease-out fm-backdrop-fade-in-mobile}.fm-drawer{border-left:0;border-top:1px solid var(--fm-divider);border-radius:18px 18px 0 0;width:100%;max-width:100%;height:92dvh;max-height:92dvh;animation:.24s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-up;box-shadow:0 -10px 36px #00000047}.fm-drawer-sheet-handle{background:var(--fm-divider);border-radius:999px;flex-shrink:0;width:38px;height:4px;margin:8px auto 2px;display:block}.fm-drawer-sticky-header{gap:10px;padding:0 14px 10px}.fm-drawer-hero{height:136px}.fm-drawer-body{padding:12px 14px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));gap:12px}}@media (prefers-reduced-motion:reduce){.fm-drawer-backdrop,.fm-drawer{animation:none}}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{color:var(--fm-text);margin:0;font-size:13.5px;font-weight:650}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;gap:6px;max-height:264px;margin:0;padding:0 4px 0 0;list-style:none;display:flex;overflow-y:auto}.fm-history-list::-webkit-scrollbar{width:6px}.fm-history-list::-webkit-scrollbar-track{background:0 0}.fm-history-list::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-item .fm-btn{flex-shrink:0}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-nfc-input-row{align-items:center;gap:6px;display:flex}.fm-nfc-input-row .fm-input{flex:auto;min-width:0}.fm-nfc-actions{flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;display:flex}.fm-nfc-listening{color:var(--fm-primary);align-items:center;gap:6px;margin-top:6px;font-size:12px;display:inline-flex}.fm-drawer-save-error,.fm-nfc-error{color:var(--fm-danger,#c62828);margin:4px 0 0;font-size:12px}.fm-drawer-quarantine-banner{background:color-mix(in srgb, var(--fm-status-overdue) 10%, var(--fm-surface));border:1px solid color-mix(in srgb, var(--fm-status-overdue) 38%, var(--fm-divider));color:var(--fm-text);border-radius:10px;flex-direction:column;gap:8px;padding:8px 10px;display:flex}.fm-drawer-quarantine-main{align-items:flex-start;gap:7px;min-width:0;display:flex}.fm-drawer-quarantine-icon{color:var(--fm-status-overdue);flex-shrink:0;margin-top:1px}.fm-drawer-quarantine-copy{flex-direction:column;flex:auto;gap:1px;min-width:0;display:flex}.fm-drawer-quarantine-title{color:var(--fm-status-overdue);font-size:12.5px;font-weight:700;line-height:1.25}.fm-drawer-quarantine-note{color:var(--fm-text);word-break:break-word;font-size:12px;line-height:1.35}.fm-drawer-quarantine-actions{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-drawer-quarantine-btn{border:1px solid color-mix(in srgb, var(--fm-status-overdue) 36%, var(--fm-divider));background:var(--fm-surface);color:var(--fm-text);cursor:pointer;white-space:nowrap;border-radius:7px;align-items:center;gap:4px;padding:4px 9px;font-size:11.5px;font-weight:600;transition:border-color .14s,color .14s,background .14s;display:inline-flex}.fm-drawer-quarantine-btn:hover:not(:disabled){border-color:var(--fm-status-overdue);color:var(--fm-status-overdue)}.fm-drawer-quarantine-btn.is-done{border-color:var(--fm-status-ok);color:var(--fm-status-ok)}.fm-drawer-quarantine-btn-clear:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-drawer-quarantine-btn:disabled{opacity:.6;cursor:default}.fm-lifecycle-card{gap:10px}.fm-lifecycle-note-toggle.is-active{border-color:var(--fm-primary);color:var(--fm-primary);background:var(--fm-emerald-soft)}.fm-lifecycle-rows{flex-direction:column;gap:8px;display:flex}.fm-lifecycle-row{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;align-items:center;gap:10px;padding:9px 10px;display:flex}.fm-lifecycle-row-icon{border-radius:9px;flex-shrink:0;justify-content:center;align-items:center;width:30px;height:30px;display:inline-flex}.fm-lifecycle-row-icon.is-fertilize{background:color-mix(in srgb, #16a34a 14%, var(--fm-surface));color:#15803d}.fm-lifecycle-row-icon.is-rotate{background:color-mix(in srgb, #0284c7 14%, var(--fm-surface));color:#0369a1}.fm-root[data-theme=dark] .fm-lifecycle-row-icon.is-fertilize{color:#4ade80}.fm-root[data-theme=dark] .fm-lifecycle-row-icon.is-rotate{color:#38bdf8}.fm-lifecycle-row-info{flex-direction:column;flex:auto;gap:2px;min-width:0;display:flex}.fm-lifecycle-row-head{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-lifecycle-row-name{color:var(--fm-text);font-size:13px;font-weight:650}.fm-lifecycle-row-meta{color:var(--fm-text-muted);font-size:11.5px}.fm-lifecycle-badge{white-space:nowrap;border-radius:999px;align-items:center;gap:3px;padding:2px 7px;font-size:10.5px;font-weight:650;line-height:1.3;display:inline-flex}.fm-lifecycle-badge-ok{background:var(--fm-status-ok-bg);color:var(--fm-status-ok)}.fm-lifecycle-badge-due_soon{background:var(--fm-status-due-bg);color:var(--fm-status-due)}.fm-lifecycle-badge-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-lifecycle-badge-paused_winter{color:#475569;background:#64748b29;border:1px solid #64748b4d}.fm-root[data-theme=dark] .fm-lifecycle-badge-paused_winter{color:#cbd5e1}.fm-lifecycle-badge-unconfigured{background:var(--fm-status-unknown-bg);color:var(--fm-status-unknown)}.fm-lifecycle-quick-btn{flex-shrink:0}.fm-lifecycle-quick-btn.is-done{border-color:var(--fm-status-ok);color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-lifecycle-unconfigured-actions{flex-wrap:wrap;gap:8px;display:flex}.fm-lifecycle-note-form{background:var(--fm-surface-elevated);border:1px solid color-mix(in srgb, var(--fm-primary) 35%, var(--fm-divider));border-radius:10px;flex-direction:column;gap:8px;padding:10px;display:flex}.fm-lifecycle-type-pills{flex-wrap:wrap;gap:6px;display:flex}.fm-lifecycle-type-pill{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:border-color .12s,color .12s,background .12s;display:inline-flex}.fm-lifecycle-type-pill:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-lifecycle-type-pill.is-selected{background:var(--fm-emerald-soft);border-color:var(--fm-primary);color:var(--fm-primary)}.fm-lifecycle-note-input-row{align-items:center;gap:6px;display:flex}.fm-lifecycle-note-input-row .fm-input{flex:auto;min-width:0}.fm-care-log-badge{white-space:nowrap;border-radius:999px;align-items:center;gap:4px;padding:2px 7px;font-size:11px;font-weight:650;line-height:1.3;display:inline-flex}.fm-care-log-badge.is-water{color:#0369a1;background:#0284c724}.fm-care-log-badge.is-fertilize{background:var(--fm-status-ok-bg);color:var(--fm-status-ok)}.fm-care-log-badge.is-rotate{color:#4338ca;background:#6366f124}.fm-care-log-badge.is-repot{color:#92400e;background:#b4530924}.fm-care-log-badge.is-prune{color:#0f766e;background:#0f766e24}.fm-care-log-badge.is-pest_treatment{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-root[data-theme=dark] .fm-care-log-badge.is-water{color:#38bdf8}.fm-root[data-theme=dark] .fm-care-log-badge.is-rotate{color:#a5b4fc}.fm-root[data-theme=dark] .fm-care-log-badge.is-repot{color:#fbbf24}.fm-root[data-theme=dark] .fm-care-log-badge.is-prune{color:#5eead4}.fm-care-log-time{color:var(--fm-text-muted);font-variant-numeric:tabular-nums;font-size:12px}.fm-lifecycle-winter-icon{color:#64748b;flex-shrink:0}.fm-root[data-theme=dark] .fm-lifecycle-winter-icon{color:#cbd5e1}.fm-quarantine-toggle-icon{color:var(--fm-status-overdue);flex-shrink:0}.fm-quarantine-toggle-card.is-active{border-color:color-mix(in srgb, var(--fm-status-overdue) 42%, var(--fm-divider));background:color-mix(in srgb, var(--fm-status-overdue) 7%, var(--fm-surface-elevated))}.fm-quarantine-note-field{margin-top:4px}.fm-care-pill-quarantine{color:#7e22ce;background:#9333ea24;border:1px solid #9333ea59;align-items:center;gap:3px;display:inline-flex}.fm-root[data-theme=dark] .fm-care-pill-quarantine{color:#d8b4fe;background:#a855f738;border-color:#a855f766}.fm-care-pill-task-due{background:var(--fm-status-due-bg);color:var(--fm-status-due);align-items:center;gap:3px;display:inline-flex}.fm-care-pill-task-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);align-items:center;gap:3px;display:inline-flex}.fm-careview-task-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-careview-task-btn:disabled{opacity:.65;cursor:wait}.fm-careview-row-actions{flex-wrap:wrap;justify-content:flex-end}.fm-appearance-picker{flex-direction:column;gap:12px;display:flex}.fm-appearance-inspector{gap:10px}.fm-inspector-appearance-section{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-appearance-block{flex-direction:column;gap:6px;display:flex}.fm-appearance-label-row{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;display:flex}.fm-appearance-label{color:var(--fm-text-muted);font-size:12px;font-weight:550}.fm-appearance-auto-hint{color:var(--fm-text-muted);font-size:11px}.fm-archetype-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;display:grid}.fm-archetype-tile{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;text-align:left;border-radius:10px;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;padding:7px 10px;transition:background .14s,border-color .14s,color .14s;display:flex}.fm-archetype-tile:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-archetype-tile:focus-visible{outline:2px solid var(--fm-primary);outline-offset:1px}.fm-archetype-tile.is-active{background:color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));border-color:var(--fm-primary);color:var(--fm-primary)}.fm-archetype-icon{flex-shrink:0;justify-content:center;align-items:center;width:20px;height:20px;display:inline-flex}.fm-archetype-name{text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:12px;font-weight:550;line-height:1.2;overflow:hidden}.fm-pot-style-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;display:grid}.fm-pot-style-pill{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:0;color:var(--fm-text-muted);cursor:pointer;border-radius:9px;justify-content:center;align-items:center;gap:6px;padding:7px 10px;font-size:12px;font-weight:550;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-pot-style-pill svg{flex-shrink:0}.fm-pot-style-pill span{text-overflow:ellipsis;white-space:nowrap;min-width:0;overflow:hidden}.fm-pot-style-group.is-compact .fm-pot-style-pill{gap:5px;padding:5px 8px;font-size:11.5px}.fm-pot-style-pill:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-pot-style-pill:focus-visible{outline:2px solid var(--fm-primary);outline-offset:1px}.fm-pot-style-pill.is-active{background:color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));border-color:var(--fm-primary);color:var(--fm-primary)}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;align-items:center;gap:5px;padding:3px 8px;font-size:11px;font-weight:550;display:inline-flex}.fm-photo-date-pin{color:#f6c453}.fm-photo-toolbar{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-photo-toolbar-spacer{flex:auto}.fm-photo-mode-switch{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;align-items:center;gap:2px;padding:2px;display:inline-flex}.fm-photo-mode-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:0;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:background .15s,color .15s;display:inline-flex}.fm-photo-mode-btn:hover{color:var(--fm-text)}.fm-photo-mode-btn.is-active{background:var(--fm-surface);color:var(--fm-text);box-shadow:0 1px 2px #00000014}.fm-photo-upload-btn{white-space:nowrap;flex-shrink:0}.fm-photo-hero-btns{align-items:center;gap:6px;display:inline-flex}.fm-photo-pin-btn.is-pinned{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-photo-pin-btn.is-pinned:hover:not(:disabled){background:var(--fm-primary);border-color:var(--fm-primary);color:#fff;filter:brightness(.92)}.fm-photo-pin-btn:disabled{opacity:.45;cursor:not-allowed}.fm-milestone-label-row{align-items:center;gap:8px;display:flex}.fm-milestone-label-icon{color:var(--fm-primary);flex:none}.fm-milestone-label-input{flex:auto;min-width:0;font-size:12.5px}.fm-milestone-cap-hint{color:var(--fm-text-muted);margin:0;font-size:11.5px}.fm-milestones-section{flex-direction:column;gap:6px;display:flex}.fm-milestones-header,.fm-photo-group-header{color:var(--fm-text-muted);align-items:center;gap:6px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-photo-thumb-milestone{border-color:color-mix(in srgb, var(--fm-primary) 40%, transparent)}.fm-photo-thumb-milestone.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-pin-badge{background:var(--fm-primary);color:#fff;border-radius:999px;justify-content:center;align-items:center;width:18px;height:18px;display:inline-flex;position:absolute;top:4px;left:4px;box-shadow:0 1px 4px #0000004d}.fm-compare-wrap{flex-direction:column;gap:10px;display:flex}.fm-compare-stage{aspect-ratio:16/10;background:var(--fm-surface-elevated);touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize;border-radius:12px;width:100%;position:relative}.fm-compare-media{border:1px solid var(--fm-divider);border-radius:12px;position:absolute;inset:0;overflow:hidden}.fm-compare-img{object-fit:cover;pointer-events:none;width:100%;height:100%;display:block;position:absolute;inset:0}.fm-compare-divider{pointer-events:none;background:#fff;width:2px;margin-left:-1px;position:absolute;top:0;bottom:0;box-shadow:0 0 6px #00000073}.fm-compare-handle{color:#1f2937;border:2px solid var(--fm-primary);pointer-events:auto;cursor:ew-resize;background:#fff;border-radius:999px;justify-content:center;align-items:center;width:32px;height:32px;display:inline-flex;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 2px 10px #00000052}.fm-compare-handle:focus-visible{outline:2px solid var(--fm-primary);outline-offset:2px}.fm-compare-badge{color:#fff;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;background:#000000ad;border-radius:999px;align-items:center;gap:4px;max-width:44%;padding:3px 8px;font-size:10.5px;line-height:1.3;display:inline-flex;position:absolute;bottom:8px;overflow:hidden}.fm-compare-badge-before{left:8px}.fm-compare-badge-after{right:8px}.fm-compare-pickers{align-items:flex-end;gap:6px;display:flex}.fm-compare-picker{flex-direction:column;flex:1 1 0;gap:3px;min-width:0;display:flex}.fm-compare-picker-label{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-compare-select{white-space:nowrap;text-overflow:ellipsis;width:100%;min-width:0;font-size:12px;overflow:hidden}.fm-compare-swap-btn{flex:none;margin-bottom:2px}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-sunlight-card{flex-direction:column;gap:10px;display:flex}.fm-sunlight-title-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-light-level-badge{border:1px solid #0000;border-radius:999px;align-items:center;padding:2px 7px;font-size:10.5px;font-weight:600;line-height:1.4;display:inline-flex}.fm-light-level-full_sun{color:#b45309;background:#f59e0b29;border-color:#f59e0b59}.fm-light-level-bright_indirect{color:#047857;background:#10b98124;border-color:#10b98152}.fm-light-level-medium_indirect{color:#1d4ed8;background:#3b82f624;border-color:#3b82f64d}.fm-light-level-low_light{color:var(--fm-text-secondary);border-color:var(--fm-divider);background:#6b728024}[data-theme=dark] .fm-light-level-full_sun{color:#fbbf24}[data-theme=dark] .fm-light-level-bright_indirect{color:#34d399}[data-theme=dark] .fm-light-level-medium_indirect{color:#60a5fa}.fm-sunlight-bars-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;display:grid}.fm-sunlight-bar-item{flex-direction:column;gap:5px;min-width:0;display:flex}.fm-sunlight-bar-head{justify-content:space-between;align-items:baseline;gap:6px;display:flex}.fm-sunlight-bar-values{font-variant-numeric:tabular-nums;align-items:baseline;gap:4px;display:inline-flex}.fm-sunlight-bar-track{background:var(--fm-surface-elevated);border-radius:999px;width:100%;height:7px;display:flex;position:relative;overflow:hidden}.fm-sunlight-bar-direct{background:#d97706;border-radius:999px 0 0 999px;height:100%}[data-theme=dark] .fm-sunlight-bar-direct{background:#fbbf24}.fm-sunlight-bar-direct:last-child{border-radius:999px}.fm-sunlight-bar-indirect{opacity:.78;background:#0284c7;height:100%}[data-theme=dark] .fm-sunlight-bar-indirect{background:#38bdf8}.fm-sunlight-season{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-icon-direct{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-direct{color:#fbbf24}.fm-sunlight-icon-indirect{color:#0284c7;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-indirect{color:#38bdf8}.fm-sunlight-hours{font-variant-numeric:tabular-nums;color:var(--fm-text);font-size:14px}.fm-sunlight-indirect-hours{font-variant-numeric:tabular-nums;color:var(--fm-text-secondary);font-size:12px;font-weight:500}.fm-sunlight-legend{color:var(--fm-text-secondary);align-items:center;gap:12px;font-size:11px;display:flex}.fm-sunlight-legend-item{align-items:center;gap:4px;display:inline-flex}.fm-sunlight-hint{color:var(--fm-text-secondary);margin:0;font-size:11.5px}.fm-drawer-snooze-wrap{flex:none;position:relative}.fm-drawer-action-snooze{white-space:nowrap;border-radius:10px;align-items:center;gap:4px;min-height:34px;padding:6px 8px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-drawer-action-snooze.is-snoozed{border-color:color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider));color:var(--fm-emerald)}.fm-drawer-snooze-menu{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:30;border-radius:10px;flex-direction:column;gap:2px;min-width:148px;padding:4px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 10px 26px #0003}.fm-drawer-snooze-item{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:6px;padding:7px 10px;font-size:12.5px;font-weight:550;display:flex}.fm-drawer-snooze-item:hover,.fm-drawer-snooze-item:focus-visible{background:var(--fm-emerald-soft);color:var(--fm-emerald);outline:none}.fm-drawer-snooze-sep{background:var(--fm-divider);height:1px;margin:3px 6px}.fm-water-btn{isolation:isolate;--fm-water-start:#38bdf8;--fm-water-end:#0284c7;--fm-water-text:#fff;--fm-water-ripple:#0ea5e98c;--fm-water-drop:#0ea5e9;transition:border-color .2s,background .2s,color .25s,transform .2s;position:relative;overflow:visible}.fm-root[data-theme=dark] .fm-water-btn{--fm-water-start:#0284c7;--fm-water-end:#0ea5e9;--fm-water-text:#f0f9ff;--fm-water-ripple:#38bdf89e;--fm-water-drop:#38bdf8}.fm-adaptive-toggle-card{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);border-radius:10px;flex-direction:column;gap:6px;padding:10px 12px;display:flex}.fm-adaptive-toggle-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:13px;font-weight:600;display:flex}.fm-adaptive-toggle-row input[type=checkbox]{accent-color:var(--fm-emerald);cursor:pointer;width:15px;height:15px;margin:0}.fm-adaptive-toggle-card.is-disabled{opacity:.72}.fm-adaptive-toggle-card.is-disabled .fm-adaptive-toggle-row,.fm-adaptive-toggle-card.is-disabled input[type=checkbox]{cursor:not-allowed}.fm-history-main{flex:auto;min-width:0}.fm-history-head{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-history-source-badge{white-space:nowrap;border-radius:999px;align-items:center;padding:1px 7px;font-size:11px;font-weight:600;line-height:1.5;display:inline-flex}.fm-history-source-auto{color:var(--fm-emerald);background:var(--fm-emerald-soft);border:1px solid color-mix(in srgb, var(--fm-emerald) 30%, transparent)}.fm-history-source-nfc{color:var(--fm-text-muted);background:var(--fm-surface);border:1px solid var(--fm-divider)}.fm-adaptive-toggle-hint{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.4}.fm-adaptive-preview-pill{color:var(--fm-emerald);background:var(--fm-emerald-soft);border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:4px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-adaptive-overview-chip{color:var(--fm-emerald);background:var(--fm-emerald-soft);border-radius:999px;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;font-size:12px;font-weight:550;display:inline-flex}.fm-water-btn-clip{border-radius:inherit;pointer-events:none;z-index:1;position:absolute;inset:-1px;overflow:hidden}.fm-water-fill{background:linear-gradient(90deg, var(--fm-water-start) 0%, var(--fm-water-end) 100%);opacity:0;will-change:transform, opacity;width:100%;position:absolute;top:0;bottom:0;left:0;transform:translate(calc(-100% - 24px))}.fm-water-fill:before{content:\"\";background:linear-gradient(#ffffff47 0%,#fff0 100%);position:absolute;inset:0 0 55%}.fm-water-wave{width:24px;height:200%;fill:var(--fm-water-end);display:block;position:absolute;top:-50%;left:calc(100% - 1px)}.fm-water-btn-content{z-index:2;justify-content:center;align-items:center;gap:6px;display:inline-flex;position:relative}.fm-water-btn--filling{border-color:var(--fm-water-end);cursor:default}.fm-water-btn--filling .fm-water-btn-content{color:var(--fm-water-text);text-shadow:0 1px 2px #02345459;transition:color .32s .2s}.fm-water-btn--filling .fm-water-fill{opacity:1;animation:.95s cubic-bezier(.22,.68,.35,1) forwards fm-water-fill-sweep}.fm-water-btn--filling .fm-water-wave{animation:.42s linear infinite fm-water-wave-bob}.fm-water-btn--splashing{border-color:var(--fm-water-end);cursor:default;animation:.38s cubic-bezier(.22,1.25,.36,1) both fm-water-btn-bounce}.fm-water-btn--splashing .fm-water-btn-content{color:var(--fm-water-text);text-shadow:0 1px 2px #02345459}.fm-water-btn--splashing .fm-water-fill{opacity:1;transform:translate(0)}.fm-water-btn--fading{cursor:default}.fm-water-btn--fading .fm-water-fill{opacity:0;transition:opacity .35s;transform:translate(0)}.fm-water-icon-check{animation:.28s cubic-bezier(.2,1.35,.4,1) both fm-water-check-pop}.fm-water-ripple{border-radius:inherit;border:2px solid var(--fm-water-ripple);pointer-events:none;z-index:0;animation:.54s cubic-bezier(.16,1,.3,1) forwards fm-water-ripple-expand;position:absolute;inset:-1px}.fm-water-droplets{pointer-events:none;z-index:3;position:absolute;inset:0;overflow:visible}.fm-water-droplet{background:radial-gradient(circle at 35% 35%, #bae6fd 0%, var(--fm-water-drop) 70%);opacity:0;animation:fm-water-droplet-burst .54s cubic-bezier(.14, .86, .32, 1) var(--fm-drop-delay,0s) forwards;border-radius:50% 50% 50% 15%;position:absolute;transform:translate(-50%,-50%)scale(.3)}@keyframes fm-water-fill-sweep{0%{transform:translate(calc(-100% - 24px))}to{transform:translate(0)}}@keyframes fm-water-wave-bob{0%{transform:translateY(0%)}50%{transform:translateY(-22%)}to{transform:translateY(0%)}}@keyframes fm-water-btn-bounce{0%{transform:scale(1)}38%{transform:scale(1.032)}70%{transform:scale(.988)}to{transform:scale(1)}}@keyframes fm-water-ripple-expand{0%{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.08,1.46)}}@keyframes fm-water-droplet-burst{0%{opacity:.95;transform:translate(-50%, -50%) rotate(var(--fm-drop-rot,0deg)) scale(.55)}55%{opacity:.95}to{opacity:0;transform:translate(calc(-50% + var(--fm-drop-dx,14px)), calc(-50% + var(--fm-drop-dy,-10px))) rotate(var(--fm-drop-rot,0deg)) scale(.25)}}@keyframes fm-water-check-pop{0%{opacity:0;transform:scale(.45)}70%{opacity:1;transform:scale(1.18)}to{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){.fm-water-btn--splashing,.fm-water-btn--filling .fm-water-fill,.fm-water-btn--filling .fm-water-wave,.fm-water-icon-check,.fm-water-ripple,.fm-water-droplet{animation:none}.fm-water-ripple,.fm-water-droplets{display:none}}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-badge-group{pointer-events:none;align-items:center;gap:4px;display:inline-flex;position:absolute;top:0;left:0}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}.fm-3d-quarantine-badge{background:#9333ea}.fm-3d-tooltip-quarantine{color:#7e22ce;background:#9333ea29;border:1px solid #9333ea59}.fm-root[data-theme=dark] .fm-3d-tooltip-quarantine{color:#d8b4fe;background:#a855f73d;border-color:#a855f76b}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:2px;padding:3px;display:inline-flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}.fm-3d-hud-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:16px;margin:0 2px}.fm-3d-hud-btn{color:var(--fm-text);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;align-items:center;gap:6px;padding:5px 11px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-hud-btn:hover{background:var(--fm-surface-elevated)}.fm-3d-hud-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-hud-btn-active:hover{background:var(--fm-emerald);filter:brightness(1.06)}.fm-3d-bottom-dock{z-index:6;pointer-events:none;flex-direction:column;align-items:center;gap:8px;width:calc(100% - 24px);max-width:720px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%)}.fm-3d-lens-switcher{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:4px;padding:4px;display:inline-flex;box-shadow:0 4px 14px #00000029}.fm-3d-lens-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;gap:6px;padding:7px 14px;font-size:12.5px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-lens-btn:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}.fm-3d-lens-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-lens-btn-active:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=767px){.fm-3d-hint{display:none}.fm-3d-bottom-dock{width:calc(100% - 16px);bottom:10px}}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:5px 9px;font-size:11.5px}.fm-3d-lens-switcher{scrollbar-width:none;gap:2px;max-width:100%;padding:3px;overflow-x:auto}.fm-3d-lens-switcher::-webkit-scrollbar{display:none}.fm-3d-lens-btn{gap:3px;padding:6px;font-size:10.5px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-sun-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;width:40px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:4px;padding:3px 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-sun-btn-active:hover{color:#fff;filter:brightness(1.06)}.fm-sun-readout{width:98px;color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px}.fm-sun-slider{width:110px}}.fm-3d-lens-badge{color:#fff;font-variant-numeric:tabular-nums;background:#dc4c46;border-radius:999px;justify-content:center;align-items:center;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;font-weight:700;line-height:1;display:inline-flex}.fm-3d-lens-btn-active .fm-3d-lens-badge{color:var(--fm-emerald-contrast);background:#ffffff40}.fm-3d-tooltip-hint{color:var(--fm-emerald);font-size:11px;font-weight:500}.fm-watering-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:8px 10px 8px 12px;font-size:12.5px;display:inline-flex;box-shadow:0 4px 14px #0000002e}.fm-watering-bar-icon{background:color-mix(in srgb, var(--fm-emerald) 16%, transparent);width:28px;height:28px;color:var(--fm-emerald);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-watering-bar-icon-done{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-progress-wrap{flex-direction:column;gap:4px;min-width:140px;display:flex}.fm-watering-progress-label{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.2}.fm-watering-progress-track{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;width:100%;height:5px;overflow:hidden}.fm-watering-progress-fill{background:var(--fm-emerald);border-radius:999px;height:100%;transition:width .22s}.fm-watering-caught-up{white-space:nowrap;font-weight:650}.fm-watering-bar-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;justify-content:center;align-items:center;gap:5px;padding:5px 11px;font-size:12px;font-weight:600;transition:filter .12s,border-color .12s;display:inline-flex}.fm-watering-bar-btn:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-watering-bar-close{width:28px;height:28px;padding:0}.fm-watering-bar-next{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-bar-next:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-watering-toast{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:7px 10px 7px 14px;font-size:12.5px;font-weight:550;display:inline-flex;box-shadow:0 6px 18px #00000038}.fm-watering-toast-text{white-space:nowrap}.fm-watering-toast-undo{border:1px solid var(--fm-emerald);background:color-mix(in srgb, var(--fm-emerald) 14%, transparent);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:4px;padding:4px 10px;font-size:12px;font-weight:650;display:inline-flex}.fm-watering-toast-undo:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}@media (prefers-reduced-motion:reduce){.fm-3d-droplet-overdue{animation:none}.fm-watering-progress-fill{transition:none}}@media (width<=640px){.fm-watering-bar{gap:8px;padding:7px 8px 7px 10px}.fm-watering-progress-wrap{min-width:112px}.fm-watering-bar-btn{padding:5px 9px;font-size:11.5px}}.fm-spot-card{z-index:9;background:var(--fm-surface);border:1px solid var(--fm-divider);width:312px;max-width:calc(100% - 28px);box-shadow:var(--fm-shadow);color:var(--fm-text);pointer-events:auto;border-radius:16px;flex-direction:column;gap:10px;padding:12px 14px;display:flex;position:absolute;top:14px;left:14px}.fm-spot-card-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-spot-card-title{color:var(--fm-text);align-items:center;gap:7px;font-size:14px;font-weight:600;display:inline-flex}.fm-spot-card-title-icon{color:var(--fm-primary);flex-shrink:0}.fm-spot-card-close{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;transition:background-color .14s,color .14s;display:inline-flex}.fm-spot-card-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-spot-picker{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:8px;padding:8px;display:flex;position:relative}.fm-spot-picker-trigger{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;font:inherit;background:0 0;border:none;border-radius:8px;align-items:center;gap:9px;padding:4px;transition:background-color .14s;display:flex}.fm-spot-picker-trigger:hover{background:var(--fm-surface)}.fm-spot-picker-avatar{background:color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));width:34px;height:34px;color:var(--fm-primary);border-radius:9px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-spot-picker-thumb{object-fit:cover;width:100%;height:100%;display:block}.fm-spot-picker-label-wrap{flex-direction:column;flex:1;gap:1px;min-width:0;display:flex}.fm-spot-picker-label{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:600;overflow:hidden}.fm-spot-picker-subtitle{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:11px;overflow:hidden}.fm-spot-picker-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .16s}.fm-spot-picker-chevron.is-open{transform:rotate(180deg)}.fm-spot-dropdown{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:12px;flex-direction:column;display:flex;position:absolute;top:calc(100% + 6px);left:0;right:0;overflow:hidden}.fm-spot-search-wrap{border-bottom:1px solid var(--fm-divider);align-items:center;gap:6px;padding:8px 10px;display:flex}.fm-spot-search-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-spot-search-input{min-width:0;color:var(--fm-text);background:0 0;border:none;outline:none;flex:1;font-size:12.5px}.fm-spot-search-clear{background:var(--fm-surface-elevated);width:20px;height:20px;color:var(--fm-text-muted);cursor:pointer;border:none;border-radius:999px;justify-content:center;align-items:center;display:inline-flex}.fm-spot-dropdown-list{max-height:260px;padding:4px;overflow-y:auto}.fm-spot-group+.fm-spot-group{border-top:2px solid var(--fm-divider);margin-top:8px;padding-top:10px}.fm-spot-group-label{color:var(--fm-text-muted);padding:4px 8px;font-size:11px;font-weight:600}.fm-spot-option{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;font:inherit;background:0 0;border:none;border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-spot-option:hover{background:var(--fm-surface-elevated)}.fm-spot-option.is-selected{background:color-mix(in srgb, var(--fm-primary) 12%, transparent)}.fm-spot-option-main{flex-direction:column;flex:1;gap:1px;min-width:0;display:flex}.fm-spot-option-name{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;font-weight:500;overflow:hidden}.fm-spot-option-meta{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:11px;overflow:hidden}.fm-spot-option-score{font-variant-numeric:tabular-nums;border:2px solid;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:28px;height:28px;margin-right:2px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-spot-option-score.fm-spot-tier-high{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-spot-option-score.fm-spot-tier-mid{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-spot-option-score.fm-spot-tier-low{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-spot-option-check-slot{flex-shrink:0;justify-content:center;align-items:center;width:16px;height:16px;display:inline-flex}.fm-spot-option-check{color:var(--fm-primary);flex-shrink:0}.fm-spot-dropdown-empty{color:var(--fm-text-muted);text-align:center;padding:14px 10px;font-size:12px}.fm-spot-needs-row{flex-wrap:wrap;gap:5px;padding:0 2px;display:flex}.fm-spot-need-pill{background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text);white-space:nowrap;border-radius:999px;align-items:center;padding:3px 8px;font-size:11px;font-weight:500;display:inline-flex}.fm-spot-needs-missing{color:var(--fm-text-muted);margin:0;padding:2px 4px;font-size:11.5px;line-height:1.35}.fm-spot-flower-footer{border-top:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:8px;margin-top:2px;padding-top:6px;display:flex}.fm-spot-current-fit{white-space:nowrap;border-radius:999px;align-items:center;padding:3px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-spot-current-fit.fm-spot-tier-high{background:var(--fm-status-ok-bg);color:var(--fm-status-ok)}.fm-spot-current-fit.fm-spot-tier-mid{background:var(--fm-status-due-bg);color:var(--fm-status-due)}.fm-spot-current-fit.fm-spot-tier-low{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-spot-details-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);font:inherit;cursor:pointer;white-space:nowrap;border-radius:8px;align-items:center;gap:4px;margin-left:auto;padding:4px 9px;font-size:11.5px;font-weight:600;transition:border-color .14s,color .14s;display:inline-flex}.fm-spot-details-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-spot-summary{background:var(--fm-surface-elevated);border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.4}.fm-spot-summary-muted{color:var(--fm-text-muted)}.fm-spot-summary-warn{color:var(--fm-status-due);font-weight:500}.fm-spot-progress{flex-direction:column;gap:6px;display:flex}.fm-spot-progress-track{background:var(--fm-divider);border-radius:999px;height:5px;overflow:hidden}.fm-spot-progress-fill{background:var(--fm-primary);border-radius:999px;height:100%;transition:width .12s}.fm-spot-best-row{justify-content:space-between;align-items:flex-start;gap:8px;display:flex}.fm-spot-best-text{color:var(--fm-text)}.fm-spot-best-score{background:color-mix(in srgb, var(--fm-primary) 16%, transparent);color:var(--fm-primary);border-radius:999px;flex-shrink:0;padding:2px 7px;font-size:11.5px;font-weight:700}@media (width<=767px){.fm-spot-card{gap:8px;width:auto;max-width:none;padding:10px 12px;inset:auto 10px 66px}.fm-spot-dropdown{top:auto;bottom:calc(100% + 6px)}.fm-spot-dropdown-list{max-height:200px}.fm-spot-popover{width:auto;max-width:none;top:56px;left:10px;right:10px}}.fm-scene3d-spot-pins-layer{pointer-events:none;z-index:6;position:absolute;inset:0;overflow:hidden}.fm-spot-pin{cursor:pointer;pointer-events:auto;will-change:transform;font:inherit;background:0 0;border:none;flex-direction:column;align-items:center;padding:0;display:inline-flex;position:absolute;top:0;left:0}.fm-spot-pin-pill{background:var(--fm-surface);color:var(--fm-text);border:1.5px solid var(--fm-divider);white-space:nowrap;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:transform .13s,border-color .13s,box-shadow .13s;display:inline-flex;box-shadow:0 4px 14px #0003}.fm-spot-pin:hover .fm-spot-pin-pill,.fm-spot-pin.is-active .fm-spot-pin-pill{border-color:var(--fm-primary);transform:translateY(-2px);box-shadow:0 6px 18px #00000042}.fm-spot-pin.is-best .fm-spot-pin-pill{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-spot-pin.is-active .fm-spot-pin-pill{background:var(--fm-primary);color:var(--fm-emerald-contrast,#fff);border-color:var(--fm-primary)}.fm-spot-pin-stem{background:var(--fm-surface);width:2px;height:22px;box-shadow:0 1px 4px #00000059}.fm-spot-pin.is-best .fm-spot-pin-stem,.fm-spot-pin.is-active .fm-spot-pin-stem{background:var(--fm-primary)}.fm-spot-pin-dot{background:var(--fm-surface);border:2px solid var(--fm-primary);border-radius:999px;width:9px;height:9px;box-shadow:0 1px 4px #00000059}.fm-spot-pin.is-best .fm-spot-pin-dot,.fm-spot-pin.is-active .fm-spot-pin-dot{background:var(--fm-primary);border-color:var(--fm-surface)}.fm-spot-pin.is-current{pointer-events:none;z-index:2}.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-pill{border-color:var(--fm-status-ok);color:var(--fm-status-ok)}.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-dot{background:var(--fm-status-ok);border-color:var(--fm-surface)}.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-pill{border-color:var(--fm-status-due);color:var(--fm-status-due)}.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-dot{background:var(--fm-status-due);border-color:var(--fm-surface)}.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-pill{border-color:var(--fm-status-overdue);color:var(--fm-status-overdue)}.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-dot{background:var(--fm-status-overdue);border-color:var(--fm-surface)}.fm-spot-popover{z-index:10;background:var(--fm-surface);border:1px solid var(--fm-divider);width:296px;max-width:calc(100% - 28px);box-shadow:var(--fm-shadow);color:var(--fm-text);pointer-events:auto;border-radius:16px;flex-direction:column;gap:10px;padding:12px 14px;display:flex;position:absolute;top:62px;right:14px}.fm-spot-popover-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-spot-popover-title-wrap{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-spot-popover-rank{background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:999px;align-items:center;gap:4px;padding:3px 8px;font-size:11.5px;font-weight:700;display:inline-flex}.fm-spot-popover-rank.is-best{background:color-mix(in srgb, var(--fm-primary) 16%, transparent);color:var(--fm-primary)}.fm-spot-popover-surface{border:1px solid var(--fm-divider);color:var(--fm-text-muted);border-radius:999px;padding:2px 7px;font-size:11px}.fm-spot-popover-location{color:var(--fm-text);font-size:13.5px;font-weight:600;line-height:1.3}.fm-spot-breakdown{background:var(--fm-surface-elevated);border-radius:10px;flex-direction:column;gap:6px;padding:8px 10px;display:flex}.fm-spot-breakdown-row{justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;display:flex}.fm-spot-breakdown-label{color:var(--fm-text-muted);flex-shrink:0;align-items:center;gap:5px;display:inline-flex}.fm-spot-breakdown-value{color:var(--fm-text);text-align:right;font-weight:500}.fm-spot-breakdown-target{color:var(--fm-text-muted);font-weight:400}.fm-spot-warnings{flex-wrap:wrap;gap:5px;display:flex}.fm-spot-warning-chip{background:color-mix(in srgb, var(--fm-status-due) 16%, transparent);color:var(--fm-status-due);border-radius:999px;align-items:center;gap:4px;padding:3px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-spot-action-btn{background:var(--fm-primary);width:100%;color:var(--fm-emerald-contrast,#fff);font:inherit;cursor:pointer;border:none;border-radius:10px;justify-content:center;align-items:center;gap:6px;padding:9px 12px;font-size:12.5px;font-weight:600;transition:filter .13s,opacity .13s;display:inline-flex}.fm-spot-action-btn:hover:not(:disabled){filter:brightness(1.06)}.fm-spot-action-btn:disabled{opacity:.6;cursor:wait}.fm-topbar-end{flex-shrink:0;align-items:center;gap:6px;display:inline-flex}@media (width<=767px){.fm-topbar{grid-template-columns:auto minmax(0,1fr) auto}.fm-floor-switcher{min-width:0;max-width:100%}.fm-floor-trigger{max-width:100%}.fm-topbar-end{grid-column:3;justify-self:end;gap:4px}.fm-due-pill{grid-column:auto;justify-self:auto}}.fm-tools-menu{flex-shrink:0;align-items:center;display:inline-flex;position:relative}.fm-tools-trigger{border-radius:999px;justify-content:center;width:32px;height:32px;padding:0}.fm-tools-trigger[aria-expanded=true]{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-tools-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:65;border-radius:12px;flex-direction:column;gap:2px;min-width:210px;padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 12px 28px #0000002e,0 2px 6px #00000014}.fm-root[data-theme=dark] .fm-tools-popover{box-shadow:0 14px 32px #00000080,0 2px 8px #00000059}.fm-tools-item{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:8px;align-items:center;gap:9px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s,color .12s;display:flex}.fm-tools-item:hover{background:var(--fm-surface-elevated);color:var(--fm-emerald)}.fm-tools-item-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-tools-item:hover .fm-tools-item-icon{color:var(--fm-emerald)}.fm-tools-item-label{white-space:nowrap}.fm-backup-backdrop{z-index:120;background:#00000080;justify-content:center;align-items:center;padding:16px;display:flex;position:fixed;inset:0}.fm-backup-dialog{background:var(--fm-surface);width:100%;max-width:560px;max-height:min(88vh,720px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:16px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 20px 48px #00000047,0 4px 12px #0000001f}.fm-backup-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;display:flex}.fm-backup-title-wrap{align-items:center;gap:8px;min-width:0;display:inline-flex}.fm-backup-title-icon{color:var(--fm-emerald);flex-shrink:0}.fm-backup-title{margin:0;font-size:16px;font-weight:700;line-height:1.25}.fm-backup-tabs{background:var(--fm-surface-elevated);border-bottom:1px solid var(--fm-divider);grid-template-columns:1fr 1fr;gap:4px;padding:8px 18px;display:grid}.fm-backup-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:9px;justify-content:center;align-items:center;gap:6px;padding:7px 12px;font-size:13px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-backup-tab:hover{color:var(--fm-text)}.fm-backup-tab[aria-selected=true]{background:var(--fm-surface);color:var(--fm-emerald);border-color:var(--fm-divider);box-shadow:var(--fm-shadow)}.fm-backup-body{flex:auto;padding:16px 18px 18px;overflow-y:auto}.fm-backup-section{flex-direction:column;gap:12px;display:flex}.fm-backup-intro{color:var(--fm-text-muted);margin:0;font-size:13px;line-height:1.45}.fm-backup-card{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:space-between;align-items:center;gap:12px;padding:12px;display:flex}.fm-backup-card-stacked{flex-direction:column;align-items:stretch;gap:10px}.fm-backup-card-row{justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-backup-card-body{align-items:flex-start;gap:10px;min-width:0;display:flex}.fm-backup-card-icon{background:var(--fm-emerald-soft);width:34px;height:34px;color:var(--fm-emerald);border-radius:9px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-backup-card-text{min-width:0}.fm-backup-card-title{color:var(--fm-text);font-size:13.5px;font-weight:650}.fm-backup-card-desc{color:var(--fm-text-muted);margin-top:2px;font-size:12px;line-height:1.4}.fm-backup-scope-row{flex-wrap:wrap;gap:6px;display:flex}.fm-backup-seg-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;justify-content:center;align-items:center;padding:5px 11px;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-backup-seg-btn:hover:not(:disabled){border-color:var(--fm-emerald);color:var(--fm-text)}.fm-backup-seg-btn-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:var(--fm-emerald)}.fm-backup-seg-btn-danger{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-color:var(--fm-status-overdue)}.fm-backup-seg-btn:disabled{opacity:.45;cursor:not-allowed}.fm-backup-file-input{opacity:0;pointer-events:none;width:1px;height:1px;position:absolute}.fm-backup-picker-row{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-backup-filename{color:var(--fm-text-muted);text-overflow:ellipsis;white-space:nowrap;max-width:280px;font-size:12.5px;font-weight:500;overflow:hidden}.fm-backup-preview{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:12px;padding:12px;display:flex}.fm-backup-meta-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;display:grid}.fm-backup-meta-cell{flex-direction:column;gap:2px;min-width:0;display:flex}.fm-backup-meta-label{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-backup-meta-value{color:var(--fm-text);text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;overflow:hidden}.fm-backup-counts-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;display:grid}.fm-backup-count-chip{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:8px;flex-direction:column;align-items:center;padding:6px 4px;display:flex}.fm-backup-count-value{color:var(--fm-text);font-size:14px;font-weight:700}.fm-backup-count-label{color:var(--fm-text-muted);font-size:10.5px}.fm-backup-control-group{flex-direction:column;gap:6px;display:flex}.fm-backup-control-label{color:var(--fm-text);font-size:12px;font-weight:600}.fm-backup-banner{border-radius:10px;align-items:flex-start;gap:8px;padding:9px 11px;font-size:12.5px;line-height:1.4;display:flex}.fm-backup-banner>svg{flex-shrink:0;margin-top:2px}.fm-backup-banner-ok{background:var(--fm-status-ok-bg);color:var(--fm-status-ok)}.fm-backup-banner-warn{background:var(--fm-status-due-bg);color:var(--fm-status-due)}.fm-backup-banner-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-backup-banner-neutral{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider)}.fm-backup-list{flex-direction:column;gap:3px;margin:0;padding-left:16px;display:flex}.fm-backup-replace-box{background:var(--fm-status-overdue-bg);border:1px solid color-mix(in srgb, var(--fm-status-overdue) 35%, transparent);border-radius:10px;flex-direction:column;gap:8px;padding:10px 12px;display:flex}.fm-backup-replace-warning{color:var(--fm-status-overdue);align-items:flex-start;gap:8px;font-size:12.5px;font-weight:600;display:flex}.fm-backup-replace-warning>svg{flex-shrink:0;margin-top:2px}.fm-backup-confirm-check{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12.5px;font-weight:500;display:flex}.fm-backup-footer-actions{justify-content:flex-end;align-items:center;gap:8px;padding-top:4px;display:flex}.fm-backup-applied{flex-direction:column;gap:10px;display:flex}.fm-backup-meta-line{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-spin{animation:.9s linear infinite fm-spin}@keyframes fm-spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}@media (width<=560px){.fm-backup-backdrop{padding:10px}.fm-backup-card,.fm-backup-card-row{flex-direction:column;align-items:stretch}.fm-backup-meta-grid{grid-template-columns:1fr}.fm-backup-footer-actions{flex-direction:column-reverse;align-items:stretch}}.fm-sitter-backdrop{z-index:125;background:#00000085;justify-content:center;align-items:center;padding:16px;display:flex;position:fixed;inset:0}.fm-sitter-dialog{background:var(--fm-surface);width:100%;max-width:1080px;height:min(90vh,840px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:16px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 22px 52px #0000004d,0 4px 12px #00000024}.fm-sitter-header{border-bottom:1px solid var(--fm-divider);flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;display:flex}.fm-sitter-title-wrap{align-items:center;gap:10px;min-width:0;display:inline-flex}.fm-sitter-title-icon{color:var(--fm-emerald);flex-shrink:0}.fm-sitter-title{margin:0;font-size:16px;font-weight:700;line-height:1.25}.fm-sitter-subtitle{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-sitter-body{flex:auto;grid-template-columns:300px minmax(0,1fr);min-height:0;display:grid}.fm-sitter-controls{border-right:1px solid var(--fm-divider);background:var(--fm-surface-elevated);flex-direction:column;gap:14px;padding:16px;display:flex;overflow-y:auto}.fm-sitter-field{flex-direction:column;gap:6px;display:flex}.fm-sitter-label-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-sitter-label{color:var(--fm-text);font-size:12.5px;font-weight:600}.fm-sitter-mini-label{color:var(--fm-text-muted);font-size:11px;font-weight:500}.fm-sitter-clear-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;align-items:center;gap:4px;padding:2px 7px;font-size:11px;display:inline-flex}.fm-sitter-clear-btn:hover{color:var(--fm-emerald);border-color:var(--fm-emerald)}.fm-sitter-select{width:100%}.fm-sitter-date-grid{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-sitter-date-cell{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-sitter-date-cell .fm-input{width:100%;min-width:0}.fm-sitter-textarea{resize:vertical;width:100%;min-height:92px;font-family:inherit;line-height:1.4}.fm-sitter-hint{color:var(--fm-text-muted);margin:0;font-size:11.5px;line-height:1.35}.fm-sitter-warn{color:var(--fm-status-overdue);align-items:center;gap:5px;margin:0;font-size:11.5px;display:inline-flex}.fm-sitter-status-row{margin-top:auto;padding-top:6px}.fm-sitter-photo-status{background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text-muted);border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:11.5px;display:inline-flex}.fm-sitter-photo-status-ready{color:var(--fm-emerald)}.fm-sitter-preview-pane{background:#e5e9e6;flex-direction:column;min-width:0;min-height:0;display:flex}.fm-sitter-preview-bar{color:var(--fm-text-muted);background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:7px 14px;font-size:11.5px;font-weight:600;display:flex}.fm-sitter-preview-meta{font-weight:500}.fm-sitter-preview-scroll{flex:auto;min-height:0;padding:12px;display:flex}.fm-sitter-preview-frame{background:#fff;border:1px solid #cfd8d1;border-radius:10px;flex:auto;width:100%;height:100%;box-shadow:0 6px 20px #0000001f}.fm-sitter-footer{border-top:1px solid var(--fm-divider);background:var(--fm-surface);flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;display:flex}.fm-sitter-footer-hint{color:var(--fm-text-muted);font-size:12px}.fm-sitter-footer-actions{flex-shrink:0;align-items:center;gap:8px;display:inline-flex}@media (width<=820px){.fm-sitter-backdrop{padding:8px}.fm-sitter-dialog{height:94dvh}.fm-sitter-body{flex-direction:column;display:flex;overflow-y:auto}.fm-sitter-controls{border-right:none;border-bottom:1px solid var(--fm-divider);flex:none;overflow-y:visible}.fm-sitter-preview-pane{flex:1 0 420px;min-height:420px}.fm-sitter-preview-scroll{min-height:0}.fm-sitter-footer{flex-direction:column;align-items:stretch}.fm-sitter-footer-actions{justify-content:flex-end}}.fm-root[data-theme=light]{--fm-ai-accent:#6d28d9;--fm-ai-accent-solid:#7c3aed;--fm-ai-accent-solid-hover:#6d28d9;--fm-ai-accent-contrast:#fff;--fm-ai-soft:#7c3aed1a;--fm-ai-soft-hover:#7c3aed2b;--fm-ai-border:#7c3aed57}.fm-root[data-theme=dark]{--fm-ai-accent:#c4b5fd;--fm-ai-accent-solid:#7c3aed;--fm-ai-accent-solid-hover:#8b5cf6;--fm-ai-accent-contrast:#fff;--fm-ai-soft:#a78bfa29;--fm-ai-soft-hover:#a78bfa3d;--fm-ai-border:#a78bfa66}.fm-ai-backdrop{z-index:135;background:#0f171270;justify-content:center;align-items:center;padding:20px;display:flex;position:fixed;inset:0}.fm-ai-popover{background:var(--fm-surface);width:100%;max-width:780px;max-height:min(88vh,820px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:18px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 24px 56px #0000003d,0 6px 16px #0000001a}.fm-root[data-theme=dark] .fm-ai-popover{box-shadow:0 26px 60px #0000008f,0 6px 18px #00000059}.fm-ai-header{border-bottom:1px solid var(--fm-divider);flex-shrink:0;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 22px 14px;display:flex}.fm-ai-header-text{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-ai-title-row{align-items:center;gap:8px;display:inline-flex}.fm-ai-title-icon{color:var(--fm-ai-accent);flex-shrink:0}.fm-ai-title{margin:0;font-size:18px;font-weight:700;line-height:1.25}.fm-ai-subtitle{color:var(--fm-text-muted);margin:0;font-size:13px;line-height:1.35}.fm-ai-close-btn{width:32px;height:32px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;padding:0;transition:background .14s,color .14s;display:inline-flex}.fm-ai-close-btn:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-ai-confirm-bar{background:var(--fm-status-due-bg);border-bottom:1px solid var(--fm-divider);flex-shrink:0;justify-content:space-between;align-items:center;gap:14px;padding:12px 22px;display:flex}.fm-ai-confirm-text{flex-direction:column;gap:2px;min-width:0;display:flex}.fm-ai-confirm-text strong{color:var(--fm-text);font-size:13.5px;font-weight:650}.fm-ai-confirm-text span{color:var(--fm-text-muted);font-size:12.5px}.fm-ai-confirm-actions{flex-shrink:0;align-items:center;gap:8px;display:inline-flex}.fm-ai-body{overscroll-behavior:contain;flex-direction:column;flex:auto;gap:12px;min-height:0;padding:16px 22px 20px;display:flex;overflow-y:auto}.fm-ai-item{border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:14px;flex-shrink:0;transition:border-color .14s,box-shadow .14s;overflow:hidden}.fm-ai-item-expanded{border-color:color-mix(in srgb, var(--fm-emerald) 35%, var(--fm-divider));box-shadow:var(--fm-shadow)}.fm-ai-item-error{border-color:color-mix(in srgb, var(--fm-status-overdue) 40%, var(--fm-divider))}.fm-ai-item-header{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-bottom:1px solid #0000;align-items:center;gap:12px;padding:12px 16px;transition:background .16s cubic-bezier(.4,0,.2,1),border-bottom-color .22s cubic-bezier(.4,0,.2,1);display:flex}.fm-ai-item-header:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-ai-item-header:disabled{cursor:default}.fm-ai-item-expanded .fm-ai-item-header{background:color-mix(in srgb, var(--fm-surface-elevated) 55%, var(--fm-surface));border-bottom-color:var(--fm-divider)}.fm-ai-thumb{object-fit:cover;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-shrink:0;width:44px;height:44px}.fm-ai-thumb-placeholder{color:var(--fm-text-muted);justify-content:center;align-items:center;display:inline-flex}.fm-ai-item-meta{flex-direction:column;flex:auto;gap:2px;min-width:0;display:flex}.fm-ai-item-name{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;font-size:14.5px;font-weight:650;overflow:hidden}.fm-ai-item-header-muted .fm-ai-item-name{color:var(--fm-text-muted)}.fm-ai-item-location{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;overflow:hidden}.fm-ai-item-right{flex-shrink:0;align-items:center;gap:10px;display:inline-flex}.fm-ai-status-pill{white-space:nowrap;border-radius:999px;align-items:center;gap:5px;padding:4px 10px;font-size:12px;font-weight:600;line-height:1.2;display:inline-flex}.fm-ai-status-queued{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-ai-status-analyzing{color:var(--fm-ai-accent);background:var(--fm-ai-soft)}.fm-ai-status-finished{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-ai-status-error{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-ai-chevron{color:var(--fm-text-muted);justify-content:center;align-items:center;transition:transform .26s cubic-bezier(.4,0,.2,1);display:inline-flex}.fm-ai-chevron-expanded{transform:rotate(180deg)}.fm-ai-chevron-disabled{opacity:.4}.fm-ai-collapse{opacity:0;visibility:hidden;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.4,0,.2,1),opacity .2s cubic-bezier(.4,0,.2,1),visibility 0s linear .26s;display:grid}.fm-ai-collapse.is-expanded{opacity:1;visibility:visible;grid-template-rows:1fr;transition:grid-template-rows .26s cubic-bezier(.4,0,.2,1),opacity .22s cubic-bezier(.4,0,.2,1) 40ms,visibility linear}.fm-ai-collapse-inner{min-height:0;overflow:hidden}@media (prefers-reduced-motion:reduce){.fm-ai-item-header,.fm-ai-chevron,.fm-ai-collapse,.fm-ai-collapse.is-expanded{transition:none}}.fm-ai-item-body{flex-direction:column;gap:14px;padding:16px 18px 14px;display:flex}.fm-ai-override-grid{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;display:grid}.fm-ai-override-tile{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:10px;align-items:flex-start;gap:8px;padding:9px 11px;transition:border-color .14s,background .14s;display:flex}.fm-ai-override-tile:hover{border-color:color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider))}.fm-ai-override-tile-checked{border-color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-ai-override-tile input[type=checkbox]{width:15px;height:15px;accent-color:var(--fm-emerald);cursor:pointer;flex-shrink:0;margin:2px 0 0}.fm-ai-override-content{flex-direction:column;gap:2px;min-width:0;display:flex}.fm-ai-override-label{color:var(--fm-text-muted);font-size:11.5px;font-weight:500}.fm-ai-override-value{color:var(--fm-text);overflow-wrap:anywhere;font-size:13.5px;font-weight:600}.fm-ai-override-diff{color:var(--fm-text-muted);overflow-wrap:anywhere;font-size:12px}.fm-ai-override-unchanged{color:var(--fm-text-muted);font-size:11.5px;font-weight:500}.fm-ai-summary-section{flex-direction:column;gap:4px;display:flex}.fm-ai-section-heading{color:var(--fm-text-muted);align-items:center;gap:6px;font-size:12px;font-weight:600;display:inline-flex}.fm-ai-summary-text{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.48}.fm-ai-tiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;display:grid}.fm-ai-info-tile{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:10px;min-width:0;padding:11px 13px;display:flex}.fm-ai-info-tile-icon{color:var(--fm-text-muted);flex-shrink:0;margin-top:2px}.fm-ai-info-tile-body{flex-direction:column;gap:2px;min-width:0;display:flex}.fm-ai-info-tile-label{color:var(--fm-text-muted);font-size:12px;font-weight:500}.fm-ai-info-tile-value{color:var(--fm-text);overflow-wrap:anywhere;font-size:13.5px;font-weight:600;line-height:1.35}.fm-ai-notes-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;display:grid}.fm-ai-note-block{flex-direction:column;gap:3px;display:flex}.fm-ai-note-label{color:var(--fm-text-muted);font-size:12px;font-weight:600}.fm-ai-note-value{color:var(--fm-text);overflow-wrap:anywhere;margin:0;font-size:13px;line-height:1.45}.fm-ai-error-box{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;align-items:flex-start;gap:10px;padding:11px 13px;font-size:13px;line-height:1.4;display:flex}.fm-ai-error-box strong{margin-bottom:2px;font-weight:650;display:block}.fm-ai-error-box p{overflow-wrap:anywhere;margin:0}.fm-ai-item-footer{border-top:1px solid var(--fm-divider);background:color-mix(in srgb, var(--fm-surface-elevated) 40%, var(--fm-surface));justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;display:flex}.fm-ai-footer-right{align-items:center;gap:8px;display:inline-flex}.fm-ai-btn{cursor:pointer;white-space:nowrap;border-radius:10px;justify-content:center;align-items:center;gap:6px;padding:8px 14px;font-size:13px;font-weight:600;line-height:1.2;transition:background .14s,border-color .14s,color .14s,opacity .14s;display:inline-flex}.fm-ai-btn:disabled{opacity:.55;cursor:default}.fm-ai-btn-ask-outline{border:1px solid var(--fm-ai-border);background:var(--fm-ai-soft);color:var(--fm-ai-accent)}.fm-ai-btn-ask-outline:hover:not(:disabled){border-color:var(--fm-ai-accent-solid);background:var(--fm-ai-soft-hover)}.fm-ai-btn-ask-solid{border:1px solid var(--fm-ai-accent-solid);background:var(--fm-ai-accent-solid);color:var(--fm-ai-accent-contrast)}.fm-ai-btn-ask-solid:hover:not(:disabled){background:var(--fm-ai-accent-solid-hover);border-color:var(--fm-ai-accent-solid-hover)}.fm-ai-btn-cancel{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text)}.fm-ai-btn-cancel:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-ai-btn-save{border:1px solid var(--fm-emerald);background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-ai-btn-save:hover:not(:disabled){filter:brightness(1.06)}.fm-ai-btn-danger{border:1px solid var(--fm-status-overdue);background:var(--fm-status-overdue);color:#fff}.fm-root[data-theme=dark] .fm-ai-btn-danger{color:#1a0909}.fm-ai-btn-danger:hover:not(:disabled){filter:brightness(1.06)}@media (width<=767px){.fm-ai-backdrop{align-items:flex-end;padding:0}.fm-ai-popover{border-bottom:none;border-radius:20px 20px 0 0;max-width:100%;height:92dvh;max-height:92dvh}.fm-ai-header{padding:16px 16px 12px}.fm-ai-confirm-bar{flex-direction:column;align-items:stretch;padding:12px 16px}.fm-ai-confirm-actions{justify-content:flex-end;width:100%}.fm-ai-body{padding:12px 14px calc(18px + env(safe-area-inset-bottom,0px))}.fm-ai-tiles-grid{grid-template-columns:1fr}.fm-ai-item-footer{flex-direction:column;align-items:stretch;padding:12px 14px}.fm-ai-footer-right{width:100%;display:flex}.fm-ai-footer-right .fm-ai-btn{flex:1 1 0}}.fm-ask-again-backdrop{z-index:145;background:#0f17126b;justify-content:center;align-items:center;padding:20px;display:flex;position:fixed;inset:0}.fm-ask-again-dialog{background:var(--fm-surface);width:100%;max-width:460px;max-height:min(92dvh,640px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:16px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 22px 52px #00000047,0 4px 12px #00000024}.fm-ask-again-header{flex-shrink:0;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 10px;display:flex}.fm-ask-again-form{flex-direction:column;flex:auto;min-height:0;display:flex}.fm-ask-again-title{margin:0;font-size:16.5px;font-weight:700;line-height:1.3}.fm-ask-again-subtitle{color:var(--fm-text-muted);margin:4px 0 0;font-size:13px;line-height:1.4}.fm-ask-again-body{flex-direction:column;flex:auto;gap:14px;min-height:0;padding:8px 20px 16px;display:flex;overflow-y:auto}.fm-ask-again-grid{grid-template-columns:112px minmax(0,1fr);align-items:start;gap:14px;display:grid}.fm-ask-again-thumb{object-fit:cover;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;width:112px;height:112px}.fm-ask-again-fields{flex-direction:column;gap:10px;min-width:0;display:flex}.fm-ask-again-field{flex-direction:column;gap:4px;display:flex}.fm-ask-again-label{color:var(--fm-text);font-size:12.5px;font-weight:600}.fm-ask-again-input{border:1px solid var(--fm-divider);background:var(--fm-surface);width:100%;color:var(--fm-text);border-radius:9px;outline:none;padding:8px 11px;font-family:inherit;font-size:13.5px;transition:border-color .14s}.fm-ask-again-input:focus{border-color:var(--fm-ai-accent-solid)}.fm-ask-again-photo-note{color:var(--fm-text-muted);align-items:center;gap:7px;font-size:12.5px;display:inline-flex}.fm-ask-again-footer{flex-shrink:0;justify-content:flex-end;align-items:center;gap:8px;padding:12px 20px 18px;display:flex}@media (width<=767px){.fm-ask-again-backdrop{padding:16px}.fm-ask-again-grid{grid-template-columns:88px minmax(0,1fr);gap:12px}.fm-ask-again-thumb{width:88px;height:88px}}", cW = "flower-management-panel", lW = class extends HTMLElement {
+}, cW = ":host{width:100%;height:calc(100vh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));height:calc(100dvh - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;display:flex;overflow:hidden}.fm-root{width:100%;height:100%;min-height:0;font-family:var(--paper-font-body1_-_font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif);box-sizing:border-box;flex-direction:column;flex:auto;display:flex;overflow:hidden}.fm-root *,.fm-root :before,.fm-root :after{box-sizing:border-box}.fm-root[data-theme=light]{--fm-bg:var(--primary-background-color,#f4f6f4);--fm-surface:var(--card-background-color,#fff);--fm-surface-elevated:var(--secondary-background-color,#eef2ee);--fm-text:var(--primary-text-color,#1b241d);--fm-text-muted:var(--secondary-text-color,#5c6b5f);--fm-emerald:#2e7d4f;--fm-emerald-soft:#2e7d4f1f;--fm-emerald-contrast:#fff;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#1b241d1f);--fm-shadow:0 1px 3px #00000014;--fm-status-ok:#2e7d4f;--fm-status-ok-bg:#2e7d4f1f;--fm-status-due:#b86e00;--fm-status-due-bg:#b86e0024;--fm-status-overdue:#c62828;--fm-status-overdue-bg:#c628281f;--fm-status-unknown:#6b7280;--fm-status-unknown-bg:#6b72801f}.fm-root[data-theme=dark]{--fm-bg:var(--primary-background-color,#111614);--fm-surface:var(--card-background-color,#1a211e);--fm-surface-elevated:var(--secondary-background-color,#232d28);--fm-text:var(--primary-text-color,#ebf2ec);--fm-text-muted:var(--secondary-text-color,#9fb0a3);--fm-emerald:#4caf76;--fm-emerald-soft:#4caf7629;--fm-emerald-contrast:#0d1510;--fm-primary:var(--fm-emerald);--fm-primary-contrast:var(--fm-emerald-contrast);--fm-divider:var(--divider-color,#ebf2ec24);--fm-shadow:0 2px 6px #00000059;--fm-status-ok:#4caf76;--fm-status-ok-bg:#4caf7629;--fm-status-due:#fbbf24;--fm-status-due-bg:#fbbf2429;--fm-status-overdue:#f87171;--fm-status-overdue-bg:#f871712e;--fm-status-unknown:#9ca3af;--fm-status-unknown-bg:#9ca3af29}.fm-root[data-theme=light][data-palette=emerald]{--fm-bg:#f4f6f4;--fm-surface:#fff;--fm-surface-elevated:#eef2ee;--fm-text:#1b241d;--fm-text-muted:#5c6b5f;--fm-divider:#1b241d1f}.fm-root[data-theme=dark][data-palette=emerald]{--fm-bg:#111614;--fm-surface:#1a211e;--fm-surface-elevated:#232d28;--fm-text:#ebf2ec;--fm-text-muted:#9fb0a3;--fm-divider:#ebf2ec24}.fm-root{background:var(--fm-bg);color:var(--fm-text)}.fm-pill{border-radius:999px;align-items:center;gap:5px;padding:3px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-ok{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-pill-due_soon{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-pill-overdue{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-pill-unknown,.fm-pill-empty{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-main{flex-direction:column;flex:1;gap:20px;padding:20px;display:flex;overflow:auto}.fm-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;display:grid}.fm-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500}.fm-empty{color:var(--fm-text-muted);text-align:center;background:var(--fm-surface);border:1px dashed var(--fm-divider);border-radius:12px;padding:24px;font-size:14px}.fm-load-error{border-style:solid;border-color:var(--fm-status-overdue-bg);flex-direction:column;align-items:center;gap:10px;max-width:420px;margin:32px auto;display:flex}.fm-load-error-title{color:var(--fm-text);margin:0;font-size:15px;font-weight:600}.fm-load-error-detail{color:var(--fm-status-overdue);margin:0;font-size:13px}.fm-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);border-radius:7px;padding:6px 9px;font-family:inherit;font-size:13px}.fm-input:focus{outline:2px solid var(--fm-primary);outline-offset:-1px}.fm-input-num{flex-shrink:0;width:74px}.fm-btn-icon{padding:6px 7px}.fm-btn:disabled{opacity:.42;cursor:not-allowed}.fm-btn-active{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-btn-danger{color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-btn-danger:hover{border-color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-error-bar{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-bottom:1px solid var(--fm-divider);padding:8px 16px;font-size:13px;font-weight:500}.fm-root *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--fm-text-muted) 40%, transparent) transparent}.fm-root ::-webkit-scrollbar{width:6px;height:6px}.fm-root ::-webkit-scrollbar-track{background:0 0}.fm-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--fm-text-muted) 38%, transparent);border-radius:999px}.fm-root ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--fm-emerald) 65%, var(--fm-text-muted))}.fm-root ::-webkit-scrollbar-corner{background:0 0;display:none}.fm-root ::-webkit-scrollbar-button{background:0 0;display:none}.fm-topbar{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);min-height:52px;box-shadow:var(--fm-shadow);z-index:40;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;display:flex;position:relative;overflow:visible}.fm-topbar-left,.fm-topbar-right{flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;display:flex}.fm-topbar-left{flex:auto}.fm-topbar-right{flex:none}.fm-brand{letter-spacing:-.01em;white-space:nowrap;flex-shrink:0;align-items:center;gap:7px;font-size:14px;font-weight:650;display:inline-flex}.fm-brand-title{white-space:nowrap}@media (width<=1020px){.fm-brand-title{display:none}}.fm-menu-btn{width:34px;height:34px;color:var(--fm-text);cursor:pointer;background:0 0;border:none;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;margin-left:-4px;padding:0;transition:background .15s;display:inline-flex}.fm-menu-btn:hover{background:var(--fm-surface-elevated)}.fm-menu-btn:active{background:var(--fm-divider)}.fm-brand-icon{color:var(--fm-emerald);flex-shrink:0;align-items:center;display:inline-flex}.fm-dev-badge{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:600}@media (width<=1120px){.fm-dev-badge{display:none}}@media (width<=900px){.fm-topbar{gap:6px;padding:6px 10px}.fm-topbar-left,.fm-topbar-right{gap:5px}.fm-tab{gap:4px;padding:5px 7px;font-size:12px}.fm-floor-trigger{max-width:150px;padding:5px 8px;font-size:12px}.fm-due-pill{padding:4px 8px;font-size:11px}}.fm-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-shrink:0;align-items:center;gap:2px;padding:3px;display:inline-flex}.fm-tab{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:5px;padding:5px 10px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-tab:hover{color:var(--fm-text)}.fm-tab[aria-selected=true]{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-tab-badge{background:var(--fm-status-due-bg);min-width:18px;height:18px;color:var(--fm-status-due);border-radius:999px;justify-content:center;align-items:center;padding:0 5px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-tab-badge-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-tab[aria-selected=true] .fm-tab-badge{color:#fff;background:#ffffff3d}.fm-due-pill{white-space:nowrap;cursor:pointer;border:1px solid #0000;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:650;transition:opacity .15s,border-color .15s;display:inline-flex}.fm-due-pill:hover{opacity:.9}.fm-due-pill-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-color:var(--fm-status-overdue-bg)}.fm-due-pill-due_soon{background:var(--fm-status-due-bg);color:var(--fm-status-due);border-color:var(--fm-status-due-bg)}.fm-due-pill-count,.fm-bottom-nav{display:none}.fm-editor-host{flex-direction:column;flex:auto;min-height:0;display:flex;position:relative;overflow:hidden}.fm-starter-card{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:25;border-radius:12px;flex-direction:column;gap:8px;width:248px;max-width:calc(100% - 32px);padding:12px 14px;display:flex;position:absolute;bottom:70px;left:16px;box-shadow:0 10px 24px #00000024,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-starter-card{box-shadow:0 12px 28px #00000073,0 2px 6px #0000004d}.fm-starter-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-starter-heading{align-items:center;gap:8px;display:inline-flex}.fm-starter-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-starter-progress{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}.fm-starter-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-starter-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-starter-list{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}.fm-starter-step{color:var(--fm-text);align-items:center;gap:8px;font-size:12.5px;display:flex}.fm-starter-step-icon{width:18px;height:18px;color:var(--fm-text-muted);background:var(--fm-surface-elevated);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-starter-step-done .fm-starter-step-icon{color:var(--fm-emerald-contrast);background:var(--fm-emerald)}.fm-starter-step-done .fm-starter-step-label{color:var(--fm-text-muted);text-decoration:line-through}@media (width<=767px){.fm-desktop-only{display:none!important}.fm-topbar{grid-template-columns:minmax(36px,1fr) auto minmax(36px,1fr);align-items:center;gap:8px;min-height:48px;padding:6px 10px;display:grid}.fm-topbar-left{flex:initial;justify-content:flex-start}.fm-topbar-right{display:contents}.fm-floor-switcher{grid-column:2;justify-self:center}.fm-floor-trigger{max-width:180px;padding:5px 10px;font-size:13px}.fm-due-pill{grid-column:3;justify-self:end;padding:5px 9px;font-size:12px}.fm-due-pill-text{display:none}.fm-due-pill-count{display:inline}.fm-bottom-nav{background:var(--fm-surface);border-top:1px solid var(--fm-divider);padding:6px 8px calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:35;flex-shrink:0;grid-template-columns:repeat(3,1fr);display:grid}.fm-bottom-tab{min-height:44px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:10px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px 8px;font-size:11px;font-weight:600;transition:color .15s,background .15s;display:flex}.fm-bottom-tab[aria-selected=true]{color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-bottom-tab-icon{justify-content:center;align-items:center;display:inline-flex;position:relative}.fm-bottom-badge{text-align:center;background:var(--fm-status-due);color:#111614;border-radius:999px;min-width:16px;height:16px;padding:0 4px;font-size:10px;font-weight:700;line-height:16px;position:absolute;top:-4px;right:-10px}.fm-bottom-badge-overdue{background:var(--fm-status-overdue);color:#fff}.fm-starter-card{width:auto;max-width:none;bottom:62px;left:10px;right:10px}}.fm-floor-switcher{flex-shrink:0;align-items:center;display:inline-flex;position:relative}.fm-floor-trigger{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);max-width:210px;color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:5px 10px;font-size:13px;font-weight:550;transition:border-color .15s,background .15s;display:inline-flex}.fm-floor-trigger:hover,.fm-floor-trigger[aria-expanded=true]{border-color:var(--fm-emerald)}.fm-floor-trigger-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-floor-trigger-label{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .15s}.fm-floor-chevron-open{transform:rotate(180deg)}.fm-floor-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:60;border-radius:12px;flex-direction:column;gap:2px;min-width:256px;max-width:min(320px,100vw - 24px);padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 12px 28px #0000002e,0 2px 6px #00000014}.fm-root[data-theme=dark] .fm-floor-popover{box-shadow:0 14px 32px #00000080,0 2px 8px #00000059}.fm-floor-list{flex-direction:column;gap:2px;max-height:280px;display:flex;overflow-y:auto}.fm-floor-item{border-radius:8px;align-items:center;gap:2px;padding-right:4px;display:flex}.fm-floor-item:hover{background:var(--fm-surface-elevated)}.fm-floor-item-active{background:var(--fm-emerald-soft)}.fm-floor-option{min-width:0;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:8px;flex:auto;align-items:center;gap:8px;padding:7px 8px;font-size:13px;font-weight:500;display:flex}.fm-floor-option:hover{background:var(--fm-surface-elevated)}.fm-floor-item .fm-floor-option:hover{background:0 0}.fm-floor-option-active,.fm-floor-item-active .fm-floor-option{color:var(--fm-emerald);font-weight:600}.fm-floor-option-active{background:var(--fm-emerald-soft)}.fm-floor-check{width:16px;height:16px;color:var(--fm-emerald);flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-floor-option-name{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.fm-floor-item-actions{flex-shrink:0;align-items:center;gap:2px;display:inline-flex}.fm-floor-action-btn{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:background .12s,color .12s;display:inline-flex}.fm-floor-action-btn:hover:not(:disabled){background:var(--fm-divider);color:var(--fm-text)}.fm-floor-action-danger:hover:not(:disabled){background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-floor-action-btn:disabled{opacity:.35;cursor:not-allowed}.fm-floor-inline-edit{align-items:center;gap:4px;padding:4px;display:flex}.fm-floor-rename-input{flex:auto;min-width:0;padding:5px 8px;font-size:13px}.fm-floor-confirm-delete{background:var(--fm-status-overdue-bg);border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-floor-confirm-text{color:var(--fm-status-overdue);white-space:nowrap;font-size:12px;font-weight:600}.fm-floor-confirm-actions{flex-shrink:0;align-items:center;gap:4px;display:inline-flex}.fm-floor-confirm-btn{padding:4px 8px;font-size:11px;font-weight:600}.fm-floor-popover-divider{background:var(--fm-divider);height:1px;margin:4px}.fm-floor-add-btn{width:100%;color:var(--fm-emerald);cursor:pointer;background:0 0;border:none;border-radius:8px;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:600;transition:background .12s;display:flex}.fm-floor-add-btn:hover{background:var(--fm-emerald-soft)}@media (width<=767px){.fm-floor-popover{min-width:0;max-width:none;position:fixed;top:52px;left:12px;right:12px}}.fm-lang-btn{white-space:nowrap;padding:5px 7px;font-size:11px;font-weight:650}.fm-select{background:var(--fm-surface-elevated);color:var(--fm-text);border:1px solid var(--fm-divider);cursor:pointer;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:500}.fm-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:6px 10px;font-size:13px;font-weight:500;transition:border-color .15s,background .15s;display:inline-flex}.fm-btn:hover{border-color:var(--fm-emerald)}.fm-btn-primary{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:#0000}.fm-btn-primary:hover{opacity:.92}.fm-careview{align-items:center;padding:20px 20px 32px;overflow-y:auto}.fm-careview-shell{grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:20px;width:100%;max-width:1120px;display:grid}.fm-careview-sidebar{flex-direction:column;gap:16px;display:flex;position:sticky;top:0}.fm-care-forecast-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-forecast-header{align-items:center;gap:8px;display:flex}.fm-care-forecast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-forecast-header h2{color:var(--fm-text);margin:0;font-size:14.5px;font-weight:700}.fm-care-forecast-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;display:grid}.fm-care-forecast-day{color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;transition:background .14s,border-color .14s;display:flex}.fm-care-forecast-day:hover{background:var(--fm-surface-elevated)}.fm-care-forecast-day.is-today{background:var(--fm-emerald-soft);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-care-forecast-day.is-selected{border-color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-care-forecast-label{color:var(--fm-text-muted);white-space:nowrap;font-size:11px;font-weight:600}.fm-care-forecast-day.is-today .fm-care-forecast-label,.fm-care-forecast-day.is-selected .fm-care-forecast-label{color:var(--fm-emerald)}.fm-care-forecast-dots{min-height:14px;color:var(--fm-emerald);flex-direction:row;justify-content:center;align-items:center;gap:2px;display:inline-flex}.fm-care-forecast-dots.is-empty{color:var(--fm-text-muted)}.fm-care-forecast-empty-dot{background:var(--fm-divider);border-radius:50%;width:5px;height:5px}.fm-care-forecast-preview{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:10px;display:flex}.fm-care-forecast-preview-head{color:var(--fm-text);justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;display:flex}.fm-care-forecast-preview-count{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-care-forecast-preview-empty{color:var(--fm-text-muted);margin:0;font-size:12px}.fm-care-forecast-preview-list{flex-direction:column;gap:4px;max-height:220px;margin:0;padding:0;list-style:none;display:flex;overflow-y:auto}.fm-care-forecast-preview-item{background:var(--fm-surface-elevated);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;border-radius:8px;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;display:flex}.fm-care-forecast-preview-item:hover{background:var(--fm-emerald-soft)}.fm-care-forecast-preview-name{font-size:12.5px;font-weight:650}.fm-care-forecast-preview-species{color:var(--fm-text-muted);font-size:11px}.fm-careview-main{flex-direction:column;gap:16px;min-width:0;display:flex}.fm-careview-header{justify-content:space-between;align-items:flex-end;gap:12px;display:flex}.fm-careview-header h1{color:var(--fm-text);margin:0 0 2px;font-size:22px;font-weight:700}.fm-careview-header p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-care-autowatered{background:var(--fm-surface);border:1px solid color-mix(in srgb, var(--fm-emerald) 30%, var(--fm-divider));border-radius:12px;overflow:hidden}.fm-care-autowatered-toggle{background:var(--fm-emerald-soft);width:100%;color:var(--fm-text);text-align:left;cursor:pointer;border:none;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;font-size:13px;font-weight:600;transition:filter .14s;display:flex}.fm-care-autowatered-toggle:hover{filter:brightness(.98)}.fm-care-autowatered-title{align-items:center;gap:7px;min-width:0;display:inline-flex}.fm-care-autowatered-icon{color:var(--fm-emerald);flex-shrink:0}.fm-care-autowatered-chevron{color:var(--fm-text-muted);flex-shrink:0}.fm-care-autowatered-list{border-top:1px solid var(--fm-divider);margin:0;padding:0;list-style:none}.fm-care-autowatered-row{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;display:flex}.fm-care-autowatered-row:last-child{border-bottom:none}.fm-care-autowatered-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex-direction:column;flex:auto;gap:2px;padding:0;display:flex}.fm-care-autowatered-row-main:hover .fm-care-autowatered-name{color:var(--fm-emerald)}.fm-care-autowatered-name{color:var(--fm-text);font-size:13.5px;font-weight:600;transition:color .14s}.fm-care-autowatered-meta{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;font-size:12px;display:flex}.fm-care-autowatered-undo{flex-shrink:0}.fm-careview-empty{background:var(--fm-surface);border:1px solid var(--fm-divider);text-align:center;border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:44px 24px;display:flex}.fm-careview-empty-icon{color:var(--fm-emerald)}.fm-careview-empty h2{color:var(--fm-text);margin:0;font-size:17px;font-weight:650}.fm-careview-empty p{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-careview-groups{flex-direction:column;gap:14px;display:flex}.fm-careview-group{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;overflow:hidden}.fm-careview-group-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;display:flex}.fm-careview-group-title-wrap{align-items:center;gap:7px;min-width:0;display:flex}.fm-careview-group-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-careview-group-title{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;margin:0;font-size:14.5px;font-weight:700;overflow:hidden}.fm-careview-group-sub{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;overflow:hidden}.fm-careview-group-floor{color:var(--fm-text-muted);background:var(--fm-surface-elevated);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 8px;font-size:11.5px;font-weight:600}.fm-careview-list{margin:0;padding:0;list-style:none}.fm-careview-row{border-bottom:1px solid var(--fm-divider);align-items:center;gap:12px;padding:12px 16px;display:flex}.fm-careview-row:last-child{border-bottom:none}.fm-careview-row-main{min-width:0;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;flex:auto;align-items:center;gap:12px;padding:0;display:flex}.fm-careview-row-main:hover .fm-careview-row-title{color:var(--fm-emerald)}.fm-careview-thumb{background:var(--fm-emerald-soft);width:44px;height:44px;color:var(--fm-emerald);border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-careview-thumb-img{object-fit:cover;width:100%;height:100%;display:block}.fm-careview-row-body{flex-direction:column;gap:4px;min-width:0;display:flex}.fm-careview-row-title-line{flex-wrap:wrap;align-items:baseline;gap:5px;min-width:0;display:flex}.fm-careview-row-title{color:var(--fm-text);font-size:14px;font-weight:650;transition:color .14s}.fm-careview-row-species{color:var(--fm-text-muted);font-size:12px}.fm-careview-row-meta{flex-wrap:wrap;align-items:center;gap:6px 8px;display:flex}.fm-careview-row-hint{color:var(--fm-text-muted);font-size:12px}.fm-careview-group-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-batch-btn{white-space:nowrap;color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 40%, var(--fm-divider));background:var(--fm-emerald-soft);border-radius:8px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-careview-batch-btn:hover:not(:disabled){border-color:var(--fm-emerald)}.fm-careview-row-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.fm-careview-action-label-mobile{display:none}.fm-careview-snooze-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-pill-snoozed{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider)}.fm-careview-water-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 13px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-careview-water-btn:disabled,.fm-careview-snooze-btn:disabled,.fm-careview-batch-btn:disabled{opacity:.65;cursor:wait}.fm-careview-toast{z-index:40;background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text);border-radius:12px;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 14px;font-size:13px;display:flex;position:fixed;bottom:24px;left:50%;transform:translate(-50%);box-shadow:0 10px 28px #0000002e}.fm-careview-toast-icon{color:var(--fm-emerald);flex-shrink:0}.fm-careview-toast-msg{font-weight:550}.fm-careview-toast-undo{background:var(--fm-emerald-soft);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border:none;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700}.fm-careview-toast-undo:hover:not(:disabled){filter:brightness(.96)}.fm-careview-toast-close{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:4px;display:inline-flex}.fm-careview-toast-close:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}@media (width<=767px){.fm-careview{padding:14px 12px 24px}.fm-careview-shell{grid-template-columns:minmax(0,1fr);gap:16px}.fm-careview-sidebar{position:static}.fm-careview-header h1{font-size:20px}.fm-careview-group-header{flex-wrap:wrap;padding:10px 12px}.fm-careview-row{flex-wrap:nowrap;align-items:center;gap:10px;padding:10px 12px;position:relative}.fm-care-autowatered-toggle{padding:9px 12px}.fm-care-autowatered-row{padding:8px 12px}.fm-careview-row-main{flex:auto;gap:10px;min-width:0;overflow:hidden}.fm-careview-row-body{flex:auto;min-width:0;overflow:hidden}.fm-careview-row-title-line,.fm-careview-row-meta{white-space:nowrap;flex-wrap:nowrap;overflow:hidden}.fm-careview-row-title{flex-shrink:0}.fm-careview-row-species,.fm-careview-row-hint{white-space:nowrap}.fm-careview-row-actions{z-index:1;background:var(--fm-surface);justify-content:flex-end;align-items:center;gap:6px;width:auto;padding-left:6px;position:absolute;top:0;bottom:0;right:12px}.fm-careview-row-actions:before{content:\"\";background:linear-gradient(to right, transparent, var(--fm-surface));pointer-events:none;width:20px;position:absolute;top:0;bottom:0;left:-20px}.fm-careview-thumb{width:40px;height:40px}.fm-careview-snooze-btn,.fm-careview-task-btn,.fm-careview-water-btn{gap:4px;padding:7px 9px;font-size:11.5px}.fm-careview-action-label-desktop{display:none}.fm-careview-action-label-mobile{display:inline}.fm-careview-toast{bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));padding:9px 12px;font-size:12.5px}}.fm-care-filter-row{flex-wrap:wrap;align-items:center;gap:8px 12px;display:flex}.fm-care-filter-selector{display:inline-flex;position:relative}.fm-care-filter-trigger{border:1px solid var(--fm-divider);background:var(--fm-surface);min-height:36px;color:var(--fm-text);cursor:pointer;white-space:nowrap;box-shadow:var(--fm-shadow);border-radius:12px;align-items:center;gap:8px;padding:6px 12px 6px 13px;font-size:13px;font-weight:650;transition:border-color .14s,background .14s,color .14s;display:inline-flex}.fm-care-filter-trigger:hover{border-color:var(--fm-emerald)}.fm-care-filter-trigger:focus-visible{outline:2px solid var(--fm-emerald);outline-offset:2px}.fm-care-filter-trigger.is-mass-ai{border-color:var(--fm-ai-border);background:var(--fm-surface)}.fm-care-filter-trigger.is-mass-ai:hover{border-color:var(--fm-ai-accent-solid);background:color-mix(in srgb, var(--fm-ai-soft) 55%, var(--fm-surface))}.fm-care-filter-trigger.is-mass-ai:focus-visible{outline-color:var(--fm-ai-accent-solid)}.fm-care-filter-trigger.is-quarantine{border-color:color-mix(in srgb, #9333ea 45%, var(--fm-divider))}.fm-root[data-theme=dark] .fm-care-filter-trigger.is-quarantine{border-color:color-mix(in srgb, #a855f7 50%, var(--fm-divider))}.fm-care-filter-trigger-label{line-height:1.2}.fm-care-filter-sparkles{color:var(--fm-ai-accent);flex-shrink:0}.fm-care-filter-count{background:var(--fm-surface-elevated);min-width:22px;height:20px;color:var(--fm-text-muted);font-variant-numeric:tabular-nums;border-radius:999px;justify-content:center;align-items:center;padding:0 7px;font-size:11.5px;font-weight:700;display:inline-flex}.fm-care-filter-trigger.is-mass-ai .fm-care-filter-count{background:var(--fm-ai-soft);color:var(--fm-ai-accent)}.fm-care-filter-trigger.is-quarantine .fm-care-filter-count{color:#7e22ce;background:#9333ea24}.fm-root[data-theme=dark] .fm-care-filter-trigger.is-quarantine .fm-care-filter-count{color:#d8b4fe;background:#a855f738}.fm-care-filter-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .14s}.fm-care-filter-trigger.is-open .fm-care-filter-chevron{transform:rotate(180deg)}.fm-care-filter-dot{background:var(--fm-text-muted);border-radius:50%;flex-shrink:0;width:8px;height:8px}.fm-care-filter-dot.is-all-due{background:var(--fm-emerald)}.fm-care-filter-dot.is-overdue{background:var(--fm-status-overdue)}.fm-care-filter-dot.is-due-soon{background:var(--fm-status-due)}.fm-care-filter-dot.is-ok{background:var(--fm-status-ok)}.fm-care-filter-dot.is-snoozed{background:var(--fm-text-muted)}.fm-care-filter-dot.is-quarantine{background:#9333ea}.fm-root[data-theme=dark] .fm-care-filter-dot.is-quarantine{background:#c084fc}.fm-care-filter-dot.is-unknown{background:var(--fm-status-unknown)}.fm-care-filter-menu{z-index:35;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:14px;flex-direction:column;gap:2px;min-width:240px;max-width:min(320px,100vw - 24px);padding:6px;display:flex;position:absolute;top:calc(100% + 6px);left:0;box-shadow:0 14px 32px #00000029,0 3px 10px #00000014}.fm-root[data-theme=dark] .fm-care-filter-menu{box-shadow:0 16px 36px #0000007a,0 4px 12px #0000004d}.fm-care-filter-option{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;font-size:13px;font-weight:550;transition:background .12s,color .12s;display:flex}.fm-care-filter-option:hover,.fm-care-filter-option:focus-visible{background:var(--fm-surface-elevated);outline:none}.fm-care-filter-option.is-selected{background:var(--fm-emerald-soft);color:var(--fm-emerald);font-weight:650}.fm-care-filter-option.is-quarantine.is-selected{color:#7e22ce;background:#9333ea24}.fm-root[data-theme=dark] .fm-care-filter-option.is-quarantine.is-selected{color:#d8b4fe;background:#a855f733}.fm-care-filter-option.is-mass-ai{color:var(--fm-ai-accent);font-weight:650}.fm-care-filter-option.is-mass-ai:hover,.fm-care-filter-option.is-mass-ai:focus-visible{background:var(--fm-ai-soft-hover)}.fm-care-filter-option.is-mass-ai.is-selected{background:var(--fm-ai-soft);color:var(--fm-ai-accent)}.fm-care-filter-option-leading{align-items:center;gap:9px;min-width:0;display:inline-flex}.fm-care-filter-option-label{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.fm-care-filter-option-trailing{flex-shrink:0;align-items:center;gap:6px;display:inline-flex}.fm-care-filter-option-count{font-variant-numeric:tabular-nums;color:var(--fm-text-muted);font-size:12px;font-weight:650}.fm-care-filter-option.is-selected .fm-care-filter-option-count{color:inherit}.fm-care-filter-option.is-mass-ai .fm-care-filter-option-count{background:var(--fm-ai-soft);color:var(--fm-ai-accent);border-radius:999px;padding:1px 7px}.fm-care-filter-check{justify-content:center;align-items:center;width:14px;height:14px;display:inline-flex}.fm-care-filter-divider{background:var(--fm-divider);height:1px;margin:4px 6px}.fm-care-filter-hint{color:var(--fm-text-muted);font-size:13px;line-height:1.35}@media (width<=767px){.fm-care-filter-row{gap:6px 10px}.fm-care-filter-hint{flex-basis:100%;font-size:12px}}.fm-careview-groups.has-mass-ai-bar{padding-bottom:92px}.fm-mass-ai-group-header{gap:12px}.fm-mass-ai-group-title-wrap{flex-wrap:wrap;flex:auto;min-width:0}.fm-mass-ai-group-count{color:var(--fm-text-muted);white-space:nowrap;font-size:12.5px;font-weight:500}.fm-mass-ai-group-right{flex-shrink:0;align-items:center;gap:10px;display:inline-flex}.fm-mass-ai-checkbox-hit{cursor:pointer;flex-shrink:0;justify-content:center;align-items:center;width:20px;height:20px;display:inline-flex;position:relative}.fm-mass-ai-checkbox-native{opacity:0;cursor:pointer;width:32px;height:32px;margin:0;position:absolute;inset:-6px}.fm-mass-ai-checkbox{border:1.5px solid color-mix(in srgb, var(--fm-text-muted) 42%, var(--fm-divider));background:var(--fm-surface);width:20px;height:20px;color:var(--fm-emerald-contrast);pointer-events:none;border-radius:6px;justify-content:center;align-items:center;transition:background .12s,border-color .12s;display:inline-flex}.fm-mass-ai-checkbox.is-checked,.fm-mass-ai-checkbox.is-indeterminate{background:var(--fm-emerald);border-color:var(--fm-emerald)}.fm-mass-ai-checkbox-native:focus-visible+.fm-mass-ai-checkbox{outline:2px solid var(--fm-emerald);outline-offset:2px}.fm-mass-ai-row{padding:0;transition:background .12s}.fm-mass-ai-row:hover{background:color-mix(in srgb, var(--fm-surface-elevated) 55%, var(--fm-surface))}.fm-mass-ai-row.is-selected{background:color-mix(in srgb, var(--fm-emerald-soft) 42%, var(--fm-surface))}.fm-mass-ai-row.is-selected:hover{background:color-mix(in srgb, var(--fm-emerald-soft) 62%, var(--fm-surface))}.fm-mass-ai-row-btn{width:100%;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;align-items:center;gap:12px;padding:12px 16px;display:flex}.fm-mass-ai-row-btn:focus-visible{outline:2px solid var(--fm-emerald);outline-offset:-2px}.fm-mass-ai-row-body{flex:auto;min-width:0}.fm-mass-ai-row-check-wrap{flex-shrink:0;justify-content:center;align-items:center;width:20px;height:20px;margin-left:auto;display:inline-flex}.fm-mass-ai-photo-indicator{color:var(--fm-text-muted);white-space:nowrap;font-size:12px}.fm-mass-ai-photo-indicator.no-photo{color:var(--fm-text-muted);opacity:.85}.fm-mass-ai-bar{z-index:42;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:16px;justify-content:space-between;align-items:center;gap:16px;width:min(560px,100vw - 32px);padding:11px 14px 11px 20px;display:flex;position:fixed;bottom:24px;left:50%;transform:translate(-50%);box-shadow:0 16px 36px #00000029,0 4px 12px #00000014}.fm-root[data-theme=dark] .fm-mass-ai-bar{box-shadow:0 18px 40px #00000085,0 6px 16px #00000057}.fm-mass-ai-bar-left{align-items:center;gap:16px;min-width:0;display:flex}.fm-mass-ai-bar-count{color:var(--fm-text);white-space:nowrap;font-size:14px;font-weight:700}.fm-mass-ai-bar-clear{color:var(--fm-text-muted);cursor:pointer;white-space:nowrap;background:0 0;border:none;border-radius:8px;padding:6px 8px;font-size:13px;font-weight:550;transition:color .12s,background .12s}.fm-mass-ai-bar-clear:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}.fm-mass-ai-bar-clear:focus-visible{outline:2px solid var(--fm-emerald);outline-offset:1px}.fm-mass-ai-bar-submit{background:var(--fm-ai-accent-solid);color:var(--fm-ai-accent-contrast);cursor:pointer;white-space:nowrap;border:none;border-radius:10px;flex-shrink:0;align-items:center;gap:7px;padding:9px 15px;font-size:13px;font-weight:650;transition:background .14s;display:inline-flex}.fm-mass-ai-bar-submit:hover{background:var(--fm-ai-accent-solid-hover)}.fm-mass-ai-bar-submit:focus-visible{outline:2px solid var(--fm-ai-accent-solid);outline-offset:2px}@media (width<=767px){.fm-careview-groups.has-mass-ai-bar{padding-bottom:calc(108px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}.fm-mass-ai-row{padding:0}.fm-mass-ai-row-btn{gap:10px;padding:10px 12px}.fm-mass-ai-row .fm-careview-row-meta{flex-wrap:wrap;row-gap:4px}.fm-mass-ai-group-header{flex-wrap:nowrap;align-items:center;gap:8px}.fm-mass-ai-group-title-wrap{flex-wrap:wrap;flex:auto;row-gap:2px;min-width:0}.fm-mass-ai-group-right{flex-shrink:0;gap:8px;margin-left:auto}.fm-mass-ai-group-right .fm-careview-group-floor{text-overflow:ellipsis;max-width:110px;overflow:hidden}.fm-mass-ai-bar{bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));border-radius:14px;gap:10px;width:calc(100vw - 20px);padding:10px 12px}.fm-mass-ai-bar-left{flex-direction:column;flex:auto;align-items:flex-start;gap:2px;min-width:0;overflow:hidden}.fm-mass-ai-bar-count,.fm-mass-ai-bar-clear{text-overflow:ellipsis;max-width:100%;overflow:hidden}.fm-mass-ai-bar-count{font-size:13px}.fm-mass-ai-bar-clear{padding:2px 0;font-size:12px}.fm-mass-ai-bar-submit{gap:6px;padding:9px 12px;font-size:12.5px}}@media (width<=480px){.fm-careview-groups.has-mass-ai-bar{padding-bottom:calc(148px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}.fm-mass-ai-bar{flex-direction:column;align-items:stretch;gap:8px}.fm-mass-ai-bar-left{flex-direction:row;justify-content:space-between;align-items:center;gap:10px}.fm-mass-ai-bar-submit{justify-content:center;width:100%}}.fm-care-health-card{background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:14px;flex-direction:column;gap:12px;padding:14px 16px;display:flex}.fm-care-health-header{align-items:center;gap:8px;display:flex}.fm-care-health-icon{flex-shrink:0}.fm-care-health-icon.is-warn{color:#d97706}.fm-care-health-icon.is-ok{color:var(--fm-emerald)}.fm-care-health-icon.is-muted{color:var(--fm-text-muted)}.fm-care-health-header h2{color:var(--fm-text);flex:auto;margin:0;font-size:14.5px;font-weight:700}.fm-care-health-count{font-variant-numeric:tabular-nums;color:#b45309;background:#f59e0b29;border-radius:999px;padding:2px 7px;font-size:11.5px;font-weight:700}[data-theme=dark] .fm-care-health-icon.is-warn,[data-theme=dark] .fm-care-health-count{color:#fbbf24}.fm-care-health-list{flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;display:flex}.fm-care-health-item{background:color-mix(in srgb, #f59e0b 9%, var(--fm-surface));border:1px solid color-mix(in srgb, #f59e0b 32%, var(--fm-divider));border-radius:12px;flex-direction:column;gap:6px;padding:11px 12px;display:flex}.fm-care-health-item.is-critical{background:color-mix(in srgb, #f59e0b 13%, var(--fm-surface));border-color:color-mix(in srgb, #d97706 48%, var(--fm-divider))}.fm-care-health-item-head{justify-content:space-between;align-items:flex-start;gap:6px;display:flex}.fm-care-health-item-title{text-align:left;cursor:pointer;color:#92400e;background:0 0;border:none;flex:auto;min-width:0;padding:0;font-size:13px;line-height:1.35}[data-theme=dark] .fm-care-health-item-title{color:#fde68a}.fm-care-health-item-title:hover .fm-care-health-plant-name{text-decoration:underline}.fm-care-health-plant-name{font-weight:700}.fm-care-health-plant-loc{opacity:.88;font-weight:500}.fm-care-health-floor{background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text-muted);white-space:nowrap;border-radius:999px;flex-shrink:0;padding:2px 7px;font-size:10.5px;font-weight:600}.fm-care-health-reason{color:#78350f;margin:0;font-size:12px;line-height:1.4}[data-theme=dark] .fm-care-health-reason{color:#fcd34d}.fm-care-health-cta{background:var(--fm-surface);border-color:color-mix(in srgb, #d97706 30%, var(--fm-divider));color:var(--fm-text);border-radius:8px;align-self:flex-start;align-items:center;gap:5px;margin-top:2px;padding:6px 11px;font-size:12px;font-weight:650;display:inline-flex}.fm-care-health-cta:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-care-health-toggle{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:6px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-care-health-toggle:hover{color:var(--fm-text);border-color:var(--fm-emerald)}.fm-care-health-empty{color:var(--fm-text-muted);margin:0;font-size:12.5px;line-height:1.45}.fm-drawer-placement-banner{background:color-mix(in srgb, #f59e0b 11%, var(--fm-surface));border:1px solid color-mix(in srgb, #f59e0b 36%, var(--fm-divider));color:#78350f;border-radius:10px;align-items:center;gap:7px;margin:0 16px 10px;padding:7px 10px;font-size:12px;line-height:1.35;display:flex}.fm-drawer-placement-banner.is-critical{background:color-mix(in srgb, #f59e0b 15%, var(--fm-surface));border-color:color-mix(in srgb, #d97706 52%, var(--fm-divider))}[data-theme=dark] .fm-drawer-placement-banner{color:#fde68a}.fm-drawer-placement-banner-icon{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-drawer-placement-banner-icon{color:#fbbf24}.fm-drawer-placement-banner-text{flex:auto;min-width:0;font-weight:550}.fm-drawer-placement-banner-cta{border:1px solid color-mix(in srgb, #d97706 38%, var(--fm-divider));background:var(--fm-surface);color:var(--fm-text);cursor:pointer;white-space:nowrap;border-radius:7px;flex-shrink:0;align-items:center;gap:4px;padding:4px 8px;font-size:11.5px;font-weight:650;display:inline-flex}.fm-drawer-placement-banner-cta:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-sunlight-card .fm-drawer-section-header{flex-wrap:wrap}.fm-sunlight-header-actions{flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;display:inline-flex}.fm-spot-finder-shortcut{color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 38%, var(--fm-divider));background:var(--fm-emerald-soft)}.fm-spot-finder-shortcut:hover{border-color:var(--fm-emerald)}.fm-spot-match-badge{font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px;align-items:center;padding:2px 8px;font-size:11px;font-weight:700;display:inline-flex}.fm-spot-match-great{background:var(--fm-emerald-soft);color:var(--fm-emerald);border:1px solid color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-spot-match-good{color:#15803d;background:#16a34a1f;border:1px solid #16a34a4d}.fm-spot-match-fair{color:#b45309;background:#f59e0b26;border:1px solid #f59e0b5c}.fm-spot-match-poor{color:#b91c1c;background:#ef444421;border:1px solid #ef444457}[data-theme=dark] .fm-spot-match-good{color:#86efac}[data-theme=dark] .fm-spot-match-fair{color:#fbbf24}[data-theme=dark] .fm-spot-match-poor{color:#fca5a5}@media (width<=767px){.fm-drawer-placement-banner{flex-wrap:wrap;margin:0 12px 8px}}.fm-editor-shell{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}.fm-editor-rail{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;align-items:center;gap:6px;width:64px;max-height:calc(100% - 88px);padding:8px 6px;display:flex;position:absolute;top:16px;left:16px;overflow:hidden auto;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-root[data-theme=dark] .fm-editor-rail,.fm-root[data-theme=dark] .fm-editor-subpill,.fm-root[data-theme=dark] .fm-exact-room-popover,.fm-root[data-theme=dark] .fm-canvas-pill,.fm-root[data-theme=dark] .fm-furniture-catalog-bar{box-shadow:0 10px 28px #00000070,0 2px 6px #00000047}.fm-rail-group{flex-direction:column;align-items:center;gap:4px;width:100%;display:flex}.fm-rail-group-label{letter-spacing:.01em;color:var(--fm-text-muted);text-overflow:ellipsis;white-space:nowrap;-webkit-user-select:none;user-select:none;max-width:100%;padding:1px 0 2px;font-size:9.5px;font-weight:600;line-height:1.2;overflow:hidden}.fm-rail-divider{background:var(--fm-divider);flex-shrink:0;width:28px;height:1px}.fm-rail-btn{width:38px;height:38px;color:var(--fm-text);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:10px;flex-shrink:0;justify-content:center;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-rail-btn:hover{background:var(--fm-surface-elevated)}.fm-rail-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast);border-color:var(--fm-emerald)}.fm-rail-btn-label{display:none}.fm-editor-subpill-anchor{z-index:21;pointer-events:none;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 108px);display:flex;position:absolute;top:16px;left:92px}.fm-editor-subpill-anchor>*{pointer-events:auto}.fm-room-subpill-wrap{flex-direction:column;align-items:flex-start;gap:8px;display:flex;position:relative}.fm-editor-subpill{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:4px;max-width:100%;padding:4px;display:inline-flex;overflow-x:auto;box-shadow:0 8px 22px #0000001f,0 2px 6px #0000000f}.fm-subpill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:18px;margin:0 2px}.fm-subpill-btn{height:30px;color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:8px;flex-shrink:0;align-items:center;gap:5px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-subpill-btn:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-subpill-btn.is-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-exact-room-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:248px;max-width:calc(100vw - 32px);padding:12px;display:flex;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-exact-room-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-exact-room-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-exact-room-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-exact-room-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-live-length-floating{z-index:22;pointer-events:none;position:absolute;top:14px;left:50%;transform:translate(-50%)}.fm-live-length-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;display:inline-block;box-shadow:0 6px 18px #0000002e}.fm-fine-snap-floating{z-index:22;pointer-events:none;position:absolute;top:14px;left:50%;transform:translate(-50%)}.fm-fine-snap-floating.is-below-length{top:48px}.fm-fine-snap-pill{background:color-mix(in srgb, var(--fm-emerald) 14%, var(--fm-surface));color:var(--fm-emerald);border:1px solid color-mix(in srgb, var(--fm-emerald) 40%, transparent);font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:600;display:inline-block;box-shadow:0 4px 12px #0000001a}.fm-canvas-pill{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;align-items:center;gap:3px;padding:4px 6px;display:inline-flex;position:absolute;bottom:16px;left:16px;box-shadow:0 8px 24px #0000001f,0 2px 6px #0000000f}.fm-canvas-pill-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:20px;margin:0 3px}.fm-canvas-pill-zoom{align-items:center;gap:2px;display:inline-flex}.fm-canvas-pill-btn{height:32px;color:var(--fm-text);cursor:pointer;white-space:nowrap;background:0 0;border:1px solid #0000;border-radius:8px;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-canvas-pill-icon{width:32px;padding:0}.fm-canvas-pill-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-canvas-pill-btn:disabled{opacity:.38;cursor:default}.fm-canvas-pill-snap.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-zoom-label{color:var(--fm-text-muted);text-align:center;font-variant-numeric:tabular-nums;min-width:40px;font-size:12px;font-weight:600}@media (width<=767px){.fm-editor-rail{scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-direction:row;align-items:center;gap:4px;width:auto;max-width:calc(100% - 16px);max-height:none;padding:5px 6px;inset:auto 8px 8px;overflow:auto hidden}.fm-editor-rail::-webkit-scrollbar{display:none}.fm-rail-group{flex-direction:row;flex-shrink:0;gap:4px;width:auto}.fm-rail-group-label{display:none}.fm-rail-divider{width:1px;height:22px;margin:0 2px}.fm-rail-btn{border-radius:9px;gap:5px;width:auto;height:34px;padding:0 10px}.fm-rail-btn svg{width:15px;height:15px}.fm-rail-btn-label{white-space:nowrap;font-size:12px;display:inline}.fm-editor-subpill-anchor{max-width:calc(100% - 16px);inset:auto 8px 64px}.fm-room-subpill-wrap{flex-direction:column-reverse;width:100%}.fm-exact-room-popover{width:100%;max-width:280px}.fm-canvas-pill{border-radius:10px;gap:2px;padding:3px 4px;top:10px;bottom:auto;left:10px}.fm-canvas-pill-btn{height:30px;padding:0 7px}.fm-canvas-pill-icon{width:30px;padding:0}.fm-canvas-pill-snap-label,.fm-canvas-pill-zoom{display:none}.fm-live-length-floating,.fm-fine-snap-floating{top:52px}.fm-fine-snap-floating.is-below-length{top:86px}}.fm-editor-workspace{flex:1;min-height:0;display:flex;overflow:hidden}.fm-canvas-wrap{background:var(--fm-bg);flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}.fm-canvas{-webkit-user-select:none;user-select:none;touch-action:none;width:100%;height:100%;display:block}.fm-cursor-select{cursor:grab}.fm-cursor-room,.fm-cursor-wall,.fm-cursor-opening,.fm-cursor-zone,.fm-cursor-flower{cursor:crosshair}.fm-compass-widget{z-index:19;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);-webkit-user-select:none;user-select:none;border-radius:12px;align-items:center;gap:8px;padding:6px 8px;transition:right .2s;display:flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}@media (width>=768px){.fm-canvas-wrap.is-inspector-open .fm-compass-widget{right:326px}}.fm-compass-dial{cursor:grab;touch-action:none;border-radius:50%;outline:none;flex-shrink:0;width:52px;height:52px}.fm-compass-dial:focus-visible{box-shadow:0 0 0 2px var(--fm-primary)}.fm-compass-dial.is-dragging{cursor:grabbing}.fm-compass-svg{width:100%;height:100%;display:block}.fm-compass-ring{fill:var(--fm-surface-elevated);stroke:var(--fm-divider);stroke-width:1.5px}.fm-compass-tick{stroke:var(--fm-text-secondary);stroke-width:1.5px;stroke-linecap:round}.fm-compass-needle-n{fill:#d94a3d}.fm-compass-needle-s{fill:var(--fm-text-secondary);opacity:.45}.fm-compass-hub{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.25px}.fm-compass-label-n{fill:#d94a3d;pointer-events:none;font-size:9px;font-weight:800}.fm-compass-controls{flex-direction:column;gap:3px;display:flex}.fm-compass-title{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-secondary);font-size:10px;font-weight:700}.fm-compass-input-row{align-items:center;gap:3px;display:flex}.fm-compass-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:44px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;border-radius:6px;padding:2px 5px;font-size:12px}.fm-compass-input:focus{border-color:var(--fm-primary);outline:none}.fm-compass-unit{color:var(--fm-text-secondary);margin-right:2px;font-size:12px}.fm-compass-reset-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:22px;height:22px;color:var(--fm-text);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-compass-reset-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-compass-reset-btn:disabled{opacity:.4;cursor:default}@media (width<=767px){.fm-compass-widget{gap:6px;padding:4px 6px;top:10px;right:10px}.fm-compass-dial{width:40px;height:40px}}.fm-visually-hidden{clip:rect(0, 0, 0, 0);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.fm-blueprint-layer.is-draggable{cursor:move}.fm-blueprint-image{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}.fm-blueprint-unlocked-outline{stroke:var(--fm-emerald);stroke-width:2px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}.fm-canvas-pill.is-popover-open{z-index:26}.fm-blueprint-pill-anchor{align-items:center;display:inline-flex;position:static}.fm-canvas-pill-blueprint{position:relative}.fm-canvas-pill-blueprint.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 35%, transparent)}.fm-blueprint-pill-dot{border:1px solid var(--fm-surface);border-radius:50%;width:6px;height:6px;position:absolute;top:4px;right:4px}.fm-blueprint-pill-dot.is-calibrated{background:var(--fm-emerald)}.fm-blueprint-pill-dot.is-uncalibrated{background:var(--fm-status-due-soon,#d97706)}.fm-blueprint-popover{z-index:26;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:10px;width:288px;max-width:calc(100vw - 24px);padding:12px;display:flex;position:absolute;bottom:calc(100% + 8px);left:0;box-shadow:0 12px 28px #00000029,0 2px 6px #00000014}.fm-blueprint-popover-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-blueprint-popover-title-wrap{align-items:center;gap:6px;min-width:0;display:inline-flex}.fm-blueprint-popover-title{color:var(--fm-text);font-size:13px;font-weight:700}.fm-blueprint-badge{white-space:nowrap;border-radius:999px;padding:2px 6px;font-size:10px;font-weight:700}.fm-blueprint-badge-warn{background:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 16%, transparent);color:var(--fm-status-due-soon,#d97706)}.fm-blueprint-popover-close{width:24px;height:24px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:6px;flex-shrink:0;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-blueprint-popover-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-blueprint-error{background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 12%, transparent);color:var(--fm-status-overdue,#dc2626);border-radius:8px;padding:6px 8px;font-size:11px;font-weight:500}.fm-blueprint-empty{flex-direction:column;gap:10px;display:flex}.fm-blueprint-hint{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-blueprint-upload-btn{justify-content:center;width:100%}.fm-blueprint-controls{flex-direction:column;gap:10px;display:flex}.fm-blueprint-quick-row{grid-template-columns:1fr 1fr auto;gap:6px;display:grid}.fm-blueprint-toggle-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:0;height:30px;color:var(--fm-text);cursor:pointer;white-space:nowrap;border-radius:8px;justify-content:center;align-items:center;gap:4px;padding:0 6px;font-size:11.5px;font-weight:600;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-blueprint-toggle-btn:hover{border-color:var(--fm-emerald)}.fm-blueprint-toggle-btn.is-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:color-mix(in srgb, var(--fm-emerald) 40%, transparent)}.fm-blueprint-toggle-btn.is-unlocked{background:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 14%, transparent);color:var(--fm-status-due-soon,#d97706);border-color:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 38%, transparent)}.fm-blueprint-slider-field{flex-direction:column;gap:5px;display:flex}.fm-blueprint-slider-label{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;display:flex}.fm-blueprint-slider-value{font-variant-numeric:tabular-nums;color:var(--fm-text)}.fm-blueprint-slider{width:100%;accent-color:var(--fm-emerald);cursor:pointer}.fm-blueprint-drag-hint{color:var(--fm-emerald);margin:0;font-size:11px;line-height:1.35}.fm-blueprint-calibrate-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:32px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:6px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,border-color .14s;display:inline-flex}.fm-blueprint-calibrate-btn:hover:not(:disabled){border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-blueprint-calibrate-btn.is-attention:not(:disabled){border-color:color-mix(in srgb, var(--fm-status-due-soon,#d97706) 45%, transparent)}.fm-blueprint-calibrate-btn:disabled{opacity:.55;cursor:not-allowed}.fm-blueprint-calibrate-dot{background:var(--fm-status-due-soon,#d97706);border-radius:50%;flex-shrink:0;width:6px;height:6px}.fm-blueprint-footer-row{border-top:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:6px;padding-top:8px;display:flex}.fm-blueprint-confirm-row{align-items:center;gap:6px;width:100%;display:flex}.fm-blueprint-confirm-text{color:var(--fm-text);margin-right:auto;font-size:11.5px;font-weight:600}.fm-blueprint-action-btn{border:1px solid var(--fm-divider);height:28px;color:var(--fm-text);cursor:pointer;background:0 0;border-radius:7px;flex:1;justify-content:center;align-items:center;gap:5px;padding:0 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-blueprint-action-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-blueprint-action-btn:disabled{opacity:.45;cursor:default}.fm-blueprint-danger-btn{color:var(--fm-status-overdue,#dc2626);border-color:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 30%, transparent)}.fm-blueprint-danger-btn:hover:not(:disabled){background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 10%, transparent)}.fm-starter-blueprint-btn{border:1px dashed color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider));background:var(--fm-emerald-soft);width:100%;height:30px;color:var(--fm-emerald);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:6px;margin-top:10px;padding:0 10px;font-size:12px;font-weight:600;transition:background .14s,border-color .14s;display:inline-flex}.fm-starter-blueprint-btn:hover{border-color:var(--fm-emerald)}@media (width<=767px){.fm-blueprint-popover{width:272px;top:calc(100% + 8px);bottom:auto;left:0}}.fm-canvas-layers-disabled,.fm-canvas-layers-disabled *{pointer-events:none!important}.fm-cursor-calibrate{cursor:crosshair}.fm-cal-line-halo{stroke:var(--fm-surface);stroke-width:5px;stroke-linecap:round;opacity:.9}.fm-cal-line{stroke:var(--fm-emerald);stroke-width:2.5px;stroke-dasharray:6 4;stroke-linecap:round}.fm-cal-line.is-confirmed{stroke-dasharray:none}.fm-cal-crosshair{stroke:var(--fm-emerald);stroke-width:1.75px;stroke-linecap:round}.fm-cal-handle.is-draggable{cursor:grab}.fm-cal-handle.is-draggable:active{cursor:grabbing}.fm-cal-handle-ring{fill:var(--fm-surface);stroke:var(--fm-emerald);stroke-width:2.25px}.fm-cal-handle-core{fill:var(--fm-emerald)}.fm-cal-badge-bg{fill:var(--fm-emerald);stroke:var(--fm-surface);stroke-width:1.5px}.fm-cal-badge-text{fill:var(--fm-emerald-contrast);font-size:10px;font-weight:800}.fm-cal-pill-bg{fill:var(--fm-surface);stroke:var(--fm-emerald);stroke-width:1.25px}.fm-cal-pill-text{fill:var(--fm-text);font-variant-numeric:tabular-nums;font-size:11px;font-weight:700}.fm-calibration-bar{z-index:24;background:var(--fm-surface);border:1px solid color-mix(in srgb, var(--fm-emerald) 42%, var(--fm-divider));border-radius:12px;flex-direction:column;gap:6px;max-width:calc(100% - 32px);padding:7px 10px;display:flex;position:absolute;top:14px;left:50%;transform:translate(-50%);box-shadow:0 10px 26px #00000029,0 2px 6px #00000014}.fm-calibration-bar-main{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.fm-calibration-step-badge{background:var(--fm-emerald-soft);color:var(--fm-emerald);font-variant-numeric:tabular-nums;border-radius:999px;flex-shrink:0;align-items:center;gap:4px;padding:3px 8px;font-size:11px;font-weight:700;display:inline-flex}.fm-calibration-prompt{color:var(--fm-text);font-size:12.5px;font-weight:600}.fm-calibration-form{flex-wrap:wrap;align-items:center;gap:6px;display:inline-flex}.fm-calibration-input-wrap{align-items:center;gap:5px;display:inline-flex}.fm-calibration-input-label{color:var(--fm-text-muted);font-size:12px;font-weight:600}.fm-calibration-input{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:84px;height:30px;color:var(--fm-text);font-variant-numeric:tabular-nums;text-align:right;appearance:textfield;border-radius:8px;padding:0 8px;font-size:13px;font-weight:600}.fm-calibration-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.fm-calibration-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.fm-calibration-input:focus{border-color:var(--fm-emerald);outline:none}.fm-calibration-unit{color:var(--fm-text-muted);font-size:12px;font-weight:600}.fm-calibration-apply-btn{height:30px;padding:0 11px;font-size:12px}.fm-calibration-actions{align-items:center;gap:4px;margin-left:auto;display:inline-flex}.fm-calibration-icon-btn{border:1px solid var(--fm-divider);width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border-radius:8px;justify-content:center;align-items:center;padding:0;display:inline-flex}.fm-calibration-icon-btn:hover:not(:disabled){background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-calibration-icon-btn:disabled{opacity:.45;cursor:default}.fm-calibration-error{background:color-mix(in srgb, var(--fm-status-overdue,#dc2626) 12%, transparent);color:var(--fm-status-overdue,#dc2626);border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:500}@media (width<=767px){.fm-calibration-bar{max-width:none;padding:7px 9px;top:66px;left:10px;right:10px;transform:none}.fm-calibration-prompt{font-size:12px}.fm-calibration-input-label{display:none}}.fm-grid-major{stroke:var(--fm-divider);stroke-width:1px}.fm-grid-minor{stroke:var(--fm-divider);stroke-width:.6px;stroke-opacity:.45}.fm-grid-minor.is-fine{stroke:var(--fm-emerald);stroke-opacity:.28}.fm-grid-label{fill:var(--fm-text-muted);opacity:.7;font-size:10px}.fm-room-poly{fill:var(--fm-surface-elevated);fill-opacity:.72;stroke:#0000;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-room-poly{fill-opacity:.16}.fm-room-poly:hover{fill-opacity:.88}.fm-root[data-theme=dark] .fm-room-poly:hover{fill-opacity:.25}.fm-room-custom{fill-opacity:.78}.fm-root[data-theme=dark] .fm-room-custom{fill-opacity:.36}.fm-room-custom:hover{fill-opacity:.9}.fm-root[data-theme=dark] .fm-room-custom:hover{fill-opacity:.46}.fm-room-selected{stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-room-label{fill:var(--fm-text);font-size:13px;font-weight:650}.fm-room-area-label{fill:var(--fm-text-muted);font-size:11px}.fm-opening{cursor:pointer}.fm-opening-mask{fill:var(--fm-bg)}.fm-opening-hit{fill:#0000;stroke:#0000;stroke-width:2px;transition:stroke .12s}.fm-opening:hover .fm-opening-hit{stroke:var(--fm-primary);stroke-opacity:.45}.fm-opening-selected .fm-opening-hit{stroke:var(--fm-primary);stroke-width:2.2px}.fm-opening-jamb{stroke:var(--fm-text);stroke-width:2px}.fm-opening-frame{stroke:var(--fm-text-muted);stroke-width:1.4px}.fm-opening-glass{stroke:#3b82f6;stroke-width:1.4px}.fm-root[data-theme=dark] .fm-opening-glass{stroke:#60a5fa}.fm-opening-leaf{stroke:var(--fm-text);stroke-width:2.2px;stroke-linecap:round}.fm-opening-leaf-glass{stroke:#2563eb;stroke-width:2.2px;stroke-linecap:round}.fm-root[data-theme=dark] .fm-opening-leaf-glass{stroke:#60a5fa}.fm-opening-arc{fill:none;stroke:var(--fm-text-muted);stroke-width:1.1px;stroke-dasharray:3 3}.fm-opening-preview{opacity:.72}.fm-opening-invalid .fm-opening-jamb,.fm-opening-invalid .fm-opening-frame,.fm-opening-invalid .fm-opening-glass,.fm-opening-invalid .fm-opening-leaf,.fm-opening-invalid .fm-opening-leaf-glass,.fm-opening-invalid .fm-opening-arc{stroke:var(--fm-status-overdue)}.fm-opening-list{flex-direction:column;gap:5px;display:flex}.fm-opening-list .fm-btn{justify-content:space-between}.fm-zone-poly{fill:#0d9488;fill-opacity:.12;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4;cursor:pointer;transition:fill-opacity .12s}.fm-root[data-theme=dark] .fm-zone-poly{fill:#2dd4bf;fill-opacity:.14;stroke:#2dd4bf}.fm-zone-poly:hover{fill-opacity:.22}.fm-zone-selected{fill-opacity:.24;stroke-width:2.5px;stroke-dasharray:none;cursor:move}.fm-zone-custom{fill-opacity:.4}.fm-zone-custom:hover{fill-opacity:.5}.fm-zone-custom.fm-zone-selected{fill-opacity:.52}.fm-zone-invalid{fill:var(--fm-status-overdue)!important;fill-opacity:.18!important;stroke:var(--fm-status-overdue)!important}.fm-zone-label{fill:#0f766e;font-size:11.5px;font-weight:700}.fm-root[data-theme=dark] .fm-zone-label{fill:#5eead4}.fm-zone-area-label{fill:#0f766e;opacity:.8;font-size:10px;font-weight:600}.fm-root[data-theme=dark] .fm-zone-area-label{fill:#5eead4}.fm-zone-vertex-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:2px;cursor:move}.fm-root[data-theme=dark] .fm-zone-vertex-handle{stroke:#2dd4bf}.fm-zone-vertex-handle:hover{fill:#0d9488}.fm-zone-midpoint-handle{fill:var(--fm-surface);stroke:#0d9488;stroke-width:1.5px;opacity:.78;cursor:copy}.fm-root[data-theme=dark] .fm-zone-midpoint-handle{stroke:#2dd4bf}.fm-zone-midpoint-handle:hover{opacity:1;fill:#0d9488}.fm-zone-error-toast{background:var(--fm-status-overdue);color:#fff;pointer-events:none;box-shadow:var(--fm-shadow);z-index:4;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}.fm-btn-compact{padding:4px 8px;font-size:12px}.fm-zone-vertex-list{flex-direction:column;gap:6px;display:flex}.fm-zone-vertex-row{align-items:center;gap:4px;display:flex}.fm-zone-vertex-idx{color:var(--fm-text-muted);flex-shrink:0;width:18px;font-size:11px;font-weight:600}.fm-zone-vertex-row .fm-input{min-width:0;padding:4px 6px;font-size:12px}.fm-wall-casing{stroke:#191c2273;pointer-events:none}.fm-root[data-theme=dark] .fm-wall-casing{stroke:#f0f4f873}.fm-wall-casing-selected{stroke:var(--fm-primary);pointer-events:none}.fm-wall-line{stroke:var(--fm-text);opacity:.85;cursor:pointer}.fm-wall-line-custom{opacity:1}.fm-wall-line:hover{stroke:var(--fm-primary)}.fm-wall-selected{stroke:var(--fm-primary);opacity:1}.fm-color-picker{gap:7px}.fm-color-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-color-reset{gap:4px;padding:2px 7px;font-size:11px}.fm-color-swatches{flex-wrap:wrap;gap:6px;display:flex}.fm-color-swatch{border:1.5px solid var(--fm-divider);cursor:pointer;border-radius:50%;width:22px;height:22px;padding:0;transition:transform .1s,box-shadow .12s}.fm-color-swatch:hover{transform:scale(1.1)}.fm-color-swatch-active{border-color:var(--fm-surface);box-shadow:0 0 0 2px var(--fm-primary)}.fm-color-controls{align-items:center;gap:8px;display:flex}.fm-color-native{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:6px;flex-shrink:0;width:34px;height:30px;padding:1px}.fm-color-hex-input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.fm-input-invalid{border-color:var(--fm-status-overdue)}.fm-color-error{margin-top:-2px;font-size:11px}.fm-dim-pill{fill:var(--fm-surface);stroke:var(--fm-divider);stroke-width:1px}.fm-dim-label{fill:var(--fm-text);font-size:10px;font-weight:600}.fm-vertex-handle{fill:var(--fm-surface);stroke:var(--fm-text);stroke-width:1.5px;cursor:move}.fm-vertex-handle:hover{fill:var(--fm-primary);stroke:var(--fm-primary)}.fm-flower-node{cursor:grab}.fm-flower-circle{fill:var(--fm-surface);fill-opacity:.92;stroke-width:3px}.fm-flower-selected{stroke-width:4px}.fm-flower-selected-ring{fill:none;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:4 3;opacity:.9}.fm-touch-hit{fill:#0000;stroke:none;pointer-events:all}.fm-flower-core{opacity:.85}.fm-flower-label{fill:var(--fm-text);font-size:11px;font-weight:600}.fm-preview-wall{stroke:var(--fm-primary);stroke-width:3px;stroke-dasharray:7 5}.fm-preview-dot{fill:var(--fm-primary)}.fm-preview-room{fill:var(--fm-primary);fill-opacity:.14;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:6 4}.fm-preview-zone{fill:#0d9488;fill-opacity:.16;stroke:#0d9488;stroke-width:2px;stroke-dasharray:6 4}.fm-root[data-theme=dark] .fm-preview-zone{fill:#2dd4bf;stroke:#2dd4bf}.fm-preview-zone-line{stroke:#0d9488;stroke-width:2px;stroke-dasharray:5 4}.fm-root[data-theme=dark] .fm-preview-zone-line{stroke:#2dd4bf}.fm-preview-invalid{fill:var(--fm-status-overdue)!important;stroke:var(--fm-status-overdue)!important}.fm-preview-flower{fill:var(--fm-primary);fill-opacity:.18;stroke:var(--fm-primary);stroke-width:2px;stroke-dasharray:5 4}.fm-preview-label{fill:var(--fm-primary);font-size:12px;font-weight:700}.fm-furniture-catalog-bar{width:var(--fm-catalog-width,540px);background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:6px;max-width:100%;padding:8px 10px 14px;display:flex;position:relative;box-shadow:0 10px 26px #00000024,0 2px 6px #0000000f}.fm-furniture-catalog-bar.is-resizing{-webkit-user-select:none;user-select:none;border-color:var(--fm-emerald)}.fm-furniture-catalog-cats{flex-wrap:nowrap;gap:4px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-cats .fm-btn{white-space:nowrap;flex-shrink:0}.fm-furniture-catalog-items{gap:8px;padding-bottom:4px;display:flex;overflow:auto hidden}.fm-furniture-catalog-items.is-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));align-content:start;gap:8px;max-height:calc(100vh - 210px);padding-bottom:14px;padding-right:4px;display:grid;overflow:hidden auto}.fm-catalog-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:82px;height:86px;color:var(--fm-text);cursor:pointer;border-radius:8px;flex-direction:column;flex-shrink:0;justify-content:center;align-items:center;gap:3px;padding:6px 8px;transition:border-color .12s,background .12s;display:flex}.fm-catalog-resize-footer{pointer-events:none;align-items:center;gap:5px;display:inline-flex;position:absolute;bottom:3px;right:3px}.fm-catalog-size-badge{background:var(--fm-emerald);color:var(--fm-emerald-contrast);white-space:nowrap;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;line-height:1.4;box-shadow:0 2px 8px #0003}.fm-catalog-resize-handle{pointer-events:auto;width:22px;height:22px;color:var(--fm-text-muted);cursor:nwse-resize;touch-action:none;background:0 0;border:none;border-radius:6px;justify-content:center;align-items:center;padding:0;transition:color .14s,background .14s;display:inline-flex}.fm-catalog-resize-handle:hover,.fm-furniture-catalog-bar.is-resizing .fm-catalog-resize-handle{color:var(--fm-emerald);background:var(--fm-surface-elevated)}.fm-catalog-chip:hover{border-color:var(--fm-primary)}.fm-catalog-chip.is-selected{border-color:var(--fm-primary);box-shadow:0 0 0 1px var(--fm-primary);background:color-mix(in srgb, var(--fm-primary) 10%, var(--fm-surface-elevated))}.fm-catalog-chip-icon{width:40px;height:40px;display:block}.fm-catalog-chip-label{text-align:center;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.15}.fm-catalog-chip-dim{color:var(--fm-text-secondary);font-variant-numeric:tabular-nums;font-size:10px}.fm-furniture-node{cursor:grab}.fm-furniture-node:active{cursor:grabbing}.fm-furniture-rotate-handle{fill:var(--fm-surface);stroke:var(--fm-primary);cursor:grab}.fm-dim-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.fm-rotation-row{align-items:center;gap:4px;display:flex}.fm-rotation-input{text-align:center;flex:1;width:64px;min-width:0}@media (width<=767px){.fm-furniture-catalog-bar{width:100%;padding:8px 8px 6px}.fm-furniture-catalog-cats{margin-right:32px}.fm-furniture-catalog-items.is-grid{max-height:calc(100dvh - 260px);padding-bottom:4px}.fm-catalog-resize-footer{top:6px;bottom:auto;right:6px}.fm-catalog-resize-handle{cursor:ns-resize;width:26px;height:26px}.fm-catalog-resize-handle svg{transform:scaleY(-1)}}.fm-inspector{z-index:25;background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;width:300px;max-width:calc(100% - 28px);display:flex;position:absolute;top:14px;bottom:14px;right:14px;overflow:hidden;box-shadow:0 12px 30px #00000029,0 2px 8px #00000014}.fm-root[data-theme=dark] .fm-inspector{box-shadow:0 14px 36px #00000080,0 2px 8px #00000052}.fm-inspector-topbar{border-bottom:1px solid var(--fm-divider);background:var(--fm-surface);flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 16px;display:flex}.fm-inspector-topbar-title{color:var(--fm-text);letter-spacing:.01em;font-size:13px;font-weight:700}.fm-inspector-close{width:28px;height:28px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .14s,color .14s;display:inline-flex}.fm-inspector-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-inspector-body{flex-direction:column;flex:auto;min-height:0;display:flex;overflow-y:auto}.fm-inspector-section{border-bottom:1px solid var(--fm-divider);flex-direction:column;gap:10px;padding:14px 16px;display:flex}.fm-inspector-section:last-child{border-bottom:none}.fm-inspector-heading-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-inspector-heading{text-transform:uppercase;letter-spacing:.05em;color:var(--fm-text-muted);font-size:12px;font-weight:700}.fm-inspector-form{flex-direction:column;gap:10px;display:flex}.fm-inspector-kv{color:var(--fm-text-muted);justify-content:space-between;align-items:center;font-size:12px;display:flex}.fm-inspector-kv strong{color:var(--fm-text)}.fm-inspector-muted{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.45}.fm-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-field-row{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-checkbox-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12px;display:flex}.fm-range-row{align-items:center;gap:8px;display:flex}.fm-range-row input[type=range]{flex:1}.fm-inspector-actions{flex-direction:column;gap:8px;display:flex}@media (width<=767px){.fm-inspector{z-index:28;border-bottom:none;border-left:none;border-right:none;border-radius:16px 16px 0 0;width:100%;max-width:none;height:50%;max-height:calc(100% - 56px);inset:auto 0 0;box-shadow:0 -10px 28px #00000038}}.fm-opening-status-wrap{align-items:center;gap:6px;display:inline-flex}.fm-opening-state-source{color:var(--fm-text-secondary);font-size:11px}.fm-drawer-backdrop{z-index:65;background:#00000061;justify-content:flex-end;animation:.18s ease-out fm-backdrop-fade-in;display:flex;position:fixed;inset:0}.fm-drawer{background:var(--fm-surface);width:clamp(360px,32vw,460px);max-width:100vw;height:100%;color:var(--fm-text);border-left:1px solid var(--fm-divider);flex-direction:column;animation:.22s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-right;display:flex;overflow:hidden;box-shadow:-8px 0 32px #00000038}.fm-drawer-sheet-handle{display:none}@keyframes fm-backdrop-fade-in{0%{background-color:#0000}to{background-color:#00000061}}@keyframes fm-backdrop-fade-in-mobile{0%{background-color:#0000}to{background-color:#00000075}}@keyframes fm-drawer-slide-in-right{0%{transform:translate(28px)}to{transform:translate(0)}}@keyframes fm-drawer-slide-in-up{0%{transform:translateY(32px)}to{transform:translateY(0)}}.fm-drawer-sticky-header{background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-direction:column;flex-shrink:0;gap:12px;padding:14px 16px 12px;display:flex}.fm-drawer-hero{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-shrink:0;width:100%;height:150px;position:relative;overflow:hidden}.fm-drawer-hero-photo-btn{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-drawer-hero-photo-btn:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-drawer-hero-photo-btn img{object-fit:cover;width:100%;height:100%;display:block}.fm-drawer-hero-expand{color:#fff;opacity:0;background:#0f14119e;border-radius:8px;justify-content:center;align-items:center;width:26px;height:26px;transition:opacity .15s;display:inline-flex;position:absolute;bottom:8px;left:8px}.fm-drawer-hero-photo-btn:hover .fm-drawer-hero-expand,.fm-drawer-hero-photo-btn:focus-visible .fm-drawer-hero-expand{opacity:1}.fm-drawer-hero-camera-btn{color:#fff;cursor:pointer;background:#0f1411ad;border:1px solid #ffffff47;border-radius:999px;justify-content:center;align-items:center;width:30px;height:30px;transition:background .15s;display:inline-flex;position:absolute;bottom:8px;right:8px}.fm-drawer-hero-camera-btn:hover:not(:disabled),.fm-drawer-hero-camera-btn:focus-visible{background:#0f1411e0;outline:none}.fm-drawer-hero-empty{border:1px dashed var(--fm-divider);background:var(--fm-surface-elevated);width:100%;height:100%;color:var(--fm-text-muted);cursor:pointer;border-radius:12px;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:13px;font-weight:600;transition:border-color .15s,color .15s,background .15s;display:flex}.fm-drawer-hero-empty:hover:not(:disabled),.fm-drawer-hero-empty:focus-visible{border-color:var(--fm-primary);color:var(--fm-primary);background:var(--fm-emerald-soft);outline:none}.fm-drawer-close-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);width:30px;height:30px;color:var(--fm-text);cursor:pointer;z-index:2;border-radius:999px;justify-content:center;align-items:center;transition:background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-drawer-close-btn:hover,.fm-drawer-close-btn:focus-visible{background:var(--fm-surface-elevated);outline:none}.fm-drawer-close-btn.is-over-photo{color:#fff;background:#0f1411ad;border-color:#ffffff47}.fm-drawer-close-btn.is-over-photo:hover,.fm-drawer-close-btn.is-over-photo:focus-visible{background:#0f1411e0}.fm-drawer-identity{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-drawer-identity-top{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-name-group{flex:auto;align-items:center;gap:4px;min-width:0;display:flex}.fm-drawer-title{text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow:hidden}.fm-drawer-edit-btn{opacity:.72;flex-shrink:0;width:26px;height:26px}.fm-drawer-edit-btn:hover,.fm-drawer-edit-btn:focus-visible{opacity:1}.fm-drawer-sub{color:var(--fm-text-muted);flex-wrap:wrap;align-items:center;gap:5px;margin:0;font-size:12.5px;display:flex}.fm-drawer-species{font-style:italic}.fm-drawer-actions{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-drawer-action-water{white-space:nowrap;border-radius:10px;flex:auto;justify-content:center;min-height:34px;padding:6px 9px;font-size:12.5px;font-weight:650}.fm-drawer-action-ai{white-space:nowrap;border-radius:10px;flex:none;min-height:34px;padding:6px 9px;font-size:12.5px}.fm-drawer-tabs{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:10px;align-items:center;gap:2px;width:100%;max-width:100%;padding:3px;display:flex;overflow-x:auto}.fm-drawer-tabs::-webkit-scrollbar{display:none}.fm-drawer-tab{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:7px;flex:1 0 auto;justify-content:center;align-items:center;padding:5px 7px;font-size:13px;font-weight:550;transition:background .15s,color .15s;display:inline-flex}.fm-drawer-tab:hover:not([aria-selected=true]):not(.fm-drawer-tab-active){color:var(--fm-text)}.fm-drawer-tab:focus-visible{outline:2px solid var(--fm-emerald);outline-offset:-2px}.fm-drawer-tab[aria-selected=true],.fm-drawer-tab-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-drawer-tab[aria-selected=true]:focus-visible,.fm-drawer-tab-active:focus-visible{outline:2px solid var(--fm-emerald-contrast);outline-offset:-3px}.fm-drawer-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--fm-bg);scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;flex:1;gap:14px;min-height:0;padding:14px 16px 28px;display:flex;overflow-y:auto}.fm-drawer-body::-webkit-scrollbar{width:6px}.fm-drawer-body::-webkit-scrollbar-track{background:0 0}.fm-drawer-body::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-drawer-climate-chip{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);color:var(--fm-text);font-variant-numeric:tabular-nums;border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:5px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-drawer-climate-item{align-items:center;gap:4px;display:inline-flex}.fm-drawer-setup-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-drawer-setup-actions{justify-content:flex-end;padding-top:4px;display:flex}@media (width<=767px){.fm-drawer-backdrop{background:#00000075;justify-content:center;align-items:flex-end;animation:.18s ease-out fm-backdrop-fade-in-mobile}.fm-drawer{border-left:0;border-top:1px solid var(--fm-divider);border-radius:18px 18px 0 0;width:100%;max-width:100%;height:92dvh;max-height:92dvh;animation:.24s cubic-bezier(.22,1,.36,1) fm-drawer-slide-in-up;box-shadow:0 -10px 36px #00000047}.fm-drawer-sheet-handle{background:var(--fm-divider);border-radius:999px;flex-shrink:0;width:38px;height:4px;margin:8px auto 2px;display:block}.fm-drawer-sticky-header{gap:10px;padding:0 14px 10px}.fm-drawer-hero{height:136px}.fm-drawer-body{padding:12px 14px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));gap:12px}}@media (prefers-reduced-motion:reduce){.fm-drawer-backdrop,.fm-drawer{animation:none}}.fm-drawer-section{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:14px;display:flex}.fm-drawer-section-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-drawer-section-title{color:var(--fm-text);margin:0;font-size:13.5px;font-weight:650}.fm-btn-ai{border:1px solid var(--fm-primary);background:var(--fm-status-ok-bg);color:var(--fm-primary);cursor:pointer;border-radius:999px;align-items:center;gap:6px;padding:6px 11px;font-size:12.5px;font-weight:650;transition:filter .14s,background .14s;display:inline-flex}.fm-btn-ai:hover:not(:disabled){background:var(--fm-primary);color:var(--fm-primary-contrast)}.fm-btn-ai:disabled{opacity:.6;cursor:default}.fm-care-card{background:var(--fm-surface);border:1px solid var(--fm-primary);border-radius:16px;flex-direction:column;gap:10px;padding:16px;display:flex;box-shadow:0 6px 20px #2f7d4e1f}.fm-care-summary{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.5}.fm-care-grid{grid-template-columns:1fr;gap:8px;display:grid}.fm-care-row{background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-care-row-label{color:var(--fm-text);min-width:68px;font-weight:650}.fm-care-empty{text-align:center;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;display:flex}.fm-care-empty h4{margin:0;font-size:14px}.fm-care-empty p{color:var(--fm-text-muted);max-width:310px;margin:0;font-size:12.5px}.fm-form-grid{grid-template-columns:1fr 1fr;gap:10px;display:grid}.fm-form-field{color:var(--fm-text-muted);flex-direction:column;gap:4px;font-size:12px;display:flex}.fm-form-field-full{grid-column:1/-1}.fm-water-row{align-items:center;gap:8px;display:flex}.fm-water-row .fm-input{flex:1}.fm-history-list{scrollbar-width:thin;scrollbar-color:var(--fm-divider) transparent;flex-direction:column;gap:6px;max-height:264px;margin:0;padding:0 4px 0 0;list-style:none;display:flex;overflow-y:auto}.fm-history-list::-webkit-scrollbar{width:6px}.fm-history-list::-webkit-scrollbar-track{background:0 0}.fm-history-list::-webkit-scrollbar-thumb{background:var(--fm-divider);border-radius:999px}.fm-history-item{background:var(--fm-surface-elevated);border-radius:10px;flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px;display:flex}.fm-history-item .fm-btn{flex-shrink:0}.fm-history-note{color:var(--fm-text-muted);margin-top:2px;font-size:11.5px;display:block}@keyframes fm-spin-kf{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.fm-icon-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);width:28px;height:28px;color:var(--fm-text);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;padding:0;transition:background .12s,border-color .12s;display:inline-flex}.fm-icon-btn:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-icon-btn:disabled{opacity:.5;cursor:default}.fm-preset-row{flex-wrap:wrap;gap:5px;margin-top:4px;display:flex}.fm-preset-chip{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:550;transition:background .12s,border-color .12s,color .12s}.fm-preset-chip:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-preset-chip-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-preset-chip-active:hover{color:#fff}.fm-flower-elev-pill{fill:var(--fm-surface);stroke:var(--fm-primary);stroke-width:1px;opacity:.92}.fm-flower-elev-text{fill:var(--fm-primary);font-size:9.5px;font-weight:650}.fm-nfc-input-row{align-items:center;gap:6px;display:flex}.fm-nfc-input-row .fm-input{flex:auto;min-width:0}.fm-nfc-actions{flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;display:flex}.fm-nfc-listening{color:var(--fm-primary);align-items:center;gap:6px;margin-top:6px;font-size:12px;display:inline-flex}.fm-drawer-save-error,.fm-nfc-error{color:var(--fm-danger,#c62828);margin:4px 0 0;font-size:12px}.fm-drawer-quarantine-banner{background:color-mix(in srgb, var(--fm-status-overdue) 10%, var(--fm-surface));border:1px solid color-mix(in srgb, var(--fm-status-overdue) 38%, var(--fm-divider));color:var(--fm-text);border-radius:10px;flex-direction:column;gap:8px;padding:8px 10px;display:flex}.fm-drawer-quarantine-main{align-items:flex-start;gap:7px;min-width:0;display:flex}.fm-drawer-quarantine-icon{color:var(--fm-status-overdue);flex-shrink:0;margin-top:1px}.fm-drawer-quarantine-copy{flex-direction:column;flex:auto;gap:1px;min-width:0;display:flex}.fm-drawer-quarantine-title{color:var(--fm-status-overdue);font-size:12.5px;font-weight:700;line-height:1.25}.fm-drawer-quarantine-note{color:var(--fm-text);word-break:break-word;font-size:12px;line-height:1.35}.fm-drawer-quarantine-actions{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-drawer-quarantine-btn{border:1px solid color-mix(in srgb, var(--fm-status-overdue) 36%, var(--fm-divider));background:var(--fm-surface);color:var(--fm-text);cursor:pointer;white-space:nowrap;border-radius:7px;align-items:center;gap:4px;padding:4px 9px;font-size:11.5px;font-weight:600;transition:border-color .14s,color .14s,background .14s;display:inline-flex}.fm-drawer-quarantine-btn:hover:not(:disabled){border-color:var(--fm-status-overdue);color:var(--fm-status-overdue)}.fm-drawer-quarantine-btn.is-done{border-color:var(--fm-status-ok);color:var(--fm-status-ok)}.fm-drawer-quarantine-btn-clear:hover:not(:disabled){border-color:var(--fm-primary);color:var(--fm-primary)}.fm-drawer-quarantine-btn:disabled{opacity:.6;cursor:default}.fm-lifecycle-card{gap:10px}.fm-lifecycle-note-toggle.is-active{border-color:var(--fm-primary);color:var(--fm-primary);background:var(--fm-emerald-soft)}.fm-lifecycle-rows{flex-direction:column;gap:8px;display:flex}.fm-lifecycle-row{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;align-items:center;gap:10px;padding:9px 10px;display:flex}.fm-lifecycle-row-icon{border-radius:9px;flex-shrink:0;justify-content:center;align-items:center;width:30px;height:30px;display:inline-flex}.fm-lifecycle-row-icon.is-fertilize{background:color-mix(in srgb, #16a34a 14%, var(--fm-surface));color:#15803d}.fm-lifecycle-row-icon.is-rotate{background:color-mix(in srgb, #0284c7 14%, var(--fm-surface));color:#0369a1}.fm-root[data-theme=dark] .fm-lifecycle-row-icon.is-fertilize{color:#4ade80}.fm-root[data-theme=dark] .fm-lifecycle-row-icon.is-rotate{color:#38bdf8}.fm-lifecycle-row-info{flex-direction:column;flex:auto;gap:2px;min-width:0;display:flex}.fm-lifecycle-row-head{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-lifecycle-row-name{color:var(--fm-text);font-size:13px;font-weight:650}.fm-lifecycle-row-meta{color:var(--fm-text-muted);font-size:11.5px}.fm-lifecycle-badge{white-space:nowrap;border-radius:999px;align-items:center;gap:3px;padding:2px 7px;font-size:10.5px;font-weight:650;line-height:1.3;display:inline-flex}.fm-lifecycle-badge-ok{background:var(--fm-status-ok-bg);color:var(--fm-status-ok)}.fm-lifecycle-badge-due_soon{background:var(--fm-status-due-bg);color:var(--fm-status-due)}.fm-lifecycle-badge-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-lifecycle-badge-paused_winter{color:#475569;background:#64748b29;border:1px solid #64748b4d}.fm-root[data-theme=dark] .fm-lifecycle-badge-paused_winter{color:#cbd5e1}.fm-lifecycle-badge-unconfigured{background:var(--fm-status-unknown-bg);color:var(--fm-status-unknown)}.fm-lifecycle-quick-btn{flex-shrink:0}.fm-lifecycle-quick-btn.is-done{border-color:var(--fm-status-ok);color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-lifecycle-unconfigured-actions{flex-wrap:wrap;gap:8px;display:flex}.fm-lifecycle-note-form{background:var(--fm-surface-elevated);border:1px solid color-mix(in srgb, var(--fm-primary) 35%, var(--fm-divider));border-radius:10px;flex-direction:column;gap:8px;padding:10px;display:flex}.fm-lifecycle-type-pills{flex-wrap:wrap;gap:6px;display:flex}.fm-lifecycle-type-pill{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:border-color .12s,color .12s,background .12s;display:inline-flex}.fm-lifecycle-type-pill:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-lifecycle-type-pill.is-selected{background:var(--fm-emerald-soft);border-color:var(--fm-primary);color:var(--fm-primary)}.fm-lifecycle-note-input-row{align-items:center;gap:6px;display:flex}.fm-lifecycle-note-input-row .fm-input{flex:auto;min-width:0}.fm-care-log-badge{white-space:nowrap;border-radius:999px;align-items:center;gap:4px;padding:2px 7px;font-size:11px;font-weight:650;line-height:1.3;display:inline-flex}.fm-care-log-badge.is-water{color:#0369a1;background:#0284c724}.fm-care-log-badge.is-fertilize{background:var(--fm-status-ok-bg);color:var(--fm-status-ok)}.fm-care-log-badge.is-rotate{color:#4338ca;background:#6366f124}.fm-care-log-badge.is-repot{color:#92400e;background:#b4530924}.fm-care-log-badge.is-prune{color:#0f766e;background:#0f766e24}.fm-care-log-badge.is-pest_treatment{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-root[data-theme=dark] .fm-care-log-badge.is-water{color:#38bdf8}.fm-root[data-theme=dark] .fm-care-log-badge.is-rotate{color:#a5b4fc}.fm-root[data-theme=dark] .fm-care-log-badge.is-repot{color:#fbbf24}.fm-root[data-theme=dark] .fm-care-log-badge.is-prune{color:#5eead4}.fm-care-log-time{color:var(--fm-text-muted);font-variant-numeric:tabular-nums;font-size:12px}.fm-lifecycle-winter-icon{color:#64748b;flex-shrink:0}.fm-root[data-theme=dark] .fm-lifecycle-winter-icon{color:#cbd5e1}.fm-quarantine-toggle-icon{color:var(--fm-status-overdue);flex-shrink:0}.fm-quarantine-toggle-card.is-active{border-color:color-mix(in srgb, var(--fm-status-overdue) 42%, var(--fm-divider));background:color-mix(in srgb, var(--fm-status-overdue) 7%, var(--fm-surface-elevated))}.fm-quarantine-note-field{margin-top:4px}.fm-care-pill-quarantine{color:#7e22ce;background:#9333ea24;border:1px solid #9333ea59;align-items:center;gap:3px;display:inline-flex}.fm-root[data-theme=dark] .fm-care-pill-quarantine{color:#d8b4fe;background:#a855f738;border-color:#a855f766}.fm-care-pill-task-due{background:var(--fm-status-due-bg);color:var(--fm-status-due);align-items:center;gap:3px;display:inline-flex}.fm-care-pill-task-overdue{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);align-items:center;gap:3px;display:inline-flex}.fm-careview-task-btn{white-space:nowrap;border-radius:9px;flex-shrink:0;align-items:center;gap:5px;padding:7px 10px;font-size:12px;font-weight:600;display:inline-flex}.fm-careview-task-btn:disabled{opacity:.65;cursor:wait}.fm-careview-row-actions{flex-wrap:wrap;justify-content:flex-end}.fm-appearance-picker{flex-direction:column;gap:12px;display:flex}.fm-appearance-inspector{gap:10px}.fm-inspector-appearance-section{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-appearance-block{flex-direction:column;gap:6px;display:flex}.fm-appearance-label-row{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;display:flex}.fm-appearance-label{color:var(--fm-text-muted);font-size:12px;font-weight:550}.fm-appearance-auto-hint{color:var(--fm-text-muted);font-size:11px}.fm-archetype-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;display:grid}.fm-archetype-tile{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text-muted);cursor:pointer;text-align:left;border-radius:10px;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;padding:7px 10px;transition:background .14s,border-color .14s,color .14s;display:flex}.fm-archetype-tile:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-archetype-tile:focus-visible{outline:2px solid var(--fm-primary);outline-offset:1px}.fm-archetype-tile.is-active{background:color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));border-color:var(--fm-primary);color:var(--fm-primary)}.fm-archetype-icon{flex-shrink:0;justify-content:center;align-items:center;width:20px;height:20px;display:inline-flex}.fm-archetype-name{text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:12px;font-weight:550;line-height:1.2;overflow:hidden}.fm-pot-style-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;display:grid}.fm-pot-style-pill{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);min-width:0;color:var(--fm-text-muted);cursor:pointer;border-radius:9px;justify-content:center;align-items:center;gap:6px;padding:7px 10px;font-size:12px;font-weight:550;transition:background .14s,border-color .14s,color .14s;display:inline-flex}.fm-pot-style-pill svg{flex-shrink:0}.fm-pot-style-pill span{text-overflow:ellipsis;white-space:nowrap;min-width:0;overflow:hidden}.fm-pot-style-group.is-compact .fm-pot-style-pill{gap:5px;padding:5px 8px;font-size:11.5px}.fm-pot-style-pill:hover{border-color:var(--fm-primary);color:var(--fm-text)}.fm-pot-style-pill:focus-visible{outline:2px solid var(--fm-primary);outline-offset:1px}.fm-pot-style-pill.is-active{background:color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));border-color:var(--fm-primary);color:var(--fm-primary)}.fm-photo-hero{aspect-ratio:16/10;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:center;align-items:center;width:100%;display:flex;position:relative;overflow:hidden}.fm-photo-hero-trigger{cursor:zoom-in;background:0 0;border:0;width:100%;height:100%;padding:0;display:block;position:relative}.fm-photo-hero-trigger:focus-visible{outline:2px solid var(--fm-primary);outline-offset:-2px}.fm-photo-hero img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-expand-badge{color:#fff;opacity:.85;background:#0000008c;border-radius:8px;justify-content:center;align-items:center;width:28px;height:28px;transition:opacity .15s,background .15s;display:inline-flex;position:absolute;top:8px;right:8px}.fm-photo-hero-trigger:hover .fm-photo-expand-badge,.fm-photo-hero-trigger:focus-visible .fm-photo-expand-badge{opacity:1;background:#000000c7}.fm-photo-hero-empty{text-align:center;color:var(--fm-text-muted);flex-direction:column;align-items:center;gap:8px;padding:16px;font-size:12.5px;display:flex}.fm-photo-hero-overlay{pointer-events:none;justify-content:space-between;align-items:center;gap:8px;display:flex;position:absolute;bottom:8px;left:8px;right:8px}.fm-photo-hero-overlay>*{pointer-events:auto}.fm-photo-date-badge{color:#fff;background:#000000a6;border-radius:999px;align-items:center;gap:5px;padding:3px 8px;font-size:11px;font-weight:550;display:inline-flex}.fm-photo-date-pin{color:#f6c453}.fm-photo-toolbar{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-photo-toolbar-spacer{flex:auto}.fm-photo-mode-switch{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;align-items:center;gap:2px;padding:2px;display:inline-flex}.fm-photo-mode-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:0;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:background .15s,color .15s;display:inline-flex}.fm-photo-mode-btn:hover{color:var(--fm-text)}.fm-photo-mode-btn.is-active{background:var(--fm-surface);color:var(--fm-text);box-shadow:0 1px 2px #00000014}.fm-photo-upload-btn{white-space:nowrap;flex-shrink:0}.fm-photo-hero-btns{align-items:center;gap:6px;display:inline-flex}.fm-photo-pin-btn.is-pinned{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-photo-pin-btn.is-pinned:hover:not(:disabled){background:var(--fm-primary);border-color:var(--fm-primary);color:#fff;filter:brightness(.92)}.fm-photo-pin-btn:disabled{opacity:.45;cursor:not-allowed}.fm-milestone-label-row{align-items:center;gap:8px;display:flex}.fm-milestone-label-icon{color:var(--fm-primary);flex:none}.fm-milestone-label-input{flex:auto;min-width:0;font-size:12.5px}.fm-milestone-cap-hint{color:var(--fm-text-muted);margin:0;font-size:11.5px}.fm-milestones-section{flex-direction:column;gap:6px;display:flex}.fm-milestones-header,.fm-photo-group-header{color:var(--fm-text-muted);align-items:center;gap:6px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-photo-thumb-milestone{border-color:color-mix(in srgb, var(--fm-primary) 40%, transparent)}.fm-photo-thumb-milestone.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-pin-badge{background:var(--fm-primary);color:#fff;border-radius:999px;justify-content:center;align-items:center;width:18px;height:18px;display:inline-flex;position:absolute;top:4px;left:4px;box-shadow:0 1px 4px #0000004d}.fm-compare-wrap{flex-direction:column;gap:10px;display:flex}.fm-compare-stage{aspect-ratio:16/10;background:var(--fm-surface-elevated);touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize;border-radius:12px;width:100%;position:relative}.fm-compare-media{border:1px solid var(--fm-divider);border-radius:12px;position:absolute;inset:0;overflow:hidden}.fm-compare-img{object-fit:cover;pointer-events:none;width:100%;height:100%;display:block;position:absolute;inset:0}.fm-compare-divider{pointer-events:none;background:#fff;width:2px;margin-left:-1px;position:absolute;top:0;bottom:0;box-shadow:0 0 6px #00000073}.fm-compare-handle{color:#1f2937;border:2px solid var(--fm-primary);pointer-events:auto;cursor:ew-resize;background:#fff;border-radius:999px;justify-content:center;align-items:center;width:32px;height:32px;display:inline-flex;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 2px 10px #00000052}.fm-compare-handle:focus-visible{outline:2px solid var(--fm-primary);outline-offset:2px}.fm-compare-badge{color:#fff;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;background:#000000ad;border-radius:999px;align-items:center;gap:4px;max-width:44%;padding:3px 8px;font-size:10.5px;line-height:1.3;display:inline-flex;position:absolute;bottom:8px;overflow:hidden}.fm-compare-badge-before{left:8px}.fm-compare-badge-after{right:8px}.fm-compare-pickers{align-items:flex-end;gap:6px;display:flex}.fm-compare-picker{flex-direction:column;flex:1 1 0;gap:3px;min-width:0;display:flex}.fm-compare-picker-label{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-compare-select{white-space:nowrap;text-overflow:ellipsis;width:100%;min-width:0;font-size:12px;overflow:hidden}.fm-compare-swap-btn{flex:none;margin-bottom:2px}.fm-photo-health-note{background:var(--fm-status-ok-bg);color:var(--fm-text);border-radius:10px;align-items:flex-start;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.4;display:flex}.fm-photo-strip{gap:8px;padding-bottom:4px;display:flex;overflow-x:auto}.fm-photo-thumb{background:var(--fm-surface-elevated);cursor:pointer;border:2px solid #0000;border-radius:9px;flex:0 0 64px;height:64px;padding:0;position:relative;overflow:hidden}.fm-photo-thumb-active{border-color:var(--fm-primary)}.fm-photo-thumb img{object-fit:cover;width:100%;height:100%;display:block}.fm-photo-thumb-dot{background:var(--fm-primary);border-radius:999px;width:7px;height:7px;position:absolute;top:4px;right:4px;box-shadow:0 0 0 1.5px #fff}.fm-lightbox-backdrop{z-index:100;color:#f4f6f8;box-sizing:border-box;background:#0a0c10f0;flex-direction:column;gap:12px;padding:16px;display:flex;position:fixed;inset:0}.fm-lightbox-topbar{flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-lightbox-meta{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-lightbox-date{color:#f4f6f8;font-size:14px;font-weight:600}.fm-lightbox-counter{color:#d0d7de;background:#ffffff24;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.fm-lightbox-close{color:#f4f6f8;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:38px;height:38px;display:inline-flex}.fm-lightbox-close:hover,.fm-lightbox-close:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-stage{flex:auto;justify-content:center;align-items:center;min-height:0;padding:0 48px;display:flex;position:relative}.fm-lightbox-image{object-fit:contain;-webkit-user-select:none;user-select:none;border-radius:8px;width:auto;max-width:100%;height:auto;max-height:100%;box-shadow:0 12px 40px #00000080}.fm-lightbox-nav{color:#f4f6f8;cursor:pointer;z-index:2;background:#0f1218b8;border:1px solid #ffffff38;border-radius:999px;justify-content:center;align-items:center;width:42px;height:42px;display:inline-flex;position:absolute;top:50%;transform:translateY(-50%)}.fm-lightbox-nav:hover,.fm-lightbox-nav:focus-visible{background:#ffffff38;outline:none}.fm-lightbox-nav-prev{left:4px}.fm-lightbox-nav-next{right:4px}.fm-lightbox-caption{color:#f4f6f8;background:#ffffff1a;border-radius:10px;flex-shrink:0;align-self:center;align-items:flex-start;gap:8px;max-width:720px;padding:8px 14px;font-size:13px;line-height:1.4;display:flex}.fm-lightbox-timeline{flex-shrink:0;justify-content:center;align-items:stretch;gap:10px;padding:6px 4px 2px;display:flex;overflow-x:auto}.fm-lightbox-thumb{color:#d0d7de;cursor:pointer;background:#ffffff0f;border:2px solid #0000;border-radius:10px;flex-direction:column;flex:none;align-items:center;gap:5px;padding:4px;transition:border-color .15s,background .15s;display:flex}.fm-lightbox-thumb:hover{background:#ffffff24}.fm-lightbox-thumb-active{border-color:var(--fm-primary,#4fa36d);color:#fff;background:#ffffff29}.fm-lightbox-thumb-frame{background:#0006;border-radius:7px;width:68px;height:52px;display:block;position:relative;overflow:hidden}.fm-lightbox-thumb-frame img{object-fit:cover;width:100%;height:100%;display:block}.fm-lightbox-thumb-label{white-space:nowrap;font-size:11px;line-height:1.2}@media (width<=640px){.fm-lightbox-backdrop{gap:10px;padding:12px}.fm-lightbox-stage{padding:0 4px}.fm-lightbox-nav{width:36px;height:36px}.fm-lightbox-timeline{justify-content:flex-start}.fm-lightbox-thumb-frame{width:58px;height:44px}}.fm-quickmenu-backdrop{z-index:40;background:0 0;position:fixed;inset:0}.fm-quickmenu{z-index:45;background:var(--fm-surface);width:268px;max-width:calc(100vw - 24px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:14px;flex-direction:column;gap:10px;padding:12px;display:flex;position:fixed;box-shadow:0 12px 32px #00000038}.fm-quickmenu-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;display:flex}.fm-quickmenu-title{margin:0;font-size:14px;font-weight:650;line-height:1.25}.fm-quickmenu-sub{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-quickmenu-actions{flex-direction:column;gap:4px;display:flex}.fm-quickmenu-btn{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:9px;align-items:center;gap:8px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s;display:flex}.fm-quickmenu-btn:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-quickmenu-btn:disabled{opacity:.55;cursor:default}.fm-quickmenu-btn-primary{background:var(--fm-primary);color:var(--fm-primary-contrast);font-weight:600}.fm-quickmenu-btn-primary:hover:not(:disabled){background:var(--fm-primary);filter:brightness(1.06)}.fm-quickmenu-btn-danger{color:var(--fm-status-overdue)}.fm-quickmenu-divider{background:var(--fm-divider);height:1px;margin:4px 0}.fm-quickmenu-size-row{color:var(--fm-text-muted);justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12px;display:flex}.fm-quickmenu-stepper{align-items:center;gap:6px;display:inline-flex}.fm-quickmenu-rename{flex-direction:column;gap:6px;display:flex}.fm-quickmenu-rename-actions{gap:6px;display:flex}.fm-sunlight-card{flex-direction:column;gap:10px;display:flex}.fm-sunlight-title-group{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-light-level-badge{border:1px solid #0000;border-radius:999px;align-items:center;padding:2px 7px;font-size:10.5px;font-weight:600;line-height:1.4;display:inline-flex}.fm-light-level-full_sun{color:#b45309;background:#f59e0b29;border-color:#f59e0b59}.fm-light-level-bright_indirect{color:#047857;background:#10b98124;border-color:#10b98152}.fm-light-level-medium_indirect{color:#1d4ed8;background:#3b82f624;border-color:#3b82f64d}.fm-light-level-low_light{color:var(--fm-text-secondary);border-color:var(--fm-divider);background:#6b728024}[data-theme=dark] .fm-light-level-full_sun{color:#fbbf24}[data-theme=dark] .fm-light-level-bright_indirect{color:#34d399}[data-theme=dark] .fm-light-level-medium_indirect{color:#60a5fa}.fm-sunlight-bars-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;display:grid}.fm-sunlight-bar-item{flex-direction:column;gap:5px;min-width:0;display:flex}.fm-sunlight-bar-head{justify-content:space-between;align-items:baseline;gap:6px;display:flex}.fm-sunlight-bar-values{font-variant-numeric:tabular-nums;align-items:baseline;gap:4px;display:inline-flex}.fm-sunlight-bar-track{background:var(--fm-surface-elevated);border-radius:999px;width:100%;height:7px;display:flex;position:relative;overflow:hidden}.fm-sunlight-bar-direct{background:#d97706;border-radius:999px 0 0 999px;height:100%}[data-theme=dark] .fm-sunlight-bar-direct{background:#fbbf24}.fm-sunlight-bar-direct:last-child{border-radius:999px}.fm-sunlight-bar-indirect{opacity:.78;background:#0284c7;height:100%}[data-theme=dark] .fm-sunlight-bar-indirect{background:#38bdf8}.fm-sunlight-season{color:var(--fm-text-secondary);font-size:11px}.fm-sunlight-icon-direct{color:#d97706;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-direct{color:#fbbf24}.fm-sunlight-icon-indirect{color:#0284c7;flex-shrink:0}[data-theme=dark] .fm-sunlight-icon-indirect{color:#38bdf8}.fm-sunlight-hours{font-variant-numeric:tabular-nums;color:var(--fm-text);font-size:14px}.fm-sunlight-indirect-hours{font-variant-numeric:tabular-nums;color:var(--fm-text-secondary);font-size:12px;font-weight:500}.fm-sunlight-legend{color:var(--fm-text-secondary);align-items:center;gap:12px;font-size:11px;display:flex}.fm-sunlight-legend-item{align-items:center;gap:4px;display:inline-flex}.fm-sunlight-hint{color:var(--fm-text-secondary);margin:0;font-size:11.5px}.fm-drawer-snooze-wrap{flex:none;position:relative}.fm-drawer-action-snooze{white-space:nowrap;border-radius:10px;align-items:center;gap:4px;min-height:34px;padding:6px 8px;font-size:12.5px;font-weight:600;display:inline-flex}.fm-drawer-action-snooze.is-snoozed{border-color:color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider));color:var(--fm-emerald)}.fm-drawer-snooze-menu{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:30;border-radius:10px;flex-direction:column;gap:2px;min-width:148px;padding:4px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 10px 26px #0003}.fm-drawer-snooze-item{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:7px;align-items:center;gap:6px;padding:7px 10px;font-size:12.5px;font-weight:550;display:flex}.fm-drawer-snooze-item:hover,.fm-drawer-snooze-item:focus-visible{background:var(--fm-emerald-soft);color:var(--fm-emerald);outline:none}.fm-drawer-snooze-sep{background:var(--fm-divider);height:1px;margin:3px 6px}.fm-water-btn{isolation:isolate;--fm-water-start:#38bdf8;--fm-water-end:#0284c7;--fm-water-text:#fff;--fm-water-ripple:#0ea5e98c;--fm-water-drop:#0ea5e9;transition:border-color .2s,background .2s,color .25s,transform .2s;position:relative;overflow:visible}.fm-root[data-theme=dark] .fm-water-btn{--fm-water-start:#0284c7;--fm-water-end:#0ea5e9;--fm-water-text:#f0f9ff;--fm-water-ripple:#38bdf89e;--fm-water-drop:#38bdf8}.fm-adaptive-toggle-card{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);border-radius:10px;flex-direction:column;gap:6px;padding:10px 12px;display:flex}.fm-adaptive-toggle-row{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:13px;font-weight:600;display:flex}.fm-adaptive-toggle-row input[type=checkbox]{accent-color:var(--fm-emerald);cursor:pointer;width:15px;height:15px;margin:0}.fm-adaptive-toggle-card.is-disabled{opacity:.72}.fm-adaptive-toggle-card.is-disabled .fm-adaptive-toggle-row,.fm-adaptive-toggle-card.is-disabled input[type=checkbox]{cursor:not-allowed}.fm-history-main{flex:auto;min-width:0}.fm-history-head{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-history-source-badge{white-space:nowrap;border-radius:999px;align-items:center;padding:1px 7px;font-size:11px;font-weight:600;line-height:1.5;display:inline-flex}.fm-history-source-auto{color:var(--fm-emerald);background:var(--fm-emerald-soft);border:1px solid color-mix(in srgb, var(--fm-emerald) 30%, transparent)}.fm-history-source-nfc{color:var(--fm-text-muted);background:var(--fm-surface);border:1px solid var(--fm-divider)}.fm-adaptive-toggle-hint{color:var(--fm-text-muted);margin:0;font-size:12px;line-height:1.4}.fm-adaptive-preview-pill{color:var(--fm-emerald);background:var(--fm-emerald-soft);border-radius:999px;align-self:flex-start;align-items:center;gap:6px;padding:4px 9px;font-size:12px;font-weight:600;display:inline-flex}.fm-adaptive-overview-chip{color:var(--fm-emerald);background:var(--fm-emerald-soft);border-radius:999px;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;font-size:12px;font-weight:550;display:inline-flex}.fm-water-btn-clip{border-radius:inherit;pointer-events:none;z-index:1;position:absolute;inset:-1px;overflow:hidden}.fm-water-fill{background:linear-gradient(90deg, var(--fm-water-start) 0%, var(--fm-water-end) 100%);opacity:0;will-change:transform, opacity;width:100%;position:absolute;top:0;bottom:0;left:0;transform:translate(calc(-100% - 24px))}.fm-water-fill:before{content:\"\";background:linear-gradient(#ffffff47 0%,#fff0 100%);position:absolute;inset:0 0 55%}.fm-water-wave{width:24px;height:200%;fill:var(--fm-water-end);display:block;position:absolute;top:-50%;left:calc(100% - 1px)}.fm-water-btn-content{z-index:2;justify-content:center;align-items:center;gap:6px;display:inline-flex;position:relative}.fm-water-btn--filling{border-color:var(--fm-water-end);cursor:default}.fm-water-btn--filling .fm-water-btn-content{color:var(--fm-water-text);text-shadow:0 1px 2px #02345459;transition:color .32s .2s}.fm-water-btn--filling .fm-water-fill{opacity:1;animation:.95s cubic-bezier(.22,.68,.35,1) forwards fm-water-fill-sweep}.fm-water-btn--filling .fm-water-wave{animation:.42s linear infinite fm-water-wave-bob}.fm-water-btn--splashing{border-color:var(--fm-water-end);cursor:default;animation:.38s cubic-bezier(.22,1.25,.36,1) both fm-water-btn-bounce}.fm-water-btn--splashing .fm-water-btn-content{color:var(--fm-water-text);text-shadow:0 1px 2px #02345459}.fm-water-btn--splashing .fm-water-fill{opacity:1;transform:translate(0)}.fm-water-btn--fading{cursor:default}.fm-water-btn--fading .fm-water-fill{opacity:0;transition:opacity .35s;transform:translate(0)}.fm-water-icon-check{animation:.28s cubic-bezier(.2,1.35,.4,1) both fm-water-check-pop}.fm-water-ripple{border-radius:inherit;border:2px solid var(--fm-water-ripple);pointer-events:none;z-index:0;animation:.54s cubic-bezier(.16,1,.3,1) forwards fm-water-ripple-expand;position:absolute;inset:-1px}.fm-water-droplets{pointer-events:none;z-index:3;position:absolute;inset:0;overflow:visible}.fm-water-droplet{background:radial-gradient(circle at 35% 35%, #bae6fd 0%, var(--fm-water-drop) 70%);opacity:0;animation:fm-water-droplet-burst .54s cubic-bezier(.14, .86, .32, 1) var(--fm-drop-delay,0s) forwards;border-radius:50% 50% 50% 15%;position:absolute;transform:translate(-50%,-50%)scale(.3)}@keyframes fm-water-fill-sweep{0%{transform:translate(calc(-100% - 24px))}to{transform:translate(0)}}@keyframes fm-water-wave-bob{0%{transform:translateY(0%)}50%{transform:translateY(-22%)}to{transform:translateY(0%)}}@keyframes fm-water-btn-bounce{0%{transform:scale(1)}38%{transform:scale(1.032)}70%{transform:scale(.988)}to{transform:scale(1)}}@keyframes fm-water-ripple-expand{0%{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.08,1.46)}}@keyframes fm-water-droplet-burst{0%{opacity:.95;transform:translate(-50%, -50%) rotate(var(--fm-drop-rot,0deg)) scale(.55)}55%{opacity:.95}to{opacity:0;transform:translate(calc(-50% + var(--fm-drop-dx,14px)), calc(-50% + var(--fm-drop-dy,-10px))) rotate(var(--fm-drop-rot,0deg)) scale(.25)}}@keyframes fm-water-check-pop{0%{opacity:0;transform:scale(.45)}70%{opacity:1;transform:scale(1.18)}to{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){.fm-water-btn--splashing,.fm-water-btn--filling .fm-water-fill,.fm-water-btn--filling .fm-water-wave,.fm-water-icon-check,.fm-water-ripple,.fm-water-droplet{animation:none}.fm-water-ripple,.fm-water-droplets{display:none}}.fm-scene3d-shell{background:var(--fm-bg);flex:1;width:100%;min-height:0;position:relative;overflow:hidden}.fm-scene3d-canvas-host{touch-action:none;width:100%;height:100%;position:absolute;inset:0}.fm-scene3d-overlay-layer,.fm-scene3d-badges-layer{pointer-events:none;position:absolute;inset:0;overflow:hidden}.fm-3d-room-label{color:#363d46;letter-spacing:.01em;white-space:nowrap;background:#ffffffe0;border:1px solid #0000001a;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-room-label{color:#dbe3ed;background:#181c22db;border-color:#ffffff24}.fm-3d-zone-label{color:#0f766e;letter-spacing:.01em;white-space:nowrap;background:#f0fdfaeb;border:1px dashed #0d9488;border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:2px 8px;font-size:11px;font-weight:650;display:flex;position:absolute;top:0;left:0}.fm-root[data-theme=dark] .fm-3d-zone-label{color:#5eead4;background:#0f2422e0;border-color:#2dd4bf}.fm-3d-label-name{line-height:1.25}.fm-3d-label-climate{font-variant-numeric:tabular-nums;opacity:.85;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:1.2;display:inline-flex}.fm-3d-label-chip{align-items:center;gap:2px;display:inline-flex}.fm-3d-label-sep{opacity:.55}.fm-3d-badge-group{pointer-events:none;align-items:center;gap:4px;display:inline-flex;position:absolute;top:0;left:0}.fm-3d-droplet-badge{pointer-events:auto;color:#fff;cursor:pointer;border:2px solid #fff;border-radius:999px;justify-content:center;align-items:center;width:28px;height:28px;padding:0;transition:filter .12s;display:inline-flex;box-shadow:0 3px 10px #00000047}.fm-3d-droplet-badge:hover{filter:brightness(1.1)}.fm-3d-droplet-overdue{background:#dc4c46;animation:2.2s ease-in-out infinite fm-droplet-pulse}.fm-3d-droplet-due_soon{background:#e09f24}.fm-3d-quarantine-badge{background:#9333ea}.fm-3d-tooltip-quarantine{color:#7e22ce;background:#9333ea29;border:1px solid #9333ea59}.fm-root[data-theme=dark] .fm-3d-tooltip-quarantine{color:#d8b4fe;background:#a855f73d;border-color:#a855f76b}@keyframes fm-droplet-pulse{0%,to{box-shadow:0 3px 10px #dc4c4659,0 0 #dc4c4673}50%{box-shadow:0 3px 10px #dc4c4659,0 0 0 7px #dc4c4600}}.fm-3d-hud{z-index:5;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:2px;padding:3px;display:inline-flex;position:absolute;top:12px;right:12px;box-shadow:0 2px 10px #00000024}.fm-3d-hud-divider{background:var(--fm-divider);flex-shrink:0;width:1px;height:16px;margin:0 2px}.fm-3d-hud-btn{color:var(--fm-text);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;align-items:center;gap:6px;padding:5px 11px;font-size:12px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-hud-btn:hover{background:var(--fm-surface-elevated)}.fm-3d-hud-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-hud-btn-active:hover{background:var(--fm-emerald);filter:brightness(1.06)}.fm-3d-bottom-dock{z-index:6;pointer-events:none;flex-direction:column;align-items:center;gap:8px;width:calc(100% - 24px);max-width:720px;display:flex;position:absolute;bottom:12px;left:50%;transform:translate(-50%)}.fm-3d-lens-switcher{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:999px;align-items:center;gap:4px;padding:4px;display:inline-flex;box-shadow:0 4px 14px #00000029}.fm-3d-lens-btn{color:var(--fm-text-muted);white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;gap:6px;padding:7px 14px;font-size:12.5px;font-weight:600;transition:background .14s,color .14s;display:inline-flex}.fm-3d-lens-btn:hover{color:var(--fm-text);background:var(--fm-surface-elevated)}.fm-3d-lens-btn-active{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-3d-lens-btn-active:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-3d-hint{z-index:4;background:var(--fm-surface);color:var(--fm-text-muted);border:1px solid var(--fm-divider);opacity:.88;pointer-events:none;border-radius:999px;padding:5px 10px;font-size:11.5px;position:absolute;bottom:12px;left:12px}.fm-3d-tooltip{z-index:6;pointer-events:none;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);white-space:nowrap;border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:12px;font-weight:600;display:inline-flex;position:absolute;top:0;left:0;box-shadow:0 4px 12px #0000002e}.fm-3d-empty-banner{z-index:6;background:var(--fm-surface);color:var(--fm-text);border:1px solid var(--fm-divider);text-align:center;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:550;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px #00000029}@media (width<=767px){.fm-3d-hint{display:none}.fm-3d-bottom-dock{width:calc(100% - 16px);bottom:10px}}@media (width<=640px){.fm-3d-hud{top:8px;right:8px}.fm-3d-hud-btn{padding:5px 9px;font-size:11.5px}.fm-3d-lens-switcher{scrollbar-width:none;gap:2px;max-width:100%;padding:3px;overflow-x:auto}.fm-3d-lens-switcher::-webkit-scrollbar{display:none}.fm-3d-lens-btn{gap:3px;padding:6px;font-size:10.5px}}@media (pointer:coarse){.fm-3d-hud-btn{min-height:36px;padding:7px 12px}.fm-3d-droplet-badge{width:34px;height:34px}}.fm-climate-fields{border-top:1px solid var(--fm-divider);flex-direction:column;gap:8px;padding-top:8px;display:flex}.fm-inspector-subheading{text-transform:uppercase;letter-spacing:.04em;color:var(--fm-text-secondary);font-size:11px;font-weight:700}.fm-climate-label-row{justify-content:space-between;align-items:center;gap:6px;display:flex}.fm-climate-label-name{align-items:center;gap:4px;display:inline-flex}.fm-climate-readout{color:var(--fm-primary);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600}.fm-climate-readout-unavailable{color:var(--fm-text-secondary);font-style:italic;font-weight:500}.fm-climate-select{width:100%;min-width:0;padding:5px 8px;font-size:12px}.fm-sun-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:7px 12px;font-size:12px;display:flex;box-shadow:0 4px 14px #0000002e}.fm-sun-date{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:6px;padding:3px 6px;font-size:12px}.fm-sun-slider-wrap{align-items:center;gap:8px;display:flex}.fm-sun-slider{width:140px;accent-color:var(--fm-primary);cursor:pointer}.fm-sun-time{font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;width:40px;font-weight:700}.fm-sun-now-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);cursor:pointer;border-radius:999px;align-items:center;gap:4px;padding:3px 9px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-now-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-sun-btn-active{background:var(--fm-primary);border-color:var(--fm-primary);color:#fff}.fm-sun-btn-active:hover{color:#fff;filter:brightness(1.06)}.fm-sun-readout{width:98px;color:var(--fm-text);font-variant-numeric:tabular-nums;white-space:nowrap;background:#e09f2429;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-sun-readout.is-night{background:#6382b838}.fm-sun-fallback-badge{color:var(--fm-text-secondary);white-space:nowrap;font-size:11px;font-style:italic}@media (width<=640px){.fm-sun-bar{border-radius:14px;gap:6px;padding:8px 10px}.fm-sun-slider{width:110px}}.fm-3d-lens-badge{color:#fff;font-variant-numeric:tabular-nums;background:#dc4c46;border-radius:999px;justify-content:center;align-items:center;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;font-weight:700;line-height:1;display:inline-flex}.fm-3d-lens-btn-active .fm-3d-lens-badge{color:var(--fm-emerald-contrast);background:#ffffff40}.fm-3d-tooltip-hint{color:var(--fm-emerald);font-size:11px;font-weight:500}.fm-watering-bar{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);width:fit-content;max-width:100%;color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:8px 10px 8px 12px;font-size:12.5px;display:inline-flex;box-shadow:0 4px 14px #0000002e}.fm-watering-bar-icon{background:color-mix(in srgb, var(--fm-emerald) 16%, transparent);width:28px;height:28px;color:var(--fm-emerald);border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-watering-bar-icon-done{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-progress-wrap{flex-direction:column;gap:4px;min-width:140px;display:flex}.fm-watering-progress-label{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.2}.fm-watering-progress-track{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:999px;width:100%;height:5px;overflow:hidden}.fm-watering-progress-fill{background:var(--fm-emerald);border-radius:999px;height:100%;transition:width .22s}.fm-watering-caught-up{white-space:nowrap;font-weight:650}.fm-watering-bar-btn{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);color:var(--fm-text);white-space:nowrap;cursor:pointer;border-radius:999px;justify-content:center;align-items:center;gap:5px;padding:5px 11px;font-size:12px;font-weight:600;transition:filter .12s,border-color .12s;display:inline-flex}.fm-watering-bar-btn:hover{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-watering-bar-close{width:28px;height:28px;padding:0}.fm-watering-bar-next{background:var(--fm-emerald);border-color:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-watering-bar-next:hover{color:var(--fm-emerald-contrast);filter:brightness(1.06)}.fm-watering-toast{pointer-events:auto;border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);border-radius:999px;align-items:center;gap:10px;padding:7px 10px 7px 14px;font-size:12.5px;font-weight:550;display:inline-flex;box-shadow:0 6px 18px #00000038}.fm-watering-toast-text{white-space:nowrap}.fm-watering-toast-undo{border:1px solid var(--fm-emerald);background:color-mix(in srgb, var(--fm-emerald) 14%, transparent);color:var(--fm-emerald);cursor:pointer;white-space:nowrap;border-radius:999px;align-items:center;gap:4px;padding:4px 10px;font-size:12px;font-weight:650;display:inline-flex}.fm-watering-toast-undo:hover{background:var(--fm-emerald);color:var(--fm-emerald-contrast)}@media (prefers-reduced-motion:reduce){.fm-3d-droplet-overdue{animation:none}.fm-watering-progress-fill{transition:none}}@media (width<=640px){.fm-watering-bar{gap:8px;padding:7px 8px 7px 10px}.fm-watering-progress-wrap{min-width:112px}.fm-watering-bar-btn{padding:5px 9px;font-size:11.5px}}.fm-spot-card{z-index:9;background:var(--fm-surface);border:1px solid var(--fm-divider);width:312px;max-width:calc(100% - 28px);box-shadow:var(--fm-shadow);color:var(--fm-text);pointer-events:auto;border-radius:16px;flex-direction:column;gap:10px;padding:12px 14px;display:flex;position:absolute;top:14px;left:14px}.fm-spot-card-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-spot-card-title{color:var(--fm-text);align-items:center;gap:7px;font-size:14px;font-weight:600;display:inline-flex}.fm-spot-card-title-icon{color:var(--fm-primary);flex-shrink:0}.fm-spot-card-close{width:26px;height:26px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:999px;justify-content:center;align-items:center;transition:background-color .14s,color .14s;display:inline-flex}.fm-spot-card-close:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-spot-picker{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:8px;padding:8px;display:flex;position:relative}.fm-spot-picker-trigger{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;font:inherit;background:0 0;border:none;border-radius:8px;align-items:center;gap:9px;padding:4px;transition:background-color .14s;display:flex}.fm-spot-picker-trigger:hover{background:var(--fm-surface)}.fm-spot-picker-avatar{background:color-mix(in srgb, var(--fm-primary) 14%, var(--fm-surface));width:34px;height:34px;color:var(--fm-primary);border-radius:9px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex;overflow:hidden}.fm-spot-picker-thumb{object-fit:cover;width:100%;height:100%;display:block}.fm-spot-picker-label-wrap{flex-direction:column;flex:1;gap:1px;min-width:0;display:flex}.fm-spot-picker-label{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:600;overflow:hidden}.fm-spot-picker-subtitle{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:11px;overflow:hidden}.fm-spot-picker-chevron{color:var(--fm-text-muted);flex-shrink:0;transition:transform .16s}.fm-spot-picker-chevron.is-open{transform:rotate(180deg)}.fm-spot-dropdown{z-index:20;background:var(--fm-surface);border:1px solid var(--fm-divider);box-shadow:var(--fm-shadow);border-radius:12px;flex-direction:column;display:flex;position:absolute;top:calc(100% + 6px);left:0;right:0;overflow:hidden}.fm-spot-search-wrap{border-bottom:1px solid var(--fm-divider);align-items:center;gap:6px;padding:8px 10px;display:flex}.fm-spot-search-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-spot-search-input{min-width:0;color:var(--fm-text);background:0 0;border:none;outline:none;flex:1;font-size:12.5px}.fm-spot-search-clear{background:var(--fm-surface-elevated);width:20px;height:20px;color:var(--fm-text-muted);cursor:pointer;border:none;border-radius:999px;justify-content:center;align-items:center;display:inline-flex}.fm-spot-dropdown-list{max-height:260px;padding:4px;overflow-y:auto}.fm-spot-group+.fm-spot-group{border-top:2px solid var(--fm-divider);margin-top:8px;padding-top:10px}.fm-spot-group-label{color:var(--fm-text-muted);padding:4px 8px;font-size:11px;font-weight:600}.fm-spot-option{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;font:inherit;background:0 0;border:none;border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.fm-spot-option:hover{background:var(--fm-surface-elevated)}.fm-spot-option.is-selected{background:color-mix(in srgb, var(--fm-primary) 12%, transparent)}.fm-spot-option-main{flex-direction:column;flex:1;gap:1px;min-width:0;display:flex}.fm-spot-option-name{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;font-weight:500;overflow:hidden}.fm-spot-option-meta{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:11px;overflow:hidden}.fm-spot-option-score{font-variant-numeric:tabular-nums;border:2px solid;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;width:28px;height:28px;margin-right:2px;font-size:11px;font-weight:700;line-height:1;display:inline-flex}.fm-spot-option-score.fm-spot-tier-high{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-spot-option-score.fm-spot-tier-mid{color:var(--fm-status-due);background:var(--fm-status-due-bg)}.fm-spot-option-score.fm-spot-tier-low{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-spot-option-check-slot{flex-shrink:0;justify-content:center;align-items:center;width:16px;height:16px;display:inline-flex}.fm-spot-option-check{color:var(--fm-primary);flex-shrink:0}.fm-spot-dropdown-empty{color:var(--fm-text-muted);text-align:center;padding:14px 10px;font-size:12px}.fm-spot-needs-row{flex-wrap:wrap;gap:5px;padding:0 2px;display:flex}.fm-spot-need-pill{background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text);white-space:nowrap;border-radius:999px;align-items:center;padding:3px 8px;font-size:11px;font-weight:500;display:inline-flex}.fm-spot-needs-missing{color:var(--fm-text-muted);margin:0;padding:2px 4px;font-size:11.5px;line-height:1.35}.fm-spot-flower-footer{border-top:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:8px;margin-top:2px;padding-top:6px;display:flex}.fm-spot-current-fit{white-space:nowrap;border-radius:999px;align-items:center;padding:3px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-spot-current-fit.fm-spot-tier-high{background:var(--fm-status-ok-bg);color:var(--fm-status-ok)}.fm-spot-current-fit.fm-spot-tier-mid{background:var(--fm-status-due-bg);color:var(--fm-status-due)}.fm-spot-current-fit.fm-spot-tier-low{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-spot-details-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text);font:inherit;cursor:pointer;white-space:nowrap;border-radius:8px;align-items:center;gap:4px;margin-left:auto;padding:4px 9px;font-size:11.5px;font-weight:600;transition:border-color .14s,color .14s;display:inline-flex}.fm-spot-details-btn:hover{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-spot-summary{background:var(--fm-surface-elevated);border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.4}.fm-spot-summary-muted{color:var(--fm-text-muted)}.fm-spot-summary-warn{color:var(--fm-status-due);font-weight:500}.fm-spot-progress{flex-direction:column;gap:6px;display:flex}.fm-spot-progress-track{background:var(--fm-divider);border-radius:999px;height:5px;overflow:hidden}.fm-spot-progress-fill{background:var(--fm-primary);border-radius:999px;height:100%;transition:width .12s}.fm-spot-best-row{justify-content:space-between;align-items:flex-start;gap:8px;display:flex}.fm-spot-best-text{color:var(--fm-text)}.fm-spot-best-score{background:color-mix(in srgb, var(--fm-primary) 16%, transparent);color:var(--fm-primary);border-radius:999px;flex-shrink:0;padding:2px 7px;font-size:11.5px;font-weight:700}@media (width<=767px){.fm-spot-card{gap:8px;width:auto;max-width:none;padding:10px 12px;inset:auto 10px 66px}.fm-spot-dropdown{top:auto;bottom:calc(100% + 6px)}.fm-spot-dropdown-list{max-height:200px}.fm-spot-popover{width:auto;max-width:none;top:56px;left:10px;right:10px}}.fm-scene3d-spot-pins-layer{pointer-events:none;z-index:6;position:absolute;inset:0;overflow:hidden}.fm-spot-pin{cursor:pointer;pointer-events:auto;will-change:transform;font:inherit;background:0 0;border:none;flex-direction:column;align-items:center;padding:0;display:inline-flex;position:absolute;top:0;left:0}.fm-spot-pin-pill{background:var(--fm-surface);color:var(--fm-text);border:1.5px solid var(--fm-divider);white-space:nowrap;border-radius:999px;align-items:center;gap:5px;padding:5px 10px;font-size:12px;font-weight:600;transition:transform .13s,border-color .13s,box-shadow .13s;display:inline-flex;box-shadow:0 4px 14px #0003}.fm-spot-pin:hover .fm-spot-pin-pill,.fm-spot-pin.is-active .fm-spot-pin-pill{border-color:var(--fm-primary);transform:translateY(-2px);box-shadow:0 6px 18px #00000042}.fm-spot-pin.is-best .fm-spot-pin-pill{border-color:var(--fm-primary);color:var(--fm-primary)}.fm-spot-pin.is-active .fm-spot-pin-pill{background:var(--fm-primary);color:var(--fm-emerald-contrast,#fff);border-color:var(--fm-primary)}.fm-spot-pin-stem{background:var(--fm-surface);width:2px;height:22px;box-shadow:0 1px 4px #00000059}.fm-spot-pin.is-best .fm-spot-pin-stem,.fm-spot-pin.is-active .fm-spot-pin-stem{background:var(--fm-primary)}.fm-spot-pin-dot{background:var(--fm-surface);border:2px solid var(--fm-primary);border-radius:999px;width:9px;height:9px;box-shadow:0 1px 4px #00000059}.fm-spot-pin.is-best .fm-spot-pin-dot,.fm-spot-pin.is-active .fm-spot-pin-dot{background:var(--fm-primary);border-color:var(--fm-surface)}.fm-spot-pin.is-current{pointer-events:none;z-index:2}.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-pill{border-color:var(--fm-status-ok);color:var(--fm-status-ok)}.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-high .fm-spot-pin-dot{background:var(--fm-status-ok);border-color:var(--fm-surface)}.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-pill{border-color:var(--fm-status-due);color:var(--fm-status-due)}.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-mid .fm-spot-pin-dot{background:var(--fm-status-due);border-color:var(--fm-surface)}.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-pill{border-color:var(--fm-status-overdue);color:var(--fm-status-overdue)}.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-stem,.fm-spot-pin.is-current.fm-spot-tier-low .fm-spot-pin-dot{background:var(--fm-status-overdue);border-color:var(--fm-surface)}.fm-spot-popover{z-index:10;background:var(--fm-surface);border:1px solid var(--fm-divider);width:296px;max-width:calc(100% - 28px);box-shadow:var(--fm-shadow);color:var(--fm-text);pointer-events:auto;border-radius:16px;flex-direction:column;gap:10px;padding:12px 14px;display:flex;position:absolute;top:62px;right:14px}.fm-spot-popover-header{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-spot-popover-title-wrap{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.fm-spot-popover-rank{background:var(--fm-surface-elevated);color:var(--fm-text);border-radius:999px;align-items:center;gap:4px;padding:3px 8px;font-size:11.5px;font-weight:700;display:inline-flex}.fm-spot-popover-rank.is-best{background:color-mix(in srgb, var(--fm-primary) 16%, transparent);color:var(--fm-primary)}.fm-spot-popover-surface{border:1px solid var(--fm-divider);color:var(--fm-text-muted);border-radius:999px;padding:2px 7px;font-size:11px}.fm-spot-popover-location{color:var(--fm-text);font-size:13.5px;font-weight:600;line-height:1.3}.fm-spot-breakdown{background:var(--fm-surface-elevated);border-radius:10px;flex-direction:column;gap:6px;padding:8px 10px;display:flex}.fm-spot-breakdown-row{justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;display:flex}.fm-spot-breakdown-label{color:var(--fm-text-muted);flex-shrink:0;align-items:center;gap:5px;display:inline-flex}.fm-spot-breakdown-value{color:var(--fm-text);text-align:right;font-weight:500}.fm-spot-breakdown-target{color:var(--fm-text-muted);font-weight:400}.fm-spot-warnings{flex-wrap:wrap;gap:5px;display:flex}.fm-spot-warning-chip{background:color-mix(in srgb, var(--fm-status-due) 16%, transparent);color:var(--fm-status-due);border-radius:999px;align-items:center;gap:4px;padding:3px 8px;font-size:11.5px;font-weight:600;display:inline-flex}.fm-spot-action-btn{background:var(--fm-primary);width:100%;color:var(--fm-emerald-contrast,#fff);font:inherit;cursor:pointer;border:none;border-radius:10px;justify-content:center;align-items:center;gap:6px;padding:9px 12px;font-size:12.5px;font-weight:600;transition:filter .13s,opacity .13s;display:inline-flex}.fm-spot-action-btn:hover:not(:disabled){filter:brightness(1.06)}.fm-spot-action-btn:disabled{opacity:.6;cursor:wait}.fm-topbar-end{flex-shrink:0;align-items:center;gap:6px;display:inline-flex}@media (width<=767px){.fm-topbar{grid-template-columns:auto minmax(0,1fr) auto}.fm-floor-switcher{min-width:0;max-width:100%}.fm-floor-trigger{max-width:100%}.fm-topbar-end{grid-column:3;justify-self:end;gap:4px}.fm-due-pill{grid-column:auto;justify-self:auto}}.fm-tools-menu{flex-shrink:0;align-items:center;display:inline-flex;position:relative}.fm-tools-trigger{border-radius:999px;justify-content:center;width:32px;height:32px;padding:0}.fm-tools-trigger[aria-expanded=true]{border-color:var(--fm-emerald);color:var(--fm-emerald)}.fm-tools-popover{background:var(--fm-surface);border:1px solid var(--fm-divider);z-index:65;border-radius:12px;flex-direction:column;gap:2px;min-width:210px;padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0;box-shadow:0 12px 28px #0000002e,0 2px 6px #00000014}.fm-root[data-theme=dark] .fm-tools-popover{box-shadow:0 14px 32px #00000080,0 2px 8px #00000059}.fm-tools-item{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-radius:8px;align-items:center;gap:9px;padding:8px 10px;font-size:13px;font-weight:500;transition:background .12s,color .12s;display:flex}.fm-tools-item:hover{background:var(--fm-surface-elevated);color:var(--fm-emerald)}.fm-tools-item-icon{color:var(--fm-text-muted);flex-shrink:0}.fm-tools-item:hover .fm-tools-item-icon{color:var(--fm-emerald)}.fm-tools-item-label{white-space:nowrap}.fm-backup-backdrop{z-index:120;background:#00000080;justify-content:center;align-items:center;padding:16px;display:flex;position:fixed;inset:0}.fm-backup-dialog{background:var(--fm-surface);width:100%;max-width:560px;max-height:min(88vh,720px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:16px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 20px 48px #00000047,0 4px 12px #0000001f}.fm-backup-header{border-bottom:1px solid var(--fm-divider);justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;display:flex}.fm-backup-title-wrap{align-items:center;gap:8px;min-width:0;display:inline-flex}.fm-backup-title-icon{color:var(--fm-emerald);flex-shrink:0}.fm-backup-title{margin:0;font-size:16px;font-weight:700;line-height:1.25}.fm-backup-tabs{background:var(--fm-surface-elevated);border-bottom:1px solid var(--fm-divider);grid-template-columns:1fr 1fr;gap:4px;padding:8px 18px;display:grid}.fm-backup-tab{color:var(--fm-text-muted);cursor:pointer;background:0 0;border:1px solid #0000;border-radius:9px;justify-content:center;align-items:center;gap:6px;padding:7px 12px;font-size:13px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-backup-tab:hover{color:var(--fm-text)}.fm-backup-tab[aria-selected=true]{background:var(--fm-surface);color:var(--fm-emerald);border-color:var(--fm-divider);box-shadow:var(--fm-shadow)}.fm-backup-body{flex:auto;padding:16px 18px 18px;overflow-y:auto}.fm-backup-section{flex-direction:column;gap:12px;display:flex}.fm-backup-intro{color:var(--fm-text-muted);margin:0;font-size:13px;line-height:1.45}.fm-backup-card{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;justify-content:space-between;align-items:center;gap:12px;padding:12px;display:flex}.fm-backup-card-stacked{flex-direction:column;align-items:stretch;gap:10px}.fm-backup-card-row{justify-content:space-between;align-items:center;gap:12px;display:flex}.fm-backup-card-body{align-items:flex-start;gap:10px;min-width:0;display:flex}.fm-backup-card-icon{background:var(--fm-emerald-soft);width:34px;height:34px;color:var(--fm-emerald);border-radius:9px;flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}.fm-backup-card-text{min-width:0}.fm-backup-card-title{color:var(--fm-text);font-size:13.5px;font-weight:650}.fm-backup-card-desc{color:var(--fm-text-muted);margin-top:2px;font-size:12px;line-height:1.4}.fm-backup-scope-row{flex-wrap:wrap;gap:6px;display:flex}.fm-backup-seg-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;justify-content:center;align-items:center;padding:5px 11px;font-size:12px;font-weight:600;transition:background .14s,color .14s,border-color .14s;display:inline-flex}.fm-backup-seg-btn:hover:not(:disabled){border-color:var(--fm-emerald);color:var(--fm-text)}.fm-backup-seg-btn-active{background:var(--fm-emerald-soft);color:var(--fm-emerald);border-color:var(--fm-emerald)}.fm-backup-seg-btn-danger{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-color:var(--fm-status-overdue)}.fm-backup-seg-btn:disabled{opacity:.45;cursor:not-allowed}.fm-backup-file-input{opacity:0;pointer-events:none;width:1px;height:1px;position:absolute}.fm-backup-picker-row{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.fm-backup-filename{color:var(--fm-text-muted);text-overflow:ellipsis;white-space:nowrap;max-width:280px;font-size:12.5px;font-weight:500;overflow:hidden}.fm-backup-preview{background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;flex-direction:column;gap:12px;padding:12px;display:flex}.fm-backup-meta-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;display:grid}.fm-backup-meta-cell{flex-direction:column;gap:2px;min-width:0;display:flex}.fm-backup-meta-label{color:var(--fm-text-muted);font-size:11px;font-weight:600}.fm-backup-meta-value{color:var(--fm-text);text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;overflow:hidden}.fm-backup-counts-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;display:grid}.fm-backup-count-chip{background:var(--fm-surface);border:1px solid var(--fm-divider);border-radius:8px;flex-direction:column;align-items:center;padding:6px 4px;display:flex}.fm-backup-count-value{color:var(--fm-text);font-size:14px;font-weight:700}.fm-backup-count-label{color:var(--fm-text-muted);font-size:10.5px}.fm-backup-control-group{flex-direction:column;gap:6px;display:flex}.fm-backup-control-label{color:var(--fm-text);font-size:12px;font-weight:600}.fm-backup-banner{border-radius:10px;align-items:flex-start;gap:8px;padding:9px 11px;font-size:12.5px;line-height:1.4;display:flex}.fm-backup-banner>svg{flex-shrink:0;margin-top:2px}.fm-backup-banner-ok{background:var(--fm-status-ok-bg);color:var(--fm-status-ok)}.fm-backup-banner-warn{background:var(--fm-status-due-bg);color:var(--fm-status-due)}.fm-backup-banner-error{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue)}.fm-backup-banner-neutral{background:var(--fm-surface-elevated);color:var(--fm-text-muted);border:1px solid var(--fm-divider)}.fm-backup-list{flex-direction:column;gap:3px;margin:0;padding-left:16px;display:flex}.fm-backup-replace-box{background:var(--fm-status-overdue-bg);border:1px solid color-mix(in srgb, var(--fm-status-overdue) 35%, transparent);border-radius:10px;flex-direction:column;gap:8px;padding:10px 12px;display:flex}.fm-backup-replace-warning{color:var(--fm-status-overdue);align-items:flex-start;gap:8px;font-size:12.5px;font-weight:600;display:flex}.fm-backup-replace-warning>svg{flex-shrink:0;margin-top:2px}.fm-backup-confirm-check{color:var(--fm-text);cursor:pointer;align-items:center;gap:8px;font-size:12.5px;font-weight:500;display:flex}.fm-backup-footer-actions{justify-content:flex-end;align-items:center;gap:8px;padding-top:4px;display:flex}.fm-backup-applied{flex-direction:column;gap:10px;display:flex}.fm-backup-meta-line{color:var(--fm-text-muted);margin:0;font-size:13px}.fm-spin{animation:.9s linear infinite fm-spin}@keyframes fm-spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}@media (width<=560px){.fm-backup-backdrop{padding:10px}.fm-backup-card,.fm-backup-card-row{flex-direction:column;align-items:stretch}.fm-backup-meta-grid{grid-template-columns:1fr}.fm-backup-footer-actions{flex-direction:column-reverse;align-items:stretch}}.fm-sitter-backdrop{z-index:125;background:#00000085;justify-content:center;align-items:center;padding:16px;display:flex;position:fixed;inset:0}.fm-sitter-dialog{background:var(--fm-surface);width:100%;max-width:1080px;height:min(90vh,840px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:16px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 22px 52px #0000004d,0 4px 12px #00000024}.fm-sitter-header{border-bottom:1px solid var(--fm-divider);flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;display:flex}.fm-sitter-title-wrap{align-items:center;gap:10px;min-width:0;display:inline-flex}.fm-sitter-title-icon{color:var(--fm-emerald);flex-shrink:0}.fm-sitter-title{margin:0;font-size:16px;font-weight:700;line-height:1.25}.fm-sitter-subtitle{color:var(--fm-text-muted);margin:2px 0 0;font-size:12px}.fm-sitter-body{flex:auto;grid-template-columns:300px minmax(0,1fr);min-height:0;display:grid}.fm-sitter-controls{border-right:1px solid var(--fm-divider);background:var(--fm-surface-elevated);flex-direction:column;gap:14px;padding:16px;display:flex;overflow-y:auto}.fm-sitter-field{flex-direction:column;gap:6px;display:flex}.fm-sitter-label-row{justify-content:space-between;align-items:center;gap:8px;display:flex}.fm-sitter-label{color:var(--fm-text);font-size:12.5px;font-weight:600}.fm-sitter-mini-label{color:var(--fm-text-muted);font-size:11px;font-weight:500}.fm-sitter-clear-btn{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text-muted);cursor:pointer;border-radius:999px;align-items:center;gap:4px;padding:2px 7px;font-size:11px;display:inline-flex}.fm-sitter-clear-btn:hover{color:var(--fm-emerald);border-color:var(--fm-emerald)}.fm-sitter-select{width:100%}.fm-sitter-date-grid{grid-template-columns:1fr 1fr;gap:8px;display:grid}.fm-sitter-date-cell{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-sitter-date-cell .fm-input{width:100%;min-width:0}.fm-sitter-textarea{resize:vertical;width:100%;min-height:92px;font-family:inherit;line-height:1.4}.fm-sitter-hint{color:var(--fm-text-muted);margin:0;font-size:11.5px;line-height:1.35}.fm-sitter-warn{color:var(--fm-status-overdue);align-items:center;gap:5px;margin:0;font-size:11.5px;display:inline-flex}.fm-sitter-status-row{margin-top:auto;padding-top:6px}.fm-sitter-photo-status{background:var(--fm-surface);border:1px solid var(--fm-divider);color:var(--fm-text-muted);border-radius:8px;align-items:center;gap:6px;padding:5px 9px;font-size:11.5px;display:inline-flex}.fm-sitter-photo-status-ready{color:var(--fm-emerald)}.fm-sitter-preview-pane{background:#e5e9e6;flex-direction:column;min-width:0;min-height:0;display:flex}.fm-sitter-preview-bar{color:var(--fm-text-muted);background:var(--fm-surface);border-bottom:1px solid var(--fm-divider);flex-shrink:0;justify-content:space-between;align-items:center;gap:8px;padding:7px 14px;font-size:11.5px;font-weight:600;display:flex}.fm-sitter-preview-meta{font-weight:500}.fm-sitter-preview-scroll{flex:auto;min-height:0;padding:12px;display:flex}.fm-sitter-preview-frame{background:#fff;border:1px solid #cfd8d1;border-radius:10px;flex:auto;width:100%;height:100%;box-shadow:0 6px 20px #0000001f}.fm-sitter-footer{border-top:1px solid var(--fm-divider);background:var(--fm-surface);flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;display:flex}.fm-sitter-footer-hint{color:var(--fm-text-muted);font-size:12px}.fm-sitter-footer-actions{flex-shrink:0;align-items:center;gap:8px;display:inline-flex}@media (width<=820px){.fm-sitter-backdrop{padding:8px}.fm-sitter-dialog{height:94dvh}.fm-sitter-body{flex-direction:column;display:flex;overflow-y:auto}.fm-sitter-controls{border-right:none;border-bottom:1px solid var(--fm-divider);flex:none;overflow-y:visible}.fm-sitter-preview-pane{flex:1 0 420px;min-height:420px}.fm-sitter-preview-scroll{min-height:0}.fm-sitter-footer{flex-direction:column;align-items:stretch}.fm-sitter-footer-actions{justify-content:flex-end}}.fm-root[data-theme=light]{--fm-ai-accent:#6d28d9;--fm-ai-accent-solid:#7c3aed;--fm-ai-accent-solid-hover:#6d28d9;--fm-ai-accent-contrast:#fff;--fm-ai-soft:#7c3aed1a;--fm-ai-soft-hover:#7c3aed2b;--fm-ai-border:#7c3aed57}.fm-root[data-theme=dark]{--fm-ai-accent:#c4b5fd;--fm-ai-accent-solid:#7c3aed;--fm-ai-accent-solid-hover:#8b5cf6;--fm-ai-accent-contrast:#fff;--fm-ai-soft:#a78bfa29;--fm-ai-soft-hover:#a78bfa3d;--fm-ai-border:#a78bfa66}.fm-ai-backdrop{z-index:135;background:#0f171270;justify-content:center;align-items:center;padding:20px;display:flex;position:fixed;inset:0}.fm-ai-popover{background:var(--fm-surface);width:100%;max-width:780px;max-height:min(88vh,820px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:18px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 24px 56px #0000003d,0 6px 16px #0000001a}.fm-root[data-theme=dark] .fm-ai-popover{box-shadow:0 26px 60px #0000008f,0 6px 18px #00000059}.fm-ai-header{border-bottom:1px solid var(--fm-divider);flex-shrink:0;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 22px 14px;display:flex}.fm-ai-header-text{flex-direction:column;gap:3px;min-width:0;display:flex}.fm-ai-title-row{align-items:center;gap:8px;display:inline-flex}.fm-ai-title-icon{color:var(--fm-ai-accent);flex-shrink:0}.fm-ai-title{margin:0;font-size:18px;font-weight:700;line-height:1.25}.fm-ai-subtitle{color:var(--fm-text-muted);margin:0;font-size:13px;line-height:1.35}.fm-ai-close-btn{width:32px;height:32px;color:var(--fm-text-muted);cursor:pointer;background:0 0;border:none;border-radius:999px;flex-shrink:0;justify-content:center;align-items:center;padding:0;transition:background .14s,color .14s;display:inline-flex}.fm-ai-close-btn:hover{background:var(--fm-surface-elevated);color:var(--fm-text)}.fm-ai-confirm-bar{background:var(--fm-status-due-bg);border-bottom:1px solid var(--fm-divider);flex-shrink:0;justify-content:space-between;align-items:center;gap:14px;padding:12px 22px;display:flex}.fm-ai-confirm-text{flex-direction:column;gap:2px;min-width:0;display:flex}.fm-ai-confirm-text strong{color:var(--fm-text);font-size:13.5px;font-weight:650}.fm-ai-confirm-text span{color:var(--fm-text-muted);font-size:12.5px}.fm-ai-confirm-actions{flex-shrink:0;align-items:center;gap:8px;display:inline-flex}.fm-ai-body{overscroll-behavior:contain;flex-direction:column;flex:auto;gap:12px;min-height:0;padding:16px 22px 20px;display:flex;overflow-y:auto}.fm-ai-item{border:1px solid var(--fm-divider);background:var(--fm-surface);border-radius:14px;flex-shrink:0;transition:border-color .14s,box-shadow .14s;overflow:hidden}.fm-ai-item-expanded{border-color:color-mix(in srgb, var(--fm-emerald) 35%, var(--fm-divider));box-shadow:var(--fm-shadow)}.fm-ai-item-error{border-color:color-mix(in srgb, var(--fm-status-overdue) 40%, var(--fm-divider))}.fm-ai-item-header{width:100%;color:var(--fm-text);text-align:left;cursor:pointer;background:0 0;border:none;border-bottom:1px solid #0000;align-items:center;gap:12px;padding:12px 16px;transition:background .16s cubic-bezier(.4,0,.2,1),border-bottom-color .22s cubic-bezier(.4,0,.2,1);display:flex}.fm-ai-item-header:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-ai-item-header:disabled{cursor:default}.fm-ai-item-expanded .fm-ai-item-header{background:color-mix(in srgb, var(--fm-surface-elevated) 55%, var(--fm-surface));border-bottom-color:var(--fm-divider)}.fm-ai-thumb{object-fit:cover;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:10px;flex-shrink:0;width:44px;height:44px}.fm-ai-thumb-placeholder{color:var(--fm-text-muted);justify-content:center;align-items:center;display:inline-flex}.fm-ai-item-meta{flex-direction:column;flex:auto;gap:2px;min-width:0;display:flex}.fm-ai-item-name{color:var(--fm-text);white-space:nowrap;text-overflow:ellipsis;font-size:14.5px;font-weight:650;overflow:hidden}.fm-ai-item-header-muted .fm-ai-item-name{color:var(--fm-text-muted)}.fm-ai-item-location{color:var(--fm-text-muted);white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;overflow:hidden}.fm-ai-item-right{flex-shrink:0;align-items:center;gap:10px;display:inline-flex}.fm-ai-status-pill{white-space:nowrap;border-radius:999px;align-items:center;gap:5px;padding:4px 10px;font-size:12px;font-weight:600;line-height:1.2;display:inline-flex}.fm-ai-status-queued{color:var(--fm-status-unknown);background:var(--fm-status-unknown-bg)}.fm-ai-status-analyzing{color:var(--fm-ai-accent);background:var(--fm-ai-soft)}.fm-ai-status-finished{color:var(--fm-status-ok);background:var(--fm-status-ok-bg)}.fm-ai-status-error{color:var(--fm-status-overdue);background:var(--fm-status-overdue-bg)}.fm-ai-chevron{color:var(--fm-text-muted);justify-content:center;align-items:center;transition:transform .26s cubic-bezier(.4,0,.2,1);display:inline-flex}.fm-ai-chevron-expanded{transform:rotate(180deg)}.fm-ai-chevron-disabled{opacity:.4}.fm-ai-collapse{opacity:0;visibility:hidden;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.4,0,.2,1),opacity .2s cubic-bezier(.4,0,.2,1),visibility 0s linear .26s;display:grid}.fm-ai-collapse.is-expanded{opacity:1;visibility:visible;grid-template-rows:1fr;transition:grid-template-rows .26s cubic-bezier(.4,0,.2,1),opacity .22s cubic-bezier(.4,0,.2,1) 40ms,visibility linear}.fm-ai-collapse-inner{min-height:0;overflow:hidden}@media (prefers-reduced-motion:reduce){.fm-ai-item-header,.fm-ai-chevron,.fm-ai-collapse,.fm-ai-collapse.is-expanded{transition:none}}.fm-ai-item-body{flex-direction:column;gap:14px;padding:16px 18px 14px;display:flex}.fm-ai-override-grid{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;display:grid}.fm-ai-override-tile{border:1px solid var(--fm-divider);background:var(--fm-surface);cursor:pointer;border-radius:10px;align-items:flex-start;gap:8px;padding:9px 11px;transition:border-color .14s,background .14s;display:flex}.fm-ai-override-tile:hover{border-color:color-mix(in srgb, var(--fm-emerald) 45%, var(--fm-divider))}.fm-ai-override-tile-checked{border-color:var(--fm-emerald);background:var(--fm-emerald-soft)}.fm-ai-override-tile input[type=checkbox]{width:15px;height:15px;accent-color:var(--fm-emerald);cursor:pointer;flex-shrink:0;margin:2px 0 0}.fm-ai-override-content{flex-direction:column;gap:2px;min-width:0;display:flex}.fm-ai-override-label{color:var(--fm-text-muted);font-size:11.5px;font-weight:500}.fm-ai-override-value{color:var(--fm-text);overflow-wrap:anywhere;font-size:13.5px;font-weight:600}.fm-ai-override-diff{color:var(--fm-text-muted);overflow-wrap:anywhere;font-size:12px}.fm-ai-override-unchanged{color:var(--fm-text-muted);font-size:11.5px;font-weight:500}.fm-ai-summary-section{flex-direction:column;gap:4px;display:flex}.fm-ai-section-heading{color:var(--fm-text-muted);align-items:center;gap:6px;font-size:12px;font-weight:600;display:inline-flex}.fm-ai-summary-text{color:var(--fm-text);margin:0;font-size:13.5px;line-height:1.48}.fm-ai-tiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;display:grid}.fm-ai-info-tile{border:1px solid var(--fm-divider);background:var(--fm-surface-elevated);border-radius:10px;align-items:flex-start;gap:10px;min-width:0;padding:11px 13px;display:flex}.fm-ai-info-tile-icon{color:var(--fm-text-muted);flex-shrink:0;margin-top:2px}.fm-ai-info-tile-body{flex-direction:column;gap:2px;min-width:0;display:flex}.fm-ai-info-tile-label{color:var(--fm-text-muted);font-size:12px;font-weight:500}.fm-ai-info-tile-value{color:var(--fm-text);overflow-wrap:anywhere;font-size:13.5px;font-weight:600;line-height:1.35}.fm-ai-notes-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;display:grid}.fm-ai-note-block{flex-direction:column;gap:3px;display:flex}.fm-ai-note-label{color:var(--fm-text-muted);font-size:12px;font-weight:600}.fm-ai-note-value{color:var(--fm-text);overflow-wrap:anywhere;margin:0;font-size:13px;line-height:1.45}.fm-ai-error-box{background:var(--fm-status-overdue-bg);color:var(--fm-status-overdue);border-radius:10px;align-items:flex-start;gap:10px;padding:11px 13px;font-size:13px;line-height:1.4;display:flex}.fm-ai-error-box strong{margin-bottom:2px;font-weight:650;display:block}.fm-ai-error-box p{overflow-wrap:anywhere;margin:0}.fm-ai-item-footer{border-top:1px solid var(--fm-divider);background:color-mix(in srgb, var(--fm-surface-elevated) 40%, var(--fm-surface));justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;display:flex}.fm-ai-footer-right{align-items:center;gap:8px;display:inline-flex}.fm-ai-btn{cursor:pointer;white-space:nowrap;border-radius:10px;justify-content:center;align-items:center;gap:6px;padding:8px 14px;font-size:13px;font-weight:600;line-height:1.2;transition:background .14s,border-color .14s,color .14s,opacity .14s;display:inline-flex}.fm-ai-btn:disabled{opacity:.55;cursor:default}.fm-ai-btn-ask-outline{border:1px solid var(--fm-ai-border);background:var(--fm-ai-soft);color:var(--fm-ai-accent)}.fm-ai-btn-ask-outline:hover:not(:disabled){border-color:var(--fm-ai-accent-solid);background:var(--fm-ai-soft-hover)}.fm-ai-btn-ask-solid{border:1px solid var(--fm-ai-accent-solid);background:var(--fm-ai-accent-solid);color:var(--fm-ai-accent-contrast)}.fm-ai-btn-ask-solid:hover:not(:disabled){background:var(--fm-ai-accent-solid-hover);border-color:var(--fm-ai-accent-solid-hover)}.fm-ai-btn-cancel{border:1px solid var(--fm-divider);background:var(--fm-surface);color:var(--fm-text)}.fm-ai-btn-cancel:hover:not(:disabled){background:var(--fm-surface-elevated)}.fm-ai-btn-save{border:1px solid var(--fm-emerald);background:var(--fm-emerald);color:var(--fm-emerald-contrast)}.fm-ai-btn-save:hover:not(:disabled){filter:brightness(1.06)}.fm-ai-btn-danger{border:1px solid var(--fm-status-overdue);background:var(--fm-status-overdue);color:#fff}.fm-root[data-theme=dark] .fm-ai-btn-danger{color:#1a0909}.fm-ai-btn-danger:hover:not(:disabled){filter:brightness(1.06)}@media (width<=767px){.fm-ai-backdrop{align-items:flex-end;padding:0}.fm-ai-popover{border-bottom:none;border-radius:20px 20px 0 0;max-width:100%;height:92dvh;max-height:92dvh}.fm-ai-header{padding:16px 16px 12px}.fm-ai-confirm-bar{flex-direction:column;align-items:stretch;padding:12px 16px}.fm-ai-confirm-actions{justify-content:flex-end;width:100%}.fm-ai-body{padding:12px 14px calc(18px + env(safe-area-inset-bottom,0px))}.fm-ai-tiles-grid{grid-template-columns:1fr}.fm-ai-item-footer{flex-direction:column;align-items:stretch;padding:12px 14px}.fm-ai-footer-right{width:100%;display:flex}.fm-ai-footer-right .fm-ai-btn{flex:1 1 0}}.fm-ask-again-backdrop{z-index:145;background:#0f17126b;justify-content:center;align-items:center;padding:20px;display:flex;position:fixed;inset:0}.fm-ask-again-dialog{background:var(--fm-surface);width:100%;max-width:460px;max-height:min(92dvh,640px);color:var(--fm-text);border:1px solid var(--fm-divider);border-radius:16px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 22px 52px #00000047,0 4px 12px #00000024}.fm-ask-again-header{flex-shrink:0;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 10px;display:flex}.fm-ask-again-form{flex-direction:column;flex:auto;min-height:0;display:flex}.fm-ask-again-title{margin:0;font-size:16.5px;font-weight:700;line-height:1.3}.fm-ask-again-subtitle{color:var(--fm-text-muted);margin:4px 0 0;font-size:13px;line-height:1.4}.fm-ask-again-body{flex-direction:column;flex:auto;gap:14px;min-height:0;padding:8px 20px 16px;display:flex;overflow-y:auto}.fm-ask-again-grid{grid-template-columns:112px minmax(0,1fr);align-items:start;gap:14px;display:grid}.fm-ask-again-thumb{object-fit:cover;background:var(--fm-surface-elevated);border:1px solid var(--fm-divider);border-radius:12px;width:112px;height:112px}.fm-ask-again-fields{flex-direction:column;gap:10px;min-width:0;display:flex}.fm-ask-again-field{flex-direction:column;gap:4px;display:flex}.fm-ask-again-label{color:var(--fm-text);font-size:12.5px;font-weight:600}.fm-ask-again-input{border:1px solid var(--fm-divider);background:var(--fm-surface);width:100%;color:var(--fm-text);border-radius:9px;outline:none;padding:8px 11px;font-family:inherit;font-size:13.5px;transition:border-color .14s}.fm-ask-again-input:focus{border-color:var(--fm-ai-accent-solid)}.fm-ask-again-photo-note{color:var(--fm-text-muted);align-items:center;gap:7px;font-size:12.5px;display:inline-flex}.fm-ask-again-footer{flex-shrink:0;justify-content:flex-end;align-items:center;gap:8px;padding:12px 20px 18px;display:flex}@media (width<=767px){.fm-ask-again-backdrop{padding:16px}.fm-ask-again-grid{grid-template-columns:88px minmax(0,1fr);gap:12px}.fm-ask-again-thumb{width:88px;height:88px}}", lW = "flower-management-panel", uW = class extends HTMLElement {
 	_hass;
 	_root = null;
 	_mountPoint = null;
@@ -50476,8 +50509,8 @@ var aW = "flower_management", oW = class {
 		return this._narrow;
 	}
 	set hass(e) {
-		this._hass = e, this._client ? this._client.setHass(e) : this._client = new oW(e);
-		let t = e.themes?.darkMode ? "dark" : "light", n = _U(e.locale?.language ?? e.language);
+		this._hass = e, this._client ? this._client.setHass(e) : this._client = new sW(e);
+		let t = e.themes?.darkMode ? "dark" : "light", n = vU(e.locale?.language ?? e.language);
 		this._hasRendered && t === this._lastTheme && n === this._lastLanguage || this.render();
 	}
 	get hass() {
@@ -50486,7 +50519,7 @@ var aW = "flower_management", oW = class {
 	connectedCallback() {
 		if (!this.shadowRoot) {
 			let e = this.attachShadow({ mode: "open" }), t = document.createElement("style");
-			t.textContent = sW, e.appendChild(t);
+			t.textContent = cW, e.appendChild(t);
 			let n = document.createElement("div");
 			n.style.display = "flex", n.style.flexDirection = "column", n.style.flex = "1 1 auto", n.style.width = "100%", n.style.height = "100%", n.style.minHeight = "0", e.appendChild(n), this._mountPoint = n;
 		}
@@ -50497,8 +50530,8 @@ var aW = "flower_management", oW = class {
 	}
 	render() {
 		if (!this._root || !this._hass || !this._client) return;
-		let e = this._hass.themes?.darkMode ? "dark" : "light", t = _U(this._hass.locale?.language ?? this._hass.language);
-		this._lastTheme = e, this._lastLanguage = t, this._lastNarrow = this._narrow, this._hasRendered = !0, this._root.render(/* @__PURE__ */ Y.jsx(y.StrictMode, { children: /* @__PURE__ */ Y.jsx(iW, {
+		let e = this._hass.themes?.darkMode ? "dark" : "light", t = vU(this._hass.locale?.language ?? this._hass.language);
+		this._lastTheme = e, this._lastLanguage = t, this._lastNarrow = this._narrow, this._hasRendered = !0, this._root.render(/* @__PURE__ */ Y.jsx(y.StrictMode, { children: /* @__PURE__ */ Y.jsx(aW, {
 			client: this._client,
 			theme: e,
 			language: t,
@@ -50508,5 +50541,5 @@ var aW = "flower_management", oW = class {
 		}) }));
 	}
 };
-customElements.get(cW) || customElements.define(cW, lW);
-export { lW as FlowerManagementPanelElement };
+customElements.get(lW) || customElements.define(lW, uW);
+export { uW as FlowerManagementPanelElement };

@@ -9,6 +9,7 @@ import {
   computeEditorLod,
   computeFitViewport,
   computeGridLines,
+  computeMinorGridStepM,
   computePinchTransform,
   findNearestWallForOpening,
   resolveSnappedPointOnFloor,
@@ -96,9 +97,27 @@ describe("editorMath helpers", () => {
     const coarseStep = coarseGrid.verticals[1]!.x - coarseGrid.verticals[0]!.x;
     expect(fineStep).toBeCloseTo(0.2, 4);
     expect(coarseStep).toBeCloseTo(0.5, 4);
+
+    // Shift fine-snap halves minor grid spacing when resulting pixel spacing >= 4px
+    expect(computeMinorGridStepM(1.0, 80, false)).toBe(0.2);
+    expect(computeMinorGridStepM(1.0, 80, true)).toBe(0.1);
+    expect(computeMinorGridStepM(0.5, 40, true)).toBe(0.25);
+    // Clamps back to normal step when subdivided spacing would fall below 4px
+    expect(computeMinorGridStepM(0.7, 20, true)).toBe(0.2);
+    expect(computeMinorGridStepM(0.25, 10, true)).toBe(0.5);
+
+    const subdividedGrid = computeGridLines(
+      { width: 240, height: 160 },
+      1.0,
+      80,
+      { x: 0, y: 0 },
+      screenToWorld,
+      true,
+    );
+    expect(subdividedGrid.verticals[1]!.x - subdividedGrid.verticals[0]!.x).toBeCloseTo(0.1, 4);
   });
 
-  it("snaps pointer to existing vertex within 12px unless ignored", () => {
+  it("snaps pointer to existing vertex within 12px unless Shift or ignoreVertexId is set", () => {
     const floor = makeFloor();
     const scale = 80;
     const worldToScreen = (wx: number, wy: number) => ({
@@ -122,8 +141,8 @@ describe("editorMath helpers", () => {
     });
     expect(snapped).toEqual({ x: 4, y: 0 });
 
-    // Ignoring v2 falls back to grid snap
-    const ignored = resolveSnappedPointOnFloor({
+    // Holding Shift skips 12px vertex snap even when v2 is not ignored
+    const shiftBypass = resolveSnappedPointOnFloor({
       sx: 325,
       sy: 4,
       shiftKey: true,
@@ -131,9 +150,33 @@ describe("editorMath helpers", () => {
       vertices: floor.vertices,
       screenToWorld,
       worldToScreen,
+    });
+    expect(shiftBypass).toEqual({ x: 4.06, y: 0.05 });
+
+    // Holding Shift with gridSnap off returns raw rounded 0.001m coords without vertex snap
+    const shiftNoGrid = resolveSnappedPointOnFloor({
+      sx: 325,
+      sy: 4,
+      shiftKey: true,
+      gridSnap: false,
+      vertices: floor.vertices,
+      screenToWorld,
+      worldToScreen,
+    });
+    expect(shiftNoGrid).toEqual({ x: 4.063, y: 0.05 });
+
+    // Ignoring v2 without Shift falls back to 0.1m grid snap
+    const ignored = resolveSnappedPointOnFloor({
+      sx: 325,
+      sy: 4,
+      shiftKey: false,
+      gridSnap: true,
+      vertices: floor.vertices,
+      screenToWorld,
+      worldToScreen,
       ignoreVertexId: "v2",
     });
-    expect(ignored).toEqual({ x: 4.06, y: 0.05 });
+    expect(ignored).toEqual({ x: 4.1, y: 0.1 });
   });
 
   it("finds nearest wall for opening placement within hit radius", () => {

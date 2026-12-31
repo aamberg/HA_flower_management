@@ -1,12 +1,18 @@
 import { memo, type RefObject, useId } from "react";
 import type { Point2D } from "../../../geometry/pointInPolygon";
-import type { AxisRulerLabels, ViewportSize } from "../editorMath";
+import {
+  type AxisRulerLabels,
+  MIN_MINOR_GRID_PX,
+  type ViewportSize,
+  computeMinorGridStepM,
+} from "../editorMath";
 
 export interface EditorGridLayerProps {
   viewport: ViewportSize;
   zoom: number;
   scale: number;
   pan: Point2D;
+  fineSnap?: boolean;
   axisRulers: AxisRulerLabels;
   minorPatternRef: RefObject<SVGPatternElement | null>;
   majorPatternRef: RefObject<SVGPatternElement | null>;
@@ -17,6 +23,7 @@ export const EditorGridLayer = memo(function EditorGridLayer({
   zoom,
   scale,
   pan,
+  fineSnap = false,
   axisRulers,
   minorPatternRef,
   majorPatternRef,
@@ -25,8 +32,8 @@ export const EditorGridLayer = memo(function EditorGridLayer({
   const minorId = `fm-grid-minor-${uid}`;
   const majorId = `fm-grid-major-${uid}`;
 
-  const minorStepM = zoom >= 0.7 ? 0.2 : 0.5;
-  const minorSize = Math.max(4, minorStepM * scale);
+  const minorStepM = computeMinorGridStepM(zoom, scale, fineSnap);
+  const minorSize = Math.max(MIN_MINOR_GRID_PX, minorStepM * scale);
   const majorSize = Math.max(8, scale);
   const patternTransform = `translate(${pan.x}, ${pan.y})`;
 
@@ -41,7 +48,11 @@ export const EditorGridLayer = memo(function EditorGridLayer({
           patternUnits="userSpaceOnUse"
           patternTransform={patternTransform}
         >
-          <path d={`M ${minorSize} 0 L 0 0 0 ${minorSize}`} fill="none" className="fm-grid-minor" />
+          <path
+            d={`M ${minorSize} 0 L 0 0 0 ${minorSize}`}
+            fill="none"
+            className={fineSnap ? "fm-grid-minor is-fine" : "fm-grid-minor"}
+          />
         </pattern>
         <pattern
           ref={majorPatternRef}
