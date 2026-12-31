@@ -14,6 +14,7 @@ from .const import (
     DEFAULT_DUE_SOON_HOURS,
     DEFAULT_FLOWER_DIAMETER_M,
     DEFAULT_FLOWER_Z_M,
+    FLOWER_DATA_VERSION,
     MAX_CARE_HISTORY_PER_FLOWER,
     MAX_CARE_NOTE_LENGTH,
     MAX_FLOWER_HEIGHT_M,
@@ -206,6 +207,7 @@ def _build_new_flower(
     floor_id, room_id, zone_id, x, y = spatial
     flower: dict[str, Any] = {
         "id": flower_id,
+        "data_version": FLOWER_DATA_VERSION,
         "floor_id": floor_id,
         "room_id": room_id,
         "zone_id": zone_id,

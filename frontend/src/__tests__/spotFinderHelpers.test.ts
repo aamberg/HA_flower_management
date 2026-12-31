@@ -55,6 +55,7 @@ function makeFloors(): Floor[] {
 
 function makeFlower(overrides: Partial<Flower> & { id: string; name: string }): Flower {
   return {
+    data_version: 1,
     floor_id: "floor_1",
     room_id: "r1",
     zone_id: null,

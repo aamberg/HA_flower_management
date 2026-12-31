@@ -151,6 +151,7 @@ function makePlaceables(): PlaceableItem[] {
 function makeFlower(): Flower {
   return {
     id: "fl_1",
+    data_version: 1,
     floor_id: "floor_1",
     room_id: "r1",
     zone_id: null,

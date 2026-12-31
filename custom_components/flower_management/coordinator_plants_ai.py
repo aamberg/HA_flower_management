@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, cast
 
 from .ai_service import async_generate_plant_advice
-from .const import PLANT_ARCHETYPES
+from .const import FLOWER_DATA_VERSION, PLANT_ARCHETYPES
 from .photo_store import PhotoNotFoundError, PhotoStore, PhotoValidationError
 from .status import format_iso_utc
 from .storage import normalize_care_info
@@ -124,6 +124,7 @@ class _CoordinatorPlantsAiMixin:
             )
             if suggested_archetype in PLANT_ARCHETYPES and not flower.get("plant_archetype"):
                 flower["plant_archetype"] = suggested_archetype
+            flower["data_version"] = FLOWER_DATA_VERSION
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             await self._async_persist_and_notify()
             return cast(dict[str, Any], deepcopy(flower))
@@ -156,6 +157,7 @@ class _CoordinatorPlantsAiMixin:
                 )
 
             _apply_optional_ai_flower_fields(flower, payload)
+            flower["data_version"] = FLOWER_DATA_VERSION
             flower["updated_at"] = format_iso_utc(datetime.now(UTC))
             flowers[flower_id] = flower
             await self._async_persist_and_notify()

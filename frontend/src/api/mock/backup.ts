@@ -5,6 +5,7 @@
 
 import pkg from "../../../package.json";
 import { findRoomForPoint, findZoneForPoint, formatIsoUtc, normalizeHexColor } from "../status";
+import { normalizeFlowerDataVersion } from "./storage";
 import type {
   BackupConflictStrategy,
   BackupConflicts,
@@ -531,6 +532,19 @@ function validateFlowers(raw: unknown, errors: BackupValidationError[]): Record<
     }
     checkInnerId(flower, fid, fp, errors);
     if (
+      flower.data_version !== undefined &&
+      flower.data_version !== null &&
+      (typeof flower.data_version !== "number" ||
+        !Number.isInteger(flower.data_version) ||
+        flower.data_version < 1)
+    ) {
+      errors.push({
+        code: "invalid_number",
+        path: `${fp}.data_version`,
+        message: "Expected integer >= 1",
+      });
+    }
+    if (
       flower.floor_id !== undefined &&
       (typeof flower.floor_id !== "string" || !SAFE_ID_RE.test(flower.floor_id))
     ) {
@@ -568,7 +582,12 @@ function validateFlowers(raw: unknown, errors: BackupValidationError[]): Record<
       );
     }
   }
-  return errors.length === 0 ? structuredClone(raw as Record<string, Flower>) : {};
+  if (errors.length !== 0) return {};
+  const cloned = structuredClone(raw as Record<string, Flower>);
+  for (const flower of Object.values(cloned)) {
+    flower.data_version = normalizeFlowerDataVersion(flower.data_version);
+  }
+  return cloned;
 }
 
 function mergeDict<T>(

@@ -169,6 +169,7 @@ describe("resolveFlowerEnvironmentNeeds", () => {
   it("derives species-specific structured needs in buildMockAiAdvice", () => {
     const basilFlower = {
       id: "f1",
+      data_version: 1,
       floor_id: "floor_1",
       room_id: null,
       zone_id: null,

@@ -47,6 +47,7 @@ function makeFlower(
 ): Flower {
   return {
     id,
+    data_version: 1,
     floor_id,
     room_id,
     zone_id,

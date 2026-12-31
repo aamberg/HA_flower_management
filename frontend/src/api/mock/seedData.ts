@@ -6,7 +6,14 @@ import {
   DEFAULT_WALL_THICKNESS_M,
   formatIsoUtc,
 } from "../status";
-import type { Floor, Flower, FlowerManagementData, HomeLocation, PlaceableItem } from "../types";
+import {
+  FLOWER_DATA_VERSION,
+  type Floor,
+  type Flower,
+  type FlowerManagementData,
+  type HomeLocation,
+  type PlaceableItem,
+} from "../types";
 
 export const DEFAULT_MOCK_LOCATION: HomeLocation = {
   latitude: 52.52,
@@ -246,6 +253,7 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
   const flowers: Record<string, Flower> = {
     flower_monstera: {
       id: "flower_monstera",
+      data_version: FLOWER_DATA_VERSION,
       floor_id: "floor_1",
       room_id: "room_living",
       zone_id: "zone_window_nook",
@@ -341,6 +349,7 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
     },
     flower_fiddle: {
       id: "flower_fiddle",
+      data_version: FLOWER_DATA_VERSION,
       floor_id: "floor_1",
       room_id: "room_living",
       zone_id: null,
@@ -384,6 +393,7 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
     },
     flower_basil: {
       id: "flower_basil",
+      data_version: FLOWER_DATA_VERSION,
       floor_id: "floor_1",
       room_id: "room_kitchen",
       zone_id: null,
@@ -436,6 +446,7 @@ export function createSeededMockData(now: Date = new Date()): FlowerManagementDa
     },
     flower_fern: {
       id: "flower_fern",
+      data_version: FLOWER_DATA_VERSION,
       floor_id: "floor_1",
       room_id: "room_bedroom",
       zone_id: null,

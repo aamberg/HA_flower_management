@@ -551,3 +551,57 @@ def test_validate_import_placeable_conflicts_and_floorplan_merge() -> None:
     assert next_over is not None
     assert next_over["floors"][0]["name"] == "Updated Ground Floor"
     assert next_over["placeables"]["p1"]["label"] == "New Table"
+
+
+@pytest.mark.parametrize("bad_version", [True, False, "1", 0, -2, 1.5])
+def test_validate_import_rejects_invalid_flower_data_version(bad_version: Any) -> None:
+    """Optional flower data_version must be an int >= 1 when present."""
+    current = _sample_state()
+    backup = build_backup_envelope(current, backup_kind="full")
+    fid = next(iter(backup["payload"]["flowers"]))
+    backup["payload"]["flowers"][fid]["data_version"] = bad_version
+
+    res, next_state = validate_and_prepare_import(
+        current,
+        backup,
+        mode="replace",
+        photo_exists=lambda *_a: True,
+        blueprint_exists=lambda *_a: True,
+    )
+    assert res["valid"] is False
+    assert next_state is None
+    assert any(
+        e["code"] == "invalid_number" and e["path"] == f"payload.flowers.{fid}.data_version"
+        for e in res["errors"]
+    )
+
+
+def test_validate_import_flower_data_version_default_and_preserve() -> None:
+    """Omitted data_version defaults to 1; valid integer data_version is preserved."""
+    current = _sample_state()
+    backup = build_backup_envelope(current, backup_kind="full")
+    fid = next(iter(backup["payload"]["flowers"]))
+
+    backup["payload"]["flowers"][fid].pop("data_version", None)
+    res_missing, state_missing = validate_and_prepare_import(
+        current,
+        backup,
+        mode="replace",
+        photo_exists=lambda *_a: True,
+        blueprint_exists=lambda *_a: True,
+    )
+    assert res_missing["valid"] is True
+    assert state_missing is not None
+    assert state_missing["flowers"][fid]["data_version"] == 1
+
+    backup["payload"]["flowers"][fid]["data_version"] = 3
+    res_valid, state_valid = validate_and_prepare_import(
+        current,
+        backup,
+        mode="replace",
+        photo_exists=lambda *_a: True,
+        blueprint_exists=lambda *_a: True,
+    )
+    assert res_valid["valid"] is True
+    assert state_valid is not None
+    assert state_valid["flowers"][fid]["data_version"] == 3

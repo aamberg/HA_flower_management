@@ -24,6 +24,7 @@ import { createTranslator } from "../i18n";
 function makeFlower(overrides: Partial<Flower> = {}): Flower {
   return {
     id: "flower_test",
+    data_version: 1,
     floor_id: "floor_1",
     room_id: "room_1",
     zone_id: null,

@@ -1078,3 +1078,53 @@ async def test_ask_ai_returns_analyzed_photo_id_forwards_hints_and_respects_appl
     assert latest_photos[-1]["id"] == "photo_missing_disk"
     assert "ai_health_note" not in latest_photos[-1]
     assert latest_photos[-2]["ai_health_note"] == "Fallback latest photo note."
+
+
+async def test_ai_apply_stamps_flower_data_version(
+    hass: Any, config_entry: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Both async_update_care_info (apply_care_info=True) and async_apply_ai_result stamp data_version."""
+    from custom_components.flower_management import coordinator_plants_ai
+
+    coordinator = await _setup_flower_with_photo(hass, config_entry)
+    flower = await coordinator.async_upsert_flower(
+        {
+            "floor_id": DEFAULT_FLOOR_ID,
+            "name": "Monstera",
+            "x": 1.0,
+            "y": 1.0,
+            "diameter_m": 0.4,
+        }
+    )
+    fid = flower["id"]
+    assert coordinator.data["flowers"][fid]["data_version"] == 1
+
+    monkeypatch.setattr(coordinator_plants_ai, "FLOWER_DATA_VERSION", 2)
+
+    await coordinator.async_update_care_info(
+        fid,
+        {
+            "summary": "Updated via service",
+            "language": "en",
+            "updated_at": "2026-12-30T10:00:00Z",
+            "source": "ai",
+        },
+    )
+    assert coordinator.data["flowers"][fid]["data_version"] == 2
+
+    monkeypatch.setattr(coordinator_plants_ai, "FLOWER_DATA_VERSION", 3)
+    applied = await coordinator.async_apply_ai_result(
+        fid,
+        {
+            "care_info": {
+                "summary": "Updated via popover",
+                "language": "en",
+                "updated_at": "2026-12-30T11:00:00Z",
+                "source": "ai",
+            }
+        },
+    )
+    assert applied["data_version"] == 3
+    assert coordinator.data["flowers"][fid]["data_version"] == 3
+
+    await coordinator.async_unload()

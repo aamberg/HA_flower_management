@@ -2,6 +2,7 @@ import { findPlantSpeciesPreset } from "../../geometry/plantNeeds";
 import {
   type AiPlantResult,
   type ApplyAiResultInput,
+  FLOWER_DATA_VERSION,
   type Flower,
   type Language,
   PLANT_ARCHETYPES,
@@ -154,6 +155,7 @@ export function applyMockAiAdvice(
   if (result.suggested_archetype && !flower.plant_archetype) {
     flower.plant_archetype = result.suggested_archetype;
   }
+  flower.data_version = FLOWER_DATA_VERSION;
   flower.updated_at = nowIso;
 }
 
@@ -247,5 +249,6 @@ export function applyMockAiResult(flower: Flower, input: ApplyAiResultInput, now
   if (validated.nextArchetype !== undefined) {
     flower.plant_archetype = validated.nextArchetype;
   }
+  flower.data_version = FLOWER_DATA_VERSION;
   flower.updated_at = nowIso;
 }

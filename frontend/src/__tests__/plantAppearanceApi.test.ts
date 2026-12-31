@@ -178,6 +178,7 @@ describe("Plant appearance schema, API, and AskAI parity", () => {
 
     const flower: Flower = {
       id: "f_hist",
+      data_version: 1,
       floor_id: "floor_1",
       room_id: null,
       zone_id: null,

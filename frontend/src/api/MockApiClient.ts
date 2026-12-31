@@ -42,6 +42,7 @@ import {
   normalizeNorthAngleDeg,
   roundMeters,
 } from "./status";
+import { FLOWER_DATA_VERSION } from "./types";
 import type {
   AiPlantResult,
   ApplyAiResultInput,
@@ -376,6 +377,7 @@ export class MockApiClient implements ApiClient {
 
     const flower: Flower = {
       id: flowerId,
+      data_version: existing ? existing.data_version : FLOWER_DATA_VERSION,
       floor_id: input.floor_id,
       room_id: roomId,
       zone_id: zoneId,

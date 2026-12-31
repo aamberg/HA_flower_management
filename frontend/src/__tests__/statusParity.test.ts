@@ -24,6 +24,7 @@ const BASE_NOW = new Date("2026-06-15T12:00:00.000Z");
 function makeFlower(overrides: Partial<Flower> = {}): Flower {
   return {
     id: "flower_1",
+    data_version: 1,
     floor_id: "floor_1",
     room_id: "room_1",
     zone_id: null,

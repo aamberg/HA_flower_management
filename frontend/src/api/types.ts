@@ -186,8 +186,16 @@ export interface ComputedCareTaskStatus {
   hours_until: number | null;
 }
 
+/**
+ * Independent per-flower schema version (do NOT tie to package/integration version).
+ * Bump whenever Flower fields or AI-populated flower data change.
+ */
+export const FLOWER_DATA_VERSION = 1;
+
 export interface Flower {
   id: string;
+  /** Per-flower data schema version (defaults to 1; stamped on create and AI-apply). */
+  data_version: number;
   floor_id: string;
   room_id: string | null;
   zone_id: string | null;
