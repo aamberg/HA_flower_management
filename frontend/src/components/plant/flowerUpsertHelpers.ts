@@ -108,6 +108,20 @@ function parseMoistureThreshold(raw: string): number | null {
   return Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : null;
 }
 
+export function buildAppearanceUpsertPayload(
+  flower: Flower,
+  drafts: FlowerDraftValues,
+): UpsertFlowerInput {
+  return buildFlowerUpsertPayload(flower, {
+    diameter_m: parseDiameter(drafts.diameter, flower.diameter_m),
+    height_m: parseHeight(drafts.height, flower.height_m ?? null),
+    z: parseElevation(drafts.z, flower.z),
+    plant_archetype: drafts.plantArchetype || null,
+    pot_style: drafts.potStyle,
+    pot_color: drafts.potColor || null,
+  });
+}
+
 export function buildSetupUpsertPayload(
   flower: Flower,
   drafts: FlowerDraftValues,
@@ -119,9 +133,6 @@ export function buildSetupUpsertPayload(
     : null;
 
   return buildFlowerUpsertPayload(flower, {
-    diameter_m: parseDiameter(drafts.diameter, flower.diameter_m),
-    height_m: parseHeight(drafts.height, flower.height_m ?? null),
-    z: parseElevation(drafts.z, flower.z),
     watering_interval_days: parsePositiveInterval(drafts.interval),
     adaptive_watering_enabled: drafts.adaptiveWatering,
     auto_water_detection_enabled: resolveAutoWaterDetectionPayload(
@@ -133,9 +144,6 @@ export function buildSetupUpsertPayload(
     moisture_entity_id: drafts.moistureEntity || null,
     moisture_low_threshold: parseMoistureThreshold(drafts.moistureThreshold),
     nfc_tag_id: trimmedNfc || null,
-    plant_archetype: drafts.plantArchetype || null,
-    pot_style: drafts.potStyle,
-    pot_color: drafts.potColor || null,
     fertilize_interval_days: parseOptionalCareInterval(drafts.fertilizeInterval),
     fertilize_winter_pause: drafts.fertilizeWinterPause,
     rotate_interval_days: parseOptionalCareInterval(drafts.rotateInterval),

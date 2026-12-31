@@ -401,6 +401,17 @@ export function FlowerDrawerHeader({
         <button
           type="button"
           role="tab"
+          id="fm-drawer-tab-appearance"
+          aria-selected={activeTab === "appearance"}
+          aria-controls="fm-drawer-panel-appearance"
+          className={`fm-drawer-tab ${activeTab === "appearance" ? "fm-drawer-tab-active" : ""}`}
+          onClick={() => onChangeTab("appearance")}
+        >
+          {t("plant.tabAppearance")}
+        </button>
+        <button
+          type="button"
+          role="tab"
           id="fm-drawer-tab-photos"
           aria-selected={activeTab === "photos"}
           aria-controls="fm-drawer-panel-photos"

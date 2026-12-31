@@ -2,7 +2,7 @@ import { createElement, createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Flower } from "../api/types";
-import { FlowerDetailsDrawer } from "../components/plant/FlowerDetailsDrawer";
+import { FlowerDetailsDrawer, type DrawerTab } from "../components/plant/FlowerDetailsDrawer";
 import { FlowerDrawerHeader } from "../components/plant/FlowerDrawerHeader";
 import { FlowerOverviewTab } from "../components/plant/FlowerOverviewTab";
 import { createTranslator } from "../i18n";
@@ -47,6 +47,7 @@ function renderDrawer(
   opts: {
     aiAvailable?: boolean;
     lang?: "en" | "de";
+    initialTab?: DrawerTab;
     onOpenFlowerAi?: (flowerId: string) => void;
   } = {},
 ): string {
@@ -60,6 +61,7 @@ function renderDrawer(
       status: undefined,
       aiAvailable: opts.aiAvailable ?? true,
       moistureSensors: [],
+      initialTab: opts.initialTab,
       onClose: () => undefined,
       onUpsertFlower: noopAsyncNull,
       onWaterFlower: noopAsyncBool,
@@ -206,5 +208,35 @@ describe("FlowerDetailsDrawer Flower AI popover integration", () => {
     expect(overviewHtml).toContain("Ask AI for Care Guide");
     expect(overviewHtml).not.toContain("fm-suggestion-chip");
     expect(headerAsk).not.toHaveBeenCalled();
+  });
+
+  it("renders drawer tabs in Overview | Appearance | Photos | Setup order (EN & DE) and separates tab contents", () => {
+    const htmlEn = renderDrawer(makeFlower({ z: 0.75 }), { lang: "en", initialTab: "appearance" });
+    const overviewIdx = htmlEn.indexOf('id="fm-drawer-tab-overview"');
+    const appearanceIdx = htmlEn.indexOf('id="fm-drawer-tab-appearance"');
+    const photosIdx = htmlEn.indexOf('id="fm-drawer-tab-photos"');
+    const setupIdx = htmlEn.indexOf('id="fm-drawer-tab-setup"');
+    expect(overviewIdx).toBeGreaterThan(-1);
+    expect(overviewIdx).toBeLessThan(appearanceIdx);
+    expect(appearanceIdx).toBeLessThan(photosIdx);
+    expect(photosIdx).toBeLessThan(setupIdx);
+
+    expect(htmlEn).toContain("Appearance");
+    expect(htmlEn).toContain("Physical Dimensions");
+    expect(htmlEn).toContain("Save Appearance");
+    expect(htmlEn).toContain('aria-pressed="true" class="fm-preset-chip fm-preset-chip-active"');
+
+    const htmlDe = renderDrawer(makeFlower(), { lang: "de", initialTab: "appearance" });
+    expect(htmlDe).toContain("Aussehen");
+    expect(htmlDe).toContain("Aussehen speichern");
+    expect(htmlDe).toContain("Übersicht");
+    expect(htmlDe).toContain("Einrichtung");
+
+    const setupHtml = renderDrawer(makeFlower(), { lang: "en", initialTab: "setup" });
+    expect(setupHtml).toContain("Watering &amp; Soil Moisture");
+    expect(setupHtml).toContain("Save Settings");
+    expect(setupHtml).not.toContain("Physical Dimensions");
+    expect(setupHtml).not.toContain("fm-preset-chip");
+    expect(setupHtml).not.toContain("Save Appearance");
   });
 });

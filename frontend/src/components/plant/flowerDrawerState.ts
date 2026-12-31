@@ -2,7 +2,7 @@ import type { Flower, PlantArchetype, PotStyle } from "../../api/types";
 import { getEffectivePlantHeightM, selectPotStyle } from "../three/ProceduralPlantBuilder";
 
 /**
- * Editable form draft values for inline Rename and the Setup tab.
+ * Editable form draft values for inline Rename, Appearance, and Setup tabs.
  */
 export interface FlowerDraftValues {
   name: string;
@@ -38,6 +38,15 @@ export const AI_DRAFT_FIELDS: readonly FlowerDraftField[] = [
   "plantArchetype",
 ];
 
+export const APPEARANCE_DRAFT_FIELDS: readonly FlowerDraftField[] = [
+  "plantArchetype",
+  "potStyle",
+  "potColor",
+  "diameter",
+  "height",
+  "z",
+];
+
 export const SETUP_DRAFT_FIELDS: readonly FlowerDraftField[] = [
   "interval",
   "adaptiveWatering",
@@ -45,13 +54,7 @@ export const SETUP_DRAFT_FIELDS: readonly FlowerDraftField[] = [
   "dueSoon",
   "moistureEntity",
   "moistureThreshold",
-  "diameter",
-  "height",
-  "z",
   "nfcTag",
-  "plantArchetype",
-  "potStyle",
-  "potColor",
   "fertilizeInterval",
   "fertilizeWinterPause",
   "rotateInterval",
