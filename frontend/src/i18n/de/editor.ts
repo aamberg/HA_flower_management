@@ -52,6 +52,7 @@ export const deEditor: Record<keyof typeof enEditor, string> = {
   "editor.hintFlower":
     "Auf den Grundriss klicken, um eine neue Pflanze zu platzieren (automatische Raumzuordnung).",
   "editor.liveLength": "Exakte Länge: {value} m (Enter zum Übernehmen)",
+  "editor.fineSnapBadge": "Feinraster (0,01 m)",
   "editor.defaultFlowerName": "Neue Pflanze",
   "editor.defaultZoneName": "Zone",
   "editor.zoneOverlapError": "Zonen dürfen sich nicht überlappen.",

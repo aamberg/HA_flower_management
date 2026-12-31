@@ -195,16 +195,26 @@ export function computeFitViewport(
   };
 }
 
+export const MIN_MINOR_GRID_PX = 4;
+
+export function computeMinorGridStepM(zoom: number, scale: number, fineSnap = false): number {
+  const normalStep = zoom >= 0.7 ? 0.2 : 0.5;
+  if (!fineSnap) return normalStep;
+  const fineStep = normalStep / 2;
+  return fineStep * scale >= MIN_MINOR_GRID_PX ? fineStep : normalStep;
+}
+
 export function computeGridLines(
   viewport: ViewportSize,
   zoom: number,
   scale: number,
   pan: Point2D,
   screenToWorld: (sx: number, sy: number) => Point2D,
+  fineSnap = false,
 ): GridLines {
   const topLeft = screenToWorld(0, 0);
   const bottomRight = screenToWorld(viewport.width, viewport.height);
-  const minorStep = zoom >= 0.7 ? 0.2 : 0.5;
+  const minorStep = computeMinorGridStepM(zoom, scale, fineSnap);
   const minX = Math.floor(topLeft.x) - 1;
   const maxX = Math.ceil(bottomRight.x) + 1;
   const minY = Math.floor(topLeft.y) - 1;
@@ -238,19 +248,21 @@ export function resolveSnappedPointOnFloor(params: {
     params;
   const raw = screenToWorld(sx, sy);
 
-  // 1. Check screen-space vertex snap (12 px)
-  let closestVert: Point2D | null = null;
-  let closestPx = VERTEX_SNAP_PX;
-  for (const v of Object.values(vertices)) {
-    if (v.id === ignoreVertexId) continue;
-    const sv = worldToScreen(v.x, v.y);
-    const pxDist = Math.hypot(sv.x - sx, sv.y - sy);
-    if (pxDist <= closestPx) {
-      closestPx = pxDist;
-      closestVert = { x: v.x, y: v.y };
+  // 1. Check screen-space vertex snap (12 px) unless Shift fine-snap mode is active
+  if (!shiftKey) {
+    let closestVert: Point2D | null = null;
+    let closestPx = VERTEX_SNAP_PX;
+    for (const v of Object.values(vertices)) {
+      if (v.id === ignoreVertexId) continue;
+      const sv = worldToScreen(v.x, v.y);
+      const pxDist = Math.hypot(sv.x - sx, sv.y - sy);
+      if (pxDist <= closestPx) {
+        closestPx = pxDist;
+        closestVert = { x: v.x, y: v.y };
+      }
     }
+    if (closestVert) return closestVert;
   }
-  if (closestVert) return closestVert;
 
   // 2. Grid snap (0.1 m default, 0.01 m with Shift)
   return {

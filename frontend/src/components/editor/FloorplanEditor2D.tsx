@@ -17,7 +17,7 @@ import type {
   ZoneClimateReadings,
 } from "../../api/types";
 import type { Translator } from "../../i18n";
-import { blurActiveEditableInRoot } from "../../utils/keyboard";
+import { blurActiveEditableInRoot, isEditableKeyboardEvent } from "../../utils/keyboard";
 import { BlueprintCalibrationBar } from "./BlueprintCalibrationBar";
 import { CompassWidget } from "./CompassWidget";
 import { EditorToolbar, type EditorTool, type ZoneDrawMode } from "./EditorToolbar";
@@ -103,9 +103,39 @@ export function FloorplanEditor2D({
   const [zoneDrawMode, setZoneDrawMode] = useState<ZoneDrawMode>("rect");
   const [zoneError, setZoneError] = useState<string | null>(null);
   const [gridSnap, setGridSnap] = useState(true);
+  const [shiftHeld, setShiftHeld] = useState(false);
   const [selection, setSelection] = useState<EditorSelection>(null);
   const [blueprintPopoverOpen, setBlueprintPopoverOpen] = useState(false);
   const [blueprintOpacityOverride, setBlueprintOpacityOverride] = useState<number | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Shift" && !isEditableKeyboardEvent(e)) {
+        setShiftHeld(true);
+      }
+    };
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.key === "Shift") {
+        setShiftHeld(false);
+      }
+    };
+    const clearShift = () => setShiftHeld(false);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") {
+        clearShift();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("blur", clearShift);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", clearShift);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
 
   useEffect(() => {
     onBlueprintPopoverOpenChange?.(blueprintPopoverOpen);
@@ -309,6 +339,7 @@ export function FloorplanEditor2D({
   }, [floor.id, interactions.cancelInteraction, viewportState.fitView]);
 
   const isCalibrating = interactions.calibration !== null;
+  const fineSnapActive = shiftHeld && gridSnap && !isCalibrating;
   const blueprintCalibrationSig = floor.blueprint
     ? `${floor.blueprint.id}:${floor.blueprint.rotation_deg}:${floor.blueprint.width_px}:${floor.blueprint.height_px}`
     : null;
@@ -361,6 +392,7 @@ export function FloorplanEditor2D({
               zoom={viewportState.zoom}
               scale={viewportState.scale}
               pan={viewportState.pan}
+              fineSnap={fineSnapActive}
               axisRulers={viewportState.axisRulers}
               minorPatternRef={viewportState.minorPatternRef}
               majorPatternRef={viewportState.majorPatternRef}
@@ -460,6 +492,16 @@ export function FloorplanEditor2D({
               />
             </g>
           </svg>
+
+          {fineSnapActive && (
+            <div
+              className={`fm-fine-snap-floating ${interactions.typedLength ? "is-below-length" : ""}`}
+              role="status"
+              aria-live="polite"
+            >
+              <span className="fm-fine-snap-pill">{t("editor.fineSnapBadge")}</span>
+            </div>
+          )}
 
           {interactions.calibration && floor.blueprint && onUpdateBlueprint && (
             <BlueprintCalibrationBar

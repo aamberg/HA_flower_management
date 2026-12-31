@@ -10,6 +10,11 @@
   stroke-opacity: 0.45;
 }
 
+.fm-grid-minor.is-fine {
+  stroke: var(--fm-emerald);
+  stroke-opacity: 0.28;
+}
+
 .fm-grid-label {
   fill: var(--fm-text-muted);
   font-size: 10px;

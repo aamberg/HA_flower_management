@@ -49,6 +49,7 @@ export const enEditor = {
   "editor.hintFlower":
     "Click anywhere on the floorplan to place a new flower (auto-assigned to its room).",
   "editor.liveLength": "Exact length: {value} m (Enter to lock)",
+  "editor.fineSnapBadge": "Fine snap (0.01 m)",
   "editor.defaultFlowerName": "New Flower",
   "editor.defaultZoneName": "Zone",
   "editor.zoneOverlapError": "Zones cannot overlap each other.",

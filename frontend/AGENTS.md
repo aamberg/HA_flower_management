@@ -6,7 +6,7 @@ Applies to all TypeScript, React 19, Three.js, CSS, and Vitest code under `front
 
 ## 1. Spatial & 2D Editor Invariants
 1. **Meters Only**: Persist vertices `(x, y)`, walls, openings, zones, furniture, and flowers in meters (`0.001 m` precision). 2D `(x, y)` maps directly to Three.js `(x, 0, y)` with `+Y` up.
-2. **2D Projection & Snapping**: `BASE_PX_PER_METER = 80` at `zoom = 1.0`, zoom clamped to `[0.25, 4.0]`. Grid snap defaults to `0.1 m` (`0.01 m` with Shift); vertex/endpoint snap radius is `12 px` in screen space.
+2. **2D Projection & Snapping**: `BASE_PX_PER_METER = 80` at `zoom = 1.0`, zoom clamped to `[0.25, 4.0]`. Grid snap defaults to `0.1 m` (`0.01 m` with Shift); vertex/endpoint snap radius is `12 px` in screen space and is skipped while `Shift` is held.
 3. **Planar Room Stability**: On wall edits, extract minimal bounded cycles (excluding the unbounded outer face) with CCW winding, and match new polygons to existing `Room` records by max overlap / centroid containment so `room.id`, `room.name`, and HA entity IDs stay stable.
 
 ---
