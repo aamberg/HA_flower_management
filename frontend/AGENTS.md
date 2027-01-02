@@ -44,3 +44,4 @@ Applies to all TypeScript, React 19, Three.js, CSS, and Vitest code under `front
   - `pnpm run check` (`biome lint --diagnostic-level=error`, `biome format`, `tsc --noEmit`, `vitest run`)
   - `pnpm run build` (must match committed `custom_components/flower_management/frontend/flower-management-panel.js`)
   - `pnpm audit --audit-level=moderate`
+  - **Browser verification (mandatory before opening any UI/2D/3D/CSS PR):** Run `pnpm run dev` and verify via the `browser` subagent (Light & Dark, EN & DE, core flow, 0 console errors), then stop the dev server and record a `Browser verification:` line in the PR body and summary (see `.agents/skills/project-workflow/references/pre-review-gate.md`).
