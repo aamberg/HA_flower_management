@@ -22,6 +22,7 @@ import {
 import type { WallCutawayMode } from "../../geometry/wallCutaway";
 import { isDueForWateringRun } from "../../geometry/wateringRun";
 import type { Translator } from "../../i18n";
+import { PlantPickerMenu } from "./PlantPickerMenu";
 import { type HoverTooltipState, SceneController } from "./SceneController";
 import { SceneLensDock } from "./SceneLensDock";
 import { SceneOverlays3D } from "./SceneOverlays3D";
@@ -124,6 +125,11 @@ export function SceneView3D({
   );
   const [hover, setHover] = useState<HoverTooltipState | null>(null);
   const [contextLost, setContextLost] = useState(false);
+  const [pickerState, setPickerState] = useState<{
+    flowerIds: string[];
+    anchor: { x: number; y: number };
+    activeFlowerId: string | null;
+  } | null>(null);
 
   const isTouchDevice =
     typeof window !== "undefined" &&
@@ -217,9 +223,25 @@ export function SceneView3D({
     if (!container) return;
 
     const controller = new SceneController(container, theme, {
-      onSelectFlower: (flowerId) => onSelectPlantRef.current(flowerId),
+      onSelectFlower: (flowerId) => {
+        setPickerState(null);
+        onSelectPlantRef.current(flowerId);
+      },
+      onSelectFlowers: (flowerIds, anchor) => {
+        setHover(null);
+        setPickerState({
+          flowerIds,
+          anchor,
+          activeFlowerId: flowerIds[0] ?? null,
+        });
+      },
+      onCameraMove: () => setPickerState((prev) => (prev === null ? prev : null)),
+      onEmptyTap: () => setPickerState((prev) => (prev === null ? prev : null)),
       onHoverChange: setHover,
-      onContextLostChange: setContextLost,
+      onContextLostChange: (lost) => {
+        setContextLost(lost);
+        if (lost) setPickerState(null);
+      },
     });
     controllerRef.current = controller;
     for (const [roomId, el] of roomLabelNodesRef.current.entries()) {
@@ -284,6 +306,43 @@ export function SceneView3D({
   useEffect(() => {
     controllerRef.current?.setSpotFinderMode(spotFinderMode);
   }, [spotFinderMode]);
+
+  // Dismiss proximity picker when switching floors or lenses
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally reset picker on floor/lens change
+  useEffect(() => {
+    setPickerState(null);
+  }, [floor.id, activeLens]);
+
+  // Sync hovered/focused picker plant to the 3D callout pin
+  useEffect(() => {
+    controllerRef.current?.setPickerHighlightFlower(pickerState?.activeFlowerId ?? null);
+  }, [pickerState?.activeFlowerId]);
+
+  const pickerFlowers = useMemo(() => {
+    if (!pickerState) return [];
+    const byId = new Map(flowers.map((f) => [f.id, f]));
+    return pickerState.flowerIds.map((id) => byId.get(id)).filter((f): f is Flower => Boolean(f));
+  }, [pickerState, flowers]);
+
+  const pickerHighlightFlower = useMemo(() => {
+    if (!pickerState?.activeFlowerId) return null;
+    return pickerFlowers.find((f) => f.id === pickerState.activeFlowerId) ?? null;
+  }, [pickerFlowers, pickerState?.activeFlowerId]);
+
+  const handleClosePicker = useCallback(() => {
+    setPickerState(null);
+  }, []);
+
+  const handlePickerActiveChange = useCallback((flowerId: string | null) => {
+    setPickerState((prev) =>
+      prev && prev.activeFlowerId !== flowerId ? { ...prev, activeFlowerId: flowerId } : prev,
+    );
+  }, []);
+
+  const handlePickerSelect = useCallback((flowerId: string) => {
+    setPickerState(null);
+    onSelectPlantRef.current(flowerId);
+  }, []);
 
   useEffect(() => {
     const controller = controllerRef.current;
@@ -351,13 +410,29 @@ export function SceneView3D({
         onSelectSpotTarget={spotFinder.handleSelectSpotTarget}
         onWaterPlantImmediate={watering.handleWaterPlantImmediate}
         onOpenFlowerDetails={onOpenFlowerDetails}
-        hover={hover}
+        pickerHighlightFlower={pickerHighlightFlower}
+        hover={pickerState ? null : hover}
         controllerRef={controllerRef}
         roomLabelNodesRef={roomLabelNodesRef}
         zoneLabelNodesRef={zoneLabelNodesRef}
         badgeNodesRef={badgeNodesRef}
         spotPinNodesRef={spotPinNodesRef}
       />
+
+      {pickerState && pickerFlowers.length > 0 && (
+        <PlantPickerMenu
+          t={t}
+          flowers={pickerFlowers}
+          flowerStatuses={flowerStatuses}
+          anchor={pickerState.anchor}
+          containerRef={containerRef}
+          getPhotoUrl={getPhotoUrl}
+          activeFlowerId={pickerState.activeFlowerId}
+          onActiveFlowerChange={handlePickerActiveChange}
+          onSelect={handlePickerSelect}
+          onClose={handleClosePicker}
+        />
+      )}
 
       {spotFinderMode && spotFinder.activeSpotPin && (
         <SpotPinPopover

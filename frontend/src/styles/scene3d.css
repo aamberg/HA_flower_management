@@ -749,3 +749,184 @@
     font-size: 11.5px;
   }
 }
+
+/* 3D Proximity Plant Picker Menu & Hovered Callout Pin (opaque surface, no backdrop-filter blur) */
+.fm-scene3d-picker-pin-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  overflow: hidden;
+}
+
+.fm-spot-pin.is-picker-highlight {
+  pointer-events: none;
+}
+
+.fm-spot-pin.is-picker-highlight .fm-spot-pin-pill {
+  border-color: var(--fm-primary);
+  color: var(--fm-text);
+  background: var(--fm-surface);
+}
+
+.fm-spot-pin.is-picker-highlight .fm-spot-pin-pill svg {
+  color: var(--fm-primary);
+}
+
+.fm-spot-pin.is-picker-highlight .fm-spot-pin-stem {
+  background: var(--fm-primary);
+}
+
+.fm-spot-pin.is-picker-highlight .fm-spot-pin-dot {
+  background: var(--fm-surface);
+  border-color: var(--fm-primary);
+}
+
+.fm-3d-picker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  width: 256px;
+  max-width: calc(100% - 24px);
+  max-height: min(320px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--fm-surface);
+  color: var(--fm-text);
+  border: 1px solid var(--fm-divider);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.fm-3d-picker-header {
+  padding: 9px 12px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fm-text-muted);
+  border-bottom: 1px solid var(--fm-divider);
+  flex-shrink: 0;
+}
+
+.fm-3d-picker-list {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.fm-3d-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fm-text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: background-color 110ms ease;
+}
+
+.fm-3d-picker-item:hover,
+.fm-3d-picker-item.is-active,
+.fm-3d-picker-item:focus-visible {
+  background: var(--fm-emerald-soft);
+  outline: none;
+}
+
+.fm-3d-picker-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fm-surface-elevated);
+  color: var(--fm-text-muted);
+  border: 1px solid var(--fm-divider);
+  overflow: hidden;
+}
+
+.fm-3d-picker-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fm-3d-picker-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 1px;
+}
+
+.fm-3d-picker-name {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--fm-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fm-3d-picker-species {
+  font-size: 11.5px;
+  font-weight: 450;
+  line-height: 1.2;
+  color: var(--fm-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fm-3d-picker-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.fm-3d-picker-quarantine {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #7c3aed;
+}
+
+.fm-root[data-theme="dark"] .fm-3d-picker-quarantine {
+  color: #c4b5fd;
+}
+
+.fm-3d-picker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--fm-status-unknown);
+}
+
+.fm-3d-picker-dot-ok {
+  background: var(--fm-status-ok);
+}
+
+.fm-3d-picker-dot-due_soon {
+  background: var(--fm-status-due);
+}
+
+.fm-3d-picker-dot-overdue {
+  background: var(--fm-status-overdue);
+}
+
+.fm-3d-picker-dot-unknown {
+  background: var(--fm-status-unknown);
+}
