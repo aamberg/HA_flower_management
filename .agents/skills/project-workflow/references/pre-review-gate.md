@@ -20,10 +20,12 @@ Auto-format **before** running checks (`uv run --no-sync ruff format custom_comp
    ```
    Confirm `custom_components/flower_management/frontend/flower-management-panel.js` built cleanly with zero errors and zero secret/unexpected-URL findings.
 3. **Visual Browser Verification** (mandatory for any UI, 2D editor, 3D, or Pixel Scene Issue):
-   - Launch `cd frontend && pnpm run dev` and inspect in the browser.
+   - **Hard stop before `git commit` / `gh pr create`:** Track this as its own checklist step — do not commit, push, or open a PR for UI/2D/3D/CSS changes until it passes.
+   - Launch `cd frontend && pnpm run dev` (daemon), delegate interactive inspection to the `browser` subagent, and stop the dev server afterward.
    - Confirm **zero console errors / uncaught rejections**.
    - Check both **Light & Dark themes** and **EN & DE locales** for affected UI.
    - Exercise the Issue's core user flow and verify mobile viewport ergonomics when UI layout is affected.
+   - **Required report line:** Include `Browser verification: PASS (<themes>, <locales>, 0 console errors)` (or `N/A — no UI changes`) in both the PR body and chat summary so a skipped check is never silent.
 
 ## B. Self Code Review Gate
 
