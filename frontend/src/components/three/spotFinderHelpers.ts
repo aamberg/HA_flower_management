@@ -318,6 +318,80 @@ export function formatBestMatchSummary(
   };
 }
 
+export interface BestMatchSummary {
+  location: string;
+  metrics: string;
+  score: number;
+  floorId: string;
+  floorName: string;
+  isOtherFloor: boolean;
+}
+
+export interface FloorSpotEntry {
+  floor: Floor;
+  spotMap: FloorSpotMap;
+  placeables: readonly PlaceableItem[];
+}
+
+/**
+ * Compare Best Match candidates across the current floor and lazily sampled
+ * off-floor entries. Prefers the current floor on ties (another floor wins
+ * only when its score is strictly higher, or when the current floor has no
+ * scored spots).
+ */
+export function selectCrossFloorBestMatch(
+  currentFloor: Floor,
+  currentSpotMap: FloorSpotMap | null,
+  currentPlaceables: readonly PlaceableItem[],
+  offFloorEntries: readonly FloorSpotEntry[],
+  roomClimate: Record<string, RoomClimateReadings>,
+  zoneClimate: Record<string, ZoneClimateReadings>,
+  t: Translator,
+): BestMatchSummary | null {
+  const currentBest = currentSpotMap
+    ? formatBestMatchSummary(
+        currentSpotMap,
+        currentFloor,
+        currentPlaceables,
+        roomClimate,
+        zoneClimate,
+        t,
+      )
+    : null;
+
+  let winner: BestMatchSummary | null = currentBest
+    ? {
+        ...currentBest,
+        floorId: currentFloor.id,
+        floorName: currentFloor.name,
+        isOtherFloor: false,
+      }
+    : null;
+
+  for (const entry of offFloorEntries) {
+    const candidate = formatBestMatchSummary(
+      entry.spotMap,
+      entry.floor,
+      entry.placeables,
+      roomClimate,
+      zoneClimate,
+      t,
+    );
+    if (!candidate) continue;
+    if (!winner || candidate.score > winner.score) {
+      winner = {
+        ...candidate,
+        location: `${entry.floor.name} · ${candidate.location}`,
+        floorId: entry.floor.id,
+        floorName: entry.floor.name,
+        isOtherFloor: true,
+      };
+    }
+  }
+
+  return winner;
+}
+
 export interface FlowerCurrentFit {
   score: number;
   band: SpotSuitabilityBand;

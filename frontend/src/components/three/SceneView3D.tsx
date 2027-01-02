@@ -177,6 +177,7 @@ export function SceneView3D({
     flowers,
     effectiveAllFlowers,
     placeables,
+    allPlaceables,
     openingStates,
     effectiveLocation,
     roomClimate,
@@ -469,6 +470,9 @@ export function SceneView3D({
           resolvedTarget={spotFinder.resolvedSpotTarget}
           gridState={spotFinder.spotGridState}
           spotMap={spotFinder.spotMap}
+          bestMatchOverride={spotFinder.crossFloorBestMatch}
+          offFloorScanStatus={spotFinder.offFloorScanStatus}
+          onSwitchFloor={onSwitchFloor ? spotFinder.handleSwitchBestMatchFloor : undefined}
           getPhotoUrl={getPhotoUrl}
           onSelectTarget={spotFinder.handleSelectSpotTarget}
           onOpenFlowerDetails={onOpenFlowerDetails}

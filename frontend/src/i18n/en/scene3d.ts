@@ -26,6 +26,8 @@ export const enScene3d = {
   "scene3d.spotFinderNoFloor": "Draw rooms in the 2D Editor to find spots on this floor.",
   "scene3d.spotFinderNoScoredSpots": "No scored spots available for this selection.",
   "scene3d.spotFinderBestMatchPrefix": "Best match:",
+  "scene3d.spotFinderCheckingFloors": "Checking other floors…",
+  "scene3d.spotFinderSwitchFloorAria": "Switch to {floor} to view this spot",
   "scene3d.spotFinderMetricDirect": "{hours} h direct sun",
   "scene3d.spotFinderMetricIndirect": "{hours} h indirect light",
   "scene3d.spotFinderMetricTotal": "{hours} h daylight",

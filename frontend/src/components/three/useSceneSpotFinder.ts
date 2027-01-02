@@ -10,7 +10,11 @@ import type {
   UpsertFlowerInput,
   ZoneClimateReadings,
 } from "../../api/types";
-import { evaluateFloorSpotMap } from "../../geometry/spotSampler";
+import {
+  type FloorSunlightGrid,
+  computeFloorSunlightGridCacheKey,
+  evaluateFloorSpotMap,
+} from "../../geometry/spotSampler";
 import type { Translator } from "../../i18n";
 import { SPOT_TOAST_DURATION_MS } from "./sceneView3dHelpers";
 import {
@@ -18,13 +22,19 @@ import {
   buildMoveFlowerToSpotInput,
   computeFlowerCurrentFit,
   filterPinsExcludingCurrentSpot,
+  type FloorSpotEntry,
   formatSpotLocationLabel,
   getPresetLocalizedName,
   pickDefaultSpotFinderTarget,
   resolveSpotFinderTarget,
+  selectCrossFloorBestMatch,
   type SpotFinderTarget,
 } from "./spotFinderHelpers";
-import { useSpotFinderGrid } from "./useSpotFinderGrid";
+import {
+  isSpotGridSettledForKey,
+  useOffFloorSpotGrids,
+  useSpotFinderGrid,
+} from "./useSpotFinderGrid";
 
 interface UseSceneSpotFinderParams {
   t: Translator;
@@ -36,6 +46,7 @@ interface UseSceneSpotFinderParams {
   flowers: Flower[];
   effectiveAllFlowers: Flower[];
   placeables: PlaceableItem[];
+  allPlaceables?: PlaceableItem[];
   openingStates: Record<string, OpeningStateReading>;
   effectiveLocation: HomeLocation;
   roomClimate: Record<string, RoomClimateReadings>;
@@ -54,6 +65,7 @@ export function useSceneSpotFinder({
   flowers,
   effectiveAllFlowers,
   placeables,
+  allPlaceables,
   openingStates,
   effectiveLocation,
   roomClimate,
@@ -62,6 +74,7 @@ export function useSceneSpotFinder({
   onUpsertFlower,
 }: UseSceneSpotFinderParams) {
   const spotToastTimerRef = useRef<number | null>(null);
+  const spotGridCacheRef = useRef<Map<string, FloorSunlightGrid>>(new Map());
   const [spotTarget, setSpotTarget] = useState<SpotFinderTarget | null>(initialSpotFinderTarget);
   const [activeSpotPinId, setActiveSpotPinId] = useState<string | null>(null);
   const [spotActionBusy, setSpotActionBusy] = useState(false);
@@ -118,17 +131,102 @@ export function useSceneSpotFinder({
     placeables,
     location: effectiveLocation,
     openingStates,
+    cacheRef: spotGridCacheRef,
+  });
+
+  const activeCacheKey = useMemo(
+    () =>
+      spotFinderMode
+        ? computeFloorSunlightGridCacheKey(floor, placeables, effectiveLocation, openingStates)
+        : "",
+    [spotFinderMode, floor, placeables, effectiveLocation, openingStates],
+  );
+
+  const effectiveAllPlaceables = allPlaceables ?? placeables;
+  const activeFloorSettled = isSpotGridSettledForKey(spotGridState, activeCacheKey);
+  const targetKey = resolvedSpotTarget
+    ? resolvedSpotTarget.target.kind === "flower"
+      ? `flower:${resolvedSpotTarget.target.flowerId}`
+      : `species:${resolvedSpotTarget.target.presetId}`
+    : "";
+
+  const offFloorGridsState = useOffFloorSpotGrids({
+    enabled: spotFinderMode,
+    activeFloorSettled,
+    activeFloorId: floor.id,
+    targetKey,
+    allFloors: effectiveAllFloors,
+    allPlaceables: effectiveAllPlaceables,
+    location: effectiveLocation,
+    openingStates,
+    cacheRef: spotGridCacheRef,
   });
 
   const spotMap = useMemo(() => {
-    if (!spotFinderMode || spotGridState.status !== "ready") return null;
+    if (
+      !spotFinderMode ||
+      spotGridState.status !== "ready" ||
+      spotGridState.grid.cache_key !== activeCacheKey
+    ) {
+      return null;
+    }
     return evaluateFloorSpotMap(
       spotGridState.grid,
       resolvedSpotTarget?.needs,
       roomClimate,
       zoneClimate,
     );
-  }, [spotFinderMode, spotGridState, resolvedSpotTarget?.needs, roomClimate, zoneClimate]);
+  }, [
+    spotFinderMode,
+    spotGridState,
+    activeCacheKey,
+    resolvedSpotTarget?.needs,
+    roomClimate,
+    zoneClimate,
+  ]);
+
+  const crossFloorBestMatch = useMemo(() => {
+    if (!spotFinderMode || !activeFloorSettled) return null;
+    const offFloorEntries: FloorSpotEntry[] = [];
+    for (const offFloor of effectiveAllFloors) {
+      if (offFloor.id === floor.id) continue;
+      const offGrid = offFloorGridsState.grids[offFloor.id];
+      if (!offGrid || offGrid.samples.length === 0) continue;
+      const offSpotMap = evaluateFloorSpotMap(
+        offGrid,
+        resolvedSpotTarget?.needs,
+        roomClimate,
+        zoneClimate,
+      );
+      offFloorEntries.push({
+        floor: offFloor,
+        spotMap: offSpotMap,
+        placeables: effectiveAllPlaceables.filter((p) => p.floor_id === offFloor.id),
+      });
+    }
+    return selectCrossFloorBestMatch(
+      floor,
+      spotMap,
+      placeables,
+      offFloorEntries,
+      roomClimate,
+      zoneClimate,
+      t,
+    );
+  }, [
+    spotFinderMode,
+    activeFloorSettled,
+    effectiveAllFloors,
+    floor,
+    offFloorGridsState.grids,
+    resolvedSpotTarget?.needs,
+    roomClimate,
+    zoneClimate,
+    effectiveAllPlaceables,
+    spotMap,
+    placeables,
+    t,
+  ]);
 
   // Dismiss active pin popover whenever lens, floor, or target changes
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset active pin selection on lens, floor, or target change
@@ -188,6 +286,16 @@ export function useSceneSpotFinder({
       }
     },
     [effectiveAllFlowers, floor.id, onSwitchFloor],
+  );
+
+  const handleSwitchBestMatchFloor = useCallback(
+    (floorId: string) => {
+      if (effectiveSpotTarget) {
+        setSpotTarget(effectiveSpotTarget);
+      }
+      onSwitchFloor?.(floorId);
+    },
+    [effectiveSpotTarget, onSwitchFloor],
   );
 
   const handleMoveFlowerToActivePin = useCallback(async () => {
@@ -254,6 +362,8 @@ export function useSceneSpotFinder({
   return {
     resolvedSpotTarget,
     spotGridState,
+    offFloorScanStatus: offFloorGridsState.status,
+    crossFloorBestMatch,
     spotMap,
     currentSpotFlower,
     currentSpotFit,
@@ -264,6 +374,7 @@ export function useSceneSpotFinder({
     spotActionBusy,
     spotToast,
     handleSelectSpotTarget,
+    handleSwitchBestMatchFloor,
     handleMoveFlowerToActivePin,
     handleAddSpeciesAtActivePin,
   };
