@@ -600,4 +600,113 @@ describe("SceneController lifecycle, sunlight baker, and pointer handling", () =
 
     controller.dispose();
   });
+
+  it("handles proximity plant picking callbacks (1 match vs 2+ matches vs empty tap), camera-move dismiss, and picker highlight pin", () => {
+    const container = new FakeContainer();
+    const onSelectFlower = vi.fn();
+    const onSelectFlowers = vi.fn();
+    const onCameraMove = vi.fn();
+    const onEmptyTap = vi.fn();
+
+    const controller = new SceneController(container as unknown as HTMLElement, "light", {
+      onSelectFlower,
+      onSelectFlowers,
+      onCameraMove,
+      onEmptyTap,
+      onHoverChange: vi.fn(),
+    });
+    const canvas = rendererInstances[0]!.domElement;
+    const floor1 = makeFloorWithWindow();
+    controller.setFloorplan(floor1);
+
+    const makeTestFlower = (id: string, name: string, x: number, y: number) => ({
+      id,
+      data_version: 1,
+      floor_id: "floor_1",
+      name,
+      species: "",
+      plant_archetype: "broadleaf" as const,
+      x,
+      y,
+      z: 0,
+      diameter_m: 0.3,
+      height_m: 0.5,
+      room_id: "r1",
+      zone_id: null,
+      watering_interval_days: 7,
+      due_soon_hours: 24,
+      moisture_entity_id: null,
+      moisture_low_threshold: 30,
+      watering_history: [],
+      photos: [],
+      care_info: null,
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+    });
+
+    const f1 = makeTestFlower("fl_1", "Monstera", 2.0, 2.0);
+    const f2 = makeTestFlower("fl_2", "Pothos", 2.05, 2.02);
+    const f3 = makeTestFlower("fl_3", "Fern", 4.5, 3.5);
+    controller.setFlowers([f1, f2, f3], {});
+
+    const cam = (controller as unknown as { camera: THREE.PerspectiveCamera }).camera;
+    cam.position.set(2.5, 6, 8);
+    cam.lookAt(2.5, 0.3, 2.0);
+    cam.updateMatrixWorld();
+
+    const projectToScreen = (x: number, y: number, z: number) => {
+      const v = new THREE.Vector3(x, y, z).project(cam);
+      return {
+        x: (v.x * 0.5 + 0.5) * 800,
+        y: (-v.y * 0.5 + 0.5) * 600,
+      };
+    };
+
+    const tapAt = (x: number, y: number) => {
+      canvas.dispatch("pointerdown", { clientX: x, clientY: y, pointerType: "mouse" });
+      canvas.dispatch("pointerup", { clientX: x, clientY: y, pointerType: "mouse" });
+    };
+
+    // 1. Single isolated plant tap -> calls onSelectFlower directly
+    const isolatedPt = projectToScreen(4.5, 0.3, 3.5);
+    tapAt(isolatedPt.x, isolatedPt.y);
+    expect(onSelectFlower).toHaveBeenCalledTimes(1);
+    expect(onSelectFlower).toHaveBeenCalledWith("fl_3", expect.any(Object));
+    expect(onSelectFlowers).not.toHaveBeenCalled();
+
+    // 2. Clustered plants tap -> calls onSelectFlowers with both ids
+    const clusterPt = projectToScreen(2.0, 0.3, 2.0);
+    tapAt(clusterPt.x, clusterPt.y);
+    expect(onSelectFlowers).toHaveBeenCalledTimes(1);
+    const [pickedIds, anchor] = onSelectFlowers.mock.calls[0]!;
+    expect(pickedIds).toContain("fl_1");
+    expect(pickedIds).toContain("fl_2");
+    expect(anchor.x).toBeCloseTo(clusterPt.x, 1);
+    expect(anchor.y).toBeCloseTo(clusterPt.y, 1);
+
+    // 3. Empty tap -> calls onEmptyTap
+    tapAt(10, 10);
+    expect(onEmptyTap).toHaveBeenCalledTimes(1);
+
+    // 4. Camera move triggers onCameraMove callback
+    const controlsChange = (controller as unknown as { handleControlsChange: () => void })
+      .handleControlsChange;
+    controlsChange();
+    expect(onCameraMove).toHaveBeenCalledTimes(1);
+
+    // 5. Picker highlight pin projects above selected plant on tick
+    const pinEl = { style: { visibility: "hidden", transform: "" } } as unknown as HTMLElement;
+    controller.registerPickerHighlightPinElement(pinEl);
+    controller.setPickerHighlightFlower("fl_1");
+    const tickFn = (controller as unknown as { tick: (ms: number) => void }).tick;
+    tickFn(performance.now() + 48);
+    expect(pinEl.style.visibility).toBe("visible");
+    expect(pinEl.style.transform).toContain("translate3d(");
+
+    controller.setPickerHighlightFlower(null);
+    tickFn(performance.now() + 64);
+    expect(pinEl.style.visibility).toBe("hidden");
+
+    controller.dispose();
+  });
 });

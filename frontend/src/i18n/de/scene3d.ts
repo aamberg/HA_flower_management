@@ -86,4 +86,6 @@ export const deScene3d: Record<keyof typeof enScene3d, string> = {
   "scene3d.hintTouch": "Ziehen zum Drehen · Pflanze antippen",
   "scene3d.webglLost": "3D-Ansicht pausiert (WebGL-Kontext verloren). Stelle wieder her…",
   "scene3d.noFloorplan": "Zeichne Räume im 2D-Editor, um dein Zuhause in 3D zu erkunden.",
+  "scene3d.pickerHeader": "Pflanzen in der Nähe",
+  "scene3d.pickerAria": "Nahegelegene Pflanze auswählen",
 };

@@ -83,4 +83,6 @@ export const enScene3d = {
   "scene3d.hintTouch": "Drag to orbit · Tap a plant to manage",
   "scene3d.webglLost": "3D view paused (WebGL context lost). Restoring…",
   "scene3d.noFloorplan": "Draw rooms in the 2D Editor to explore your home in 3D.",
+  "scene3d.pickerHeader": "Nearby plants",
+  "scene3d.pickerAria": "Select a nearby plant",
 } as const;

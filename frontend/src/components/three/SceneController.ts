@@ -40,6 +40,7 @@ import {
 } from "../../geometry/wallCutaway";
 import { buildFloorplanMeshes, type FloorplanSceneHandles } from "./FloorplanMeshBuilder";
 import { buildFurnitureMeshes, type FurnitureSceneHandles } from "./FurnitureSceneBuilder";
+import { collectNearbyPlantIds } from "./plantPicking";
 import {
   HIGH_DETAIL_MAX_FLOWERS,
   type PlantDetailTier,
@@ -84,6 +85,9 @@ export interface HoverTooltipState {
 
 export interface SceneControllerCallbacks {
   onSelectFlower: (flowerId: string, anchor: { x: number; y: number }) => void;
+  onSelectFlowers?: (flowerIds: string[], anchor: { x: number; y: number }) => void;
+  onCameraMove?: () => void;
+  onEmptyTap?: () => void;
   onHoverChange: (hover: HoverTooltipState | null) => void;
   onContextLostChange?: (lost: boolean) => void;
 }
@@ -186,6 +190,8 @@ export class SceneController {
   private readonly badgeEls = new Map<string, HTMLElement>();
   private readonly spotPinEls = new Map<string, HTMLElement>();
   private spotPinAnchors: SpotPinAnchor[] = [];
+  private pickerHighlightPinEl: HTMLElement | null = null;
+  private pickerHighlightFlowerId: string | null = null;
   private spotFinderDeclutter = false;
   private overlaysDirty = true;
   private lastOverlayCamPos = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
@@ -396,6 +402,23 @@ export class SceneController {
   setSpotPinAnchors(anchors: SpotPinAnchor[]): void {
     if (this.lifecycle === "disposed") return;
     this.spotPinAnchors = anchors;
+    this.overlaysDirty = true;
+    this.requestRender();
+  }
+
+  registerPickerHighlightPinElement(el: HTMLElement | null): void {
+    if (this.lifecycle === "disposed") return;
+    this.pickerHighlightPinEl = el;
+    if (el) {
+      this.overlaysDirty = true;
+      this.requestRender();
+    }
+  }
+
+  setPickerHighlightFlower(flowerId: string | null): void {
+    if (this.lifecycle === "disposed") return;
+    if (this.pickerHighlightFlowerId === flowerId) return;
+    this.pickerHighlightFlowerId = flowerId;
     this.overlaysDirty = true;
     this.requestRender();
   }
@@ -961,6 +984,9 @@ export class SceneController {
   }
 
   private readonly handleControlsChange = (): void => {
+    if (this.lifecycle === "active") {
+      this.callbacks.onCameraMove?.();
+    }
     this.requestRender();
   };
 
@@ -983,6 +1009,51 @@ export class SceneController {
     if (hits.length === 0) return null;
     const flowerId = hits[0]?.object.userData.flowerId;
     return typeof flowerId === "string" ? flowerId : null;
+  }
+
+  private pickNearbyFlowers(clientX: number, clientY: number): string[] {
+    const activePlants = this.getActivePlantsHandles();
+    if (!activePlants || activePlants.handles.size === 0) {
+      return [];
+    }
+
+    const raycastHitIds: string[] = [];
+    if (activePlants.hitMeshes.length > 0) {
+      this.updatePointerNdc(clientX, clientY);
+      this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+      const hits = this.raycaster.intersectObjects(activePlants.hitMeshes, false);
+      for (const hit of hits) {
+        const id = hit.object.userData.flowerId;
+        if (typeof id === "string") raycastHitIds.push(id);
+      }
+    }
+
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const clickX = clientX - rect.left;
+    const clickY = clientY - rect.top;
+    const targets = [...activePlants.handles.values()].map((handle) => {
+      const baseZ = this.flowerById.get(handle.flowerId)?.z ?? 0;
+      return {
+        flowerId: handle.flowerId,
+        worldX: handle.worldX,
+        worldY: (baseZ + handle.badgeWorldY) * 0.5,
+        worldZ: handle.worldZ,
+      };
+    });
+
+    return collectNearbyPlantIds({
+      raycastHitIds,
+      targets,
+      clickX,
+      clickY,
+      viewportWidth: Math.max(1, rect.width),
+      viewportHeight: Math.max(1, rect.height),
+      projectToNdc: (x, y, z) => {
+        this.projVec.set(x, y, z);
+        this.projVec.project(this.camera);
+        return { x: this.projVec.x, y: this.projVec.y, z: this.projVec.z };
+      },
+    });
   }
 
   private readonly handlePointerDown = (e: PointerEvent): void => {
@@ -1040,10 +1111,24 @@ export class SceneController {
       return;
     }
 
-    const flowerId = this.raycastFlower(e.clientX, e.clientY);
-    if (flowerId) {
-      this.callbacks.onSelectFlower(flowerId, { x: e.clientX, y: e.clientY });
+    const flowerIds = this.pickNearbyFlowers(e.clientX, e.clientY);
+    if (flowerIds.length === 0) {
+      this.callbacks.onEmptyTap?.();
+      return;
     }
+    if (flowerIds.length === 1) {
+      this.callbacks.onSelectFlower(flowerIds[0]!, { x: e.clientX, y: e.clientY });
+      return;
+    }
+    if (this.callbacks.onSelectFlowers) {
+      const rect = this.container.getBoundingClientRect();
+      this.callbacks.onSelectFlowers(flowerIds, {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      });
+      return;
+    }
+    this.callbacks.onSelectFlower(flowerIds[0]!, { x: e.clientX, y: e.clientY });
   };
 
   private readonly handlePointerCancel = (): void => {
@@ -1209,6 +1294,31 @@ export class SceneController {
       }
       el.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -100%)`;
       el.style.visibility = "visible";
+    }
+
+    // Imperatively project the hovered/focused plant callout pin while the proximity picker is open
+    if (this.pickerHighlightPinEl) {
+      const handle = this.pickerHighlightFlowerId
+        ? activePlants?.handles.get(this.pickerHighlightFlowerId)
+        : undefined;
+      if (!handle) {
+        this.pickerHighlightPinEl.style.visibility = "hidden";
+      } else {
+        this.projVec.set(handle.worldX, handle.badgeWorldY, handle.worldZ);
+        this.projVec.project(this.camera);
+        if (this.projVec.z < -1 || this.projVec.z > 1) {
+          this.pickerHighlightPinEl.style.visibility = "hidden";
+        } else {
+          const sx = (this.projVec.x * 0.5 + 0.5) * this.width;
+          const sy = (-this.projVec.y * 0.5 + 0.5) * this.height;
+          if (sx < 16 || sx > this.width - 16 || sy < 16 || sy > this.height - 16) {
+            this.pickerHighlightPinEl.style.visibility = "hidden";
+          } else {
+            this.pickerHighlightPinEl.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -100%)`;
+            this.pickerHighlightPinEl.style.visibility = "visible";
+          }
+        }
+      }
     }
   }
 

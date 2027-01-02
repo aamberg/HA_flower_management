@@ -91,6 +91,7 @@ export interface SceneOverlays3DProps {
   onSelectSpotTarget: (target: SpotFinderTarget) => void;
   onWaterPlantImmediate: (flowerId: string) => Promise<void>;
   onOpenFlowerDetails: (flowerId: string) => void;
+  pickerHighlightFlower?: Flower | null;
   hover: HoverTooltipState | null;
   controllerRef: RefObject<SceneController | null>;
   roomLabelNodesRef: RefObject<Map<string, HTMLElement>>;
@@ -120,6 +121,7 @@ export function SceneOverlays3D({
   onSelectSpotTarget,
   onWaterPlantImmediate,
   onOpenFlowerDetails,
+  pickerHighlightFlower = null,
   hover,
   controllerRef,
   roomLabelNodesRef,
@@ -280,6 +282,25 @@ export function SceneOverlays3D({
               </button>
             );
           })}
+        </div>
+      )}
+
+      {/* Floating callout pin for the hovered/focused row in the 3D proximity plant picker */}
+      {pickerHighlightFlower && (
+        <div className="fm-scene3d-picker-pin-layer" aria-hidden="true">
+          <div
+            ref={(el) => controllerRef.current?.registerPickerHighlightPinElement(el)}
+            className="fm-spot-pin is-picker-highlight"
+            style={{ visibility: "hidden" }}
+            data-testid="picker-highlight-pin"
+          >
+            <span className="fm-spot-pin-pill">
+              <MapPin size={13} aria-hidden="true" />
+              <span>{pickerHighlightFlower.name}</span>
+            </span>
+            <span className="fm-spot-pin-stem" aria-hidden="true" />
+            <span className="fm-spot-pin-dot" aria-hidden="true" />
+          </div>
         </div>
       )}
 
