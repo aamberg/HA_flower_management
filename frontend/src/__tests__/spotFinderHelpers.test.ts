@@ -13,6 +13,7 @@ import {
   getSpotScoreTier,
   pickDefaultSpotFinderTarget,
   resolveSpotFinderTarget,
+  selectCrossFloorBestMatch,
 } from "../components/three/spotFinderHelpers";
 import { PLANT_SPECIES_PRESETS } from "../geometry/plantNeeds";
 import type { FloorSpotMap, RankedSpotPin } from "../geometry/spotSampler";
@@ -211,7 +212,7 @@ describe("spotFinderHelpers", () => {
           summer_indirect_min: 200,
           autumn_indirect_min: 160,
           winter_indirect_min: 132,
-          light_level: "bright_indirect",
+          light_level: "bright_indirect" as const,
           computed_at: "2026-01-01T00:00:00Z",
         },
         suitability: {
@@ -356,7 +357,7 @@ describe("spotFinderHelpers", () => {
           summer_indirect_min: 220,
           autumn_indirect_min: 180,
           winter_indirect_min: 140,
-          light_level: "bright_indirect",
+          light_level: "bright_indirect" as const,
           computed_at: "2026-01-01T00:00:00Z",
         },
         suitability: { score: 95, band: "great", factors: null, warnings: [], has_issue: false },
@@ -556,5 +557,112 @@ describe("spotFinderHelpers", () => {
     expect(score).not.toBeNull();
     expect(score).toBeGreaterThanOrEqual(0);
     expect(score).toBeLessThanOrEqual(100);
+  });
+
+  it("selectCrossFloorBestMatch prefers current floor on ties, prefixes higher off-floor wins, and handles empty current floor", () => {
+    const t = createTranslator("en");
+    const [floor1, floor2] = makeFloors();
+
+    const makeSpotMap = (
+      floorId: string,
+      roomId: string,
+      zoneId: string | null,
+      score: number,
+    ): FloorSpotMap => {
+      const sample = {
+        id: `s_${floorId}_${score}`,
+        x: 1,
+        y: 1,
+        z: 0,
+        surface: "floor" as const,
+        placeable_id: null,
+        room_id: roomId,
+        zone_id: zoneId,
+        sunlight: {
+          spring_min: 90,
+          summer_min: 120,
+          autumn_min: 90,
+          winter_min: 60,
+          spring_indirect_min: 200,
+          summer_indirect_min: 240,
+          autumn_indirect_min: 180,
+          winter_indirect_min: 150,
+          light_level: "bright_indirect" as const,
+          computed_at: "2026-01-01T00:00:00Z",
+        },
+        suitability: {
+          score,
+          band: score >= 80 ? ("great" as const) : ("good" as const),
+          factors: {
+            light: {
+              score,
+              weight: 1,
+              avg_direct_min: 90,
+              avg_indirect_min: 200,
+              avg_total_min: 290,
+              summer_direct_min: 120,
+              observed_level: "bright_indirect" as const,
+            },
+            temperature: null,
+            humidity: null,
+          },
+          warnings: [],
+          has_issue: false,
+        },
+      };
+      return {
+        floor_id: floorId,
+        cache_key: `k_${floorId}`,
+        grid_spacing_m: 0.5,
+        samples: [sample],
+        best_spots: [{ sample, score, rank: 1 }],
+      };
+    };
+
+    // Tie: current floor wins (no floor prefix, isOtherFloor = false)
+    const tieWinner = selectCrossFloorBestMatch(
+      floor1!,
+      makeSpotMap("floor_1", "r1", "z1", 88),
+      [],
+      [{ floor: floor2!, spotMap: makeSpotMap("floor_2", "r2", null, 88), placeables: [] }],
+      {},
+      {},
+      t,
+    );
+    expect(tieWinner?.floorId).toBe("floor_1");
+    expect(tieWinner?.isOtherFloor).toBe(false);
+    expect(tieWinner?.location).toBe("Living Room · Window Nook");
+
+    // Strictly higher off-floor wins and prefixes floor name
+    const offFloorWinner = selectCrossFloorBestMatch(
+      floor1!,
+      makeSpotMap("floor_1", "r1", "z1", 80),
+      [],
+      [{ floor: floor2!, spotMap: makeSpotMap("floor_2", "r2", null, 93), placeables: [] }],
+      {},
+      {},
+      t,
+    );
+    expect(offFloorWinner?.floorId).toBe("floor_2");
+    expect(offFloorWinner?.isOtherFloor).toBe(true);
+    expect(offFloorWinner?.score).toBe(93);
+    expect(offFloorWinner?.location).toBe("Upstairs · Bedroom");
+
+    // Empty current floor falls back to off-floor winner
+    const emptyCurrentWinner = selectCrossFloorBestMatch(
+      floor1!,
+      null,
+      [],
+      [{ floor: floor2!, spotMap: makeSpotMap("floor_2", "r2", null, 75), placeables: [] }],
+      {},
+      {},
+      t,
+    );
+    expect(emptyCurrentWinner?.floorId).toBe("floor_2");
+    expect(emptyCurrentWinner?.isOtherFloor).toBe(true);
+    expect(emptyCurrentWinner?.location).toBe("Upstairs · Bedroom");
+
+    // All empty returns null
+    expect(selectCrossFloorBestMatch(floor1!, null, [], [], {}, {}, t)).toBeNull();
   });
 });

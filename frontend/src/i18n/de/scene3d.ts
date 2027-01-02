@@ -29,6 +29,8 @@ export const deScene3d: Record<keyof typeof enScene3d, string> = {
     "Zeichne Räume im 2D-Editor, um Standorte auf dieser Etage zu finden.",
   "scene3d.spotFinderNoScoredSpots": "Keine bewerteten Standorte für diese Auswahl verfügbar.",
   "scene3d.spotFinderBestMatchPrefix": "Bester Platz:",
+  "scene3d.spotFinderCheckingFloors": "Prüfe weitere Etagen…",
+  "scene3d.spotFinderSwitchFloorAria": "Zu {floor} wechseln, um diesen Platz anzuzeigen",
   "scene3d.spotFinderMetricDirect": "{hours} Std. direkte Sonne",
   "scene3d.spotFinderMetricIndirect": "{hours} Std. indirektes Licht",
   "scene3d.spotFinderMetricTotal": "{hours} Std. Tageslicht",

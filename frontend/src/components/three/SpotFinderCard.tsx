@@ -14,6 +14,7 @@ import type { PlantEnvironmentNeeds } from "../../geometry/plantNeeds";
 import type { FloorSpotMap } from "../../geometry/spotSampler";
 import type { Translator } from "../../i18n";
 import {
+  type BestMatchSummary,
   type FilteredSpotFinderOptions,
   type ResolvedSpotFinderTarget,
   type SpotFinderTarget,
@@ -24,7 +25,7 @@ import {
   getPresetLocalizedName,
   getSpotScoreTier,
 } from "./spotFinderHelpers";
-import type { SpotGridState } from "./useSpotFinderGrid";
+import type { OffFloorScanStatus, SpotGridState } from "./useSpotFinderGrid";
 
 export interface SpotFinderCardProps {
   t: Translator;
@@ -41,6 +42,9 @@ export interface SpotFinderCardProps {
   resolvedTarget: ResolvedSpotFinderTarget | null;
   gridState: SpotGridState;
   spotMap: FloorSpotMap | null;
+  bestMatchOverride?: BestMatchSummary | null;
+  offFloorScanStatus?: OffFloorScanStatus;
+  onSwitchFloor?: (floorId: string) => void;
   getPhotoUrl?: (photoId: string, size?: "full" | "thumb") => Promise<string>;
   onSelectTarget: (target: SpotFinderTarget) => void;
   onOpenFlowerDetails?: (flowerId: string) => void;
@@ -86,10 +90,14 @@ function SpotFinderSummary({
   t,
   gridState,
   bestMatch,
+  offFloorScanStatus = "idle",
+  onSwitchFloor,
 }: {
   t: Translator;
   gridState: SpotGridState;
-  bestMatch: { location: string; metrics: string; score: number } | null;
+  bestMatch: BestMatchSummary | null;
+  offFloorScanStatus?: OffFloorScanStatus;
+  onSwitchFloor?: (floorId: string) => void;
 }) {
   if (gridState.status === "unconfigured") {
     return (
@@ -113,24 +121,61 @@ function SpotFinderSummary({
     );
   }
 
-  if (gridState.status === "empty") {
+  const scanningNote =
+    offFloorScanStatus === "scanning" ? (
+      <span className="fm-spot-scanning-note" data-testid="spot-finder-scanning-floors">
+        {t("scene3d.spotFinderCheckingFloors")}
+      </span>
+    ) : null;
+
+  if (bestMatch) {
+    const content = (
+      <>
+        <span className="fm-spot-best-text">
+          <strong>{t("scene3d.spotFinderBestMatchPrefix")}</strong> {bestMatch.location}
+          {bestMatch.metrics ? ` (${bestMatch.metrics})` : ""}
+        </span>
+        <span className="fm-spot-best-trailing">
+          <span className="fm-spot-best-score">{bestMatch.score}%</span>
+          {bestMatch.isOtherFloor && onSwitchFloor && (
+            <ArrowUpRight size={14} className="fm-spot-best-arrow" aria-hidden="true" />
+          )}
+        </span>
+      </>
+    );
+
+    if (bestMatch.isOtherFloor && onSwitchFloor) {
+      const switchLabel = t("scene3d.spotFinderSwitchFloorAria", { floor: bestMatch.floorName });
+      return (
+        <div className="fm-spot-summary">
+          <button
+            type="button"
+            className="fm-spot-best-row fm-spot-best-btn"
+            data-testid="spot-finder-best-match-btn"
+            aria-label={switchLabel}
+            title={switchLabel}
+            onClick={() => onSwitchFloor(bestMatch.floorId)}
+          >
+            {content}
+          </button>
+          {scanningNote}
+        </div>
+      );
+    }
+
     return (
       <div className="fm-spot-summary">
-        <span className="fm-spot-summary-muted">{t("scene3d.spotFinderNoFloor")}</span>
+        <div className="fm-spot-best-row">{content}</div>
+        {scanningNote}
       </div>
     );
   }
 
-  if (bestMatch) {
+  if (gridState.status === "empty") {
     return (
       <div className="fm-spot-summary">
-        <div className="fm-spot-best-row">
-          <span className="fm-spot-best-text">
-            <strong>{t("scene3d.spotFinderBestMatchPrefix")}</strong> {bestMatch.location}
-            {bestMatch.metrics ? ` (${bestMatch.metrics})` : ""}
-          </span>
-          <span className="fm-spot-best-score">{bestMatch.score}%</span>
-        </div>
+        <span className="fm-spot-summary-muted">{t("scene3d.spotFinderNoFloor")}</span>
+        {scanningNote}
       </div>
     );
   }
@@ -138,6 +183,7 @@ function SpotFinderSummary({
   return (
     <div className="fm-spot-summary">
       <span className="fm-spot-summary-muted">{t("scene3d.spotFinderNoScoredSpots")}</span>
+      {scanningNote}
     </div>
   );
 }
@@ -283,6 +329,9 @@ export function SpotFinderCard({
   resolvedTarget,
   gridState,
   spotMap,
+  bestMatchOverride,
+  offFloorScanStatus = "idle",
+  onSwitchFloor,
   getPhotoUrl,
   onSelectTarget,
   onOpenFlowerDetails,
@@ -388,13 +437,23 @@ export function SpotFinderCard({
     [searchQuery, allFlowers, allFloors, floor.id, language, flowerScores],
   );
 
-  const bestMatch = useMemo(
-    () =>
-      gridState.status === "ready"
-        ? formatBestMatchSummary(spotMap, floor, placeables, roomClimate, zoneClimate, t)
-        : null,
-    [gridState.status, spotMap, floor, placeables, roomClimate, zoneClimate, t],
-  );
+  const bestMatch = useMemo<BestMatchSummary | null>(() => {
+    if (bestMatchOverride !== undefined) return bestMatchOverride;
+    if (gridState.status !== "ready") return null;
+    const summary = formatBestMatchSummary(spotMap, floor, placeables, roomClimate, zoneClimate, t);
+    return summary
+      ? { ...summary, floorId: floor.id, floorName: floor.name, isOtherFloor: false }
+      : null;
+  }, [
+    bestMatchOverride,
+    gridState.status,
+    spotMap,
+    floor,
+    placeables,
+    roomClimate,
+    zoneClimate,
+    t,
+  ]);
 
   const currentFit = useMemo(
     () =>
@@ -506,7 +565,13 @@ export function SpotFinderCard({
         )}
       </div>
 
-      <SpotFinderSummary t={t} gridState={gridState} bestMatch={bestMatch} />
+      <SpotFinderSummary
+        t={t}
+        gridState={gridState}
+        bestMatch={bestMatch}
+        offFloorScanStatus={offFloorScanStatus}
+        onSwitchFloor={onSwitchFloor}
+      />
     </section>
   );
 }
