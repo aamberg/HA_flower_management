@@ -3,8 +3,8 @@
  *
  * Arrow keys nudge the selected flower or furniture item by 0.1 m (0.01 m with Shift),
  * rounded to 0.001 m, independent of gridSnap. Rapid key repeats accumulate on the
- * pending position and serialize saves so fast holds never lose steps or spam
- * overlapping requests.
+ * pending queue (FIFO across items, coalesced per item) and serialize saves so fast
+ * holds never lose steps or spam overlapping requests.
  */
 
 import type {
@@ -57,6 +57,15 @@ export type PendingNudge =
       baseItem: PlaceableItem;
       input: UpsertPlaceableInput;
     };
+
+type SaveResult =
+  | { ok: true; kind: "flower"; saved: Flower }
+  | { ok: true; kind: "furniture"; saved: PlaceableItem }
+  | { ok: false };
+
+function entryKey(kind: "flower" | "furniture", id: string): string {
+  return `${kind}:${id}`;
+}
 
 /**
  * Return the world-space delta `(dx, dy)` for an Arrow key event, or `null` if
@@ -165,24 +174,12 @@ export interface EditorNudgeControllerOptions {
 export interface EditorNudgeController {
   nudge: (e: NudgeKeyLike, selection: EditorSelection) => boolean;
   flush: () => void;
-  cancel: () => void;
+  cancel: (target?: { kind: "flower" | "furniture"; id: string }) => void;
+  revertPending: () => boolean;
+  whenIdle: () => Promise<void>;
   dispose: () => void;
   hasPending: () => boolean;
-}
-
-function getBasePending(
-  pending: PendingNudge | null,
-  lastSent: PendingNudge | null,
-  kind: "flower" | "furniture",
-  id: string,
-): PendingNudge | null {
-  if (pending && pending.kind === kind && pending.id === id) {
-    return pending;
-  }
-  if (lastSent && lastSent.kind === kind && lastSent.id === id) {
-    return lastSent;
-  }
-  return null;
+  isInFlight: () => boolean;
 }
 
 export function createEditorNudgeController(
@@ -193,16 +190,39 @@ export function createEditorNudgeController(
   const clearTimer = options.clearTimer ?? ((id) => clearTimeout(id));
   const isMounted = options.isMounted ?? (() => true);
 
-  let pending: PendingNudge | null = null;
+  // FIFO queue keyed by `${kind}:${id}` so repeated nudges on the same item
+  // coalesce in place without ever dropping another item's queued nudge.
+  const pendingQueue = new Map<string, PendingNudge>();
   let lastSent: PendingNudge | null = null;
   let inFlight = false;
   let timerId: ReturnType<typeof setTimeout> | null = null;
+  let idleWaiters: Array<() => void> = [];
 
   const stopTimer = () => {
     if (timerId !== null) {
       clearTimer(timerId);
       timerId = null;
     }
+  };
+
+  const resolveIdleWaiters = () => {
+    if (inFlight || pendingQueue.size > 0) return;
+    const waiters = idleWaiters;
+    idleWaiters = [];
+    for (const resolve of waiters) {
+      resolve();
+    }
+  };
+
+  const getBasePending = (kind: "flower" | "furniture", id: string): PendingNudge | null => {
+    const queued = pendingQueue.get(entryKey(kind, id));
+    if (queued) {
+      return queued;
+    }
+    if (lastSent && lastSent.kind === kind && lastSent.id === id) {
+      return lastSent;
+    }
+    return null;
   };
 
   const scheduleFlush = () => {
@@ -213,61 +233,85 @@ export function createEditorNudgeController(
     }, flushDelayMs);
   };
 
-  const handleSaveSettled = (saved: boolean, sent: PendingNudge) => {
+  const handleSaveSettled = (result: SaveResult, sent: PendingNudge) => {
     inFlight = false;
     lastSent = null;
-    if (!saved) {
-      const hasFollowUpForSame =
-        pending !== null && pending.kind === sent.kind && pending.id === sent.id;
-      if (hasFollowUpForSame) {
-        pending = null;
-      }
+    const key = entryKey(sent.kind, sent.id);
+
+    if (!result.ok) {
+      pendingQueue.delete(key);
       if (isMounted()) {
         options.onRevert?.(sent);
       }
-      if (pending !== null && isMounted()) {
-        flush();
+    } else {
+      const followUp = pendingQueue.get(key);
+      if (followUp) {
+        if (result.kind === "flower" && followUp.kind === "flower") {
+          pendingQueue.set(key, { ...followUp, baseFlower: result.saved });
+        } else if (result.kind === "furniture" && followUp.kind === "furniture") {
+          pendingQueue.set(key, { ...followUp, baseItem: result.saved });
+        }
       }
-      return;
     }
-    if (pending !== null) {
+
+    if (pendingQueue.size > 0) {
       flush();
+    } else {
+      resolveIdleWaiters();
     }
   };
 
   const flush = () => {
     stopTimer();
-    if (!pending || inFlight) {
+    if (pendingQueue.size === 0 || inFlight) {
       return;
     }
-    const toSave = pending;
-    pending = null;
+    const first = pendingQueue.entries().next();
+    if (first.done) {
+      return;
+    }
+    const [key, toSave] = first.value;
+    pendingQueue.delete(key);
     lastSent = toSave;
     inFlight = true;
 
-    const promise =
+    const promise: Promise<SaveResult> =
       toSave.kind === "flower"
-        ? options.onUpsertFlower(toSave.input).then((res) => res !== null)
+        ? options
+            .onUpsertFlower(toSave.input)
+            .then(
+              (saved): SaveResult => (saved ? { ok: true, kind: "flower", saved } : { ok: false }),
+            )
         : options.onUpsertPlaceable
-          ? options.onUpsertPlaceable(toSave.input).then((res) => res !== null)
-          : Promise.resolve(false);
+          ? options
+              .onUpsertPlaceable(toSave.input)
+              .then(
+                (saved): SaveResult =>
+                  saved ? { ok: true, kind: "furniture", saved } : { ok: false },
+              )
+          : Promise.resolve<SaveResult>({ ok: false });
 
     void promise
-      .then((ok) => {
-        handleSaveSettled(ok, toSave);
+      .then((result) => {
+        handleSaveSettled(result, toSave);
       })
       .catch(() => {
-        handleSaveSettled(false, toSave);
+        handleSaveSettled({ ok: false }, toSave);
       });
+  };
+
+  const enqueueDifferentItemCheck = (nextKey: string) => {
+    if (pendingQueue.size > 0 && !pendingQueue.has(nextKey) && !inFlight) {
+      flush();
+    }
   };
 
   const nudgeFlower = (flowerId: string, delta: Point2D, shiftKey: boolean): boolean => {
     const flower = options.getFlowers().find((f) => f.id === flowerId);
     if (!flower) return false;
-    if (pending && (pending.kind !== "flower" || pending.id !== flowerId)) {
-      flush();
-    }
-    const base = getBasePending(pending, lastSent, "flower", flowerId);
+    const key = entryKey("flower", flowerId);
+    enqueueDifferentItemCheck(key);
+    const base = getBasePending("flower", flowerId);
     const prev = base ? { x: base.x, y: base.y, z: base.z } : flower;
     const pos = computeNudgedFlowerPosition({
       flower: prev,
@@ -285,7 +329,7 @@ export function createEditorNudgeController(
       baseFlower: base?.kind === "flower" ? base.baseFlower : flower,
       input: buildNudgedFlowerInput(flower, pos),
     };
-    pending = entry;
+    pendingQueue.set(key, entry);
     options.onPreview?.(entry);
     scheduleFlush();
     return true;
@@ -295,10 +339,9 @@ export function createEditorNudgeController(
     if (!options.onUpsertPlaceable) return false;
     const item = options.getPlaceables().find((p) => p.id === itemId && p.kind === "furniture");
     if (!item) return false;
-    if (pending && (pending.kind !== "furniture" || pending.id !== itemId)) {
-      flush();
-    }
-    const base = getBasePending(pending, lastSent, "furniture", itemId);
+    const key = entryKey("furniture", itemId);
+    enqueueDifferentItemCheck(key);
+    const base = getBasePending("furniture", itemId);
     const prev = base
       ? { id: item.id, catalog_id: item.catalog_id, x: base.x, y: base.y, z: base.z }
       : item;
@@ -318,7 +361,7 @@ export function createEditorNudgeController(
       baseItem: base?.kind === "furniture" ? base.baseItem : item,
       input: buildNudgedPlaceableInput(item, pos),
     };
-    pending = entry;
+    pendingQueue.set(key, entry);
     options.onPreview?.(entry);
     scheduleFlush();
     return true;
@@ -337,9 +380,43 @@ export function createEditorNudgeController(
       : nudgeFurniture(selection.id, delta, e.shiftKey);
   };
 
-  const cancel = () => {
+  const cancel = (target?: { kind: "flower" | "furniture"; id: string }) => {
+    if (target) {
+      pendingQueue.delete(entryKey(target.kind, target.id));
+      if (pendingQueue.size === 0) {
+        stopTimer();
+        resolveIdleWaiters();
+      }
+      return;
+    }
     stopTimer();
-    pending = null;
+    pendingQueue.clear();
+    resolveIdleWaiters();
+  };
+
+  const revertPending = (): boolean => {
+    if (pendingQueue.size === 0) {
+      return false;
+    }
+    stopTimer();
+    const reverted = [...pendingQueue.values()];
+    pendingQueue.clear();
+    if (isMounted()) {
+      for (const entry of reverted) {
+        options.onRevert?.(entry);
+      }
+    }
+    resolveIdleWaiters();
+    return true;
+  };
+
+  const whenIdle = (): Promise<void> => {
+    if (!inFlight && pendingQueue.size === 0) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      idleWaiters.push(resolve);
+    });
   };
 
   const dispose = () => {
@@ -351,7 +428,10 @@ export function createEditorNudgeController(
     nudge,
     flush,
     cancel,
+    revertPending,
+    whenIdle,
     dispose,
-    hasPending: () => pending !== null,
+    hasPending: () => pendingQueue.size > 0,
+    isInFlight: () => inFlight,
   };
 }

@@ -38292,7 +38292,10 @@ function cI(e, t) {
 }
 // src/components/editor/editorNudge.ts
 var lI = .1, uI = .01;
-function dI(e) {
+function dI(e, t) {
+	return `${e}:${t}`;
+}
+function fI(e) {
 	if (e.ctrlKey || e.metaKey || e.altKey) return null;
 	let t = e.shiftKey ? uI : lI;
 	switch (e.key) {
@@ -38315,31 +38318,59 @@ function dI(e) {
 		default: return null;
 	}
 }
-function fI(e, t, n, r) {
-	return e && e.kind === n && e.id === r ? e : t && t.kind === n && t.id === r ? t : null;
-}
 function pI(e) {
-	let t = e.flushDelayMs ?? 120, n = e.setTimer ?? ((e, t) => setTimeout(e, t)), r = e.clearTimer ?? ((e) => clearTimeout(e)), i = e.isMounted ?? (() => !0), a = null, o = null, s = !1, c = null, l = () => {
+	let t = e.flushDelayMs ?? 120, n = e.setTimer ?? ((e, t) => setTimeout(e, t)), r = e.clearTimer ?? ((e) => clearTimeout(e)), i = e.isMounted ?? (() => !0), a = /* @__PURE__ */ new Map(), o = null, s = !1, c = null, l = [], u = () => {
 		c !== null && (r(c), c = null);
-	}, u = () => {
-		l(), c = n(() => {
-			c = null, f();
+	}, d = () => {
+		if (s || a.size > 0) return;
+		let e = l;
+		l = [];
+		for (let t of e) t();
+	}, f = (e, t) => a.get(dI(e, t)) || (o && o.kind === e && o.id === t ? o : null), p = () => {
+		u(), c = n(() => {
+			c = null, h();
 		}, t);
-	}, d = (t, n) => {
-		s = !1, o = null, t ? a !== null && f() : (a !== null && a.kind === n.kind && a.id === n.id && (a = null), i() && e.onRevert?.(n), a !== null && i() && f());
-	}, f = () => {
-		if (l(), !a || s) return;
-		let t = a;
-		a = null, o = t, s = !0, (t.kind === "flower" ? e.onUpsertFlower(t.input).then((e) => e !== null) : e.onUpsertPlaceable ? e.onUpsertPlaceable(t.input).then((e) => e !== null) : Promise.resolve(!1)).then((e) => {
-			d(e, t);
+	}, m = (t, n) => {
+		s = !1, o = null;
+		let r = dI(n.kind, n.id);
+		if (!t.ok) a.delete(r), i() && e.onRevert?.(n);
+		else {
+			let e = a.get(r);
+			e && (t.kind === "flower" && e.kind === "flower" ? a.set(r, {
+				...e,
+				baseFlower: t.saved
+			}) : t.kind === "furniture" && e.kind === "furniture" && a.set(r, {
+				...e,
+				baseItem: t.saved
+			}));
+		}
+		a.size > 0 ? h() : d();
+	}, h = () => {
+		if (u(), a.size === 0 || s) return;
+		let t = a.entries().next();
+		if (t.done) return;
+		let [n, r] = t.value;
+		a.delete(n), o = r, s = !0, (r.kind === "flower" ? e.onUpsertFlower(r.input).then((e) => e ? {
+			ok: !0,
+			kind: "flower",
+			saved: e
+		} : { ok: !1 }) : e.onUpsertPlaceable ? e.onUpsertPlaceable(r.input).then((e) => e ? {
+			ok: !0,
+			kind: "furniture",
+			saved: e
+		} : { ok: !1 }) : Promise.resolve({ ok: !1 })).then((e) => {
+			m(e, r);
 		}).catch(() => {
-			d(!1, t);
+			m({ ok: !1 }, r);
 		});
-	}, p = (t, n, r) => {
+	}, g = (e) => {
+		a.size > 0 && !a.has(e) && !s && h();
+	}, _ = (t, n, r) => {
 		let i = e.getFlowers().find((e) => e.id === t);
 		if (!i) return !1;
-		a && (a.kind !== "flower" || a.id !== t) && f();
-		let s = fI(a, o, "flower", t), c = function(e) {
+		let o = dI("flower", t);
+		g(o);
+		let s = f("flower", t), c = function(e) {
 			let { flower: t, dx: n, dy: r, shiftKey: i, placeables: a } = e, o = vM(t.x + n), s = vM(t.y + r);
 			return {
 				x: o,
@@ -38379,13 +38410,14 @@ function pI(e) {
 				};
 			}(i, c)
 		};
-		return a = l, e.onPreview?.(l), u(), !0;
-	}, m = (t, n, r) => {
+		return a.set(o, l), e.onPreview?.(l), p(), !0;
+	}, v = (t, n, r) => {
 		if (!e.onUpsertPlaceable) return !1;
 		let i = e.getPlaceables().find((e) => e.id === t && e.kind === "furniture");
 		if (!i) return !1;
-		a && (a.kind !== "furniture" || a.id !== t) && f();
-		let s = fI(a, o, "furniture", t), c = function(e) {
+		let o = dI("furniture", t);
+		g(o);
+		let s = f("furniture", t), c = function(e) {
 			let { item: t, dx: n, dy: r, shiftKey: i, placeables: a } = e, o = vM(t.x + n), s = vM(t.y + r);
 			return {
 				x: o,
@@ -38427,22 +38459,33 @@ function pI(e) {
 				};
 			}(i, c)
 		};
-		return a = l, e.onPreview?.(l), u(), !0;
+		return a.set(o, l), e.onPreview?.(l), p(), !0;
 	};
 	return {
 		nudge: (e, t) => {
 			if (!t || t.kind !== "flower" && t.kind !== "furniture") return !1;
-			let n = dI(e);
-			return n ? t.kind === "flower" ? p(t.id, n, e.shiftKey) : m(t.id, n, e.shiftKey) : !1;
+			let n = fI(e);
+			return n ? t.kind === "flower" ? _(t.id, n, e.shiftKey) : v(t.id, n, e.shiftKey) : !1;
 		},
-		flush: f,
-		cancel: () => {
-			l(), a = null;
+		flush: h,
+		cancel: (e) => {
+			e ? (a.delete(dI(e.kind, e.id)), a.size === 0 && (u(), d())) : (u(), a.clear(), d());
 		},
+		revertPending: () => {
+			if (a.size === 0) return !1;
+			u();
+			let t = [...a.values()];
+			if (a.clear(), i()) for (let n of t) e.onRevert?.(n);
+			return d(), !0;
+		},
+		whenIdle: () => !s && a.size === 0 ? Promise.resolve() : new Promise((e) => {
+			l.push(e);
+		}),
 		dispose: () => {
-			f(), l();
+			h(), u();
 		},
-		hasPending: () => a !== null
+		hasPending: () => a.size > 0,
+		isInFlight: () => s
 	};
 }
 // src/components/editor/useEditorInteractions.ts
@@ -38545,14 +38588,18 @@ function gI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 	}, [G, w]), he = y.useCallback(() => {
 		ie(null);
 	}, []), ge = y.useCallback(() => {
-		z && L && (q.flush(), G.cancelInteraction(), z());
+		q.revertPending() ? G.cancelInteraction() : z && L && (G.cancelInteraction(), q.isInFlight() ? q.whenIdle().then(() => {
+			se.current && z();
+		}) : z());
 	}, [
 		G,
 		q,
 		z,
 		L
 	]), _e = y.useCallback(() => {
-		ee && R && (q.flush(), G.cancelInteraction(), ee());
+		q.revertPending() ? G.cancelInteraction() : ee && R && (G.cancelInteraction(), q.isInFlight() ? q.whenIdle().then(() => {
+			se.current && ee();
+		}) : ee());
 	}, [
 		G,
 		q,
@@ -38823,11 +38870,11 @@ function gI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 			if (cM(e)) return;
 			if (e.ctrlKey || e.metaKey) {
 				let t = e.key.toLowerCase();
-				if (t === "z" && !e.shiftKey && z && L) {
+				if (t === "z" && !e.shiftKey && (z && L || q.hasPending())) {
 					e.preventDefault(), ge();
 					return;
 				}
-				if ((t === "z" && e.shiftKey || t === "y") && ee && R) {
+				if ((t === "z" && e.shiftKey || t === "y") && (ee && R || q.hasPending())) {
 					e.preventDefault(), _e();
 					return;
 				}
@@ -38881,7 +38928,13 @@ function gI({ t: e, floor: t, flowers: n, placeables: r, svgRef: i, liveViewport
 						return;
 					}
 				}
-				(e.key === "Delete" || e.key === "Backspace") && S ? S.kind === "wall" ? (T(aN(t, S.id)), C(null)) : S.kind === "opening" ? j(S.wallId, S.id) : S.kind === "zone" ? k(S.id) : S.kind === "furniture" ? (q.cancel(), F && F(S.id), C(null)) : S.kind === "flower" && (q.cancel(), N(S.id), C(null)) : !sF(n) && !hI(n) && q.nudge(e, S) && e.preventDefault();
+				(e.key === "Delete" || e.key === "Backspace") && S ? S.kind === "wall" ? (T(aN(t, S.id)), C(null)) : S.kind === "opening" ? j(S.wallId, S.id) : S.kind === "zone" ? k(S.id) : S.kind === "furniture" ? (q.cancel({
+					kind: "furniture",
+					id: S.id
+				}), F && F(S.id), C(null)) : S.kind === "flower" && (q.cancel({
+					kind: "flower",
+					id: S.id
+				}), N(S.id), C(null)) : !sF(n) && !hI(n) && q.nudge(e, S) && e.preventDefault();
 			}
 		}, n = (e) => {
 			e.code === "Space" && H.current && (H.current = !1, oe(!1));

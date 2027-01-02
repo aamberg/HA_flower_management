@@ -364,16 +364,38 @@ export function useEditorInteractions({
   }, []);
 
   const handleUndo = useCallback(() => {
+    if (nudgeController.revertPending()) {
+      machine.cancelInteraction();
+      return;
+    }
     if (!onUndo || !canUndo) return;
-    nudgeController.flush();
     machine.cancelInteraction();
+    if (nudgeController.isInFlight()) {
+      void nudgeController.whenIdle().then(() => {
+        if (mountedRef.current) {
+          onUndo();
+        }
+      });
+      return;
+    }
     onUndo();
   }, [machine, nudgeController, onUndo, canUndo]);
 
   const handleRedo = useCallback(() => {
+    if (nudgeController.revertPending()) {
+      machine.cancelInteraction();
+      return;
+    }
     if (!onRedo || !canRedo) return;
-    nudgeController.flush();
     machine.cancelInteraction();
+    if (nudgeController.isInFlight()) {
+      void nudgeController.whenIdle().then(() => {
+        if (mountedRef.current) {
+          onRedo();
+        }
+      });
+      return;
+    }
     onRedo();
   }, [machine, nudgeController, onRedo, canRedo]);
 
@@ -795,12 +817,15 @@ export function useEditorInteractions({
 
       if (e.ctrlKey || e.metaKey) {
         const key = e.key.toLowerCase();
-        if (key === "z" && !e.shiftKey && onUndo && canUndo) {
+        if (key === "z" && !e.shiftKey && ((onUndo && canUndo) || nudgeController.hasPending())) {
           e.preventDefault();
           handleUndo();
           return;
         }
-        if (((key === "z" && e.shiftKey) || key === "y") && onRedo && canRedo) {
+        if (
+          ((key === "z" && e.shiftKey) || key === "y") &&
+          ((onRedo && canRedo) || nudgeController.hasPending())
+        ) {
           e.preventDefault();
           handleRedo();
           return;
@@ -898,13 +923,13 @@ export function useEditorInteractions({
         } else if (selection.kind === "zone") {
           handleDeleteZone(selection.id);
         } else if (selection.kind === "furniture") {
-          nudgeController.cancel();
+          nudgeController.cancel({ kind: "furniture", id: selection.id });
           if (onDeletePlaceable) {
             void onDeletePlaceable(selection.id);
           }
           setSelection(null);
         } else if (selection.kind === "flower") {
-          nudgeController.cancel();
+          nudgeController.cancel({ kind: "flower", id: selection.id });
           void onDeleteFlower(selection.id);
           setSelection(null);
         }

@@ -476,4 +476,115 @@ describe("createEditorNudgeController", () => {
     timers.runAll();
     expect(onUpsertFlower).not.toHaveBeenCalled();
   });
+
+  it("queues distinct items in FIFO order when a save is in flight (F1)", async () => {
+    const timers = createManualTimers();
+    const flower = makeFlower({ id: "f1", x: 1, y: 2, z: 0 });
+    const table = makeTable({ id: "table-1", x: 3, y: 3, z: 0 });
+    const flowerResolvers: Array<(f: Flower | null) => void> = [];
+    const savedOrder: string[] = [];
+
+    const controller = createEditorNudgeController({
+      getFlowers: () => [flower],
+      getPlaceables: () => [table],
+      onUpsertFlower: (input) => {
+        savedOrder.push(`flower:${input.flower_id}:${input.x}`);
+        return new Promise<Flower | null>((resolve) => {
+          flowerResolvers.push(resolve);
+        });
+      },
+      onUpsertPlaceable: async (input) => {
+        savedOrder.push(`furniture:${input.placeable_id}:${input.y}`);
+        return { ...table, x: input.x, y: input.y, z: input.z ?? 0 };
+      },
+      setTimer: timers.setTimer,
+      clearTimer: timers.clearTimer,
+    });
+
+    // Start save #1 for flower f1
+    controller.nudge(key("ArrowRight"), { kind: "flower", id: "f1" });
+    timers.runAll();
+    expect(savedOrder).toEqual(["flower:f1:1.1"]);
+
+    // While save #1 is in flight, nudge table-1 and then nudge f1 again
+    controller.nudge(key("ArrowDown"), { kind: "furniture", id: "table-1" });
+    controller.nudge(key("ArrowRight"), { kind: "flower", id: "f1" });
+    timers.runAll();
+    expect(savedOrder).toEqual(["flower:f1:1.1"]);
+
+    // Resolve save #1 -> table-1 flushes next, then f1 follow-up flushes
+    flowerResolvers[0]!({ ...flower, x: 1.1 });
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(savedOrder).toEqual(["flower:f1:1.1", "furniture:table-1:3.1", "flower:f1:1.2"]);
+
+    flowerResolvers[1]!({ ...flower, x: 1.2 });
+    await controller.whenIdle();
+  });
+
+  it("updates follow-up base record after save #1 succeeds so failure #2 reverts to persisted position (F3)", async () => {
+    const timers = createManualTimers();
+    const flower = makeFlower({ id: "f1", x: 1, y: 2, z: 0 });
+    const resolvers: Array<(f: Flower | null) => void> = [];
+    const onRevert = vi.fn();
+
+    const controller = createEditorNudgeController({
+      getFlowers: () => [flower],
+      getPlaceables: () => [],
+      onUpsertFlower: () =>
+        new Promise<Flower | null>((resolve) => {
+          resolvers.push(resolve);
+        }),
+      onRevert,
+      setTimer: timers.setTimer,
+      clearTimer: timers.clearTimer,
+    });
+
+    controller.nudge(key("ArrowRight"), { kind: "flower", id: "f1" });
+    timers.runAll();
+    controller.nudge(key("ArrowRight"), { kind: "flower", id: "f1" });
+
+    // Save #1 succeeds with x: 1.1
+    resolvers[0]!({ ...flower, x: 1.1 });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // Save #2 fails -> should revert to persisted x: 1.1, not original 1.0
+    resolvers[1]!(null);
+    await controller.whenIdle();
+
+    expect(onRevert).toHaveBeenCalledTimes(1);
+    expect(onRevert.mock.calls[0]?.[0]).toMatchObject({
+      kind: "flower",
+      id: "f1",
+      baseFlower: { x: 1.1 },
+    });
+  });
+
+  it("revertPending reverts previews and clears unsaved nudges without saving (F2)", () => {
+    const timers = createManualTimers();
+    const flower = makeFlower({ id: "f1", x: 1, y: 2, z: 0 });
+    const onRevert = vi.fn();
+    const onUpsertFlower = vi.fn(async () => flower);
+
+    const controller = createEditorNudgeController({
+      getFlowers: () => [flower],
+      getPlaceables: () => [],
+      onUpsertFlower,
+      onRevert,
+      setTimer: timers.setTimer,
+      clearTimer: timers.clearTimer,
+    });
+
+    expect(controller.revertPending()).toBe(false);
+    controller.nudge(key("ArrowRight"), { kind: "flower", id: "f1" });
+    expect(controller.revertPending()).toBe(true);
+    expect(onRevert).toHaveBeenCalledTimes(1);
+    expect(controller.hasPending()).toBe(false);
+    timers.runAll();
+    expect(onUpsertFlower).not.toHaveBeenCalled();
+  });
 });
