@@ -3,6 +3,7 @@ import {
   collectNearbyPlantIds,
   computeClampedMenuPosition,
   PLANT_PROXIMITY_RADIUS_PX,
+  PLANT_PROXIMITY_RADIUS_TOUCH_PX,
 } from "../components/three/plantPicking";
 
 function makeLinearProjector(screenCoords: Record<string, { sx: number; sy: number; z?: number }>) {
@@ -86,6 +87,27 @@ describe("plantPicking helpers", () => {
     });
 
     expect(result).toEqual([]);
+  });
+
+  it("supports the larger 44 px touch proximity radius for mobile taps", () => {
+    const project = makeLinearProjector({
+      mid: { sx: 440, sy: 300 }, // 40 px away: excluded on mouse (28 px), included on touch (44 px)
+    });
+
+    const base = {
+      raycastHitIds: [] as string[],
+      targets: [{ flowerId: "fl_mid", worldX: 0, worldY: 0, worldZ: 0 }],
+      clickX: 400,
+      clickY: 300,
+      viewportWidth: 800,
+      viewportHeight: 600,
+      projectToNdc: project,
+    };
+
+    expect(collectNearbyPlantIds({ ...base, radiusPx: PLANT_PROXIMITY_RADIUS_PX })).toEqual([]);
+    expect(collectNearbyPlantIds({ ...base, radiusPx: PLANT_PROXIMITY_RADIUS_TOUCH_PX })).toEqual([
+      "fl_mid",
+    ]);
   });
 
   it("clamps picker menu position inside viewport bounds", () => {

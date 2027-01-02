@@ -1,4 +1,5 @@
 export const PLANT_PROXIMITY_RADIUS_PX = 28;
+export const PLANT_PROXIMITY_RADIUS_TOUCH_PX = 44;
 
 export interface PlantProjectionTarget {
   flowerId: string;

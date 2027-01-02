@@ -80,7 +80,7 @@ export function PlantPickerMenu({
     setPos((prev) => (prev.left === next.left && prev.top === next.top ? prev : next));
   }, [anchor, containerRef, flowers.length]);
 
-  // Fetch thumbnail URLs for visible picker rows (cleanly revoking blob URLs on unmount/change)
+  // Derive photo entries for visible picker rows
   const photoEntries = useMemo(
     () =>
       flowers

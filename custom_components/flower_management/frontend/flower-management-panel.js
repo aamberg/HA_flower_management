@@ -45952,34 +45952,35 @@ var pH = class {
 		let i = r[0]?.object.userData.flowerId;
 		return typeof i == "string" ? i : null;
 	}
-	pickNearbyFlowers(e, t) {
-		let n = this.getActivePlantsHandles();
-		if (!n || n.handles.size === 0) return [];
-		let r = [];
-		if (n.hitMeshes.length > 0) {
+	pickNearbyFlowers(e, t, n) {
+		let r = this.getActivePlantsHandles();
+		if (!r || r.handles.size === 0) return [];
+		let i = [];
+		if (r.hitMeshes.length > 0) {
 			this.updatePointerNdc(e, t), this.raycaster.setFromCamera(this.pointerNdc, this.camera);
-			let i = this.raycaster.intersectObjects(n.hitMeshes, !1);
-			for (let e of i) {
+			let n = this.raycaster.intersectObjects(r.hitMeshes, !1);
+			for (let e of n) {
 				let t = e.object.userData.flowerId;
-				typeof t == "string" && r.push(t);
+				typeof t == "string" && i.push(t);
 			}
 		}
-		let i = this.renderer.domElement.getBoundingClientRect(), a = e - i.left, o = t - i.top;
+		let a = this.renderer.domElement.getBoundingClientRect(), o = e - a.left, s = t - a.top, c = [...r.handles.values()].map((e) => {
+			let t = this.flowerById.get(e.flowerId)?.z ?? 0;
+			return {
+				flowerId: e.flowerId,
+				worldX: e.worldX,
+				worldY: (t + e.badgeWorldY) * .5,
+				worldZ: e.worldZ
+			};
+		}), l = this.isTouchDevice || n === "touch" ? 44 : 28;
 		return uz({
-			raycastHitIds: r,
-			targets: [...n.handles.values()].map((e) => {
-				let t = this.flowerById.get(e.flowerId)?.z ?? 0;
-				return {
-					flowerId: e.flowerId,
-					worldX: e.worldX,
-					worldY: (t + e.badgeWorldY) * .5,
-					worldZ: e.worldZ
-				};
-			}),
-			clickX: a,
-			clickY: o,
-			viewportWidth: Math.max(1, i.width),
-			viewportHeight: Math.max(1, i.height),
+			raycastHitIds: i,
+			targets: c,
+			clickX: o,
+			clickY: s,
+			viewportWidth: Math.max(1, a.width),
+			viewportHeight: Math.max(1, a.height),
+			radiusPx: l,
 			projectToNdc: (e, t, n) => (this.projVec.set(e, t, n), this.projVec.project(this.camera), {
 				x: this.projVec.x,
 				y: this.projVec.y,
@@ -46019,7 +46020,7 @@ var pH = class {
 		if (this.pointerDownInfo = null, !t || this.lifecycle !== "active") return;
 		let n = Math.hypot(e.clientX - t.x, e.clientY - t.y), r = performance.now() - t.time;
 		if (n > (t.pointerType === "mouse" ? sH : cH) || r > lH) return;
-		let i = this.pickNearbyFlowers(e.clientX, e.clientY);
+		let i = this.pickNearbyFlowers(e.clientX, e.clientY, t.pointerType);
 		if (i.length === 0) this.pickerCameraBaseline = null, this.callbacks.onEmptyTap?.();
 		else if (i.length === 1) this.pickerCameraBaseline = null, this.callbacks.onSelectFlower(i[0], {
 			x: e.clientX,

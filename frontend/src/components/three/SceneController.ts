@@ -40,7 +40,11 @@ import {
 } from "../../geometry/wallCutaway";
 import { buildFloorplanMeshes, type FloorplanSceneHandles } from "./FloorplanMeshBuilder";
 import { buildFurnitureMeshes, type FurnitureSceneHandles } from "./FurnitureSceneBuilder";
-import { collectNearbyPlantIds } from "./plantPicking";
+import {
+  collectNearbyPlantIds,
+  PLANT_PROXIMITY_RADIUS_PX,
+  PLANT_PROXIMITY_RADIUS_TOUCH_PX,
+} from "./plantPicking";
 import {
   HIGH_DETAIL_MAX_FLOWERS,
   type PlantDetailTier,
@@ -1021,7 +1025,7 @@ export class SceneController {
     return typeof flowerId === "string" ? flowerId : null;
   }
 
-  private pickNearbyFlowers(clientX: number, clientY: number): string[] {
+  private pickNearbyFlowers(clientX: number, clientY: number, pointerType: string): string[] {
     const activePlants = this.getActivePlantsHandles();
     if (!activePlants || activePlants.handles.size === 0) {
       return [];
@@ -1050,6 +1054,10 @@ export class SceneController {
         worldZ: handle.worldZ,
       };
     });
+    const radiusPx =
+      this.isTouchDevice || pointerType === "touch"
+        ? PLANT_PROXIMITY_RADIUS_TOUCH_PX
+        : PLANT_PROXIMITY_RADIUS_PX;
 
     return collectNearbyPlantIds({
       raycastHitIds,
@@ -1058,6 +1066,7 @@ export class SceneController {
       clickY,
       viewportWidth: Math.max(1, rect.width),
       viewportHeight: Math.max(1, rect.height),
+      radiusPx,
       projectToNdc: (x, y, z) => {
         this.projVec.set(x, y, z);
         this.projVec.project(this.camera);
@@ -1121,7 +1130,7 @@ export class SceneController {
       return;
     }
 
-    const flowerIds = this.pickNearbyFlowers(e.clientX, e.clientY);
+    const flowerIds = this.pickNearbyFlowers(e.clientX, e.clientY, down.pointerType);
     if (flowerIds.length === 0) {
       this.pickerCameraBaseline = null;
       this.callbacks.onEmptyTap?.();
