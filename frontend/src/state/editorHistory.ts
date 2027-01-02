@@ -104,6 +104,7 @@ export function flowerToUpsertInput(flower: Flower): UpsertFlowerInput {
     moisture_entity_id: flower.moisture_entity_id,
     moisture_low_threshold: flower.moisture_low_threshold,
     care_info: flower.care_info,
+    nfc_tag_id: flower.nfc_tag_id ?? null,
     plant_archetype: flower.plant_archetype ?? null,
     pot_style: flower.pot_style ?? null,
     pot_color: flower.pot_color ?? null,

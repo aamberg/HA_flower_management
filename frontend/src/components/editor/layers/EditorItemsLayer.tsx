@@ -60,6 +60,7 @@ const FurnitureItemNode = memo(function FurnitureItemNode({
   return (
     <g
       className={`fm-furniture-node ${isSelected ? "is-selected" : ""}`}
+      data-furniture-id={item.id}
       transform={`translate(${center.x}, ${center.y}) rotate(${rotDeg}) scale(${scale})`}
       onPointerDown={(e) => {
         if (activeTool !== "select") return;
@@ -179,6 +180,7 @@ const FlowerItemNode = memo(function FlowerItemNode({
   return (
     <g
       className="fm-flower-node"
+      data-flower-id={flower.id}
       transform={`translate(${center.x}, ${center.y})`}
       onPointerDown={(e) => {
         if (activeTool !== "select") return;

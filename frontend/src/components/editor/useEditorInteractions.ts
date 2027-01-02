@@ -85,6 +85,11 @@ import {
   computePinchTransform,
   snapCoord,
 } from "./editorMath";
+import {
+  type EditorNudgeController,
+  type PendingNudge,
+  createEditorNudgeController,
+} from "./editorNudge";
 
 const EMPTY_POINTS: Point2D[] = [];
 
@@ -257,9 +262,93 @@ export function useEditorInteractions({
   }
   const machine = machineRef.current;
 
+  const nudgeCallbacksRef = useRef({
+    flowers,
+    placeables,
+    onUpsertFlower,
+    onUpsertPlaceable,
+  });
+  nudgeCallbacksRef.current = {
+    flowers,
+    placeables,
+    onUpsertFlower,
+    onUpsertPlaceable,
+  };
+
+  const applyNudgePreview = useCallback(
+    (entry: PendingNudge) => {
+      const svg = svgRef.current;
+      if (!svg) return;
+      const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
+      if (entry.kind === "flower") {
+        const node = svg.querySelector<SVGGElement>(`[data-flower-id="${CSS.escape(entry.id)}"]`);
+        node?.setAttribute("transform", formatFlowerNodeTransform(entry.x, entry.y, liveScale));
+      } else {
+        const node = svg.querySelector<SVGGElement>(
+          `[data-furniture-id="${CSS.escape(entry.id)}"]`,
+        );
+        node?.setAttribute(
+          "transform",
+          formatFurnitureNodeTransform(entry.x, entry.y, entry.baseItem.rotation_rad, liveScale),
+        );
+      }
+    },
+    [svgRef, liveViewportRef],
+  );
+
+  const revertNudgePreview = useCallback(
+    (entry: PendingNudge) => {
+      const svg = svgRef.current;
+      if (!svg) return;
+      const liveScale = BASE_PX_PER_METER * liveViewportRef.current.zoom;
+      if (entry.kind === "flower") {
+        const node = svg.querySelector<SVGGElement>(`[data-flower-id="${CSS.escape(entry.id)}"]`);
+        restoreFlowerNodeTransform(node, entry.baseFlower, liveScale);
+      } else {
+        const node = svg.querySelector<SVGGElement>(
+          `[data-furniture-id="${CSS.escape(entry.id)}"]`,
+        );
+        restoreFurnitureNodeTransform(node, entry.baseItem, liveScale);
+      }
+    },
+    [svgRef, liveViewportRef],
+  );
+
+  const nudgeControllerRef = useRef<EditorNudgeController | null>(null);
+  if (!nudgeControllerRef.current) {
+    nudgeControllerRef.current = createEditorNudgeController({
+      getFlowers: () => nudgeCallbacksRef.current.flowers,
+      getPlaceables: () => nudgeCallbacksRef.current.placeables,
+      onUpsertFlower: (input) => nudgeCallbacksRef.current.onUpsertFlower(input),
+      onUpsertPlaceable: (input) =>
+        nudgeCallbacksRef.current.onUpsertPlaceable
+          ? nudgeCallbacksRef.current.onUpsertPlaceable(input)
+          : Promise.resolve(null),
+      onPreview: applyNudgePreview,
+      onRevert: revertNudgePreview,
+      isMounted: () => mountedRef.current,
+    });
+  }
+  const nudgeController = nudgeControllerRef.current;
+
   const cancelInteraction = useCallback(() => {
+    nudgeController.flush();
     machine.cancelInteraction();
-  }, [machine]);
+  }, [machine, nudgeController]);
+
+  // Flush pending keyboard nudges when selection or active floor changes
+  const nudgeSelectionKey =
+    selection?.kind === "flower" || selection?.kind === "furniture"
+      ? `${selection.kind}:${selection.id}`
+      : "";
+  const prevNudgeScopeRef = useRef({ selectionKey: nudgeSelectionKey, floorId: floor.id });
+  useEffect(() => {
+    const prev = prevNudgeScopeRef.current;
+    if (prev.selectionKey !== nudgeSelectionKey || prev.floorId !== floor.id) {
+      prevNudgeScopeRef.current = { selectionKey: nudgeSelectionKey, floorId: floor.id };
+      nudgeController.flush();
+    }
+  }, [nudgeSelectionKey, floor.id, nudgeController]);
 
   const clearZoneDraft = useCallback(() => {
     const current = machine.getState();
@@ -275,16 +364,40 @@ export function useEditorInteractions({
   }, []);
 
   const handleUndo = useCallback(() => {
+    if (nudgeController.revertPending()) {
+      machine.cancelInteraction();
+      return;
+    }
     if (!onUndo || !canUndo) return;
     machine.cancelInteraction();
+    if (nudgeController.isInFlight()) {
+      void nudgeController.whenIdle().then(() => {
+        if (mountedRef.current) {
+          onUndo();
+        }
+      });
+      return;
+    }
     onUndo();
-  }, [machine, onUndo, canUndo]);
+  }, [machine, nudgeController, onUndo, canUndo]);
 
   const handleRedo = useCallback(() => {
+    if (nudgeController.revertPending()) {
+      machine.cancelInteraction();
+      return;
+    }
     if (!onRedo || !canRedo) return;
     machine.cancelInteraction();
+    if (nudgeController.isInFlight()) {
+      void nudgeController.whenIdle().then(() => {
+        if (mountedRef.current) {
+          onRedo();
+        }
+      });
+      return;
+    }
     onRedo();
-  }, [machine, onRedo, canRedo]);
+  }, [machine, nudgeController, onRedo, canRedo]);
 
   const cancelActiveDragPreservingCalibration = useCallback(() => {
     pendingTouchCalTapRef.current = null;
@@ -678,6 +791,7 @@ export function useEditorInteractions({
     const handleWindowBlur = () => {
       spacePressedRef.current = false;
       setIsSpacePanning(false);
+      nudgeController.flush();
       cancelActiveDragPreservingCalibration();
     };
 
@@ -685,13 +799,14 @@ export function useEditorInteractions({
     window.addEventListener("pointercancel", handleWindowPointerCancel);
     window.addEventListener("blur", handleWindowBlur);
     return () => {
+      nudgeController.dispose();
       mountedRef.current = false;
       window.removeEventListener("pointerup", handleWindowPointerUp);
       window.removeEventListener("pointercancel", handleWindowPointerCancel);
       window.removeEventListener("blur", handleWindowBlur);
       machine.dispose();
     };
-  }, [machine, cancelActiveDragPreservingCalibration]);
+  }, [machine, nudgeController, cancelActiveDragPreservingCalibration]);
 
   // Keyboard shortcuts: live meter length typing while drawing wall + Esc/Delete/Undo/Redo
   useEffect(() => {
@@ -702,12 +817,15 @@ export function useEditorInteractions({
 
       if (e.ctrlKey || e.metaKey) {
         const key = e.key.toLowerCase();
-        if (key === "z" && !e.shiftKey && onUndo && canUndo) {
+        if (key === "z" && !e.shiftKey && ((onUndo && canUndo) || nudgeController.hasPending())) {
           e.preventDefault();
           handleUndo();
           return;
         }
-        if (((key === "z" && e.shiftKey) || key === "y") && onRedo && canRedo) {
+        if (
+          ((key === "z" && e.shiftKey) || key === "y") &&
+          ((onRedo && canRedo) || nudgeController.hasPending())
+        ) {
           e.preventDefault();
           handleRedo();
           return;
@@ -805,14 +923,25 @@ export function useEditorInteractions({
         } else if (selection.kind === "zone") {
           handleDeleteZone(selection.id);
         } else if (selection.kind === "furniture") {
+          nudgeController.cancel({ kind: "furniture", id: selection.id });
           if (onDeletePlaceable) {
             void onDeletePlaceable(selection.id);
           }
           setSelection(null);
         } else if (selection.kind === "flower") {
+          nudgeController.cancel({ kind: "flower", id: selection.id });
           void onDeleteFlower(selection.id);
           setSelection(null);
         }
+        return;
+      }
+
+      if (
+        !isPointerDragInteraction(current) &&
+        !getActiveCalibration(current) &&
+        nudgeController.nudge(e, selection)
+      ) {
+        e.preventDefault();
       }
     };
 
@@ -842,6 +971,7 @@ export function useEditorInteractions({
     setSelection,
     cancelInteraction,
     machine,
+    nudgeController,
     onDeleteFlower,
     onDeletePlaceable,
     onUndo,
