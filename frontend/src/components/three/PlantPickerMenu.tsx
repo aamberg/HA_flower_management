@@ -65,6 +65,7 @@ export function PlantPickerMenu({
   });
 
   // Measure actual rendered size and re-clamp to keep the menu strictly inside the 3D viewport
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-clamp when row count changes at same anchor
   useLayoutEffect(() => {
     const menuEl = menuRef.current;
     const containerEl = containerRef.current;
@@ -77,7 +78,7 @@ export function PlantPickerMenu({
       { width: containerRect.width, height: containerRect.height },
     );
     setPos((prev) => (prev.left === next.left && prev.top === next.top ? prev : next));
-  }, [anchor, containerRef]);
+  }, [anchor, containerRef, flowers.length]);
 
   // Fetch thumbnail URLs for visible picker rows (cleanly revoking blob URLs on unmount/change)
   const photoEntries = useMemo(
@@ -92,6 +93,8 @@ export function PlantPickerMenu({
     [photoEntries],
   );
 
+  // Fetch thumbnail URLs for visible picker rows.
+  // Do NOT revoke returned blob: URLs — HaApiClient caches and owns their lifecycle.
   // biome-ignore lint/correctness/useExhaustiveDependencies: keyed by photoEntriesKey to avoid redundant re-fetches on object identity churn
   useEffect(() => {
     if (!getPhotoUrl || photoEntries.length === 0) {
@@ -99,16 +102,24 @@ export function PlantPickerMenu({
       return;
     }
     let cancelled = false;
-    const createdBlobUrls: string[] = [];
+    const activeIds = new Set(photoEntries.map((e) => e.flowerId));
+    setThumbUrls((prev) => {
+      const next: Record<string, string> = {};
+      let pruned = false;
+      for (const [id, url] of Object.entries(prev)) {
+        if (activeIds.has(id)) {
+          next[id] = url;
+        } else {
+          pruned = true;
+        }
+      }
+      return pruned ? next : prev;
+    });
 
     for (const { flowerId, photoId } of photoEntries) {
       void getPhotoUrl(photoId, "thumb")
         .then((url) => {
-          if (cancelled) {
-            if (url.startsWith("blob:")) URL.revokeObjectURL(url);
-            return;
-          }
-          if (url.startsWith("blob:")) createdBlobUrls.push(url);
+          if (cancelled) return;
           setThumbUrls((prev) => (prev[flowerId] === url ? prev : { ...prev, [flowerId]: url }));
         })
         .catch(() => {
@@ -118,9 +129,6 @@ export function PlantPickerMenu({
 
     return () => {
       cancelled = true;
-      for (const blobUrl of createdBlobUrls) {
-        URL.revokeObjectURL(blobUrl);
-      }
     };
   }, [photoEntriesKey, getPhotoUrl]);
 
@@ -201,7 +209,19 @@ export function PlantPickerMenu({
             >
               <span className="fm-3d-picker-thumb" aria-hidden="true">
                 {thumbUrl ? (
-                  <img src={thumbUrl} alt="" className="fm-3d-picker-thumb-img" />
+                  <img
+                    src={thumbUrl}
+                    alt=""
+                    className="fm-3d-picker-thumb-img"
+                    onError={() =>
+                      setThumbUrls((prev) => {
+                        if (!(flower.id in prev)) return prev;
+                        const next = { ...prev };
+                        delete next[flower.id];
+                        return next;
+                      })
+                    }
+                  />
                 ) : (
                   <Leaf size={16} />
                 )}

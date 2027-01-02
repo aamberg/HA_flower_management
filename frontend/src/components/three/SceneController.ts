@@ -97,6 +97,8 @@ const MAX_PIXEL_RATIO_MOBILE = 1.0;
 const TAP_MAX_DIST_MOUSE_PX = 8;
 const TAP_MAX_DIST_TOUCH_PX = 14;
 const TAP_MAX_DURATION_MS = 380;
+/** Ignore sub-2cm residual OrbitControls damping/jitter when dismissing an open plant picker. */
+const PICKER_DISMISS_CAM_DELTA_SQ = 0.02 * 0.02;
 
 function detectCoarsePointer(): boolean {
   return (
@@ -192,6 +194,7 @@ export class SceneController {
   private spotPinAnchors: SpotPinAnchor[] = [];
   private pickerHighlightPinEl: HTMLElement | null = null;
   private pickerHighlightFlowerId: string | null = null;
+  private pickerCameraBaseline: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
   private spotFinderDeclutter = false;
   private overlaysDirty = true;
   private lastOverlayCamPos = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
@@ -984,8 +987,15 @@ export class SceneController {
   }
 
   private readonly handleControlsChange = (): void => {
-    if (this.lifecycle === "active") {
-      this.callbacks.onCameraMove?.();
+    if (this.lifecycle === "active" && this.pickerCameraBaseline) {
+      const posDeltaSq = this.camera.position.distanceToSquared(this.pickerCameraBaseline.pos);
+      const targetDeltaSq = this.controls.target.distanceToSquared(
+        this.pickerCameraBaseline.target,
+      );
+      if (posDeltaSq > PICKER_DISMISS_CAM_DELTA_SQ || targetDeltaSq > PICKER_DISMISS_CAM_DELTA_SQ) {
+        this.pickerCameraBaseline = null;
+        this.callbacks.onCameraMove?.();
+      }
     }
     this.requestRender();
   };
@@ -1113,14 +1123,20 @@ export class SceneController {
 
     const flowerIds = this.pickNearbyFlowers(e.clientX, e.clientY);
     if (flowerIds.length === 0) {
+      this.pickerCameraBaseline = null;
       this.callbacks.onEmptyTap?.();
       return;
     }
     if (flowerIds.length === 1) {
+      this.pickerCameraBaseline = null;
       this.callbacks.onSelectFlower(flowerIds[0]!, { x: e.clientX, y: e.clientY });
       return;
     }
     if (this.callbacks.onSelectFlowers) {
+      this.pickerCameraBaseline = {
+        pos: this.camera.position.clone(),
+        target: this.controls.target.clone(),
+      };
       const rect = this.container.getBoundingClientRect();
       this.callbacks.onSelectFlowers(flowerIds, {
         x: e.clientX - rect.left,
@@ -1128,6 +1144,7 @@ export class SceneController {
       });
       return;
     }
+    this.pickerCameraBaseline = null;
     this.callbacks.onSelectFlower(flowerIds[0]!, { x: e.clientX, y: e.clientY });
   };
 
@@ -1437,6 +1454,9 @@ export class SceneController {
     this.badgeEls.clear();
     this.spotPinEls.clear();
     this.spotPinAnchors = [];
+    this.pickerHighlightPinEl = null;
+    this.pickerHighlightFlowerId = null;
+    this.pickerCameraBaseline = null;
 
     const canvas = this.renderer.domElement;
     canvas.removeEventListener("pointerdown", this.handlePointerDown);

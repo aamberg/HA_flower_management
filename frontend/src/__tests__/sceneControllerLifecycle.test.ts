@@ -684,15 +684,21 @@ describe("SceneController lifecycle, sunlight baker, and pointer handling", () =
     expect(anchor.x).toBeCloseTo(clusterPt.x, 1);
     expect(anchor.y).toBeCloseTo(clusterPt.y, 1);
 
-    // 3. Empty tap -> calls onEmptyTap
-    tapAt(10, 10);
-    expect(onEmptyTap).toHaveBeenCalledTimes(1);
-
-    // 4. Camera move triggers onCameraMove callback
+    // 3. Camera damping/jitter below 2 cm threshold does NOT dismiss the open picker
     const controlsChange = (controller as unknown as { handleControlsChange: () => void })
       .handleControlsChange;
+    cam.position.x += 0.005;
+    controlsChange();
+    expect(onCameraMove).not.toHaveBeenCalled();
+
+    // Real camera move beyond threshold dismisses the picker
+    cam.position.x += 0.25;
     controlsChange();
     expect(onCameraMove).toHaveBeenCalledTimes(1);
+
+    // 4. Empty tap -> calls onEmptyTap
+    tapAt(10, 10);
+    expect(onEmptyTap).toHaveBeenCalledTimes(1);
 
     // 5. Picker highlight pin projects above selected plant on tick
     const pinEl = { style: { visibility: "hidden", transform: "" } } as unknown as HTMLElement;
