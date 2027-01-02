@@ -45,7 +45,19 @@ export type SpotGridState =
   | { status: "unconfigured" }
   | { status: "computing"; completed: number; total: number }
   | { status: "ready"; grid: FloorSunlightGrid }
-  | { status: "empty" };
+  | { status: "empty"; cacheKey: string };
+
+/**
+ * Check whether a `SpotGridState` has settled specifically for `expectedCacheKey`.
+ * Prevents stale previous-floor state from flashing or starting off-floor scans
+ * during the render/commit immediately after a floor or geometry switch.
+ */
+export function isSpotGridSettledForKey(state: SpotGridState, expectedCacheKey: string): boolean {
+  if (!expectedCacheKey) return false;
+  if (state.status === "ready") return state.grid.cache_key === expectedCacheKey;
+  if (state.status === "empty") return state.cacheKey === expectedCacheKey;
+  return false;
+}
 
 export type OffFloorScanStatus = "idle" | "scanning" | "done";
 
@@ -101,7 +113,11 @@ export function useSpotFinderGrid({
 
     const cached = cacheRef.current.get(cacheKey);
     if (cached) {
-      setState(cached.samples.length > 0 ? { status: "ready", grid: cached } : { status: "empty" });
+      setState(
+        cached.samples.length > 0
+          ? { status: "ready", grid: cached }
+          : { status: "empty", cacheKey },
+      );
       return;
     }
 
@@ -124,7 +140,11 @@ export function useSpotFinderGrid({
     }).then((grid) => {
       if (controller.signal.aborted || !grid) return;
       putCachedSpotGrid(cacheRef.current, grid);
-      setState(grid.samples.length > 0 ? { status: "ready", grid } : { status: "empty" });
+      setState(
+        grid.samples.length > 0
+          ? { status: "ready", grid }
+          : { status: "empty", cacheKey: grid.cache_key },
+      );
     });
 
     return () => {

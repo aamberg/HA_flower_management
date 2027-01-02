@@ -10,7 +10,11 @@ import type {
   UpsertFlowerInput,
   ZoneClimateReadings,
 } from "../../api/types";
-import { type FloorSunlightGrid, evaluateFloorSpotMap } from "../../geometry/spotSampler";
+import {
+  type FloorSunlightGrid,
+  computeFloorSunlightGridCacheKey,
+  evaluateFloorSpotMap,
+} from "../../geometry/spotSampler";
 import type { Translator } from "../../i18n";
 import { SPOT_TOAST_DURATION_MS } from "./sceneView3dHelpers";
 import {
@@ -26,7 +30,11 @@ import {
   selectCrossFloorBestMatch,
   type SpotFinderTarget,
 } from "./spotFinderHelpers";
-import { useOffFloorSpotGrids, useSpotFinderGrid } from "./useSpotFinderGrid";
+import {
+  isSpotGridSettledForKey,
+  useOffFloorSpotGrids,
+  useSpotFinderGrid,
+} from "./useSpotFinderGrid";
 
 interface UseSceneSpotFinderParams {
   t: Translator;
@@ -126,8 +134,16 @@ export function useSceneSpotFinder({
     cacheRef: spotGridCacheRef,
   });
 
+  const activeCacheKey = useMemo(
+    () =>
+      spotFinderMode
+        ? computeFloorSunlightGridCacheKey(floor, placeables, effectiveLocation, openingStates)
+        : "",
+    [spotFinderMode, floor, placeables, effectiveLocation, openingStates],
+  );
+
   const effectiveAllPlaceables = allPlaceables ?? placeables;
-  const activeFloorSettled = spotGridState.status === "ready" || spotGridState.status === "empty";
+  const activeFloorSettled = isSpotGridSettledForKey(spotGridState, activeCacheKey);
   const targetKey = resolvedSpotTarget
     ? resolvedSpotTarget.target.kind === "flower"
       ? `flower:${resolvedSpotTarget.target.flowerId}`
@@ -147,14 +163,27 @@ export function useSceneSpotFinder({
   });
 
   const spotMap = useMemo(() => {
-    if (!spotFinderMode || spotGridState.status !== "ready") return null;
+    if (
+      !spotFinderMode ||
+      spotGridState.status !== "ready" ||
+      spotGridState.grid.cache_key !== activeCacheKey
+    ) {
+      return null;
+    }
     return evaluateFloorSpotMap(
       spotGridState.grid,
       resolvedSpotTarget?.needs,
       roomClimate,
       zoneClimate,
     );
-  }, [spotFinderMode, spotGridState, resolvedSpotTarget?.needs, roomClimate, zoneClimate]);
+  }, [
+    spotFinderMode,
+    spotGridState,
+    activeCacheKey,
+    resolvedSpotTarget?.needs,
+    roomClimate,
+    zoneClimate,
+  ]);
 
   const crossFloorBestMatch = useMemo(() => {
     if (!spotFinderMode || !activeFloorSettled) return null;
@@ -259,6 +288,16 @@ export function useSceneSpotFinder({
     [effectiveAllFlowers, floor.id, onSwitchFloor],
   );
 
+  const handleSwitchBestMatchFloor = useCallback(
+    (floorId: string) => {
+      if (effectiveSpotTarget) {
+        setSpotTarget(effectiveSpotTarget);
+      }
+      onSwitchFloor?.(floorId);
+    },
+    [effectiveSpotTarget, onSwitchFloor],
+  );
+
   const handleMoveFlowerToActivePin = useCallback(async () => {
     if (!activeSpotPin || !resolvedSpotTarget?.flower || !onUpsertFlower || spotActionBusy) return;
     const flower = resolvedSpotTarget.flower;
@@ -335,6 +374,7 @@ export function useSceneSpotFinder({
     spotActionBusy,
     spotToast,
     handleSelectSpotTarget,
+    handleSwitchBestMatchFloor,
     handleMoveFlowerToActivePin,
     handleAddSpeciesAtActivePin,
   };

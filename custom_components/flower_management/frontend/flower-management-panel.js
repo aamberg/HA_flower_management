@@ -47500,7 +47500,10 @@ function vU({ enabled: e, floor: t, placeables: n, location: r, openingStates: i
 			l(t.samples.length > 0 ? {
 				status: "ready",
 				grid: t
-			} : { status: "empty" });
+			} : {
+				status: "empty",
+				cacheKey: u
+			});
 			return;
 		}
 		let n = new AbortController();
@@ -47523,7 +47526,10 @@ function vU({ enabled: e, floor: t, placeables: n, location: r, openingStates: i
 			!n.signal.aborted && e && (_U(s.current, e), l(e.samples.length > 0 ? {
 				status: "ready",
 				grid: e
-			} : { status: "empty" }));
+			} : {
+				status: "empty",
+				cacheKey: e.cache_key
+			}));
 		}), () => {
 			n.abort();
 		};
@@ -47678,48 +47684,57 @@ function xU({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 		location: d,
 		openingStates: u,
 		cacheRef: _
-	}), A = l ?? c, j = k.status === "ready" || k.status === "empty", M = O ? O.target.kind === "flower" ? `flower:${O.target.flowerId}` : `species:${O.target.presetId}` : "", N = bU({
+	}), A = y.useMemo(() => n ? yD(i, c, d, u) : "", [
+		n,
+		i,
+		c,
+		d,
+		u
+	]), j = l ?? c, M = function(e, t) {
+		return t ? e.status === "ready" ? e.grid.cache_key === t : e.status === "empty" && e.cacheKey === t : !1;
+	}(k, A), N = O ? O.target.kind === "flower" ? `flower:${O.target.flowerId}` : `species:${O.target.presetId}` : "", P = bU({
 		enabled: n,
-		activeFloorSettled: j,
+		activeFloorSettled: M,
 		activeFloorId: i.id,
-		targetKey: M,
+		targetKey: N,
 		allFloors: a,
-		allPlaceables: A,
+		allPlaceables: j,
 		location: d,
 		openingStates: u,
 		cacheRef: _
-	}), P = y.useMemo(() => !n || k.status !== "ready" ? null : SD(k.grid, O?.needs, f, p), [
+	}), F = y.useMemo(() => !n || k.status !== "ready" || k.grid.cache_key !== A ? null : SD(k.grid, O?.needs, f, p), [
 		n,
 		k,
+		A,
 		O?.needs,
 		f,
 		p
-	]), F = y.useMemo(() => {
-		if (!n || !j) return null;
+	]), I = y.useMemo(() => {
+		if (!n || !M) return null;
 		let t = [];
 		for (let e of a) {
 			if (e.id === i.id) continue;
-			let n = N.grids[e.id];
+			let n = P.grids[e.id];
 			if (!n || n.samples.length === 0) continue;
 			let r = SD(n, O?.needs, f, p);
 			t.push({
 				floor: e,
 				spotMap: r,
-				placeables: A.filter((t) => t.floor_id === e.id)
+				placeables: j.filter((t) => t.floor_id === e.id)
 			});
 		}
-		return eU(i, P, c, t, f, p, e);
+		return eU(i, F, c, t, f, p, e);
 	}, [
 		n,
-		j,
+		M,
 		a,
 		i,
-		N.grids,
+		P.grids,
 		O?.needs,
 		f,
 		p,
-		A,
-		P,
+		j,
+		F,
 		c,
 		e
 	]);
@@ -47730,22 +47745,22 @@ function xU({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 		i.id,
 		D
 	]);
-	let I = y.useCallback((e) => {
+	let L = y.useCallback((e) => {
 		g.current !== null && window.clearTimeout(g.current), E(e), g.current = window.setTimeout(() => {
 			g.current = null, E(null);
 		}, _H);
-	}, []), L = n && O?.flower && O.flower.floor_id === i.id ? O.flower : null, R = y.useMemo(() => tU(L, O?.needs ?? null, P, f, p), [
-		L,
+	}, []), R = n && O?.flower && O.flower.floor_id === i.id ? O.flower : null, z = y.useMemo(() => tU(R, O?.needs ?? null, F, f, p), [
+		R,
 		O?.needs,
-		P,
+		F,
 		f,
 		p
-	]), z = y.useMemo(() => n && P ? iU(P.best_spots, L, i.id) : [], [
+	]), ee = y.useMemo(() => n && F ? iU(F.best_spots, R, i.id) : [], [
 		n,
-		P,
-		L,
+		F,
+		R,
 		i.id
-	]), ee = y.useMemo(() => z.find((e) => e.sample.id === x) ?? null, [z, x]), B = y.useCallback((e) => {
+	]), B = y.useMemo(() => ee.find((e) => e.sample.id === x) ?? null, [ee, x]), te = y.useCallback((e) => {
 		if (b(e), e.kind === "flower" && m) {
 			let t = s.find((t) => t.id === e.flowerId);
 			t && t.floor_id !== i.id && m(t.floor_id);
@@ -47754,13 +47769,15 @@ function xU({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 		s,
 		i.id,
 		m
-	]), te = y.useCallback(async () => {
-		if (!ee || !O?.flower || !h || C) return;
-		let t = O.flower, n = TH(ee, i, c, e);
+	]), V = y.useCallback((e) => {
+		D && b(D), m?.(e);
+	}, [D, m]), ne = y.useCallback(async () => {
+		if (!B || !O?.flower || !h || C) return;
+		let t = O.flower, n = TH(B, i, c, e);
 		w(!0);
 		try {
-			let r = await h(oU(t, ee, i.id));
-			r && (S(null), I(e("scene3d.spotMovedToast", {
+			let r = await h(oU(t, B, i.id));
+			r && (S(null), L(e("scene3d.spotMovedToast", {
 				name: r.name,
 				location: n
 			})));
@@ -47768,24 +47785,24 @@ function xU({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 			w(!1);
 		}
 	}, [
-		ee,
+		B,
 		i,
 		h,
 		c,
 		O,
-		I,
+		L,
 		C,
 		e
-	]), V = y.useCallback(async () => {
-		if (!ee || !O?.preset || !h || C) return;
-		let n = O.preset, r = TH(ee, i, c, e);
+	]), re = y.useCallback(async () => {
+		if (!B || !O?.preset || !h || C) return;
+		let n = O.preset, r = TH(B, i, c, e);
 		w(!0);
 		try {
-			let a = await h(sU(n, ee, i.id, t));
+			let a = await h(sU(n, B, i.id, t));
 			a && (S(null), b({
 				kind: "flower",
 				flowerId: a.id
-			}), I(e("scene3d.spotAddedToast", {
+			}), L(e("scene3d.spotAddedToast", {
 				name: SH(n, t),
 				location: r
 			})));
@@ -47793,33 +47810,34 @@ function xU({ t: e, language: t, spotFinderMode: n, initialSpotFinderTarget: r, 
 			w(!1);
 		}
 	}, [
-		ee,
+		B,
 		i,
 		t,
 		h,
 		c,
 		O,
-		I,
+		L,
 		C,
 		e
 	]);
 	return {
 		resolvedSpotTarget: O,
 		spotGridState: k,
-		offFloorScanStatus: N.status,
-		crossFloorBestMatch: F,
-		spotMap: P,
-		currentSpotFlower: L,
-		currentSpotFit: R,
-		rankedSpotPins: z,
-		activeSpotPin: ee,
+		offFloorScanStatus: P.status,
+		crossFloorBestMatch: I,
+		spotMap: F,
+		currentSpotFlower: R,
+		currentSpotFit: z,
+		rankedSpotPins: ee,
+		activeSpotPin: B,
 		activeSpotPinId: x,
 		setActiveSpotPinId: S,
 		spotActionBusy: C,
 		spotToast: T,
-		handleSelectSpotTarget: B,
-		handleMoveFlowerToActivePin: te,
-		handleAddSpeciesAtActivePin: V
+		handleSelectSpotTarget: te,
+		handleSwitchBestMatchFloor: V,
+		handleMoveFlowerToActivePin: ne,
+		handleAddSpeciesAtActivePin: re
 	};
 }
 // src/components/three/useWateringRunSession.ts
@@ -48171,7 +48189,7 @@ function CU({ t: e, language: t = "en", floor: n, allFloors: r = [], flowers: i,
 				spotMap: ue.spotMap,
 				bestMatchOverride: ue.crossFloorBestMatch,
 				offFloorScanStatus: ue.offFloorScanStatus,
-				onSwitchFloor: v,
+				onSwitchFloor: v ? ue.handleSwitchBestMatchFloor : void 0,
 				getPhotoUrl: C,
 				onSelectTarget: ue.handleSelectSpotTarget,
 				onOpenFlowerDetails: _,

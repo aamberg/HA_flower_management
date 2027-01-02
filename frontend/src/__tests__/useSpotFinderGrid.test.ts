@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Floor, HomeLocation } from "../api/types";
 import {
+  isSpotGridSettledForKey,
   putCachedSpotGrid,
   sampleOffFloorGridsSequential,
 } from "../components/three/useSpotFinderGrid";
@@ -117,5 +118,18 @@ describe("useSpotFinderGrid helpers", () => {
     expect(readyIds).toEqual([]);
     expect(cache.size).toBe(0);
     expect(gridA.floor_id).toBe("fA");
+  });
+
+  it("isSpotGridSettledForKey rejects stale previous-floor ready/empty states", () => {
+    const gridA = makeGrid("fA", "key_A");
+    expect(isSpotGridSettledForKey({ status: "idle" }, "key_A")).toBe(false);
+    expect(isSpotGridSettledForKey({ status: "computing", completed: 1, total: 2 }, "key_A")).toBe(
+      false,
+    );
+    expect(isSpotGridSettledForKey({ status: "ready", grid: gridA }, "key_A")).toBe(true);
+    expect(isSpotGridSettledForKey({ status: "ready", grid: gridA }, "key_B")).toBe(false);
+    expect(isSpotGridSettledForKey({ status: "empty", cacheKey: "key_A" }, "key_A")).toBe(true);
+    expect(isSpotGridSettledForKey({ status: "empty", cacheKey: "key_A" }, "key_B")).toBe(false);
+    expect(isSpotGridSettledForKey({ status: "ready", grid: gridA }, "")).toBe(false);
   });
 });

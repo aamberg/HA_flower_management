@@ -472,7 +472,7 @@ export function SceneView3D({
           spotMap={spotFinder.spotMap}
           bestMatchOverride={spotFinder.crossFloorBestMatch}
           offFloorScanStatus={spotFinder.offFloorScanStatus}
-          onSwitchFloor={onSwitchFloor}
+          onSwitchFloor={onSwitchFloor ? spotFinder.handleSwitchBestMatchFloor : undefined}
           getPhotoUrl={getPhotoUrl}
           onSelectTarget={spotFinder.handleSelectSpotTarget}
           onOpenFlowerDetails={onOpenFlowerDetails}
